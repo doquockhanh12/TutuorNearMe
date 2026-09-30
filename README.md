@@ -1,6 +1,6 @@
-# TutorNearMe – Project Skeleton
+# TutorNearMe – Frontend prototype
 
-TutorNearMe là đồ án website tìm gia sư sinh viên theo khu vực (hyperlocal). Khung dự án này được tạo để tách rõ 3 luồng giao diện **Người học/Phụ huynh**, **Gia sư**, **Admin**, nhưng vẫn dùng chung một nền tảng thiết kế và kiến trúc.
+TutorNearMe là đồ án website tìm gia sư sinh viên theo khu vực (hyperlocal). Project hiện là **frontend-only interactive prototype**, tách rõ ba luồng giao diện **Người học/Phụ huynh**, **Gia sư**, **Admin** và dùng chung nền tảng thiết kế.
 
 ## Nguồn đầu vào đã tổng hợp
 
@@ -16,9 +16,11 @@ TutorNearMe là đồ án website tìm gia sư sinh viên theo khu vực (hyperl
 4. Ba luồng UI được phát triển riêng trong `apps/web/src/features/learner`, `tutor`, `admin`.
 5. Thành phần dùng chung phải đặt trong `apps/web/src/components` hoặc `apps/web/src/design-system` thay vì copy giữa 3 luồng.
 
-## Stack gợi ý
+## Stack đã chốt
 
-Khung này không khóa framework, nhưng tương thích tốt với **React/TypeScript + Tailwind hoặc CSS Modules** cho frontend và **Node.js/Express + REST API** cho backend. Đây là hướng mở rộng từ gợi ý công nghệ của đề tài; có thể đổi nếu nhóm có quyết định khác.
+Frontend dùng **React, JavaScript, Vite, React Router, CSS thuần và Lucide Icons**. Dữ liệu hiện là mock/local state; không có backend, database hay API thật.
+
+Ba màn đại diện hiện được triển khai trong `apps/web`: Learner Tutor Search, Tutor Dashboard và Admin Dashboard. Xem [hướng dẫn chạy app](apps/web/README.md).
 
 ## Nguyên tắc thiết kế quan trọng
 
