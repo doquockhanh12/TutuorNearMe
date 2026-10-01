@@ -1,4 +1,6 @@
-# TutorNearMe — Editorial Utility
+# DEPRECATED — TutorNearMe Editorial Utility (historical specification)
+
+> Hệ màu xanh rêu, Source Sans 3 và Literata dưới đây đã được thay thế bởi ba reference trong `reference/final/` và `DESIGN_SOURCE_OF_TRUTH.md`. Giữ tài liệu này để đối chiếu lịch sử; không dùng cho UI mới. Xem `DESIGN.md` ở root để bắt đầu.
 
 ## Mục đích và ranh giới nguồn
 

@@ -1,5 +1,7 @@
 # Data Model – Domain Draft
 
+> Tài liệu phân tích nghiệp vụ lịch sử. Prototype hiện tại là frontend-only; các entity bên dưới không phải schema được triển khai và không quyết định database/backend.
+
 ## Entities nêu trực tiếp trong đề tài
 
 ### User

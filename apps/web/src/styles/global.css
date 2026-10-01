@@ -2,7 +2,7 @@ body { min-width: 320px; background: var(--color-canvas); color: var(--color-ink
 button, input, select, textarea { color: inherit; }
 button { border: 0; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid var(--color-terracotta); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--brand-accent-red); outline-offset: 3px; }
 ::selection { background: var(--color-brand-light); color: var(--color-ink); }
 input, select, textarea { background: var(--color-surface); border: var(--border-default); border-radius: var(--radius-base); }
 input::placeholder, textarea::placeholder { color: var(--color-text-muted); opacity: 1; }

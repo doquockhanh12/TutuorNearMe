@@ -1,5 +1,7 @@
 # TutorNearMe — Preserved Figma Analysis for Codex
 
+> **Evidence archive:** this file preserves findings from the original structural Figma. Section 14 records an earlier proposed next step and is superseded by the approved finalized references and implementation instructions. Use `reference/final/*`, `DESIGN_SOURCE_OF_TRUTH.md`, and root `DESIGN.md` for current appearance; do not reinterpret the older Figma palette as active.
+
 ## Evidence labels
 
 Use these labels to distinguish what each finding is based on:

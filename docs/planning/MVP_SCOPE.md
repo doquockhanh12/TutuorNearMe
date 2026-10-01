@@ -16,7 +16,7 @@
 
 ## Out of initial MVP / Phase 2
 
-- Map view.
+- Map view thật, geocoding và distance matching. Các landing hiện có map **minh họa bằng local state** theo finalized reference; không dùng map API hoặc tọa độ thật.
 - Realtime chat.
 - Learning packages.
 - Student-card verification automation.

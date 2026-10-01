@@ -1,31 +1,33 @@
 # Routing & Role Boundaries
 
-Đây là routing draft, có thể điều chỉnh sau khi chọn framework.
+React Router hiện dùng trong `apps/web/src/App.jsx`. Những route bên dưới là bản tích hợp hiện tại; các mục trong screen inventory chưa có route sẽ tiếp tục là backlog.
+
+## Public landing
+
+- `/` — trang chủ theo `reference/final/homepage/`.
+- `/learner` — landing Người học / Phụ huynh theo `reference/final/learner/`.
+- `/tutor` — landing tuyển gia sư theo `reference/final/tutor/`; không phải dashboard.
 
 ## Public / Learner
 
-- `/login`
-- `/register`
-- `/tutors`
+- `/learner/search`
 - `/tutors/:id`
 - `/requests/new`
 - `/requests`
 - `/requests/:id`
-- `/lessons/:id`
-- `/reviews/new`
+
+`/requests/:id` chứa trạng thái buổi học và form review demo khi đã hoàn tất. Login/Register, lesson detail và review route riêng vẫn nằm trong inventory/backlog.
 
 ## Tutor
 
 - `/tutor/dashboard`
 - `/tutor/profile`
-- `/tutor/subjects`
-- `/tutor/pricing`
-- `/tutor/locations`
 - `/tutor/availability`
 - `/tutor/requests`
 - `/tutor/requests/:id`
 - `/tutor/lessons`
-- `/tutor/lessons/:id`
+
+Môn dạy, mức phí và khu vực hiện gộp trong `/tutor/profile`. Lesson detail riêng vẫn nằm trong inventory/backlog.
 
 ## Admin
 
@@ -41,4 +43,4 @@
 - `/admin/issues/:id`
 - `/admin/locations`
 
-Guard routes bằng role/permission; đừng chỉ ẩn menu ở frontend.
+Admin hiện mới có `/admin/dashboard`. Các route Admin khác trong bảng trên là **planned**, chưa được implement. Prototype không có guard/auth backend.
