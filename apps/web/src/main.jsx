@@ -17,7 +17,6 @@ import '@fontsource/nunito-sans/vietnamese-700.css';
 import './styles/tokens.css';
 import './styles/reset.css';
 import './styles/global.css';
-import './styles/utilities.css';
 import './components/components.css';
 import './features/learner/learner.css';
 import './features/tutor/tutor.css';

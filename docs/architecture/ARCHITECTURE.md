@@ -1,32 +1,39 @@
-# Architecture — frontend prototype hiện hành
+# Architecture và routing — frontend prototype
 
-> Phần mô tả backend/database trong bản scaffold cũ chỉ còn ở `docs/archive/LEGACY_SCAFFOLD.md`. Giai đoạn hiện tại không có API, database hoặc authorization server-side.
+Giai đoạn hiện tại chỉ có **một ứng dụng React/Vite tại `apps/web`**. Không có backend, API client, database, auth guard server-side hay authorization thực. Scaffold full-stack cũ được giữ nguyên văn trong [`PROJECT_HISTORY.md`](../archive/PROJECT_HISTORY.md) để tra cứu, không phải cấu trúc đang chạy.
 
-## Mục tiêu
-
-Tách giao diện public và ba role trong một React/Vite app. Dữ liệu minh họa ở `src/data`; local state và localStorage chỉ phục vụ prototype.
+## Cấu trúc source
 
 ```text
-apps/web
-  src/App.jsx — React Router
-  src/components — primitive dùng chung
-  src/data — mock data
-  src/styles — token, reset, global, shared flow styles
-  src/hooks — local demo state helper
-  features/public — 3 landing và public UI
-  features/learner
-  features/tutor
-  features/admin
+apps/web/src/
+  App.jsx, main.jsx       React Router và entry point
+  components/             primitive dùng chung giữa role
+  data/                   mock data; tutors.js là nguồn hồ sơ gia sư gốc
+  features/public/        homepage, Learner landing, Tutor acquisition, public chrome
+  features/learner/       search, tutor detail, request pages
+  features/tutor/         dashboard, sidebar, profile, availability, requests, lessons
+  features/admin/         operational dashboard
+  hooks/                  localStorage demo và dialog keyboard focus
+  styles/                 semantic tokens, reset, global và shared flow styles
 ```
 
-## Frontend
+Mock data ở `src/data`; local state/localStorage chỉ phục vụ tương tác và đi qua route/reload trong prototype. `reference/final/*` quyết định appearance; [`FIGMA_ANALYSIS.md`](../design/FIGMA_ANALYSIS.md) lưu evidence cấu trúc. Public Learner, Tutor workspace và Admin có shell riêng. Không xem trạng thái demo là business rule cuối.
 
-- Router ở `src/App.jsx`; entry point ở `src/main.jsx`.
-- Shared UI primitives ở `src/components`.
-- Semantic tokens ở `src/styles/tokens.css`.
-- Business UI theo role ở `src/features/*`.
-- Không có API client hoặc auth guard backend.
+## Route đã implement
 
-## Visual boundary
+| Khu vực | Route | Nội dung |
+|---|---|---|
+| Public | `/` | Trang chủ theo `reference/final/homepage/`. |
+| Public Learner | `/learner` | Landing Người học/Phụ huynh theo `reference/final/learner/`. |
+| Public Tutor | `/tutor` | Landing tuyển gia sư theo `reference/final/tutor/`; **không phải** dashboard. |
+| Learner product | `/learner/search`, `/tutors/:id`, `/requests/new`, `/requests`, `/requests/:id` | Tìm/lọc, hồ sơ, tạo và theo dõi yêu cầu. `/requests/:id` chứa trạng thái buổi học và form review demo khi hoàn tất. |
+| Tutor workspace | `/tutor/dashboard`, `/tutor/profile`, `/tutor/availability`, `/tutor/requests`, `/tutor/requests/:id`, `/tutor/lessons` | Agenda, profile, lịch rảnh, yêu cầu và lịch dạy demo. Môn, phí, khu vực hiện gộp trong `/tutor/profile`. |
+| Admin workspace | `/admin/dashboard` | Dashboard vận hành demo. |
 
-`reference/final/*` là nguồn appearance; Figma analysis là nguồn structural evidence. Workspace Tutor và Admin không dùng cùng shell với public landing. Các route và trạng thái hiện tại là demo UI, chưa phải quy tắc nghiệp vụ cuối cùng.
+## Planned trong screen inventory, chưa implement
+
+- Learner Login/Register, lesson detail và review route riêng.
+- Tutor Login/Register/onboarding, subject/pricing/location settings riêng và lesson detail riêng.
+- Admin `/admin/login`, `/admin/users`, `/admin/users/:id`, `/admin/tutors`, `/admin/tutors/:id`, `/admin/subjects`, `/admin/reviews`, `/admin/issues`, `/admin/issues/:id`, `/admin/locations`; các màn reports/settings/logs để sau core.
+
+Xem [`SCREEN_INVENTORY.md`](../screens/SCREEN_INVENTORY.md) để biết ID/MVP của từng màn. Danh sách planned chỉ là hướng điều hướng dự kiến; không tạo route giả hoặc ngầm khẳng định chức năng đã chạy.

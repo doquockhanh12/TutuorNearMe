@@ -22,13 +22,10 @@ không được tự coi là backend business rules cuối cùng.
 Luôn đọc theo thứ tự:
 
 1. `PROJECT_BRIEF.md`
-2. `DESIGN.md`
-3. `DESIGN_SOURCE_OF_TRUTH.md` và reference tương ứng trong `reference/final/`
-4. `docs/design/FIGMA_ANALYSIS.md`
-5. `docs/planning/MVP_SCOPE.md`
-6. `docs/screens/SCREEN_INVENTORY.md`
-7. Flow tương ứng trong `docs/flows/`
-8. `DESIGN.md` của role đang làm trong `apps/web/src/features/<role>/`
+2. `DESIGN.md` và reference tương ứng trong `reference/final/`
+3. `docs/design/FIGMA_ANALYSIS.md`
+4. `docs/planning/PRODUCT_SPEC.md`, nhất là flow của role đang làm
+5. `docs/screens/SCREEN_INVENTORY.md`
 
 Nếu các tài liệu có mâu thuẫn, không tự đoán.
 Hãy báo rõ conflict trước khi implementation.
@@ -41,12 +38,12 @@ Sử dụng nguồn theo thứ tự ưu tiên:
 1. Yêu cầu mới nhất của user.
 2. `AGENTS.md`
 3. `reference/final/homepage/`, `reference/final/learner/`, `reference/final/tutor/` cho appearance của các trang tương ứng.
-4. `DESIGN_SOURCE_OF_TRUTH.md` và `DESIGN.md` hiện hành.
+4. `DESIGN.md` hiện hành.
 5. `docs/design/FIGMA_ANALYSIS.md` cho cấu trúc Figma đã xác nhận.
-6. `docs/screens/SCREEN_INVENTORY.md` và role flow trong `docs/flows/`.
+6. `docs/screens/SCREEN_INVENTORY.md` và role flow trong `docs/planning/PRODUCT_SPEC.md`.
 7. Các tài liệu planning/reference khác.
 
-Editorial Utility xanh rêu trong `docs/design/VISUAL_DIRECTION.md` là tài liệu lịch sử **DEPRECATED**. Finalized reference quy định hệ visual xanh/đỏ/vàng/cyan/violet/kem, Nunito/Nunito Sans. Không dùng lại xanh rêu làm brand. Green ngữ nghĩa cho success/verified/available vẫn hợp lệ.
+Editorial Utility xanh rêu được bảo tồn trong `docs/archive/PROJECT_HISTORY.md` và là tài liệu lịch sử **DEPRECATED**. Finalized reference quy định hệ visual xanh/đỏ/vàng/cyan/violet/kem, Nunito/Nunito Sans. Không dùng lại xanh rêu làm brand. Green ngữ nghĩa cho success/verified/available vẫn hợp lệ.
 
 `docs/design/FIGMA_ANALYSIS.md` là nguồn lưu trữ lâu dài
 cho những gì đã đọc được từ Figma MCP và Figma exports.
