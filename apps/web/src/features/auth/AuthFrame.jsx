@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '../public/PublicChrome.jsx';
@@ -5,6 +6,10 @@ import { authPath } from './authUtils.js';
 
 export default function AuthFrame({ kind, children }) {
   const location = useLocation();
+  useLayoutEffect(() => {
+    // Reset before paint, including a link to the current Auth route.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.key]);
   const redirect = new URLSearchParams(location.search).get('redirect');
   const register = kind !== 'login';
   const tutor = kind === 'tutor';

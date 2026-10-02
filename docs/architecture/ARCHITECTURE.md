@@ -3,6 +3,7 @@
 ## Auth V4 update (implemented)
 
 - Shared login: `/login`; learner/parent registration: `/register`; tutor registration: `/tutor/register`.
+- `AuthFrame` resets scroll to the top before paint on every Router navigation into Auth, including a link to the current Auth route. Redirect queries are preserved.
 - `features/auth/` owns the demo auth context, route helpers, pages, provider buttons and OTP modal. `ProtectedRoute` wraps the learner, tutor and admin product routes and checks the demo role.
 - Mock accounts and newly registered demo accounts persist in localStorage. This is frontend-only state, not secure authentication or server authorization.
 - `LEARNER_HOME_PATH` in `features/auth/authUtils.js` is the single default learner destination (`/learner/search`). Tutor and admin defaults are their dashboards.
