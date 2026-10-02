@@ -1,5 +1,11 @@
 # AGENTS.md – Quy tắc cho Codex / coding agent
 
+## Auth V4 implementation guardrails
+
+- Keep one shared `/login` route; do not add role-specific login pages.
+- Preserve and validate internal `redirect` through login and registration; reject external destinations.
+- Provider-prefill only fields present in the explicit mock payload. Never invent Facebook email or phone data.
+
 ## Phạm vi hiện tại
 
 TutorNearMe hiện là FRONTEND-ONLY interactive prototype.

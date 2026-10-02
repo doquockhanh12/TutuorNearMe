@@ -32,6 +32,8 @@ Không ép ba vai trò vào một app shell. Dùng shared primitives khi behavio
 
 ## Implementation và responsive
 
+Public header dùng chung cho các landing và Auth phải giữ hiệu ứng của finalized reference: `position: sticky` ở mép trên, nền bán trong suốt; cuộn quá 18px bật blur 22px/saturate 155%, đổi nền, border và shadow với transition 220ms. Giữ underline hover của navigation desktop và chuyển động nhẹ của CTA; reduced-motion phải được tôn trọng. Không thay bằng header `position: relative` khi port sang React.
+
 Stack hiện hành: React, JavaScript, Vite, React Router, CSS thuần và Lucide. Port cấu trúc/interaction từ static reference sang React; không dán nguyên HTML/CSS hoặc thay stack. Chỉ dùng mock data/local frontend state; business status hiện là trạng thái UI demo.
 
 Desktop từ 1280px, tablet 768–1279px, mobile dưới 768px. Reflow section, filter, table, calendar và sidebar theo từng loại màn; không co nguyên bản desktop xuống mobile hoặc lấy x/y Figma làm CSS absolute. Focus visible, target đủ lớn, trạng thái có text/icon ngoài màu, body/table dễ đọc. Kiểm tra overflow, clipping và tiếng Việt ở các viewport chính.

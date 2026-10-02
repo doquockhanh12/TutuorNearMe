@@ -1,5 +1,14 @@
 # TutorNearMe — Product spec và kế hoạch frontend
 
+## Auth V4 update (implemented)
+
+- One shared login route `/login` resolves the demo role from the mock auth layer; Login has no role selector. Public registration is learner/parent at `/register` and tutor at `/tutor/register`; Admin has no public registration.
+- Demo login and registration state is stored locally in the frontend. Protected product routes share `ProtectedRoute` and enforce the demo role; this is not backend authentication or authorization.
+- Protected navigation preserves an internal `redirect` through login and registration. Invalid external/protocol-relative targets fall back to the authenticated role’s default destination. Learner’s current default is defined once as `LEARNER_HOME_PATH = '/learner/search'`.
+- If a provider identity is already linked in the mock account data, it logs into that account and resolves its role. New provider identities enter the matching existing registration form; any provider prefill comes only from the explicit mock payload, with absent fields left blank.
+- Google’s mock payload contains the approved V4 name and email and marks that email verified. Facebook’s payload contains only the approved V4 name; it does not generate an email or phone. Phone OTP uses `123456`, and a verified phone can be edited, which clears verification.
+- After Google/Facebook/Phone verification, the registration page hides the entire quick-registration area and its divider. Password and confirmation remain required for every new account. Tutor subject choices follow the approved list, including DSA and `Khác`, with a conditional custom field.
+
 Tài liệu này gộp scope, requirements, ba role flow, backlog, từ vựng dữ liệu và checklist bàn giao. [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) giữ đề bài gốc; [`SCREEN_INVENTORY.md`](../screens/SCREEN_INVENTORY.md) giữ ID màn hình ổn định. Nội dung đã gộp được bảo tồn nguyên văn tại [`PROJECT_HISTORY.md`](../archive/PROJECT_HISTORY.md).
 
 ## Phạm vi hiện tại
@@ -8,7 +17,7 @@ Tài liệu này gộp scope, requirements, ba role flow, backlog, từ vựng d
 
 ### Core journey cần thể hiện
 
-- **Người học / Phụ huynh:** tìm gia sư → lọc theo môn/khu vực/lịch rảnh/phí → so sánh, xem hồ sơ → gửi yêu cầu → theo dõi trạng thái → xem lịch/buổi học → đánh giá sau buổi học. Login/Register là màn thuộc inventory nhưng chưa có auth thật. Search, Filter và Results có thể chung một page.
+- **Người học / Phụ huynh:** tìm gia sư → lọc theo môn/khu vực/lịch rảnh/phí → so sánh, xem hồ sơ → gửi yêu cầu → theo dõi trạng thái → xem lịch/buổi học → đánh giá sau buổi học. Login/Register có mock frontend flow; chưa có authentication backend. Search, Filter và Results có thể chung một page.
 - **Gia sư:** onboarding/login UI → tạo/sửa hồ sơ → chọn môn, mức phí, khu vực, lịch rảnh → xem yêu cầu → xem chi tiết → nhận/từ chối → theo dõi lịch đã xác nhận → đánh dấu buổi học hoàn tất. Dashboard ưu tiên agenda, pending work và availability.
 - **Admin:** login UI → dashboard → quản lý người dùng, gia sư, môn học, đánh giá và tài khoản/vấn đề. List/filter/detail, duyệt hồ sơ và trạng thái phải rõ. Location management hỗ trợ dữ liệu khu vực.
 
@@ -22,7 +31,7 @@ Các flow trên mô tả **mục tiêu UI**, không xác nhận logic server. M�
 | Tutor | Đăng ký/đăng nhập UI; hồ sơ; môn dạy; phí; khu vực; lịch rảnh; inbox/detail yêu cầu; accept/reject demo; lịch xác nhận; hoàn tất buổi học. |
 | Admin | Đăng nhập UI; dashboard; user/tutor/subject/review management; xử lý tài khoản có vấn đề; khu vực hỗ trợ filter. |
 
-MVP đề bài có auth cơ bản và quyền theo role, nhưng **giai đoạn hiện tại chỉ thiết kế screen/navigation demo**. Không áp dụng permission thật hoặc guard server. Tutoring Request và Lesson cần status rõ để badge, filter và action hiển thị đúng; không suy ra schema hay transition cuối.
+MVP đề bài có auth cơ bản và quyền theo role; Auth V4 hiện mô phỏng login, registration và protected-route behavior ở frontend. Không có authentication backend, permission thật hoặc guard server. Tutoring Request và Lesson cần status rõ để badge, filter và action hiển thị đúng; không suy ra schema hay transition cuối.
 
 ## Yêu cầu chất lượng cho prototype
 
@@ -49,7 +58,7 @@ Nếu tính năng mới không hỗ trợ trực tiếp core flow, ghi vào back
 
 | Ưu tiên | Việc cần theo dõi |
 |---|---|
-| Core | Hoàn thiện Learner, Tutor, Admin flow theo screen inventory; responsive và visual QA; các màn auth/onboarding chỉ ở mức UI khi được triển khai. |
+| Core | Hoàn thiện Learner, Tutor, Admin flow theo screen inventory; responsive và visual QA; Auth V4 mock frontend flow đã implement. |
 | Sau core | Map thật, verification mở rộng, chat, gói học, distance matching; không tự đưa vào prototype. |
 | Quyết định nghiệp vụ còn mở | Role/auth model, request/lesson lifecycle, tutor approval và location model: chỉ mô phỏng state UI cho đến khi user chốt. |
 | Bàn giao môn học | Requirement, user flow, wireframe/UI design, GitHub repository, slide, demo URL. |

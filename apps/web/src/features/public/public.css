@@ -3,7 +3,9 @@
 .public-page h1, .public-page h2, .public-page h3, .public-page p { margin-top: 0; }
 .public-page h1, .public-page h2, .public-page h3 { font-family: var(--font-display); letter-spacing: -.045em; }
 .public-wrap { width: min(var(--container-public), calc(100% - 84px)); margin-inline: auto; }
-.public-header { position: relative; z-index: 20; height: 86px; margin: 0 16px; border-radius: 0 0 30px 30px; background: #eef1ff; box-shadow: 0 12px 36px #111e5c16; }
+.public-header { position: sticky; top: 0; z-index: 60; height: 86px; margin: 0 16px; border: 1px solid rgb(170 191 229 / 35%); border-top: 0; border-radius: 0 0 30px 30px; background: rgb(246 249 255 / 92%); box-shadow: 0 10px 32px rgb(22 48 91 / 8%); transition: background .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.public-page--learner .public-header, .public-page--tutor .public-header { background: rgb(232 237 250 / 95%); border-color: rgb(255 255 255 / 62%); }
+.public-header.is-scrolled { background: rgb(239 245 255 / 72%); backdrop-filter: blur(22px) saturate(155%); -webkit-backdrop-filter: blur(22px) saturate(155%); box-shadow: 0 18px 48px rgb(11 31 64 / 16%); border-color: rgb(255 255 255 / 60%); }
 .public-page--tutor .public-header { height: 76px; }
 .public-header__inner { display: flex; align-items: center; gap: 26px; height: 100%; padding: 0 40px; }
 .public-brand { display: inline-flex; flex: none; align-items: center; gap: 11px; color: var(--text-primary); line-height: 1; }
@@ -13,13 +15,19 @@
 .public-nav { display: flex; align-items: center; justify-content: center; gap: clamp(15px, 2.1vw, 32px); flex: 1; white-space: nowrap; }
 .public-nav a { color: #25304d; font-size: 13px; font-weight: 800; }
 .public-nav a:hover { color: #1556d5; }
+.public-nav > a { position: relative; padding-block: 8px; }
+.public-nav > a::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -1px; height: 2px; background: var(--brand-learner-orange); transition: right .18s ease; }
+.public-nav > a:hover::after, .public-nav > a:focus-visible::after { right: 0; }
+.public-page--learner .public-nav > a::after, .public-page--tutor .public-nav > a::after { background: var(--brand-accent-yellow); }
 .public-nav__mobile, .public-header__menu { display: none; }
 .public-header__actions { display: flex; align-items: center; gap: 9px; flex: none; }
-.public-header__actions > * { display: inline-grid; place-items: center; min-height: 45px; padding: 0 17px; border-radius: 12px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 13px #1b28651c; }
+.public-header__actions > * { display: inline-grid; place-items: center; min-height: 45px; padding: 0 17px; border-radius: 12px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 13px #1b28651c; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
 .public-header__yellow { background: #ffc83f; color: #323045; font-size: 13px; }
 .public-header__plain { background: #fff; color: #1a253d; }
 .public-header__blue { background: #2163e7; color: #fff; }
-.public-header__actions > *:hover, .public-btn:hover { transform: translateY(-2px); }
+.public-header__actions > *:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgb(27 40 101 / 20%); }
+.public-header__blue:hover { background: #0f47b8; }
+.public-btn:hover { transform: translateY(-2px); }
 .public-hero { position: relative; margin-top: -86px; padding: 175px 0 95px; color: #fff; }
 .public-hero--home { background: radial-gradient(circle at 101% 10%, #ffce4d 0 10%, transparent 10.2%), radial-gradient(circle at 88% 66%, #772d9f 0 21%, transparent 45%), linear-gradient(120deg, #1b3eae, #292f91 70%); }
 .public-hero--learner { background: radial-gradient(circle at 99% 7%, #eb2d4c 0 17%, transparent 17.2%), linear-gradient(112deg, #fa7d2e, #f45630 62%, #e84151); }
@@ -147,6 +155,7 @@
   .public-learner-needs__grid { grid-template-columns: repeat(2,1fr); }
 }
 @media (max-width: 900px) {
+  .public-nav > a::after { display: none; }
   .public-header, .public-page--tutor .public-header { height: 72px; }.public-header__inner { padding: 0 20px; }.public-header__menu { display: grid; place-items: center; width: 43px; height: 43px; margin-left: auto; border-radius: 10px; background: #fff; color: #1949ad; }.public-header__actions { margin-left: auto; }.public-nav { display: none; position: absolute; top: 72px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 15px 20px 23px; border-radius: 0 0 20px 20px; background: #eef1ff; box-shadow: 0 20px 30px #0c1b5030; }.public-nav.is-open { display: flex; }.public-nav a { padding: 11px 5px; font-size: 15px; }.public-nav__mobile { display: grid; border-top: 1px solid #d6deef; }
   .public-hero, .public-hero--tutor { margin-top: -72px; padding-top: 155px; }.public-hero__grid { grid-template-columns: 1fr 1fr; }.public-hero__copy h1, .public-hero--home .public-hero__copy h1, .public-hero--learner .public-hero__copy h1 { font-size: clamp(38px,4.6vw,55px); }.public-hero__copy > p { font-size: 16px; }.public-hero__visual { height: 390px; }.public-hero__photo-main { width: 85%; }.public-float--location { right: 0; }.public-float--yellow { left: -5%; }
   .public-shortcuts { grid-template-columns: repeat(2,1fr); }.public-shortcuts a:nth-child(2) { border-right: 0; }.public-shortcuts a:nth-child(-n+2) { border-bottom: 1px solid #e3e8f2; }
