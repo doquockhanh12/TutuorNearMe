@@ -1,0 +1,63 @@
+.tutor-profile-page { padding-block: var(--space-8) var(--space-16); }
+.profile-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-6); font-size: var(--text-compact); color: var(--text-muted); }
+.profile-breadcrumb a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--brand-primary); font-weight: 800; }
+.tutor-profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; align-items: start; gap: var(--space-6); }
+.tutor-profile-main, .tutor-profile-aside { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.profile-identity, .profile-section, .profile-request, .profile-reviews { min-width: 0; background: var(--surface-white); border: var(--border-default); border-radius: var(--radius-lg); padding: var(--space-6); }
+.profile-identity { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-6); border-top: 4px solid var(--brand-accent-yellow); }
+.profile-identity > .avatar { width: 96px; height: 96px; font-size: 2rem; flex: none; }
+.profile-identity__info { flex: 1; min-width: 190px; }
+.profile-identity h1 { margin-block: var(--space-2); font-size: clamp(1.55rem, 2.6vw, 2rem); line-height: 1.2; }
+.profile-identity__info > p { color: var(--text-muted); font-size: var(--text-compact); }
+.profile-verification { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--text-muted); background: var(--surface-page); font-weight: 700; font-size: var(--text-caption); }
+.profile-verification.is-verified { color: var(--status-success); background: var(--status-success-bg); }
+.profile-rating { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--status-warning); font-size: var(--text-compact); }
+.profile-identity__action { display: grid; gap: var(--space-3); }
+.profile-identity__action > strong { color: var(--brand-primary); font-size: 1.4rem; }
+.profile-identity__action small { font-size: var(--text-compact); font-weight: 400; }
+.profile-identity__action > span { display: flex; gap: var(--space-1); align-items: center; color: var(--text-muted); font-size: var(--text-compact); }
+.profile-section h2, .profile-request h2, .profile-reviews h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); font-size: 1.25rem; }
+.profile-section h3 { margin-block: var(--space-6) var(--space-2); font-size: var(--text-body); }
+.profile-section p { margin-block: var(--space-2); color: var(--text-muted); line-height: 1.7; }
+.profile-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-3); }
+.profile-section__heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: var(--space-2); }
+.profile-calendar-legend { color: var(--status-success); background: var(--status-success-bg); padding: var(--space-1) var(--space-2); font-size: var(--text-caption); font-weight: 800; border-radius: var(--radius-sm); }
+.profile-calendar-scroll { overflow: auto; max-height: 640px; margin-top: var(--space-4); border: var(--border-default); border-radius: var(--radius-md); }
+.profile-calendar { width: 100%; min-width: 650px; border-collapse: separate; border-spacing: 4px; font-size: var(--text-compact); }
+.profile-calendar th { padding: var(--space-3) var(--space-2); background: var(--surface-light-blue); color: var(--brand-primary-deep); border-radius: var(--radius-sm); font-weight: 800; white-space: nowrap; }
+.profile-calendar td { height: 66px; text-align: center; background: var(--surface-page); border-radius: var(--radius-sm); color: var(--text-muted); }
+.profile-calendar button { width: 100%; min-height: 62px; padding: var(--space-2); color: var(--status-success); background: var(--status-success-bg); border: 1px solid transparent; border-radius: var(--radius-sm); font-size: var(--text-compact); font-weight: 800; }
+.profile-calendar button[aria-pressed="true"] { border-color: var(--brand-primary); background: var(--surface-light-blue); color: var(--brand-primary); }
+.profile-calendar thead th { position: sticky; top: 0; z-index: 2; }
+.profile-calendar th:first-child { position: sticky; left: 0; z-index: 1; }
+.profile-calendar thead th:first-child { z-index: 3; }
+.profile-calendar button:disabled { color: var(--text-muted); background: var(--surface-page); cursor: not-allowed; }
+.profile-calendar td { height: 48px; }
+.profile-calendar button { min-height: 44px; }
+.profile-section[id], .profile-request[id] { scroll-margin-top: 110px; }
+.profile-choices, .profile-selection-summary { min-width: 0; margin: 0; border: 0; padding: 0; }
+.profile-choices { margin-top: var(--space-4); }
+.profile-choices legend, .profile-selection-summary legend { margin-bottom: var(--space-2); font-weight: 800; font-size: var(--text-compact); }
+.profile-choices > div, .profile-selection-summary > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.profile-choices button, .profile-selection-summary button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; max-width: 100%; padding: var(--space-2) var(--space-3); border: var(--border-default); border-radius: var(--radius-sm); font-weight: 700; font-size: var(--text-compact); background: var(--surface-white); }
+.profile-choices button[aria-pressed="true"], .profile-selection-summary button { color: var(--brand-primary); background: var(--surface-light-blue); border-color: var(--brand-primary); }
+.profile-choices button:hover, .profile-selection-summary button:hover { border-color: var(--brand-primary); }
+.profile-selection-summary a { font-size: var(--text-compact); color: var(--brand-primary); text-decoration: underline; text-underline-offset: 3px; }
+.profile-selection-summary button svg { flex: none; }
+.profile-request > button:disabled { opacity: .55; cursor: not-allowed; }
+.profile-section .profile-schedule-feedback { font-size: var(--text-compact); color: var(--brand-primary); }
+.profile-request { display: grid; gap: var(--space-4); border-top: 4px solid var(--brand-primary); }
+.profile-request h2 { margin-bottom: 0; }
+.profile-request > p { margin: 0; color: var(--text-muted); font-size: var(--text-compact); }
+.profile-request label { display: grid; gap: var(--space-2); font-size: var(--text-compact); font-weight: 800; }
+.profile-request textarea { resize: vertical; }
+.profile-request > small { color: var(--text-muted); line-height: 1.6; }
+.profile-reviews__note { margin: 0 0 var(--space-4); color: var(--text-muted); font-size: var(--text-caption); }
+.profile-reviews article { display: flex; gap: var(--space-3); padding-block: var(--space-4); border-top: var(--border-default); }
+.profile-reviews article > div { min-width: 0; flex: 1; }
+.profile-review__meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1); font-size: var(--text-compact); }
+.profile-review__meta time { color: var(--text-muted); font-size: var(--text-caption); }
+.profile-reviews article p { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--text-compact); line-height: 1.6; }
+@media (max-width: 1100px) { .tutor-profile-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: var(--space-4); } .profile-identity__action { width: 100%; grid-template-columns: 1fr auto; align-items: center; } .profile-identity__action > span { grid-column: 1; } .profile-identity__action > button { grid-column: 2; grid-row: 1 / 3; } }
+@media (max-width: 850px) { .tutor-profile-layout { grid-template-columns: 1fr; } .tutor-profile-aside { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (max-width: 767px) { .tutor-profile-aside { grid-template-columns: 1fr; } .profile-identity, .profile-section, .profile-request, .profile-reviews { padding: var(--space-4); } .profile-identity { gap: var(--space-4); } .profile-identity > .avatar { width: 72px; height: 72px; } .profile-identity__info { min-width: 170px; } .profile-identity__action { grid-template-columns: 1fr; } .profile-identity__action > button { grid-column: 1; grid-row: auto; } }

@@ -17,6 +17,12 @@ Giai đoạn hiện tại chỉ có **một ứng dụng React/Vite tại `apps/
 
 ## Cấu trúc source
 
+Tutor scheduling: `TutorWorkspaceState.jsx` chia sẻ requests, lessons và availability đã lưu, persist trong `tnm.tutor.workspace.v2`. Lần đầu migrate request statuses từ hai kho mock cũ và các checkbox day-part đã lưu; seed/proposal giờ cụ thể ở `data/tutorSchedule.js`. `TutorTimetable.jsx` giữ draft riêng, chỉ save mới cập nhật availability trong provider; accepted request cập nhật request/lesson/occupied availability trong một local state update. `/tutor/timetable` là trang lịch duy nhất, hai URL legacy `/tutor/availability` và `/tutor/lessons` redirect có protected role. Sidebar chỉ có một mục lịch; dashboard preview và request/detail/map dùng cùng provider. Grid 140 ô/tuần, khung giờ 07:00–22:00 liên tục, mỗi ô 45 phút; responsive cuộn bảng có sticky ngày/giờ. Lịch demo được tạo cho tuần hiện tại, không tự suy diễn recurrence qua tuần sau.
+
+`ProfileChoices.jsx` and `ProfileCalendar.jsx` share the selection state owned by `TutorProfilePage`. `profileSelection.js` defines the 07:00–22:00 grid, availability checks and same-day contiguous-slot merging. The request form derives its summary from that state and persists multiple subjects, levels, formats, areas and merged ranges in local demo storage, while retaining legacy summary strings for existing request screens. `/requests/new` delegates to the profile form with query prefills preserved. Helper tests: `node --test tests/profileSelection.test.js` from `apps/web`.
+
+`features/learner/TutorProfilePage.jsx` renders `/tutors/:id` using `LearnerHeader`, `profile.css` and the Search tokens. `TutorRequestForm.jsx` writes to the existing demo learner request storage and navigates to `/requests/:id`. Weekly slots in `data/tutors.js` are shared with Search cards; `data/tutorProfiles.js` holds explicit demo profile details, schedule formatting and illustrative reviews. Search profile actions use Router links, without a quick-view modal.
+
 ```text
 apps/web/src/
   App.jsx, main.jsx       React Router và entry point
@@ -25,7 +31,7 @@ apps/web/src/
   features/public/        homepage, Learner landing, Tutor acquisition, public chrome
   features/auth/          shared mock auth, registration pages, protected-route helpers, OTP modal
   features/learner/       search, tutor detail, request pages
-  features/tutor/         dashboard, sidebar, profile, availability, requests, lessons
+  features/tutor/         dashboard, sidebar, profile, timetable, requests, shared mock schedule state
   features/admin/         operational dashboard
   hooks/                  localStorage demo và dialog keyboard focus
   styles/                 semantic tokens, reset, global và shared flow styles
@@ -41,8 +47,8 @@ Mock data ở `src/data`; local state/localStorage chỉ phục vụ tương tá
 | Public | `/` | Trang chủ theo `reference/final/homepage/`. |
 | Public Learner | `/learner` | Landing Người học/Phụ huynh theo `reference/final/learner/`. |
 | Public Tutor | `/tutor` | Landing tuyển gia sư theo `reference/final/tutor/`; **không phải** dashboard. |
-| Learner product | `/learner/search`, `/tutors/:id`, `/requests/new`, `/requests`, `/requests/:id` | Tìm/lọc, hồ sơ, tạo và theo dõi yêu cầu. `/requests/:id` chứa trạng thái buổi học và form review demo khi hoàn tất. |
-| Tutor workspace | `/tutor/dashboard`, `/tutor/profile`, `/tutor/availability`, `/tutor/requests`, `/tutor/requests/:id`, `/tutor/lessons` | Agenda, profile, lịch rảnh, yêu cầu và lịch dạy demo. Môn, phí, khu vực hiện gộp trong `/tutor/profile`. |
+| Learner product | `/learner/search`, `/learner/dashboard`, `/learner/map`, `/tutors/:id`, `/requests/new`, `/requests`, `/requests/:id` | Tìm/lọc, dashboard với hồ sơ/địa chỉ chỉnh sửa, lịch/yêu cầu và gia sư đã lưu; bản đồ minh họa, hồ sơ gia sư, tạo và theo dõi yêu cầu. `LearnerAccountPanel` dùng `DemoAuthContext.updateProfile` để cập nhật mock account theo ID, giữ phiên lưu hiện tại và bỏ verified khi email/phone đổi; `dashboard.css` được scope riêng. `/requests/:id` chứa trạng thái buổi học và form review demo khi hoàn tất. |
+| Tutor workspace | `/tutor/dashboard`, `/tutor/profile`, `/tutor/timetable`, `/tutor/requests`, `/tutor/requests/:id` | Profile, yêu cầu và bảng lịch dạy/lịch rảnh chung. Hai URL lịch cũ redirect tới timetable. Môn, phí, khu vực hiện gộp trong `/tutor/profile`. |
 | Admin workspace | `/admin/dashboard` | Dashboard vận hành demo. |
 
 All learner product routes listed above are protected for the learner role, tutor workspace routes for tutor, and Admin dashboard for admin. Unauthenticated users are redirected to `/login?redirect=...`; after login/registration a safe destination is restored, otherwise the role default is used.

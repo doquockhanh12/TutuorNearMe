@@ -4,11 +4,21 @@ export const tutorSummary = [
   { label: 'Giờ trống còn lại', value: '12', note: 'Trong 7 ngày tới' },
 ];
 
+export const tutorIncome = {
+  total: 3200000,
+  items: [
+    { id: 'income-1', date: '12/04', subject: 'Toán lớp 9', amount: 200000 },
+    { id: 'income-2', date: '10/04', subject: 'Vật lý lớp 10', amount: 180000 },
+    { id: 'income-3', date: '08/04', subject: 'Toán lớp 11', amount: 220000 },
+  ],
+};
+
 export const initialTutorProfile = {
   name: 'Mai Anh Nguyễn',
   subjects: 'Toán, Vật lý',
   area: 'Bình Thạnh',
   fee: '180000',
+  sessionMinutes: 45,
   bio: 'Giúp học sinh củng cố nền tảng bằng lộ trình rõ ràng và bài tập phù hợp.',
 };
 

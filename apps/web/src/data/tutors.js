@@ -1,7 +1,8 @@
 export const tutors = [
   {
     id: 'mai-anh', name: 'Nguyễn Mai Anh', initials: 'MA', avatarTone: 'blue',
-    subjects: ['Toán', 'Vật lý'], location: 'Bình Thạnh', availability: ['Buổi tối', 'Cuối tuần'],
+    schedule: [{ days: [0, 2, 4], start: '17:00', end: '21:00' }, { days: [5, 6], start: '09:00', end: '12:00' }],
+    subjects: ['Toán', 'Vật lý'], location: 'Bình Thạnh', availability: ['Buổi tối', 'Buổi sáng', 'Cuối tuần'],
     price: 180000, rating: 4.9, reviews: 48, experience: '3 năm kinh nghiệm',
     university: 'ĐH Khoa học Tự nhiên', featured: true, verified: true,
     image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=82',
@@ -9,7 +10,8 @@ export const tutors = [
   },
   {
     id: 'quoc-bao', name: 'Trần Quốc Bảo', initials: 'QB', avatarTone: 'coral',
-    subjects: ['Tiếng Anh', 'IELTS'], location: 'Thủ Đức', availability: ['Buổi tối', 'Cuối tuần'],
+    schedule: [{ days: [1, 3, 4], start: '18:00', end: '21:00' }, { days: [5], start: '09:00', end: '12:00' }],
+    subjects: ['Tiếng Anh', 'IELTS'], location: 'Thủ Đức', availability: ['Buổi tối', 'Buổi sáng', 'Cuối tuần'],
     price: 220000, rating: 4.9, reviews: 36, experience: '4 năm kinh nghiệm',
     university: 'ĐH Ngoại thương', featured: false, verified: true,
     image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=82',
@@ -17,7 +19,8 @@ export const tutors = [
   },
   {
     id: 'ha-linh', name: 'Phạm Hà Linh', initials: 'HL', avatarTone: 'yellow',
-    subjects: ['Ngữ văn', 'Tiếng Anh'], location: 'Quận 3', availability: ['Buổi chiều', 'Cuối tuần'],
+    schedule: [{ days: [0, 2, 4], start: '13:00', end: '17:00' }, { days: [5, 6], start: '09:00', end: '12:00' }],
+    subjects: ['Ngữ văn', 'Tiếng Anh'], location: 'Quận 3', availability: ['Buổi chiều', 'Buổi sáng', 'Cuối tuần'],
     price: 160000, rating: 4.8, reviews: 29, experience: '2 năm kinh nghiệm',
     university: 'ĐH Sư phạm TP.HCM', featured: false, verified: true,
     image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=82',
@@ -25,6 +28,7 @@ export const tutors = [
   },
   {
     id: 'duc-minh', name: 'Lê Đức Minh', initials: 'ĐM', avatarTone: 'cyan',
+    schedule: [{ days: [1, 3], start: '13:00', end: '17:00' }, { days: [0, 2, 4], start: '17:00', end: '21:00' }],
     subjects: ['Toán', 'Hóa học'], location: 'Phú Nhuận', availability: ['Buổi chiều', 'Buổi tối'],
     price: 170000, rating: 4.8, reviews: 31, experience: '3 năm kinh nghiệm',
     university: 'ĐH Bách khoa TP.HCM', featured: false, verified: true,
@@ -33,6 +37,7 @@ export const tutors = [
   },
   {
     id: 'thu-trang', name: 'Võ Thu Trang', initials: 'TT', avatarTone: 'violet',
+    schedule: [{ days: [0, 2, 4, 5, 6], start: '08:00', end: '12:00' }],
     subjects: ['Tiếng Anh', 'Ngữ văn'], location: 'Bình Thạnh', availability: ['Buổi sáng', 'Cuối tuần'],
     price: 190000, rating: 4.7, reviews: 22, experience: '2 năm kinh nghiệm',
     university: 'ĐH Sư phạm TP.HCM', featured: false, verified: true,
@@ -41,6 +46,7 @@ export const tutors = [
   },
   {
     id: 'gia-huy', name: 'Đặng Gia Huy', initials: 'GH', avatarTone: 'slate',
+    schedule: [{ days: [1, 3, 4], start: '19:00', end: '21:00' }],
     subjects: ['Vật lý', 'Toán'], location: 'Thủ Đức', availability: ['Buổi tối'],
     price: 150000, rating: 4.7, reviews: 18, experience: '2 năm kinh nghiệm',
     university: 'ĐH Khoa học Tự nhiên', featured: false, verified: false,

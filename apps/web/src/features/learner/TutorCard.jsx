@@ -1,11 +1,12 @@
 import { ArrowUpRight, BadgeCheck, Bookmark, Clock3, MapPin, Star } from 'lucide-react';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
-import Button from '../../components/Button.jsx';
+import { Link } from 'react-router-dom';
+import { tutorHours } from '../../data/tutorProfiles.js';
 
 const money = (value) => new Intl.NumberFormat('vi-VN').format(value);
 
-export default function TutorCard({ tutor, saved, onSave, onOpen }) {
+export default function TutorCard({ tutor, saved, onSave }) {
   return (
     <article className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''}`}>
       <div className="tutor-card__top">
@@ -31,12 +32,12 @@ export default function TutorCard({ tutor, saved, onSave, onOpen }) {
 
       <div className="tutor-card__facts">
         <span><MapPin size={16} aria-hidden="true" />{tutor.location}</span>
-        <span><Clock3 size={16} aria-hidden="true" />{tutor.availability.join(' · ')}</span>
+        <span><Clock3 size={16} aria-hidden="true" />{tutorHours(tutor)}</span>
       </div>
 
       <div className="tutor-card__bottom">
         <div className="tutor-card__fee"><strong>{money(tutor.price)}đ</strong><span>/ buổi</span></div>
-        <Button variant={tutor.featured ? 'primary' : 'secondary'} size="sm" onClick={() => onOpen(tutor)}>Xem hồ sơ <ArrowUpRight size={16} aria-hidden="true" /></Button>
+        <Link className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`} to={`/tutors/${tutor.id}`}>Xem hồ sơ <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </article>
   );

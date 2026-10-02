@@ -1,5 +1,21 @@
 # TutorNearMe — Product spec và kế hoạch frontend
 
+## Learner Search UI update
+
+- Profile request selection: môn, cấp độ (tùy chọn), hình thức và khu vực dùng button nhiều lựa chọn, đồng bộ với bản tóm tắt trong form; bỏ một lựa chọn trong form cũng bỏ trạng thái ở hồ sơ. Học tại nhà cần khu vực; online không bắt buộc khu vực.
+- Lịch tuần cố định 7 cột ngày, 20 hàng 45 phút từ 07:00 đến 22:00. Chỉ ô nằm hoàn toàn trong lịch rảnh mock được chọn. Chọn nhiều ô, gộp liền nhau trong cùng ngày, giữ riêng ô cách nhau/khác ngày và tách lại khi bỏ ô giữa.
+- Form không yêu cầu nhập lại môn/lịch/hình thức/khu vực, chỉ nhập mục tiêu. Request local giữ đầy đủ các lựa chọn và lịch đã gộp; chuỗi tóm tắt vẫn hỗ trợ request cũ. `/requests/new` đưa về form trong profile đúng gia sư, giữ subject/goal query khi có.
+
+- Thẻ Search hiển thị giờ cụ thể từ `tutors.js.schedule` (ví dụ `17h–21h`); các nhóm sáng/chiều/tối/cuối tuần tiếp tục dùng cho bộ lọc. Nút Xem hồ sơ mở `/tutors/:id` thay cho quick-view modal.
+- Hồ sơ gia sư bám cấu trúc `reference/figma/learner/1A Tutor Detail + Request.png`: thông tin, học phí, giới thiệu/phương pháp, môn/cấp độ, lịch tuần và khu vực ở trái; form gửi yêu cầu và review ở phải. Dùng cùng LearnerHeader, token và Nunito/Nunito Sans với Search. Chọn lịch điền form; gửi tạo yêu cầu local và mở trang trạng thái hiện có. Chi tiết bổ sung và review đều là dữ liệu demo.
+
+- `/learner/search` giữ hero của Learner landing; header dùng chung public chrome, giữ sticky/blur và hiển thị Tìm gia sư, Góc phụ huynh, Trở thành Gia Sư, avatar/username và Đăng xuất.
+- Avatar mở `/learner/dashboard`: hồ sơ cá nhân, địa chỉ, thống kê yêu cầu, lịch đã xác nhận và gia sư đã lưu. Default Auth destination vẫn là `/learner/search`.
+- Dashboard cho phép sửa họ tên, loại người học/phụ huynh, email, điện thoại và địa chỉ dạng văn bản; có Lưu/Hủy, kiểm tra định dạng/trùng thông tin tài khoản demo. Username giữ nguyên. Sửa email/điện thoại sẽ bỏ trạng thái verified tương ứng; chưa triển khai xác minh lại tại dashboard.
+- Hồ sơ cập nhật lưu trong mock auth theo account ID, phản ánh ngay trên header và giữ sau tải lại/đăng nhập lại. Giữ chế độ localStorage/sessionStorage của phiên đăng nhập; chưa đồng bộ thiết bị. Gia sư đã lưu và yêu cầu sử dụng các mock storage key hiện có, chưa phân tách theo account.
+- Thanh tìm kiếm nhanh nằm dưới hero, không có “Thêm bộ lọc”. Checkbox bên trái chọn nhiều môn, khu vực, thời gian rảnh: OR trong cùng nhóm, AND giữa các nhóm; đồng bộ với thanh lọc nhanh.
+- Khung “Bản đồ gia sư gần bạn” mở `/learner/map`, cho chọn hai gia sư để xem vị trí và khoảng cách **minh họa**. Không geolocation, địa chỉ thực, map API hoặc distance ranking. Các thẻ kết quả và phần hỗ trợ bên dưới giữ nguyên chức năng hiện có.
+
 ## Auth V4 update (implemented)
 
 - One shared login route `/login` resolves the demo role from the mock auth layer; Login has no role selector. Public registration is learner/parent at `/register` and tutor at `/tutor/register`; Admin has no public registration.
@@ -12,6 +28,10 @@
 Tài liệu này gộp scope, requirements, ba role flow, backlog, từ vựng dữ liệu và checklist bàn giao. [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) giữ đề bài gốc; [`SCREEN_INVENTORY.md`](../screens/SCREEN_INVENTORY.md) giữ ID màn hình ổn định. Nội dung đã gộp được bảo tồn nguyên văn tại [`PROJECT_HISTORY.md`](../archive/PROJECT_HISTORY.md).
 
 ## Phạm vi hiện tại
+
+Tutor profile/header update (2026-10-03): header workspace có icon Đăng xuất màu đỏ bên phải username, dùng logout của auth demo và về `/login`. Hồ sơ gia sư thêm thời lượng mỗi buổi, chọn 45 hoặc 90 phút; hiển thị trong preview và persist cùng hồ sơ khi bấm Lưu hồ sơ demo. Hồ sơ cũ chưa có trường này mặc định 45 phút. Lựa chọn không đổi độ dài ô 45 phút của bảng lịch, không sửa các buổi dạy đã xác nhận.
+
+Tutor schedule update: gộp lịch rảnh/lịch dạy ở `/tutor/timetable`, thời khóa biểu 20 tiết × 45 phút từ 07:00 tới 22:00. Người dùng thêm/xóa lịch rảnh ở ô chưa có buổi dạy và bấm Lưu lịch để persist; Hủy thay đổi bỏ draft. Chấp nhận yêu cầu học từ dashboard hoặc detail tạo buổi dạy bằng cùng frontend state; payload proposal demo xác định ngày/giờ, validation tránh trùng buổi dạy và duplicate accept. Slot đã đặt không cho bật/tắt availability. Bảng và preview dashboard dùng cùng nguồn state. Đây là mô phỏng frontend, chưa phải scheduling service hoặc quy tắc matching production.
 
 **Frontend-only interactive prototype** dùng mock data và local frontend state. Tập trung vào UI, navigation, responsive, validation phía client và tương tác có thể thử. Trạng thái yêu cầu, hồ sơ gia sư, lịch/buổi học và review chỉ phục vụ hiển thị demo; chưa phải quy tắc nghiệp vụ cuối cùng. Không triển khai auth/authorization backend, API thật, database, ORM, migration hoặc transaction.
 
@@ -43,6 +63,8 @@ MVP đề bài có auth cơ bản và quyền theo role; Auth V4 hiện mô ph�
 Yêu cầu cũ về server validation, API error handling, server logging và role authorization được lưu trong lịch sử. Chúng **không phải công việc implementation của frontend-only batch**.
 
 ## Ngoài phạm vi ban đầu / phase 2
+
+Theo yêu cầu user ngày 2026-10-03, Tutor workspace bổ sung `/tutor/map` để xem các lớp đang chờ trên bản đồ minh họa và mở yêu cầu tương ứng. Chỉ dùng mock/local state; vị trí, khoảng cách là dữ liệu demo. Nhà cung cấp Maps API và quy tắc matching thật vẫn UNKNOWN, chưa triển khai.
 
 - Map thật, geocoding, tọa độ và distance matching/ranking nâng cao. Landing hiện chỉ có bản đồ **minh họa local state** theo finalized reference; không dùng map API.
 - Realtime chat, learning packages, payment, student-card verification tự động.
