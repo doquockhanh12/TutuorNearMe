@@ -2,6 +2,8 @@
 
 ID được giữ ổn định. **MVP** là mức ưu tiên sản phẩm, **Trạng thái** là mức triển khai hiện tại; Yes không có nghĩa đã có page riêng. Route chính xác nằm trong [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), behavior trong [PRODUCT_SPEC.md](../planning/PRODUCT_SPEC.md).
 
+Learner/Tutor là active core batch: current implementation/behavior ưu tiên, Figma chỉ historical/reference evidence trừ parity cụ thể do user yêu cầu. Admin là future phase, vẫn giữ active Admin Figma structural evidence đến khi user duyệt reference mới. Một frame Figma không có nghĩa screen đã implement; trạng thái Planned của các màn Admin chưa triển khai giữ nguyên.
+
 ## Learner / Parent
 
 | ID | Screen | MVP | Trạng thái / route |
@@ -43,7 +45,7 @@ L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng
 | T15 | Tìm học viên mới | Approved demo extension | Implemented `/tutor/find-students` |
 | T16 | Tìm lớp gần tôi | Approved demo extension | Implemented `/tutor/map`, bản đồ minh họa |
 
-T03 giữ grouping dashboard Figma, dùng header workspace với map/tổng quan/avatar/logout. Sidebar hiện có 9 mục; nhãn chưa có route không phải page đã implement. Preview Sáng/Chiều/Tối chỉ đọc lịch đã lưu và link tới timetable, không chỉnh 21 checkbox tại dashboard. T08/T12 dùng grid 7 ngày × 20 tiết 45 phút từ 07:00–22:00. `/tutor/availability` và `/tutor/lessons` chỉ là protected redirects.
+T03 hiện dùng header workspace với map/tổng quan/avatar/logout và grouping đã phát triển từ Figma cũ; đây là mô tả current implementation, không phải chỉ thị restore Figma. Sidebar hiện có 9 mục; nhãn chưa có route không phải page đã implement. Preview Sáng/Chiều/Tối chỉ đọc lịch đã lưu và link tới timetable, không chỉnh 21 checkbox tại dashboard. T08/T12 dùng grid 7 ngày × 20 tiết 45 phút từ 07:00–22:00. `/tutor/availability` và `/tutor/lessons` chỉ là protected redirects.
 
 ## Admin
 

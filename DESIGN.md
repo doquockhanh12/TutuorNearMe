@@ -7,7 +7,15 @@ TutorNearMe hiện là **frontend-only interactive prototype**. Các finalized r
 - [`reference/final/tutor/`](reference/final/tutor/) — landing tuyển gia sư `/tutor`, **không phải** Tutor Dashboard.
 - [`reference/final/auth-v4/`](reference/final/auth-v4/) — appearance Login/Register/Phone modal. Behavior React theo [`PRODUCT_SPEC.md`](docs/planning/PRODUCT_SPEC.md); route và provider data trong static không ghi đè quyết định mới.
 
-Chúng quy định visual family, typography, nhịp spacing, màu và interaction. Giữ khác biệt sắc độ giữa từng reference khi cần đạt visual parity; chỉ chuẩn hóa token khi không làm thay đổi giao diện. Figma là nguồn **cấu trúc**: xem [`FIGMA_ANALYSIS.md`](docs/design/FIGMA_ANALYSIS.md) để biết bằng chứng, giới hạn và các mục `UNKNOWN`.
+Chúng quy định visual family, typography, nhịp spacing, màu và interaction cho các trang tương ứng. Giữ khác biệt sắc độ giữa từng final reference khi cần đạt visual parity; chỉ chuẩn hóa token khi không làm thay đổi giao diện. Policy Figma riêng theo role nằm dưới đây; finalized visual references không bị loại bỏ bởi policy này.
+
+## Policy Figma theo role
+
+- **Learner / Tutor:** current React implementation + current product behavior là implementation source of truth, theo latest explicit user instruction/current batch prompt, PRODUCT_SPEC và ARCHITECTURE. Figma là historical structural evidence / optional reference, không phải structural contract mặc định. Không tự restore old layout/navigation/sidebar/scheduling split/section hierarchy/interaction/mock data. Chỉ quay lại parity cho màn hoặc phần cụ thể khi user yêu cầu rõ.
+- **Admin:** Admin Figma là primary structural reference cho future Admin screens cho đến khi user phê duyệt Admin structure/reference mới. Dùng sidebar/topbar, information hierarchy/grouping, table/filter, detail panel và moderation/approval workflow composition; không khóa palette, font, placeholder icons, x/y, exact desktop dimensions hoặc mock content cũ.
+- Admin vẫn dùng Nunito/Nunito Sans, Lucide, semantic tokens và current brand colors. Figma evidence không tự chứng minh feature đã implement và không ghi đè runtime architecture/routes.
+
+[`FIGMA_ANALYSIS.md`](docs/design/FIGMA_ANALYSIS.md) giữ evidence của cả ba role; thứ tự nguồn chi tiết nằm trong [`AGENTS.md`](AGENTS.md). Không suy policy của một role sang role khác.
 
 Hệ **Editorial Utility xanh rêu đã DEPRECATED**. Bản gốc được bảo tồn trong [`PROJECT_HISTORY.md`](docs/archive/PROJECT_HISTORY.md). Không dùng lại `#2E5B46`, `#1F2B25`, `#47534C`, Pine/Dark Pine hoặc moss/olive làm màu chính cho hero, navigation, CTA hay surface. Green vẫn dùng đúng nghĩa cho success, verified và available.
 
@@ -27,9 +35,9 @@ Hệ **Editorial Utility xanh rêu đã DEPRECATED**. Bản gốc được bảo
 | Learner / Parent | Consumer top navigation. Các trang app dùng `LearnerHeader` với avatar/username và Đăng xuất; không dùng header marketing chưa đăng nhập. Search dùng hero Learner, hai cột hỗ trợ trái/phải chung nền trắng/viền/bo góc/padding. Hồ sơ, dashboard và yêu cầu dùng cùng font/token. |
 | Tutor public `/tutor` | Landing tuyển gia sư: cơ hội dạy, yêu cầu phù hợp, minh họa thu nhập, tạo hồ sơ, lịch rảnh và sự riêng tư. |
 | Tutor workspace | Sidebar/topbar riêng; tập trung yêu cầu chờ, buổi học sắp tới, lịch rảnh và trạng thái. Mật độ vừa, thao tác hiệu quả. |
-| Admin | Chưa có finalized reference. Dùng Nunito/Nunito Sans và token chung với cường độ màu thấp hơn; bảng, bộ lọc, trạng thái, duyệt hồ sơ và xử lý vấn đề phải scan nhanh. Không sao chép bố cục landing. |
+| Admin | Chưa có newer approved Admin reference: future screens tiếp tục dùng Admin Figma làm structural reference. Appearance dùng Nunito/Nunito Sans và current tokens; bảng/filter/status/detail phải scan nhanh. Không sao chép palette/font/icon placeholder hoặc bố cục landing. |
 
-Không ép ba vai trò vào một app shell. Dùng shared primitives khi behavior và visual thực sự giống nhau. Các màn chưa có reference phải dựa vào [`SCREEN_INVENTORY.md`](docs/screens/SCREEN_INVENTORY.md), [`PRODUCT_SPEC.md`](docs/planning/PRODUCT_SPEC.md) và structural Figma.
+Không ép ba vai trò vào một app shell. Dùng shared primitives khi behavior và visual thực sự giống nhau. Màn Learner/Tutor mới dựa vào current role shell, PRODUCT_SPEC, ARCHITECTURE và screen inventory; không mặc định phục hồi Figma cũ. Màn Admin tương lai dùng screen inventory/product requirements và Admin Figma structure, cùng current visual system.
 
 ## Implementation và responsive
 

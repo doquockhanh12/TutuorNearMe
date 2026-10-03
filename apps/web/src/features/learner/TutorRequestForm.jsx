@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import useDemoStorage from '../../hooks/useDemoStorage.js';
 import { initialLearnerRequests } from '../../data/learner.js';
 
-import { mergeSelectedSlots, scheduleLabel } from './profileSelection.js';
+import { concreteScheduleLabel, mergeSelectedSlots, resolveWeeklyRanges, scheduleLabel } from './profileSelection.js';
 
 function SelectedGroup({ title, items, target, onRemove, optional = false }) {
   return <fieldset className="profile-selection-summary"><legend>{title}{optional ? ' (tùy chọn)' : ' *'}</legend>{items.length ? <div>{items.map((item) => <button type="button" key={item.key} onClick={() => onRemove(item.key)} aria-label={`Bỏ ${item.label}`}>{item.label}<X size={14} aria-hidden="true" /></button>)}</div> : <a href={`#${target}`}>Chọn {title.toLocaleLowerCase('vi-VN')} trong hồ sơ</a>}</fieldset>;
@@ -23,7 +23,8 @@ export default function TutorRequestForm({ tutor, selection, onToggle, onRemoveR
     event.preventDefault();
     if (!ready) return;
     const id = `demo-${Date.now()}`;
-    setRequests([...requests, { id, tutorId: tutor.id, subjects: selection.subjects, subject: selection.subjects.join(', '), levels: selection.levels, timeRanges: ranges, schedule: ranges.map(scheduleLabel).join('; '), formats: selection.formats, format: selection.formats.join(', '), areas: selection.areas, goal: goal.trim(), status: 'Chờ phản hồi' }]);
+    const proposals = resolveWeeklyRanges(ranges);
+    setRequests([...requests, { id, tutorId: tutor.id, subjects: selection.subjects, subject: selection.subjects.join(', '), levels: selection.levels, timeRanges: ranges, proposals, schedule: proposals.map(concreteScheduleLabel).join('; '), weeklySchedule: ranges.map(scheduleLabel).join('; '), formats: selection.formats, format: selection.formats.join(', '), areas: selection.areas, goal: goal.trim(), status: 'Chờ phản hồi' }]);
     navigate(`/requests/${id}`);
   };
   return <form className="profile-request" id="profile-request" onSubmit={submit}>

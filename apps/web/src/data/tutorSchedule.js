@@ -24,6 +24,9 @@ export const requestProposals = {
   'req-3': { days: [0, 2], start: 1140, end: 1230 },
 };
 export function proposedLessons(request, dates = weekDates()) {
+  if (Array.isArray(request.proposals)) {
+    return request.proposals.map((proposal, index) => ({ id: `request-${request.id}-${proposal.date}-${proposal.start}-${index}`, requestId: request.id, date: proposal.date, start: proposal.start, end: proposal.end, subject: request.subject, learner: request.learner, place: request.area, status: 'confirmed' }));
+  }
   const proposal = requestProposals[request.id];
   if (!proposal) return [];
   return proposal.days.map((day) => ({ id: `request-${request.id}-${localDateKey(dates[day])}`, requestId: request.id, date: localDateKey(dates[day]), start: proposal.start, end: proposal.end, subject: request.subject, learner: request.learner, place: request.area, status: 'confirmed' }));

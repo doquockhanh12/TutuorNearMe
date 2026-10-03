@@ -1,6 +1,12 @@
 # TutorNearMe — Preserved Figma Analysis for Codex
 
-> **Evidence archive:** this file preserves confirmed findings from the original structural Figma. It does not define current implementation policy, routes, colors or scheduling rules. Use root `AGENTS.md`, `DESIGN.md`, `docs/planning/PRODUCT_SPEC.md` and `docs/architecture/ARCHITECTURE.md` for current decisions. Frame names, metadata, measured styles and evidence labels below remain historical observations; they are not instructions to restore old UI.
+> **Evidence archive — role-dependent Figma usage:** this file preserves the confirmed Figma findings for all three roles. Learner/Tutor findings are historical/reference evidence unless the user explicitly requests parity for a specific screen or part. Admin findings remain active structural evidence for future Admin implementation until superseded by a newer user-approved Admin structure/reference. The archive preserves evidence; its role-specific authority is defined by current `AGENTS.md`, `DESIGN.md`, `PRODUCT_SPEC.md` and `ARCHITECTURE.md`.
+
+## Current policy note
+
+- **Learner / Tutor:** current React + current product behavior, governed by latest user requirements, current PRODUCT_SPEC and ARCHITECTURE, take precedence over old Figma structure. Do not automatically restore old layout, navigation, sidebar, scheduling split, section hierarchy, interaction or mock data. Older “Preserve”, “Use”, structural recommendations and component suggestions in these findings are historical reasoning, not active implementation instructions. Use them for reference/comparison or explicitly requested, scoped Figma parity only.
+- **Admin:** preserve and use the Admin evidence as the primary structural reference for future screens without a newer approved Admin reference. It guides sidebar/topbar, hierarchy/grouping, table/filter patterns, detail panels, moderation/approval workflow composition and operational patterns. Do not invalidate it based on the Learner/Tutor policy.
+- Admin Figma does not lock old palette, typography, placeholder icons, exact coordinates/desktop dimensions or outdated mock content. Use current TutorNearMe Nunito/Nunito Sans, Lucide, semantic tokens and brand colors. Structural evidence does not establish implemented routes or final backend business rules.
 
 ## Evidence labels
 
@@ -21,15 +27,14 @@ Existing Admin findings below are `DIRECT_FIGMA_MCP`. Learner and Tutor visual f
 
 The user-provided exported frame images are preserved under `reference/figma/{learner,tutor,admin}/`. The original brief and three-role flow image are under `reference/brief/`; finalized visual references remain under `reference/final/`.
 
-> Source priority for this document:
+> Evidence-confidence priority for this document (not implementation source-of-truth order):
 > 1. `DIRECT_FIGMA_MCP` for page IDs, confirmed frame names/dimensions, and measured Admin styles.
 > 2. `EXPORTED_FIGMA_IMAGE` for visual compositions and details not preserved by the metadata reads.
 > 3. `PROJECT_DOCS` for intended flows, screen IDs, and constraints.
 > 4. `UNKNOWN` for anything not established by these sources; do not infer it.
 >
-> Important: the existing Figma is a **structural reference**, not a final visual specification.
-> Preserve layout hierarchy, information grouping, navigation patterns, and useful interaction patterns.
-> Do **not** treat current colors, typography, icon placeholders, decoration, or exact pixel dimensions as locked.
+> Learner/Tutor Figma: historical/reference evidence; no default structural contract or automatic restore. Admin Figma: active structural reference until a newer Admin structure is user-approved.
+> For future Admin work, use hierarchy, grouping, navigation, table/detail and workflow patterns within current product requirements. Do not treat old colors, typography, icon placeholders, decoration or exact pixel dimensions as locked.
 
 ---
 
@@ -669,7 +674,7 @@ Sidebar labels may reference some of these areas, but a navigation label is not 
 
 # 7. Implementation guidance
 
-Current design and implementation rules live in [`DESIGN.md`](../../DESIGN.md), [`AGENTS.md`](../../AGENTS.md) and [`PRODUCT_SPEC.md`](../planning/PRODUCT_SPEC.md). Use this file for Figma evidence only. Older palette, placeholder icons, separate scheduling screens and Figma grid dimensions must not override the current React prototype decisions.
+Current role-aware rules live in [`AGENTS.md`](../../AGENTS.md), [`DESIGN.md`](../../DESIGN.md), [`PRODUCT_SPEC.md`](../planning/PRODUCT_SPEC.md) and [`ARCHITECTURE.md`](../architecture/ARCHITECTURE.md). Learner/Tutor implementation wins unless user explicitly requests scoped Figma parity. Admin evidence remains the structural reference for future Admin work until superseded by a newer user-approved Admin structure; existing Admin React is reused where compatible. No Figma finding overrides runtime routes or locks the old visual styling.
 
 ---
 # 13. Source-confidence note

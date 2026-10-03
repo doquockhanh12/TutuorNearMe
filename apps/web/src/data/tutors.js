@@ -9,7 +9,7 @@ export const tutors = [
     intro: 'Giúp học sinh xây nền tảng vững chắc qua cách giải thích gần gũi và lộ trình học rõ ràng.',
   },
   {
-    id: 'quoc-bao', name: 'Trần Quốc Bảo', initials: 'QB', avatarTone: 'coral',
+    id: 'quoc-bao', accountId: 'demo-tutor', name: 'Trần Gia Bảo', initials: 'GB', avatarTone: 'coral',
     schedule: [{ days: [1, 3, 4], start: '18:00', end: '21:00' }, { days: [5], start: '09:00', end: '12:00' }],
     subjects: ['Tiếng Anh', 'IELTS'], location: 'Thủ Đức', availability: ['Buổi tối', 'Buổi sáng', 'Cuối tuần'],
     price: 220000, rating: 4.9, reviews: 36, experience: '4 năm kinh nghiệm',

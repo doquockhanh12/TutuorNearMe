@@ -1,5 +1,11 @@
 # TutorNearMe — Product spec và kế hoạch frontend
 
+## Implementation priority và policy Figma
+
+- **Active core batch:** hoàn thiện Learner/Tutor vertical slice theo latest user requirements, current behavior, PRODUCT_SPEC, ARCHITECTURE và React hiện tại. Learner/Tutor Figma chỉ historical/reference evidence; không tự restore structure cũ. Parity chỉ áp dụng cho màn/phần user yêu cầu rõ.
+- **Admin:** planned future phase, vẫn thuộc product và giữ nguyên requirements/flow/inventory. Dashboard demo hiện có không có nghĩa Admin đã hoàn thiện. Admin Figma vẫn là active structural reference cho future Admin work cho đến khi user duyệt Admin structure/reference mới; appearance dùng current TutorNearMe visual system.
+- Chi tiết thứ tự nguồn theo role tại AGENTS.md; Figma không tự thay runtime architecture hoặc tạo trạng thái Implemented.
+
 ## Learner / Parent — behavior hiện hành
 
 - Profile request selection: môn, cấp độ (tùy chọn), hình thức và khu vực dùng button nhiều lựa chọn, đồng bộ với bản tóm tắt trong form; bỏ một lựa chọn trong form cũng bỏ trạng thái ở hồ sơ. Học tại nhà cần khu vực; online không bắt buộc khu vực.
@@ -7,7 +13,7 @@
 - Form không yêu cầu nhập lại môn/lịch/hình thức/khu vực, chỉ nhập mục tiêu. Request local giữ đầy đủ các lựa chọn và lịch đã gộp; chuỗi tóm tắt vẫn hỗ trợ request cũ. `/requests/new` đưa về form trong profile đúng gia sư, giữ subject/goal query khi có.
 
 - Thẻ Search hiển thị giờ cụ thể từ `tutors.js.schedule` (ví dụ `17h–21h`); các nhóm sáng/chiều/tối/cuối tuần tiếp tục dùng cho bộ lọc. Nút Xem hồ sơ mở `/tutors/:id` thay cho quick-view modal.
-- Hồ sơ gia sư bám cấu trúc `reference/figma/learner/1A Tutor Detail + Request.png`: thông tin, học phí, giới thiệu/phương pháp, môn/cấp độ, lịch tuần và khu vực ở trái; form gửi yêu cầu và review ở phải. Dùng cùng LearnerHeader, token và Nunito/Nunito Sans với Search. Chọn lịch điền form; gửi tạo yêu cầu local và mở trang trạng thái hiện có. Chi tiết bổ sung và review đều là dữ liệu demo.
+- Hồ sơ gia sư hiện có thông tin, học phí, giới thiệu/phương pháp, môn/cấp độ, lịch tuần và khu vực ở trái; form gửi yêu cầu và review ở phải. Layout đã phát triển từ `reference/figma/learner/1A Tutor Detail + Request.png`, nay current implementation/behavior là nguồn thực thi, không phải hợp đồng parity với export cũ. Dùng cùng LearnerHeader, token và Nunito/Nunito Sans với Search. Chọn lịch điền form; gửi tạo yêu cầu local và mở trang trạng thái hiện có. Chi tiết bổ sung và review đều là dữ liệu demo.
 
 - `/learner/search` giữ hero của Learner landing. Search, profile, dashboard, map và request list/detail dùng chung LearnerHeader: sticky/blur, Tìm gia sư, Góc phụ huynh, Trở thành Gia Sư, avatar/username và Đăng xuất. Header public Login/Register không được thay phiên hiển thị của các trang app.
 - Avatar mở `/learner/dashboard`: hồ sơ cá nhân, địa chỉ, thống kê yêu cầu, lịch đã xác nhận và gia sư đã lưu. Default Auth destination vẫn là `/learner/search`.
@@ -83,7 +89,8 @@ Nếu tính năng mới không hỗ trợ trực tiếp core flow, ghi vào back
 
 | Ưu tiên | Việc cần theo dõi |
 |---|---|
-| Core | Hoàn thiện Learner, Tutor, Admin flow theo screen inventory; responsive và visual QA; Auth V4 mock frontend flow đã implement. |
+| Active core batch | Hoàn thiện Learner/Tutor vertical slice theo current behavior và screen inventory; responsive/visual QA; Auth V4 mock frontend flow đã implement. |
+| Admin future phase | Giữ Admin product flow và inventory; triển khai sau theo Admin Figma structural evidence + current visual system, khi user ưu tiên phase Admin. Chưa completed. |
 | Sau core | Map thật, verification mở rộng, chat, gói học, distance matching; không tự đưa vào prototype. |
 | Quyết định nghiệp vụ còn mở | Role/auth model, request/lesson lifecycle, tutor approval và location model: chỉ mô phỏng state UI cho đến khi user chốt. |
 | Bàn giao môn học | Requirement, user flow, wireframe/UI design, GitHub repository, slide, demo URL. |

@@ -48,7 +48,7 @@ apps/web/src/
 - [`PRODUCT_SPEC.md`](docs/planning/PRODUCT_SPEC.md): behavior đã chốt và backlog.
 - [`ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md): routes, source và mock persistence hiện tại.
 - [`SCREEN_INVENTORY.md`](docs/screens/SCREEN_INVENTORY.md): ID, MVP và trạng thái từng màn.
-- [`FIGMA_ANALYSIS.md`](docs/design/FIGMA_ANALYSIS.md): evidence Figma, không phải chỉ dẫn phục hồi UI cũ.
+- [`FIGMA_ANALYSIS.md`](docs/design/FIGMA_ANALYSIS.md): preserved evidence; Learner/Tutor không tự restore Figma cũ, Admin Figma vẫn là active structural reference cho phase Admin sau này. Policy chi tiết theo role tại AGENTS/DESIGN.
 - [`PROJECT_HISTORY.md`](docs/archive/PROJECT_HISTORY.md): archive không có hiệu lực implementation.
 
 `reference/final/` lưu static visual reference; `reference/figma/` lưu export cấu trúc; `reference/brief/` giữ nguồn đề bài. Sáu hồ sơ gia sư gốc ở `src/data/tutors.js`; `public.js` chuyển chúng sang dạng landing.
