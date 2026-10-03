@@ -43,8 +43,8 @@ Sử dụng nguồn theo thứ tự ưu tiên:
 
 1. Yêu cầu mới nhất của user.
 2. `AGENTS.md`
-3. `reference/final/homepage/`, `reference/final/learner/`, `reference/final/tutor/` cho appearance của các trang tương ứng.
-4. `DESIGN.md` hiện hành.
+3. `reference/final/homepage/`, `reference/final/learner/`, `reference/final/tutor/`, `reference/final/auth-v4/` cho appearance của các trang tương ứng. README bên trong reference chỉ mô tả bản static; route, scope và behavior React lấy từ tài liệu hiện hành.
+4. `DESIGN.md` hiện hành. Figma/reference cũ không ghi đè quyết định mới đã lưu tại `docs/planning/PRODUCT_SPEC.md`.
 5. `docs/design/FIGMA_ANALYSIS.md` cho cấu trúc Figma đã xác nhận.
 6. `docs/screens/SCREEN_INVENTORY.md` và role flow trong `docs/planning/PRODUCT_SPEC.md`.
 7. Các tài liệu planning/reference khác.

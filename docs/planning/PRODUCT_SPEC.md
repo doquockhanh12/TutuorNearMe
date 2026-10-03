@@ -1,6 +1,6 @@
 # TutorNearMe — Product spec và kế hoạch frontend
 
-## Learner Search UI update
+## Learner / Parent — behavior hiện hành
 
 - Profile request selection: môn, cấp độ (tùy chọn), hình thức và khu vực dùng button nhiều lựa chọn, đồng bộ với bản tóm tắt trong form; bỏ một lựa chọn trong form cũng bỏ trạng thái ở hồ sơ. Học tại nhà cần khu vực; online không bắt buộc khu vực.
 - Lịch tuần cố định 7 cột ngày, 20 hàng 45 phút từ 07:00 đến 22:00. Chỉ ô nằm hoàn toàn trong lịch rảnh mock được chọn. Chọn nhiều ô, gộp liền nhau trong cùng ngày, giữ riêng ô cách nhau/khác ngày và tách lại khi bỏ ô giữa.
@@ -9,12 +9,13 @@
 - Thẻ Search hiển thị giờ cụ thể từ `tutors.js.schedule` (ví dụ `17h–21h`); các nhóm sáng/chiều/tối/cuối tuần tiếp tục dùng cho bộ lọc. Nút Xem hồ sơ mở `/tutors/:id` thay cho quick-view modal.
 - Hồ sơ gia sư bám cấu trúc `reference/figma/learner/1A Tutor Detail + Request.png`: thông tin, học phí, giới thiệu/phương pháp, môn/cấp độ, lịch tuần và khu vực ở trái; form gửi yêu cầu và review ở phải. Dùng cùng LearnerHeader, token và Nunito/Nunito Sans với Search. Chọn lịch điền form; gửi tạo yêu cầu local và mở trang trạng thái hiện có. Chi tiết bổ sung và review đều là dữ liệu demo.
 
-- `/learner/search` giữ hero của Learner landing; header dùng chung public chrome, giữ sticky/blur và hiển thị Tìm gia sư, Góc phụ huynh, Trở thành Gia Sư, avatar/username và Đăng xuất.
+- `/learner/search` giữ hero của Learner landing. Search, profile, dashboard, map và request list/detail dùng chung LearnerHeader: sticky/blur, Tìm gia sư, Góc phụ huynh, Trở thành Gia Sư, avatar/username và Đăng xuất. Header public Login/Register không được thay phiên hiển thị của các trang app.
 - Avatar mở `/learner/dashboard`: hồ sơ cá nhân, địa chỉ, thống kê yêu cầu, lịch đã xác nhận và gia sư đã lưu. Default Auth destination vẫn là `/learner/search`.
 - Dashboard cho phép sửa họ tên, loại người học/phụ huynh, email, điện thoại và địa chỉ dạng văn bản; có Lưu/Hủy, kiểm tra định dạng/trùng thông tin tài khoản demo. Username giữ nguyên. Sửa email/điện thoại sẽ bỏ trạng thái verified tương ứng; chưa triển khai xác minh lại tại dashboard.
 - Hồ sơ cập nhật lưu trong mock auth theo account ID, phản ánh ngay trên header và giữ sau tải lại/đăng nhập lại. Giữ chế độ localStorage/sessionStorage của phiên đăng nhập; chưa đồng bộ thiết bị. Gia sư đã lưu và yêu cầu sử dụng các mock storage key hiện có, chưa phân tách theo account.
 - Thanh tìm kiếm nhanh nằm dưới hero, không có “Thêm bộ lọc”. Checkbox bên trái chọn nhiều môn, khu vực, thời gian rảnh: OR trong cùng nhóm, AND giữa các nhóm; đồng bộ với thanh lọc nhanh.
-- Khung “Bản đồ gia sư gần bạn” mở `/learner/map`, cho chọn hai gia sư để xem vị trí và khoảng cách **minh họa**. Không geolocation, địa chỉ thực, map API hoặc distance ranking. Các thẻ kết quả và phần hỗ trợ bên dưới giữ nguyên chức năng hiện có.
+- Cột hỗ trợ bên phải Search có chung nền trắng, viền, bo góc và padding với cột lọc trái; chứa map, ba bước và thông tin minh bạch. Khung map mở `/learner/map`, cho chọn hai gia sư để xem vị trí và khoảng cách **minh họa**. Không geolocation, địa chỉ thực, map API hoặc distance ranking.
+- Trong My Requests, nút “Tạo yêu cầu mới” chỉ xuất hiện khi mở chi tiết một request và dẫn tới form của đúng gia sư (`/requests/new?tutor=<id>`); không hiển thị ở danh sách `/requests`.
 
 ## Auth V4 update (implemented)
 
@@ -25,7 +26,7 @@
 - Google’s mock payload contains the approved V4 name and email and marks that email verified. Facebook’s payload contains only the approved V4 name; it does not generate an email or phone. Phone OTP uses `123456`, and a verified phone can be edited, which clears verification.
 - After Google/Facebook/Phone verification, the registration page hides the entire quick-registration area and its divider. Password and confirmation remain required for every new account. Tutor subject choices follow the approved list, including DSA and `Khác`, with a conditional custom field.
 
-Tài liệu này gộp scope, requirements, ba role flow, backlog, từ vựng dữ liệu và checklist bàn giao. [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) giữ đề bài gốc; [`SCREEN_INVENTORY.md`](../screens/SCREEN_INVENTORY.md) giữ ID màn hình ổn định. Nội dung đã gộp được bảo tồn nguyên văn tại [`PROJECT_HISTORY.md`](../archive/PROJECT_HISTORY.md).
+Tài liệu này là nguồn behavior sản phẩm hiện hành. [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) giữ đề bài gốc; [`SCREEN_INVENTORY.md`](../screens/SCREEN_INVENTORY.md) giữ ID/MVP và mức triển khai; [`ARCHITECTURE.md`](../architecture/ARCHITECTURE.md) giữ routes, source và giới hạn dữ liệu. Không suy ra behavior mới từ archive.
 
 ## Phạm vi hiện tại
 
@@ -46,8 +47,6 @@ Tutor schedule update: gộp lịch rảnh/lịch dạy ở `/tutor/timetable`, 
 Các flow trên mô tả **mục tiêu UI**, không xác nhận logic server. Màn nào chưa có route vẫn là backlog; xem [`ARCHITECTURE.md`](../architecture/ARCHITECTURE.md) để phân biệt implemented với planned.
 
 ## Yêu cầu chức năng theo vai trò
-
-Trong Learner My Requests, nút “Tạo yêu cầu mới” chỉ xuất hiện khi mở chi tiết một request. Nút dẫn tới form của đúng gia sư trong request (`/requests/new?tutor=<id>`); không hiển thị ở danh sách `/requests`.
 
 | Vai trò | UI cần có trong phạm vi core |
 |---|---|
@@ -70,7 +69,7 @@ Yêu cầu cũ về server validation, API error handling, server logging và ro
 
 Theo yêu cầu user ngày 2026-10-03, Tutor workspace bổ sung `/tutor/map` để xem các lớp đang chờ trên bản đồ minh họa và mở yêu cầu tương ứng. Chỉ dùng mock/local state; vị trí, khoảng cách là dữ liệu demo. Nhà cung cấp Maps API và quy tắc matching thật vẫn UNKNOWN, chưa triển khai.
 
-- Map thật, geocoding, tọa độ và distance matching/ranking nâng cao. Landing hiện chỉ có bản đồ **minh họa local state** theo finalized reference; không dùng map API.
+- Map thật, geocoding, tọa độ thực và distance matching/ranking nâng cao. Landing, Learner map và Tutor map hiện chỉ có bản đồ **minh họa local state**; không dùng map API.
 - Realtime chat, learning packages, payment, student-card verification tự động.
 - Notification và những màn System Settings, Logs/Permissions chỉ khi được ưu tiên sau core.
 
@@ -89,7 +88,7 @@ Nếu tính năng mới không hỗ trợ trực tiếp core flow, ghi vào back
 | Quyết định nghiệp vụ còn mở | Role/auth model, request/lesson lifecycle, tutor approval và location model: chỉ mô phỏng state UI cho đến khi user chốt. |
 | Bàn giao môn học | Requirement, user flow, wireframe/UI design, GitHub repository, slide, demo URL. |
 
-Backlog cũ có các ô “chốt design direction/palette” và “chốt entity schema”; design direction đã được thay thế bằng finalized reference, còn schema chưa thuộc phạm vi frontend. Các ô cũ được giữ nguyên trong archive để không mất lịch sử quyết định.
+Các quyết định còn mở không phải chỉ thị triển khai backend. Khác biệt dữ liệu mock hiện tại (thời lượng Register Tutor so với hồ sơ workspace, dashboard reference so với account, chưa đồng bộ request giữa role) được ghi tại ARCHITECTURE.md; không tự xem một nguồn là ghi đè nguồn còn lại.
 
 ## Checklist bàn giao
 
@@ -98,4 +97,4 @@ Backlog cũ có các ô “chốt design direction/palette” và “chốt enti
 - [ ] GitHub repository gọn, README có hướng dẫn chạy và known limitations.
 - [ ] Slide trình bày và demo URL.
 - [ ] Screenshot hoặc GIF/video ngắn nếu hữu ích.
-- [ ] Demo account hoặc `.env.example` **chỉ nếu** về sau có nhu cầu thực tế; prototype hiện không có auth backend hay env bắt buộc.
+- [ ] Hướng dẫn demo accounts hiện có (`minhanh`, `giabao`, `admin` / `demo1234`); không có env bắt buộc hoặc auth backend.

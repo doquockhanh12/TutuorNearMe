@@ -5,7 +5,7 @@
 - Shared login: `/login`; learner/parent registration: `/register`; tutor registration: `/tutor/register`.
 - `AuthFrame` resets scroll to the top before paint on every Router navigation into Auth, including a link to the current Auth route. Redirect queries are preserved.
 - `features/auth/` owns the demo auth context, route helpers, pages, provider buttons and OTP modal. `ProtectedRoute` wraps the learner, tutor and admin product routes and checks the demo role.
-- Mock accounts and newly registered demo accounts persist in localStorage. This is frontend-only state, not secure authentication or server authorization.
+- Mock auth persists in localStorage when Remember login is enabled, otherwise sessionStorage. Learner profile updates replace the matching demo account by ID and preserve the active storage mode. This is frontend-only state, not secure authentication or server authorization.
 - `LEARNER_HOME_PATH` in `features/auth/authUtils.js` is the single default learner destination (`/learner/search`). Tutor and admin defaults are their dashboards.
 - Internal `redirect` paths survive protected-route → login → registration; external, protocol-relative, backslash and auth-loop targets are rejected. A tutor redirect to a protected tutor route uses tutor registration when provider identity is new.
 - Provider payloads are limited to fields in `MOCK_PROVIDER_PAYLOADS`; Google’s named/email payload is inherited from the approved V4 reference and marks the email verified. Facebook supplies only the reference name. Phone uses demo OTP `123456`.
@@ -32,7 +32,7 @@ apps/web/src/
   data/                   mock data; tutors.js là nguồn hồ sơ gia sư gốc
   features/public/        homepage, Learner landing, Tutor acquisition, public chrome
   features/auth/          shared mock auth, registration pages, protected-route helpers, OTP modal
-  features/learner/       search, tutor detail, request pages
+  features/learner/       search, tutor detail, dashboard/account editing, map, request pages
   features/tutor/         dashboard, sidebar, profile, timetable, requests, shared mock schedule state
   features/admin/         operational dashboard
   hooks/                  localStorage demo và dialog keyboard focus
@@ -50,7 +50,7 @@ Mock data ở `src/data`; local state/localStorage chỉ phục vụ tương tá
 | Public Learner | `/learner` | Landing Người học/Phụ huynh theo `reference/final/learner/`. |
 | Public Tutor | `/tutor` | Landing tuyển gia sư theo `reference/final/tutor/`; **không phải** dashboard. |
 | Learner product | `/learner/search`, `/learner/dashboard`, `/learner/map`, `/tutors/:id`, `/requests/new`, `/requests`, `/requests/:id` | Tìm/lọc, dashboard với hồ sơ/địa chỉ chỉnh sửa, lịch/yêu cầu và gia sư đã lưu; bản đồ minh họa, hồ sơ gia sư, tạo và theo dõi yêu cầu. `LearnerAccountPanel` dùng `DemoAuthContext.updateProfile` để cập nhật mock account theo ID, giữ phiên lưu hiện tại và bỏ verified khi email/phone đổi; `dashboard.css` được scope riêng. `/requests/:id` chứa trạng thái buổi học và form review demo khi hoàn tất. |
-| Tutor workspace | `/tutor/dashboard`, `/tutor/profile`, `/tutor/timetable`, `/tutor/find-students`, `/tutor/requests`, `/tutor/requests/:id` | Profile, yêu cầu và bảng lịch dạy/lịch rảnh chung. Hai URL lịch cũ redirect tới timetable. Môn, phí, khu vực hiện gộp trong `/tutor/profile`. |
+| Tutor workspace | `/tutor/dashboard`, `/tutor/profile`, `/tutor/timetable`, `/tutor/map`, `/tutor/find-students`, `/tutor/requests`, `/tutor/requests/:id` | Profile, yêu cầu và bảng lịch dạy/lịch rảnh chung; map minh họa và tìm học viên theo lịch rảnh đã lưu. Hai URL lịch cũ redirect tới timetable. Môn, phí, khu vực hiện gộp trong `/tutor/profile`. |
 | Admin workspace | `/admin/dashboard` | Dashboard vận hành demo. |
 
 All learner product routes listed above are protected for the learner role, tutor workspace routes for tutor, and Admin dashboard for admin. Unauthenticated users are redirected to `/login?redirect=...`; after login/registration a safe destination is restored, otherwise the role default is used.
@@ -62,3 +62,11 @@ All learner product routes listed above are protected for the learner role, tuto
 - Admin `/admin/users`, `/admin/users/:id`, `/admin/tutors`, `/admin/tutors/:id`, `/admin/subjects`, `/admin/reviews`, `/admin/issues`, `/admin/issues/:id`, `/admin/locations`; các màn reports/settings/logs để sau core. A01 uses the shared `/login` route; `/admin/login` is not implemented.
 
 Xem [`SCREEN_INVENTORY.md`](../screens/SCREEN_INVENTORY.md) để biết ID/MVP của từng màn. Danh sách planned chỉ là hướng điều hướng dự kiến; không tạo route giả hoặc ngầm khẳng định chức năng đã chạy.
+
+## Ranh giới dữ liệu và UI hiện tại
+
+- `LearnerHeader` được reuse tại Search, profile, Dashboard, map và request list/detail/error. Header dựa vào mock auth hiện tại, không dùng các action Login/Register của public marketing. `LearnerPages.jsx` giữ footer public nhưng không thay đổi phiên đăng nhập.
+- Nút tạo request nằm ở detail, truyền `tutor` vào `/requests/new`; không có nút này ở list. Khi thiếu query tutor, route legacy vẫn fallback về hồ sơ demo đầu tiên; đây là behavior hiện tại, không phải cơ chế chọn tutor mới.
+- `tnm.savedTutors` và `tnm.learnerRequests` là kho demo chung trên trình duyệt; chưa phân tách theo account. `tnm.tutor.workspace.v2` chứa state Tutor riêng và `tnm.tutorProfile` chứa hồ sơ workspace riêng. Không có pipeline đồng bộ request Learner → Tutor → Admin.
+- Account Tutor từ Register có `duration` (60/90/120/khác); hồ sơ workspace riêng có `sessionMinutes` (45/90). Chưa đồng bộ hoặc thống nhất hai field này; quyết định hợp nhất là UNKNOWN. Ô timetable luôn là 45 phút, không phụ thuộc hai field.
+- Header Tutor lấy user từ auth; greeting/profile summary/income trong dashboard còn dùng dữ liệu reference demo cố định. Không coi các con số hoặc danh tính minh họa đó là hồ sơ tài khoản đã đồng bộ.

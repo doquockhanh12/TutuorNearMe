@@ -1,10 +1,11 @@
 # TutorNearMe — Design source of truth
 
-TutorNearMe hiện là **frontend-only interactive prototype**. Ba bản finalized dưới đây là nguồn **appearance cao nhất**; giữ nguyên file gốc để đối chiếu:
+TutorNearMe hiện là **frontend-only interactive prototype**. Các finalized reference dưới đây quyết định appearance cho đúng khu vực, sau yêu cầu mới nhất của user; giữ nguyên HTML/CSS/JS reference để đối chiếu:
 
 - [`reference/final/homepage/`](reference/final/homepage/) — trang chủ `/`;
 - [`reference/final/learner/`](reference/final/learner/) — landing Người học / Phụ huynh `/learner`;
 - [`reference/final/tutor/`](reference/final/tutor/) — landing tuyển gia sư `/tutor`, **không phải** Tutor Dashboard.
+- [`reference/final/auth-v4/`](reference/final/auth-v4/) — appearance Login/Register/Phone modal. Behavior React theo [`PRODUCT_SPEC.md`](docs/planning/PRODUCT_SPEC.md); route và provider data trong static không ghi đè quyết định mới.
 
 Chúng quy định visual family, typography, nhịp spacing, màu và interaction. Giữ khác biệt sắc độ giữa từng reference khi cần đạt visual parity; chỉ chuẩn hóa token khi không làm thay đổi giao diện. Figma là nguồn **cấu trúc**: xem [`FIGMA_ANALYSIS.md`](docs/design/FIGMA_ANALYSIS.md) để biết bằng chứng, giới hạn và các mục `UNKNOWN`.
 
@@ -23,7 +24,7 @@ Hệ **Editorial Utility xanh rêu đã DEPRECATED**. Bản gốc được bảo
 | Khu vực | Bố cục và ưu tiên |
 |---|---|
 | Homepage `/` | Hero giàu hình ảnh, tìm kiếm, bằng chứng gia sư, bản đồ/khu vực minh họa, nội dung học tập, ưu đãi và CTA theo nhịp màu của reference. |
-| Learner / Parent | Top navigation công khai; tìm, lọc, lưu và so sánh gia sư theo môn/khu vực/lịch/phí; hồ sơ, yêu cầu, theo dõi. Thoáng, tin cậy, dễ đọc. CTA xem/gửi/xác nhận rõ; thao tác hủy ít nổi bật hơn. |
+| Learner / Parent | Consumer top navigation. Các trang app dùng `LearnerHeader` với avatar/username và Đăng xuất; không dùng header marketing chưa đăng nhập. Search dùng hero Learner, hai cột hỗ trợ trái/phải chung nền trắng/viền/bo góc/padding. Hồ sơ, dashboard và yêu cầu dùng cùng font/token. |
 | Tutor public `/tutor` | Landing tuyển gia sư: cơ hội dạy, yêu cầu phù hợp, minh họa thu nhập, tạo hồ sơ, lịch rảnh và sự riêng tư. |
 | Tutor workspace | Sidebar/topbar riêng; tập trung yêu cầu chờ, buổi học sắp tới, lịch rảnh và trạng thái. Mật độ vừa, thao tác hiệu quả. |
 | Admin | Chưa có finalized reference. Dùng Nunito/Nunito Sans và token chung với cường độ màu thấp hơn; bảng, bộ lọc, trạng thái, duyệt hồ sơ và xử lý vấn đề phải scan nhanh. Không sao chép bố cục landing. |
@@ -32,7 +33,7 @@ Không ép ba vai trò vào một app shell. Dùng shared primitives khi behavio
 
 ## Implementation và responsive
 
-Public header dùng chung cho các landing và Auth phải giữ hiệu ứng của finalized reference: `position: sticky` ở mép trên, nền bán trong suốt; cuộn quá 18px bật blur 22px/saturate 155%, đổi nền, border và shadow với transition 220ms. Giữ underline hover của navigation desktop và chuyển động nhẹ của CTA; reduced-motion phải được tôn trọng. Không thay bằng header `position: relative` khi port sang React.
+Public header dùng chung cho landing, Auth và Learner app phải giữ hiệu ứng của finalized reference: `position: sticky` ở mép trên, nền bán trong suốt; cuộn quá 18px bật blur 22px/saturate 155%, đổi nền, border và shadow với transition 220ms. LearnerHeader thay nội dung navigation/actions theo phiên demo, giữ behavior của PublicHeader. Giữ underline hover của navigation desktop và chuyển động nhẹ của CTA; reduced-motion phải được tôn trọng.
 
 Stack hiện hành: React, JavaScript, Vite, React Router, CSS thuần và Lucide. Port cấu trúc/interaction từ static reference sang React; không dán nguyên HTML/CSS hoặc thay stack. Chỉ dùng mock data/local frontend state; business status hiện là trạng thái UI demo.
 
