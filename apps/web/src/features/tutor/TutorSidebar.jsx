@@ -5,7 +5,7 @@ const navigation = [
   { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
   { label: 'Yêu cầu học', icon: ClipboardList, to: '/tutor/requests' },
   { label: 'Lịch dạy học', icon: CalendarDays, to: '/tutor/timetable' },
-  { label: 'Học viên của tôi', icon: Users },
+  { label: 'Tìm học viên mới', icon: Users, to: '/tutor/find-students' },
   { label: 'Thu nhập', icon: Wallet },
   { label: 'Hồ sơ gia sư', icon: UserRound, to: '/tutor/profile' },
   { label: 'Đánh giá', icon: Star },

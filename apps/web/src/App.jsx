@@ -4,6 +4,7 @@ import LearnerMapPage from './features/learner/LearnerMapPage.jsx';
 import LearnerDashboard from './features/learner/LearnerDashboard.jsx';
 import TutorDashboard from './features/tutor/TutorDashboard.jsx';
 import TutorClassMap from './features/tutor/TutorClassMap.jsx';
+import TutorClassSearch from './features/tutor/TutorClassSearch.jsx';
 import AdminDashboard from './features/admin/AdminDashboard.jsx';
 import HomePage from './features/public/HomePage.jsx';
 import LearnerLanding from './features/public/LearnerLanding.jsx';
@@ -28,6 +29,7 @@ export default function App() {
     <Route path="/learner/dashboard" element={<Protected role="learner"><LearnerDashboard /></Protected>} />
     <Route path="/tutor/timetable" element={<Protected role="tutor"><TutorTimetable /></Protected>} />
     <Route path="/tutor/map" element={<Protected role="tutor"><TutorClassMap /></Protected>} />
+    <Route path="/tutor/find-students" element={<Protected role="tutor"><TutorClassSearch /></Protected>} />
     <Route path="/tutors/:id" element={<Protected role="learner"><TutorProfilePage /></Protected>} />
     <Route path="/requests/new" element={<Protected role="learner"><NewRequest /></Protected>} /><Route path="/requests" element={<Protected role="learner"><MyRequests /></Protected>} /><Route path="/requests/:id" element={<Protected role="learner"><RequestDetail /></Protected>} />
     <Route path="/tutor/dashboard" element={<Protected role="tutor"><TutorDashboard /></Protected>} /><Route path="/tutor/profile" element={<Protected role="tutor"><TutorProfile /></Protected>} /><Route path="/tutor/availability" element={<Protected role="tutor"><Navigate to="/tutor/timetable" replace /></Protected>} /><Route path="/tutor/requests" element={<Protected role="tutor"><TutorRequests /></Protected>} /><Route path="/tutor/requests/:id" element={<Protected role="tutor"><TutorRequestDetail /></Protected>} /><Route path="/tutor/lessons" element={<Protected role="tutor"><Navigate to="/tutor/timetable" replace /></Protected>} />

@@ -29,6 +29,8 @@ Tài liệu này gộp scope, requirements, ba role flow, backlog, từ vựng d
 
 ## Phạm vi hiện tại
 
+Tutor class discovery update (2026-10-03): mục “Học viên của tôi” trong sidebar đổi thành “Tìm học viên mới” → protected `/tutor/find-students`. Checkbox môn và khu vực hỗ trợ nhiều lựa chọn (OR trong nhóm, AND giữa nhóm); học phí dùng thanh khoảng hai đầu 0–500.000đ/giờ. Khung giờ lấy trực tiếp availability đã Lưu lịch trong workspace, không dùng draft hoặc buổi dạy. Nếu chưa có ô lịch rảnh đã lưu còn khả dụng, báo lỗi, khóa bộ lọc và dẫn tới `/tutor/timetable` để đăng ký/lưu. Kết quả cập nhật ngay; chỉ request pending có toàn bộ các giờ mock proposal trong lịch rảnh đúng ngày, không trùng buổi dạy, mới hiển thị. Trang dùng lại 6 requests và detail/accept hiện có; metadata học phí cho req-* là mock minh họa. Không tự tạo nguồn lớp thật, API hoặc dịch vụ matching.
+
 Tutor profile/header update (2026-10-03): header workspace có icon Đăng xuất màu đỏ bên phải username, dùng logout của auth demo và về `/login`. Hồ sơ gia sư thêm thời lượng mỗi buổi, chọn 45 hoặc 90 phút; hiển thị trong preview và persist cùng hồ sơ khi bấm Lưu hồ sơ demo. Hồ sơ cũ chưa có trường này mặc định 45 phút. Lựa chọn không đổi độ dài ô 45 phút của bảng lịch, không sửa các buổi dạy đã xác nhận.
 
 Tutor schedule update: gộp lịch rảnh/lịch dạy ở `/tutor/timetable`, thời khóa biểu 20 tiết × 45 phút từ 07:00 tới 22:00. Người dùng thêm/xóa lịch rảnh ở ô chưa có buổi dạy và bấm Lưu lịch để persist; Hủy thay đổi bỏ draft. Chấp nhận yêu cầu học từ dashboard hoặc detail tạo buổi dạy bằng cùng frontend state; payload proposal demo xác định ngày/giờ, validation tránh trùng buổi dạy và duplicate accept. Slot đã đặt không cho bật/tắt availability. Bảng và preview dashboard dùng cùng nguồn state. Đây là mô phỏng frontend, chưa phải scheduling service hoặc quy tắc matching production.
@@ -44,6 +46,8 @@ Tutor schedule update: gộp lịch rảnh/lịch dạy ở `/tutor/timetable`, 
 Các flow trên mô tả **mục tiêu UI**, không xác nhận logic server. Màn nào chưa có route vẫn là backlog; xem [`ARCHITECTURE.md`](../architecture/ARCHITECTURE.md) để phân biệt implemented với planned.
 
 ## Yêu cầu chức năng theo vai trò
+
+Trong Learner My Requests, nút “Tạo yêu cầu mới” chỉ xuất hiện khi mở chi tiết một request. Nút dẫn tới form của đúng gia sư trong request (`/requests/new?tutor=<id>`); không hiển thị ở danh sách `/requests`.
 
 | Vai trò | UI cần có trong phạm vi core |
 |---|---|

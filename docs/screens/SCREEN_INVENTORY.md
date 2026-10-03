@@ -41,6 +41,7 @@ Search update: L03/L04 reuse the approved public Learner hero and header effects
 | T12 | Confirmed Schedule / Lessons trong `/tutor/timetable` | Yes |
 | T13 | Lesson Detail | Yes |
 | T14 | Mark Lesson Completed | Yes |
+| T15 | Tìm học viên mới — `/tutor/find-students`: nhiều môn/khu vực, khoảng học phí, lọc theo lịch rảnh đã lưu | Implemented prototype |
 
 Tutor dashboard update (2026-10-03, corrected per user): header dùng chung trong workspace với “Tìm lớp gần tôi” → `/tutor/map`, “Tổng Quan” → `/tutor/dashboard`, avatar + username từ tài khoản demo. Body T03 và sidebar phải bám đầy đủ `reference/figma/tutor/Dashboard.png`, không chỉ lấy grouping: đủ 10 mục sidebar, greeting, 4 thẻ thống kê phía trên hai cột công việc, request có học sinh/môn/khu vực/khoảng cách/phí/mong muốn/lịch/người gửi/actions; cột phải bắt đầu ngang greeting với hồ sơ/avatar/rating/progress/facts, thu nhập và cập nhật nhanh. Chỉ thay hai khung lịch bằng một khung Lịch dạy học dùng checkbox T2–CN × Sáng/Chiều/Tối (21 ô), có chỉ dấu buổi đã lên lịch và chi tiết buổi ngay trong khung. Checkbox là availability local state; không hủy buổi học khi bỏ tick. Desktop bám bố cục ảnh; tablet/mobile reflow. Nội dung sao chép từ ảnh là mock riêng, không số liệu hoạt động thật. Những mục sidebar chưa có route dùng trạng thái chưa có màn demo, không tự mở rộng flow. `/tutor/map` vẫn là protected demo, vị trí/khoảng cách minh họa.
 
