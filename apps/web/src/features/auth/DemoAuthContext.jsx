@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import { identityKey, normalizePhone } from './authUtils.js';
+import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 
 const STORAGE_KEY = 'tutornearme.demo-auth.v1';
 const DEMO_USERS = [
@@ -13,7 +14,8 @@ export const MOCK_PROVIDER_PAYLOADS = {
 };
 
 function restore() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY)) || { user: null, accounts: [] }; }
+  const normalize = (account) => account?.role === 'tutor' ? { ...account, duration: String(normalizeSessionMinutes(account.duration)) } : account;
+  try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY)) || { user: null, accounts: [] }; return { ...saved, user: normalize(saved.user), accounts: (saved.accounts || []).map(normalize) }; }
   catch { return { user: null, accounts: [] }; }
 }
 
@@ -62,7 +64,7 @@ export function DemoAuthProvider({ children }) {
   const register = (role, values, provider) => {
     const key = identityKey(values.username);
     if (allAccounts().some((account) => identityKey(account.username) === key || identityKey(account.email) === identityKey(values.email) || (values.phone && normalizePhone(account.phone) === normalizePhone(values.phone)))) return { error: 'Username, email hoặc số điện thoại này đã có trong dữ liệu demo.' };
-    const user = { id: `demo-${Date.now()}`, role, ...values, password: values.password, linkedProviders: provider ? [provider] : [], verified: { email: Boolean(values.emailVerified), phone: Boolean(values.phoneVerified) } };
+    const user = { id: `demo-${Date.now()}`, role, ...values, ...(role === 'tutor' ? { duration: String(normalizeSessionMinutes(values.duration)) } : {}), password: values.password, linkedProviders: provider ? [provider] : [], verified: { email: Boolean(values.emailVerified), phone: Boolean(values.phoneVerified) } };
     const accounts = [...(state.accounts || []), user]; persist({ accounts, user }); return { user };
   };
   const logout = () => persist({ ...state, user: null });

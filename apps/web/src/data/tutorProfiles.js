@@ -1,4 +1,5 @@
 export const weekDays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+export const teachingLevels = ['Mầm Non', 'Tiểu Học', 'THCS', 'THPT', 'Đại Học'];
 const hour = (time) => time.replace(':00', 'h').replace(':', 'h');
 export const scheduleRange = (slot) => `${hour(slot.start)}–${hour(slot.end)}`;
 export const tutorHours = (tutor) => [...new Set(tutor.schedule.map(scheduleRange))].join(' · ');

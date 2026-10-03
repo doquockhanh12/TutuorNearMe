@@ -12,7 +12,7 @@ Learner/Tutor là active core batch: current implementation/behavior ưu tiên, 
 | L02 | Register | Yes | Implemented `/register` |
 | L03 | Tutor Search / Discovery | Yes | Implemented `/learner/search` |
 | L04 | Search Filters | Yes | Tích hợp L03; nhiều môn/khu vực/thời gian |
-| L05 | Tutor Profile Detail | Yes | Implemented `/tutors/:id` |
+| L05 | Tutor Profile Detail | Yes | Implemented `/tutors/:id`; bảng 7 ngày gọn, chỉ chọn buổi có sẵn, đồng bộ form L06 |
 | L06 | Create Tutoring Request | Yes | Form trong L05; `/requests/new` redirect tới profile |
 | L07 | Request Confirmation | Yes | Tích hợp L09 sau submit; chưa có page riêng |
 | L08 | My Requests | Yes | Implemented `/requests` |
@@ -35,17 +35,17 @@ L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng
 | T05 | Subject Settings | Yes | Tích hợp T04; chưa có page riêng |
 | T06 | Pricing Settings | Yes | Tích hợp T04; chưa có page riêng |
 | T07 | Teaching Location Settings | Yes | Tích hợp T04; chưa có page riêng |
-| T08 | Availability | Yes | Chỉnh/Lưu/Hủy trong `/tutor/timetable` |
+| T08 | Availability | Yes | Chỉnh availability range, Lưu/Hủy trong `/tutor/timetable` |
 | T09 | Incoming Requests | Yes | Implemented `/tutor/requests` |
 | T10 | Request Detail | Yes | Implemented `/tutor/requests/:id` |
 | T11 | Accept / Reject State | Yes | Action trong dashboard/request/detail |
-| T12 | Confirmed Schedule / Lessons | Yes | Chung `/tutor/timetable` với T08 |
-| T13 | Lesson Detail | Yes | Detail trong timetable; chưa có route riêng |
+| T12 | Confirmed Schedule / Lessons | Yes | Lesson theo ngày/giờ cụ thể, chung `/tutor/timetable` với T08 |
+| T13 | Lesson Detail | Yes | Modal giữa màn hình từ timetable, thông tin lớp và ghi chú lưu local; chưa có route riêng |
 | T14 | Mark Lesson Completed | Yes | Action trong timetable/detail hiện có |
 | T15 | Tìm học viên mới | Approved demo extension | Implemented `/tutor/find-students` |
 | T16 | Tìm lớp gần tôi | Approved demo extension | Implemented `/tutor/map`, bản đồ minh họa |
 
-T03 hiện dùng header workspace với map/tổng quan/avatar/logout và grouping đã phát triển từ Figma cũ; đây là mô tả current implementation, không phải chỉ thị restore Figma. Sidebar hiện có 9 mục; nhãn chưa có route không phải page đã implement. Preview Sáng/Chiều/Tối chỉ đọc lịch đã lưu và link tới timetable, không chỉnh 21 checkbox tại dashboard. T08/T12 dùng grid 7 ngày × 20 tiết 45 phút từ 07:00–22:00. `/tutor/availability` và `/tutor/lessons` chỉ là protected redirects.
+T03 hiện dùng header workspace với map/tổng quan/avatar/logout và grouping đã phát triển từ Figma cũ; đây là mô tả current implementation, không phải chỉ thị restore Figma. Sidebar hiện có 9 mục; nhãn chưa có route không phải page đã implement. Preview Sáng/Chiều/Tối chỉ đọc và nhóm availability range đã lưu, link tới timetable để chỉnh range; không chỉnh lịch trực tiếp tại dashboard. T08/T12 dùng chung timeline range 7 ngày từ 06:00–24:00, thời điểm bắt đầu muộn nhất 22:00, session 45 hoặc 90 phút. `/tutor/availability` và `/tutor/lessons` chỉ là protected redirects.
 
 ## Admin
 

@@ -10,12 +10,14 @@ import { CheckboxFilter, QuickFilter } from './SearchFilters.jsx';
 import TutorMap from './TutorMap.jsx';
 import './search.css';
 import SearchInput from '../../components/SearchInput.jsx';
-import { availabilityOptions, locationOptions, subjectOptions, tutors } from '../../data/tutors.js';
+import { availabilityOptions, locationOptions, subjectOptions } from '../../data/tutors.js';
+import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
 import TutorCard from './TutorCard.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import useDemoStorage from '../../hooks/useDemoStorage.js';
 
 export default function LearnerSearch() {
+  const tutors = useScheduledTutors();
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState([]);
   const [location, setLocation] = useState([]);
@@ -40,7 +42,7 @@ export default function LearnerSearch() {
       if (sortBy === 'rating') return b.rating - a.rating || b.reviews - a.reviews;
       return Number(b.featured) - Number(a.featured) || b.rating - a.rating;
     });
-  }, [query, subject, location, availability, maxPrice, sortBy]);
+  }, [tutors, query, subject, location, availability, maxPrice, sortBy]);
 
   const activeFilterCount = subject.length + location.length + availability.length + Number(maxPrice !== 'all');
   const toggleSave = (id) => setSavedIds((ids) => ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);

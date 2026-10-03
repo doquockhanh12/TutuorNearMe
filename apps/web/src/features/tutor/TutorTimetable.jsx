@@ -1,32 +1,129 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Save, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Save } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
-import { timetableDays, timetableSlots, weekDates, localDateKey, timeLabel, cellKey, lessonAt } from '../../data/tutorSchedule.js';
+import { CANONICAL_TUTOR_ID, firstFreeStart, isValidAvailability, localDateKey, shortDate, weekDates } from '../../data/tutorSchedule.js';
+import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
+import TimeConfirmation from '../scheduling/TimeConfirmation.jsx';
+import LessonDetailModal from './LessonDetailModal.jsx';
 import './timetable.css';
 
-const statuses = { confirmed: 'Đã xác nhận', upcoming: 'Sắp diễn ra', pending: 'Chờ xác nhận', completed: 'Hoàn tất' };
+const rangeSignature = (range) => `${range.id}:${range.tutorId}:${range.date}:${range.start}:${range.end}`;
+
 export function TimetableBoard() {
-  const { lessons, availability, saveAvailability, completeLesson } = useTutorWorkspace();
+  const { availability, lessons, sessionMinutes, saveAvailability, completeLesson, saveLessonNotes } = useTutorWorkspace();
   const [offset, setOffset] = useState(0);
-  const [changes, setChanges] = useState({});
+  const [draftRanges, setDraftRanges] = useState(availability);
+  const [draftDuration, setDraftDuration] = useState(sessionMinutes);
+  const [candidate, setCandidate] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
-  const [saved, setSaved] = useState(false);
+  const [feedback, setFeedback] = useState({ kind: '', text: '' });
   const dates = weekDates(offset);
-  const selected = lessons.find((lesson) => lesson.id === selectedId);
-  const dirty = Object.keys(changes).length > 0;
-  useEffect(() => { if (!dirty) return; const warn = (event) => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [dirty]);
-  const toggle = (key) => { const checked = changes[key] ?? availability.includes(key); setChanges((current) => { const next = { ...current }; if (!checked === availability.includes(key)) delete next[key]; else next[key] = !checked; return next; }); setSaved(false); };
-  const save = () => { saveAvailability(changes); setChanges({}); setSaved(true); };
+  const visibleDates = new Set(dates.map(localDateKey));
+  const tutorRanges = availability.filter((range) => range.tutorId === CANONICAL_TUTOR_ID);
+  const draftTutorRanges = draftRanges.filter((range) => range.tutorId === CANONICAL_TUTOR_ID);
+  const tutorLessons = lessons.filter((lesson) => lesson.tutorId === CANONICAL_TUTOR_ID && lesson.status !== 'cancelled');
+  const visibleRanges = draftTutorRanges.filter((range) => visibleDates.has(range.date));
+  const visibleLessons = tutorLessons.filter((lesson) => visibleDates.has(lesson.date));
+  const selected = tutorLessons.find((lesson) => lesson.id === selectedId);
+  const unchanged = (range) => tutorRanges.some((saved) => rangeSignature(saved) === rangeSignature(range));
+  const blocks = [
+    ...visibleRanges.map((range) => ({ ...range, kind: 'availability', title: 'Lịch rảnh', draft: !unchanged(range) })),
+    ...visibleLessons.map((lesson) => ({ ...lesson, kind: 'lesson', title: lesson.subject, subtitle: lesson.learner + (lesson.status === 'completed' ? ' · Hoàn tất' : ''), draft: false })),
+  ];
+  const dirty = draftDuration !== sessionMinutes || draftTutorRanges.length !== tutorRanges.length || draftTutorRanges.some((range) => !unchanged(range));
+
+  useEffect(() => {
+    if (dirty) return;
+    setDraftRanges(availability);
+    setDraftDuration(sessionMinutes);
+  }, [availability, sessionMinutes, dirty]);
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (event) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const validate = (range, excludeId) => isValidAvailability({ ...range, tutorId: CANONICAL_TUTOR_ID }, draftTutorRanges, tutorLessons, excludeId);
+  const openDayAdd = (date, preferred) => {
+    const start = firstFreeStart(date, draftDuration, draftTutorRanges, tutorLessons, preferred, CANONICAL_TUTOR_ID);
+    if (start === null) {
+      setFeedback({ kind: 'error', text: `Không còn khoảng trống ${draftDuration} phút vào ${shortDate(date)}.` });
+      return;
+    }
+    setCandidate({ tutorId: CANONICAL_TUTOR_ID, date, start, end: start + draftDuration });
+    setFeedback({ kind: '', text: '' });
+  };
+  const openTimeAdd = ({ date, start }) => {
+    setCandidate({ tutorId: CANONICAL_TUTOR_ID, date, start, end: start + draftDuration });
+    setFeedback({ kind: '', text: '' });
+  };
+  const confirmAdd = (range) => {
+    const next = { ...range, tutorId: CANONICAL_TUTOR_ID, id: `availability-${Date.now()}-${Math.random().toString(16).slice(2)}` };
+    if (!validate(next)) return 'Khung giờ này trùng lịch hoặc nằm ngoài giới hạn cho phép.';
+    setDraftRanges((current) => [...current, next]);
+    setFeedback({ kind: 'draft', text: 'Đã thêm vào lịch nháp. Bấm Lưu lịch để áp dụng.' });
+    return '';
+  };
+  const moveRange = (id, candidateRange) => {
+    const next = { id, tutorId: CANONICAL_TUTOR_ID, date: candidateRange.date, start: candidateRange.start, end: candidateRange.end };
+    if (!validate(next, id)) {
+      setFeedback({ kind: 'error', text: 'Không thể di chuyển vì khung giờ mới trùng lịch hoặc không hợp lệ.' });
+      return;
+    }
+    setDraftRanges((current) => current.map((range) => range.id === id ? next : range));
+    setFeedback({ kind: 'draft', text: 'Đã di chuyển khung giờ trong lịch nháp. Bấm Lưu lịch để áp dụng.' });
+  };
+  const save = () => {
+    const error = saveAvailability(draftRanges, draftDuration);
+    if (error) { setFeedback({ kind: 'error', text: error }); return; }
+    setFeedback({ kind: 'saved', text: 'Đã lưu lịch rảnh và thời lượng buổi học trong trình duyệt.' });
+  };
+  const cancelChanges = () => {
+    setDraftRanges(availability);
+    setDraftDuration(sessionMinutes);
+    setCandidate(null);
+    setFeedback({ kind: '', text: '' });
+  };
+
   return <section className="teaching-timetable" aria-label="Thời khóa biểu lịch dạy và lịch rảnh">
-    <div className="teaching-timetable__toolbar"><div className="teaching-timetable__week"><Button variant="secondary" size="sm" aria-label="Tuần trước" onClick={() => setOffset((value) => value - 1)}><ChevronLeft size={18}/></Button><strong>Tuần: {dates[0].toLocaleDateString('vi-VN')} – {dates[6].toLocaleDateString('vi-VN')}</strong><Button variant="secondary" size="sm" aria-label="Tuần sau" onClick={() => setOffset((value) => value + 1)}><ChevronRight size={18}/></Button>{offset !== 0 && <Button variant="quiet" size="sm" onClick={() => setOffset(0)}>Tuần này</Button>}</div><span>20 tiết / ngày · 45 phút / tiết</span></div>
-    <div className="teaching-timetable__legend"><span><i className="legend-unselected"/>Chưa chọn</span><span><i className="legend-available"/>Lịch rảnh</span><span><i className="legend-lesson"/>Lịch dạy</span><p>Nhấn ô chưa chọn để thêm lịch rảnh. Nhấn buổi dạy để xem chi tiết.</p></div>
-    {dirty && <div className="teaching-timetable__save"><p role="status">Bạn có thay đổi lịch rảnh chưa lưu ({Object.keys(changes).length} ô).</p><div><Button variant="secondary" onClick={() => { setChanges({}); setSaved(false); }}>Hủy thay đổi</Button><Button onClick={save}><Save size={18}/>Lưu lịch</Button></div></div>}
-    {saved && !dirty && <p className="teaching-timetable__saved" role="status"><Check size={16}/>Đã lưu lịch rảnh trong trình duyệt.</p>}
-    <div className="teaching-timetable__scroll" tabIndex="0" role="region" aria-label="Bảng lịch tuần, có thể cuộn ngang trên màn hình nhỏ"><table className="teaching-timetable__table"><caption className="sr-only">Từ 07:00 đến 22:00, mỗi hàng 45 phút. Lịch dạy chỉ được hệ thống cập nhật khi nhận yêu cầu.</caption><thead><tr><th scope="col">Khung giờ</th>{dates.map((date,index) => <th scope="col" key={localDateKey(date)}>{timetableDays[index]}<small>{date.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</small></th>)}</tr></thead><tbody>{timetableSlots.map((slot) => <tr key={slot.index}><th scope="row"><strong>Tiết {slot.index + 1}</strong><small>{timeLabel(slot.start)}–{timeLabel(slot.end)}</small></th>{dates.map((date,index) => { const dateKey = localDateKey(date); const key = cellKey(dateKey, slot.index); const lesson = lessonAt(lessons,dateKey,slot); const available = changes[key] ?? availability.includes(key); const label = `${timetableDays[index]} ${date.toLocaleDateString('vi-VN')}, ${timeLabel(slot.start)}–${timeLabel(slot.end)}`; return <td key={key}>{lesson ? <button type="button" className={`timetable-cell timetable-cell--lesson timetable-cell--${lesson.status}`} aria-label={`${label}, ${lesson.subject}, ${lesson.learner}, ${statuses[lesson.status]}`} onClick={() => setSelectedId(lesson.id)}><strong>{lesson.subject}</strong><span>{lesson.learner}</span><small>{statuses[lesson.status]}</small></button> : <button type="button" className={`timetable-cell ${available ? 'timetable-cell--available' : ''}`} aria-label={`${label}, ${available ? 'Lịch rảnh' : 'Chưa chọn'}`} aria-pressed={available} onClick={() => toggle(key)}>{available ? <><Check size={16}/><span>Lịch rảnh</span></> : <span className="sr-only">Thêm lịch rảnh</span>}</button>}</td>; })}</tr>)}</tbody></table></div>
-    {selected && <section className="teaching-timetable__detail" aria-label="Chi tiết buổi dạy"><div><h2>{selected.subject} · {selected.learner}</h2><p>{selected.date.split('-').reverse().join('/')} · {timeLabel(selected.start)}–{timeLabel(selected.end)} · {selected.place}</p><span>{statuses[selected.status]}</span></div><div>{selected.status === 'confirmed' && <Button variant="secondary" size="sm" onClick={() => completeLesson(selected.id)}>Đánh dấu hoàn tất</Button>}<Button variant="quiet" size="sm" onClick={() => setSelectedId(null)}>Đóng chi tiết</Button></div></section>}
-    <p className="teaching-timetable__note">Lịch dạy được thêm tự động sau khi chấp nhận yêu cầu có giờ cụ thể. Dữ liệu đang được mô phỏng trong prototype.</p>
+    <div className="teaching-timetable__toolbar">
+      <div className="teaching-timetable__week">
+        <Button variant="secondary" size="sm" aria-label="Tuần trước" onClick={() => setOffset((value) => value - 1)}><ChevronLeft size={18}/></Button>
+        <strong>Tuần: {dates[0].toLocaleDateString('vi-VN')} – {dates[6].toLocaleDateString('vi-VN')}</strong>
+        <Button variant="secondary" size="sm" aria-label="Tuần sau" onClick={() => setOffset((value) => value + 1)}><ChevronRight size={18}/></Button>
+        {offset !== 0 && <Button variant="quiet" size="sm" onClick={() => setOffset(0)}>Trở về hiện tại</Button>}
+      </div>
+      <label className="teaching-timetable__duration">Thời lượng mỗi buổi
+        <select value={draftDuration} onChange={(event) => { setDraftDuration(Number(event.target.value)); setCandidate(null); setFeedback({ kind: 'draft', text: 'Thời lượng mới sẽ được lưu cùng lịch.' }); }}>
+          <option value={45}>45 phút</option><option value={90}>90 phút</option>
+        </select>
+      </label>
+    </div>
+    <div className="teaching-timetable__legend"><span><i className="legend-unselected"/>Chưa chọn</span><span><i className="legend-available"/>Lịch rảnh</span><span><i className="legend-lesson"/>Lịch dạy</span><p>Mở chi tiết một giờ bằng dấu + ở trục giờ; chọn giờ để thêm nhanh, hoặc kéo khung rảnh để đổi ngày và giờ.</p></div>
+    {dirty && <div className="teaching-timetable__save"><p role="status">Bạn có thay đổi lịch rảnh hoặc thời lượng chưa lưu.</p><div><Button variant="secondary" onClick={cancelChanges}>Hủy thay đổi</Button><Button onClick={save}><Save size={18}/>Lưu lịch</Button></div></div>}
+    {feedback.text && <p className={`teaching-timetable__feedback teaching-timetable__feedback--${feedback.kind}`} role={feedback.kind === 'error' ? 'alert' : 'status'}>{feedback.kind === 'saved' && <Check size={16}/>} {feedback.text}</p>}
+    <WeeklyTimeline
+      dates={dates}
+      blocks={blocks}
+      editable
+      label="Lịch dạy và lịch rảnh của gia sư"
+      onDayAdd={openDayAdd}
+      onTimeClick={openTimeAdd}
+      onMove={moveRange}
+      onDelete={(id) => { setDraftRanges((current) => current.filter((range) => range.id !== id)); setFeedback({ kind: 'draft', text: 'Đã xóa khỏi lịch nháp. Bấm Lưu lịch để áp dụng.' }); }}
+      onBlockClick={(block) => { if (block.kind === 'lesson') setSelectedId(block.id); }}
+      isRangeAllowed={validate}
+    />
+    {selected && <LessonDetailModal key={selected.id} lesson={selected} onClose={() => setSelectedId(null)} onSaveNotes={saveLessonNotes} onComplete={completeLesson}/>}
+    <p className="teaching-timetable__note">Timeline hiển thị 06:00–24:00; lịch rảnh và buổi học dùng ngày cùng giờ bắt đầu và kết thúc. Dữ liệu được mô phỏng trong prototype.</p>
+    {candidate && <TimeConfirmation candidate={candidate} duration={draftDuration} title="Thêm lịch rảnh" action="Thêm vào lịch nháp" onClose={() => setCandidate(null)} onConfirm={confirmAdd}/>}
   </section>;
 }
-export default function TutorTimetable() { return <TutorShell title="Lịch dạy học" subtitle="Xem lịch dạy và lịch rảnh từ 07:00 đến 22:00. Chọn ô trống, sau đó lưu lịch rảnh."><TimetableBoard/></TutorShell>; }
+
+export default function TutorTimetable() {
+  return <TutorShell title="Lịch dạy học" subtitle="Xem buổi dạy và quản lý lịch rảnh từ 06:00 đến 24:00."><TimetableBoard/></TutorShell>;
+}

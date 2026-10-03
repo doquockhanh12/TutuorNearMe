@@ -2,11 +2,13 @@ import { ArrowUpRight, BadgeCheck, Bookmark, Clock3, MapPin, Star } from 'lucide
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import { Link } from 'react-router-dom';
-import { tutorHours } from '../../data/tutorProfiles.js';
+import { usePublicTutorSchedule } from '../tutor/TutorWorkspaceState.jsx';
+import { rangesSummary } from '../../data/tutorSchedule.js';
 
 const money = (value) => new Intl.NumberFormat('vi-VN').format(value);
 
 export default function TutorCard({ tutor, saved, onSave }) {
+  const { ranges } = usePublicTutorSchedule(tutor);
   return (
     <article className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''}`}>
       <div className="tutor-card__top">
@@ -32,7 +34,7 @@ export default function TutorCard({ tutor, saved, onSave }) {
 
       <div className="tutor-card__facts">
         <span><MapPin size={16} aria-hidden="true" />{tutor.location}</span>
-        <span><Clock3 size={16} aria-hidden="true" />{tutorHours(tutor)}</span>
+        <span><Clock3 size={16} aria-hidden="true" />{rangesSummary(ranges)}</span>
       </div>
 
       <div className="tutor-card__bottom">

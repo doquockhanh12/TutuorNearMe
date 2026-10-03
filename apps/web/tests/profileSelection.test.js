@@ -1,39 +1,49 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calendarSlots, isSlotAvailable, mergeSelectedSlots, removeSelectedRange } from '../src/features/learner/profileSelection.js';
+import { bookableSessions, isValidProposal, proposalLabel, concreteScheduleLabel, removeSelectedProposal } from '../src/features/learner/profileSelection.js';
+import { CANONICAL_TUTOR_ID } from '../src/data/tutorSchedule.js';
 
-test('calendar covers 7:00 to 22:00 with twenty contiguous 45-minute rows', () => {
-  assert.equal(calendarSlots.length, 20);
-  assert.equal(calendarSlots[0].start, 420);
-  assert.equal(calendarSlots.at(-1).end, 1320);
-  calendarSlots.forEach((slot, index) => {
-    assert.equal(slot.end - slot.start, 45);
-    if (index) assert.equal(slot.start, calendarSlots[index - 1].end);
-  });
-});
+const date = '2026-10-05';
+const range = (start, end, extra = {}) => ({ tutorId: CANONICAL_TUTOR_ID, date, start, end, ...extra });
 
-test('adjacent selections merge regardless of click order and duplicates', () => {
-  assert.deepEqual(mergeSelectedSlots(['0:465', '0:420', '0:420']), [{ day: 0, start: 420, end: 510 }]);
-});
-
-test('separate days and gaps stay separate', () => {
-  assert.deepEqual(mergeSelectedSlots(['1:420', '0:510', '0:420']), [
-    { day: 0, start: 420, end: 465 }, { day: 0, start: 510, end: 555 }, { day: 1, start: 420, end: 465 },
+test('session choices preserve saved start, use tutor duration and omit incomplete remainder', () => {
+  assert.deepEqual(bookableSessions([range(1090, 1300)], 90), [
+    { date, start: 1090, end: 1180 }, { date, start: 1180, end: 1270 },
   ]);
+  assert.equal(bookableSessions([range(1090, 1180)], 45).length, 2);
 });
 
-test('deselecting the middle slot splits a merged range', () => {
-  assert.deepEqual(mergeSelectedSlots(['0:420', '0:510']), [{ day: 0, start: 420, end: 465 }, { day: 0, start: 510, end: 555 }]);
+test('session choices never bridge unavailable gaps or offer starts after 22:00', () => {
+  assert.deepEqual(bookableSessions([range(1080, 1120), range(1130, 1170)], 45), []);
+  assert.deepEqual(bookableSessions([range(1320, 1440)], 45), [{ date, start: 1320, end: 1365 }]);
 });
 
-test('removing a summary range clears only its matching cells', () => {
-  assert.deepEqual(removeSelectedRange(['0:420', '0:465', '0:555', '1:420'], { day: 0, start: 420, end: 510 }), ['0:555', '1:420']);
+test('Learner request selection accepts the selected 45 or 90 minute duration inside bookable ranges', () => {
+  const bookable = [range(1080, 1260)];
+  assert.equal(isValidProposal(range(1080, 1125), bookable, 45), true);
+  assert.equal(isValidProposal(range(1080, 1170), bookable, 90), true);
+  assert.equal(isValidProposal(range(1080, 1170), bookable, 45), false);
 });
 
-test('a cell is selectable only when fully inside tutor availability on that day', () => {
-  const tutor = { schedule: [{ days: [0], start: '07:00', end: '08:30' }] };
-  assert.equal(isSlotAvailable(tutor, 0, calendarSlots[0]), true);
-  assert.equal(isSlotAvailable(tutor, 0, calendarSlots[1]), true);
-  assert.equal(isSlotAvailable(tutor, 0, calendarSlots[2]), false);
-  assert.equal(isSlotAvailable(tutor, 1, calendarSlots[0]), false);
+test('Learner request selection rejects gaps and overlaps with already selected proposals', () => {
+  const proposal = range(1080, 1170);
+  assert.equal(isValidProposal(proposal, [range(1080, 1125), range(1130, 1170)], 90), false);
+  assert.equal(isValidProposal(proposal, [range(1080, 1260)], 90, [range(1125, 1215)]), false);
+});
+
+test('Learner removes a proposal by exact local date, start and end identity', () => {
+  const proposals = [
+    range(1080, 1125, { id: 'first', subject: 'Math' }),
+    range(1170, 1215, { id: 'second', subject: 'English' }),
+    { ...range(1080, 1125), date: '2026-10-06', id: 'next-day' },
+  ];
+  const before = structuredClone(proposals);
+  assert.deepEqual(removeSelectedProposal(proposals, range(1080, 1125)), [proposals[1], proposals[2]]);
+  assert.deepEqual(proposals, before);
+});
+
+test('proposal label alias formats a concrete date and local minute interval', () => {
+  const proposal = range(1090, 1180);
+  assert.equal(concreteScheduleLabel, proposalLabel);
+  assert.match(proposalLabel(proposal), /18:10[–-]19:40$/);
 });
