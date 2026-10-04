@@ -20,3 +20,30 @@ export function yToMinute(y, expanded) {
   return TIMELINE_END;
 }
 export const minuteSnap = (minute, expanded) => Math.round(minute / (Math.floor((minute - TIMELINE_START) / 60) === expanded ? 5 : 10)) * (Math.floor((minute - TIMELINE_START) / 60) === expanded ? 5 : 10);
+
+// Separate rendered collisions, including the minimum height of short ranges.
+// Times and records are preserved; lanes are presentation metadata only.
+export function layoutDayBlocks(blocks, expanded) {
+  const result = [...blocks].sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id))
+    .map((block) => ({ ...block, layout: { top: minuteToY(block.start, expanded),
+      height: Math.max(28, minuteToY(block.end, expanded) - minuteToY(block.start, expanded)) } }));
+  let group = [];
+  let laneEnds = [];
+  let groupEnd = -Infinity;
+  const finishGroup = () => group.forEach((block) => { block.layout.laneCount = laneEnds.length; });
+  for (const block of result) {
+    if (block.layout.top >= groupEnd) {
+      finishGroup();
+      group = [];
+      laneEnds = [];
+    }
+    let lane = laneEnds.findIndex((end) => end <= block.layout.top);
+    if (lane === -1) lane = laneEnds.length;
+    block.layout.lane = lane;
+    laneEnds[lane] = block.layout.top + block.layout.height;
+    group.push(block);
+    groupEnd = Math.max(...laneEnds);
+  }
+  finishGroup();
+  return result;
+}

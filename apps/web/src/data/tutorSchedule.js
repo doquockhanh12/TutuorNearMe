@@ -104,7 +104,7 @@ export const requestProposals = demoReferenceData.legacyRequestProposals;
 export function proposedLessons(request, dates = weekDates()) {
   const legacy = requestProposals[request.id];
   const proposals = Array.isArray(request.proposals) ? request.proposals : legacy ? legacy.days.map((day) => ({ date: localDateKey(dates[day]), start: legacy.start, end: legacy.end })) : [];
-  return proposals.map((proposal, index) => ({ id: 'request-' + request.id + '-' + proposal.date + '-' + proposal.start + '-' + index, tutorId: request.tutorId || CANONICAL_TUTOR_ID, requestId: request.id, learnerId: request.learnerId, date: proposal.date, start: proposal.start, end: proposal.end, subject: request.subject, learner: request.learner, place: request.area, status: 'confirmed' }));
+  return proposals.map((proposal, index) => ({ id: 'request-' + request.id + '-' + proposal.date + '-' + proposal.start + '-' + index, tutorId: request.tutorId || CANONICAL_TUTOR_ID, requestId: request.id, learnerId: request.learnerId, date: proposal.date, start: proposal.start, end: proposal.end, subject: request.subject, learner: request.learner, place: request.area, sessionFee: request.sessionFee, status: 'confirmed' }));
 }
 export function acceptanceResult(state, id) {
   const request = state.requests.find((item) => item.id === id);

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { DOMAIN_STORAGE_KEY, restoreDemoState, requestIsCompleted, decideRequest, updateLearnerRequest, completeDomainLesson, addLearnerRequest } from './demoDomain.js';
 import { normalizeRanges, normalizeSessionMinutes, isValidAvailability, overlaps } from '../../data/tutorSchedule.js';
+import { selectTutorIncome } from './incomeSelectors.js';
 
 const Context = createContext(null);
 export function DemoDomainProvider({ children }) {
@@ -63,6 +64,10 @@ export function DemoDomainProvider({ children }) {
   return <Context.Provider value={{ ...state, tutorId, sessionMinutes: normalizeSessionMinutes(state.settings[tutorId]?.sessionMinutes ?? user?.duration), anonymousSaved, createRequest, decide, updateLearnerRequests, setSaved, saveAvailability, setSessionMinutes, saveTutorProfile, completeLesson, saveLessonNotes }}>{children}</Context.Provider>;
 }
 export default function useDemoDomain() { const value = useContext(Context); if (!value) throw new Error('DemoDomainProvider missing'); return value; }
+export function useTutorIncome(referenceDate = new Date()) {
+  const { lessons, tutorId } = useDemoDomain();
+  return selectTutorIncome(lessons, tutorId, referenceDate);
+}
 export function useLearnerRequests() {
   const state = useDemoDomain(); const { user } = useDemoAuth();
   return [state.requests.filter((r) => r.learnerId === user?.id).map((r) => ({ ...r, completed: requestIsCompleted(state, r) })), state.updateLearnerRequests];

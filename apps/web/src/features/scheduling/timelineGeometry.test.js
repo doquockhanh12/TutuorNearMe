@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as geometry from './timelineGeometry.js';
 import {
   TIMELINE_START,
   TIMELINE_END,
@@ -10,6 +11,26 @@ import {
   yToMinute,
   minuteSnap,
 } from './timelineGeometry.js';
+
+test('SCHED-004 collision lanes preserve every block and handle chains, adjacent times and short rendered blocks', () => {
+  for (const expanded of [null, 12]) {
+    const blocks = [
+      { id: 'a', start: 1080, end: 1125 }, { id: 'b', start: 1095, end: 1185 },
+      { id: 'c', start: 1125, end: 1200 }, { id: 'd', start: 1200, end: 1205 },
+      { id: 'e', start: 1205, end: 1210 },
+    ];
+    const result = geometry.layoutDayBlocks(blocks, expanded);
+    assert.equal(result.length, blocks.length);
+    for (const block of result) {
+      assert.deepEqual(blocks.find((item) => item.id === block.id), { id: block.id, start: block.start, end: block.end });
+      for (const other of result) {
+        if (other.id === block.id || other.layout.lane !== block.layout.lane) continue;
+        assert.ok(block.layout.top + block.layout.height <= other.layout.top || other.layout.top + other.layout.height <= block.layout.top);
+      }
+    }
+    assert.equal(result.find((b) => b.id === 'a').layout.laneCount, 2);
+  }
+});
 
 test('timeline uses 72px collapsed hours and expands one hour to 240px', () => {
   assert.equal(TIMELINE_START, 360);

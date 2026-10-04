@@ -14,6 +14,9 @@
 .teaching-timetable__save p { margin: 0; font-weight: 700; }.teaching-timetable__save > div { display: flex; gap: 10px; }
 .teaching-timetable__feedback { display: flex; align-items: center; gap: 7px; margin: 0 0 14px; font-size: .9rem; }
 .teaching-timetable__feedback--error { color: var(--status-danger); }
+.teaching-timetable__conflicts { display: block; padding: var(--space-4); border: 1px solid var(--status-danger); border-radius: var(--radius-sm); background: var(--color-surface); }
+.teaching-timetable__conflicts p { margin: var(--space-2) 0; }
+.teaching-timetable__conflicts ul { margin: 0; padding-left: var(--space-4); }
 .teaching-timetable__feedback--draft { color: var(--text-muted); }
 .teaching-timetable__feedback--saved { color: var(--status-success); }
 .lesson-detail-overlay { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: var(--space-4); background: #18213b66; }

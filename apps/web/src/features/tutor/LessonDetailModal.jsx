@@ -29,10 +29,14 @@ export default function LessonDetailModal({ lesson, onClose, onSaveNotes, onComp
       <dl>
         <div><dt>Môn học</dt><dd>{lesson.subject}</dd></div>
         <div><dt>Người học</dt><dd>{lesson.learner}</dd></div>
-        <div><dt>Thời gian</dt><dd>{shortDate(lesson.date)}<br/>{timeLabel(lesson.start)}–{timeLabel(lesson.end)}</dd></div>
+        <div><dt>Thời gian</dt><dd>{shortDate(lesson.date)}/{lesson.date.slice(0, 4)}<br/>{timeLabel(lesson.start)}–{timeLabel(lesson.end)}</dd></div>
         <div><dt>Địa điểm</dt><dd>{lesson.place || 'Chưa có địa điểm'}</dd></div>
+        <div><dt>Học phí</dt><dd>{Number.isFinite(lesson.sessionFee) ? `${new Intl.NumberFormat('vi-VN').format(lesson.sessionFee)}đ / buổi` : 'Chưa có học phí của buổi học'}</dd></div>
         <div><dt>Trạng thái</dt><dd>{lesson.status === 'completed' && <Check size={16} aria-hidden="true"/>}{statuses[lesson.status] || lesson.status}</dd></div>
       </dl>
+      {lesson.status === 'completed' && <p className="lesson-detail-feedback">{Number.isFinite(lesson.sessionFee)
+        ? `Buổi học này được tính vào thu nhập tháng ${lesson.date.slice(5, 7)}/${lesson.date.slice(0, 4)} theo ngày học.`
+        : 'Buổi học chưa được tính vào thu nhập vì chưa có học phí. Không lấy mức phí hiện tại của hồ sơ thay thế.'}</p>}
       <label className="lesson-detail-notes" htmlFor="lesson-notes">Ghi chú cho lớp học<textarea id="lesson-notes" rows={4} value={notes} onChange={(event) => { setNotes(event.target.value); setMessage(''); }} placeholder="Nội dung đã học, bài tập hoặc lưu ý cho buổi sau…"/></label>
       {message && <p className="lesson-detail-feedback" role="status">{message}</p>}
       <footer><Button variant="secondary" onClick={saveNotes} disabled={notes === (lesson.notes || '')}>Lưu ghi chú</Button>{canCompleteLesson(lesson) && <Button onClick={complete}><Check size={17}/>Đánh dấu hoàn tất</Button>}</footer>

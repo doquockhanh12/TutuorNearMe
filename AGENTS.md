@@ -231,6 +231,8 @@ Các table/calendar/filter/sidebar phải có responsive strategy riêng.
 
 ## Verification
 
+Trong tổng kiểm duyệt frontend, đọc `docs/quality/FRONTEND_REGRESSION_NOTES.md` và thực hiện checklist QA đã duyệt. Kiểm tra cả fresh seed và persisted state sau reconciliation; cuộn hết vùng bên trong timetable, kiểm tra khung/hit target đè nhau ở giờ thu gọn/mở rộng và đối chiếu Lesson với Income qua ranh giới tháng. Không coi test overflow toàn trang hoặc ảnh đầu khung cuộn là đủ để xác nhận calendar không chồng khung.
+
 Trước khi kết thúc một batch UI:
 
 - chạy app;

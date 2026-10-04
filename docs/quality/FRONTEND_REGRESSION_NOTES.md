@@ -1,5 +1,106 @@
 # Frontend Regression Notes
 
+## Approved visual QA assessment — timetable/history reconciliation
+
+### Why the previous review missed the defect
+The previous suite reset demo state to 05–11/10/2026. The user's persisted session contained accepted lessons from 28/09–04/10/2026, then received absolute historical lessons. That combination was not covered. Page overflow assertions did not detect overlapping hit targets inside the timeline. Visual review did not inspect the evening content throughout the internally scrolling timetable. Completed lessons were not traced across the September/October boundary. Reporting broad visual confidence from that limited coverage was an agent review error.
+
+### Required prevention checklist
+- Test both fresh seed and older persisted state reconciled with new seed data, without resetting away the user's scenario.
+- Scroll through the timetable's full time/day range; a page screenshot of the initial internal scroll position is insufficient.
+- Assert rendered block/hit-target intersections, readable widths and independent clickability, not only document scrollWidth.
+- Check collapsed and expanded hours at desktop/tablet/mobile sizes, including scrollable timeline content, alerts and modal bounds.
+- Trace completed Lesson IDs, snapshot fees and lesson.date into Income; cover weeks crossing month/year boundaries and unknown fees.
+- Report exactly which states/viewports were inspected. A green suite does not prove untested visual states are correct.
+
+### Approval / context
+2026-10-04 — user explicitly approved recording this assessment after reviewing the preceding report. No commit created.
+
+## SCHED-003 — Historical reconciliation leaves occupied availability
+### Symptom
+The Friday IELTS lesson overlapped saved free time in the older demo session.
+### Root cause
+restoreDemoState appended historical lessons without subtracting their occupied intervals from existing availability.
+### Invariant
+Reconciliation preserves runtime Lessons and free portions of availability, but occupied time cannot remain advertised or rendered as free. Restore is idempotent.
+### Regression test
+`apps/web/tests/demoDomain.test.js` — `SCHED-003 historical reconciliation removes occupied time from legacy availability without losing runtime lessons` (RED CONFIRMED).
+`apps/web/tests/e2e/timetable-history.spec.js` — `SCHED-003 restoring the previous demo week cuts IELTS out of saved Friday availability` (RED CONFIRMED; split ranges and reload verified).
+### Files affected
+demoDomain.js; demoDomain.test.js; timetable-history.spec.js; demoHelpers.js.
+### Prevention
+Whenever seed reconciliation introduces booked/completed Lessons, recheck the same runtime availability boundary; do not only update the Lesson collection.
+### Date / context
+2026-10-04 — approved review and note; targeted and full suites passed before this demo cleanup batch.
+
+## SCHED-004 — Persisted overlapping Lessons cover each other
+### Symptom
+Thursday English / Nguyễn Minh Anh covered Math grade 8 / Phụ huynh bé An; one class could obscure the other.
+### Root cause
+Timeline rendered all blocks at full day-column width, with no collision lanes or warning for conflicting persisted Lesson times.
+### Invariant
+Conflicting records remain independently readable/clickable and explicitly reported. Layout metadata must not change domain dates/IDs. Minimum-height blocks and expanded hours must also avoid rendered collisions.
+### Regression test
+`apps/web/src/features/scheduling/timelineGeometry.test.js` — `SCHED-004 collision lanes preserve every block and handle chains, adjacent times and short rendered blocks`.
+`apps/web/tests/e2e/timetable-history.spec.js` — `SCHED-004 persisted overlapping lessons remain separately readable and clickable at 1440px` (browser RED CONFIRMED), plus 1024px/390px coverage, expanded hours, alert layout and console checks.
+### Files affected
+WeeklyTimeline.jsx; timelineGeometry.js/tests; weekly-timeline.css; TutorTimetable.jsx; timetable.css; timetable-history.spec.js.
+### Prevention
+Never treat page-level overflow checks as proof that calendar contents do not overlap. Keep collision regression coverage even after curated demo conflicts are removed.
+### Date / context
+2026-10-04 — user approved removing only the conflicting Thursday demo Math occurrence in the subsequent cleanup; other overlapping runtime data must still use the protected renderer.
+
+## INCOME-002 — Completed Lesson lacks visible accounting context
+### Symptom
+Completed Math / N.M.A on 29/09 was mistaken for missing October income. The modal omitted the year, fee and accounting month.
+### Root cause
+The modal exposed insufficient context for cross-screen reconciliation. The Income calculation itself correctly used lesson.date: the real session's September total was 1,320,000, including two completed operational Math Lessons; October remained 660,000.
+### Invariant
+Completed finite-fee Lessons contribute to their lesson-date month. Explain that month and snapshot fee in detail; never move September income into October or use current profile price as fallback.
+### Regression test
+`apps/web/tests/e2e/timetable-history.spec.js` — `INCOME-002 completed legacy Lesson explains its fee and accounting month without appearing in the wrong month` (RED CONFIRMED for missing full date/context; no claim of an arithmetic RED). The isolated test completes one September operational Lesson, so September is 1,100,000 and October remains 660,000.
+### Files affected
+LessonDetailModal.jsx; timetable-history.spec.js.
+### Prevention
+Distinguish missing income from a month-filter mismatch using the same Lesson ID/date/fee before changing calculations.
+### Date / context
+2026-10-04 — reviewed and approved; note recorded only after user approval.
+
+## SCHED-005 — User-approved dated demo cleanup
+### Symptom / decision
+User approved removing only the Math grade 8 / Phụ huynh bé An occurrence on 01/10/2026 and the free ranges surrounding IELTS on 02/10/2026. Thursday English and Friday IELTS must remain.
+### Root cause / scope
+This is an explicit demo-data correction after SCHED-003/004, not a new general Lesson lifecycle or a fabricated regression claim.
+### Invariant
+Correction is limited to the canonical Tutor, dated request occurrence and Friday evening free intervals. Keep Tuesday's Math Lesson, historical fees, other dates/accounts and unrelated state. Remove the deleted occurrence's proposal from its accepted Request. Record appliedDemoCleanups in the existing domain state, so subsequent user edits are not repeatedly erased. Never reset demo state or modify the user's fixture to perform this cleanup.
+### Regression test
+`apps/web/tests/demoDomain.test.js` — `SCHED-005 approved demo cleanup removes only Thursday Math and Friday evening free ranges once` (failed before the new correction; passes including idempotence and later edits).
+`apps/web/tests/e2e/timetable-history.spec.js` — `SCHED-005 approved cleanup keeps Thursday English and Friday IELTS across reload`.
+### Files affected
+demoDomain.js; demoDomain.test.js; timetable-history.spec.js.
+### Prevention
+Keep SCHED-004's deliberately conflicting test scenario after curated demo data is cleaned. A clean example does not remove the renderer's obligation to handle other persisted conflicts. Dated cleanup must not become a recurring Thursday/Friday deletion rule.
+### Date / context
+2026-10-04 — explicitly user-approved cleanup; uncommitted.
+
+## INCOME-001 — Accepted Lesson loses its fee snapshot
+
+### Symptom
+An accepted Request had sessionFee but its generated Lessons did not, preventing completed Lessons from contributing their agreed fee to Income.
+### Root cause
+proposedLessons copied scheduling/identity fields without request.sessionFee.
+### Invariant
+Every newly accepted Lesson snapshots request.sessionFee. Unknown Request fee stays unknown; current profile price is never a historical Income fallback. Income is a derived shared Lesson projection, not another store.
+### Regression test
+`apps/web/tests/demoDomain.test.js` — `INCOME-001 accepted request snapshots its fee into each Lesson without profile fallback`: RED CONFIRMED (180000 was lost), then green for known and unknown fee.
+`apps/web/tests/e2e/income.spec.js` — `INCOME-001 accepting and completing a Request uses its snapshot fee in both Income and Dashboard`: green, including reload persistence. The Income page itself is new feature work; no independent regression RED is claimed for its initial absence.
+### Files affected
+data/tutorSchedule.js; Income selectors/hooks/UI and their tests.
+### Prevention
+Preserve the agreed fee on Lesson creation, alongside concrete proposals and stable IDs. Do not derive historical Lesson income from mutable TutorProfile.price or read legacy dashboardIncome in functional screens.
+### Date / context
+2026-10-04 — approved Tutor Income batch, uncommitted. Historical lessons are seed-only and merge into canonical state.lessons by stable ID during create/restore; existing runtime history wins. Legacy seed fees hydrate only a missing/null field from the matching lessonTemplate. The earlier Phase-B illustration notes below describe that prior batch, not the current functional Income source.
+
 ## BUG-014 — Lesson completion eligibility
 ### Symptom
 Pending Lesson cũng có nút Complete và domain action không guard status.

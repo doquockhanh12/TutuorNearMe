@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Check, Save } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
-import { firstFreeStart, isValidAvailability, localDateKey, shortDate, weekDates } from '../../data/tutorSchedule.js';
+import { firstFreeStart, isValidAvailability, localDateKey, shortDate, timeLabel, overlaps, weekDates } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import TimeConfirmation from '../scheduling/TimeConfirmation.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
@@ -26,6 +26,8 @@ export function TimetableBoard() {
   const tutorLessons = lessons.filter((lesson) => lesson.tutorId === tutorId && lesson.status !== 'cancelled');
   const visibleRanges = draftTutorRanges.filter((range) => visibleDates.has(range.date));
   const visibleLessons = tutorLessons.filter((lesson) => visibleDates.has(lesson.date));
+  const conflicts = visibleLessons.flatMap((lesson, index) => visibleLessons.slice(index + 1)
+    .filter((other) => overlaps(lesson, other)).map((other) => [lesson, other]));
   const selected = tutorLessons.find((lesson) => lesson.id === selectedId);
   const unchanged = (range) => tutorRanges.some((saved) => rangeSignature(saved) === rangeSignature(range));
   const blocks = [
@@ -106,6 +108,13 @@ export function TimetableBoard() {
     <div className="teaching-timetable__legend"><span><i className="legend-unselected"/>Chưa chọn</span><span><i className="legend-available"/>Lịch rảnh</span><span><i className="legend-lesson"/>Lịch dạy</span><p>Mở chi tiết một giờ bằng dấu + ở trục giờ; chọn giờ để thêm nhanh, hoặc kéo khung rảnh để đổi ngày và giờ.</p></div>
     {dirty && <div className="teaching-timetable__save"><p role="status">Bạn có thay đổi lịch rảnh hoặc thời lượng chưa lưu.</p><div><Button variant="secondary" onClick={cancelChanges}>Hủy thay đổi</Button><Button onClick={save}><Save size={18}/>Lưu lịch</Button></div></div>}
     {feedback.text && <p className={`teaching-timetable__feedback teaching-timetable__feedback--${feedback.kind}`} role={feedback.kind === 'error' ? 'alert' : 'status'}>{feedback.kind === 'saved' && <Check size={16}/>} {feedback.text}</p>}
+    {!!conflicts.length && <div className="teaching-timetable__feedback teaching-timetable__feedback--error teaching-timetable__conflicts" role="alert">
+      <strong>Trùng lịch trong dữ liệu đã lưu</strong>
+      <p>Các lớp dưới đây có giờ trùng nhau và được hiển thị ở cột riêng. Ngày giờ được giữ nguyên; cần xác nhận lại lịch trước khi dạy.</p>
+      <ul>{conflicts.map(([first, second]) => <li key={`${first.id}:${second.id}`}>
+        {shortDate(first.date)}: {first.subject} · {first.learner} ({timeLabel(first.start)}–{timeLabel(first.end)}) / {second.subject} · {second.learner} ({timeLabel(second.start)}–{timeLabel(second.end)})
+      </li>)}</ul>
+    </div>}
     <WeeklyTimeline
       dates={dates}
       blocks={blocks}

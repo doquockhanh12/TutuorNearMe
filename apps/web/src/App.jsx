@@ -13,6 +13,7 @@ import { MyRequests, NewRequest, RequestDetail } from './features/learner/Learne
 import TutorProfilePage from './features/learner/TutorProfilePage.jsx';
 import { TutorProfile, TutorRequestDetail, TutorRequests } from './features/tutor/TutorPages.jsx';
 import TutorTimetable from './features/tutor/TutorTimetable.jsx';
+import TutorIncome from './features/tutor/TutorIncome.jsx';
 import { TutorWorkspaceProvider } from './features/tutor/TutorWorkspaceState.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegistrationPage from './features/auth/RegistrationPage.jsx';
@@ -28,6 +29,7 @@ export default function App() {
     <Route path="/learner/map" element={<Protected role="learner"><LearnerMapPage /></Protected>} />
     <Route path="/learner/dashboard" element={<Protected role="learner"><LearnerDashboard /></Protected>} />
     <Route path="/tutor/timetable" element={<Protected role="tutor"><TutorTimetable /></Protected>} />
+    <Route path="/tutor/income" element={<Protected role="tutor"><TutorIncome /></Protected>} />
     <Route path="/tutor/map" element={<Protected role="tutor"><TutorClassMap /></Protected>} />
     <Route path="/tutor/find-students" element={<Protected role="tutor"><TutorClassSearch /></Protected>} />
     <Route path="/tutors/:id" element={<Protected role="learner"><TutorProfilePage /></Protected>} />

@@ -12,6 +12,7 @@ import {
   minuteToY,
   yToMinute,
   minuteSnap,
+  layoutDayBlocks,
 } from './timelineGeometry.js';
 
 import './weekly-timeline.css';
@@ -42,6 +43,8 @@ export default function WeeklyTimeline({
   };
 
   const total = minuteToY(1440, expanded);
+  const layouts = dates.map((date) => layoutDayBlocks(blocks.filter((block) => block.date === localDateKey(date)), expanded));
+  const dayWidths = layouts.map((day) => 128 * Math.max(1, ...day.map((block) => block.layout.laneCount)));
 
   useEffect(() => {
     if (!drag) return undefined;
@@ -192,6 +195,8 @@ export default function WeeklyTimeline({
         className="weekly-timeline"
         style={{
           '--timeline-height': `${total}px`,
+          '--timeline-columns': `74px ${dayWidths.map((width) => `${width}px`).join(' ')}`,
+          '--timeline-width': `${74 + dayWidths.reduce((sum, width) => sum + width, 0)}px`,
         }}
       >
         {/* Cột giờ */}
@@ -358,10 +363,7 @@ export default function WeeklyTimeline({
               localDateKey(date);
 
             const dayBlocks =
-              blocks.filter(
-                (block) =>
-                  block.date === key
-              );
+              layouts[index];
 
             return (
               <div
@@ -506,6 +508,9 @@ export default function WeeklyTimeline({
                           block.id
                         }
                         style={{
+                          left: `calc(${block.layout.lane * 100 / block.layout.laneCount}% + 4px)`,
+                          right: 'auto',
+                          width: `calc(${100 / block.layout.laneCount}% - 8px)`,
                           top: minuteToY(
                             block.start,
                             expanded

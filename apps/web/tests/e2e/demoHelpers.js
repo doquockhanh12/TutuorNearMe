@@ -4,8 +4,10 @@ import { createDemoState, DOMAIN_STORAGE_KEY } from '../../src/features/domain/d
 export const fixedTime = new Date('2026-10-05T06:00:00+07:00');
 
 export async function resetDemo(page, options = {}) {
-  await page.clock.install({ time: fixedTime });
-  const workspace = createDemoState(fixedTime);
+  const referenceTime = options.referenceTime || fixedTime;
+  await page.clock.install({ time: referenceTime });
+  const workspace = options.state || createDemoState(referenceTime);
+  if (options.lessons) workspace.lessons = options.lessons;
   if (options.savedByAccount) workspace.savedByAccount = options.savedByAccount;
   await page.addInitScript(({ seed, key: domainKey, options }) => {
     if (sessionStorage.getItem('tnm.e2e.initialized')) return;

@@ -1,4 +1,4 @@
-import { useTutorProfile } from '../domain/DemoDomainContext.jsx';
+import { useTutorProfile, useTutorIncome } from '../domain/DemoDomainContext.jsx';
 ﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -21,10 +21,6 @@ import TutorHeader from './TutorHeader.jsx';
 import TutorDashboardSupport from './TutorDashboardSupport.jsx';
 import TutorScheduleChecks from './TutorScheduleChecks.jsx';
 
-import {
-
-  dashboardIncome,
-} from '../../data/tutorDashboardReference.js';
 
 import './dashboard-reference.css';
 
@@ -176,6 +172,7 @@ function DashboardRequests({
 
 export default function TutorDashboard() {
   const [profile] = useTutorProfile();
+  const income = useTutorIncome();
   const [
     sidebarOpen,
     setSidebarOpen,
@@ -223,9 +220,9 @@ export default function TutorDashboard() {
     {
       label: 'Thu nhập tháng này',
       value:
-        dashboardIncome.total,
-      trend: '+12%',
-      to: '#tutor-income',
+        formatFee(income.currentMonth.total),
+
+      to: '/tutor/income',
     },
     {
       label: 'Đánh giá trung bình',
@@ -317,7 +314,7 @@ export default function TutorDashboard() {
                       </span>
                     )}
 
-                    <a
+                    {item.to.startsWith('/') ? <Link to={item.to}>Xem chi tiết <ArrowRight size={12}/></Link> : <a
                       href={
                         item.to
                       }
@@ -328,7 +325,7 @@ export default function TutorDashboard() {
                           12
                         }
                       />
-                    </a>
+                    </a>}
                   </section>
                 )
               )}

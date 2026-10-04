@@ -118,7 +118,17 @@ Các quyết định còn mở không phải chỉ thị triển khai backend. C
 - Request codes pending/accepted/rejected/cancelled; status text derive. Pending warning, accepted success, rejected/cancelled danger, completed Lesson info. Tutor cancellation không được hiển thị thành rejection.
 - Learner chỉ cancel pending request; không tự complete Request. Completion/review availability derive từ linked Lessons. Tutor Complete chỉ confirmed/upcoming → completed; pending/completed/cancelled bị chặn ở UI và action. Ghi chú vẫn editable, completed block xám.
 - Functional fee/budget nhất quán VNĐ / buổi; không convert numeric values, không tạo parallel hourlyRate.
-- Tutor Dashboard header/greeting/profile summary dùng canonical identity; pending total dùng toàn bộ owned pending requests, cards có thể hiển thị subset. Historical income/progress vẫn là demo illustration.
+- Tutor Dashboard header/greeting/profile summary dùng canonical identity; pending total dùng toàn bộ owned pending requests, cards có thể hiển thị subset. Functional Income dùng shared completed Lessons theo spec bên dưới; progress vẫn là demo illustration.
 - Fresh demo/test state seed từ canonical fixture. Legacy keys chỉ migration/compatibility; không xóa key cũ hoặc dùng làm source chính khi v1 tồn tại. Tests reset deterministic clock/state riêng cho mỗi case.
 - Tutor đăng ký mới chỉ có dữ liệu user đã nhập; không tự invent rating/experience/formats/levels. Existing profile screen cho chỉnh levels và timetable cho lưu availability. Chưa có input teaching format cho Tutor mới; không thêm màn mới để giải quyết trong batch này.
 - Không thay routes/screen IDs, không triển khai Planned screens, Admin, Maps mở rộng hoặc backend. Regression invariants/test pointers nằm trong docs/quality/FRONTEND_REGRESSION_NOTES.md.
+
+## Tutor Income — implemented
+
+- Protected `/tutor/income`, sidebar Thu nhập dùng TutorShell hiện hành. Summary gồm tổng thu nhập tháng, số buổi tạo thu nhập và môn có thu nhập cao nhất (số tiền/số buổi).
+- Income là derived projection của shared runtime Lessons: đúng Tutor ID, status completed và sessionFee là số hữu hạn. Tháng theo lesson.date; dùng current/reference date, không khóa vào tháng seed. Không dùng giá hiện tại của Tutor để tính lại lịch sử.
+- Mỗi Lesson mới khi Accept snapshot request.sessionFee; fee chưa có giữ unknown. Không tạo Income store hay collection lịch sử riêng. lessonTemplates và historicalLessons chỉ seed vào cùng state.lessons. Restore v1 thêm historical ID còn thiếu, runtime cùng ID thắng; chỉ hydrate fee còn thiếu/null của operational seed có ID khớp template, không overwrite fee runtime.
+- Biểu đồ SVG hiển thị 6 tháng lịch gồm tháng hiện tại và 5 tháng trước, zero khi không có thu nhập. Điểm thường xanh Tutor, max đỏ, min success green; ties cùng semantic, max bằng min giữ xanh thường. Có text month/value và nhãn cao/thấp ngoài màu.
+- Chi tiết các buổi tạo thu nhập trong tháng gồm ngày, người học, môn, giờ và fee, mới nhất trước. Null learnerId dùng lesson.learner đã có; thiếu thông tin hiển thị unknown, không tạo identity.
+- Dashboard total, rows tháng hiện tại và Xem thêm dùng cùng selectors/hooks; Xem thêm mở `/tutor/income`, không còn fixed +12% Income trend. Responsive table chuyển thành rows có label trên mobile.
+- Đây là thống kê frontend theo buổi hoàn tất, chưa có thanh toán, số dư hoặc giao dịch thật. Backend Lesson data sau này thay provider/adapter mà không đổi selector/UI.

@@ -47,7 +47,7 @@ for (const width of [1440, 1024, 390]) {
     await check('/requests/new?tutor=quoc-bao', '/tutors/quoc-bao');
     await logout(page);
     await login(page, 'giabao', '/tutor/dashboard');
-    for (const route of ['/tutor/dashboard','/tutor/profile','/tutor/timetable','/tutor/find-students','/tutor/requests','/tutor/requests/req-1']) await check(route);
+    for (const route of ['/tutor/dashboard','/tutor/income','/tutor/profile','/tutor/timetable','/tutor/find-students','/tutor/requests','/tutor/requests/req-1']) await check(route);
     await check('/tutor/availability', '/tutor/timetable');
     await check('/tutor/lessons', '/tutor/timetable');
     await page.getByRole('button', { name: /Toán.*N.M.A/ }).click();

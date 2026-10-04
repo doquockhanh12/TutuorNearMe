@@ -19,7 +19,7 @@ Chạy `npm run build` tại `apps/web` để build production.
 | Public | `/`, `/learner`, `/tutor` |
 | Auth | Shared `/login`, `/register`, `/tutor/register` |
 | Learner | `/learner/search`, `/learner/dashboard`, `/learner/map`, `/tutors/:id`, `/requests`, `/requests/:id`, `/requests/new` |
-| Tutor | `/tutor/dashboard`, `/tutor/profile`, `/tutor/timetable`, `/tutor/map`, `/tutor/find-students`, `/tutor/requests`, `/tutor/requests/:id` |
+| Tutor | `/tutor/dashboard`, `/tutor/profile`, `/tutor/timetable`, `/tutor/income`, `/tutor/map`, `/tutor/find-students`, `/tutor/requests`, `/tutor/requests/:id` |
 | Admin | `/admin/dashboard` |
 
 Demo: `minhanh`, `giabao`, `admin` / password `demo1234`. Product routes kiểm tra phiên và role demo; chưa đăng nhập sẽ tới shared Login và giữ internal redirect. `/tutor/availability` và `/tutor/lessons` là URL legacy redirect tới `/tutor/timetable`.
@@ -56,6 +56,6 @@ apps/web/src/
 ## Giới hạn hiện tại
 
 - Auth/OAuth/OTP, map và các trạng thái nghiệp vụ đều mô phỏng frontend; không có bảo mật hoặc matching server.
-- Auth dùng localStorage/sessionStorage theo Remember login. Hồ sơ Learner theo account ID; requests/saved tutors và dữ liệu Tutor vẫn có các kho demo chung trên trình duyệt, chưa đồng bộ theo tài khoản/thiết bị.
-- Dữ liệu Learner, Tutor, Admin chưa phải một luồng end-to-end đồng bộ. Hồ sơ Tutor workspace và account đăng ký là nguồn demo riêng; thống kê/thu nhập và hồ sơ trên dashboard có nội dung minh họa cố định.
+- Auth dùng localStorage/sessionStorage theo Remember login. Shared Learner/Tutor domain dùng `tnm.demo.domain.v1`, private requests/saved tutors scope theo account ID; chưa đồng bộ giữa thiết bị. Admin chưa nối vào domain này.
+- Thu nhập Tutor và Dashboard derive từ completed Lessons theo ngày học, dùng sessionFee snapshot từ Request; không dùng giá profile hiện tại. historicalLessons chỉ seed vào cùng runtime Lessons, restore thêm ID còn thiếu mà giữ dữ liệu runtime. Backend Lesson adapter có thể thay provider sau này mà không rewrite UI. Chưa có thanh toán hay số dư thật; progress/reviews minh họa vẫn là demo.
 - Các màn chưa implement vẫn là backlog trong inventory. Không xem nhãn sidebar hoặc hình Figma là bằng chứng chức năng đã chạy.

@@ -1,7 +1,25 @@
 import { demoReferenceData as fixture } from '../../data/demoReferenceData.js';
-import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
+import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, subtractRange, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
 
 export const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
+const APPROVED_TIMETABLE_CLEANUP = '2026-10-04-thursday-math-friday-availability';
+// One-time, explicitly approved correction of this dated demo, not a lifecycle rule.
+function applyApprovedDemoCleanup(state) {
+  if (state.appliedDemoCleanups?.includes(APPROVED_TIMETABLE_CLEANUP)) return state;
+  const removed = state.lessons.filter((lesson) => lesson.tutorId === CANONICAL_TUTOR_ID
+    && lesson.requestId === 'req-1' && lesson.date === '2026-10-01'
+    && lesson.subject === 'Toán lớp 8' && lesson.learner === 'Phụ huynh bé An'
+    && lesson.start === 1095 && lesson.end === 1185);
+  const removedIds = new Set(removed.map((lesson) => lesson.id));
+  return { ...state,
+    lessons: state.lessons.filter((lesson) => !removedIds.has(lesson.id)),
+    requests: state.requests.map((request) => removed.length && request.id === 'req-1' && request.tutorId === CANONICAL_TUTOR_ID
+      ? { ...request, proposals: (request.proposals || []).filter((proposal) => !(proposal.date === '2026-10-01' && proposal.start === 1095 && proposal.end === 1185)) } : request),
+    availability: state.availability.flatMap((range) => subtractRange(range,
+      { tutorId: CANONICAL_TUTOR_ID, date: '2026-10-02', start: 1080, end: 1320 })),
+    appliedDemoCleanups: [...(state.appliedDemoCleanups || []), APPROVED_TIMETABLE_CLEANUP],
+  };
+}
 const legacyStatuses = { 'Chờ phản hồi': 'pending', 'Đã xác nhận': 'accepted', 'Hoàn tất': 'accepted', 'Đã hủy': 'cancelled' };
 export function normalizeRequest(request, learnerId = request.learnerId ?? null) {
   return { ...request, learnerId, status: legacyStatuses[request.status] || request.status,
@@ -29,19 +47,38 @@ export function addLearnerRequest(state, user, values, now = new Date()) {
 export function createDemoState(now = new Date()) {
   const seed = structuredClone(fixture);
   const dates = weekDates(0, now);
-  const lessons = seed.lessonTemplates.map(({ day, ...lesson }) => ({ ...lesson, date: localDateKey(dates[day]) }));
+  const lessons = [...seed.lessonTemplates.map(({ day, ...lesson }) => ({ ...lesson, date: localDateKey(dates[day]) })), ...(seed.historicalLessons || [])];
   const requests = seed.requests.map(({ proposalTemplate, ...request }) => normalizeRequest({ ...request,
     ...(proposalTemplate ? { proposals: proposalTemplate.days.map((day) => ({ date: localDateKey(dates[day]), start: proposalTemplate.start, end: proposalTemplate.end })) } : {}) }));
-  return { version: 1, profiles: seed.tutorProfiles, requests, lessons,
+  return applyApprovedDemoCleanup({ version: 1, profiles: seed.tutorProfiles, requests, lessons,
     availability: subtractLessons(weeklyScheduleRanges(seed.tutorProfiles.find((t) => t.id === CANONICAL_TUTOR_ID), dates), lessons),
     settings: Object.fromEntries(seed.tutorProfiles.filter((p) => p.accountId).map((p) => [p.id, { sessionMinutes: p.sessionMinutes }])),
-    savedByAccount: Object.fromEntries(seed.learnerProfiles.map((p) => [p.accountId, p.savedTutorIds])), nextRequestNumber: 1 };
+    savedByAccount: Object.fromEntries(seed.learnerProfiles.map((p) => [p.accountId, p.savedTutorIds])), nextRequestNumber: 1 });
 }
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }
+function reconcileLessonSeed(state) {
+  const templates = new Map(fixture.lessonTemplates.map((lesson) => [lesson.id, lesson]));
+  const lessons = (state.lessons || []).map((lesson) => {
+    const seed = templates.get(lesson.id);
+    return lesson.sessionFee == null && Number.isFinite(seed?.sessionFee)
+      ? { ...lesson, sessionFee: seed.sessionFee } : lesson;
+  });
+  const ids = new Set(lessons.map((lesson) => lesson.id));
+  for (const history of fixture.historicalLessons || []) {
+    if (ids.has(history.id)) continue;
+    lessons.push(structuredClone(history));
+    ids.add(history.id);
+  }
+  // Saved availability predates newly reconciled history in older demo state.
+  // Keep the free portions; occupied time must never remain bookable/rendered as free.
+  return applyApprovedDemoCleanup({ ...state, lessons, availability: subtractLessons(state.availability || [], lessons) });
+}
 export function restoreDemoState(storage, now = new Date()) {
   const current = read(storage, DOMAIN_STORAGE_KEY);
-  if (current?.version === 1 && Array.isArray(current.profiles) && Array.isArray(current.requests)) return current;
+  if (current?.version === 1 && Array.isArray(current.profiles) && Array.isArray(current.requests)) return reconcileLessonSeed(current);
   const state = createDemoState(now);
+  // Compatibility inputs below replace fresh arrays; apply their correction after migration.
+  delete state.appliedDemoCleanups;
   const profile = read(storage, 'tnm.tutorProfile');
   const workspace = read(storage, 'tnm.tutor.workspace.v3') || (read(storage, 'tnm.tutor.workspace.v2') && migrateWorkspaceV2(read(storage, 'tnm.tutor.workspace.v2'), profile?.sessionMinutes));
   const learner = read(storage, 'tnm.learnerRequests') || [];
@@ -74,7 +111,7 @@ export function restoreDemoState(storage, now = new Date()) {
     target.areas = [target.location];
     if (!workspace?.settings) state.settings[CANONICAL_TUTOR_ID] = { sessionMinutes: normalizeSessionMinutes(profile.sessionMinutes) };
   }
-  return state;
+  return reconcileLessonSeed(state);
 }
 export function requestIsCompleted(state, request) {
   const lessons = state.lessons.filter((l) => l.requestId === request.id && l.status !== 'cancelled');

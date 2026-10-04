@@ -1,7 +1,11 @@
 // Temporary immutable frontend seed. Values migrated from approved current fixtures.
 // Runtime actions must clone this data into the domain provider.
 function freeze(value) {
-  if (value && typeof value === "object") { Object.values(value).forEach(freeze); Object.freeze(value); }
+  if (value && typeof value === "object") {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+
   return value;
 }
 
@@ -50,12 +54,14 @@ export const demoReferenceData = freeze({
       }
     }
   ],
+
   "learnerProfiles": [
     {
       "accountId": "demo-learner",
       "savedTutorIds": []
     }
   ],
+
   "tutorProfiles": [
     {
       "id": "mai-anh",
@@ -64,19 +70,12 @@ export const demoReferenceData = freeze({
       "avatarTone": "blue",
       "schedule": [
         {
-          "days": [
-            0,
-            2,
-            4
-          ],
+          "days": [0, 2, 4],
           "start": "17:00",
           "end": "21:00"
         },
         {
-          "days": [
-            5,
-            6
-          ],
+          "days": [5, 6],
           "start": "09:00",
           "end": "12:00"
         }
@@ -121,6 +120,7 @@ export const demoReferenceData = freeze({
       "sessionMinutes": 90,
       "legacyDuration": 90
     },
+
     {
       "id": "quoc-bao",
       "accountId": "demo-tutor",
@@ -129,18 +129,12 @@ export const demoReferenceData = freeze({
       "avatarTone": "coral",
       "schedule": [
         {
-          "days": [
-            1,
-            3,
-            4
-          ],
+          "days": [1, 3, 4],
           "start": "18:00",
           "end": "21:00"
         },
         {
-          "days": [
-            5
-          ],
+          "days": [5],
           "start": "09:00",
           "end": "12:00"
         }
@@ -185,6 +179,7 @@ export const demoReferenceData = freeze({
       "sessionMinutes": 45,
       "legacyDuration": 90
     },
+
     {
       "id": "ha-linh",
       "name": "Phạm Hà Linh",
@@ -192,19 +187,12 @@ export const demoReferenceData = freeze({
       "avatarTone": "yellow",
       "schedule": [
         {
-          "days": [
-            0,
-            2,
-            4
-          ],
+          "days": [0, 2, 4],
           "start": "13:00",
           "end": "17:00"
         },
         {
-          "days": [
-            5,
-            6
-          ],
+          "days": [5, 6],
           "start": "09:00",
           "end": "12:00"
         }
@@ -248,6 +236,7 @@ export const demoReferenceData = freeze({
       "sessionMinutes": 90,
       "legacyDuration": 90
     },
+
     {
       "id": "duc-minh",
       "name": "Lê Đức Minh",
@@ -255,19 +244,12 @@ export const demoReferenceData = freeze({
       "avatarTone": "cyan",
       "schedule": [
         {
-          "days": [
-            1,
-            3
-          ],
+          "days": [1, 3],
           "start": "13:00",
           "end": "17:00"
         },
         {
-          "days": [
-            0,
-            2,
-            4
-          ],
+          "days": [0, 2, 4],
           "start": "17:00",
           "end": "21:00"
         }
@@ -311,6 +293,7 @@ export const demoReferenceData = freeze({
       "sessionMinutes": 45,
       "legacyDuration": 120
     },
+
     {
       "id": "thu-trang",
       "name": "Võ Thu Trang",
@@ -318,13 +301,7 @@ export const demoReferenceData = freeze({
       "avatarTone": "violet",
       "schedule": [
         {
-          "days": [
-            0,
-            2,
-            4,
-            5,
-            6
-          ],
+          "days": [0, 2, 4, 5, 6],
           "start": "08:00",
           "end": "12:00"
         }
@@ -366,6 +343,7 @@ export const demoReferenceData = freeze({
       "sessionMinutes": 45,
       "legacyDuration": 60
     },
+
     {
       "id": "gia-huy",
       "name": "Đặng Gia Huy",
@@ -373,11 +351,7 @@ export const demoReferenceData = freeze({
       "avatarTone": "slate",
       "schedule": [
         {
-          "days": [
-            1,
-            3,
-            4
-          ],
+          "days": [1, 3, 4],
           "start": "19:00",
           "end": "21:00"
         }
@@ -419,6 +393,7 @@ export const demoReferenceData = freeze({
       "legacyDuration": 90
     }
   ],
+
   "requests": [
     {
       "id": "demo-01",
@@ -454,6 +429,7 @@ export const demoReferenceData = freeze({
       "status": "accepted",
       "legacyLessonStatus": "completed"
     },
+
     {
       "id": "req-1",
       "learner": "Phụ huynh bé An",
@@ -468,15 +444,13 @@ export const demoReferenceData = freeze({
       "learnerId": null,
       "sessionFee": 180000,
       "proposalTemplate": {
-        "days": [
-          1,
-          3
-        ],
+        "days": [1, 3],
         "start": 1095,
         "end": 1185
       },
       "catalogSubject": "Toán"
     },
+
     {
       "id": "req-2",
       "learner": "Nguyễn Khánh Linh",
@@ -491,14 +465,13 @@ export const demoReferenceData = freeze({
       "learnerId": null,
       "sessionFee": 200000,
       "proposalTemplate": {
-        "days": [
-          5
-        ],
+        "days": [5],
         "start": 780,
         "end": 870
       },
       "catalogSubject": "Vật lý"
     },
+
     {
       "id": "req-3",
       "learner": "Phụ huynh bé Nam",
@@ -513,15 +486,13 @@ export const demoReferenceData = freeze({
       "learnerId": null,
       "sessionFee": 220000,
       "proposalTemplate": {
-        "days": [
-          0,
-          2
-        ],
+        "days": [0, 2],
         "start": 1140,
         "end": 1230
       },
       "catalogSubject": "Toán"
     },
+
     {
       "id": "ref-1",
       "subject": "Toán",
@@ -539,15 +510,12 @@ export const demoReferenceData = freeze({
       "learnerId": null,
       "sessionFee": 200000,
       "proposalTemplate": {
-        "days": [
-          0,
-          2,
-          4
-        ],
+        "days": [0, 2, 4],
         "start": 1140,
         "end": 1230
       }
     },
+
     {
       "id": "ref-2",
       "subject": "Tiếng Anh",
@@ -565,14 +533,12 @@ export const demoReferenceData = freeze({
       "learnerId": null,
       "sessionFee": 180000,
       "proposalTemplate": {
-        "days": [
-          1,
-          3
-        ],
+        "days": [1, 3],
         "start": 1095,
         "end": 1185
       }
     },
+
     {
       "id": "ref-3",
       "subject": "Vật lý",
@@ -590,15 +556,13 @@ export const demoReferenceData = freeze({
       "learnerId": null,
       "sessionFee": 220000,
       "proposalTemplate": {
-        "days": [
-          5,
-          6
-        ],
+        "days": [5, 6],
         "start": 870,
         "end": 960
       }
     }
   ],
+
   "lessonTemplates": [
     {
       "start": 420,
@@ -609,6 +573,7 @@ export const demoReferenceData = freeze({
       "id": "seed-0",
       "tutorId": "quoc-bao",
       "place": "Địa điểm minh họa",
+      "sessionFee": 220000,
       "day": 1
     },
     {
@@ -620,6 +585,7 @@ export const demoReferenceData = freeze({
       "id": "seed-1",
       "tutorId": "quoc-bao",
       "place": "Địa điểm minh họa",
+      "sessionFee": 220000,
       "day": 3
     },
     {
@@ -631,6 +597,7 @@ export const demoReferenceData = freeze({
       "id": "seed-2",
       "tutorId": "quoc-bao",
       "place": "Địa điểm minh họa",
+      "sessionFee": 220000,
       "day": 4
     },
     {
@@ -642,6 +609,7 @@ export const demoReferenceData = freeze({
       "id": "seed-3",
       "tutorId": "quoc-bao",
       "place": "Địa điểm minh họa",
+      "sessionFee": 220000,
       "day": 2
     },
     {
@@ -653,35 +621,411 @@ export const demoReferenceData = freeze({
       "id": "seed-4",
       "tutorId": "quoc-bao",
       "place": "Địa điểm minh họa",
+      "sessionFee": 220000,
       "day": 5
     }
   ],
+
+  "historicalLessons": [
+    {
+      "id": "history-lesson-2026-05-09-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Ngọc Lan",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-05-09",
+      "start": 540,
+      "end": 585,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 180000,
+      "completedAt": "2026-05-09T09:45:00+07:00"
+    },
+
+    {
+      "id": "history-lesson-2026-06-06-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": "demo-learner",
+      "learner": "Nguyễn Minh Anh",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-06-06",
+      "start": 1080,
+      "end": 1125,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 180000,
+      "completedAt": "2026-06-06T18:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-06-20-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Học sinh THPT",
+      "subject": "IELTS",
+      "level": "THPT",
+      "date": "2026-06-20",
+      "start": 1140,
+      "end": 1185,
+      "status": "completed",
+      "format": "Online",
+      "area": "Bình Thạnh",
+      "place": "Online",
+      "sessionFee": 180000,
+      "completedAt": "2026-06-20T19:45:00+07:00"
+    },
+
+    {
+      "id": "history-lesson-2026-07-03-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": "demo-learner",
+      "learner": "Nguyễn Minh Anh",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-07-03",
+      "start": 1080,
+      "end": 1125,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 200000,
+      "completedAt": "2026-07-03T18:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-07-17-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Quỳnh Trang",
+      "subject": "IELTS",
+      "level": "THPT",
+      "date": "2026-07-17",
+      "start": 1140,
+      "end": 1185,
+      "status": "completed",
+      "format": "Tại nhà",
+      "area": "Thủ Đức",
+      "place": "Thủ Đức",
+      "sessionFee": 200000,
+      "completedAt": "2026-07-17T19:45:00+07:00"
+    },
+
+    {
+      "id": "history-lesson-2026-08-07-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Ngọc Lan",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-08-07",
+      "start": 1080,
+      "end": 1125,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 200000,
+      "completedAt": "2026-08-07T18:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-08-15-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Học sinh THPT",
+      "subject": "IELTS",
+      "level": "THPT",
+      "date": "2026-08-15",
+      "start": 1140,
+      "end": 1185,
+      "status": "completed",
+      "format": "Online",
+      "area": "Bình Thạnh",
+      "place": "Online",
+      "sessionFee": 200000,
+      "completedAt": "2026-08-15T19:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-review-3",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Quỳnh Trang",
+      "subject": "Tiếng Anh",
+      "level": "THPT",
+      "date": "2026-08-28",
+      "start": 540,
+      "end": 585,
+      "status": "completed",
+      "format": "Tại nhà",
+      "area": "Thủ Đức",
+      "place": "Thủ Đức",
+      "sessionFee": 220000,
+      "completedAt": "2026-08-28T09:45:00+07:00"
+    },
+
+    {
+      "id": "history-lesson-review-2",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Học sinh THPT",
+      "subject": "IELTS",
+      "level": "THPT",
+      "date": "2026-09-05",
+      "start": 1140,
+      "end": 1185,
+      "status": "completed",
+      "format": "Online",
+      "area": "Bình Thạnh",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-09-05T19:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-review-1",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Ngọc Lan",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-09-12",
+      "start": 1080,
+      "end": 1125,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-09-12T18:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-09-20-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": "demo-learner",
+      "learner": "Nguyễn Minh Anh",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-09-20",
+      "start": 1080,
+      "end": 1125,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-09-20T18:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-09-27-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": "demo-learner",
+      "learner": "Nguyễn Minh Anh",
+      "subject": "IELTS",
+      "level": "THPT",
+      "date": "2026-09-27",
+      "start": 1140,
+      "end": 1185,
+      "status": "completed",
+      "format": "Online",
+      "area": "Bình Thạnh",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-09-27T19:45:00+07:00"
+    },
+
+    {
+      "id": "history-lesson-2026-10-01-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": "demo-learner",
+      "learner": "Nguyễn Minh Anh",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-10-01",
+      "start": 1080,
+      "end": 1125,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-10-01T18:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-10-02-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Học sinh THPT",
+      "subject": "IELTS",
+      "level": "THPT",
+      "date": "2026-10-02",
+      "start": 1140,
+      "end": 1185,
+      "status": "completed",
+      "format": "Online",
+      "area": "Bình Thạnh",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-10-02T19:45:00+07:00"
+    },
+    {
+      "id": "history-lesson-2026-10-03-01",
+      "tutorId": "quoc-bao",
+      "requestId": null,
+      "learnerId": null,
+      "learner": "Ngọc Lan",
+      "subject": "Tiếng Anh",
+      "level": "THCS",
+      "date": "2026-10-03",
+      "start": 540,
+      "end": 585,
+      "status": "completed",
+      "format": "Online",
+      "area": "Thủ Đức",
+      "place": "Online",
+      "sessionFee": 220000,
+      "completedAt": "2026-10-03T09:45:00+07:00"
+    }
+  ],
+
   "reviews": [
     {
       "id": "review-1",
+
+      "tutorId": "quoc-bao",
+      "lessonId": "history-lesson-review-1",
+      "requestId": null,
+      "learnerId": null,
+
+      "reviewerType": "learner",
+
       "name": "Ngọc Lan",
       "initials": "NL",
+
       "rating": 5,
+      "text": "Giải thích dễ hiểu, chuẩn bị bài kỹ và hướng dẫn rất kiên nhẫn.",
+
       "date": "12/09/2026",
-      "text": "Giải thích dễ hiểu, chuẩn bị bài kỹ và hướng dẫn rất kiên nhẫn."
+      "createdAt": "2026-09-12T20:05:00+07:00",
+
+      "visibility": "public",
+      "moderationStatus": "approved",
+
+      "lessonSnapshot": {
+        "subject": "Tiếng Anh",
+        "level": "THCS",
+
+        "learnerName": "Ngọc Lan",
+
+        "date": "2026-09-12",
+        "start": 1080,
+        "end": 1125,
+        "durationMinutes": 45,
+
+        "format": "Online",
+        "area": "Thủ Đức",
+
+        "sessionFee": 220000
+      }
     },
+
     {
       "id": "review-2",
+
+      "tutorId": "quoc-bao",
+      "lessonId": "history-lesson-review-2",
+      "requestId": null,
+      "learnerId": null,
+
+      "reviewerType": "parent",
+
       "name": "Hoàng Minh",
       "initials": "HM",
+
       "rating": 5,
+      "text": "Lịch học rõ ràng, bài tập vừa sức và có phản hồi sau mỗi buổi.",
+
       "date": "05/09/2026",
-      "text": "Lịch học rõ ràng, bài tập vừa sức và có phản hồi sau mỗi buổi."
+      "createdAt": "2026-09-05T21:10:00+07:00",
+
+      "visibility": "public",
+      "moderationStatus": "approved",
+
+      "lessonSnapshot": {
+        "subject": "IELTS",
+        "level": "THPT",
+
+        "learnerName": "Học sinh THPT",
+
+        "date": "2026-09-05",
+        "start": 1140,
+        "end": 1185,
+        "durationMinutes": 45,
+
+        "format": "Online",
+        "area": "Bình Thạnh",
+
+        "sessionFee": 220000
+      }
     },
+
     {
       "id": "review-3",
+
+      "tutorId": "quoc-bao",
+      "lessonId": "history-lesson-review-3",
+      "requestId": null,
+      "learnerId": null,
+
+      "reviewerType": "learner",
+
       "name": "Quỳnh Trang",
       "initials": "QT",
+
       "rating": 4,
+      "text": "Cách học gần gũi, giúp mình tự tin đặt câu hỏi hơn.",
+
       "date": "28/08/2026",
-      "text": "Cách học gần gũi, giúp mình tự tin đặt câu hỏi hơn."
+      "createdAt": "2026-08-28T11:15:00+07:00",
+
+      "visibility": "public",
+      "moderationStatus": "approved",
+
+      "lessonSnapshot": {
+        "subject": "Tiếng Anh",
+        "level": "THPT",
+
+        "learnerName": "Quỳnh Trang",
+
+        "date": "2026-08-28",
+        "start": 540,
+        "end": 585,
+        "durationMinutes": 45,
+
+        "format": "Tại nhà",
+        "area": "Thủ Đức",
+
+        "sessionFee": 220000
+      }
     }
   ],
+
   "subjects": [
     "Toán",
     "Ngữ văn",
@@ -701,6 +1045,7 @@ export const demoReferenceData = freeze({
     "Cấu trúc dữ liệu và giải thuật",
     "Khác"
   ],
+
   "teachingLevels": [
     "Mầm Non",
     "Tiểu Học",
@@ -708,6 +1053,7 @@ export const demoReferenceData = freeze({
     "THPT",
     "Đại Học"
   ],
+
   "locations": [
     "Bình Thạnh",
     "Thủ Đức",
@@ -717,6 +1063,7 @@ export const demoReferenceData = freeze({
     "Đống Đa, Hà Nội",
     "Thanh Xuân, Hà Nội"
   ],
+
   "providerPayloads": {
     "google": {
       "fullName": "Nguyễn Minh Anh",
@@ -731,56 +1078,40 @@ export const demoReferenceData = freeze({
       "emailVerified": false
     }
   },
+
   "legacyRequestProposals": {
     "ref-1": {
-      "days": [
-        0,
-        2,
-        4
-      ],
+      "days": [0, 2, 4],
       "start": 1140,
       "end": 1230
     },
     "ref-2": {
-      "days": [
-        1,
-        3
-      ],
+      "days": [1, 3],
       "start": 1095,
       "end": 1185
     },
     "ref-3": {
-      "days": [
-        5,
-        6
-      ],
+      "days": [5, 6],
       "start": 870,
       "end": 960
     },
     "req-1": {
-      "days": [
-        1,
-        3
-      ],
+      "days": [1, 3],
       "start": 1095,
       "end": 1185
     },
     "req-2": {
-      "days": [
-        5
-      ],
+      "days": [5],
       "start": 780,
       "end": 870
     },
     "req-3": {
-      "days": [
-        0,
-        2
-      ],
+      "days": [0, 2],
       "start": 1140,
       "end": 1230
     }
   },
+
   "legacyTutorProfileDefaults": {
     "name": "Mai Anh Nguyễn",
     "subjects": "Toán, Vật lý",

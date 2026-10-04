@@ -11,10 +11,10 @@
 
 .weekly-timeline {
   display: grid;
-  grid-template-columns: 74px repeat(7, 128px);
+  grid-template-columns: var(--timeline-columns, 74px repeat(7, 128px));
   grid-template-rows: 70px var(--timeline-height);
-  width: 970px;
-  min-width: 970px;
+  width: var(--timeline-width, 970px);
+  min-width: var(--timeline-width, 970px);
   padding-bottom: 16px;
 }
 
@@ -592,12 +592,9 @@
   }
 
   .weekly-timeline {
-    grid-template-columns:
-      70px
-      repeat(7, 122px);
-
-    width: 924px;
-    min-width: 924px;
+    grid-template-columns: var(--timeline-columns, 70px repeat(7, 122px));
+    width: var(--timeline-width, 924px);
+    min-width: var(--timeline-width, 924px);
   }
 
   .weekly-timeline-day-head {
