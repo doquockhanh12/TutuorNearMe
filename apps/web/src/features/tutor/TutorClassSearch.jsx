@@ -5,7 +5,7 @@ import Button from '../../components/Button.jsx';
 import Badge from '../../components/Badge.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
-import { classSearchMetadata, feeBounds, filterTutorClasses, formatFee, savedFreeRanges } from '../../data/tutorClassSearch.js';
+import { requestMetadata, feeBounds, filterTutorClasses, formatFee, savedFreeRanges } from '../../data/tutorClassSearch.js';
 import { timeLabel, weekDates } from '../../data/tutorSchedule.js';
 import './class-search.css';
 
@@ -18,11 +18,11 @@ function Choices({ title, options, selected, onChange }) {
 
 function FeeRange({ min, max, onMinChange, onMaxChange }) {
   const percent = (value) => (value - feeBounds.min) / (feeBounds.max - feeBounds.min) * 100;
-  return <fieldset className="tutor-find__fee"><legend>Khoảng học phí <small>VNĐ / giờ</small></legend><div className="tutor-find__fee-values"><output aria-label="Học phí từ">{formatFee(min)}</output><span>–</span><output aria-label="Học phí đến">{formatFee(max)}</output></div><div className="tutor-find__range" style={{ '--range-start': `${percent(min)}%`, '--range-end': `${percent(max)}%` }}><div className="tutor-find__range-track"/><input type="range" aria-label="Học phí tối thiểu" aria-valuetext={`${formatFee(min)} mỗi giờ`} min={feeBounds.min} max={feeBounds.max} step={feeBounds.step} value={min} onChange={(event) => onMinChange(Math.min(Number(event.target.value), max))} style={{ zIndex: min > feeBounds.max / 2 ? 3 : 2 }}/><input type="range" aria-label="Học phí tối đa" aria-valuetext={`${formatFee(max)} mỗi giờ`} min={feeBounds.min} max={feeBounds.max} step={feeBounds.step} value={max} onChange={(event) => onMaxChange(Math.max(Number(event.target.value), min))}/></div><div className="tutor-find__range-bounds"><span>{formatFee(feeBounds.min)}</span><span>{formatFee(feeBounds.max)}</span></div></fieldset>;
+  return <fieldset className="tutor-find__fee"><legend>Khoảng học phí <small>VNĐ / buổi</small></legend><div className="tutor-find__fee-values"><output aria-label="Học phí từ">{formatFee(min)}</output><span>–</span><output aria-label="Học phí đến">{formatFee(max)}</output></div><div className="tutor-find__range" style={{ '--range-start': `${percent(min)}%`, '--range-end': `${percent(max)}%` }}><div className="tutor-find__range-track"/><input type="range" aria-label="Học phí tối thiểu" aria-valuetext={`${formatFee(min)} mỗi buổi`} min={feeBounds.min} max={feeBounds.max} step={feeBounds.step} value={min} onChange={(event) => onMinChange(Math.min(Number(event.target.value), max))} style={{ zIndex: min > feeBounds.max / 2 ? 3 : 2 }}/><input type="range" aria-label="Học phí tối đa" aria-valuetext={`${formatFee(max)} mỗi buổi`} min={feeBounds.min} max={feeBounds.max} step={feeBounds.step} value={max} onChange={(event) => onMaxChange(Math.max(Number(event.target.value), min))}/></div><div className="tutor-find__range-bounds"><span>{formatFee(feeBounds.min)}</span><span>{formatFee(feeBounds.max)}</span></div></fieldset>;
 }
 
 function ClassResult({ item }) {
-  return <article className="tutor-find__class"><div className="tutor-find__class-heading"><div><span className="tutor-find__subject"><BookOpen size={16}/>{item.subject}</span><h3>{item.title} · {item.learner}</h3></div><strong className="tutor-find__price">{formatFee(item.hourlyFee)}<small>/ giờ</small></strong></div><p>{item.note}</p><div className="tutor-find__class-meta"><span><MapPin size={16}/>{item.area}</span><Badge tone="success"><Check size={14}/>Khớp lịch rảnh</Badge></div><ul className="tutor-find__class-times">{item.proposals.map((proposal) => <li key={proposal.id}><CalendarDays size={15}/>{shortDate(proposal.date)} · {timeLabel(proposal.start)}–{timeLabel(proposal.end)}</li>)}</ul><Link className="text-link" to={`/tutor/requests/${item.id}`}>Xem chi tiết lớp →</Link></article>;
+  return <article className="tutor-find__class"><div className="tutor-find__class-heading"><div><span className="tutor-find__subject"><BookOpen size={16}/>{item.subject}</span><h3>{item.title} · {item.learner}</h3></div><strong className="tutor-find__price">{formatFee(item.sessionFee)}<small>/ buổi</small></strong></div><p>{item.note}</p><div className="tutor-find__class-meta"><span><MapPin size={16}/>{item.area}</span><Badge tone="success"><Check size={14}/>Khớp lịch rảnh</Badge></div><ul className="tutor-find__class-times">{item.proposals.map((proposal) => <li key={proposal.id}><CalendarDays size={15}/>{shortDate(proposal.date)} · {timeLabel(proposal.start)}–{timeLabel(proposal.end)}</li>)}</ul><Link className="text-link" to={`/tutor/requests/${item.id}`}>Xem chi tiết lớp →</Link></article>;
 }
 
 export default function TutorClassSearch() {
@@ -31,9 +31,9 @@ export default function TutorClassSearch() {
   const [areas, setAreas] = useState([]);
   const [minFee, setMinFee] = useState(feeBounds.min);
   const [maxFee, setMaxFee] = useState(feeBounds.max);
-  const choices = requests.filter((request) => classSearchMetadata[request.id]);
-  const subjectOptions = [...new Set(choices.map((request) => classSearchMetadata[request.id].subject))];
-  const areaOptions = [...new Set(choices.map((request) => request.area))];
+  const choices = requests.filter((request) => request.status === 'pending' && Number.isFinite(requestMetadata(request).sessionFee));
+  const subjectOptions = [...new Set(choices.map((request) => requestMetadata(request).subject).filter(Boolean))];
+  const areaOptions = [...new Set(choices.map((request) => request.area).filter(Boolean))];
   const ranges = savedFreeRanges(availability, lessons);
   const hasAvailability = ranges.length > 0;
   const dates = weekDates();

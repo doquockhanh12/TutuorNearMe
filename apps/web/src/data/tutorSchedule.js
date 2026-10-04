@@ -1,3 +1,4 @@
+import { demoReferenceData } from './demoReferenceData.js';
 export const CANONICAL_TUTOR_ID = 'quoc-bao';
 export const START_MINUTES = 360;
 export const END_MINUTES = 1440;
@@ -52,6 +53,12 @@ export function isValidAvailability(candidate, availability = [], lessons = [], 
 export function isValidProposal(proposal, bookableRanges, sessionMinutes, selected = []) {
   return validRange(proposal) && proposal.start <= MAX_START && proposal.end === proposal.start + sessionMinutes && mergeAdjacentRanges(bookableRanges).some((range) => containsRange(range, proposal)) && !selected.some((range) => overlaps(range, proposal));
 }
+export function isFutureSession(proposal, now = new Date()) {
+  if (!validRange(proposal)) return false;
+  const start = new Date(proposal.date + 'T00:00:00');
+  start.setMinutes(proposal.start);
+  return start.getTime() >= now.getTime();
+}
 export function firstFreeStart(date, duration, availability, lessons, preferred = 480, tutorId = CANONICAL_TUTOR_ID) {
   const starts = [...new Set([preferred, ...Array.from({ length: 169 }, (_, i) => 480 + i * 5), ...Array.from({ length: 24 }, (_, i) => START_MINUTES + i * 5)])];
   return starts.find((start) => start <= latestAllowedStart(duration) && isValidAvailability({ tutorId, date, start, end: start + duration }, availability, lessons)) ?? null;
@@ -62,7 +69,7 @@ export function weeklyScheduleRanges(tutor, dates = weekDates()) {
 }
 export function selectPublicTutorSchedule(state, tutor, dates = weekDates(), fallbackDuration = 45) {
   const keys = new Set(dates.map(localDateKey));
-  const canonical = tutor.id === CANONICAL_TUTOR_ID;
+  const canonical = tutor.id === CANONICAL_TUTOR_ID || Boolean(state.settings?.[tutor.id]);
   const ranges = canonical ? getBookableRanges(state.availability, state.lessons, tutor.id) : weeklyScheduleRanges(tutor, dates);
   return { ranges: ranges.filter((range) => keys.has(range.date)), sessionMinutes: normalizeSessionMinutes(canonical ? state.settings?.[tutor.id]?.sessionMinutes : fallbackDuration) };
 }
@@ -93,14 +100,7 @@ export function migrateWorkspaceV2(source, sessionMinutes = 45) {
   return { ...source, version: 3, requests: (source.requests || []).map((request) => ({ ...request })), lessons, availability: mergeAdjacentRanges(cells), settings: { [CANONICAL_TUTOR_ID]: { sessionMinutes: normalizeSessionMinutes(sessionMinutes) } } };
 }
 // Legacy seeded request proposals remain compatibility data.
-export const requestProposals = {
-  'ref-1': { days: [0, 2, 4], start: 1140, end: 1230 },
-  'ref-2': { days: [1, 3], start: 1095, end: 1185 },
-  'ref-3': { days: [5, 6], start: 870, end: 960 },
-  'req-1': { days: [1, 3], start: 1095, end: 1185 },
-  'req-2': { days: [5], start: 780, end: 870 },
-  'req-3': { days: [0, 2], start: 1140, end: 1230 },
-};
+export const requestProposals = demoReferenceData.legacyRequestProposals;
 export function proposedLessons(request, dates = weekDates()) {
   const legacy = requestProposals[request.id];
   const proposals = Array.isArray(request.proposals) ? request.proposals : legacy ? legacy.days.map((day) => ({ date: localDateKey(dates[day]), start: legacy.start, end: legacy.end })) : [];
@@ -116,11 +116,5 @@ export function acceptanceResult(state, id) {
   return { state: { ...state, requests: state.requests.map((item) => item.id === id ? { ...item, status: 'accepted' } : item), lessons: [...state.lessons, ...lessons], availability: subtractLessons(state.availability, lessons) } };
 }
 export function seedLessons(dates = weekDates()) {
-  return [
-    { day: 1, start: 420, end: 465, subject: 'Toán', learner: 'N.M.A', status: 'confirmed' },
-    { day: 3, start: 510, end: 555, subject: 'Tiếng Anh', learner: 'P.K', status: 'upcoming' },
-    { day: 4, start: 780, end: 825, subject: 'Vật lý', learner: 'H.N', status: 'pending' },
-    { day: 2, start: 870, end: 915, subject: 'Toán', learner: 'L.A', status: 'confirmed' },
-    { day: 5, start: 1005, end: 1050, subject: 'Tiếng Anh', learner: 'M.K', status: 'confirmed' },
-  ].map(({ day, ...lesson }, index) => ({ ...lesson, id: 'seed-' + index, tutorId: CANONICAL_TUTOR_ID, date: localDateKey(dates[day]), place: 'Địa điểm minh họa' }));
+  return demoReferenceData.lessonTemplates.map(({day, ...lesson}) => ({...lesson, date: localDateKey(dates[day])}));
 }

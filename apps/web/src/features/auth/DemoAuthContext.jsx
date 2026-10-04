@@ -1,17 +1,11 @@
+import { demoReferenceData } from '../../data/demoReferenceData.js';
 import { createContext, useContext, useMemo, useState } from 'react';
 import { identityKey, normalizePhone } from './authUtils.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 
 const STORAGE_KEY = 'tutornearme.demo-auth.v1';
-const DEMO_USERS = [
-  { id: 'demo-learner', fullName: 'Nguyễn Minh Anh', username: 'minhanh', email: 'learner@demo.tutornearme.vn', phone: '0900000001', role: 'learner', password: 'demo1234', linkedProviders: [], verified: { email: true, phone: true } },
-  { id: 'demo-tutor', fullName: 'Trần Gia Bảo', username: 'giabao', email: 'tutor@demo.tutornearme.vn', phone: '0900000002', role: 'tutor', password: 'demo1234', linkedProviders: [], verified: { email: true, phone: true } },
-  { id: 'demo-admin', fullName: 'Quản trị viên', username: 'admin', email: 'admin@demo.tutornearme.vn', phone: '0900000003', role: 'admin', password: 'demo1234', linkedProviders: [], verified: { email: true, phone: true } },
-];
-export const MOCK_PROVIDER_PAYLOADS = {
-  google: { fullName: 'Nguyễn Minh Anh', email: 'minhanh.demo@gmail.com', phone: '', emailVerified: true },
-  facebook: { fullName: 'Minh Anh Nguyễn', email: '', phone: '', emailVerified: false },
-};
+const DEMO_USERS = demoReferenceData.accounts;
+export const MOCK_PROVIDER_PAYLOADS = demoReferenceData.providerPayloads;
 
 function restore() {
   const normalize = (account) => account?.role === 'tutor' ? { ...account, duration: String(normalizeSessionMinutes(account.duration)) } : account;

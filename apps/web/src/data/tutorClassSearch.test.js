@@ -81,3 +81,10 @@ test('filter shows no classes when there are no saved free ranges or a request o
   const partial = rangesFor(requests[0]).slice(0, 1);
   assert.deepEqual(filterTutorClasses([requests[0]], {}, partial, [], []), []);
 });
+
+test('BUG-013 a learner-created request can be discovered without an ID-specific metadata entry', () => {
+  const request = { ...requests[0], id: 'created-request', sessionFee: 200000, subjects: ['Toán'] };
+  const result = filterTutorClasses([request], {}, rangesFor(request), [], []);
+  assert.deepEqual(result.map((r) => r.id), [request.id]);
+  assert.equal(result[0].sessionFee, 200000);
+});

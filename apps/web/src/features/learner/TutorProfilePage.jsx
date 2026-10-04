@@ -22,13 +22,10 @@ import {
 import Avatar from '../../components/Avatar.jsx';
 import Brand from '../../components/Brand.jsx';
 
-import {
-  tutors,
-} from '../../data/tutors.js';
+import useDemoDomain from '../domain/DemoDomainContext.jsx';
 
 import {
   profileReviews,
-  tutorProfiles,
 } from '../../data/tutorProfiles.js';
 
 import ProfileCalendar from './ProfileCalendar.jsx';
@@ -42,7 +39,7 @@ import {
   usePublicTutorSchedule,
 } from '../tutor/TutorWorkspaceState.jsx';
 
-import useDemoStorage from '../../hooks/useDemoStorage.js';
+import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import TutorRequestForm from './TutorRequestForm.jsx';
 
@@ -51,6 +48,7 @@ import './profile.css';
 
 export default function TutorProfilePage() {
   const { id } = useParams();
+  const { profiles: tutors } = useDemoDomain();
 
   const { hash } =
     useLocation();
@@ -150,10 +148,7 @@ function ProfileContent({
   tutor,
 }) {
   const [saved, setSaved] =
-    useDemoStorage(
-      'tnm.savedTutors',
-      []
-    );
+    useSavedTutors();
 
   const [params] =
     useSearchParams();
@@ -229,16 +224,7 @@ function ProfileContent({
     tutor
   );
 
-  const profile =
-    tutorProfiles[tutor.id];
-
-  const [savedTutorLevels] = useState(() => {
-    if (tutor.accountId !== 'demo-tutor') return null;
-    try {
-      const stored = JSON.parse(localStorage.getItem('tnm.tutorProfile'));
-      return Array.isArray(stored?.levels) ? stored.levels : null;
-    } catch { return null; }
-  });
+  const profile = tutor;
 
   const isSaved =
     saved.includes(tutor.id);
@@ -309,7 +295,7 @@ function ProfileContent({
               }
             </p>
 
-            <span className="profile-rating">
+            {Number.isFinite(tutor.rating) ? <span className="profile-rating">
               <Star
                 size={17}
                 fill="currentColor"
@@ -322,7 +308,7 @@ function ProfileContent({
               {' · '}
               {tutor.reviews}{' '}
               đánh giá
-            </span>
+            </span> : <span className="profile-rating">Chưa có đánh giá</span>}
           </div>
 
           <div className="profile-identity__action">
@@ -449,7 +435,7 @@ function ProfileContent({
           <ProfileChoices
             title="Cấp độ *"
             options={
-              savedTutorLevels ?? profile.levels
+              profile.levels
             }
             selected={
               selection.levels

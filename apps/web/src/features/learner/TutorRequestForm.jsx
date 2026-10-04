@@ -9,8 +9,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 
-import useDemoStorage from '../../hooks/useDemoStorage.js';
-import { initialLearnerRequests } from '../../data/learner.js';
+import useDemoDomain from '../domain/DemoDomainContext.jsx';
 
 import {
   concreteScheduleLabel,
@@ -94,17 +93,14 @@ export default function TutorRequestForm({
 }) {
   const navigate = useNavigate();
 
-  const [requests, setRequests] =
-    useDemoStorage(
-      'tnm.learnerRequests',
-      initialLearnerRequests
-    );
+  const { createRequest } = useDemoDomain();
 
   const [params] = useSearchParams();
 
   const [goal, setGoal] = useState(
     params.get('goal') || ''
   );
+  const [submitError, setSubmitError] = useState('');
 
   const [validationAttempted, setValidationAttempted] =
     useState(false);
@@ -262,8 +258,6 @@ export default function TutorRequestForm({
       return;
     }
 
-    const id = `demo-${Date.now()}`;
-
     const proposals = ranges.map(
       ({
         date,
@@ -276,10 +270,7 @@ export default function TutorRequestForm({
       })
     );
 
-    setRequests([
-      ...requests,
-      {
-        id,
+    const result = createRequest({
         tutorId: tutor.id,
 
         subjects:
@@ -310,12 +301,11 @@ export default function TutorRequestForm({
         goal:
           goal.trim(),
 
-        status:
-          'Chờ phản hồi',
-      },
-    ]);
+        status: 'pending',
+    });
 
-    navigate(`/requests/${id}`);
+    if (result.error) { setSubmitError(result.error); return; }
+    navigate(`/requests/${result.id}`);
   };
 
   const showError = (key) =>
@@ -506,6 +496,7 @@ export default function TutorRequestForm({
           còn phù hợp và chọn lại.
         </small>
       )}
+      {submitError && <small role="alert" className="schedule-error">{submitError}</small>}
 
       {validationAttempted &&
         !ready && (

@@ -47,3 +47,12 @@ test('proposal label alias formats a concrete date and local minute interval', (
   assert.equal(concreteScheduleLabel, proposalLabel);
   assert.match(proposalLabel(proposal), /18:10[–-]19:40$/);
 });
+import { isFutureSession } from '../src/data/tutorSchedule.js';
+
+test('BUG-010 concrete sessions reject past dates and elapsed starts with a fixed local clock', () => {
+  const now = new Date('2026-10-06T19:00:00+07:00');
+  assert.equal(isFutureSession({date:'2026-10-05',start:1200,end:1245},now),false);
+  assert.equal(isFutureSession({date:'2026-10-06',start:1080,end:1125},now),false);
+  assert.equal(isFutureSession({date:'2026-10-06',start:1200,end:1245},now),true);
+  assert.equal(isFutureSession({date:'2026-10-07',start:420,end:465},now),true);
+});

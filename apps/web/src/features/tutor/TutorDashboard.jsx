@@ -1,3 +1,4 @@
+import { useTutorProfile } from '../domain/DemoDomainContext.jsx';
 ﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -8,6 +9,7 @@ import {
 } from 'lucide-react';
 
 import Button from '../../components/Button.jsx';
+import { formatFee } from '../../data/tutorClassSearch.js';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import {
   weekDates,
@@ -20,7 +22,7 @@ import TutorDashboardSupport from './TutorDashboardSupport.jsx';
 import TutorScheduleChecks from './TutorScheduleChecks.jsx';
 
 import {
-  dashboardProfile,
+
   dashboardIncome,
 } from '../../data/tutorDashboardReference.js';
 
@@ -42,10 +44,9 @@ function preferredDaysLabel(schedule = '') {
 function DashboardRequests({
   requests,
   onDecision,
+  pending,
 }) {
-  const pending = requests.filter(
-    (item) => item.status === 'pending'
-  ).length;
+
 
   return (
     <section
@@ -79,7 +80,7 @@ function DashboardRequests({
               <h3>{request.learner}</h3>
 
               <strong>
-                {request.fee}
+                {Number.isFinite(request.sessionFee) ? `${formatFee(request.sessionFee)} / buổi` : 'Chưa có mức phí'}
               </strong>
             </div>
 
@@ -88,9 +89,7 @@ function DashboardRequests({
 
               {request.area}
 
-              <span>•</span>
-
-              Cách {request.distance}
+              {request.distance && <><span>•</span>{'Cách ' + request.distance}</>}
             </p>
 
             <div className="reference-request__description">
@@ -111,9 +110,7 @@ function DashboardRequests({
             <p className="reference-request__sender">
               <UserRound size={12} />
 
-              {request.parent}
-
-              <span>•</span>
+              {request.parent && <>{request.parent}<span>•</span></>}
 
               {request.received}
             </p>
@@ -178,6 +175,7 @@ function DashboardRequests({
 }
 
 export default function TutorDashboard() {
+  const [profile] = useTutorProfile();
   const [
     sidebarOpen,
     setSidebarOpen,
@@ -189,10 +187,7 @@ export default function TutorDashboard() {
     decide,
   } = useTutorWorkspace();
 
-  const requests =
-    allRequests.filter((item) =>
-      item.id.startsWith('ref-')
-    );
+  const requests = allRequests.filter((item) => item.status === 'pending').slice(0, 3);
 
   const [error, setError] =
     useState('');
@@ -202,7 +197,7 @@ export default function TutorDashboard() {
   );
 
   const pending =
-    requests.filter(
+    allRequests.filter(
       (item) =>
         item.status === 'pending'
     ).length;
@@ -234,7 +229,7 @@ export default function TutorDashboard() {
     },
     {
       label: 'Đánh giá trung bình',
-      value: '4.9/5',
+      value: `${profile.rating || '—'}/5`,
       to: '#tutor-profile-summary',
     },
   ];
@@ -273,7 +268,7 @@ export default function TutorDashboard() {
               <h1>
                 Xin chào,{' '}
                 {
-                  dashboardProfile.name
+                  profile.name
                 }
 
                 <Hand
@@ -347,6 +342,7 @@ export default function TutorDashboard() {
 
             <div className="reference-dashboard__work">
               <DashboardRequests
+                pending={pending}
                 requests={
                   requests
                 }

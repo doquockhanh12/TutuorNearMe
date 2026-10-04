@@ -2,11 +2,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarDays, Heart, Search, MapPin } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
-import useDemoStorage from '../../hooks/useDemoStorage.js';
+import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
-import { tutors } from '../../data/tutors.js';
-import { initialLearnerRequests } from '../../data/learner.js';
+import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
+import { useLearnerRequests } from '../domain/DemoDomainContext.jsx';
+import { requestLabel, requestTone } from '../domain/statusMetadata.js';
 import LearnerHeader from './LearnerHeader.jsx';
 import LearnerAccountPanel from './LearnerAccountPanel.jsx';
 import './search.css';
@@ -14,11 +15,12 @@ import './dashboard.css';
 
 export default function LearnerDashboard() {
   const { user } = useDemoAuth();
-  const [saved, setSaved] = useDemoStorage('tnm.savedTutors', []);
-  const [requests] = useDemoStorage('tnm.learnerRequests', initialLearnerRequests);
+  const tutors = useScheduledTutors();
+  const [saved, setSaved] = useSavedTutors();
+  const [requests] = useLearnerRequests();
   const savedTutors = tutors.filter((tutor) => saved.includes(tutor.id));
-  const confirmed = requests.filter((request) => request.status === 'Đã xác nhận');
-  const pending = requests.filter((request) => request.status === 'Chờ phản hồi');
+  const confirmed = requests.filter((request) => request.status === 'accepted' && !request.completed);
+  const pending = requests.filter((request) => request.status === 'pending');
   const initials = (user.fullName || user.username).split(' ').slice(-2).map((part) => part[0]).join('');
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
   return <div className="public-page public-page--learner learner-search-page learner-dashboard-page density-comfortable">
@@ -34,7 +36,7 @@ export default function LearnerDashboard() {
           <Link className="learner-dashboard-text-link" to="/learner/search">Khám phá thêm gia sư <ArrowRight size={16} /></Link>
         </section></div>
         <aside className="learner-dashboard-column"><section className="learner-dashboard-panel" id="learning-requests"><div className="learner-dashboard-section-head"><div><span className="learner-dashboard-kicker">THEO DÕI KẾT NỐI</span><h2><BookOpen size={21} />Yêu cầu học gần đây</h2></div></div>
-          {requests.length ? <div className="learner-dashboard-request-list">{requests.slice(-3).reverse().map((request) => { const tutor = tutors.find((item) => item.id === request.tutorId); return <Link to={`/requests/${request.id}`} key={request.id}><div><strong>{request.subject}</strong><ArrowRight size={17} /></div><p>{tutor?.name || 'Gia sư'} · {request.goal}</p><Badge tone={request.status === 'Đã xác nhận' || request.status === 'Hoàn tất' ? 'success' : 'warning'}>{request.status}</Badge></Link>; })}</div> : <Empty icon={BookOpen} title="Chưa có yêu cầu học" text="Chọn gia sư phù hợp và gửi yêu cầu ngay từ hồ sơ của họ." />}
+          {requests.length ? <div className="learner-dashboard-request-list">{requests.slice(-3).reverse().map((request) => { const tutor = tutors.find((item) => item.id === request.tutorId); return <Link to={`/requests/${request.id}`} key={request.id}><div><strong>{request.subject}</strong><ArrowRight size={17} /></div><p>{tutor?.name || 'Gia sư'} · {request.goal}</p><Badge tone={requestTone(request)}>{requestLabel(request)}</Badge></Link>; })}</div> : <Empty icon={BookOpen} title="Chưa có yêu cầu học" text="Chọn gia sư phù hợp và gửi yêu cầu ngay từ hồ sơ của họ." />}
           <Link className="learner-dashboard-text-link" to="/requests">Xem tất cả yêu cầu <ArrowRight size={16} /></Link></section>
           <section className="learner-dashboard-schedule"><span className="learner-dashboard-kicker">SẮP XẾP VIỆC HỌC</span><h2><CalendarDays size={21} />Lịch đã xác nhận</h2>{confirmed.length ? confirmed.map((request) => <Link key={request.id} to={`/requests/${request.id}`}><strong>{request.subject}</strong><span>{request.schedule}</span><small>{tutors.find((tutor) => tutor.id === request.tutorId)?.name}</small></Link>) : <p>Lịch học sẽ xuất hiện khi yêu cầu của bạn được xác nhận.</p>}<p className="learner-dashboard-note">Lịch từ yêu cầu demo; xem chi tiết để kiểm tra các khung giờ đã chọn.</p></section>
         </aside></div>

@@ -778,6 +778,25 @@
     margin-left: 55px;
   }
 
+  /* Keep the operational request title readable; status gets its own row. */
+  .tutor-flow .flow-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 20px;
+    align-items: start;
+  }
+
+  .tutor-flow .flow-row .badge {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .tutor-flow .flow-row > svg:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
   .flow-detail-panel dl div {
     display: grid;
     gap: 2px;
@@ -822,6 +841,11 @@
   .learner-flow__profile-head .flow-status {
     white-space: normal;
   }
+}
+
+.tutor-flow .flow-error {
+  color: var(--color-danger);
+  font-weight: 800;
 }
 
 .tutor-level-options { margin: 0; padding: var(--space-4); border: var(--border-default); border-radius: var(--radius-sm); }

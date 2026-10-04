@@ -24,7 +24,7 @@ export default function TutorCard({ tutor, saved, onSave }) {
       </div>
 
       <div className="tutor-card__meta">
-        <span className="tutor-card__rating"><Star size={15} fill="currentColor" aria-hidden="true" /> <strong>{tutor.rating}</strong> <span>({tutor.reviews} đánh giá)</span></span>
+        {Number.isFinite(tutor.rating) ? <span className="tutor-card__rating"><Star size={15} fill="currentColor" aria-hidden="true" /> <strong>{tutor.rating}</strong> <span>({tutor.reviews} đánh giá)</span></span> : <span>Chưa có đánh giá</span>}
         {tutor.verified && <span className="tutor-card__verified"><BadgeCheck size={15} aria-hidden="true" /> Đã xác minh</span>}
       </div>
 

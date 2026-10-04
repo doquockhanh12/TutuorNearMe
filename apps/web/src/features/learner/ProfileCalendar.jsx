@@ -14,6 +14,7 @@ import {
 
 import {
   isValidProposal,
+  isFutureSession,
   localDateKey,
   proposalLabel,
   timetableDays,
@@ -72,7 +73,7 @@ export default function ProfileCalendar({
     }
 
     if (
-      isValidProposal(
+      isFutureSession(session) && isValidProposal(
         session,
         ranges,
         sessionMinutes,
@@ -256,13 +257,13 @@ export default function ProfileCalendar({
                                 );
 
                               const disabled =
-                                !active &&
+                                !isFutureSession(session) || (!active &&
                                 !isValidProposal(
                                   session,
                                   ranges,
                                   sessionMinutes,
                                   selected
-                                );
+                                ));
 
                               return (
                                 <button

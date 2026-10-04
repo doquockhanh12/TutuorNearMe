@@ -13,13 +13,12 @@ import {
 } from 'lucide-react';
 
 import Badge from '../../components/Badge.jsx';
+import { requestLabel, requestTone } from '../domain/statusMetadata.js';
 import TutorHeader from './TutorHeader.jsx';
-import useDemoStorage from '../../hooks/useDemoStorage.js';
+import { useTutorProfile } from '../domain/DemoDomainContext.jsx';
 import { teachingLevels } from '../../data/tutorProfiles.js';
 
-import {
-  initialTutorProfile,
-} from '../../data/tutorDashboard.js';
+
 
 import TutorSidebar from './TutorSidebar.jsx';
 
@@ -134,10 +133,7 @@ export function TutorProfile() {
   const [
     profile,
     setProfile,
-  ] = useDemoStorage(
-    'tnm.tutorProfile',
-    initialTutorProfile
-  );
+  ] = useTutorProfile();
 
   const [draft, setDraft] =
     useState(() => ({
@@ -502,25 +498,7 @@ export function TutorRequests() {
                   </small>
                 </span>
 
-                <Badge
-                  tone={
-                    item.status ===
-                    'pending'
-                      ? 'warning'
-                      : item.status ===
-                          'accepted'
-                        ? 'success'
-                        : 'danger'
-                  }
-                >
-                  {item.status ===
-                  'pending'
-                    ? 'Chờ phản hồi'
-                    : item.status ===
-                        'accepted'
-                      ? 'Đã nhận'
-                      : 'Đã từ chối'}
-                </Badge>
+                <Badge tone={requestTone(item)}>{requestLabel(item, 'tutor')}</Badge>
 
                 <ArrowRight
                   size={17}
@@ -572,14 +550,7 @@ export function TutorRequestDetail() {
     );
   }
 
-  /*
-   * Với request mới của learner:
-   * lấy trực tiếp proposals.
-   *
-   * Với dữ liệu reference cũ:
-   * proposedLessons() tự chuyển dữ liệu
-   * legacy thành các ngày/giờ cụ thể.
-   */
+  // Concrete proposals are resolved at creation/seed/migration, never at Accept.
   const proposals =
     proposedLessons(request);
 
@@ -609,25 +580,7 @@ export function TutorRequestDetail() {
 
       <div className="flow-detail-panel">
         <div>
-          <Badge
-            tone={
-              request.status ===
-              'pending'
-                ? 'warning'
-                : request.status ===
-                    'accepted'
-                  ? 'success'
-                  : 'danger'
-            }
-          >
-            {request.status ===
-            'pending'
-              ? 'Chờ phản hồi'
-              : request.status ===
-                  'accepted'
-                ? 'Đã nhận'
-                : 'Đã từ chối'}
-          </Badge>
+          <Badge tone={requestTone(request)}>{requestLabel(request, 'tutor')}</Badge>
 
           <h2>
             {request.subject}
@@ -789,14 +742,11 @@ export function TutorRequestDetail() {
             </div>
           ) : (
             <p
-              className="flow-success"
+              className={request.status === 'accepted' ? 'flow-success' : 'flow-error'}
               role="status"
             >
               Đã cập nhật trạng thái:{' '}
-              {request.status ===
-              'accepted'
-                ? 'Đã nhận'
-                : 'Đã từ chối'}
+              {requestLabel(request, 'tutor')}
               .
             </p>
           )}

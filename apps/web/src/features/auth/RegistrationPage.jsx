@@ -1,3 +1,4 @@
+import { demoReferenceData } from '../../data/demoReferenceData.js';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, BadgeCheck } from 'lucide-react';
@@ -8,7 +9,7 @@ import useDemoAuth, { MOCK_PROVIDER_PAYLOADS } from './DemoAuthContext.jsx';
 import { authPath, normalizePhone } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 
-const subjects = ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lý', 'Hóa học', 'Sinh học', 'Lịch sử', 'Địa lý', 'Tin học', 'Giáo dục Kinh tế & Pháp luật', 'Tiếng Trung', 'Tiếng Nhật', 'IELTS', 'TOEIC', 'SAT', 'Cấu trúc dữ liệu và giải thuật', 'Khác'];
+const subjects = demoReferenceData.subjects;
 const availability = ['Sáng ngày thường', 'Chiều ngày thường', 'Tối ngày thường', 'Sáng cuối tuần', 'Chiều cuối tuần', 'Tối cuối tuần'];
 
 export default function RegistrationPage({ role = 'learner' }) {

@@ -5,7 +5,7 @@ import { ArrowRight, BadgeCheck, BookOpenCheck, CalendarDays, MapPin, Search, Sh
 import { PublicDialog, PublicFooter, PublicHeader, SectionHead } from './PublicChrome.jsx';
 import { DemoLink, MapPreview, PublicTutorCard } from './PublicPieces.jsx';
 import { photo, publicTutors } from '../../data/public.js';
-import useDemoStorage from '../../hooks/useDemoStorage.js';
+import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 
 const needs = [
   ['01', 'Củng cố kiến thức', 'Lấp phần kiến thức còn hổng và học lại theo nhịp dễ hiểu hơn.', 'Toán', 'blue'],
@@ -21,7 +21,7 @@ export default function LearnerLanding() {
   const [time, setTime] = useState('Mọi khung giờ');
   const [budget, setBudget] = useState('Mọi mức phí');
   const [sort, setSort] = useState('recommended');
-  const [saved, setSaved] = useDemoStorage('tnm.savedTutors', []);
+  const [saved, setSaved] = useSavedTutors();
   const [dialog, setDialog] = useState(null);
   const showTutor = (item, text) => setDialog({ title: item.name, text, tutorId: item.id });
   const toggleSave = (id) => setSaved((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);

@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { resetDemo, logout } from './demoHelpers.js';
+
+test.beforeEach(async ({ page }) => resetDemo(page));
 
 const appUrl = process.env.E2E_BASE_URL || 'http://127.0.0.1:5173';
 
@@ -35,7 +38,7 @@ test('Learner and Tutor screens avoid page overflow at mobile width', async ({ p
     await expectNoPageOverflow(page, route);
   }
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await logout(page);
   await signIn(page, 'giabao', '/tutor/dashboard');
 
   for (const route of [
@@ -50,6 +53,7 @@ test('Learner and Tutor screens avoid page overflow at mobile width', async ({ p
     await expectNoPageOverflow(page, route);
   }
 
+  await page.goto(`${appUrl}/tutor/timetable`);
   await page.locator('.weekly-timeline-block.lesson button').first().click();
   await expect(page.getByRole('dialog', { name: 'Chi tiết lớp học' })).toBeVisible();
   await expect(page.getByLabel('Ghi chú cho lớp học')).toBeVisible();

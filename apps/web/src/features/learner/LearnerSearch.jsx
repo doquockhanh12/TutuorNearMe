@@ -10,14 +10,16 @@ import { CheckboxFilter, QuickFilter } from './SearchFilters.jsx';
 import TutorMap from './TutorMap.jsx';
 import './search.css';
 import SearchInput from '../../components/SearchInput.jsx';
-import { availabilityOptions, locationOptions, subjectOptions } from '../../data/tutors.js';
+import { availabilityOptions } from '../../data/tutors.js';
 import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
 import TutorCard from './TutorCard.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
-import useDemoStorage from '../../hooks/useDemoStorage.js';
+import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 
 export default function LearnerSearch() {
   const tutors = useScheduledTutors();
+  const subjectOptions = ['Tất cả môn', ...new Set(tutors.flatMap((tutor) => tutor.subjects))];
+  const locationOptions = ['Tất cả khu vực', ...new Set(tutors.map((tutor) => tutor.location).filter(Boolean))];
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState([]);
   const [location, setLocation] = useState([]);
@@ -25,7 +27,7 @@ export default function LearnerSearch() {
   const [maxPrice, setMaxPrice] = useState('all');
   const [sortBy, setSortBy] = useState('recommended');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [savedIds, setSavedIds] = useDemoStorage('tnm.savedTutors', []);
+  const [savedIds, setSavedIds] = useSavedTutors();
   const filterRef = useDialogFocus(() => setFiltersOpen(false), filtersOpen);
 
   const results = useMemo(() => {

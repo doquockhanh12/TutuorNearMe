@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Check, Save } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
-import { CANONICAL_TUTOR_ID, firstFreeStart, isValidAvailability, localDateKey, shortDate, weekDates } from '../../data/tutorSchedule.js';
+import { firstFreeStart, isValidAvailability, localDateKey, shortDate, weekDates } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import TimeConfirmation from '../scheduling/TimeConfirmation.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
@@ -12,7 +12,7 @@ import './timetable.css';
 const rangeSignature = (range) => `${range.id}:${range.tutorId}:${range.date}:${range.start}:${range.end}`;
 
 export function TimetableBoard() {
-  const { availability, lessons, sessionMinutes, saveAvailability, completeLesson, saveLessonNotes } = useTutorWorkspace();
+  const { tutorId, availability, lessons, sessionMinutes, saveAvailability, completeLesson, saveLessonNotes } = useTutorWorkspace();
   const [offset, setOffset] = useState(0);
   const [draftRanges, setDraftRanges] = useState(availability);
   const [draftDuration, setDraftDuration] = useState(sessionMinutes);
@@ -21,9 +21,9 @@ export function TimetableBoard() {
   const [feedback, setFeedback] = useState({ kind: '', text: '' });
   const dates = weekDates(offset);
   const visibleDates = new Set(dates.map(localDateKey));
-  const tutorRanges = availability.filter((range) => range.tutorId === CANONICAL_TUTOR_ID);
-  const draftTutorRanges = draftRanges.filter((range) => range.tutorId === CANONICAL_TUTOR_ID);
-  const tutorLessons = lessons.filter((lesson) => lesson.tutorId === CANONICAL_TUTOR_ID && lesson.status !== 'cancelled');
+  const tutorRanges = availability.filter((range) => range.tutorId === tutorId);
+  const draftTutorRanges = draftRanges.filter((range) => range.tutorId === tutorId);
+  const tutorLessons = lessons.filter((lesson) => lesson.tutorId === tutorId && lesson.status !== 'cancelled');
   const visibleRanges = draftTutorRanges.filter((range) => visibleDates.has(range.date));
   const visibleLessons = tutorLessons.filter((lesson) => visibleDates.has(lesson.date));
   const selected = tutorLessons.find((lesson) => lesson.id === selectedId);
@@ -47,29 +47,29 @@ export function TimetableBoard() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const validate = (range, excludeId) => isValidAvailability({ ...range, tutorId: CANONICAL_TUTOR_ID }, draftTutorRanges, tutorLessons, excludeId);
+  const validate = (range, excludeId) => isValidAvailability({ ...range, tutorId: tutorId }, draftTutorRanges, tutorLessons, excludeId);
   const openDayAdd = (date, preferred) => {
-    const start = firstFreeStart(date, draftDuration, draftTutorRanges, tutorLessons, preferred, CANONICAL_TUTOR_ID);
+    const start = firstFreeStart(date, draftDuration, draftTutorRanges, tutorLessons, preferred, tutorId);
     if (start === null) {
       setFeedback({ kind: 'error', text: `Không còn khoảng trống ${draftDuration} phút vào ${shortDate(date)}.` });
       return;
     }
-    setCandidate({ tutorId: CANONICAL_TUTOR_ID, date, start, end: start + draftDuration });
+    setCandidate({ tutorId, date, start, end: start + draftDuration });
     setFeedback({ kind: '', text: '' });
   };
   const openTimeAdd = ({ date, start }) => {
-    setCandidate({ tutorId: CANONICAL_TUTOR_ID, date, start, end: start + draftDuration });
+    setCandidate({ tutorId, date, start, end: start + draftDuration });
     setFeedback({ kind: '', text: '' });
   };
   const confirmAdd = (range) => {
-    const next = { ...range, tutorId: CANONICAL_TUTOR_ID, id: `availability-${Date.now()}-${Math.random().toString(16).slice(2)}` };
+    const next = { ...range, tutorId, id: `availability-${Date.now()}-${Math.random().toString(16).slice(2)}` };
     if (!validate(next)) return 'Khung giờ này trùng lịch hoặc nằm ngoài giới hạn cho phép.';
     setDraftRanges((current) => [...current, next]);
     setFeedback({ kind: 'draft', text: 'Đã thêm vào lịch nháp. Bấm Lưu lịch để áp dụng.' });
     return '';
   };
   const moveRange = (id, candidateRange) => {
-    const next = { id, tutorId: CANONICAL_TUTOR_ID, date: candidateRange.date, start: candidateRange.start, end: candidateRange.end };
+    const next = { id, tutorId, date: candidateRange.date, start: candidateRange.start, end: candidateRange.end };
     if (!validate(next, id)) {
       setFeedback({ kind: 'error', text: 'Không thể di chuyển vì khung giờ mới trùng lịch hoặc không hợp lệ.' });
       return;
