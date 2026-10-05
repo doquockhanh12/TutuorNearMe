@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useId } from 'react';
 import { X } from 'lucide-react';
+import useDialogFocus from '../../hooks/useDialogFocus.js';
 
 export default function AdminSlideOver({
   open,
@@ -10,32 +11,22 @@ export default function AdminSlideOver({
   children,
   footer,
 }) {
-  const panelRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        onClose?.();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  const panelRef = useDialogFocus(onClose, open);
+  const subtitleId = useId();
 
   if (!open) return null;
 
   return (
-    <div className="admin-slideover" role="dialog" aria-modal="true" aria-labelledby="slideover-title">
+    <div className="admin-slideover" role="dialog" aria-modal="true" aria-labelledby="slideover-title" aria-describedby={subtitle ? subtitleId : undefined}>
       <div className="admin-slideover__scrim" onClick={onClose} aria-hidden="true" />
-      <aside className="admin-slideover__panel" ref={panelRef}>
+      <aside className="admin-slideover__panel" ref={panelRef} tabIndex={-1}>
         <header className="admin-slideover__header">
           <div className="admin-slideover__title-wrap">
             <div className="admin-slideover__heading">
               <h2 id="slideover-title">{title}</h2>
               {badge}
             </div>
-            {subtitle && <p className="admin-slideover__subtitle">{subtitle}</p>}
+            {subtitle && <p id={subtitleId} className="admin-slideover__subtitle">{subtitle}</p>}
           </div>
           <button
             type="button"

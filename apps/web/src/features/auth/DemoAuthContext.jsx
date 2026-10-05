@@ -88,6 +88,15 @@ export function DemoAuthProvider({ children }) {
     }
     return { registration: true, provider, payload: MOCK_PROVIDER_PAYLOADS[provider] };
   };
+  // Restricted frontend session; suspended users may appeal without unlocking product routes.
+  const loginForAppeal = (identity, password) => {
+    const key = identityKey(identity);
+    const account = allAccounts().find(item => [item.username, item.email, item.phone].some(v => identityKey(v) === key));
+    if (!account || account.password !== password || !['learner', 'tutor'].includes(account.role)) return { error: 'Thông tin tài khoản chưa chính xác.' };
+    const user = { ...account, appealOnly: true };
+    persist({ ...state, user }, false);
+    return { user };
+  };
   const register = (role, values, provider) => {
     const key = identityKey(values.username);
     if (allAccounts().some((account) => identityKey(account.username) === key || identityKey(account.email) === identityKey(values.email) || (values.phone && normalizePhone(account.phone) === normalizePhone(values.phone)))) return { error: 'Username, email hoặc số điện thoại này đã có trong dữ liệu demo.' };
@@ -95,7 +104,7 @@ export function DemoAuthProvider({ children }) {
     const accounts = [...(state.accounts || []), user]; persist({ accounts, user }); return { user };
   };
   const logout = () => persist({ ...state, user: null });
-  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, register, logout, updateProfile }), [state, state.user]);
+  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, logout, updateProfile }), [state, state.user]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export default function useDemoAuth() {

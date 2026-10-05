@@ -19,6 +19,7 @@ import {
 } from './demoDomain.js';
 import { normalizeRanges, normalizeSessionMinutes, isValidAvailability, overlaps } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
+import { submitAppeal, reviewAppeal } from './appeals.js';
 
 const Context = createContext(null);
 export function DemoDomainProvider({ children }) {
@@ -99,6 +100,16 @@ export function DemoDomainProvider({ children }) {
   const updateIssueStatusAction = (issueId, status, resolutionNote) => setState((current) => updateIssueStatus(current, issueId, status, resolutionNote));
   const warnUserIssueAction = (issueId, warningReason) => setState((current) => warnUserIssue(current, issueId, warningReason));
   const dismissIssueAction = (issueId, rejectionReason) => setState((current) => dismissIssue(current, issueId, rejectionReason));
+  const createAppeal = (values) => {
+    const result = submitAppeal(state, user, values);
+    if (result.state) setState(result.state);
+    return result;
+  };
+  const decideAppeal = (id, status, note) => {
+    const result = reviewAppeal(state, user, id, status, note);
+    if (result.state) setState(result.state);
+    return result;
+  };
 
   return (
     <Context.Provider
@@ -129,6 +140,8 @@ export function DemoDomainProvider({ children }) {
         updateIssueStatus: updateIssueStatusAction,
         warnUserIssue: warnUserIssueAction,
         dismissIssue: dismissIssueAction,
+        createAppeal,
+        decideAppeal,
       }}
     >
       {children}

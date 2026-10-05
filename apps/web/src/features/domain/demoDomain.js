@@ -62,6 +62,8 @@ export function createDemoState(now = new Date()) {
     users: seed.accounts || seed.users || [],
     reviews: seed.reviews || [],
     issues: seed.issues || [],
+    appeals: [],
+    nextAppealNumber: 1,
   });
 }
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }
@@ -125,6 +127,8 @@ function reconcileLessonSeed(state) {
   return applyApprovedDemoCleanup({
     ...state,
     profiles: [...profileMap.values()],
+    appeals: state.appeals || [],
+    nextAppealNumber: state.nextAppealNumber || 1,
     users: [...userMap.values()],
     reviews: [...reviewMap.values()],
     issues: [...issueMap.values()],

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -15,6 +16,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminSlideOver from './AdminSlideOver.jsx';
+import AccountReportHistory from './AccountReportHistory.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
 import {
   useAdminIssues,
@@ -26,7 +28,8 @@ import {
 const ISSUE_TABS = ['Mới tiếp nhận', 'Đang xử lý', 'Đã giải quyết', 'Đã từ chối', 'Tất cả'];
 
 export default function AdminIssuesPage() {
-  const { issues, updateIssueStatus, resolveIssue, warnUserIssue, dismissIssue } = useAdminIssues();
+  const { issues, updateIssueStatus, warnUserIssue, dismissIssue, getAccountHistory } = useAdminIssues();
+  const [historyAccount, setHistoryAccount] = useState(null);
 
   const [activeTab, setActiveTab] = useState('Mới tiếp nhận');
   const [searchQuery, setSearchQuery] = useState('');
@@ -67,6 +70,7 @@ export default function AdminIssuesPage() {
   }, [issues, activeTab, searchQuery]);
 
   const handleOpenDrawer = (issue) => {
+    setHistoryAccount(null);
     setSelectedIssueId(issue.id);
     setActionTab('warn');
     setWarningReason('');
@@ -77,6 +81,7 @@ export default function AdminIssuesPage() {
   };
 
   const handleCloseDrawer = () => {
+    setHistoryAccount(null);
     setSelectedIssueId(null);
     setFormError('');
   };
@@ -140,6 +145,7 @@ export default function AdminIssuesPage() {
           <h1>Báo cáo & Sự cố</h1>
           <p>Đối soát thông tin 2 bên, xử lý cảnh cáo tranh chấp (quá 3 lần sẽ tự động khóa) và hủy báo cáo thiếu xác thực.</p>
         </div>
+        <Link to="/admin/appeals" className="admin-link-more">Xem kháng cáo</Link>
       </div>
 
       <div className="admin-filter-bar">
@@ -264,7 +270,7 @@ export default function AdminIssuesPage() {
       <AdminSlideOver
         open={Boolean(selectedIssue)}
         onClose={handleCloseDrawer}
-        title={selectedIssue ? `Sự cố ${selectedIssue.id}` : 'Chi tiết sự cố'}
+        title={historyAccount ? `Lịch sử báo cáo — ${historyAccount.name}` : selectedIssue ? `Sự cố ${selectedIssue.id}` : 'Chi tiết sự cố'}
         subtitle={selectedIssue ? `Phân loại: ${selectedIssue.categoryLabel || selectedIssue.category}` : ''}
         badge={
           selectedIssue && (
@@ -285,7 +291,7 @@ export default function AdminIssuesPage() {
         footer={
           selectedIssue && (
             <div className="admin-drawer-actions">
-              {selectedIssue.isOpen ? (
+              {historyAccount ? <Button variant="secondary" size="sm" onClick={() => setHistoryAccount(null)}>Quay lại đối soát</Button> : selectedIssue.isOpen ? (
                 <>
                   {actionTab === 'warn' && (
                     <Button
@@ -324,7 +330,7 @@ export default function AdminIssuesPage() {
           )
         }
       >
-        {selectedIssue && (
+        {selectedIssue && (historyAccount ? <AccountReportHistory account={historyAccount} history={getAccountHistory(historyAccount.id)} /> : (
           <div className="admin-drawer-detail">
             {/* KHỐI 1: ĐỐI SOÁT THÔNG TIN VÀ ĐỘ TIN CẬY 2 BÊN */}
             <div className="admin-detail-group">
@@ -358,10 +364,10 @@ export default function AdminIssuesPage() {
                     </div>
                   </div>
 
-                  <div className="admin-party-trust-badge admin-party-trust-badge--reporter">
-                    <span>Lịch sử phản ánh:</span>
-                    <strong>{selectedIssue.reporter.reportsCount} báo cáo đã gửi</strong>
-                  </div>
+                  <button type="button" aria-label={`Lịch sử báo cáo của ${selectedIssue.reporter.name}`} onClick={() => setHistoryAccount(selectedIssue.reporter)} className="admin-party-trust-badge admin-party-trust-badge--reporter">
+                    <span>Lịch sử báo cáo</span>
+                    <strong>{getAccountHistory(selectedIssue.reporter.id).reports.length} báo cáo · {getAccountHistory(selectedIssue.reporter.id).warningCount} cảnh cáo</strong>
+                  </button>
                 </div>
 
                 {/* Cột Bên bị khiếu nại (Đối tượng liên quan) */}
@@ -391,8 +397,8 @@ export default function AdminIssuesPage() {
                     </div>
                   </div>
 
-                  <div className={`admin-party-trust-badge admin-party-trust-badge--warn-${Math.min(selectedIssue.targetUser.warningCount, 4)}`}>
-                    <span>Mức độ cảnh cáo:</span>
+                  <button type="button" aria-label={`Lịch sử báo cáo của ${selectedIssue.targetUser.name}`} onClick={() => setHistoryAccount(selectedIssue.targetUser)} className={`admin-party-trust-badge admin-party-trust-badge--warn-${Math.min(selectedIssue.targetUser.warningCount, 4)}`}>
+                    <span>Lịch sử báo cáo</span>
                     <div className="admin-party-trust-right">
                       <strong>{selectedIssue.targetUser.warningCount} / 3</strong>
                       <div className="admin-warning-meter" aria-label={`Đã nhận ${selectedIssue.targetUser.warningCount} trên 3 cảnh cáo`}>
@@ -401,7 +407,7 @@ export default function AdminIssuesPage() {
                         <span className={`admin-warning-meter__bar ${selectedIssue.targetUser.warningCount >= 3 ? 'is-active is-level-3' : ''}`} />
                       </div>
                     </div>
-                  </div>
+                  </button>
 
                   {selectedIssue.targetUser.warningCount >= 3 && !selectedIssue.targetUser.isSuspended && (
                     <div className="admin-party-alert admin-party-alert--danger">
@@ -640,7 +646,7 @@ export default function AdminIssuesPage() {
               </div>
             )}
           </div>
-        )}
+        ))}
       </AdminSlideOver>
     </AdminShell>
   );

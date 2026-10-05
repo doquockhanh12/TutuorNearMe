@@ -10,6 +10,8 @@ import AdminTutorsPage from './features/admin/AdminTutorsPage.jsx';
 import AdminUsersPage from './features/admin/AdminUsersPage.jsx';
 import AdminReviewsPage from './features/admin/AdminReviewsPage.jsx';
 import AdminIssuesPage from './features/admin/AdminIssuesPage.jsx';
+import AdminAppealsPage from './features/admin/AdminAppealsPage.jsx';
+import UserAppealsPage from './features/appeals/UserAppealsPage.jsx';
 import HomePage from './features/public/HomePage.jsx';
 import LearnerLanding from './features/public/LearnerLanding.jsx';
 import TutorLanding from './features/public/TutorLanding.jsx';
@@ -44,6 +46,8 @@ export default function App() {
     <Route path="/admin/users" element={<Protected role="admin"><AdminUsersPage /></Protected>} />
     <Route path="/admin/reviews" element={<Protected role="admin"><AdminReviewsPage /></Protected>} />
     <Route path="/admin/issues" element={<Protected role="admin"><AdminIssuesPage /></Protected>} />
+    <Route path="/admin/appeals" element={<Protected role="admin"><AdminAppealsPage /></Protected>} />
+    <Route path="/appeals" element={<UserAppealsPage />} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></TutorWorkspaceProvider>;
 }

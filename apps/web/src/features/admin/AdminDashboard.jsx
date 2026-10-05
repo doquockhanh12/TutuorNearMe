@@ -336,14 +336,17 @@ export default function AdminDashboard() {
       </div>
 
       <div className="admin-grid">
-        <ApprovalSection
-          tutors={tutors}
-          onApprove={approveTutor}
-          onReject={rejectTutor}
-          filter={approvalFilter}
-          onFilter={setApprovalFilter}
-          search={search}
-        />
+        <div className="admin-subgrid">
+          <ApprovalSection
+            tutors={tutors}
+            onApprove={approveTutor}
+            onReject={rejectTutor}
+            filter={approvalFilter}
+            onFilter={setApprovalFilter}
+            search={search}
+          />
+          <IssueSection issues={issues} />
+        </div>
 
         <div className="admin-subgrid">
           <LiveClassesSection />
@@ -352,7 +355,6 @@ export default function AdminDashboard() {
             onApprove={approveReview}
             onHide={hideReview}
           />
-          <IssueSection issues={issues} />
         </div>
       </div>
     </AdminShell>

@@ -5,6 +5,8 @@
  * Bridges the canonical shared domain (tnm.demo.domain.v1) to Admin UI components.
  */
 
+import { accountHistory } from './appeals.js';
+
 let useDemoDomain = () => {
   throw new Error('useDemoDomain is only available within a React environment');
 };
@@ -189,6 +191,8 @@ export function selectAdminStats(state = {}) {
     totalTutors: totalTutorsCount,
     approvedTutors: approvedTutorsCount,
     totalUsers: totalUsersCount,
+    totalReviews: reviews.length,
+    totalIssues: issues.length,
     activeUsers: activeUsersCount,
     suspendedUsers: suspendedUsersCount,
   };
@@ -676,6 +680,7 @@ export function useAdminIssues() {
 
   return {
     issues,
+    getAccountHistory: (id) => accountHistory(domain, id),
     updateIssueStatus: (issueId, status, resolutionNote) =>
       domain.updateIssueStatus(issueId, status, resolutionNote),
     resolveIssue: (issueId, resolutionNote) =>

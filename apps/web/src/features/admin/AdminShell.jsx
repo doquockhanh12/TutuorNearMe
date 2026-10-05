@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronRight,
   FileWarning,
+  Scale,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -74,6 +75,7 @@ export function AdminSidebar({ open, onClose }) {
     { label: 'Người dùng', icon: Users, to: '/admin/users' },
     { label: 'Đánh giá', icon: MessageSquareWarning, to: '/admin/reviews', badge: overview?.pendingReviewsCount || undefined },
     { label: 'Báo cáo & sự cố', icon: FileWarning, to: '/admin/issues', badge: overview?.openIssuesCount || undefined },
+    { label: 'Kháng cáo', icon: Scale, to: '/admin/appeals' },
   ];
 
   return (
