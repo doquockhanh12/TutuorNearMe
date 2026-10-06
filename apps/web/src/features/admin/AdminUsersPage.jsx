@@ -12,6 +12,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminSlideOver from './AdminSlideOver.jsx';
+import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
 import {
   useAdminUsers,
@@ -30,6 +31,7 @@ export default function AdminUsersPage() {
   const [selectedUserId, setSelectedUserId] = useState(null);
 
   const [feedback, setFeedback] = useState(null);
+  const [suspensionTarget, setSuspensionTarget] = useState(null);
 
   const selectedUser = useMemo(
     () => users.find((u) => u.id === selectedUserId) || null,
@@ -64,16 +66,21 @@ export default function AdminUsersPage() {
   };
 
   const handleToggleSuspend = (userId, currentStatus) => {
-    const isSuspended = currentStatus === 'suspended';
-    setUserSuspension(userId, !isSuspended);
+    const target = users.find((u) => u.id === userId);
+    setSelectedUserId(null); setSuspensionTarget(target);
+  };
+  const confirmSuspension = (userId, suspended, reason) => {
+    const result = setUserSuspension(userId, suspended, reason);
+    if (result?.error) return result;
     const target = users.find((u) => u.id === userId);
     const username = target?.username || '';
     setFeedback({
-      type: isSuspended ? 'info' : 'danger',
-      message: isSuspended
+      type: !suspended ? 'info' : 'danger',
+      message: !suspended
         ? `Đã mở khóa tài khoản @${username} thành công.`
         : `Đã tạm khóa tài khoản @${username}.`,
     });
+    return result;
   };
 
   return (
@@ -324,6 +331,7 @@ export default function AdminUsersPage() {
           </div>
         )}
       </AdminSlideOver>
+      <AdminSuspensionConfirmation target={suspensionTarget} onClose={() => setSuspensionTarget(null)} onConfirm={confirmSuspension} />
     </AdminShell>
   );
 }

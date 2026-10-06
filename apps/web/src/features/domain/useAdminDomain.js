@@ -150,12 +150,65 @@ export function deriveInitials(name) {
 // Pure Domain Selectors
 // ==========================================
 
+export function selectSosAlerts(state = {}) {
+  const safetyLogs = state.safetyLogs || [];
+  const notifications = state.notifications || [];
+
+  const sosLogs = safetyLogs
+    .filter((s) => s.action === 'sos')
+    .map((s) => ({
+      id: s.id,
+      timestamp: s.timestamp || s.createdAt || new Date().toISOString(),
+      tutorId: s.tutorId || 'Chưa rõ',
+      lessonId: s.lessonId || null,
+      location: s.location || '',
+      note: s.note || 'Báo động khẩn cấp SOS',
+      emergencyContact: s.emergencyContact || 'Hotline 113',
+      source: 'safetyLogs',
+    }));
+
+  const sosNotifs = notifications
+    .filter((n) => n.type === 'sos_alert' && !safetyLogs.some(s => s.action === 'sos' &&
+      ((n.eventId || n.safetyLogId) === s.id ||
+        (s.timestamp === n.createdAt && (n.tutorId === s.tutorId || n.message?.includes(`Gia sư ${s.tutorId} `))))))
+    .map((n) => {
+      const match = n.message ? n.message.match(/Gia sư\s+([^\s,]+)/) : null;
+      return {
+        id: n.id,
+        timestamp: n.createdAt || new Date().toISOString(),
+        tutorId: n.tutorId || (match ? match[1] : 'Chưa rõ'),
+        lessonId: n.lessonId || null,
+        location: n.location || 'Vị trí trực tiếp',
+        note: n.message || n.title || 'Báo động SOS',
+        emergencyContact: 'Hotline 113',
+        source: 'notifications',
+      };
+    });
+
+  return [...sosLogs, ...sosNotifs].sort((a, b) => {
+    return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+  });
+}
+
+export function selectEscrowFinancials(state = {}) {
+  return (state.escrowTransactions || []).reduce((totals, e) => {
+    const settled = (e.settlements || []).reduce((sum, item) => sum + (Number.isFinite(item.amount) ? item.amount : 0), 0);
+    if (e.status === 'held' && Number.isFinite(e.amount)) totals.held += Math.max(0, e.amount - settled);
+    if (e.settlements?.length) totals.revenue += e.settlements.reduce((sum, item) => sum + (Number.isFinite(item.platformFee) ? item.platformFee : 0), 0);
+    else if (e.status === 'disbursed') totals.revenue += Number.isFinite(e.platformFee) ? e.platformFee : Math.round((e.amount || 0) * (e.platformFeePercent ?? 10) / 100);
+    return totals;
+  }, { held: 0, revenue: 0 });
+}
+
 export function selectAdminStats(state = {}) {
   const profiles = state.profiles || [];
   const users = state.users || [];
   const reviews = state.reviews || [];
   const issues = state.issues || [];
   const lessons = state.lessons || [];
+  const escrowTransactions = state.escrowTransactions || [];
+  const classPosts = state.classPosts || [];
+  const payoutRequests = state.payoutRequests || [];
 
   const pendingTutorsCount = profiles.filter(
     (p) => p.moderationStatus === TUTOR_MODERATION_STATUS.PENDING
@@ -181,6 +234,23 @@ export function selectAdminStats(state = {}) {
   const activeUsersCount = users.filter((u) => u.status !== 'suspended').length;
   const suspendedUsersCount = users.filter((u) => u.status === 'suspended').length;
 
+  const pendingClassesCount = classPosts.filter(
+    (c) => c.moderationStatus === 'pending'
+  ).length;
+
+  const activeClassPostsCount = classPosts.filter(
+    (c) => c.status === 'open'
+  ).length;
+
+  const pendingPayoutsCount = payoutRequests.filter(
+    (p) => p.status === 'pending'
+  ).length;
+
+  const financials = selectEscrowFinancials(state);
+  const escrowBalance = financials.held;
+
+  const sosAlerts = selectSosAlerts(state);
+
   return {
     pendingTutors: pendingTutorsCount,
     pendingApprovals: pendingTutorsCount,
@@ -195,6 +265,15 @@ export function selectAdminStats(state = {}) {
     totalIssues: issues.length,
     activeUsers: activeUsersCount,
     suspendedUsers: suspendedUsersCount,
+    pendingClassesCount,
+    pendingClassPostsCount: pendingClassesCount,
+    activeClassPostsCount,
+    pendingPayoutsCount,
+    escrowBalance,
+    platformRevenue: financials.revenue,
+    openAppeals: (state.appeals || []).filter(a => ['pending', 'in_review'].includes(a.status)).length,
+    hasSosAlert: sosAlerts.length > 0,
+    sosAlertsCount: sosAlerts.length,
   };
 }
 
@@ -205,6 +284,8 @@ export function selectAdminOverview(state = {}) {
   const issues = state.issues || [];
   const lessons = state.lessons || [];
   const users = state.users || [];
+  const sosAlerts = selectSosAlerts(state);
+  const activeSosAlert = sosAlerts.length > 0 ? sosAlerts[0] : null;
 
   const pendingTutors = profiles
     .filter((p) => p.moderationStatus === TUTOR_MODERATION_STATUS.PENDING)
@@ -300,6 +381,13 @@ export function selectAdminOverview(state = {}) {
     pendingTutorsCount: stats.pendingTutors,
     pendingReviewsCount: stats.pendingReviews,
     openIssuesCount: stats.openIssues,
+    pendingClassesCount: stats.pendingClassesCount,
+    activeClassPostsCount: stats.activeClassPostsCount,
+    pendingPayoutsCount: stats.pendingPayoutsCount,
+    escrowBalance: stats.escrowBalance,
+    hasSosAlert: stats.hasSosAlert,
+    activeSosAlert,
+    sosAlerts,
     pendingTutors,
     recentReviews,
     openIssues,
@@ -342,7 +430,9 @@ export function selectAdminTutors(state = {}) {
       university: tutor.university || tutor.school || '',
       school: tutor.university || tutor.school || '',
       price: tutor.price || 0,
-      rating: tutor.rating ?? 5.0,
+      rating: tutor.rating ?? null,
+      levels: tutor.levels || [],
+      sessionMinutes: state.settings?.[tutor.id]?.sessionMinutes || tutor.sessionMinutes || null,
       reviews: tutor.reviews ?? 0,
       intro: tutor.intro || tutor.bio || '',
       bio: tutor.intro || tutor.bio || '',
@@ -633,7 +723,7 @@ export function useAdminTutors() {
       const targetState = explicitState !== undefined ? explicitState : !isCurrentlySuspended;
       return domain.setTutorSuspension(tutorId, targetState);
     },
-    setTutorSuspension: (tutorId, isSuspended) => domain.setTutorSuspension(tutorId, isSuspended),
+    setTutorSuspension: (tutorId, isSuspended, reason) => domain.setTutorSuspension(tutorId, isSuspended, reason),
   };
 }
 
@@ -652,7 +742,7 @@ export function useAdminUsers() {
       const targetState = explicitState !== undefined ? explicitState : !isCurrentlySuspended;
       return domain.setUserSuspension(userId, targetState);
     },
-    setUserSuspension: (userId, isSuspended) => domain.setUserSuspension(userId, isSuspended),
+    setUserSuspension: (userId, isSuspended, reason) => domain.setUserSuspension(userId, isSuspended, reason),
   };
 }
 

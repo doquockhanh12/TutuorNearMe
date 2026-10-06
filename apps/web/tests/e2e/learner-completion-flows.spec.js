@@ -1,0 +1,70 @@
+import { test, expect } from '@playwright/test';
+import { resetDemo, login, logout } from './demoHelpers.js';
+import { createDemoState } from '../../src/features/domain/demoDomain.js';
+import { fixedTime } from './demoHelpers.js';
+
+test('Learner lesson downloads real attached content and can submit homework', async ({ page }) => {
+  const state = createDemoState(fixedTime);
+  const lesson = state.lessons.find(item => item.learnerId === 'demo-learner');
+  lesson.materials = [{ name: 'assignment.txt', type: 'text/plain', dataUrl: 'data:text/plain;base64,bGVzc29u' }];
+  await resetDemo(page, { state }); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Tải assignment.txt' }).click();
+  expect((await downloaded).suggestedFilename()).toBe('assignment.txt');
+  await page.getByLabel('Nộp bài tập').setInputFiles({ name: 'homework.txt', mimeType: 'text/plain', buffer: Buffer.from('Learner submission') });
+  await expect(page.getByText('homework.txt', { exact: true })).toBeVisible();
+});
+
+test('Learner completed lesson supports review and a four-session renewal with concrete dates', async ({ page }) => {
+  await resetDemo(page); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Đã hoàn thành', exact: true }).click();
+  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  await page.getByLabel('Nhận xét', { exact: true }).fill('Buổi học rõ ràng, giải thích dễ hiểu.');
+  await page.getByRole('button', { name: 'Gửi đánh giá buổi học' }).click();
+  await expect(page.getByRole('status')).toContainText('Đã gửi đánh giá');
+  await page.getByLabel(/Gia hạn với gia sư/).selectOption('4');
+  for (let index = 0; index < 4; index++) await page.locator('.offer-session-picker input').nth(index).check();
+  await page.getByRole('button', { name: 'Đặt cọc gia hạn' }).click();
+  await expect(page.getByRole('status')).toContainText('Đã đặt cọc và gia hạn');
+});
+
+test('Tutor sends a concrete offer and Learner pays the same conversation proposal', async ({ page }) => {
+  await resetDemo(page); await login(page, 'giabao', '/messages');
+  await page.getByRole('button', { name: 'Gửi Đề xuất Học phí' }).first().click();
+  await page.getByLabel('Khối lớp / Trình độ').fill('THPT');
+  await page.getByLabel('Lịch học dự kiến').fill('Lịch cụ thể đã chọn');
+  await page.locator('.custom-offer-modal .offer-session-picker input').nth(0).check();
+  await page.locator('.custom-offer-modal .offer-session-picker input').nth(1).check();
+  await page.getByRole('button', { name: 'Xác nhận gửi đề xuất' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/tutor/dashboard'); await logout(page);
+  await login(page, 'minhanh', '/messages');
+  const offer = page.getByTestId('custom-offer-card').filter({ hasText: 'THPT' });
+  await offer.getByRole('button', { name: 'Đồng ý & Đặt cọc ngay' }).click();
+  await expect(offer.locator('[data-status="accepted"]')).toBeVisible();
+});
+
+test('Learner discovery preserves tutor map positions after sorting and filters by level', async ({ page }) => {
+  await resetDemo(page); await login(page, 'minhanh', '/learner/search');
+  await page.getByRole('button', { name: 'Bản đồ chia đôi', exact: true }).click();
+  const pin = page.getByRole('button', { name: /Chọn Trần Gia Bảo,/ });
+  const before = await pin.getAttribute('transform');
+  await page.getByLabel('Sắp xếp').selectOption('price');
+  expect(await pin.getAttribute('transform')).toBe(before);
+  await page.getByRole('group', { name: 'Cấp độ học' }).getByLabel('THCS', { exact: true }).check();
+  await expect(page.locator('.learner-split-list .tutor-card')).not.toHaveCount(0);
+});
+
+test('Learner post supports Mầm non and stores user-selected concrete session proposals', async ({ page }) => {
+  await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
+  await page.getByLabel('Khối lớp học viên *').selectOption('Mầm non');
+  await page.getByRole('button', { name: 'Tiếp tục: Địa điểm & Lịch học' }).click();
+  await page.getByLabel('Ngày học mong muốn').fill('2026-10-08');
+  await page.getByLabel('Giờ bắt đầu').fill('18:00');
+  await page.getByRole('button', { name: 'Thêm buổi học' }).click();
+  await page.getByRole('button', { name: 'Tiếp tục: Ngân sách & Mục tiêu' }).click();
+  await page.getByRole('button', { name: /Đăng tin|Gửi tin/ }).last().click();
+  await expect(page).toHaveURL(/my-classes$/);
+  await expect(page.locator('.myclass-card').filter({ hasText: 'Mầm non' })).toContainText('08/10');
+});

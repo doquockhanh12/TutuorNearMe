@@ -1,4 +1,5 @@
 // Pure projections/actions on the existing demo domain, never a second store.
+import { settleEscrow } from './commerce.js';
 export const appealLabels = { pending: 'Chờ xem xét', in_review: 'Đang xem xét', accepted: 'Chấp nhận', rejected: 'Không chấp nhận' };
 export const appealTones = { pending: 'warning', in_review: 'info', accepted: 'success', rejected: 'danger' };
 export const appealReasons = { wrongful: 'Bị tố cáo oan', misunderstanding: 'Hiểu nhầm', exceptional: 'Sự cố / hoàn cảnh cần thông cảm' };
@@ -63,16 +64,53 @@ export function submitAppeal(state, actor, values, now = new Date()) {
     content: values.content.trim(), evidence: structuredClone(values.evidence), truthful: true, status: 'pending', createdAt: now.toISOString() };
   return { id: appeal.id, state: { ...state, appeals: [...appeals, appeal], nextAppealNumber: number + 1 } };
 }
-export function reviewAppeal(state, actor, id, status, note, now = new Date()) {
+export function submitAppealEvidence(state, actor, id, values, now = new Date()) {
+  const appeal = state.appeals.find(a => a.id === id && ['pending', 'in_review'].includes(a.status));
+  const issue = state.issues.find(i => i.id === appeal?.issueId);
+  if (!appeal || !issue || ![issueReporterId(issue), issueTargetId(state, issue)].includes(actor?.id)) return { error: 'Chỉ hai bên liên quan được bổ sung hồ sơ.' };
+  if (!values.truthful || values.content?.trim().length < 20) return { error: 'Giải trình ít nhất 20 ký tự và cam kết trung thực.' };
+  const error = validateEvidence(values.evidence); if (error) return { error };
+  const response = { accountId: actor.id, role: actor.role, content: values.content.trim(), evidence: structuredClone(values.evidence), truthful: true, createdAt: now.toISOString() };
+  return { state: { ...state, appeals: state.appeals.map(a => a.id === id ? { ...a, responses: [...(a.responses || []).filter(r => r.accountId !== actor.id), response] } : a) } };
+}
+export function reviewAppeal(state, actor, id, status, note, now = new Date(), actions = {}) {
   const target = (state.appeals || []).find(a => a.id === id);
   if (actor?.role !== 'admin' || actor.appealOnly || !target || !['pending', 'in_review'].includes(target.status)) return { error: 'Không thể xét duyệt hồ sơ này.' };
   if (!['in_review', 'accepted', 'rejected'].includes(status) || !note?.trim()) return { error: 'Chọn kết quả và ghi rõ căn cứ xem xét.' };
-  return { state: { ...state, appeals: state.appeals.map(a => a.id === id ? { ...a, status, reviewNote: note.trim(), reviewedBy: actor.id, reviewedAt: now.toISOString() } : a) } };
+  const issue = state.issues.find(i => i.id === target.issueId);
+  const actionable = actions.accountAction && actions.accountAction !== 'none' || actions.escrowAction && actions.escrowAction !== 'none' || actions.hideReviewId;
+  if (actionable && (status !== 'accepted' || actions.confirmed !== true)) return { error: 'Hành động demo cần kết quả chấp nhận và xác nhận rõ ràng.' };
+  let next = state;
+  if (actions.accountAction && actions.accountAction !== 'none') {
+    if (!['unsuspend', 'reduce_warning'].includes(actions.accountAction) || ![issueReporterId(issue), issueTargetId(state, issue)].includes(actions.accountId)) return { error: 'Tài khoản không thuộc sự cố.' };
+    const account = state.users.find(u => u.id === actions.accountId);
+    if (!account) return { error: 'Không tìm thấy tài khoản.' };
+    const warning = actions.accountAction === 'reduce_warning' && account.warnings?.find(w => w.id === actions.warningId && w.issueId === issue.id);
+    if (actions.accountAction === 'reduce_warning' && !warning) return { error: 'Chọn cảnh cáo thực tế gắn với sự cố.' };
+    next = { ...next, users: next.users.map(u => u.id !== account.id ? u : actions.accountAction === 'unsuspend' ? { ...u, status: 'active', suspendedAt: null, suspendReason: null } : { ...u, warningCount: Math.max(0, (u.warningCount || 0) - 1), warnings: u.warnings.filter(w => w.id !== warning.id) }),
+      profiles: next.profiles.map(p => p.accountId === account.id && actions.accountAction === 'unsuspend' ? { ...p, moderationStatus: p.previousModerationStatus || 'approved', status: p.previousModerationStatus || 'approved', suspendedAt: null, suspendReason: null } : p) };
+  }
+  if (actions.escrowAction && actions.escrowAction !== 'none') {
+    const escrow = state.escrowTransactions.find(e => e.id === actions.escrowId && e.status === 'held' && (issue.relatedLessonId || issue.lessonId) && (e.lessonId === (issue.relatedLessonId || issue.lessonId) || e.lessonIds?.includes((issue.relatedLessonId || issue.lessonId))));
+    if (!escrow || !['refund', 'disburse', 'split'].includes(actions.escrowAction)) return { error: 'Chỉ quyết toán ký quỹ chưa xử lý của buổi liên quan.' };
+    next = settleEscrow(next, escrow.id, { lessonId: (issue.relatedLessonId || issue.lessonId), refundRatio: actions.escrowAction === 'refund' ? 1 : actions.escrowAction === 'split' ? .5 : 0, reason: note, now });
+    if (next.escrowTransactions === state.escrowTransactions) return { error: 'Buổi học đã được quyết toán.' };
+  }
+  if (actions.hideReviewId) {
+    const review = state.reviews.find(r => r.id === actions.hideReviewId && (r.id === issue.relatedReviewId || (issue.relatedLessonId || issue.lessonId) && r.lessonId === (issue.relatedLessonId || issue.lessonId)));
+    if (!review) return { error: 'Đánh giá không thuộc sự cố.' };
+    next = { ...next, reviews: next.reviews.map(r => r.id === review.id ? { ...r, status: 'hidden' } : r) };
+  }
+  return { state: { ...next, appeals: next.appeals.map(a => a.id === id ? { ...a, status, reviewNote: note.trim(), actions: structuredClone(actions), appliedActions: structuredClone(actions), reviewedBy: actor.id, reviewedAt: now.toISOString() } : a), auditLogs: [{ id: `audit-appeal-${id}-${status}`, actorId: actor.id, role: 'admin', action: 'APPEAL_DECISION', targetId: id, createdAt: now.toISOString(), details: note }, ...next.auditLogs] } };
 }
 export function selectAppeals(state, actor) {
   if (!actor?.id) return [];
-  return (state.appeals || []).filter(a => actor.role === 'admin' || a.accountId === actor.id)
+  return (state.appeals || []).filter(a => actor.role === 'admin' || a.accountId === actor.id || issueReporterId(state.issues.find(i => i.id === a.issueId) || {}) === actor.id)
     .map(a => ({ ...a, accountName: (state.users || []).find(u => u.id === a.accountId)?.fullName || 'Chưa có tên tài khoản',
-      issueTitle: (state.issues || []).find(i => i.id === a.issueId)?.title || a.issueId }))
+      issueTitle: (state.issues || []).find(i => i.id === a.issueId)?.title || a.issueId,
+      issueReporter: issueReporterId(state.issues.find(i => i.id === a.issueId) || {}),
+      target: issueTargetId(state, state.issues.find(i => i.id === a.issueId) || {}),
+      responses: a.responses || [],
+      linkedEscrowIds: state.escrowTransactions.filter(e => { const lessonId = state.issues.find(i => i.id === a.issueId)?.relatedLessonId || state.issues.find(i => i.id === a.issueId)?.lessonId; return lessonId && (e.lessonId === lessonId || e.lessonIds?.includes(lessonId)); }).map(e => e.id) }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }

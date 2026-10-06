@@ -14,6 +14,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminSlideOver from './AdminSlideOver.jsx';
+import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
 import {
   useAdminTutors,
   tutorModerationLabels,
@@ -47,7 +48,7 @@ export function formatAdminDate(dateStr, fallback = 'Chưa xác định') {
 const TABS = ['Tất cả', 'Chờ duyệt', 'Đã duyệt', 'Đã từ chối', 'Tạm khóa'];
 
 export default function AdminTutorsPage() {
-  const { tutors, approveTutor, rejectTutor, toggleSuspendTutor } = useAdminTutors();
+  const { tutors, approveTutor, rejectTutor, setTutorSuspension } = useAdminTutors();
 
   const [activeTab, setActiveTab] = useState('Chờ duyệt');
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,6 +58,7 @@ export default function AdminTutorsPage() {
   const [rejectError, setRejectError] = useState('');
 
   const [feedback, setFeedback] = useState(null);
+  const [suspensionTarget, setSuspensionTarget] = useState(null);
 
   const selectedTutor = useMemo(
     () => tutors.find((t) => t.id === selectedTutorId) || null,
@@ -130,14 +132,19 @@ export default function AdminTutorsPage() {
 
   const handleToggleSuspend = (id) => {
     const target = tutors.find((t) => t.id === id);
-    const willSuspend = target?.moderationStatus !== 'suspended';
-    toggleSuspendTutor(id);
+    setSelectedTutorId(null); setSuspensionTarget(target);
+  };
+  const confirmSuspension = (id, willSuspend, reason) => {
+    const result = setTutorSuspension(id, willSuspend, reason);
+    if (result?.error) return result;
+    const target = tutors.find((t) => t.id === id);
     setFeedback({
       type: willSuspend ? 'danger' : 'info',
       message: willSuspend
         ? `Đã tạm khóa tài khoản của gia sư ${target?.name || ''}.`
         : `Đã mở khóa tài khoản của gia sư ${target?.name || ''}.`,
     });
+    return result;
   };
 
   return (
@@ -469,19 +476,18 @@ export default function AdminTutorsPage() {
                 <FileCheck2 size={16} /> Tài liệu minh chứng & Thẻ sinh viên
               </h3>
               <div className="admin-verification-docs">
-                {(selectedTutor.verificationDocuments || [
-                  { type: 'student_card', title: 'Thẻ sinh viên ' + (selectedTutor.university || 'Đại học'), verified: true },
-                  { type: 'identity_card', title: 'Căn cước công dân gắn chip', verified: true },
-                ]).map((doc, idx) => (
+                {!(selectedTutor.verificationDocuments || []).length && <p>Chưa có tài liệu người dùng tải lên. Không có bằng chứng để xác minh tự động.</p>}
+                {(selectedTutor.verificationDocuments || []).map((doc, idx) => (
                   <div className="admin-doc-item" key={idx}>
                     <div className="admin-doc-item__icon">
                       <FileCheck2 size={20} />
                     </div>
                     <div className="admin-doc-item__info">
-                      <strong>{doc.title}</strong>
-                      <small>{doc.type === 'student_card' ? 'Thẻ sinh viên xác thực' : 'Giấy tờ tùy thân'}</small>
+                      <strong>{doc.name || doc.title || 'Tài liệu người dùng cung cấp'}</strong>
+                      <small>{doc.side === 'front' ? 'Mặt trước thẻ sinh viên' : doc.side === 'back' ? 'Mặt sau thẻ sinh viên' : 'Tài liệu minh chứng'}</small>
+                      {doc.dataUrl?.startsWith('data:image/') && <a href={doc.dataUrl} target="_blank" rel="noreferrer"><img className="admin-document-preview" src={doc.dataUrl} alt={doc.side === 'back' ? 'Mặt sau thẻ sinh viên' : 'Mặt trước thẻ sinh viên'} /></a>}
                     </div>
-                    <Badge tone="success" dot>Đã kiểm tra</Badge>
+                    <Badge tone={doc.verified === true ? 'success' : 'warning'} dot>{doc.verified === true ? 'Đã kiểm tra' : 'Cần đối chiếu'}</Badge>
                   </div>
                 ))}
               </div>
@@ -496,6 +502,7 @@ export default function AdminTutorsPage() {
           </div>
         )}
       </AdminSlideOver>
+      <AdminSuspensionConfirmation target={suspensionTarget} onClose={() => setSuspensionTarget(null)} onConfirm={confirmSuspension} />
     </AdminShell>
   );
 }

@@ -15,8 +15,10 @@ import {
 import Badge from '../../components/Badge.jsx';
 import { requestLabel, requestTone } from '../domain/statusMetadata.js';
 import TutorHeader from './TutorHeader.jsx';
-import { useTutorProfile } from '../domain/DemoDomainContext.jsx';
+import useDemoDomain, { useTutorProfile } from '../domain/DemoDomainContext.jsx';
 import { teachingLevels } from '../../data/tutorProfiles.js';
+import TutorVerification from './TutorVerification.jsx';
+import TutorTierSummary from './TutorTierSummary.jsx';
 
 
 
@@ -125,6 +127,7 @@ export function TutorShell({
 }
 
 export function TutorProfile() {
+  const { subjects: catalogSubjects = [], locations: catalogLocations = [] } = useDemoDomain();
   const {
     sessionMinutes,
     setSessionMinutes,
@@ -200,6 +203,7 @@ export function TutorProfile() {
             Môn có thể dạy
 
             <input
+              list="tutor-active-subjects"
               required
               value={
                 draft.subjects
@@ -212,6 +216,7 @@ export function TutorProfile() {
               }
             />
           </label>
+          <datalist id="tutor-active-subjects">{catalogSubjects.filter(item=>item.isActive).map(item=><option key={item.id} value={item.name}/>)}</datalist>
 
           <fieldset className="tutor-level-options">
             <legend>Cấp độ có thể dạy</legend>
@@ -226,6 +231,7 @@ export function TutorProfile() {
             Khu vực dạy
 
             <input
+              list="tutor-active-locations"
               required
               value={draft.area}
               onChange={(event) =>
@@ -236,6 +242,7 @@ export function TutorProfile() {
               }
             />
           </label>
+          <datalist id="tutor-active-locations">{catalogLocations.filter(item=>item.isActive).map(item=><option key={item.id} value={item.name}/>)}</datalist>
 
           <label>
             Mức phí mỗi buổi
@@ -362,6 +369,8 @@ export function TutorProfile() {
           </Link>
         </aside>
       </div>
+      <TutorVerification />
+      <TutorTierSummary />
     </TutorShell>
   );
 }

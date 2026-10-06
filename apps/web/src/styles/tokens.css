@@ -1,13 +1,14 @@
 :root {
-  --brand-primary: #1346a0;
-  --brand-primary-deep: #0a2e73;
-  --brand-home-blue: #203cad;
-  --brand-tutor-blue: #16449b;
-  --brand-accent-red: #e82d3f;
+  --brand-primary: #2563eb;
+  --brand-primary-deep: #1d4ed8;
+  --brand-home-blue: var(--brand-primary);
+  --brand-tutor-blue: var(--brand-primary);
+  --brand-accent-red: #ef4444;
   --brand-learner-orange: #f26932;
-  --brand-accent-yellow: #ffd33d;
-  --brand-accent-cyan: #22bceb;
-  --brand-violet: #803caa;
+  --brand-accent-yellow: #f59e0b;
+  --brand-accent-cyan: #06b6d4;
+  --brand-violet: #8b5cf6;
+  --brand-emerald: #10b981;
   --surface-warm: #fff8e8;
   --surface-light-blue: #eaf6ff;
   --surface-white: #fff;

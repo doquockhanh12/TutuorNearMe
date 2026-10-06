@@ -19,6 +19,7 @@ import {
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorHeader from './TutorHeader.jsx';
 import TutorDashboardSupport from './TutorDashboardSupport.jsx';
+import TutorOnboarding from './TutorOnboarding.jsx';
 import TutorScheduleChecks from './TutorScheduleChecks.jsx';
 
 
@@ -281,6 +282,7 @@ export default function TutorDashboard() {
               </p>
             </div>
 
+            <TutorOnboarding/>
             <div
               className="reference-stats"
               aria-label="Chỉ số tổng quan"

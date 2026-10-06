@@ -41,3 +41,211 @@
   .teaching-timetable__save { padding: 12px; }
   .teaching-timetable__save > div { width: 100%; }.teaching-timetable__save .button { flex: 1; }
 }
+
+/* Tutor Safety Shield Styles */
+.safety-shield-panel {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--brand-primary);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 16px rgba(24, 33, 59, 0.04);
+}
+
+.safety-shield-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.safety-shield-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0;
+}
+
+.safety-shield-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 4px 0 0;
+}
+
+.safety-lessons-list {
+  display: grid;
+  gap: 12px;
+}
+
+.safety-lesson-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.safety-lesson-info {
+  display: grid;
+  gap: 4px;
+}
+
+.safety-lesson-name {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.safety-lesson-meta {
+  font-size: 0.82rem;
+  color: #64748b;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.safety-actions-cluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.safety-step-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.safety-step-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.safety-step-btn.is-active {
+  background: #1346a0;
+  color: white;
+  border-color: #1346a0;
+}
+
+.safety-step-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sos {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+  animation: pulseSos 2s infinite;
+  transition: all 0.2s ease;
+}
+
+.btn-sos:hover {
+  background: #b91c1c;
+  transform: scale(1.02);
+}
+
+@keyframes pulseSos {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.btn-share-trip {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-share-trip:hover {
+  background: #bae6fd;
+}
+
+/* SOS Modal */
+.sos-emergency-modal {
+  background: white;
+  border: 3px solid #dc2626;
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+}
+
+.sos-badge-alarm {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  animation: pulseSos 1.5s infinite;
+}
+
+.sos-call-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #dc2626;
+  color: white;
+  text-decoration: none;
+  padding: 14px 20px;
+  border-radius: 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 16px 0;
+}
+
+.btn-sos.is-holding { outline:3px solid var(--color-danger); outline-offset:3px; }
+.tutor-trip-page { min-height:100vh; background:var(--color-canvas); }
+.tutor-trip-page header { display:flex; justify-content:space-between; align-items:center; padding:var(--space-4); gap:var(--space-3); }
+.tutor-trip-page main { max-width:800px; margin:auto; padding:var(--space-6); }
+.tutor-trip-page main p { overflow-wrap:anywhere; }
+.lesson-learning-record { margin-top:var(--space-6); border-top:var(--border-default); padding-top:var(--space-4); display:grid; gap:var(--space-3); }
+.lesson-learning-record label { display:grid; gap:var(--space-2); font-weight:700; }
+.lesson-learning-record textarea,.lesson-learning-record select,.lesson-learning-record input { min-width:0; width:100%; font:inherit; border:var(--border-default); border-radius:var(--radius-sm); padding:var(--space-2); }
+.lesson-learning-record ul { list-style:none; padding:0; }
+.lesson-learning-record li { display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap; }
+.lesson-learning-record li a { overflow-wrap:anywhere; }

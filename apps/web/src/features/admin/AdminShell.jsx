@@ -11,6 +11,12 @@ import {
   ShieldCheck,
   Users,
   X,
+  GraduationCap,
+  Landmark,
+  BookOpen,
+  MapPin,
+  Settings,
+  ClipboardList,
 } from 'lucide-react';
 import Avatar from '../../components/Avatar.jsx';
 import Brand from '../../components/Brand.jsx';
@@ -76,6 +82,12 @@ export function AdminSidebar({ open, onClose }) {
     { label: 'Đánh giá', icon: MessageSquareWarning, to: '/admin/reviews', badge: overview?.pendingReviewsCount || undefined },
     { label: 'Báo cáo & sự cố', icon: FileWarning, to: '/admin/issues', badge: overview?.openIssuesCount || undefined },
     { label: 'Kháng cáo', icon: Scale, to: '/admin/appeals' },
+    { label: 'Lớp học', icon: GraduationCap, to: '/admin/classes', badge: overview?.pendingClassesCount || undefined },
+    { label: 'Tài chính Escrow', icon: Landmark, to: '/admin/finance', badge: overview?.pendingPayoutsCount || undefined },
+    { label: 'Môn học', icon: BookOpen, to: '/admin/subjects' },
+    { label: 'Khu vực', icon: MapPin, to: '/admin/locations' },
+    { label: 'Cài đặt', icon: Settings, to: '/admin/settings' },
+    { label: 'Nhật ký', icon: ClipboardList, to: '/admin/logs' },
   ];
 
   return (

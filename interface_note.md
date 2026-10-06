@@ -1,5 +1,7 @@
 # Interface audit — TutorNearMe Learner / Tutor
 
+> **Kiểm duyệt mới ngày 06/10/2026:** xem [MASTER_UI_COMPLETION_AUDIT.md](docs/quality/MASTER_UI_COMPLETION_AUDIT.md) cho Learner/Tutor/Admin, các luồng Master mới, visual/UX findings và E2E tương ứng. Nội dung 04/10 bên dưới được giữ làm lịch sử kiểm tra; nhận xét về hai store riêng hoặc screens chưa có không mô tả architecture hiện tại và không phải implementation source of truth.
+
 **Ngày kiểm tra:** 2026-10-04  
 **Phạm vi:** kiểm tra giao diện và các tương tác local trên những màn React có layout rõ, đã nối vào hành trình Learner/Parent và Tutor. Admin, mục sidebar ghi “Chưa có màn demo”, placeholder chưa nối flow và mọi yêu cầu backend/API/đồng bộ xuyên tài khoản đều ngoài phạm vi.
 

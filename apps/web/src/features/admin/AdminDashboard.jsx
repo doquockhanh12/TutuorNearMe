@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import {
   Activity,
   AlertCircle,
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   Check,
   ChevronRight,
   FileWarning,
+  GraduationCap,
+  Landmark,
   MessageSquareWarning,
   ShieldCheck,
   SlidersHorizontal,
@@ -21,7 +24,6 @@ import SearchInput from '../../components/SearchInput.jsx';
 import StatItem from '../../components/StatItem.jsx';
 import AdminShell from './AdminShell.jsx';
 import { formatAdminDate } from './AdminTutorsPage.jsx';
-import { liveClasses } from '../../data/adminDashboard.js';
 import {
   useAdminOverview,
   useAdminTutors,
@@ -164,7 +166,7 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
   );
 }
 
-function LiveClassesSection() {
+function LiveClassesSection({ liveClasses }) {
   return (
     <section className="admin-section admin-live" aria-labelledby="live-title">
       <div className="admin-section__heading">
@@ -293,6 +295,30 @@ export default function AdminDashboard() {
 
   return (
     <AdminShell title="Tổng quan">
+      {overview?.activeSosAlert && (
+        <div className="admin-sos-banner" role="alert" aria-live="assertive">
+          <div className="admin-sos-banner__content">
+            <span className="admin-sos-banner__badge">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <span>BÁO ĐỘNG SOS KHẨN CẤP</span>
+            </span>
+            <div className="admin-sos-banner__details">
+              <span>Thời gian: <strong>{overview.activeSosAlert.timestamp ? new Date(overview.activeSosAlert.timestamp).toLocaleString('vi-VN') : 'Vừa xong'}</strong></span>
+              <span>Gia sư ID: <strong>{overview.activeSosAlert.tutorId}</strong></span>
+              {overview.activeSosAlert.location && <span>Địa điểm: <strong>{overview.activeSosAlert.location}</strong></span>}
+            </div>
+            {overview.activeSosAlert.note && (
+              <p className="admin-sos-banner__note">{overview.activeSosAlert.note}</p>
+            )}
+          </div>
+          <div className="admin-sos-banner__actions">
+            <Link to="/admin/issues" className="admin-sos-banner__link">
+              Xử lý sự cố ngay <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+      )}
+
       <div className="admin-page-head">
         <div>
           <span className="eyebrow">VẬN HÀNH TUTORNEARME</span>
@@ -333,6 +359,21 @@ export default function AdminDashboard() {
           note={`${overview?.openIssuesCount ?? 0} mục cần xử lý`}
           tone={overview?.openIssuesCount > 0 ? 'danger' : 'neutral'}
         />
+        <StatItem
+          label="Số dư Ký quỹ Escrow"
+          value={`${(overview?.escrowBalance ?? overview?.stats?.escrowBalance ?? 0).toLocaleString('vi-VN')} đ`}
+          note={`${overview?.pendingPayoutsCount ?? overview?.stats?.pendingPayoutsCount ?? 0} lệnh rút chờ duyệt`}
+          icon={Landmark}
+        />
+        <StatItem
+          label="Tin đăng tìm gia sư"
+          value={overview?.activeClassPostsCount ?? overview?.stats?.activeClassPostsCount ?? 0}
+          note={`${overview?.pendingClassesCount ?? overview?.stats?.pendingClassesCount ?? 0} tin chờ duyệt`}
+          icon={GraduationCap}
+        />
+        <StatItem label="Doanh thu phí sàn" value={`${(overview?.stats?.platformRevenue || 0).toLocaleString('vi-VN')} đ`} note="Từ các khoản ký quỹ đã quyết toán" tone="neutral" />
+        <StatItem label="Kháng cáo đang mở" value={overview?.stats?.openAppeals || 0} note="Chờ đối chiếu và xét duyệt" tone="warning" />
+        <StatItem label="Cảnh báo SOS" value={overview?.stats?.sosAlertsCount || 0} note="Mỗi sự cố được tính một lần" tone={overview?.stats?.hasSosAlert ? 'danger' : 'neutral'} />
       </div>
 
       <div className="admin-grid">
@@ -349,7 +390,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="admin-subgrid">
-          <LiveClassesSection />
+          <LiveClassesSection liveClasses={overview.liveClasses || []} />
           <ReviewSection
             reviews={reviews}
             onApprove={approveReview}

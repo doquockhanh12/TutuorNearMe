@@ -10,6 +10,7 @@ export default function AdminSlideOver({
   badge,
   children,
   footer,
+  wide = false,
 }) {
   const panelRef = useDialogFocus(onClose, open);
   const subtitleId = useId();
@@ -19,7 +20,7 @@ export default function AdminSlideOver({
   return (
     <div className="admin-slideover" role="dialog" aria-modal="true" aria-labelledby="slideover-title" aria-describedby={subtitle ? subtitleId : undefined}>
       <div className="admin-slideover__scrim" onClick={onClose} aria-hidden="true" />
-      <aside className="admin-slideover__panel" ref={panelRef} tabIndex={-1}>
+      <aside className={`admin-slideover__panel${wide ? ' admin-slideover__panel--wide' : ''}`} ref={panelRef} tabIndex={-1}>
         <header className="admin-slideover__header">
           <div className="admin-slideover__title-wrap">
             <div className="admin-slideover__heading">

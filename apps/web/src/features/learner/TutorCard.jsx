@@ -7,10 +7,10 @@ import { rangesSummary } from '../../data/tutorSchedule.js';
 
 const money = (value) => new Intl.NumberFormat('vi-VN').format(value);
 
-export default function TutorCard({ tutor, saved, onSave }) {
+export default function TutorCard({ tutor, saved, onSave, highlighted = false, onHighlight }) {
   const { ranges } = usePublicTutorSchedule(tutor);
   return (
-    <article className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''}`}>
+    <article id={`tutor-card-${tutor.id}`} onMouseEnter={() => onHighlight?.(tutor.id)} onFocus={() => onHighlight?.(tutor.id)} className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''} ${highlighted ? 'is-highlighted' : ''}`}>
       <div className="tutor-card__top">
         <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} size={tutor.featured ? 'xl' : 'lg'} />
         <div className="tutor-card__identity">

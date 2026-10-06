@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Button from '../../components/Button.jsx';
 import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT } from '../domain/appeals.js';
 
-export default function AppealForm({ issues, onSubmit }) {
+export default function AppealForm({ issues = [], onSubmit, response = false }) {
   const [issueId, setIssueId] = useState('');
   const [reason, setReason] = useState('misunderstanding');
   const [content, setContent] = useState('');
@@ -36,19 +36,19 @@ export default function AppealForm({ issues, onSubmit }) {
     else { setError(''); setContent(''); setUrl(''); setDescription(''); setFiles([]); setTruthful(false); event.target.reset(); }
   };
   return <form className="appeal-form" onSubmit={submit} noValidate>
-    <h2>Gửi kháng cáo</h2><p>Giải thích rõ sự việc và cung cấp tài liệu có thể đối chiếu. Bằng chứng sẽ được Admin xem xét, chưa được xác thực tự động.</p>
-    <label>Sự cố cần kháng cáo<select value={issueId} onChange={e => setIssueId(e.target.value)} required><option value="">Chọn sự cố liên quan tới bạn</option>{issues.map(i => <option value={i.id} key={i.id}>{i.id} · {i.title || i.label}</option>)}</select></label>
+    <h2>{response ? 'Bổ sung giải trình và bằng chứng' : 'Gửi kháng cáo'}</h2><p>Giải thích rõ sự việc và cung cấp tài liệu có thể đối chiếu. Bằng chứng sẽ được Admin xem xét, chưa được xác thực tự động.</p>
+    {!response && <><label>Sự cố cần kháng cáo<select value={issueId} onChange={e => setIssueId(e.target.value)} required><option value="">Chọn sự cố liên quan tới bạn</option>{issues.map(i => <option value={i.id} key={i.id}>{i.id} · {i.title || i.label}</option>)}</select></label>
     {!issues.length && <p>Chưa có sự cố báo cáo bạn trong dữ liệu hiện có.</p>}
-    <label>Lý do kháng cáo<select value={reason} onChange={e => setReason(e.target.value)}>{Object.entries(appealReasons).map(([code, label]) => <option value={code} key={code}>{label}</option>)}</select></label>
-    <label>Nội dung giải trình<textarea value={content} onChange={e => setContent(e.target.value)} rows={5} required minLength={20} maxLength={10000} placeholder="Mốc thời gian, phần bị hiểu nhầm, diễn biến và đề nghị xem xét..." /></label>
+    <label>Lý do kháng cáo<select value={reason} onChange={e => setReason(e.target.value)}>{Object.entries(appealReasons).map(([code, label]) => <option value={code} key={code}>{label}</option>)}</select></label></>}
+    <label>{response ? 'Nội dung phản hồi' : 'Nội dung giải trình'}<textarea value={content} onChange={e => setContent(e.target.value)} rows={5} required minLength={20} maxLength={10000} placeholder="Mốc thời gian, phần bị hiểu nhầm, diễn biến và đề nghị xem xét..." /></label>
     <fieldset><legend>Bằng chứng bắt buộc</legend><p>Cung cấp liên kết hoặc tải ảnh/PDF. Tối đa 3 bằng chứng; tệp ≤ 500 KB, tổng tệp ≤ 1 MB trong bản demo.</p>
-      <label>Liên kết bằng chứng<input type="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://..." /></label>
+      <label>{response ? 'Liên kết bằng chứng phản hồi' : 'Liên kết bằng chứng'}<input type="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://..." /></label>
       <label>Tệp bằng chứng<input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple onChange={readFiles} /></label>
       {files.map(f => <span key={f.name}>{f.name}</span>)}
-      <label>Mô tả và nguồn bằng chứng<textarea rows={3} required value={description} onChange={e => setDescription(e.target.value)} placeholder="Ai cung cấp, thời điểm ghi nhận và nội dung cần đối chiếu..." /></label>
+      <label>{response ? 'Mô tả nguồn bằng chứng phản hồi' : 'Mô tả và nguồn bằng chứng'}<textarea rows={3} required value={description} onChange={e => setDescription(e.target.value)} placeholder="Ai cung cấp, thời điểm ghi nhận và nội dung cần đối chiếu..." /></label>
     </fieldset>
-    <label className="appeal-check"><input type="checkbox" checked={truthful} onChange={e => setTruthful(e.target.checked)} />Tôi cam kết nội dung và bằng chứng trung thực, không chỉnh sửa gây hiểu nhầm.</label>
+    <label className="appeal-check"><input type="checkbox" checked={truthful} onChange={e => setTruthful(e.target.checked)} />{response ? 'Tôi cam kết phản hồi và bằng chứng trung thực, không chỉnh sửa gây hiểu nhầm.' : 'Tôi cam kết nội dung và bằng chứng trung thực, không chỉnh sửa gây hiểu nhầm.'}</label>
     {error && <p className="appeal-error" role="alert">{error}</p>}
-    <Button type="submit" disabled={reading || !issues.length}>{reading ? 'Đang đọc bằng chứng...' : 'Gửi kháng cáo'}</Button>
+    <Button type="submit" disabled={reading || (!response && !issues.length)}>{reading ? 'Đang đọc bằng chứng...' : response ? 'Gửi phản hồi' : 'Gửi kháng cáo'}</Button>
   </form>;
 }

@@ -27,6 +27,7 @@ function AppealAccess() {
 }
 export default function UserAppealsPage() {
   const { user, logout } = useDemoAuth(); const domain = useDemoDomain(); const [feedback, setFeedback] = useState('');
+  const [responseId, setResponseId] = useState(null);
   const issues = domain.issues.filter(i => issueTargetId(domain, i) === user?.id);
   const appeals = selectAppeals(domain, user);
   const actions = user && <><span>@{user.username}</span>{!user.appealOnly && <Link to={defaultDestination(user.role)}>Về khu vực của tôi</Link>}<button className="learner-logout" onClick={logout} type="button"><LogOut size={17} /> Đăng xuất</button></>;
@@ -35,7 +36,10 @@ export default function UserAppealsPage() {
       {!user ? <AppealAccess /> : user.role === 'admin' ? <Link to="/admin/appeals">Mở trang xét duyệt kháng cáo</Link> : <div className="appeal-page-grid">
         <AppealForm issues={issues} onSubmit={values => { const result = domain.createAppeal(values); if (result.id) setFeedback(`Đã gửi kháng cáo ${result.id}.`); return result; }} />
         <section className="appeal-history"><h2>Kháng cáo của tôi</h2>{feedback && <p role="status">{feedback}</p>}{!appeals.length && <p>Bạn chưa gửi kháng cáo.</p>}
-          {appeals.map(a => <article key={a.id} className="appeal-record"><header><strong>{a.issueId} · {a.id}</strong><Badge tone={appealTones[a.status]}>{appealLabels[a.status]}</Badge></header><p>{appealReasons[a.reason]}</p><p>{a.content}</p><small>{new Date(a.createdAt).toLocaleString('vi-VN')}</small><details><summary>Xem bằng chứng đã gửi</summary><AppealEvidence evidence={a.evidence} /></details>{a.reviewNote && <p><strong>Phản hồi Admin:</strong> {a.reviewNote}</p>}</article>)}
+          {appeals.map(a => <article key={a.id} className="appeal-record"><header><strong>{a.issueId} · {a.id}</strong><Badge tone={appealTones[a.status]}>{appealLabels[a.status]}</Badge></header><p>{appealReasons[a.reason]}</p><p>{a.content}</p><small>{new Date(a.createdAt).toLocaleString('vi-VN')}</small><details><summary>Xem bằng chứng đã gửi</summary><AppealEvidence evidence={a.evidence} />{(a.responses || []).map((r, index) => <section key={r.id || index}><p>{r.content}</p><AppealEvidence evidence={r.evidence || []} /></section>)}</details>{a.reviewNote && <p><strong>Phản hồi Admin:</strong> {a.reviewNote}</p>}
+            {['pending', 'in_review'].includes(a.status) && <Button variant="secondary" onClick={() => setResponseId(responseId === a.id ? null : a.id)}>Bổ sung giải trình</Button>}
+            {responseId === a.id && <AppealForm response onSubmit={values => { const result = domain.submitAppealEvidence(a.id, values); if (!result?.error) { setFeedback(`Đã bổ sung giải trình cho ${a.id}.`); setResponseId(null); } return result || {}; }} />}
+          </article>)}
         </section>
       </div>}
     </>;

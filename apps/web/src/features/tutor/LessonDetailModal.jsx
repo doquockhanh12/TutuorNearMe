@@ -5,6 +5,7 @@ import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { shortDate, timeLabel } from '../../data/tutorSchedule.js';
 import { canCompleteLesson } from '../domain/demoDomain.js';
+import LessonLearningRecord from './LessonLearningRecord.jsx';
 
 const statuses = { confirmed: 'Đã xác nhận', upcoming: 'Sắp diễn ra', pending: 'Chờ xác nhận', completed: 'Hoàn tất', cancelled: 'Đã hủy' };
 
@@ -39,6 +40,7 @@ export default function LessonDetailModal({ lesson, onClose, onSaveNotes, onComp
         : 'Buổi học chưa được tính vào thu nhập vì chưa có học phí. Không lấy mức phí hiện tại của hồ sơ thay thế.'}</p>}
       <label className="lesson-detail-notes" htmlFor="lesson-notes">Ghi chú cho lớp học<textarea id="lesson-notes" rows={4} value={notes} onChange={(event) => { setNotes(event.target.value); setMessage(''); }} placeholder="Nội dung đã học, bài tập hoặc lưu ý cho buổi sau…"/></label>
       {message && <p className="lesson-detail-feedback" role="status">{message}</p>}
+      <LessonLearningRecord lesson={lesson}/>
       <footer><Button variant="secondary" onClick={saveNotes} disabled={notes === (lesson.notes || '')}>Lưu ghi chú</Button>{canCompleteLesson(lesson) && <Button onClick={complete}><Check size={17}/>Đánh dấu hoàn tất</Button>}</footer>
     </section>
   </div>, document.body);

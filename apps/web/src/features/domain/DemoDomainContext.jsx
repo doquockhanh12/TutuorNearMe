@@ -16,17 +16,53 @@ import {
   updateIssueStatus,
   warnUserIssue,
   dismissIssue,
+  addDomainSubject,
+  updateDomainSubject,
+  toggleDomainSubjectStatus,
+  addDomainLocation,
+  updateDomainLocation,
+  toggleDomainLocationStatus,
+  updateDomainSystemSettings,
+  recordAuditLog,
+  addDomainNotification,
+  markNotificationRead,
+  markAllNotificationsRead,
+  depositToWallet,
+  holdEscrowDeposit,
+  disburseEscrowLesson,
+  refundEscrowLesson,
+  requestTutorPayout,
+  processPayoutRequest,
+  createClassPost,
+  updateClassPostStatus,
+  moderateClassPost,
+  submitTutorProposal,
+  selectTutorProposal,
+  sendChatMessage,
+  sendInChatOffer,
+  respondInChatOffer,
+  recordSafetyEvent,
+  triggerLessonSOS,
+  cancelDomainLessonWithPenalty,
+  submitTutorReviewOfLearner,
 } from './demoDomain.js';
 import { normalizeRanges, normalizeSessionMinutes, isValidAvailability, overlaps } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
-import { submitAppeal, reviewAppeal } from './appeals.js';
+import { submitAppeal, reviewAppeal, submitAppealEvidence as addAppealEvidence } from './appeals.js';
+import { acceptDomainOffer, openDomainConversation, openDomainSupport, threadHasUser, profileForTutor, linkedEscrow, settleEscrow } from './commerce.js';
+import { saveVerificationDocuments, saveLearningRecord, submitLessonReview, withdrawDomainProposal, renewDomainLesson, submitHomework } from './learning.js';
 
 const Context = createContext(null);
 export function DemoDomainProvider({ children }) {
   const { user, updateProfile } = useDemoAuth();
   const [state, setState] = useState(() => restoreDemoState(localStorage));
   const [anonymousSaved, setAnonymousSaved] = useState([]);
+  const applyResult = (result) => { if (result.state) setState(result.state); return { ...result, ok: Boolean(result.state) }; };
   useEffect(() => { setAnonymousSaved([]); }, [user?.id]);
+  useEffect(() => {
+    if (!user?.id) return;
+    setState(current => current.users.some(u => u.id === user.id) ? current : { ...current, users: [...current.users, { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role, username: user.username, status: 'active' }] });
+  }, [user?.id]);
   useEffect(() => {
     if (user?.role !== 'tutor') return;
     setState((current) => {
@@ -44,6 +80,12 @@ export function DemoDomainProvider({ children }) {
   }, [user]);
   useEffect(() => { try { localStorage.setItem(DOMAIN_STORAGE_KEY, JSON.stringify(state)); } catch { /* Demo storage may be unavailable. */ } }, [state]);
   const tutorId = state.profiles.find((p) => p.accountId === user?.id)?.id;
+  const proposals = state.proposals.map(proposal => {
+    const profile = profileForTutor(state, proposal.tutorId);
+    return profile ? { ...proposal, tutorName: profile.name, tutorUniversity: profile.university, tutorRating: profile.rating,
+      tutorPunctualityRate: profile.punctualityRate, hasStudentBadge: profile.verified,
+      ...(proposal.id === 'prop-201' ? { coverNote: '' } : {}) } : proposal;
+  });
   const createRequest = (values) => {
     const result = addLearnerRequest(state, user, values);
     if (result.state) setState(result.state);
@@ -82,13 +124,13 @@ export function DemoDomainProvider({ children }) {
   // Admin Domain Actions
   const approveTutorAction = (targetTutorId) => setState((current) => approveTutor(current, targetTutorId));
   const rejectTutorAction = (targetTutorId, reason) => setState((current) => rejectTutor(current, targetTutorId, reason));
-  const setTutorSuspensionAction = (targetTutorId, isSuspended) => setState((current) => setTutorSuspension(current, targetTutorId, isSuspended));
+  const setTutorSuspensionAction = (targetTutorId, isSuspended, reason) => setState((current) => user?.role === 'admin' ? recordAuditLog(setTutorSuspension(current, targetTutorId, isSuspended, reason), { actorId: user.id, actorName: user.fullName, action: isSuspended ? 'SUSPEND_TUTOR' : 'UNSUSPEND_TUTOR', targetId: targetTutorId, details: reason }) : current);
   const toggleSuspendTutor = (targetTutorId) => setState((current) => {
     const tutor = (current.profiles || []).find((p) => p.id === targetTutorId);
     const isCurrentlySuspended = tutor?.moderationStatus === 'suspended' || tutor?.status === 'suspended';
     return setTutorSuspension(current, targetTutorId, !isCurrentlySuspended);
   });
-  const setUserSuspensionAction = (userId, isSuspended) => setState((current) => setUserSuspension(current, userId, isSuspended));
+  const setUserSuspensionAction = (userId, isSuspended, reason) => setState((current) => user?.role === 'admin' ? recordAuditLog(setUserSuspension(current, userId, isSuspended, reason), { actorId: user.id, actorName: user.fullName, action: isSuspended ? 'SUSPEND_USER' : 'UNSUSPEND_USER', targetId: userId, details: reason }) : current);
   const toggleSuspendUser = (userId) => setState((current) => {
     const targetUser = (current.users || []).find((u) => u.id === userId);
     const isCurrentlySuspended = targetUser?.status === 'suspended';
@@ -105,16 +147,108 @@ export function DemoDomainProvider({ children }) {
     if (result.state) setState(result.state);
     return result;
   };
-  const decideAppeal = (id, status, note) => {
-    const result = reviewAppeal(state, user, id, status, note);
+  const decideAppeal = (id, status, note, actions) => {
+    const result = reviewAppeal(state, user, id, status, note, new Date(), actions);
     if (result.state) setState(result.state);
     return result;
   };
+  const submitAppealEvidence = (id, values) => applyResult(addAppealEvidence(state, user, id, values));
+
+  // Omnichannel Actions
+  const addSubject = (data) => setState((current) => addDomainSubject(current, data));
+  const updateSubject = (id, patch) => setState((current) => updateDomainSubject(current, id, patch));
+  const toggleSubjectStatus = (id) => setState((current) => toggleDomainSubjectStatus(current, id));
+
+  const addLocation = (data) => setState((current) => addDomainLocation(current, data));
+  const updateLocation = (id, patch) => setState((current) => updateDomainLocation(current, id, patch));
+  const toggleLocationStatus = (id) => setState((current) => toggleDomainLocationStatus(current, id));
+
+  const updateSystemSettings = (patch) => {
+    if (user?.role !== 'admin') return { error: 'Chỉ Admin được thay đổi cấu hình.' };
+    const next = updateDomainSystemSettings(state, patch);
+    if (next === state) return { error: 'Cấu hình không hợp lệ.' };
+    setState(next); return { ok: true };
+  };
+  const logAudit = (logData) => setState((current) => recordAuditLog(current, logData));
+
+  const addNotification = (notif) => setState((current) => addDomainNotification(current, notif));
+  const markNotificationAsRead = (id) => setState((current) => markNotificationRead(current, id));
+  const markAllNotificationsAsRead = (recipientId) => setState((current) => markAllNotificationsRead(current, recipientId));
+
+  const depositFunds = (accountId, amount, method) => setState((current) => depositToWallet(current, accountId, amount, method));
+  const holdEscrow = (params) => {
+    const res = holdEscrowDeposit(state, params);
+    if (res.state) setState(res.state);
+    return res;
+  };
+  const disburseEscrow = (escrowId) => setState((current) => disburseEscrowLesson(current, escrowId));
+  const refundEscrow = (escrowId, amount, reason, targetLessonId) => {
+    const escrow = state.escrowTransactions.find(e => e.id === escrowId && e.status === 'held');
+    const linked = state.lessons.filter(l => escrow?.lessonId === l.id || escrow?.lessonIds?.includes(l.id));
+    if (!escrow || user?.role !== 'admin' && (user?.role !== 'learner' || escrow.learnerId !== user.id || !linked.some(l => l.learnerId === user.id && ['confirmed', 'upcoming'].includes(l.status)))) return { error: 'Không có ký quỹ hợp lệ thuộc buổi học này.' };
+    const lessonId = targetLessonId || (linked.length === 1 ? linked[0].id : null);
+    if (user?.role === 'learner' && !lessonId) return { error: 'Chọn đúng buổi học cần hoàn tiền trong khóa học.' };
+    const next = user.role === 'admin' ? refundEscrowLesson(state, escrowId, amount, reason) : settleEscrow(state, escrowId, { lessonId, refundRatio: 1, reason });
+    if (next === state) return { error: 'Ký quỹ đã được xử lý.' };
+    setState({ ...next, lessons: next.lessons.map(l => l.id === lessonId ? { ...l, status: 'cancelled', cancelReason: reason } : l) }); return { ok: true };
+  };
+  const requestPayout = (params) => {
+    const res = requestTutorPayout(state, params);
+    if (res.state) setState(res.state);
+    return res;
+  };
+  const processPayout = (payoutId, decision, note) => setState((current) => processPayoutRequest(current, payoutId, decision, note));
+
+  const postClass = (postData) => {
+    const res = createClassPost(state, user, postData);
+    if (res.state) setState(res.state);
+    return res;
+  };
+  const setClassPostStatus = (postId, status) => setState((current) => updateClassPostStatus(current, postId, status));
+  const moderateClass = (postId, status) => setState((current) => moderateClassPost(current, postId, status));
+  const submitProposal = (proposalData) => {
+    const res = submitTutorProposal(state, user, proposalData);
+    if (res.state) setState(res.state);
+    return res;
+  };
+  const selectProposal = (proposalId) => {
+    const res = selectTutorProposal(state, user?.id, proposalId);
+    if (res.state) setState(res.state);
+    return res;
+  };
+
+  const sendMessage = (threadId, text) => setState((current) => sendChatMessage(current, threadId, user, text));
+  const sendOffer = (threadId, offerData) => {
+    const next = sendInChatOffer(state, threadId, user, offerData);
+    if (next === state) return { error: 'Không thể gửi đề xuất: kiểm tra tài khoản và học phí/số buổi.' };
+    setState(next); return { ok: true };
+  };
+  const respondOffer = (msgId, decision, selection) => applyResult(acceptDomainOffer(state, msgId, decision, user, selection));
+  const openConversation = (targetTutorId, classPostId) => applyResult(openDomainConversation(state, user, targetTutorId, classPostId));
+  const openSupportConversation = () => applyResult(openDomainSupport(state, user));
+  const withdrawProposal = (id) => applyResult(withdrawDomainProposal(state, user, id));
+  const saveTutorVerificationDocuments = (documents) => applyResult(saveVerificationDocuments(state, user, documents));
+  const saveLessonLearningRecord = (id, values) => applyResult(saveLearningRecord(state, user, id, values));
+  const submitLearnerReview = (id, values) => applyResult(submitLessonReview(state, user, id, values));
+  const renewLesson = (id, values) => applyResult(renewDomainLesson(state, user, id, values));
+  const submitLessonHomework = (id, file) => applyResult(submitHomework(state, user, id, file));
+
+  const logSafety = (params) => setState((current) => recordSafetyEvent(current, params));
+  const triggerSOS = (params) => setState((current) => triggerLessonSOS(current, params));
+
+  const cancelLessonWithPenalty = (lessonId, role, hours, reason) => {
+    const next = cancelDomainLessonWithPenalty(state, lessonId, role, hours, reason, user);
+    if (next === state) return { error: 'Buổi học không thuộc tài khoản, đã kết thúc hoặc không thể hủy.' };
+    setState(next); return { ok: true };
+  };
+
+  const submitTutorReview = (params) => applyResult(submitLessonReview(state, user, params.lessonId, params));
 
   return (
     <Context.Provider
       value={{
         ...state,
+        proposals,
         tutorId,
         sessionMinutes: normalizeSessionMinutes(state.settings[tutorId]?.sessionMinutes ?? user?.duration),
         anonymousSaved,
@@ -142,6 +276,45 @@ export function DemoDomainProvider({ children }) {
         dismissIssue: dismissIssueAction,
         createAppeal,
         decideAppeal,
+        submitAppealEvidence,
+        // Omnichannel Actions
+        addSubject,
+        updateSubject,
+        toggleSubjectStatus,
+        addLocation,
+        updateLocation,
+        toggleLocationStatus,
+        updateSystemSettings,
+        logAudit,
+        addNotification,
+        markNotificationAsRead,
+        markAllNotificationsAsRead,
+        depositFunds,
+        holdEscrow,
+        disburseEscrow,
+        refundEscrow,
+        requestPayout,
+        processPayout,
+        postClass,
+        setClassPostStatus,
+        moderateClass,
+        submitProposal,
+        selectProposal,
+        sendMessage,
+        sendOffer,
+        respondOffer,
+        openConversation,
+        openSupportConversation,
+        withdrawProposal,
+        saveTutorVerificationDocuments,
+        saveLessonLearningRecord,
+        submitLearnerReview,
+        renewLesson,
+        submitLessonHomework,
+        logSafety,
+        triggerSOS,
+        cancelLessonWithPenalty,
+        submitTutorReview,
       }}
     >
       {children}

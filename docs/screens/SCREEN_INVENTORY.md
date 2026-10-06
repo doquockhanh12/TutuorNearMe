@@ -10,19 +10,23 @@ Learner/Tutor ưu tiên current implementation/behavior; Figma chỉ historical/
 |---|---|---|---|
 | L01 | Login | Yes | Implemented, shared `/login` |
 | L02 | Register | Yes | Implemented `/register` |
-| L03 | Tutor Search / Discovery | Yes | Implemented `/learner/search` |
-| L04 | Search Filters | Yes | Tích hợp L03; nhiều môn/khu vực/thời gian |
+| L03 | Tutor Search / Discovery | Yes | Implemented `/learner/search`; View Mode switcher (Danh sách vs Bản đồ chia đôi 50/50), pin giá tương tác, lọc bán kính 3/5/10km |
+| L04 | Search Filters | Yes | Tích hợp L03; nhiều môn/khu vực/thời gian/bán kính |
 | L05 | Tutor Profile Detail | Yes | Implemented `/tutors/:id`; bảng 7 ngày gọn, chỉ chọn buổi có sẵn, đồng bộ form L06 |
 | L06 | Create Tutoring Request | Yes | Form trong L05; `/requests/new` redirect tới profile |
 | L07 | Request Confirmation | Yes | Tích hợp L09 sau submit; chưa có page riêng |
 | L08 | My Requests | Yes | Implemented `/requests` |
 | L09 | Request Detail / Status | Yes | Implemented `/requests/:id` |
-| L10 | Confirmed Schedule / Lesson Detail | Yes | Thông tin lịch trong L09; chưa có lesson page riêng |
-| L11 | Submit Tutor Review | Yes | Form trong L09 khi Hoàn tất; chưa có route riêng |
+| L10 | Confirmed Schedule / Lesson Detail | Yes | Thông tin lịch trong L09; xem lịch tổng quan tại `/learner/schedule` |
+| L11 | Submit Tutor Review | Yes | Form trong L09 khi Hoàn tất; đánh giá 2 chiều trong domain |
 | L12 | Learner Account/Profile | Recommended | Implemented `/learner/dashboard`; sửa hồ sơ/địa chỉ |
 | L13 | Bản đồ gia sư gần bạn | Approved demo extension | Implemented `/learner/map`; vị trí/khoảng cách minh họa |
+| L14 | Đăng tin lớp học mới | Yes (Omnichannel) | Implemented `/learner/post-class`; bộ điều khiển ngân sách 4 chế độ, học thử |
+| L15 | Quản lý lớp & So sánh gia sư | Yes (Omnichannel) | Implemented `/learner/my-classes`; so sánh đa chiều ứng viên gia sư |
+| L16 | Lịch học & Phòng học Online | Yes (Omnichannel) | Implemented `/learner/schedule`; Google Meet, tài liệu/bài tập, hủy phạt luỹ tiến & hoàn tiền 100% |
+| L17 | Ví học viên & Ký quỹ Escrow | Yes (Omnichannel) | Implemented `/learner/wallet`; VietQR Napas 247 đếm ngược 04:59, két ký quỹ an toàn |
 
-L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng/viền/bo góc. Các trang app dùng LearnerHeader có avatar/username và Đăng xuất. L08 không có nút tạo yêu cầu; nút chỉ ở L09 và dẫn tới gia sư trong request.
+L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng/viền/bo góc. Các trang app dùng LearnerHeader có avatar/username, chuông thông báo và Đăng xuất.
 
 ## Tutor
 
@@ -32,45 +36,49 @@ L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng
 | T02 | Register / Onboarding | Yes | `/tutor/register`; onboarding mở rộng còn backlog |
 | T03 | Dashboard | Yes | Implemented `/tutor/dashboard` |
 | T04 | Edit Tutor Profile | Yes | Implemented `/tutor/profile` |
-| T05 | Subject Settings | Yes | Tích hợp T04; chưa có page riêng |
+| T05 | Subject Settings | Yes | Tích hợp T04; quản trị danh mục trong `/admin/subjects` |
 | T06 | Pricing Settings | Yes | Tích hợp T04; chưa có page riêng |
-| T07 | Teaching Location Settings | Yes | Tích hợp T04; chưa có page riêng |
+| T07 | Teaching Location Settings | Yes | Tích hợp T04; quản trị trong `/admin/locations` |
 | T08 | Availability | Yes | Chỉnh availability range, Lưu/Hủy trong `/tutor/timetable` |
 | T09 | Incoming Requests | Yes | Implemented `/tutor/requests` |
 | T10 | Request Detail | Yes | Implemented `/tutor/requests/:id` |
 | T11 | Accept / Reject State | Yes | Action trong dashboard/request/detail |
 | T12 | Confirmed Schedule / Lessons | Yes | Lesson theo ngày/giờ cụ thể, chung `/tutor/timetable` với T08 |
-| T13 | Lesson Detail | Yes | Modal giữa màn hình từ timetable, thông tin lớp và ghi chú lưu local; chưa có route riêng |
+| T13 | Lesson Detail & Tutor Safety Shield | Yes (Omnichannel) | Modal chi tiết lớp; Safety Shield (Moving/Check-in/Check-out, SOS 113, Chia sẻ link chuyến đi) |
 | T14 | Mark Lesson Completed | Yes | Action trong timetable/detail hiện có |
-| T15 | Tìm học viên mới | Approved demo extension | Implemented `/tutor/find-students` |
+| T15 | Tìm học viên mới (Marketplace) | Approved demo extension | Implemented `/tutor/find-students`; cảnh báo lừa đảo đa cấp, bảng tin lớp, modal ứng tuyển tính phí sàn |
 | T16 | Tìm lớp gần tôi | Approved demo extension | Implemented `/tutor/map`, bản đồ minh họa |
-| T17 | Thu nhập | Approved demo extension | Implemented protected `/tutor/income`; monthly summary, SVG 6 tháng và danh sách buổi tạo thu nhập từ shared Lessons |
+| T17 | Thu nhập | Approved demo extension | Implemented protected `/tutor/income`; monthly summary, SVG 6 tháng |
+| T18 | Ví gia sư & Rút tiền ngân hàng | Yes (Omnichannel) | Implemented `/tutor/wallet`; số dư khả dụng, lệnh rút về STK, sổ cái giải ngân 90% & bồi thường |
 
-T03 hiện dùng header workspace với map/tổng quan/avatar/logout và grouping đã phát triển từ Figma cũ; đây là mô tả current implementation, không phải chỉ thị restore Figma. Sidebar hiện có 9 mục; nhãn chưa có route không phải page đã implement. Preview Sáng/Chiều/Tối chỉ đọc và nhóm availability range đã lưu, link tới timetable để chỉnh range; không chỉnh lịch trực tiếp tại dashboard. T08/T12 dùng chung timeline range 7 ngày từ 06:00–24:00, thời điểm bắt đầu muộn nhất 22:00, session 45 hoặc 90 phút. `/tutor/availability` và `/tutor/lessons` chỉ là protected redirects.
+## Chat & Hỗ trợ (Cross-Role)
+
+| ID | Screen | MVP | Trạng thái / route |
+|---|---|---|---|
+| M01 | Tin nhắn & Chat Commerce | Yes (Omnichannel) | Implemented `/messages` & `FloatingChatWidget`; Custom Offer Card, cọc ký quỹ tự động |
+| H01 | Trung tâm Trợ giúp & An toàn | Yes (Omnichannel) | Implemented `/help`; chính sách hoàn cọc 100%, bảo hiểm an toàn gia sư, hotline 113 |
 
 ## Admin
 
 | ID | Screen | MVP | Trạng thái |
 |---|---|---|---|
 | A01 | Admin Login | Yes | Shared `/login`, không `/admin/login` |
-| A02 | Dashboard | Yes | Implemented `/admin/dashboard`; duyệt/review/issue actions demo |
+| A02 | Dashboard | Yes | Implemented `/admin/dashboard`; cảnh báo SOS khẩn cấp, thẻ số dư Escrow, duyệt nhanh |
 | A03 | User List | Yes | Implemented `/admin/users` |
 | A04 | User Detail / Account Status | Yes | Drawer trong A03 |
 | A05 | Tutor List | Yes | Implemented `/admin/tutors` |
 | A06 | Tutor Detail / Status | Yes | Drawer trong A05 |
-| A07 | Subject Management | Yes | Planned |
+| A07 | Subject Management | Yes | Implemented `/admin/subjects`; bảng môn học, filter, drawer thêm/sửa |
 | A08 | Review Management | Yes | Implemented `/admin/reviews`; moderation và drawer |
 | A09 | Account Issues / Suspended Requests | Yes | Implemented `/admin/issues`; dùng chung A12 |
 | A10 | Issue Detail | Yes | Drawer trong A09/A12; lịch sử báo cáo hai bên |
-| A11 | Location Management | Recommended/Core-support | Planned |
+| A11 | Location Management | Recommended/Core-support | Implemented `/admin/locations`; bảng quận/huyện, filter, drawer thêm/sửa |
 | A12 | Reports / Complaints | User-approved | Implemented `/admin/issues`, báo cáo/cảnh cáo theo account ID |
-| A13 | System Settings | Later | Planned |
-| A14 | Logs / Permissions | Later | Planned |
+| A13 | System Settings | Later | Implemented `/admin/settings`; cấu hình phí sàn 10%/7%, 45/90p, giờ tối đa 22h, ngưỡng khóa >3 |
+| A14 | Logs / Permissions | Later | Implemented `/admin/logs`; nhật ký Audit Trail hoạt động hệ thống |
 | A15 | Appeal Review | User-approved extension | Implemented `/admin/appeals`; xem bằng chứng, căn cứ xét duyệt |
-
-## Chưa triển khai trong prototype
-
-Map thật/geocoding/distance matching, chat, gói học, xác minh thẻ sinh viên và backend permission. Map demo L13/T16 đã được duyệt riêng; không đồng nghĩa các mở rộng thật đã được implement.
+| A-CLASSES | Kiểm duyệt tin đăng lớp học | Yes (Omnichannel) | Implemented `/admin/classes`; duyệt/từ chối bài đăng lớp từ học viên, kiểm tra gian lận |
+| A-FINANCE | Tài chính Escrow & Rút tiền | Yes (Omnichannel) | Implemented `/admin/finance`; két ký quỹ Escrow, phê duyệt lệnh rút tiền ngân hàng gia sư |
 
 ## Kháng cáo — approved extension (2026-10-05)
 
