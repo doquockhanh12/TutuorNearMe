@@ -752,14 +752,29 @@ model class_applications {
   withdrawn_at                                                        DateTime?          @db.Timestamptz(6)
   created_at                                                          DateTime           @default(now()) @db.Timestamptz(6)
   updated_at                                                          DateTime           @default(now()) @db.Timestamptz(6)
+  offering_id                                                         String?            @db.Uuid
   class_posts_class_applications_class_post_idToclass_posts           class_posts        @relation("class_applications_class_post_idToclass_posts", fields: [class_post_id], references: [id], onUpdate: NoAction)
+  tutor_offerings                                                     tutor_offerings?   @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
   tutor_profiles                                                      tutor_profiles     @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
   class_posts_class_posts_selected_application_idToclass_applications class_posts[]      @relation("class_posts_selected_application_idToclass_applications")
   tutoring_requests                                                   tutoring_requests?
 
   @@unique([class_post_id, tutor_id], map: "class_applications_one_active_per_tutor_uq", where: raw("((status)::text = ANY ((ARRAY['submitted'::character varying, 'selected'::character varying])::text[]))"))
+  @@index([offering_id], map: "class_applications_offering_idx", where: raw("(offering_id IS NOT NULL)"))
   @@index([class_post_id, status, submitted_at], map: "class_applications_post_status_idx")
   @@index([tutor_id, status, submitted_at(sort: Desc)], map: "class_applications_tutor_status_idx")
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_post_education_levels {
+  class_post_id      String           @db.Uuid
+  education_level_id String           @db.Uuid
+  class_posts        class_posts      @relation(fields: [class_post_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  education_levels   education_levels @relation(fields: [education_level_id], references: [id], onUpdate: NoAction)
+
+  @@id([class_post_id, education_level_id])
+  @@index([education_level_id, class_post_id], map: "class_post_education_levels_level_idx")
   @@schema("public")
 }
 
@@ -777,54 +792,87 @@ model class_post_schedule_slots {
   @@schema("public")
 }
 
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_post_skill_levels {
+  class_post_id  String       @db.Uuid
+  skill_level_id String       @db.Uuid
+  class_posts    class_posts  @relation(fields: [class_post_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  skill_levels   skill_levels @relation(fields: [skill_level_id], references: [id], onUpdate: NoAction)
+
+  @@id([class_post_id, skill_level_id])
+  @@index([skill_level_id, class_post_id], map: "class_post_skill_levels_level_idx")
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_post_topics {
+  class_post_id     String            @db.Uuid
+  topic_id          String            @db.Uuid
+  class_posts       class_posts       @relation(fields: [class_post_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  discipline_topics discipline_topics @relation(fields: [topic_id], references: [id], onUpdate: NoAction)
+
+  @@id([class_post_id, topic_id])
+  @@index([topic_id, class_post_id], map: "class_post_topics_topic_idx")
+  @@schema("public")
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model class_posts {
-  id                                                                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  learner_id                                                                 String                      @db.Uuid
-  subject_id                                                                 String                      @db.Uuid
-  education_level_id                                                         String                      @db.Uuid
-  format                                                                     String                      @db.VarChar(20)
-  area_id                                                                    String?                     @db.Uuid
-  address_id                                                                 String?                     @db.Uuid
+  id                                                                         String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  learner_id                                                                 String                        @db.Uuid
+  subject_id                                                                 String?                       @db.Uuid
+  education_level_id                                                         String?                       @db.Uuid
+  format                                                                     String                        @db.VarChar(20)
+  area_id                                                                    String?                       @db.Uuid
+  address_id                                                                 String?                       @db.Uuid
   address_snapshot                                                           String?
-  latitude                                                                   Decimal?                    @db.Decimal(9, 6)
-  longitude                                                                  Decimal?                    @db.Decimal(9, 6)
+  latitude                                                                   Decimal?                      @db.Decimal(9, 6)
+  longitude                                                                  Decimal?                      @db.Decimal(9, 6)
   schedule_note                                                              String?
   learning_goal                                                              String
-  budget_mode                                                                String                      @db.VarChar(20)
+  budget_mode                                                                String                        @db.VarChar(20)
   budget_min_minor                                                           BigInt?
   budget_max_minor                                                           BigInt?
-  currency                                                                   String                      @default("VND") @db.Char(3)
-  allow_negotiation                                                          Boolean                     @default(false)
-  trial_lesson_requested                                                     Boolean                     @default(false)
-  trial_minutes                                                              Int?                        @db.SmallInt
-  status                                                                     String                      @default("open") @db.VarChar(24)
-  moderation_status                                                          String                      @default("pending") @db.VarChar(20)
-  selected_application_id                                                    String?                     @db.Uuid
-  moderated_by                                                               String?                     @db.Uuid
-  moderated_at                                                               DateTime?                   @db.Timestamptz(6)
+  currency                                                                   String                        @default("VND") @db.Char(3)
+  allow_negotiation                                                          Boolean                       @default(false)
+  trial_lesson_requested                                                     Boolean                       @default(false)
+  trial_minutes                                                              Int?                          @db.SmallInt
+  status                                                                     String                        @default("open") @db.VarChar(24)
+  moderation_status                                                          String                        @default("pending") @db.VarChar(20)
+  selected_application_id                                                    String?                       @db.Uuid
+  moderated_by                                                               String?                       @db.Uuid
+  moderated_at                                                               DateTime?                     @db.Timestamptz(6)
   moderation_note                                                            String?
-  expires_at                                                                 DateTime?                   @db.Timestamptz(6)
-  created_at                                                                 DateTime                    @default(now()) @db.Timestamptz(6)
-  updated_at                                                                 DateTime                    @default(now()) @db.Timestamptz(6)
-  class_applications_class_applications_class_post_idToclass_posts           class_applications[]        @relation("class_applications_class_post_idToclass_posts")
+  expires_at                                                                 DateTime?                     @db.Timestamptz(6)
+  created_at                                                                 DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at                                                                 DateTime                      @default(now()) @db.Timestamptz(6)
+  discipline_id                                                              String                        @db.Uuid
+  title                                                                      String                        @db.VarChar(180)
+  learner_age                                                                Int?                          @db.SmallInt
+  class_applications_class_applications_class_post_idToclass_posts           class_applications[]          @relation("class_applications_class_post_idToclass_posts")
+  class_post_education_levels                                                class_post_education_levels[]
   class_post_schedule_slots                                                  class_post_schedule_slots[]
-  user_addresses                                                             user_addresses?             @relation(fields: [address_id], references: [id], onUpdate: NoAction)
-  locations                                                                  locations?                  @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  education_levels                                                           education_levels            @relation(fields: [education_level_id], references: [id], onUpdate: NoAction)
-  users_class_posts_learner_idTousers                                        public_users                @relation("class_posts_learner_idTousers", fields: [learner_id], references: [id], onUpdate: NoAction)
-  users_class_posts_moderated_byTousers                                      public_users?               @relation("class_posts_moderated_byTousers", fields: [moderated_by], references: [id], onUpdate: NoAction)
-  class_applications_class_posts_selected_application_idToclass_applications class_applications?         @relation("class_posts_selected_application_idToclass_applications", fields: [selected_application_id], references: [id], onUpdate: NoAction, map: "class_posts_selected_application_fk")
-  subjects                                                                   subjects                    @relation(fields: [subject_id], references: [id], onUpdate: NoAction)
+  class_post_skill_levels                                                    class_post_skill_levels[]
+  class_post_topics                                                          class_post_topics[]
+  user_addresses                                                             user_addresses?               @relation(fields: [address_id], references: [id], onUpdate: NoAction)
+  locations                                                                  locations?                    @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  disciplines                                                                disciplines                   @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
+  education_levels                                                           education_levels?             @relation(fields: [education_level_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  users_class_posts_learner_idTousers                                        public_users                  @relation("class_posts_learner_idTousers", fields: [learner_id], references: [id], onUpdate: NoAction)
+  users_class_posts_moderated_byTousers                                      public_users?                 @relation("class_posts_moderated_byTousers", fields: [moderated_by], references: [id], onUpdate: NoAction)
+  class_applications_class_posts_selected_application_idToclass_applications class_applications?           @relation("class_posts_selected_application_idToclass_applications", fields: [selected_application_id], references: [id], onUpdate: NoAction, map: "class_posts_selected_application_fk")
+  subjects                                                                   subjects?                     @relation(fields: [subject_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   commercial_offers                                                          commercial_offers[]
   conversations                                                              conversations[]
   escrows                                                                    escrows[]
   tutoring_requests                                                          tutoring_requests[]
 
+  @@index([discipline_id, learner_age, status], map: "class_posts_age_idx", where: raw("(learner_age IS NOT NULL)"))
   @@index([area_id, status], map: "class_posts_area_idx", where: raw("(area_id IS NOT NULL)"))
   @@index([moderation_status, status, subject_id, created_at(sort: Desc)], map: "class_posts_discovery_idx")
   @@index([learner_id, status, created_at(sort: Desc)], map: "class_posts_learner_idx")
+  @@index([moderation_status, status, discipline_id, created_at(sort: Desc)], map: "class_posts_v2_discovery_idx")
   @@schema("public")
 }
 
@@ -837,7 +885,7 @@ model commercial_offers {
   tutor_user_id                                                                                          String                    @db.Uuid
   learner_user_id                                                                                        String                    @db.Uuid
   class_post_id                                                                                          String?                   @db.Uuid
-  subject_id                                                                                             String                    @db.Uuid
+  subject_id                                                                                             String?                   @db.Uuid
   education_level_id                                                                                     String?                   @db.Uuid
   sessions_count                                                                                         Int
   fee_per_session_minor                                                                                  BigInt
@@ -851,15 +899,19 @@ model commercial_offers {
   declined_at                                                                                            DateTime?                 @db.Timestamptz(6)
   created_at                                                                                             DateTime                  @default(now()) @db.Timestamptz(6)
   updated_at                                                                                             DateTime                  @default(now()) @db.Timestamptz(6)
+  discipline_id                                                                                          String                    @db.Uuid
+  offering_id                                                                                            String?                   @db.Uuid
   locations                                                                                              locations?                @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   class_posts                                                                                            class_posts?              @relation(fields: [class_post_id], references: [id], onUpdate: NoAction)
   conversations                                                                                          conversations             @relation(fields: [conversation_id], references: [id], onUpdate: NoAction)
+  disciplines                                                                                            disciplines               @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
   education_levels                                                                                       education_levels?         @relation(fields: [education_level_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   conversation_participants_commercial_offers_conversation_id_learner_user_idToconversation_participants conversation_participants @relation("commercial_offers_conversation_id_learner_user_idToconversation_participants", fields: [conversation_id, learner_user_id], references: [conversation_id, user_id], onUpdate: NoAction, map: "commercial_offers_learner_participant_fk")
   users_commercial_offers_learner_user_idTousers                                                         public_users              @relation("commercial_offers_learner_user_idTousers", fields: [learner_user_id], references: [id], onUpdate: NoAction)
+  tutor_offerings                                                                                        tutor_offerings?          @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
   messages_commercial_offers_source_message_id_conversation_idTomessages                                 messages                  @relation("commercial_offers_source_message_id_conversation_idTomessages", fields: [source_message_id, conversation_id], references: [id, conversation_id], onUpdate: NoAction, map: "commercial_offers_source_message_conversation_fk")
   messages_commercial_offers_source_message_idTomessages                                                 messages                  @relation("commercial_offers_source_message_idTomessages", fields: [source_message_id], references: [id], onUpdate: NoAction)
-  subjects                                                                                               subjects                  @relation(fields: [subject_id], references: [id], onUpdate: NoAction)
+  subjects                                                                                               subjects?                 @relation(fields: [subject_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   conversation_participants_commercial_offers_conversation_id_tutor_user_idToconversation_participants   conversation_participants @relation("commercial_offers_conversation_id_tutor_user_idToconversation_participants", fields: [conversation_id, tutor_user_id], references: [conversation_id, user_id], onUpdate: NoAction, map: "commercial_offers_tutor_participant_fk")
   users_commercial_offers_tutor_user_idTousers                                                           public_users              @relation("commercial_offers_tutor_user_idTousers", fields: [tutor_user_id], references: [id], onUpdate: NoAction)
   escrows                                                                                                escrows?
@@ -868,6 +920,7 @@ model commercial_offers {
 
   @@unique([source_message_id, conversation_id], map: "commercial_offers_source_message_conversation_uq")
   @@index([conversation_id, status, created_at(sort: Desc)], map: "commercial_offers_conversation_idx")
+  @@index([discipline_id, status, created_at(sort: Desc)], map: "commercial_offers_discipline_idx")
   @@schema("public")
 }
 
@@ -908,27 +961,75 @@ model conversations {
   @@schema("public")
 }
 
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model discipline_topics {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  discipline_id         String                  @db.Uuid
+  name                  String                  @db.VarChar(140)
+  slug                  String                  @db.VarChar(160)
+  sort_order            Int                     @default(0)
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  class_post_topics     class_post_topics[]
+  disciplines           disciplines             @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
+  request_topics        request_topics[]
+  tutor_offering_topics tutor_offering_topics[]
+
+  @@unique([discipline_id, slug])
+  @@index([discipline_id, is_active, sort_order, name], map: "discipline_topics_discovery_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model disciplines {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String              @db.VarChar(120)
+  slug                String              @unique @db.VarChar(140)
+  level_scheme        String              @db.VarChar(20)
+  supports_age_filter Boolean             @default(false)
+  sort_order          Int                 @default(0)
+  is_active           Boolean             @default(true)
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime            @default(now()) @db.Timestamptz(6)
+  class_posts         class_posts[]
+  commercial_offers   commercial_offers[]
+  discipline_topics   discipline_topics[]
+  lessons             lessons[]
+  subjects            subjects[]
+  tutor_offerings     tutor_offerings[]
+  tutoring_requests   tutoring_requests[]
+
+  @@index([is_active, sort_order, name], map: "disciplines_active_sort_idx")
+  @@schema("public")
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model education_levels {
-  id                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  parent_id              String?             @db.Uuid
-  code                   String              @unique @db.VarChar(50)
-  name                   String              @db.VarChar(120)
-  sort_order             Int                 @default(0)
-  is_active              Boolean             @default(true)
-  created_at             DateTime            @default(now()) @db.Timestamptz(6)
-  updated_at             DateTime            @default(now()) @db.Timestamptz(6)
-  class_posts            class_posts[]
-  commercial_offers      commercial_offers[]
-  education_levels       education_levels?   @relation("education_levelsToeducation_levels", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  other_education_levels education_levels[]  @relation("education_levelsToeducation_levels")
-  lessons                lessons[]
-  request_levels         request_levels[]
-  tutor_levels           tutor_levels[]
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parent_id                       String?                           @db.Uuid
+  code                            String                            @unique @db.VarChar(50)
+  name                            String                            @db.VarChar(120)
+  sort_order                      Int                               @default(0)
+  is_active                       Boolean                           @default(true)
+  created_at                      DateTime                          @default(now()) @db.Timestamptz(6)
+  updated_at                      DateTime                          @default(now()) @db.Timestamptz(6)
+  is_selectable                   Boolean                           @default(true)
+  class_post_education_levels     class_post_education_levels[]
+  class_posts                     class_posts[]
+  commercial_offers               commercial_offers[]
+  education_levels                education_levels?                 @relation("education_levelsToeducation_levels", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  other_education_levels          education_levels[]                @relation("education_levelsToeducation_levels")
+  lessons                         lessons[]
+  request_levels                  request_levels[]
+  tutor_levels                    tutor_levels[]
+  tutor_offering_education_levels tutor_offering_education_levels[]
 
   @@index([is_active, sort_order], map: "education_levels_active_sort_idx")
   @@index([parent_id], map: "education_levels_parent_idx")
+  @@index([is_selectable, sort_order], map: "education_levels_selectable_idx", where: raw("is_active"))
   @@schema("public")
 }
 
@@ -1248,7 +1349,7 @@ model lessons {
   request_schedule_slot_id                                                    String?                  @db.Uuid
   tutor_id                                                                    String                   @db.Uuid
   learner_id                                                                  String                   @db.Uuid
-  subject_id                                                                  String                   @db.Uuid
+  subject_id                                                                  String?                  @db.Uuid
   education_level_id                                                          String?                  @db.Uuid
   starts_at                                                                   DateTime                 @db.Timestamptz(6)
   ends_at                                                                     DateTime                 @db.Timestamptz(6)
@@ -1264,6 +1365,9 @@ model lessons {
   completed_at                                                                DateTime?                @db.Timestamptz(6)
   created_at                                                                  DateTime                 @default(now()) @db.Timestamptz(6)
   updated_at                                                                  DateTime                 @default(now()) @db.Timestamptz(6)
+  discipline_id                                                               String                   @db.Uuid
+  offering_id                                                                 String?                  @db.Uuid
+  learning_title_snapshot                                                     String?                  @db.VarChar(180)
   escrow_allocations                                                          escrow_allocations?
   homework_submissions_homework_submissions_lesson_id_learner_idTolessons     homework_submissions[]   @relation("homework_submissions_lesson_id_learner_idTolessons")
   homework_submissions_homework_submissions_lesson_idTolessons                homework_submissions[]   @relation("homework_submissions_lesson_idTolessons")
@@ -1273,13 +1377,15 @@ model lessons {
   lesson_materials                                                            lesson_materials[]
   lesson_reschedules                                                          lesson_reschedules[]
   lesson_reviews                                                              lesson_reviews[]
+  disciplines                                                                 disciplines              @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
   education_levels                                                            education_levels?        @relation(fields: [education_level_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   users                                                                       public_users             @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
   locations                                                                   locations?               @relation(fields: [location_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  tutor_offerings                                                             tutor_offerings?         @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
   tutoring_requests_lessons_request_idTotutoring_requests                     tutoring_requests        @relation("lessons_request_idTotutoring_requests", fields: [request_id], references: [id], onUpdate: NoAction)
   tutoring_requests_lessons_request_id_learner_id_tutor_idTotutoring_requests tutoring_requests        @relation("lessons_request_id_learner_id_tutor_idTotutoring_requests", fields: [request_id, learner_id, tutor_id], references: [id, learner_id, tutor_id], onUpdate: NoAction, map: "lessons_request_participants_fk")
   request_schedule_slots                                                      request_schedule_slots?  @relation(fields: [request_schedule_slot_id], references: [id], onUpdate: NoAction)
-  subjects                                                                    subjects                 @relation(fields: [subject_id], references: [id], onUpdate: NoAction)
+  subjects                                                                    subjects?                @relation(fields: [subject_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   tutor_profiles                                                              tutor_profiles           @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
   safety_events_safety_events_lesson_idTolessons                              safety_events[]          @relation("safety_events_lesson_idTolessons")
   safety_events_safety_events_lesson_id_tutor_idTolessons                     safety_events[]          @relation("safety_events_lesson_id_tutor_idTolessons")
@@ -1287,6 +1393,7 @@ model lessons {
 
   @@unique([id, learner_id], map: "lessons_learner_identity_key")
   @@unique([id, tutor_id], map: "lessons_tutor_identity_key")
+  @@index([discipline_id, starts_at], map: "lessons_discipline_idx")
   @@index([learner_id, starts_at], map: "lessons_learner_start_idx")
   @@index([request_id], map: "lessons_request_idx")
   @@index([status, starts_at], map: "lessons_status_start_idx")
@@ -1296,26 +1403,73 @@ model lessons {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model location_changes {
+  id                                                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  from_location_id                                       String    @db.Uuid
+  to_location_id                                         String    @db.Uuid
+  change_type                                            String    @db.VarChar(24)
+  effective_date                                         DateTime  @db.Date
+  source_name                                            String?   @db.VarChar(160)
+  source_ref                                             String?
+  created_at                                             DateTime  @default(now()) @db.Timestamptz(6)
+  locations_location_changes_from_location_idTolocations locations @relation("location_changes_from_location_idTolocations", fields: [from_location_id], references: [id], onUpdate: NoAction)
+  locations_location_changes_to_location_idTolocations   locations @relation("location_changes_to_location_idTolocations", fields: [to_location_id], references: [id], onUpdate: NoAction)
+
+  @@unique([from_location_id, to_location_id, change_type, effective_date])
+  @@index([from_location_id, effective_date(sort: Desc)], map: "location_changes_from_idx")
+  @@index([to_location_id, effective_date(sort: Desc)], map: "location_changes_to_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model location_versions {
+  id                                                        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  location_id                                               String     @unique(map: "location_versions_one_current_uq", where: raw("(valid_to IS NULL)")) @db.Uuid
+  official_code                                             String?    @db.VarChar(40)
+  name                                                      String     @db.VarChar(160)
+  type                                                      String     @db.VarChar(30)
+  parent_location_id                                        String?    @db.Uuid
+  valid_from                                                DateTime   @db.Date
+  valid_to                                                  DateTime?  @db.Date
+  source_name                                               String?    @db.VarChar(160)
+  source_ref                                                String?
+  created_at                                                DateTime   @default(now()) @db.Timestamptz(6)
+  locations_location_versions_location_idTolocations        locations  @relation("location_versions_location_idTolocations", fields: [location_id], references: [id], onUpdate: NoAction)
+  locations_location_versions_parent_location_idTolocations locations? @relation("location_versions_parent_location_idTolocations", fields: [parent_location_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([location_id, valid_from])
+  @@index([official_code, valid_from(sort: Desc)], map: "location_versions_official_code_idx", where: raw("(official_code IS NOT NULL)"))
+  @@index([parent_location_id, valid_from(sort: Desc)], map: "location_versions_parent_idx", where: raw("(parent_location_id IS NOT NULL)"))
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model locations {
-  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  parent_id           String?               @db.Uuid
-  code                String?               @unique(map: "locations_code_uq", where: raw("(code IS NOT NULL)")) @db.VarChar(80)
-  type                String                @db.VarChar(20)
-  name                String                @db.VarChar(160)
-  latitude            Decimal?              @db.Decimal(9, 6)
-  longitude           Decimal?              @db.Decimal(9, 6)
-  is_active           Boolean               @default(true)
-  created_at          DateTime              @default(now()) @db.Timestamptz(6)
-  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
-  class_posts         class_posts[]
-  commercial_offers   commercial_offers[]
-  lessons             lessons[]
-  locations           locations?            @relation("locationsTolocations", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  other_locations     locations[]           @relation("locationsTolocations")
-  request_locations   request_locations[]
-  tutor_service_areas tutor_service_areas[]
-  user_addresses      user_addresses[]
+  id                                                                String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parent_id                                                         String?               @db.Uuid
+  code                                                              String?               @unique(map: "locations_code_uq", where: raw("(code IS NOT NULL)")) @db.VarChar(80)
+  type                                                              String                @db.VarChar(20)
+  name                                                              String                @db.VarChar(160)
+  latitude                                                          Decimal?              @db.Decimal(9, 6)
+  longitude                                                         Decimal?              @db.Decimal(9, 6)
+  is_active                                                         Boolean               @default(true)
+  created_at                                                        DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at                                                        DateTime              @default(now()) @db.Timestamptz(6)
+  class_posts                                                       class_posts[]
+  commercial_offers                                                 commercial_offers[]
+  lessons                                                           lessons[]
+  location_changes_location_changes_from_location_idTolocations     location_changes[]    @relation("location_changes_from_location_idTolocations")
+  location_changes_location_changes_to_location_idTolocations       location_changes[]    @relation("location_changes_to_location_idTolocations")
+  location_versions_location_versions_location_idTolocations        location_versions?    @relation("location_versions_location_idTolocations")
+  location_versions_location_versions_parent_location_idTolocations location_versions[]   @relation("location_versions_parent_location_idTolocations")
+  locations                                                         locations?            @relation("locationsTolocations", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  other_locations                                                   locations[]           @relation("locationsTolocations")
+  request_locations                                                 request_locations[]
+  tutor_service_areas                                               tutor_service_areas[]
+  user_addresses                                                    user_addresses[]
 
   @@index([parent_id], map: "locations_parent_idx")
   @@index([type, is_active], map: "locations_type_active_idx")
@@ -1513,6 +1667,18 @@ model request_schedule_slots {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model request_skill_levels {
+  request_id        String            @db.Uuid
+  skill_level_id    String            @db.Uuid
+  tutoring_requests tutoring_requests @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  skill_levels      skill_levels      @relation(fields: [skill_level_id], references: [id], onUpdate: NoAction)
+
+  @@id([request_id, skill_level_id])
+  @@index([skill_level_id, request_id], map: "request_skill_levels_level_idx")
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model request_subjects {
   request_id        String            @db.Uuid
   subject_id        String            @db.Uuid
@@ -1520,6 +1686,18 @@ model request_subjects {
   subjects          subjects          @relation(fields: [subject_id], references: [id], onUpdate: NoAction)
 
   @@id([request_id, subject_id])
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model request_topics {
+  request_id        String            @db.Uuid
+  topic_id          String            @db.Uuid
+  tutoring_requests tutoring_requests @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  discipline_topics discipline_topics @relation(fields: [topic_id], references: [id], onUpdate: NoAction)
+
+  @@id([request_id, topic_id])
+  @@index([topic_id, request_id], map: "request_topics_topic_idx")
   @@schema("public")
 }
 
@@ -1575,6 +1753,22 @@ model saved_tutors {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model skill_levels {
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                        String                        @unique @db.VarChar(40)
+  name                        String                        @db.VarChar(100)
+  sort_order                  Int                           @default(0)
+  is_active                   Boolean                       @default(true)
+  created_at                  DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime                      @default(now()) @db.Timestamptz(6)
+  class_post_skill_levels     class_post_skill_levels[]
+  request_skill_levels        request_skill_levels[]
+  tutor_offering_skill_levels tutor_offering_skill_levels[]
+
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model subjects {
   id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -1584,13 +1778,16 @@ model subjects {
   is_active         Boolean             @default(true)
   created_at        DateTime            @default(now()) @db.Timestamptz(6)
   updated_at        DateTime            @default(now()) @db.Timestamptz(6)
+  discipline_id     String?             @db.Uuid
   class_posts       class_posts[]
   commercial_offers commercial_offers[]
   lessons           lessons[]
   request_subjects  request_subjects[]
+  disciplines       disciplines?        @relation(fields: [discipline_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   tutor_subjects    tutor_subjects[]
 
   @@index([is_active], map: "subjects_active_idx")
+  @@index([discipline_id, is_active], map: "subjects_discipline_idx", where: raw("(discipline_id IS NOT NULL)"))
   @@schema("public")
 }
 
@@ -1636,6 +1833,86 @@ model tutor_levels {
   @@schema("public")
 }
 
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_offering_education_levels {
+  offering_id        String           @db.Uuid
+  education_level_id String           @db.Uuid
+  education_levels   education_levels @relation(fields: [education_level_id], references: [id], onUpdate: NoAction)
+  tutor_offerings    tutor_offerings  @relation(fields: [offering_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([offering_id, education_level_id])
+  @@index([education_level_id, offering_id], map: "tutor_offering_education_levels_level_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_offering_formats {
+  offering_id     String          @db.Uuid
+  format          String          @db.VarChar(20)
+  tutor_offerings tutor_offerings @relation(fields: [offering_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([offering_id, format])
+  @@index([format, offering_id], map: "tutor_offering_formats_format_idx")
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_offering_skill_levels {
+  offering_id     String          @db.Uuid
+  skill_level_id  String          @db.Uuid
+  tutor_offerings tutor_offerings @relation(fields: [offering_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  skill_levels    skill_levels    @relation(fields: [skill_level_id], references: [id], onUpdate: NoAction)
+
+  @@id([offering_id, skill_level_id])
+  @@index([skill_level_id, offering_id], map: "tutor_offering_skill_levels_level_idx")
+  @@schema("public")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_offering_topics {
+  offering_id       String            @db.Uuid
+  topic_id          String            @db.Uuid
+  tutor_offerings   tutor_offerings   @relation(fields: [offering_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  discipline_topics discipline_topics @relation(fields: [topic_id], references: [id], onUpdate: NoAction)
+
+  @@id([offering_id, topic_id])
+  @@index([topic_id, offering_id], map: "tutor_offering_topics_topic_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_offerings {
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tutor_id                        String                            @db.Uuid
+  discipline_id                   String                            @db.Uuid
+  title                           String                            @db.VarChar(180)
+  description                     String?
+  fee_minor                       BigInt?
+  currency                        String                            @default("VND") @db.Char(3)
+  session_minutes                 Int?                              @db.SmallInt
+  min_age                         Int?                              @db.SmallInt
+  max_age                         Int?                              @db.SmallInt
+  status                          String                            @default("draft") @db.VarChar(20)
+  created_at                      DateTime                          @default(now()) @db.Timestamptz(6)
+  updated_at                      DateTime                          @default(now()) @db.Timestamptz(6)
+  class_applications              class_applications[]
+  commercial_offers               commercial_offers[]
+  lessons                         lessons[]
+  tutor_offering_education_levels tutor_offering_education_levels[]
+  tutor_offering_formats          tutor_offering_formats[]
+  tutor_offering_skill_levels     tutor_offering_skill_levels[]
+  tutor_offering_topics           tutor_offering_topics[]
+  disciplines                     disciplines                       @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
+  tutor_profiles                  tutor_profiles                    @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tutoring_requests               tutoring_requests[]
+
+  @@index([discipline_id, status, min_age, max_age], map: "tutor_offerings_age_idx", where: raw("((status)::text = 'active'::text)"))
+  @@index([discipline_id, status, tutor_id], map: "tutor_offerings_discovery_idx")
+  @@schema("public")
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model tutor_profiles {
@@ -1661,6 +1938,8 @@ model tutor_profiles {
   featured_at                             DateTime?                      @db.Timestamptz(6)
   created_at                              DateTime                       @default(now()) @db.Timestamptz(6)
   updated_at                              DateTime                       @default(now()) @db.Timestamptz(6)
+  base_address_id                         String?                        @db.Uuid
+  max_travel_distance_meters              Int?
   class_applications                      class_applications[]
   lessons                                 lessons[]
   safety_events                           safety_events[]
@@ -1668,7 +1947,9 @@ model tutor_profiles {
   tutor_availability_slots                tutor_availability_slots[]
   tutor_formats                           tutor_formats[]
   tutor_levels                            tutor_levels[]
+  tutor_offerings                         tutor_offerings[]
   users_tutor_profiles_approved_byTousers public_users?                  @relation("tutor_profiles_approved_byTousers", fields: [approved_by], references: [id], onUpdate: NoAction)
+  user_addresses                          user_addresses?                @relation(fields: [base_address_id], references: [id], onUpdate: NoAction)
   users_tutor_profiles_rejected_byTousers public_users?                  @relation("tutor_profiles_rejected_byTousers", fields: [rejected_by], references: [id], onUpdate: NoAction)
   users_tutor_profiles_user_idTousers     public_users                   @relation("tutor_profiles_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction)
   tutor_service_areas                     tutor_service_areas[]
@@ -1676,6 +1957,7 @@ model tutor_profiles {
   tutor_verification_documents            tutor_verification_documents[]
   tutoring_requests                       tutoring_requests[]
 
+  @@index([base_address_id], map: "tutor_profiles_base_address_idx", where: raw("(base_address_id IS NOT NULL)"))
   @@index([moderation_status, created_at(sort: Desc)], map: "tutor_profiles_moderation_idx")
   @@index([user_id], map: "tutor_profiles_user_idx")
   @@schema("public")
@@ -1754,6 +2036,8 @@ model tutoring_requests {
   accepted_at                                                       DateTime?                @db.Timestamptz(6)
   rejected_at                                                       DateTime?                @db.Timestamptz(6)
   cancelled_at                                                      DateTime?                @db.Timestamptz(6)
+  discipline_id                                                     String                   @db.Uuid
+  offering_id                                                       String?                  @db.Uuid
   escrows                                                           escrows?
   issues                                                            issues[]
   lessons_lessons_request_idTotutoring_requests                     lessons[]                @relation("lessons_request_idTotutoring_requests")
@@ -1762,14 +2046,19 @@ model tutoring_requests {
   request_levels                                                    request_levels[]
   request_locations                                                 request_locations[]
   request_schedule_slots                                            request_schedule_slots[]
+  request_skill_levels                                              request_skill_levels[]
   request_subjects                                                  request_subjects[]
+  request_topics                                                    request_topics[]
   class_applications                                                class_applications?      @relation(fields: [class_application_id], references: [id], onUpdate: NoAction)
   class_posts                                                       class_posts?             @relation(fields: [class_post_id], references: [id], onUpdate: NoAction)
   commercial_offers                                                 commercial_offers?       @relation(fields: [commercial_offer_id], references: [id], onUpdate: NoAction)
+  disciplines                                                       disciplines              @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
   users                                                             public_users             @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
+  tutor_offerings                                                   tutor_offerings?         @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
   tutor_profiles                                                    tutor_profiles           @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
 
   @@unique([id, learner_id, tutor_id], map: "tutoring_requests_participant_key")
+  @@index([discipline_id, status, created_at(sort: Desc)], map: "tutoring_requests_discipline_idx")
   @@index([learner_id, status, created_at(sort: Desc)], map: "tutoring_requests_learner_status_idx")
   @@index([tutor_id, status, created_at(sort: Desc)], map: "tutoring_requests_tutor_status_idx")
   @@schema("public")
@@ -1778,20 +2067,22 @@ model tutoring_requests {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model user_addresses {
-  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id      String        @unique(map: "user_addresses_one_default_uq", where: raw("is_default")) @db.Uuid
-  label        String?       @db.VarChar(80)
-  address_line String
-  location_id  String?       @db.Uuid
-  latitude     Decimal?      @db.Decimal(9, 6)
-  longitude    Decimal?      @db.Decimal(9, 6)
-  is_default   Boolean       @default(false)
-  created_at   DateTime      @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime      @default(now()) @db.Timestamptz(6)
-  class_posts  class_posts[]
-  locations    locations?    @relation(fields: [location_id], references: [id], onUpdate: NoAction, map: "user_addresses_location_fk")
-  users        public_users  @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String           @unique(map: "user_addresses_one_default_uq", where: raw("is_default")) @db.Uuid
+  label          String?          @db.VarChar(80)
+  address_line   String
+  location_id    String?          @db.Uuid
+  latitude       Decimal?         @db.Decimal(9, 6)
+  longitude      Decimal?         @db.Decimal(9, 6)
+  is_default     Boolean          @default(false)
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  class_posts    class_posts[]
+  tutor_profiles tutor_profiles[]
+  locations      locations?       @relation(fields: [location_id], references: [id], onUpdate: NoAction, map: "user_addresses_location_fk")
+  users          public_users     @relation(fields: [user_id], references: [id], onUpdate: NoAction)
 
+  @@index([latitude, longitude], map: "user_addresses_lat_lon_idx", where: raw("((latitude IS NOT NULL) AND (longitude IS NOT NULL))"))
   @@index([user_id], map: "user_addresses_user_idx")
   @@schema("public")
 }
