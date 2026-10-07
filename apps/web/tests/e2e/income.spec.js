@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { login, resetDemo } from './demoHelpers.js';
 import { demoReferenceData } from '../../src/data/demoReferenceData.js';
 
-test('Tutor sidebar Income shows derived October summary, six-month values and exact eligible details', async ({ page }) => {
+test('INCOME-COMP-003 Tutor sidebar Income shows derived October summary, six-month values and exact eligible details', async ({ page }) => {
   await resetDemo(page);
   await login(page, 'giabao', '/tutor/dashboard');
   await expect(page.locator('#tutor-income')).toContainText('660.000đ');
@@ -28,9 +28,17 @@ test('Tutor sidebar Income shows derived October summary, six-month values and e
     await expect(values.nth(index)).toHaveAttribute('data-tone', tone);
   }
 
-  await expect(page.locator('.income-chart__point[data-tone="normal"]').first()).toHaveCSS('fill', 'rgb(255, 211, 61)');
-  await expect(page.locator('.income-chart__point[data-tone="maximum"]')).toHaveCSS('fill', 'rgb(232, 45, 63)');
-  await expect(page.locator('.income-chart__point[data-tone="minimum"]')).toHaveCSS('fill', 'rgb(40, 121, 87)');
+  for (const [tone, token] of [['normal', '--brand-tutor-blue'], ['maximum', '--brand-accent-red'], ['minimum', '--color-success']]) {
+    const color = await page.evaluate(name => {
+      const probe = document.createElement('span');
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const resolved = getComputedStyle(probe).color;
+      probe.remove();
+      return resolved;
+    }, token);
+    await expect(page.locator(`.income-chart__point[data-tone="${tone}"]`).first()).toHaveCSS('fill', color);
+  }
 
   const rows = page.getByRole('table').locator('tbody tr');
   await expect(rows).toHaveCount(3);

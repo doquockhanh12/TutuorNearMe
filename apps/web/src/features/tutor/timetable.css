@@ -144,9 +144,9 @@
 }
 
 .safety-step-btn.is-active {
-  background: #1346a0;
+  background: var(--color-brand);
   color: white;
-  border-color: #1346a0;
+  border-color: var(--color-brand);
 }
 
 .safety-step-btn:disabled {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Wallet,
@@ -19,6 +19,7 @@ import {
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
+import useDialogFocus from '../../hooks/useDialogFocus.js';
 import './wallet.css';
 
 const PRESET_AMOUNTS = [200000, 500000, 1000000, 2000000, 5000000];
@@ -69,6 +70,7 @@ export default function LearnerWallet() {
   });
 
   const handleSimulateDeposit = () => {
+    if (!Number.isFinite(Number(depositAmount)) || Number(depositAmount) < 50000) return;
     depositFunds(accountId, Number(depositAmount), 'vietqr');
     showToast(`Nạp tiền thành công! Đã cộng ${Number(depositAmount).toLocaleString('vi-VN')} đ vào Số dư khả dụng.`);
     setIsQrModalOpen(false);
@@ -83,7 +85,7 @@ export default function LearnerWallet() {
           <span className="wallet-kicker">HỆ THỐNG VÍ ĐIỆN TỬ & KÝ QUỸ</span>
           <h1 className="wallet-title">Ví học viên & Bảo vệ Ký quỹ Escrow</h1>
           <p className="wallet-subtitle">
-            Tiền học được bảo vệ 100% trong hợp đồng thông minh Escrow. Chỉ giải ngân khi bạn đã hài lòng với buổi dạy.
+            Theo dõi số dư và khoản ký quỹ trong bản demo. Không có giao dịch ngân hàng hoặc tiền thật.
           </p>
         </header>
 
@@ -136,7 +138,7 @@ export default function LearnerWallet() {
                 <Lock size={14} /> Ổ khóa bảo vệ đa tầng TutorNearMe Escrow
               </div>
               <p className="wallet-card-desc" style={{ marginTop: '10px' }}>
-                Khoản tiền này đang được phong tỏa bảo vệ quyền lợi của bạn. Nếu gia sư vắng mặt hoặc hủy sát giờ, số tiền sẽ được tự động hoàn trả 100% về ví.
+                Khoản ký quỹ demo được xử lý theo trạng thái buổi học và chính sách hủy. Bạn có thể xem từng giao dịch ở bảng bên dưới.
               </p>
             </div>
           </div>
@@ -298,6 +300,22 @@ function VietQrDepositModal({
 }) {
   // Timer countdown: 04:59 (299 seconds)
   const [timeLeft, setTimeLeft] = useState(299);
+  const dialogRef = useDialogFocus(onClose);
+  const amountId = useId();
+  const deposited = useRef(false);
+  const depositRef = useRef(onSimulateDeposit);
+  depositRef.current = onSimulateDeposit;
+  const validAmount = Number.isFinite(Number(amount)) && Number(amount) >= 50000;
+
+  useEffect(() => {
+    if (!validAmount || deposited.current) return undefined;
+    const timer = setTimeout(() => {
+      if (deposited.current) return;
+      deposited.current = true;
+      depositRef.current();
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [amount, validAmount]);
 
   useEffect(() => {
     if (timeLeft <= 0) return;
@@ -327,15 +345,12 @@ function VietQrDepositModal({
       ? 'var(--status-warning-bg)'
       : 'var(--status-danger-bg)';
 
-  // VietQR Image URL
-  const qrUrl = `https://img.vietqr.io/image/MB-0900000001-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(
-    transferCode
-  )}&accountName=TUTORNEARME%20ESCROW`;
-
   return createPortal(
     <div className="wallet-modal-overlay" onClick={onClose}>
       <div
         className="wallet-modal"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vietqr-modal-title"
@@ -368,13 +383,13 @@ function VietQrDepositModal({
             </div>
           </div>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Quét mã QR bằng mọi ứng dụng ngân hàng hoặc ví điện tử. Tiền tự động cập nhật trong 10 giây.
+            Không chuyển tiền thật. Mã minh họa chạy cục bộ; số dư demo cập nhật sau 3 giây. Đóng cửa sổ để hủy mô phỏng.
           </p>
         </header>
 
         {/* Amount Selector */}
         <div className="amount-picker">
-          <label className="amount-picker-label">Chọn số tiền nạp:</label>
+          <label htmlFor={amountId} className="amount-picker-label">Số tiền nạp</label>
           <div className="amount-chips">
             {PRESET_AMOUNTS.map((val) => (
               <button
@@ -390,6 +405,7 @@ function VietQrDepositModal({
           <div className="amount-input-group">
             <input
               type="number"
+              id={amountId}
               min="50000"
               step="50000"
               value={amount}
@@ -397,26 +413,28 @@ function VietQrDepositModal({
             />
             <span style={{ fontWeight: 700, color: 'var(--text-muted)' }}>VNĐ</span>
           </div>
+          {!validAmount && <p role="alert" className="wallet-amount-error">Số tiền nạp phải là số hợp lệ, tối thiểu 50.000 VNĐ.</p>}
         </div>
 
         {/* Grid Preview */}
         <div className="vietqr-grid">
           {/* QR Preview box */}
           <div className="vietqr-preview-box">
-            <img
-              src={qrUrl}
-              alt="Mã QR VietQR chuyển khoản Napas 247"
-              className="vietqr-img"
-              onError={(e) => {
-                // Fallback SVG if image host unreachable
-                e.target.style.display = 'none';
-              }}
-            />
+            <svg viewBox="0 0 29 29" className="vietqr-img vietqr-demo-code" role="img" aria-label="Mã QR minh họa không dùng để chuyển tiền">
+              <rect width="29" height="29" fill="white" />
+              {Array.from({ length: 21 * 21 }, (_, index) => {
+                const x = index % 21; const y = Math.floor(index / 21);
+                const finder = (x < 7 && y < 7) || (x >= 14 && y < 7) || (x < 7 && y >= 14);
+                const fx = x >= 14 ? x - 14 : x; const fy = y >= 14 ? y - 14 : y;
+                const dark = finder ? fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4) : (x * 3 + y * 5 + x * y) % 7 < 3;
+                return dark ? <rect key={index} x={x + 4} y={y + 4} width="1" height="1" fill="currentColor" /> : null;
+              })}
+            </svg>
             <div className="vietqr-brand-badge">
-              <span>Napas 247</span> · <span>MBBank</span>
+              <span>QR demo</span> · <span>Không chuyển tiền thật</span>
             </div>
             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '8px 0 0' }}>
-              Mã QR tự động điền số tiền & nội dung
+              Minh họa giao diện VietQR; không chứa thông tin tài khoản ngân hàng.
             </p>
           </div>
 
@@ -424,26 +442,8 @@ function VietQrDepositModal({
           <div>
             <div className="bank-info-table">
               <div className="bank-info-row">
-                <span className="bank-info-label">Ngân hàng thụ hưởng:</span>
-                <span className="bank-info-val">MBBank (Ngân hàng TMCP Quân Đội)</span>
-              </div>
-              <div className="bank-info-row">
-                <span className="bank-info-label">Số tài khoản:</span>
-                <span className="bank-info-val">
-                  0900000001
-                  <button
-                    type="button"
-                    className="btn-copy"
-                    onClick={() => onCopy('0900000001', 'stk')}
-                    title="Sao chép số tài khoản"
-                  >
-                    {copiedField === 'stk' ? <Check size={16} color="green" /> : <Copy size={16} />}
-                  </button>
-                </span>
-              </div>
-              <div className="bank-info-row">
-                <span className="bank-info-label">Chủ tài khoản:</span>
-                <span className="bank-info-val">TUTORNEARME ESCROW</span>
+                <span className="bank-info-label">Hình thức:</span>
+                <span className="bank-info-val">Mô phỏng nạp vào ví demo</span>
               </div>
               <div className="bank-info-row">
                 <span className="bank-info-label">Số tiền:</span>
@@ -468,14 +468,15 @@ function VietQrDepositModal({
             </div>
 
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 16px' }}>
-              * Lưu ý: Vui lòng giữ nguyên nội dung chuyển khoản để hệ thống Napas 247 khớp lệnh tự động.
+              * Không liên kết ngân hàng, Napas hoặc dịch vụ thanh toán. Chỉ cập nhật trạng thái frontend của tài khoản đang đăng nhập.
             </p>
 
             {/* Simulation Button */}
             <button
               type="button"
               className="vietqr-simulate-btn"
-              onClick={onSimulateDeposit}
+              disabled={!validAmount || timeLeft === 0}
+              onClick={() => { if (!deposited.current && validAmount) { deposited.current = true; depositRef.current(); } }}
             >
               <Sparkles size={18} /> Mô phỏng Chuyển khoản Thành công
             </button>

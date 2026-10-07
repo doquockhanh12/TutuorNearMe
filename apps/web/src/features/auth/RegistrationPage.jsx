@@ -1,4 +1,5 @@
-import { demoReferenceData } from '../../data/demoReferenceData.js';
+import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { activeRegistrationSubjects, allowedSessionDurations } from '../domain/configuration.js';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, BadgeCheck } from 'lucide-react';
@@ -9,13 +10,18 @@ import useDemoAuth, { MOCK_PROVIDER_PAYLOADS } from './DemoAuthContext.jsx';
 import { authPath, normalizePhone } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 
-const subjects = demoReferenceData.subjects;
 const availability = ['Sáng ngày thường', 'Chiều ngày thường', 'Tối ngày thường', 'Sáng cuối tuần', 'Chiều cuối tuần', 'Tối cuối tuần'];
 
 export default function RegistrationPage({ role = 'learner' }) {
   const tutor = role === 'tutor'; const location = useLocation(); const navigate = useNavigate(); const { register, loginProvider } = useDemoAuth();
-  const [values, setValues] = useState({ fullName: '', accountType: '', username: '', phone: '', email: '', address: '', university: '', area: '', fee: '', duration: '45', otherSubject: '', password: '', confirmPassword: '' });
+  const domain = useDemoDomain();
+  const subjects = activeRegistrationSubjects(domain);
+  const durations = allowedSessionDurations(domain);
+  const [values, setValues] = useState({ fullName: '', accountType: '', username: '', phone: '', email: '', address: '', university: '', area: '', fee: '', duration: String(domain.systemSettings?.defaultSessionDuration || durations[0]), otherSubject: '', password: '', confirmPassword: '' });
   const [selectedSubjects, setSubjects] = useState([]); const [selectedAvailability, setAvailability] = useState([]); const [provider, setProvider] = useState(''); const [verified, setVerified] = useState({ email: false, phone: false }); const [needsVerification, setNeedsVerification] = useState({ email: false, phone: false }); const [quickVisible, setQuickVisible] = useState(true); const [phoneOpen, setPhoneOpen] = useState(false); const [showPassword, setShowPassword] = useState(false); const [showConfirm, setShowConfirm] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!durations.includes(Number(values.duration))) setValues(current => ({ ...current, duration: String(domain.systemSettings?.defaultSessionDuration || durations[0]) }));
+  }, [domain.systemSettings]);
   const redirect = new URLSearchParams(location.search).get('redirect');
   const setField = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
@@ -52,6 +58,7 @@ export default function RegistrationPage({ role = 'learner' }) {
     if (tutor && (!selectedSubjects.length || !selectedAvailability.length)) { setError('Gia sư cần chọn ít nhất một môn và một khung giờ rảnh.'); return; }
     if (tutor && (!Number.isFinite(Number(values.fee)) || Number(values.fee) < 10000)) { setError('Mức phí cần từ 10.000đ mỗi buổi.'); return; }
     if (tutor && selectedSubjects.includes('Khác') && !values.otherSubject.trim()) { setError('Vui lòng nhập môn / kỹ năng khác.'); return; }
+    if (tutor && (!durations.includes(Number(values.duration)) || selectedSubjects.some(subject => !subjects.includes(subject)))) { setError('Danh mục hoặc thời lượng đã thay đổi. Vui lòng chọn lại theo cấu hình hiện hành.'); return; }
     const { confirmPassword, ...accountFields } = values;
     const result = register(role, { ...accountFields, phone, subjects: selectedSubjects.filter((s) => s !== 'Khác').concat(selectedSubjects.includes('Khác') ? [values.otherSubject.trim()] : []), availability: selectedAvailability, duration: values.duration, emailVerified: verified.email, phoneVerified: verified.phone }, provider);
     if (result.error) { setError(result.error); return; }
@@ -69,7 +76,7 @@ export default function RegistrationPage({ role = 'learner' }) {
       {!tutor && field('address', 'Địa chỉ đang sinh sống', { autoComplete: 'street-address', placeholder: 'Nhập địa chỉ dạng văn bản' })}
       {tutor && <>{field('university', 'Trường đại học / Cơ sở đào tạo', { placeholder: 'Nhập tên cơ sở đào tạo' })}{field('area', 'Địa chỉ / Khu vực có thể dạy', { placeholder: 'Nhập khu vực có thể dạy' })}</>}
       {tutor && <div className="auth-field auth-field--full"><span>Môn học *</span><div className="auth-check-grid">{subjects.map((subject) => <label className="auth-check" key={subject}><input type="checkbox" checked={selectedSubjects.includes(subject)} onChange={() => toggle(selectedSubjects, setSubjects, subject)}/>{subject}</label>)}</div>{selectedSubjects.includes('Khác') && <div className="auth-field auth-field--nested"><label htmlFor="auth-otherSubject">Môn / kỹ năng khác *</label><input id="auth-otherSubject" value={values.otherSubject} onChange={(e) => setField('otherSubject', e.target.value)} placeholder="Nhập môn hoặc kỹ năng"/></div>}</div>}
-      {tutor && <>{field('fee', 'Mức phí mong muốn / buổi', { type: 'number', inputMode: 'numeric', placeholder: 'Ví dụ: 200000' })}<label className="auth-field"><span>Thời lượng buổi học</span><select value={values.duration} onChange={(e) => setField('duration', e.target.value)}><option value="45">45 phút</option><option value="90">90 phút</option></select></label><div className="auth-field auth-field--full"><span>Khung giờ thường rảnh *</span><div className="auth-check-grid">{availability.map((slot) => <label className="auth-check" key={slot}><input type="checkbox" checked={selectedAvailability.includes(slot)} onChange={() => toggle(selectedAvailability, setAvailability, slot)}/>{slot}</label>)}</div></div></>}
+      {tutor && <>{field('fee', 'Mức phí mong muốn / buổi', { type: 'number', inputMode: 'numeric', placeholder: 'Ví dụ: 200000' })}<label className="auth-field"><span>Thời lượng buổi học</span><select aria-label="Thời lượng buổi học" value={values.duration} onChange={(e) => setField('duration', e.target.value)}>{durations.map(duration => <option key={duration} value={duration}>{duration} phút</option>)}</select></label><div className="auth-field auth-field--full"><span>Khung giờ thường rảnh *</span><div className="auth-check-grid">{availability.map((slot) => <label className="auth-check" key={slot}><input type="checkbox" checked={selectedAvailability.includes(slot)} onChange={() => toggle(selectedAvailability, setAvailability, slot)}/>{slot}</label>)}</div></div></>}
       {passwordField('password', 'Mật khẩu', showPassword, setShowPassword)}{passwordField('confirmPassword', 'Xác nhận mật khẩu', showConfirm, setShowConfirm)}</div>
       {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}<button className="auth-button auth-button--primary" type="submit">Tạo tài khoản {tutor ? 'gia sư' : 'người học'}</button>
       <p className="auth-form__foot">Đã có tài khoản? <Link to={authPath('/login', redirect)}>Đăng nhập</Link></p>

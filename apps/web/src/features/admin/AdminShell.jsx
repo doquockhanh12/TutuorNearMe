@@ -21,6 +21,7 @@ import {
 import Avatar from '../../components/Avatar.jsx';
 import Brand from '../../components/Brand.jsx';
 import SidebarItem from '../../components/SidebarItem.jsx';
+import NotificationBell from '../../components/NotificationBell.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { useAdminOverview } from '../domain/useAdminDomain.js';
 
@@ -53,6 +54,7 @@ export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
       </div>
 
       <div className="admin-topbar__actions">
+        <NotificationBell />
         <span className="admin-topbar__user">
           <Avatar initials="AD" name="Quản trị viên" tone="slate" size="sm" />
           <span>Quản trị viên</span>

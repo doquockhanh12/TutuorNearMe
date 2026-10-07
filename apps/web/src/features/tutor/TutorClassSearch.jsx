@@ -118,12 +118,18 @@ export default function TutorClassSearch() {
     systemSettings = {},
     submitProposal,
     withdrawProposal,
+    reportSuspiciousClass,
+    issues = [],
     availability,
     lessons,
   } = workspace;
 
   const [activeTab, setActiveTab] = useState('marketplace'); // 'marketplace' | 'my-proposals'
   const [selectedPostForBid, setSelectedPostForBid] = useState(null);
+  const [selectedPostForReport, setSelectedPostForReport] = useState(null);
+  const [reportReason, setReportReason] = useState('');
+  const [reportError, setReportError] = useState('');
+  const [reportSuccess, setReportSuccess] = useState('');
 
   // Filters for marketplace classes
   const [selectedSubjects, setSelectedSubjects] = useState([]);
@@ -142,6 +148,11 @@ export default function TutorClassSearch() {
     setBidError('');
   };
   const modalPanelRef = useDialogFocus(closeModal, Boolean(selectedPostForBid));
+  const closeReport = () => {
+    setSelectedPostForReport(null);
+    setReportError('');
+  };
+  const reportPanelRef = useDialogFocus(closeReport, Boolean(selectedPostForReport));
 
   // Determine top-rated status and fee rate
   const tier = selectTutorTier(workspace, tutorId);
@@ -204,6 +215,21 @@ export default function TutorClassSearch() {
     }
   };
 
+  const handleSubmitReport = (event) => {
+    event.preventDefault();
+    if (!reportReason.trim()) {
+      setReportError('Vui lòng mô tả lý do báo cáo tin lớp.');
+      return;
+    }
+    const result = reportSuspiciousClass({ classPostId: selectedPostForReport.id, reason: reportReason.trim() });
+    if (result?.error) {
+      setReportError(result.error);
+      return;
+    }
+    setReportSuccess(`Đã gửi báo cáo ${result.issueId} đến khu vực xử lý sự cố của Admin trong bản demo.`);
+    closeReport();
+  };
+
   const resetFilters = () => {
     setSelectedSubjects([]);
     setSelectedAreas([]);
@@ -226,8 +252,11 @@ export default function TutorClassSearch() {
           <p>
             Tất cả giao dịch học phí và phí sàn (10% hoặc 7% cho Top-Rated) được giải ngân minh bạch qua ví số sau khi buổi học hoàn thành. Không thanh toán bất kỳ khoản tiền nào trước khi dạy.
           </p>
+          <p>Dùng nút “Báo cáo tin đáng ngờ” trên tin lớp để gửi lý do cho Admin kiểm tra trong bản demo.</p>
         </div>
       </div>
+
+      {reportSuccess && <p className="tutor-find__report-success" role="status"><CheckCircle2 size={18} aria-hidden="true" />{reportSuccess}</p>}
 
       {/* Action Notification */}
       {bidSuccess && (
@@ -299,6 +328,7 @@ export default function TutorClassSearch() {
                 selected={selectedAreas}
                 onChange={setSelectedAreas}
               />
+              <p className="tutor-find__distance-note">Chưa có dữ liệu khoảng cách cho tin lớp trong bản demo.</p>
               <FeeRange
                 min={minFee}
                 max={maxFee}
@@ -331,6 +361,7 @@ export default function TutorClassSearch() {
                   const hasApplied = proposals.some(
                     (p) => p.classPostId === item.id && p.tutorId === currentTutorId && p.status !== 'withdrawn'
                   );
+                  const hasReported = issues.some(issue => issue.relatedClassPostId === item.id && issue.reporterId === currentTutorId && ['new', 'in_progress'].includes(issue.status));
 
                   return (
                     <article key={item.id} className="tutor-find__class">
@@ -385,11 +416,20 @@ export default function TutorClassSearch() {
                       </div>
 
                       {/* Action buttons */}
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #f1f5f9' }}>
+                      <div className="tutor-find__class-actions">
                         <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
                           Đăng lúc: {shortDate(item.createdAt || '2026-10-04')}
                         </span>
 
+                        <div className="tutor-find__class-action-buttons">
+                          <Button variant="secondary" size="sm" disabled={hasReported} onClick={() => {
+                            setSelectedPostForReport(item);
+                            setReportReason('');
+                            setReportError('');
+                            setReportSuccess('');
+                          }}>
+                            <ShieldAlert size={16} aria-hidden="true" /> {hasReported ? 'Đã gửi báo cáo' : 'Báo cáo tin đáng ngờ'}
+                          </Button>
                         {hasApplied ? (
                           <span style={{
                             display: 'inline-flex',
@@ -413,6 +453,7 @@ export default function TutorClassSearch() {
                             Ứng tuyển nhận lớp
                           </button>
                         )}
+                        </div>
                       </div>
                     </article>
                   );
@@ -521,6 +562,32 @@ export default function TutorClassSearch() {
             </div>
           )}
         </section>
+      )}
+
+      {selectedPostForReport && (
+        <div className="bidding-modal-scrim" onClick={closeReport}>
+          <div className="bidding-modal-panel tutor-find__report-dialog" ref={reportPanelRef}
+            onClick={event => event.stopPropagation()} role="dialog" aria-modal="true"
+            aria-labelledby="class-report-title" aria-describedby="class-report-help">
+            <div className="tutor-find__report-heading">
+              <h2 id="class-report-title">Báo cáo tin lớp đáng ngờ</h2>
+              <button type="button" className="icon-button" aria-label="Đóng báo cáo" onClick={closeReport}><X size={20} /></button>
+            </div>
+            <p className="tutor-find__report-context">{selectedPostForReport.subject} – {selectedPostForReport.grade} · Mã #{selectedPostForReport.id}</p>
+            <p id="class-report-help">Mô tả ít nhất 20 ký tự về dấu hiệu như yêu cầu chuyển tiền giữ chỗ, tuyển cộng tác viên hoặc thông tin gây hiểu nhầm. Admin sẽ xem xét báo cáo trong bản demo; tin đăng chưa tự động bị ẩn.</p>
+            <form onSubmit={handleSubmitReport} noValidate>
+              <label htmlFor="class-report-reason">Lý do báo cáo *</label>
+              <textarea id="class-report-reason" className="marketplace-textarea" rows={5} required maxLength={2000}
+                value={reportReason} aria-invalid={Boolean(reportError)} aria-describedby={reportError ? 'class-report-error' : undefined}
+                onChange={event => { setReportReason(event.target.value); setReportError(''); }} />
+              {reportError && <p id="class-report-error" className="tutor-find__report-error" role="alert">{reportError}</p>}
+              <div className="tutor-find__report-actions">
+                <Button variant="secondary" onClick={closeReport}>Hủy</Button>
+                <Button type="submit"><Send size={16} aria-hidden="true" /> Gửi báo cáo demo</Button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* 3. BIDDING MODAL WITH LIVE FEE CALCULATOR */}

@@ -43,3 +43,25 @@
 - Fix: cancellable `SosHoldButton`, shared focus hook and honest SOS copy; no automatic external phone/SMS.
 - Tests: same E2E file T04/T05. Targeted green: 2 passed (13.1s).
 - Prevention: verify activation and truthful messaging together; never test real emergency calls.
+
+## UI-COMP-T10 — mobile modal titles hidden by close control
+
+- Symptom: payout/share headings rendered under the close button at 390px; page overflow checks passed.
+- Root cause: absolute close control had no reserved space in modal header.
+- Invariant: title bounds cannot intersect the close target at desktop/tablet/mobile.
+- RED CONFIRMED: title right edge 350px exceeded close left edge 322px for both dialogs.
+- Fix: reserve 36px on both headers. Test: `tutor-completion-flows.spec.js`, three `TUTOR-QA all connected Tutor screens and dialogs remain usable` tests, explicit title/close bounds.
+- Prevention: inspect the actual screenshot and control overlap, not just modal/page bounds. Also assert inner timetable scroll reaches its end; a selector yielding zero elements must not silently pass QA.
+
+## Legacy test setup aligned with approved Master flow
+
+- `walletSafetySchedule.test.js`: WSS-003 now funds a real linked escrow before cancellation. Numeric 50%/100% compensation assertions preserved. Target: 5 passed, 0 failed, 0 skipped (1945.1875ms).
+- `e2eUserJourneys.test.js`: J1 supplies explicit Tutor roles, candidate selection creates an awaiting-deposit thread before negotiation, and four concrete future available sessions are funded. Runtime test setup exercises genuine 30-completed/5-star/99%-punctuality tier rather than a display-only flag. Four linked lessons and the new shared request are asserted; all nine original seed request IDs must survive. J3 cancellation also funds a linked escrow. Original money/outcome assertions preserved; no approved fixture edited. Target: 4 passed, 0 failed, 0 skipped (357.7917ms).
+
+## New Tutor flow checkpoints
+
+- Share-trip local route/mobile controls + two-sided student card persistence: 2 passed (15.6s). API dependencies initially unavailable, then re-run after provider implementation; no regression RED claim.
+- Withdrawal: 1 passed (16.9s), persisted after reload.
+- Progress/material/learner review: 1 passed (15.9s). Controlled runtime setup links an existing canonical learner to the existing operational lesson, which otherwise has no learnerId; unlinked lessons intentionally cannot invent reviewer identity.
+- Tier/runtime active catalogs: 1 passed (34.7s).
+- Help opens private canonical Admin support thread: 1 passed (10.4s).

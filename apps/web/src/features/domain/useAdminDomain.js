@@ -770,6 +770,7 @@ export function useAdminIssues() {
 
   return {
     issues,
+    warningThreshold: domain.systemSettings.autoSuspendThreshold,
     getAccountHistory: (id) => accountHistory(domain, id),
     updateIssueStatus: (issueId, status, resolutionNote) =>
       domain.updateIssueStatus(issueId, status, resolutionNote),

@@ -1,6 +1,20 @@
 import { accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer } from './commerce.js';
 import { isFutureSession, isValidProposal, selectPublicTutorSchedule, weekDates, subtractLessons, mergeAdjacentRanges } from '../../data/tutorSchedule.js';
 const MAX_FILE = 500 * 1024;
+export function reportSuspiciousClass(state, actor, values, now = new Date()) {
+  const post = state.classPosts.find(p => p.id === values.classPostId && p.status === 'open' && p.moderationStatus === 'approved');
+  if (actor?.role !== 'tutor' || !profileForTutor(state, actor.id) || !post || typeof values.reason !== 'string' || values.reason.trim().length < 20) return { error: 'Chọn tin đang mở và ghi rõ thông tin cần đối chiếu, ít nhất 20 ký tự.' };
+  const existing = state.issues.find(i => i.reporterId === actor.id && i.relatedClassPostId === post.id && ['new', 'in_progress'].includes(i.status));
+  if (existing) return { ok: true, state, issueId: existing.id };
+  let number = 1; while (state.issues.some(i => i.id === `CLASS-REPORT-${number}`)) number++;
+  const id = `CLASS-REPORT-${number}`, createdAt = now.toISOString();
+  const issue = { id, title: `Cần đối chiếu tin ${post.id}`, category: 'safety', status: 'new', relatedClassPostId: post.id,
+    reporterId: actor.id, reportedBy: { id: actor.id, name: actor.fullName }, targetUserId: post.learnerId,
+    description: values.reason.trim(), content: values.reason.trim(), createdAt, location: post.address || post.area || post.district || '' };
+  const admin = state.users.find(u => u.role === 'admin');
+  const notification = admin ? [{ id: `notice-${id}`, recipientId: admin.id, type: 'class_report', title: 'Tin lớp cần đối chiếu', message: issue.title, link: '/admin/issues', isRead: false, createdAt }] : [];
+  return { ok: true, issueId: id, state: { ...state, issues: [issue, ...state.issues], notifications: [...notification, ...state.notifications] } };
+}
 export function validLocalFile(file) {
   const data = file?.dataUrl || file?.data;
   return Boolean(file?.name && ['image/png', 'image/jpeg', 'image/webp', 'application/pdf', 'text/plain'].includes(file.type)
@@ -48,6 +62,7 @@ export function renewDomainLesson(state, actor, lessonId, values, now = new Date
   return acceptDomainOffer({ ...opened.state, messages: [...opened.state.messages, message] }, id, 'accepted', actor, values, now);
 }
 export function rescheduleDomainLesson(state, actor, lessonId, proposal, now = new Date()) {
+  if (!proposal?.date || !Number.isFinite(proposal.start) || !Number.isFinite(proposal.end)) return { error: 'Chọn một buổi còn rảnh trước khi xác nhận đổi lịch.' };
   const lesson = state.lessons.find(l => l.id === lessonId && ['confirmed', 'upcoming'].includes(l.status));
   if (actor?.role !== 'learner' || lesson?.learnerId !== actor.id) return { error: 'Chỉ người học được đổi buổi chưa hoàn tất của mình.' };
   const start = new Date(lesson.date + 'T00:00:00'); start.setMinutes(lesson.start);

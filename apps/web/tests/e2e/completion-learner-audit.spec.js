@@ -62,6 +62,7 @@ test('UI-COMP-L04 refund without linked escrow never consumes unrelated class es
   await setup(page); await page.goto('/learner/schedule');
   await page.getByRole('button', {name:'Chi tiết & Hủy lịch'}).first().click();
   const before=await stateOf(page);
+  await page.getByLabel('Lý do yêu cầu hoàn tiền').selectOption('Gia sư vắng mặt');
   await page.getByRole('button', {name:'Yêu cầu Hoàn tiền 100% vì Sự cố'}).click();
   const after=await stateOf(page);
   expect(after.escrowTransactions).toEqual(before.escrowTransactions);
@@ -74,6 +75,7 @@ test('UI-COMP-L05 insufficient balance cannot mark offer deposit successful', as
   await page.locator('.offer-session-picker input[type="checkbox"]').nth(0).check();
   await page.locator('.offer-session-picker input[type="checkbox"]').nth(1).check();
   await page.getByRole('button',{name:'Đồng ý & Đặt cọc ngay'}).click();
+  await page.getByRole('button',{name:'Xác nhận đặt cọc',exact:true}).click();
   await expect(page.locator('[data-testid="custom-offer-card"] [data-status="accepted"]')).toHaveCount(0);
   expect((await stateOf(page)).messages.find(m=>m.type==='custom_offer').offerData.status).toBe('pending');
 });
@@ -84,6 +86,7 @@ test('UI-COMP-L06 paid offer produces linked shared lessons visible to Tutor', a
   await page.locator('.offer-session-picker input[type="checkbox"]').nth(0).check();
   await page.locator('.offer-session-picker input[type="checkbox"]').nth(1).check();
   await page.getByRole('button',{name:'Đồng ý & Đặt cọc ngay'}).click();
+  await page.getByRole('button',{name:'Xác nhận đặt cọc',exact:true}).click();
   const after=await stateOf(page);
   const newEscrow=after.escrowTransactions.find(e=>!before.escrowTransactions.some(old=>old.id===e.id));
   expect(newEscrow,'Successful payment must create canonical escrow').toBeTruthy();

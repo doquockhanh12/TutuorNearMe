@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BadgeCheck, Search, SlidersHorizontal, Sparkles, X, LayoutList, Map as MapIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Brand from '../../components/Brand.jsx';
@@ -17,6 +17,7 @@ import useDialogFocus from '../../hooks/useDialogFocus.js';
 import useDemoDomain, { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 
 const MAP_POINTS = [[190, 170], [440, 145], [100, 295], [225, 310], [310, 205], [465, 330]];
+const SPLIT_PAGE_SIZE = 3;
 
 export default function LearnerSearch() {
   const tutors = useScheduledTutors();
@@ -34,6 +35,7 @@ export default function LearnerSearch() {
   const [sortBy, setSortBy] = useState('recommended');
   const [viewMode, setViewMode] = useState('list');
   const [selectedTutorId, setSelectedTutorId] = useState(null);
+  const [pagination, setPagination] = useState({ key: '', page: 1 });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useSavedTutors();
   const filterRef = useDialogFocus(() => setFiltersOpen(false), filtersOpen);
@@ -68,6 +70,19 @@ export default function LearnerSearch() {
     if (radius === 'all') return resultsWithCoords;
     return resultsWithCoords.filter((t) => t.estimatedDistance <= Number(radius));
   }, [resultsWithCoords, radius]);
+
+  const pageKey = JSON.stringify([query, subject, levels, location, availability, maxPrice, radius, sortBy]);
+  const pageCount = Math.max(1, Math.ceil(displayedResults.length / SPLIT_PAGE_SIZE));
+  const currentPage = pagination.key === pageKey ? Math.min(pagination.page, pageCount) : 1;
+  const pageStart = (currentPage - 1) * SPLIT_PAGE_SIZE;
+  const splitResults = displayedResults.slice(pageStart, pageStart + SPLIT_PAGE_SIZE);
+  const changePage = (page) => { setPagination({ key: pageKey, page }); setSelectedTutorId(null); };
+
+  useEffect(() => {
+    if (viewMode === 'split' && selectedTutorId) {
+      document.getElementById(`tutor-card-${selectedTutorId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [viewMode, selectedTutorId, currentPage]);
 
   const activeFilterCount = subject.length + levels.length + location.length + availability.length + Number(maxPrice !== 'all') + Number(radius !== 'all');
   const toggleSave = (id) => setSavedIds((ids) => ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
@@ -147,7 +162,7 @@ export default function LearnerSearch() {
               ) : viewMode === 'split' ? (
                 <div className="learner-results--split">
                   <div className="learner-split-list">
-                    {displayedResults.map((tutor) => (
+                    {splitResults.map((tutor) => (
                       <TutorCard
                         key={tutor.id}
                         tutor={tutor}
@@ -157,6 +172,14 @@ export default function LearnerSearch() {
                         onHighlight={setSelectedTutorId}
                       />
                     ))}
+                    <nav className="learner-split-pagination" aria-label="Phân trang gia sư">
+                      <p role="status" aria-live="polite">{pageStart + 1}–{Math.min(pageStart + SPLIT_PAGE_SIZE, displayedResults.length)} / {displayedResults.length} gia sư</p>
+                      <div>
+                        <Button variant="secondary" size="sm" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>Trang trước</Button>
+                        <span>Trang {currentPage} / {pageCount}</span>
+                        <Button variant="secondary" size="sm" disabled={currentPage === pageCount} onClick={() => changePage(currentPage + 1)}>Trang sau</Button>
+                      </div>
+                    </nav>
                   </div>
                   <div className="learner-split-map">
                     <div style={{ padding: '4px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -172,9 +195,9 @@ export default function LearnerSearch() {
                       selectedId={selectedTutorId}
                       tutors={displayedResults}
                       onSelect={(tutor) => {
+                        const index = displayedResults.findIndex(item => item.id === tutor.id);
+                        setPagination({ key: pageKey, page: Math.floor(index / SPLIT_PAGE_SIZE) + 1 });
                         setSelectedTutorId(tutor.id);
-                        const el = document.getElementById(`tutor-card-${tutor.id}`);
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                       }}
                     />
                   </div>

@@ -16,7 +16,7 @@ export default function TutorTripPage(){
       <h2>{lesson.subject} · {tutor?.name || 'Gia sư chưa có thông tin'}</h2>
       <p><Clock size={18}/>{shortDate(lesson.date)} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}</p>
       <p><MapPin size={18}/>{lesson.place || 'Chưa có địa điểm'}</p>
-      <h2>Nhật ký an toàn</h2><ol>{safetyLogs.filter(log=>log.lessonId===lesson.id).map(log=><li key={log.id}>{labels[log.action] || log.action} · {new Date(log.createdAt).toLocaleString('vi-VN')}</li>)}</ol>
+      <h2>Nhật ký an toàn</h2><ol>{safetyLogs.filter(log=>log.lessonId===lesson.id).map(log=><li key={log.id}>{labels[log.action] || log.action} · {new Date(log.timestamp || log.createdAt).toLocaleString('vi-VN')}</li>)}</ol>
       {!safetyLogs.some(log=>log.lessonId===lesson.id)&&<p>Chưa có hoạt động an toàn được ghi nhận.</p>}
     </>}
   </main></div>;

@@ -37,6 +37,10 @@
 .learner-results--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
 .learner-results--split .tutor-card__bottom { flex-wrap: wrap; gap: var(--space-3); }
 .learner-split-list { max-height: calc(100vh - 160px); overflow-y: auto; padding-right: var(--space-2); display: flex; flex-direction: column; gap: var(--space-4); }
+.learner-split-pagination { padding-block: var(--space-3); border-top: var(--border-default); }
+.learner-split-pagination p { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--text-compact); }
+.learner-split-pagination > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.learner-split-pagination span { font-size: var(--text-compact); }
 .learner-split-map { position: sticky; top: 90px; height: calc(100vh - 180px); min-height: 480px; background: var(--surface-white); border-radius: var(--radius-lg); border: var(--border-default); overflow: hidden; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
 .learner-split-map svg { width: 100%; height: 100%; flex: 1; }
 .tutor-card.is-highlighted { outline: 3px solid var(--brand-primary); transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.2); }

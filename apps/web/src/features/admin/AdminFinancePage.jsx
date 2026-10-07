@@ -35,7 +35,7 @@ export default function AdminFinancePage() {
   }, [payoutRequests]);
 
   const handleApprovePayout = (payout) => {
-    processPayout(payout.id, 'approved', 'Đã chuyển khoản thành công qua ngân hàng.');
+    processPayout(payout.id, 'approved', 'Đã phê duyệt chuyển trong bản demo; không gửi lệnh ngân hàng thật.');
     logAudit({
       actorId: 'demo-admin',
       actorName: 'Quản trị viên',
@@ -100,7 +100,7 @@ export default function AdminFinancePage() {
           <div>
             <h1 className="admin-page-title">Quản trị Tài chính, Ký quỹ Escrow & Phê duyệt Rút tiền</h1>
             <p className="admin-page-subtitle">
-              Giám sát két bảo hiểm tiền cọc học viên, theo dõi dòng tiền minh bạch và phê duyệt lệnh rút thù lao của gia sư sinh viên.
+              Giám sát ký quỹ và phê duyệt rút tiền trong bản demo. Không có bảo hiểm tiền cọc hoặc chuyển khoản ngân hàng thật.
             </p>
           </div>
         </div>

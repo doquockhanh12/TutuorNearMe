@@ -327,18 +327,18 @@ export default function LearnerSchedule() {
 
 // Lesson Detail Modal with Google Meet, Homework & Materials, Dynamic Penalty Cancellation, and One-Click Refund
 function LearnerLessonDetailModal({
-  lesson,
+  lesson: selectedLesson,
   tutor,
   escrowTransactions,
   onClose,
   onCancelLesson,
   onOneClickRefund,
 }) {
-  const { lessons, availability, settings, renewLesson, submitLearnerReview, submitLessonHomework } = useDemoDomain();
+  const selectedLessonId = selectedLesson.id;
+  const { lessons, availability, settings, renewLesson, submitLearnerReview, submitLessonHomework, rescheduleLesson } = useDemoDomain();
   const [uploadSuccess, setUploadSuccess] = useState('');
   const [cancelReason, setCancelReason] = useState('Bận việc gia đình đột xuất');
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
-  const [simulatedHours, setSimulatedHours] = useState(26); // Default preview >= 24h
   const dialogRef = useDialogFocus(onClose);
   const [renewCount, setRenewCount] = useState(4);
   const [renewSessions, setRenewSessions] = useState([]);
@@ -346,11 +346,18 @@ function LearnerLessonDetailModal({
   const [comment, setComment] = useState('');
   const [lessonFeedback, setLessonFeedback] = useState('');
   const [roomOpen, setRoomOpen] = useState(false);
-  const currentLesson = lessons.find(item => item.id === lesson.id) || lesson;
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [rescheduleSelection, setRescheduleSelection] = useState([]);
+  const [refundReason, setRefundReason] = useState('');
+  const currentLesson = lessons.find(item => item.id === selectedLessonId) || selectedLesson;
+  const lesson = currentLesson;
+  const lessonStart = new Date(`${lesson.date}T00:00:00`);
+  lessonStart.setMinutes(lesson.start);
+  const hoursBeforeLesson = (lessonStart.getTime() - Date.now()) / 3600000;
   const uploadHomework = event => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { setUploadSuccess('Tệp tối đa 2 MB trong prototype.'); return; }
+    if (file.size > 500 * 1024) { setUploadSuccess('Tệp tối đa 500 KB trong prototype.'); return; }
     const reader = new FileReader();
     reader.onload = () => {
       const result = submitLessonHomework(lesson.id, { name: file.name, type: file.type, dataUrl: reader.result });
@@ -373,12 +380,12 @@ function LearnerLessonDetailModal({
   let tutorCompensationPercent = 0;
   let penaltyDesc = '';
 
-  if (simulatedHours >= 24) {
+  if (hoursBeforeLesson >= 24) {
     penaltyRuleLabel = 'Hủy trước >= 24h: Hoàn tiền 100%';
     learnerRefundPercent = 100;
     tutorCompensationPercent = 0;
     penaltyDesc = 'Bạn được hoàn lại 100% học phí vào ví khả dụng. Lịch rảnh của gia sư được tự động mở lại.';
-  } else if (simulatedHours >= 2 && simulatedHours < 24) {
+  } else if (hoursBeforeLesson >= 2 && hoursBeforeLesson < 24) {
     penaltyRuleLabel = 'Hủy trong 2h – 24h: Hoàn tiền 50%';
     learnerRefundPercent = 50;
     tutorCompensationPercent = 50;
@@ -468,38 +475,17 @@ function LearnerLessonDetailModal({
         {/* 3. Button Hủy buổi học with Dynamic Cancellation Penalty */}
         {canCancel && (
           <section className="lesson-section-box" style={{ borderColor: '#fed7aa', background: '#fffaf0' }}>
+            <button type="button" className="button button--secondary" onClick={() => setRescheduleOpen(open => !open)}>Yêu cầu đổi lịch</button>
+            {rescheduleOpen && <div className="lesson-reschedule"><p>Đổi lịch trước giờ học ít nhất 24 giờ. Chọn một buổi rảnh cùng thời lượng.</p><OfferSessionPicker tutorId={lesson.tutorId} availability={availability} lessons={lessons} duration={lesson.end - lesson.start} selected={rescheduleSelection} onChange={setRescheduleSelection} limit={1} /><button type="button" className="button button--primary" onClick={() => { const result = rescheduleLesson(lesson.id, rescheduleSelection[0]); setLessonFeedback(result.error || 'Đã đổi lịch buổi học.'); }}>Xác nhận đổi lịch</button>{lessonFeedback && <p role="status">{lessonFeedback}</p>}</div>}
             <h3 className="lesson-section-title" style={{ color: '#c2410c' }}>
               <AlertTriangle size={18} /> Chính sách & Hủy buổi học
             </h3>
 
-            {/* Simulated hours selector for demo testing & preview */}
+            {/* The preview and domain decision use the actual scheduled date. */}
             <div style={{ marginBottom: '10px' }}>
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-                Thời gian trước giờ học (Mô phỏng):
+                Thời gian trước giờ học: {Number.isFinite(hoursBeforeLesson) ? `${Math.max(0, hoursBeforeLesson).toFixed(1)} giờ` : 'Chưa xác định'}
               </span>
-              <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-                <button
-                  type="button"
-                  className={`amount-chip ${simulatedHours === 26 ? 'is-selected' : ''}`}
-                  onClick={() => setSimulatedHours(26)}
-                >
-                  &gt; 24h (Ví dụ: 26 giờ)
-                </button>
-                <button
-                  type="button"
-                  className={`amount-chip ${simulatedHours === 5 ? 'is-selected' : ''}`}
-                  onClick={() => setSimulatedHours(5)}
-                >
-                  2h – 24h (Ví dụ: 5 giờ)
-                </button>
-                <button
-                  type="button"
-                  className={`amount-chip ${simulatedHours === 1 ? 'is-selected' : ''}`}
-                  onClick={() => setSimulatedHours(1)}
-                >
-                  &lt; 2h (Ví dụ: 1 giờ)
-                </button>
-              </div>
             </div>
 
             {/* Dynamic penalty display */}
@@ -557,7 +543,7 @@ function LearnerLessonDetailModal({
                   <button
                     type="button"
                     style={{ flex: 2, padding: '8px', background: '#dc2626', color: 'white', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}
-                    onClick={() => onCancelLesson(lesson.id, simulatedHours, cancelReason)}
+                    onClick={() => onCancelLesson(lesson.id, hoursBeforeLesson, cancelReason)}
                   >
                     Xác nhận hủy buổi học
                   </button>
@@ -571,14 +557,22 @@ function LearnerLessonDetailModal({
         <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <span style={{ fontWeight: 700, fontSize: '0.88rem', display: 'block' }}>Gặp sự cố hoặc gia sư vắng mặt?</span>
-            <small style={{ color: 'var(--text-muted)' }}>Bảo hiểm Escrow hoàn lại 100% học phí ngay lập tức.</small>
+            <small style={{ color: 'var(--text-muted)' }}>Chỉ hoàn khoản ký quỹ demo còn giữ và liên kết với buổi học này.</small>
+            <label className="lesson-refund-label" htmlFor="lesson-refund-reason">Lý do yêu cầu hoàn tiền</label>
+            <select id="lesson-refund-reason" value={refundReason} onChange={event => setRefundReason(event.target.value)}>
+              <option value="">Chọn sự cố đã xảy ra</option>
+              <option>Gia sư vắng mặt</option>
+              <option>Gia sư trễ từ 15 phút</option>
+              <option>Buổi đầu không hài lòng</option>
+            </select>
           </div>
           <button
             type="button"
             className="one-click-refund-btn"
+            disabled={!refundReason}
             onClick={() => {
               if (escrow?.id) {
-                onOneClickRefund(escrow.id, sessionFee, 'Gia sư vắng mặt hoặc gặp sự cố kết nối');
+                onOneClickRefund(escrow.id, sessionFee, refundReason);
               } else onOneClickRefund(null, 0, 'Không có khoản ký quỹ liên kết');
             }}
           >

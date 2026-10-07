@@ -180,16 +180,12 @@ test('ADM-OMNI-008: recordAuditLog captures administrative actions and timestamp
 test('ADM-OMNI-009: moderateClassPost approves class post and updates moderationStatus', () => {
   const state = createDemoState(now);
   // Create a pending class post
-  const res = createClassPost(state, { id: 'demo-learner', fullName: 'Học viên Test' }, {
+  const res = createClassPost(state, state.users.find(u => u.id === 'demo-learner'), {
     subject: 'Toán 12',
     budgetAmount: 300000,
   });
   let s = res.state;
-  // Artificially mark pending
-  s = {
-    ...s,
-    classPosts: s.classPosts.map((cp) => cp.id === res.postId ? { ...cp, moderationStatus: 'pending' } : cp),
-  };
+  assert.equal(s.classPosts.find(cp => cp.id === res.postId).moderationStatus, 'pending', 'New classes await actual Admin approval');
 
   const approvedState = moderateClassPost(s, res.postId, 'approved');
   const post = approvedState.classPosts.find((cp) => cp.id === res.postId);

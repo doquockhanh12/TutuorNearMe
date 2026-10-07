@@ -21,6 +21,8 @@ Hệ **Editorial Utility xanh rêu đã DEPRECATED**. Bản gốc được bảo
 
 ## Brand và typography
 
+Quyết định user-approved trong Master completion (2026-10-06) supersede palette cũ: primary `#2563EB`, deep `#1D4ED8`, danger `#EF4444`, amber `#F59E0B`, cyan `#06B6D4`, violet `#8B5CF6`, emerald accent `#10B981`. Component dùng semantic tokens; green success phải giữ text contrast. Nunito/Nunito Sans, hierarchy, layout và behavior finalized references vẫn được giữ, không restore structure Figma cũ.
+
 - TutorNearMe là marketplace giáo dục sống động, thân thiện, nhiều hình ảnh, tương phản rõ; trẻ trung nhưng đủ chuyên nghiệp. Không biến thành dashboard SaaS màu trầm.
 - Hệ màu chung: strong/deep blue, red/coral, yellow, cyan/light blue, violet, cream/warm white. Dùng semantic CSS variables tại `apps/web/src/styles/tokens.css` cho component mới.
 - **Nunito** cho heading; **Nunito Sans** cho UI/body. Body mặc định quanh 16px; kiểm tra cách hiển thị tiếng Việt. Không thu nhỏ text bảng/form chỉ để nhồi thêm dữ liệu.

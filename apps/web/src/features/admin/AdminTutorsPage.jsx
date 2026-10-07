@@ -445,15 +445,15 @@ export default function AdminTutorsPage() {
                 </div>
                 <div>
                   <dt>Cấp độ có thể dạy</dt>
-                  <dd>{selectedTutor.levels?.join(', ') || 'THCS, THPT'}</dd>
+                  <dd>{selectedTutor.levels?.join(', ') || 'Chưa cung cấp'}</dd>
                 </div>
                 <div>
                   <dt>Khu vực dạy</dt>
-                  <dd>{selectedTutor.areas?.join(', ') || selectedTutor.location || 'Toàn thành phố'}</dd>
+                  <dd>{selectedTutor.areas?.join(', ') || selectedTutor.location || 'Chưa cung cấp'}</dd>
                 </div>
                 <div>
                   <dt>Thời lượng chuẩn</dt>
-                  <dd>{selectedTutor.sessionMinutes ? `${selectedTutor.sessionMinutes} phút` : '45 phút'}</dd>
+                  <dd>{selectedTutor.sessionMinutes ? `${selectedTutor.sessionMinutes} phút` : 'Chưa cung cấp'}</dd>
                 </div>
               </dl>
             </div>

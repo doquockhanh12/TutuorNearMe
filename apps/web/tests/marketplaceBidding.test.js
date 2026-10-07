@@ -6,6 +6,7 @@ import {
   updateClassPostStatus,
   submitTutorProposal,
   selectTutorProposal,
+  moderateClassPost,
 } from '../src/features/domain/demoDomain.js';
 
 const now = new Date('2026-10-05T06:00:00+07:00');
@@ -100,7 +101,7 @@ test('Marketplace: Posting a class with each of the 4 budget modes', () => {
 
 test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee calculation', () => {
   const state = createDemoState(now);
-  const learner = { id: 'demo-learner', fullName: 'Nguyễn Minh Anh' };
+  const learner = state.users.find(u => u.id === 'demo-learner');
 
   // Create an open class post
   const postRes = createClassPost(state, learner, {
@@ -114,15 +115,10 @@ test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee c
   const classPostId = postRes.postId;
 
   // 1. Standard tutor (10% fee)
-  const standardTutor = {
-    id: 'tutor-standard',
-    fullName: 'Lê Hoàng Nam',
-    university: 'ĐH Bách Khoa TP.HCM',
-    tier: 'pro', // Not top_rated
-    rating: 4.8,
-  };
+  const standardTutor = state.users.find(u => u.id === 'demo-tutor');
+  const approvedState = moderateClassPost(postRes.state, classPostId, 'approved');
 
-  const bid1Res = submitTutorProposal(postRes.state, standardTutor, {
+  const bid1Res = submitTutorProposal(approvedState, standardTutor, {
     classPostId,
     proposedFee: 250000,
     coverNote: 'Em có 2 năm kinh nghiệm dạy Hóa 10.',
@@ -133,18 +129,16 @@ test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee c
   assert.equal(prop1.platformFee, 25000, 'Standard tutor incurs 10% platform fee (25.000đ)');
   assert.equal(prop1.netPayout, 225000, 'Standard tutor net payout is 90% (225.000đ)');
   assert.equal(prop1.status, 'pending');
-  assert.equal(prop1.tutorPunctualityRate, 99, 'Tutor punctuality rate defaults to 99%');
+  assert.equal(prop1.tutorPunctualityRate, state.profiles.find(p => p.id === 'quoc-bao').punctualityRate, 'Missing punctuality must remain unknown, never invented as 99%');
 
   // 2. Top-Rated tutor (7% preferential fee)
-  const topRatedTutor = {
-    id: 'tutor-top-rated',
-    fullName: 'Trần Gia Bảo',
-    university: 'ĐH Sư Phạm TP.HCM',
-    tier: 'top_rated',
-    rating: 4.9,
-  };
+  const topRatedTutor = state.users.find(u => u.id === 'user-tutor-active-2');
+  const topProfile = bid1Res.state.profiles.find(p => p.id === topRatedTutor.tutorProfileId);
+  topProfile.punctualityRate = 99; // Explicit synthetic threshold condition; no production seed changes.
+  const exampleLesson = state.lessons.find(l => l.status === 'completed');
+  const tierState = { ...bid1Res.state, lessons: [...bid1Res.state.lessons, ...Array.from({ length: 30 }, (_, index) => ({ ...exampleLesson, id: `tier-test-${index}`, tutorId: topProfile.id }))] };
 
-  const bid2Res = submitTutorProposal(bid1Res.state, topRatedTutor, {
+  const bid2Res = submitTutorProposal(tierState, topRatedTutor, {
     classPostId,
     proposedFee: 250000,
     coverNote: 'Gia sư Top-Rated với tỷ lệ đậu 100%.',
@@ -172,9 +166,9 @@ test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee c
   assert.equal(bid2Res.state.requests.length, 9, 'BUG-010: Submitting proposals must strictly preserve 9 requests invariant');
 });
 
-test('Marketplace: Proposal selection transitions post to matched and updates candidate statuses', () => {
+test('Marketplace: Proposal selection waits for deposit and connects the same candidate conversation without premature booking', () => {
   const state = createDemoState(now);
-  const learner = { id: 'demo-learner', fullName: 'Nguyễn Minh Anh' };
+  const learner = state.users.find(u => u.id === 'demo-learner');
 
   // Post class
   const postRes = createClassPost(state, learner, {
@@ -187,15 +181,16 @@ test('Marketplace: Proposal selection transitions post to matched and updates ca
   const classPostId = postRes.postId;
 
   // Tutor A applies
-  const tutorA = { id: 'tutor-a', fullName: 'Nguyễn Thu Trang', tier: 'pro', rating: 4.8 };
-  const bidARes = submitTutorProposal(postRes.state, tutorA, {
+  const tutorA = state.users.find(u => u.id === 'demo-tutor');
+  const approvedState = moderateClassPost(postRes.state, classPostId, 'approved');
+  const bidARes = submitTutorProposal(approvedState, tutorA, {
     classPostId,
     proposedFee: 300000,
     coverNote: 'Giải nhì Học sinh giỏi Quốc gia môn Văn',
   });
 
   // Tutor B applies
-  const tutorB = { id: 'tutor-b', fullName: 'Phạm Đức Huy', tier: 'top_rated', rating: 5.0 };
+  const tutorB = state.users.find(u => u.id === 'user-tutor-active-2');
   const bidBRes = submitTutorProposal(bidARes.state, tutorB, {
     classPostId,
     proposedFee: 280000,
@@ -206,17 +201,20 @@ test('Marketplace: Proposal selection transitions post to matched and updates ca
   const selectRes = selectTutorProposal(bidBRes.state, learner.id, bidBRes.proposalId);
   assert.ok(selectRes.state, 'Selection must succeed');
 
-  // Verify class post status transitioned to 'matched'
+  // Selection does not claim paid/confirmed lessons before a funded offer.
   const postAfterSelect = selectRes.state.classPosts.find((p) => p.id === classPostId);
-  assert.equal(postAfterSelect.status, 'matched', 'Selected post status must transition to matched');
+  assert.equal(postAfterSelect.status, 'awaiting_deposit', 'Selected post waits for deposit');
+  assert.equal(selectRes.state.lessons.length, bidBRes.state.lessons.length, 'Selection alone creates no unpaid Lesson');
+  assert.deepEqual(selectRes.state.wallets, bidBRes.state.wallets, 'Selection alone moves no money');
+  assert.equal(selectRes.state.chatThreads.find(t => t.id === selectRes.threadId).tutorId, tutorB.id, 'Selected candidate resolves the canonical account in the conversation');
 
   // Verify chosen proposal status is 'selected'
   const chosenProp = selectRes.state.proposals.find((p) => p.id === bidBRes.proposalId);
   assert.equal(chosenProp.status, 'selected', 'Chosen proposal status must be selected');
 
-  // Verify non-chosen proposal status is 'rejected'
+  // Other candidates remain pending until the learner funds the selected offer.
   const rejectedProp = selectRes.state.proposals.find((p) => p.id === bidARes.proposalId);
-  assert.equal(rejectedProp.status, 'rejected', 'Non-chosen proposal status must be rejected');
+  assert.equal(rejectedProp.status, 'pending', 'No premature rejection before deposit');
 
   // BUG-010 Check: Request count must remain strictly 9
   assert.equal(selectRes.state.requests.length, 9, 'BUG-010: Selecting proposal must strictly preserve 9 requests invariant');

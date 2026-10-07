@@ -23,7 +23,7 @@
 .income-chart__selection { fill: none; stroke: transparent; stroke-width: 2; pointer-events: none; }
 .income-chart__point-control[aria-pressed="true"] .income-chart__selection { stroke: var(--color-brand); }
 .income-chart__point-control:focus-visible .income-chart__selection { stroke: var(--color-ink); stroke-width: 3; }
-.income-chart__point { fill: var(--brand-accent-yellow); stroke: var(--color-surface); stroke-width: 2; pointer-events: none; }
+.income-chart__point { fill: var(--brand-tutor-blue); stroke: var(--color-surface); stroke-width: 2; pointer-events: none; }
 .tutor-income [data-tone="maximum"] { color: var(--brand-accent-red); }
 .tutor-income [data-tone="minimum"] { color: var(--color-success); }
 .income-chart__point[data-tone="maximum"] { fill: var(--brand-accent-red); }

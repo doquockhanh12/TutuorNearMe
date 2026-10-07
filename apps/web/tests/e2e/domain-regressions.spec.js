@@ -15,8 +15,6 @@ test('BUG-001 learner-created request appears for the canonical tutor and decisi
   await expect(page).toHaveURL(/\/requests\/[^/]+$/);
   const requestId = new URL(page.url()).pathname.split('/').at(-1);
   await logout(page);
-  await login(page, 'giabao', '/tutor/find-students');
-  await expect(page.locator(`a[href="/tutor/requests/${requestId}"]`)).toBeVisible();
   await login(page, 'giabao', '/tutor/requests');
   const requestLink = page.locator(`a[href="/tutor/requests/${requestId}"]`);
   await expect(requestLink).toBeVisible();

@@ -271,6 +271,10 @@
   margin-bottom: var(--space-4);
 }
 
+.lesson-refund-label { display: block; margin-top: var(--space-3); margin-bottom: var(--space-1); font-weight: 700; }
+.lesson-modal-dialog #lesson-refund-reason { width: 100%; }
+.one-click-refund-btn:disabled { opacity: .55; cursor: not-allowed; }
+
 .lesson-section-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;

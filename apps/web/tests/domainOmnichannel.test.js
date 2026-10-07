@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validOfferProposals } from './offerTestHelpers.js';
 import {
   createDemoState,
   restoreDemoState,
@@ -226,8 +227,8 @@ test('OMNI-008: Tutor payout request and admin processing', () => {
 
 test('OMNI-009: Marketplace class posting, bidding, and proposal selection', () => {
   const state = createDemoState(now);
-  const learner = { id: 'demo-learner', fullName: 'Nguyễn Minh Anh' };
-  const tutor = { id: 'mai-anh', fullName: 'Nguyễn Mai Anh', university: 'ĐH Bách Khoa', rating: 4.8, tier: 'pro' };
+  const learner = { ...state.users.find(u => u.id === 'demo-learner'), role: 'learner' };
+  const tutor = { ...state.users.find(u => u.id === 'demo-tutor'), role: 'tutor' };
 
   // 1. Post class
   const postRes = createClassPost(state, learner, {
@@ -238,7 +239,7 @@ test('OMNI-009: Marketplace class posting, bidding, and proposal selection', () 
     learningGoal: 'Luyện thi kiểm tra 1 tiết',
   });
   assert.ok(postRes.postId);
-  const postedState = postRes.state;
+  const postedState = moderateClassPost(postRes.state, postRes.postId, 'approved');
   const newPost = postedState.classPosts.find((p) => p.id === postRes.postId);
   assert.equal(newPost.subject, 'Hóa học');
   assert.equal(newPost.status, 'open');
@@ -260,7 +261,8 @@ test('OMNI-009: Marketplace class posting, bidding, and proposal selection', () 
   const selectRes = selectTutorProposal(bidState, learner.id, bidRes.proposalId);
   assert.ok(selectRes.state);
   const selectedPost = selectRes.state.classPosts.find((p) => p.id === postRes.postId);
-  assert.equal(selectedPost.status, 'matched');
+  assert.equal(selectedPost.status, 'awaiting_deposit');
+  assert.ok(selectRes.threadId);
   assert.equal(selectRes.state.proposals.find((p) => p.id === bidRes.proposalId).status, 'selected');
 });
 
@@ -290,7 +292,7 @@ test('OMNI-010: Direct chat message, custom offer, and in-chat acceptance', () =
 
   // 3. Respond offer (Accept) -> holds 600,000 into escrow
   const initialAvailable = offerState.wallets['demo-learner'].availableBalance;
-  const acceptedState = respondInChatOffer(offerState, offerMsg.id, 'accepted', learner);
+  const acceptedState = respondInChatOffer(offerState, offerMsg.id, 'accepted', learner, { proposals: validOfferProposals(offerState, 2, now) }, now);
   const updatedOfferMsg = acceptedState.messages.find((m) => m.id === offerMsg.id);
   assert.equal(updatedOfferMsg.offerData.status, 'accepted');
   assert.equal(acceptedState.wallets['demo-learner'].availableBalance, initialAvailable - 600000);
@@ -324,6 +326,8 @@ test('OMNI-012: Progressive lesson cancellation rules', () => {
   const state = createDemoState(now);
   const targetLesson = state.lessons[0];
   const fee = targetLesson.sessionFee || 200000;
+  const hold = holdEscrowDeposit(state, { learnerId: 'demo-learner', tutorId: 'demo-tutor', lessonId: targetLesson.id, amount: fee, feePerSession: fee, sessionCount: 1 });
+  Object.assign(state, hold.state);
 
   // Case A: Learner cancels >= 24h -> 100% refund, 0% compensation, availability restored
   const cancel24h = cancelDomainLessonWithPenalty(state, targetLesson.id, 'learner', 26, 'Bận việc gia đình');
@@ -375,7 +379,7 @@ test('OMNI-014: Omnichannel actions strictly preserve the 9 requests invariant (
   s = addDomainLocation(s, { name: 'Quận mới' });
   s = updateDomainSystemSettings(s, { platformFeePercent: 10 });
   s = depositToWallet(s, 'demo-learner', 100000);
-  s = createClassPost(s, { id: 'demo-learner' }, { subject: 'Lớp mới' }).state;
+  s = createClassPost(s, { id: 'demo-learner', role: 'learner' }, { subject: 'Lớp mới' }).state;
   s = recordSafetyEvent(s, { action: 'checkin' });
 
   assert.equal(s.requests.length, 9, 'Omnichannel actions must NEVER mutate or alter the 9 canonical requests');

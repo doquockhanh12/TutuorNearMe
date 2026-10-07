@@ -37,12 +37,13 @@ test('Appeals share one persisted entity across user/admin, preserve state, reje
   assert.deepEqual(created.state.lessons, state.lessons);
   assert.ok(submitAppeal(created.state, tutor, input, now).error);
   assert.equal(selectAppeals(created.state, tutor)[0].id, selectAppeals(created.state, admin)[0].id);
-  assert.equal(selectAppeals(created.state, state.users.find(u => u.id === 'demo-learner')).length, 0);
+  assert.equal(selectAppeals(created.state, state.users.find(u => u.id === 'demo-learner'))[0].id, created.id, 'Reporter can independently respond to the same appeal');
+  assert.equal(selectAppeals(created.state, { id: 'isolated-unrelated-account', role: 'learner' }).length, 0, 'Unrelated accounts cannot access either party evidence');
   assert.ok(reviewAppeal(created.state, tutor, created.id, 'accepted', 'Đã đối chiếu', now).error);
   assert.ok(reviewAppeal(created.state, admin, created.id, 'accepted', '', now).error);
   const result = reviewAppeal(created.state, admin, created.id, 'accepted', 'Chấp nhận giải trình sau khi đối chiếu bằng chứng.', now);
   assert.equal(result.state.appeals[0].status, 'accepted');
-  // Review does not silently revoke a warning or lift suspension with no approved policy.
+  // An accepted review alone must not silently apply enforcement actions without explicit action confirmation.
   assert.deepEqual(result.state.users, state.users);
   const restored = restoreDemoState({ getItem: key => key === DOMAIN_STORAGE_KEY ? JSON.stringify(result.state) : null }, now);
   assert.deepEqual(restored.appeals, result.state.appeals);
@@ -54,4 +55,15 @@ test('Appeals also accept a real local image evidence payload, reject oversized/
   assert.ok(submitAppeal(state, tutor, { ...input, evidence: [file] }, now).id);
   assert.ok(submitAppeal(state, tutor, { ...input, evidence: [{ ...file, data: 'data:text/html;base64,aGVsbG8=' }] }, now).error);
   assert.ok(submitAppeal(state, tutor, { ...input, evidence: [{ ...file, data: 'data:image/png;base64,' + 'A'.repeat(800000) }] }, now).error);
+});
+
+test('UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections', () => {
+  const state = seed(), tutor = state.users.find(u => u.id === 'demo-tutor'), admin = state.users.find(u => u.role === 'admin');
+  const review = state.reviews[0];
+  state.issues.find(i => i.id === input.issueId).relatedReviewId = review.id;
+  const created = submitAppeal(state, tutor, input, now);
+  const result = reviewAppeal(created.state, admin, created.id, 'accepted', 'Đối chiếu bằng chứng xác nhận đánh giá cần ẩn.', now, { hideReviewId: review.id, confirmed: true });
+  assert.equal(result.state.reviews.find(r => r.id === review.id).status, 'hidden');
+  assert.equal(result.state.reviews.find(r => r.id === review.id).moderationStatus, 'hidden');
+  assert.deepEqual(result.state.reviews.filter(r => r.id !== review.id), state.reviews.filter(r => r.id !== review.id));
 });

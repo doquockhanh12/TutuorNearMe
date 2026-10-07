@@ -14,7 +14,11 @@ test.describe('New Admin User Journey & UX Polish QA', () => {
 
     // Verify summary stat cards exist and have values
     const statCards = page.locator('.admin-summary .stat-item');
-    await expect(statCards).toHaveCount(4);
+    await expect(statCards).toHaveCount(9);
+    for (const label of ['Gia sư trên hệ thống', 'Người dùng hoạt động', 'Đánh giá gửi về', 'Sự cố & khiếu nại', 'Số dư Ký quỹ Escrow', 'Tin đăng tìm gia sư', 'Doanh thu phí sàn', 'Kháng cáo đang mở', 'Cảnh báo SOS']) {
+      await expect(statCards.filter({ hasText: label })).toHaveCount(1);
+      await expect(statCards.filter({ hasText: label }).locator('strong')).not.toBeEmpty();
+    }
 
     // Verify approvals table has sticky header and clean layout
     await expect(page.locator('.admin-table--approvals th').first()).toHaveText('Gia sư');
@@ -26,7 +30,7 @@ test.describe('New Admin User Journey & UX Polish QA', () => {
     // 390px Mobile
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('.workspace-topbar__menu')).toBeVisible();
-    await expect(page.locator('.admin-summary .stat-item')).toHaveCount(4);
+    await expect(page.locator('.admin-summary .stat-item')).toHaveCount(9);
   });
 
   test('ADM-QA-002: New Admin operates /admin/tutors with instant search, tabs, drawer & feedback banner', async ({ page }) => {
@@ -108,11 +112,18 @@ test.describe('New Admin User Journey & UX Polish QA', () => {
 
     // Toggle suspend
     await page.locator('.admin-drawer-actions').getByRole('button', { name: /Khóa tài khoản/ }).click();
+    const confirmation = page.getByRole('dialog', { name: 'Khóa tài khoản', exact: true });
+    await expect(confirmation).toBeVisible();
+    await confirmation.getByLabel('Lý do quyết định').fill('Tạm khóa để đối chiếu báo cáo và bằng chứng đã tiếp nhận.');
+    await confirmation.getByRole('button', { name: 'Xác nhận khóa tài khoản', exact: true }).click();
+    await expect(confirmation).toHaveCount(0);
 
     // Feedback banner appears
     const banner = page.locator('.admin-feedback-banner');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('Đã tạm khóa tài khoản');
+    const suspended = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).users.find(user => user.id === 'demo-learner'));
+    expect(suspended.status).toBe('suspended');
   });
 
   test('ADM-QA-004: New Admin operates /admin/reviews, checks 7 columns & approval/hide actions', async ({ page }) => {

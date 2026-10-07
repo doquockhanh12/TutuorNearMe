@@ -231,7 +231,7 @@ export default function MessagesPage() {
           <div className="chat-safety-warning-banner" role="alert">
             <ShieldAlert className="safety-warning-icon" size={22} aria-hidden="true" />
             <div className="safety-warning-content">
-              <strong>CẢNH BÁO:</strong> Mọi thỏa thuận chuyển khoản ngoài sàn sẽ <strong>MẤT TOÀN BỘ BẢO HIỂM HOÀN TIỀN 100%</strong>. TutorNearMe miễn trừ mọi trách nhiệm khi giao dịch ngoài hệ thống.
+              <strong>CẢNH BÁO AN TOÀN:</strong> Không chuyển khoản ngoài nền tảng. Ký quỹ ở đây chỉ là mô phỏng frontend; <strong>không chuyển tiền thật</strong> trong bản demo.
             </div>
           </div>
 

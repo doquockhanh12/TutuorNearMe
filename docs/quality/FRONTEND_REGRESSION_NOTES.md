@@ -538,3 +538,171 @@ Responsive QA: 1440/1024/390px, phone/lesson modal bounds, no accidental page ov
 Red evidence exists for cross-role inbox, Learner Complete button, status tone/reject feedback, identity, fee, pending count, past sessions, account isolation/profile propagation, metadata discovery, completion eligibility, missing-field presentation, phone focus and mobile request text width. BUG-003 code normalization and BUG-007 geography were already changed by prerequisites before their independent tests; those tests provide green regression coverage without an invented red result.
 
 Known boundaries: legacy Requests/Lessons with unknown account ownership retain null rather than invented identities; illustrative review/income/progress data remains explicitly mock. Newly registered Tutor has no inferred teaching format/rating/experience; current registration lacks a teaching-format field, so full booking of that new profile is deferred rather than fabricating Online/Tại nhà. Saved availability stays date-specific and does not recur automatically into future weeks. No new screens/Admin/Maps expansion/backend work in this batch.
+
+## Master completion — prevention rules (2026-10-06)
+
+This later user-approved batch supersedes the earlier no-Admin/new-flow restriction, without replacing the approved fixture or scheduling/Income invariants. Per-ID observed RED/GREEN evidence is preserved in [Learner log](completion-learner-log.md), [Tutor log](completion-tutor-log.md), [Tutor completion verification](TUTOR_COMPLETION_VERIFICATION.md), [Admin log](completion-admin-log.md) and [configuration log](config-completion-log.md). These logs cover UI-COMP-L01–L18, T01–T10, A01–A11 and runtime configuration propagation; they are execution evidence, not new product authority.
+
+- Private posts, schedules, threads, bids and direct notifications must be selected by actual account/participant IDs. A role match, anonymous fallback or historical display name grants no ownership.
+- Offer acceptance requires concrete future sessions and funds before one atomic runtime update. Candidate selection alone must not book Lessons or debit a wallet. Cross-role browser tests must use the actual negotiation/deposit journey.
+- Wallet IDs are account IDs; Lesson/availability/Income IDs are public Tutor IDs. Linked escrow allocations settle once, not the whole course when only one Lesson completes. No linked escrow means no invented financial compensation.
+- Modal QA covers focus/ESC/return focus, title versus close-control bounds, every field and the internally scrolled bottom at all widths. Check widget hit targets and actual readable text/control bounds; document overflow alone is insufficient.
+- UI cancellation preview uses the same Lesson date/time as the domain action. No separate preset hour control may claim a different refund from the applied result.
+- Pure feature tests are not regression RED. Wrong role/label selection, historical-completed reschedule setup, ambiguous offer preview text, or HMR invalidation during an open modal are test/environment failures, not invented product regressions. Preserve meaningful assertions when correcting setup.
+- Final browser acceptance runs on a built preview with source writes frozen. Development hot reload while a modal is open can invalidate its provider and must not be confused with stable runtime behavior.
+- QR, SMS/GPS/SOS, room and share-trip UI must clearly disclose local simulation. Do not contact a bank, emergency hotline or external delivery service during QA.
+
+## UI-COMP-D01 — Secondary Tutor escrow account mapping
+
+### Symptom
+A paid offer for an existing non-primary Tutor created an escrow with an undefined Tutor account ID.
+### Root cause
+Offer creation read profile.accountId directly although approved users can map their public profile through user.tutorProfileId.
+### Invariant
+Resolve both canonical account→profile and profile→account mappings; never create a duplicate profile or wallet to mask an absent direct field.
+### Regression test
+`apps/web/tests/completionCommerce.test.js` — `UI-COMP-D01 secondary Tutor offer preserves canonical wallet account mapping`. RED CONFIRMED: undefined versus user-tutor-active-2; targeted green observed. Browser account-scoping coverage remains required at final checkpoint.
+### Files affected
+commerce.js, DemoDomainContext.jsx.
+### Prevention
+Use the shared profileForTutor/accountForTutor resolution boundary for identity ownership and wallet settlement.
+### Date / context
+2026-10-06 — Master completion, no commit.
+
+## UI-COMP-D02 — Missing reschedule selection
+
+### Symptom
+Confirming reschedule without a proposal could throw while reading proposal.date.
+### Root cause
+Date parsing ran before the domain validated that a selection existed.
+### Invariant
+Incomplete selections return a visible validation result without throwing or mutating Lesson/Request/escrow.
+### Regression test
+`apps/web/tests/completionCommerce.test.js` — `UI-COMP-D02 missing reschedule selection returns validation without throwing`. RED CONFIRMED TypeError; targeted green observed. The Learner flow suite separately verifies an actual reschedule preserves IDs/fee and updates the open detail.
+### Files affected
+learning.js.
+### Prevention
+Validate optional date/minute payloads before constructing scheduling projections.
+### Date / context
+2026-10-06 — Master completion, no commit.
+
+## UI-COMP-A12 — Appeal review visibility
+
+### Symptom
+An accepted appeal hid a review in one status field while the Admin moderation projection still marked it approved.
+### Root cause
+The appeal action updated status but omitted moderationStatus.
+### Invariant
+Confirmed appeal actions update the same linked Review and preserve consistent status across moderation projections; unrelated reviews stay unchanged.
+### Regression test
+`apps/web/tests/appeals.test.js` — `UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections`; RED CONFIRMED approved versus hidden, green observed. Browser: `admin-completion-flows.spec.js` — `APPEAL-MASTER hide_review requires confirmation and changes only the linked entity`.
+### Files affected
+appeals.js.
+### Prevention
+Reuse the canonical moderation representation when another flow changes Review visibility.
+### Date / context
+2026-10-06 — user-approved confirmed demo reversal, no commit.
+
+## UI-COMP-A13 — Empty table text clipped on mobile
+
+### Symptom
+The Kháng cáo empty-state sentence was cut off at 390px even though the page itself had no horizontal overflow.
+### Root cause
+The sentence occupied a colspan in an intentionally horizontally scrollable wide table.
+### Invariant
+An empty-state explanation is fully readable at the initial scroll position; it must not require scrolling an empty data table.
+### Regression test
+`apps/web/tests/e2e/admin-polish-completion.spec.js` — `UI-COMP-A13 mobile appeal empty state is readable without scrolling a blank table`; RED CONFIRMED right edge633>390, targeted green observed.
+### Files affected
+AdminAppealsPage.jsx.
+### Prevention
+Put table-level empty explanations in a bounded sibling outside the horizontal scroll surface. Review actual screenshots and text bounds, not only document.scrollWidth.
+### Date / context
+2026-10-06 — screenshot QA finding, no commit.
+
+## UI-COMP-A14 — Warning feedback diverged from configuration
+
+### Symptom
+With suspension threshold1, a second warning correctly suspended the account but feedback still displayed2/3 and omitted the suspension outcome.
+### Root cause
+The domain consumed configuration while the UI hard-coded a threshold of3.
+### Invariant
+Warning feedback and enforcement derive from the same current configured threshold.
+### Regression test
+`apps/web/tests/e2e/admin-polish-completion.spec.js` — `UI-COMP-A14 warning feedback uses saved suspension threshold`; RED CONFIRMED2/3 versus expected suspension; targeted rerun 1 passed in 8.1s.
+### Files affected
+AdminIssuesPage.jsx, useAdminDomain.js.
+### Prevention
+Do not duplicate business thresholds in success/error copy or independent UI conditions.
+### Date / context
+2026-10-06 — Master configuration propagation, no commit.
+
+## UI-COMP-S01 — Shared mobile notifications
+
+### Symptom
+The notification panel extended beyond the mobile viewport in Tutor/Admin. In Learner, clicking the bell inside the public mobile menu immediately hid the menu and its notification panel.
+### Root cause
+The absolutely positioned panel assumed a desktop trigger position. Public mobile navigation closed on every click, including non-navigation notification actions.
+### Invariant
+All three shells expose a readable, bounded notification panel. Menu dismissal follows navigation/logout, not every nested button action. ESC closes the panel and returns focus to its trigger.
+### Regression test
+`apps/web/tests/e2e/admin-polish-completion.spec.js` — `UI-COMP-S01 admin mobile notification panel stays inside viewport`, corresponding `giabao` and `minhanh` cases. RED CONFIRMED: negative left bounds in Admin/Tutor and hidden Learner panel on built preview. Final targeted preview run: 3 passed in 6.0s.
+### Files affected
+NotificationBell.jsx, PublicChrome.jsx.
+### Prevention
+Test shared popovers inside each actual role shell, including an opened mobile navigation menu. Clamp the panel to viewport bounds and keep nested interactive actions separate from navigation dismissal.
+### Date / context
+2026-10-06 — Master final browser review; no commit.
+
+## UI-COMP-S02 — Floating widget covered part of a mobile action
+
+### Symptom
+The mobile chat launcher covered the upper-right part of the post-class Next control. The first follow-up only checked the button's horizontal middle line and passed, leaving the screenshot finding unresolved. Further browser checks reproduced intersections with footer links and readable wallet copy. Final screenshot review caught a31×42px intersection with the separate wallet fee badge even after the paragraph assertion passed.
+### Root cause
+A fixed launcher position intersected the form. A one-dimensional hit-target sample missed the button's upper area.
+### Invariant
+Important control areas accept their own clicks at initial render and after scrolling/changing steps. The closed launcher must also leave readable main text, explanatory badges and footer navigation unobscured. Modal overlays retain priority over the background launcher.
+### Regression test
+`apps/web/tests/e2e/floating-chat-layout.spec.js` — five cases covering the primary action, scrolling/changing form step, footer navigation and wallet paragraph/badge at390×844/900. Initial middle-line test: NO INDEPENDENT RED — not reproduced by that insufficient sample. Expanded two-dimensional sample: RED CONFIRMED, false hit-target result; footer and wallet intersections were subsequently observed RED. Earlier checkpoint:5 passed in37.0s. Final badge assertion independently observed RED on the built preview at390×900; after adding the explanatory badge to the placement boundary, all5 passed in17.8s. Logs: `apps/web/playwright-report/floating-badge-red.log`, `floating-badge-green.log`. The step assertion initially used an incorrect heading; corrected to the rendered text while preserving step completion and all hit-target assertions. Screenshots were reviewed in addition to geometric and click-target assertions.
+### Files affected
+FloatingChatWidget.jsx, chat.css, floating-chat-layout.spec.js.
+### Prevention
+Inspect screenshots and `elementFromPoint` across the top, middle and bottom of controls, including near their right edge. Check readable paragraphs, separately bounded explanatory badges and footer links, not only the primary action. A paragraph assertion does not cover its adjacent badge. On mobile, position the compact launcher clear of visible controls/text/badges and recompute when scrolling, resizing, fonts settle or content changes. Do not dismiss a visual overlap finding solely because the center remains clickable or page overflow passes.
+### Date / context
+2026-10-07 — final Master QA follow-up; no commit.
+
+Final compiled verification after the badge fix: full Chromium suite190/190 passed in8.3m, including both390×844/900 badge assertions. The fresh390×900 screenshot measured0px overlap and a4px gap, with no console/page errors. [Final report](MASTER_UI_COMPLETION_REPORT.md) preserves the earlier incomplete visual coverage rather than hiding it behind the final green result.
+
+## CANCEL-COMP-01 / CANCEL-COMP-02 — Cancellation rules follow Master and runtime configuration
+
+### Symptom
+Tutor cancellation at least 24 hours ahead added a warning; later cancellation warnings ignored the saved accumulated-warning suspension threshold.
+### Root cause
+The cancellation action applied an unconditional warning and only considered the under-two-hour suspension branch.
+### Invariant
+At least 24 hours ahead means no warning/suspension. Two to below 24 hours means one warning with the canonical configured threshold; below two hours suspends for reconciliation. Refund/compensation only settles the linked Lesson allocation once.
+### Regression test
+`apps/web/tests/cancellationCompletion.test.js` — `CANCEL-COMP-01 Tutor cancellation at least 24 hours ahead adds no warning or suspension` and `CANCEL-COMP-02 late Tutor cancellation applies the configured warning threshold`. Genuine RED warning count2 versus1 and active versus suspended; immediate targeted GREEN recorded in [cancellation log](cancellation-completion-log.md). `tests/e2e/cancellation-completion.spec.js` exercises both outcomes plus the new confirmed no-show flow. Own browser suite: 6 passed; affected checkbox/responsive rerun: 3 passed at1440/1024/390.
+### Files affected
+demoDomain.js, DemoDomainContext.jsx, LessonLearningRecord.jsx, TutorTimetable.jsx.
+### Prevention
+Keep cancellation timing, enforcement and the displayed preview at the same domain boundary. New no-show is an explicitly confirmed attendance action after the actual start; it must not fabricate completed-Lesson Income or money without linked escrow. Do not use new-feature test failures as fake regression RED.
+### Date / context
+2026-10-07 — user-approved Master completion; no commit.
+
+## INCOME-COMP-003 — Income chart retained a decorative normal-point color
+
+### Symptom
+Normal Income chart points remained amber after the approved Master palette integration, although PRODUCT_SPEC requires Tutor blue; maximum/minimum points use their separate semantic treatments.
+### Root cause
+The normal-point CSS used a decorative accent token. The original browser test also hard-coded the historical amber/red RGB values, obscuring the distinction between a stale test expectation and the actual normal-point defect.
+### Invariant
+Normal points use current Tutor blue, maximum points use the current red token, and minimum points use success. Equal extrema remain normal. Palette updates must not change numeric Income projections or lesson eligibility.
+### Regression test
+`apps/web/tests/e2e/income.spec.js` — `INCOME-COMP-003 Tutor sidebar Income shows derived October summary, six-month values and exact eligible details`. Assertions resolve the approved semantic CSS tokens rather than historical RGB constants; all month/value/detail assertions remain intact. **RED CONFIRMED** after correcting the test to PRODUCT_SPEC: expected blue rgb(37,99,235), actual amber rgb(245,158,11). One-line CSS fix; related Income browser suite **7 passed in37.8s**. Evidence: `apps/web/playwright-report/income-semantic-red/` and `income-semantic-green/`.
+### Files affected
+features/tutor/income.css; tests/e2e/income.spec.js.
+### Prevention
+Check chart states against current semantic design roles, not only whether the chart renders. When a palette changes, prove stale test expectations against approved product/design requirements before updating them; never change amounts, fixtures or domain assertions to obtain green.
+### Date / context
+2026-10-07 — final Master full-suite follow-up; no commit.

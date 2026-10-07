@@ -220,3 +220,20 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+.tutor-find__class-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: var(--border-default); }
+.tutor-find__class-action-buttons { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.tutor-find__report-success { display: flex; align-items: flex-start; gap: 8px; padding: 14px 18px; border: 1px solid var(--status-success); border-radius: var(--radius-md); background: var(--status-success-bg); color: var(--text-primary); }
+.tutor-find__report-success svg { flex-shrink: 0; color: var(--status-success); }
+.tutor-find__report-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.tutor-find__report-heading h2 { margin: 0; font-size: 1.35rem; line-height: 1.4; min-width: 0; }
+.tutor-find__report-heading .icon-button { flex-shrink: 0; }
+.tutor-find__report-dialog p { margin: 0; font-size: .95rem; }
+.tutor-find__report-context { color: var(--text-muted); overflow-wrap: anywhere; }
+.tutor-find__report-dialog form { display: grid; gap: 12px; }
+.tutor-find__report-dialog label { font-weight: 700; }
+.tutor-find__report-error { color: var(--status-danger); }
+.tutor-find__report-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+@media (max-width: 767px) {
+  .tutor-find__report-dialog { padding: 20px; }
+  .tutor-find__class-action-buttons { justify-content: flex-start; }
+}

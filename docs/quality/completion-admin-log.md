@@ -36,3 +36,13 @@
 ## Appeals feature (not regression RED)
 - Tests written before UI integration. Two-party evidence shares the existing evidence form; actions require explicit confirmation and root-owned domain validation.
 - Test locator correction: use combobox role for escrow control; generic getByLabel also matched textarea content containing the same words. Product assertions unchanged.
+- Full linked verdict recheck: refund/disburse/split + uploaded-card preview: 4 passed (43.0s). Seed escrow has no Lesson link, so feature tests intentionally link the existing escrow and existing canonical Lesson in deterministic setup; production never guesses an unrelated escrow. Split uses canonical partially_refunded status and asserts exact 50% refund.
+- Two-party browser journey: 1 passed (13.9s), Tutor submission → Learner evidence response → Admin sees both independent submissions.
+- Account reason UI validation/status work, but missing central suspension audit exposed by the new log assertion; root owns its fix.
+
+## Admin projections and current-test alignment
+- Shared financial selector subtracts per-Lesson settled allocations from held escrow and sums actual settlement platform fees without double counting. Dashboard and Finance use the same projection.
+- Dashboard now reads canonical live Lessons, adds earned platform revenue/open appeals/SOS counts; matching SOS event+notification is one incident.
+- Dashboard browser metric test passed (24.0s).
+- Legacy unit test correction (approved Master behavior): valid canonical roles and actual moderation gates; fee tier derives from completed Lessons and profile performance, not actor flags; no invented 99% punctuality; selection waits for deposit without money/Lesson mutation; reporter can respond while an unrelated account remains denied.
+- Targeted `node --test tests/adminOmnichannel.test.js tests/appeals.test.js tests/marketplaceBidding.test.js`: 25 passed, 0 failed, 0 skipped, 1036.48ms.

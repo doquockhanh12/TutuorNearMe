@@ -340,7 +340,8 @@
 
 /* VietQR Modal specifics */
 .vietqr-modal-header {
-  margin-bottom: var(--space-5);
+    margin-bottom: var(--space-5);
+    padding-right: 36px;
 }
 
 .vietqr-modal-title {
@@ -394,7 +395,11 @@
   border-radius: 8px;
   margin: 0 auto;
   display: block;
-}
+  }
+
+.vietqr-demo-code { color: var(--brand-primary); aspect-ratio: 1; }
+.wallet-amount-error { color: var(--status-danger); font-weight: 700; }
+.vietqr-simulate-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
 .vietqr-brand-badge {
   display: flex;

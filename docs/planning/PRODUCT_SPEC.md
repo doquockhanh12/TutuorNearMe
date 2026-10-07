@@ -3,7 +3,7 @@
 ## Implementation priority và policy Figma
 
 - **Active core batch:** hoàn thiện Learner/Tutor vertical slice theo latest user requirements, current behavior, PRODUCT_SPEC, ARCHITECTURE và React hiện tại. Learner/Tutor Figma chỉ historical/reference evidence; không tự restore structure cũ. Parity chỉ áp dụng cho màn/phần user yêu cầu rõ.
-- **Admin:** dashboard, users, tutors, reviews, issues và appeals đã có implementation frontend; subject/location/settings/logs vẫn là future phase. Admin Figma vẫn là active structural reference cho future Admin work cho đến khi user duyệt Admin structure/reference mới; appearance dùng current TutorNearMe visual system.
+- **Master completion batch:** Learner/Tutor marketplace, negotiation, shared Lesson/escrow/wallet, safety và Admin classes/finance/catalog/settings/logs được user cho phép hoàn thiện. Tất cả vẫn mô phỏng frontend. Admin Figma là active structural evidence ở phần tương thích với Master/current React; không tự phục hồi old Learner/Tutor structure.
 - Chi tiết thứ tự nguồn theo role tại AGENTS.md; Figma không tự thay runtime architecture hoặc tạo trạng thái Implemented.
 
 ## Learner / Parent — behavior hiện hành
@@ -80,8 +80,7 @@ Yêu cầu cũ về server validation, API error handling, server logging và ro
 Theo yêu cầu user ngày 2026-10-03, Tutor workspace bổ sung `/tutor/map` để xem các lớp đang chờ trên bản đồ minh họa và mở yêu cầu tương ứng. Chỉ dùng mock/local state; vị trí, khoảng cách là dữ liệu demo. Nhà cung cấp Maps API và quy tắc matching thật vẫn UNKNOWN, chưa triển khai.
 
 - Map thật, geocoding, tọa độ thực và distance matching/ranking nâng cao. Landing, Learner map và Tutor map hiện chỉ có bản đồ **minh họa local state**; không dùng map API.
-- Realtime chat, learning packages, payment, student-card verification tự động.
-- Notification và những màn System Settings, Logs/Permissions chỉ khi được ưu tiên sau core.
+- Realtime chat, thanh toán/ngân hàng thật, GPS/SMS, xác minh thẻ sinh viên tự động và backend permissions. Các flow chat/gói học/wallet/notification hiện chỉ chạy trong shared frontend demo state.
 
 Nếu tính năng mới không hỗ trợ trực tiếp core flow, ghi vào backlog trước khi triển khai.
 
@@ -94,8 +93,8 @@ Nếu tính năng mới không hỗ trợ trực tiếp core flow, ghi vào back
 | Ưu tiên | Việc cần theo dõi |
 |---|---|
 | Active core batch | Hoàn thiện Learner/Tutor vertical slice theo current behavior và screen inventory; responsive/visual QA; Auth V4 mock frontend flow đã implement. |
-| Admin remaining phase | Giữ product flow/inventory cho subject/location/settings/logs chưa triển khai; operational screens đã có không đồng nghĩa toàn bộ Admin completed. |
-| Sau core | Map thật, verification mở rộng, chat, gói học, distance matching; không tự đưa vào prototype. |
+| Master completion | Classes/Finance/Subjects/Locations/Settings/Logs đã có React routes; tiếp tục kiểm nghiệm flow và responsive, không coi nhãn Production trong Master là chứng nhận production. |
+| Sau prototype | Map thật, verification tự động, realtime chat, payment, distance matching và backend permissions. |
 | Quyết định nghiệp vụ còn mở | Role/auth model, request/lesson lifecycle, tutor approval và location model: chỉ mô phỏng state UI cho đến khi user chốt. |
 | Bàn giao môn học | Requirement, user flow, wireframe/UI design, GitHub repository, slide, demo URL. |
 
@@ -121,7 +120,7 @@ Các quyết định còn mở không phải chỉ thị triển khai backend. C
 - Tutor Dashboard header/greeting/profile summary dùng canonical identity; pending total dùng toàn bộ owned pending requests, cards có thể hiển thị subset. Functional Income dùng shared completed Lessons theo spec bên dưới; progress vẫn là demo illustration.
 - Fresh demo/test state seed từ canonical fixture. Legacy keys chỉ migration/compatibility; không xóa key cũ hoặc dùng làm source chính khi v1 tồn tại. Tests reset deterministic clock/state riêng cho mỗi case.
 - Tutor đăng ký mới chỉ có dữ liệu user đã nhập; không tự invent rating/experience/formats/levels. Existing profile screen cho chỉnh levels và timetable cho lưu availability. Chưa có input teaching format cho Tutor mới; không thêm màn mới để giải quyết trong batch này.
-- Không thay routes/screen IDs, không triển khai Planned screens, Admin, Maps mở rộng hoặc backend. Regression invariants/test pointers nằm trong docs/quality/FRONTEND_REGRESSION_NOTES.md.
+- Giới hạn không mở rộng Admin của Phase B 2026-10-04 đã được Master completion batch mới supersede. Vẫn giữ IDs, approved fixture và invariant scheduling/Income; không mở rộng backend hoặc Maps thật. Regression invariants/test pointers nằm trong docs/quality/FRONTEND_REGRESSION_NOTES.md.
 
 ## Tutor Income — implemented
 
@@ -138,7 +137,18 @@ Các quyết định còn mở không phải chỉ thị triển khai backend. C
 - Dashboard: cột trái đặt **Kiểm duyệt hồ sơ** phía trên **Cần theo dõi / Báo cáo & sự cố**; cột phải giữ lớp học và đánh giá. Khi chuyển một cột trên màn nhỏ, nhóm hồ sơ/báo cáo hiển thị trước, rồi tới lớp học/đánh giá.
 - Cả hai tài khoản trong đối soát có nút **Lịch sử báo cáo**: xem báo cáo đã gửi, tổng cảnh cáo đã nhận, lý do, ngày/người xử lý và sự cố liên quan nếu dữ liệu đã có. Không suy warning từ việc chỉ bị báo cáo, không invent lịch sử còn thiếu.
 - Learner/Tutor tự gửi tại `/appeals`, chọn đúng sự cố mà mình là bên bị báo cáo; lý do tố cáo oan/hiểu nhầm/hoàn cảnh cần thông cảm, giải trình tối thiểu 20 ký tự, bằng chứng (link hoặc ảnh/PDF), mô tả nguồn và cam kết trung thực bắt buộc. Gửi trùng hồ sơ đang xem xét bị chặn.
-- Admin tiếp nhận tại `/admin/appeals`, tìm/lọc và đọc hồ sơ/bằng chứng trong drawer, chuyển đang xem xét hoặc chấp nhận/không chấp nhận cùng căn cứ phản hồi bắt buộc. Người gửi chỉ thấy hồ sơ của mình và xem kết quả sau reload.
+- Admin tiếp nhận tại `/admin/appeals`, tìm/lọc và đối chiếu giải trình/bằng chứng độc lập của hai bên. Hai bên liên quan có quyền đọc/bổ sung hồ sơ; account không liên quan không có quyền. Kết quả/căn cứ được lưu sau reload.
 - Account suspended có lối xác thực giới hạn dành riêng cho kháng cáo; không unlock Learner/Tutor workspace. Shared login/auth guard chính giữ behavior cũ.
-- Acceptance là kết quả xem xét kháng cáo, không tự hủy cảnh cáo hay mở khóa. Policy tác động lên warning/suspension và kiểm chứng bằng chứng thật vẫn UNKNOWN/chưa triển khai.
+- Theo phê duyệt Master, khi chấp nhận kháng cáo Admin có thể chọn mở khóa, giảm đúng cảnh cáo liên quan, hoàn/giải ngân/chia 50/50 đúng ký quỹ của Lesson hoặc ẩn review liên quan. Những hành động này bắt buộc xác nhận demo rõ ràng và ghi audit; acceptance không chọn hành động vẫn giữ nguyên enforcement. Không kiểm chứng bằng chứng thật trên server.
+
+## Master completion — behavior frontend hiện hành
+
+- Post mới chờ Admin duyệt trước khi lên Tutor marketplace. Bốn budget modes giữ dữ liệu thật người dùng nhập; trường tiền không áp dụng giữ null. Học thử là 45 phút theo quyết định user.
+- Chọn ứng viên mở đúng conversation và trạng thái awaiting_deposit. Đồng ý offer phải có đủ concrete future sessions 45/90 phút nằm trọn lịch rảnh, cùng Request ID và linked Lessons. Hold tiền, booking và offer decision là một domain action; không tạo lớp/khấu trừ tiền khi dữ liệu hoặc số dư không hợp lệ.
+- Wallet keyed account ID; Lessons keyed public Tutor ID. Mỗi Lesson dùng fee snapshot và allocation trong bundle escrow. Complete confirmed/upcoming giải ngân đúng allocation một lần; không giải ngân escrow khác hoặc mint compensation khi thiếu linked escrow.
+- Learner đổi lịch trước ít nhất 24 giờ, giữ Lesson/Request/fee/escrow IDs. Hủy dựa trên giờ bắt đầu thực tế: ≥24h hoàn 100%, 2–<24h hoàn 50%, <2h không hoàn. Tutor hủy luôn hoàn Learner: ≥24h không cảnh cáo; 2–<24h ghi một cảnh cáo và áp dụng ngưỡng khóa đã cấu hình; <2h tạm khóa để đối soát. Tutor có thể xác nhận Learner vắng mặt từ giờ bắt đầu của confirmed/upcoming Lesson, bắt buộc lý do và xác nhận demo; kết quả cancelled/learner_no_show, chỉ bồi thường 100% allocation ký quỹ liên kết đúng buổi và đúng một lần. Không có ký quỹ liên kết thì không tự sinh tiền. Completed/cancelled không có hủy/complete/no-show lần nữa.
+- Tài liệu/bài tập lưu nội dung file local tối đa 500KB/tệp, 3 tệp; tiến độ/ghi chú/review hai chiều thuộc đúng shared Lesson. Review chỉ sau completed, một lần mỗi bên. Gia hạn 4/8/12 buổi dùng fee đã thỏa thuận và concrete sessions mới.
+- QR Wallet là minh họa local, đếm ngược và nạp demo sau 3 giây; không tạo mã chuyển tiền ngân hàng thật. SOS cần giữ 3 giây, chỉ ghi event/notification nội bộ; share-trip không có GPS hoặc secure link/backend. Báo cáo tin đáng ngờ gửi đúng class/account tới Admin, không tự kết luận vi phạm.
+- Tier/fee hiện tại derive từ completed Lessons, rating, punctuality đã có; thiếu metric giữ unknown, không tự invent 99%. Income gross vẫn derive Lesson.sessionFee; wallet net/compensation derive escrow settlements.
+- Cả ba shell dùng shared notification UI; Help mở private support conversation. Dữ liệu được persist trong canonical frontend domain, không realtime hoặc cross-device.
 - Frontend-only: file lưu nội dung trong demo storage, không server upload. Tối đa 3 bằng chứng; mỗi tệp 500 KB, tổng 1 MB. Không tuyên bố dữ liệu đã xác minh hoặc application đã đủ production security.

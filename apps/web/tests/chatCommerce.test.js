@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validOfferProposals } from './offerTestHelpers.js';
 import {
   createDemoState,
   sendChatMessage,
@@ -106,7 +107,7 @@ test('CHAT-003: Accepting custom offer triggers escrow deposit hold and deducts 
   const initialTxCount = offerState.escrowTransactions.length;
 
   // 2. Accept offer as learner
-  const acceptedState = respondInChatOffer(offerState, offerMsg.id, 'accepted', learner);
+  const acceptedState = respondInChatOffer(offerState, offerMsg.id, 'accepted', learner, { proposals: validOfferProposals(offerState, 4, now) }, now);
 
   // Message status updated
   const updatedMsg = acceptedState.messages.find((m) => m.id === offerMsg.id);
@@ -162,7 +163,7 @@ test('CHAT-004: Declining custom offer marks status declined without escrow dedu
   assert.equal(declinedState.escrowTransactions.length, initialTxCount);
 });
 
-test('CHAT-005: BUG-010 9 requests invariant is strictly preserved across all chat commerce operations', () => {
+test('CHAT-005: accepted offer preserves nine seed Requests and adds the shared paid Request', () => {
   let state = createDemoState(now);
   const learner = { id: 'demo-learner', fullName: 'Minh Anh', role: 'learner' };
   const tutor = { id: 'demo-tutor', fullName: 'Gia Bảo', role: 'tutor' };
@@ -193,9 +194,10 @@ test('CHAT-005: BUG-010 9 requests invariant is strictly preserved across all ch
 
   // Step 3: Accept custom offer (triggers escrow hold)
   const offer1Msg = state.messages.at(-1);
-  state = respondInChatOffer(state, offer1Msg.id, 'accepted', learner);
-  assert.equal(state.requests.length, 9, 'Preserved after custom offer accepted & escrow held');
-  assert.deepEqual(state.requests.map((r) => r.id), CANONICAL_REQUEST_IDS);
+  state = respondInChatOffer(state, offer1Msg.id, 'accepted', learner, { proposals: validOfferProposals(state, 3, now) }, now);
+  assert.equal(state.requests.length, 10, 'Paid offer creates one shared Request');
+  assert.deepEqual(state.requests.slice(0, 9).map((r) => r.id), CANONICAL_REQUEST_IDS);
+  assert.equal(state.lessons.filter(l => l.requestId === state.requests.at(-1).id).length, 3);
 
   // Step 4: Send another custom offer and decline it
   state = sendInChatOffer(state, 'thread-001', tutor, {
@@ -205,13 +207,13 @@ test('CHAT-005: BUG-010 9 requests invariant is strictly preserved across all ch
     sessionFee: 350000,
     scheduleSummary: 'Thứ 4 & Thứ 6',
   });
-  assert.equal(state.requests.length, 9, 'Preserved after second offer sent');
-  assert.deepEqual(state.requests.map((r) => r.id), CANONICAL_REQUEST_IDS);
+  assert.equal(state.requests.length, 10, 'Sending another offer does not create a Request');
+  assert.deepEqual(state.requests.slice(0, 9).map((r) => r.id), CANONICAL_REQUEST_IDS);
 
   const offer2Msg = state.messages.at(-1);
   state = respondInChatOffer(state, offer2Msg.id, 'declined', learner);
-  assert.equal(state.requests.length, 9, 'Preserved after offer declined');
-  assert.deepEqual(state.requests.map((r) => r.id), CANONICAL_REQUEST_IDS);
+  assert.equal(state.requests.length, 10, 'Declining another offer does not create a Request');
+  assert.deepEqual(state.requests.slice(0, 9).map((r) => r.id), CANONICAL_REQUEST_IDS);
 });
 
 test('CHAT-006: Seed fixture contains initial chat threads and messages with custom offer', () => {

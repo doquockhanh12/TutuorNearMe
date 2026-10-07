@@ -19,6 +19,7 @@ import { TutorShell } from './TutorPages.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
+import { selectTutorTier } from '../domain/commerce.js';
 import '../learner/wallet.css';
 
 const POPULAR_BANKS = [
@@ -36,7 +37,11 @@ const POPULAR_BANKS = [
 
 export default function TutorWallet() {
   const { user } = useDemoAuth();
-  const { wallets, payoutRequests, tutorId, requestPayout } = useDemoDomain();
+  const domain = useDemoDomain();
+  const { wallets, payoutRequests, tutorId, requestPayout } = domain;
+  const tier = selectTutorTier(domain, tutorId);
+  const feePercent = tier.feePercent;
+  const payoutPercent = 100 - feePercent;
 
   // Wallets belong to accounts, while lessons use the public Tutor profile ID.
   const tutorWalletKey = user?.id;
@@ -93,7 +98,7 @@ export default function TutorWallet() {
   return (
     <TutorShell
       title="Ví & Rút tiền"
-      subtitle="Quản lý thù lao giảng dạy sau trừ 10% phí sàn, tiền bồi thường hủy lịch và yêu cầu rút tiền về ngân hàng."
+      subtitle={`Quản lý thù lao giảng dạy, tiền bồi thường hủy lịch và yêu cầu rút tiền về ngân hàng. Phí sàn hiện tại của bạn: ${feePercent}%.`}
     >
       <div className="wallet-page">
         {/* Balance Cards */}
@@ -143,10 +148,10 @@ export default function TutorWallet() {
                 {totalEarnings.toLocaleString('vi-VN')} đ
               </div>
               <div className="escrow-shield-badge" style={{ background: '#ecfdf5', color: '#059669' }}>
-                <CheckCircle2 size={14} /> Đã khấu trừ 10% phí nền tảng TutorNearMe
+                <CheckCircle2 size={14} /> Thù lao đã ghi nhận sau phí nền tảng TutorNearMe
               </div>
               <p className="wallet-card-desc" style={{ marginTop: '10px' }}>
-                Bao gồm thù lao các buổi dạy đã hoàn tất (90% giá gói) và tiền đền bù khi học viên hủy lịch (50% hoặc 100%).
+                Bao gồm thù lao các buổi dạy đã hoàn tất và tiền đền bù khi học viên hủy lịch. Với danh hiệu hiện tại, bạn thực nhận {payoutPercent}% sau phí sàn {feePercent}%; giao dịch cũ giữ mức phí đã ghi nhận.
               </p>
             </div>
           </div>
@@ -171,7 +176,7 @@ export default function TutorWallet() {
                 className={`wallet-tab-btn ${activeTab === 'earnings' ? 'is-active' : ''}`}
                 onClick={() => setActiveTab('earnings')}
               >
-                Thù lao dạy học (90%)
+                Thù lao dạy học
               </button>
               <button
                 type="button"
@@ -230,7 +235,7 @@ export default function TutorWallet() {
                         <td>
                           {tx.type === 'lesson_disbursed' && (
                             <span style={{ color: 'var(--status-success)', fontWeight: 700 }}>
-                              <ArrowDownLeft size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> Thù lao buổi học (90%)
+                              <ArrowDownLeft size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> Thù lao buổi học
                             </span>
                           )}
                           {tx.type === 'cancellation_compensation' && (

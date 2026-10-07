@@ -46,6 +46,43 @@ export default function FloatingChatWidget() {
   const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || 'thread-001');
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef(null);
+  const launcherRef = useRef(null);
+  const [launcherBottom, setLauncherBottom] = useState(24);
+
+  useEffect(() => {
+    if (isOpen || !user || location.pathname === '/messages') return;
+    let active = true;
+    const positionLauncher = () => {
+      if (!active) return;
+      const launcher = launcherRef.current;
+      if (!launcher || window.innerWidth > 768) { setLauncherBottom(24); return; }
+      const box = launcher.getBoundingClientRect();
+      const controls = [...document.querySelectorAll('button, a, input, select, textarea, main p, main h1, main h2, main h3, main h4, main small, main strong, main dt, main dd, main .escrow-shield-badge')]
+        .filter(control => !control.closest('.floating-chat-container'))
+        .map(control => control.getBoundingClientRect())
+        .filter(rect => rect.width && rect.height && rect.right > box.left - 4 && rect.left < box.right + 4
+          && rect.bottom > 16 && rect.top < window.innerHeight);
+      let top = window.innerHeight - 24 - box.height;
+      for (let attempt = 0; attempt < controls.length; attempt++) {
+        const collision = controls.find(rect => rect.top < top + box.height + 4 && rect.bottom > top - 4);
+        if (!collision) break;
+        top = collision.top - box.height - 4;
+      }
+      setLauncherBottom(Math.max(24, window.innerHeight - Math.max(16, top) - box.height));
+    };
+    positionLauncher();
+    document.fonts.ready.then(positionLauncher);
+    window.addEventListener('scroll', positionLauncher, true);
+    window.addEventListener('resize', positionLauncher);
+    const observer = new MutationObserver(positionLauncher);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      active = false;
+      observer.disconnect();
+      window.removeEventListener('scroll', positionLauncher, true);
+      window.removeEventListener('resize', positionLauncher);
+    };
+  }, [isOpen, user?.id, location.pathname]);
 
   // Calculate total unread messages
   const totalUnread = chatThreads.reduce((sum, th) => {
@@ -84,7 +121,7 @@ export default function FloatingChatWidget() {
   };
 
   return (
-    <aside className="floating-chat-container" aria-label="Widget nhắn tin nhanh">
+    <aside className="floating-chat-container" style={{ bottom: launcherBottom }} aria-label="Widget nhắn tin nhanh">
       {/* Floating Popup Window */}
       {isOpen && (
         <div className="floating-chat-window" role="dialog" aria-label="Hộp thoại nhắn tin">
@@ -177,6 +214,7 @@ export default function FloatingChatWidget() {
 
       {/* Floating Action Button (FAB) */}
       <button
+        ref={launcherRef}
         type="button"
         className="floating-chat-fab"
         onClick={() => setIsOpen(!isOpen)}

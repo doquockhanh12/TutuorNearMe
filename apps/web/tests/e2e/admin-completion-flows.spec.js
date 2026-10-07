@@ -111,3 +111,37 @@ test('ADMIN-MASTER dashboard counts each SOS incident once and derives outstandi
   await expect(page.locator('.stat-item').filter({ hasText: 'Số dư Ký quỹ Escrow' })).toContainText(pending.toLocaleString('vi-VN'));
   await expect(page.locator('.stat-item').filter({ hasText: 'Doanh thu phí sàn' })).toContainText((escrow.feePerSession * .1).toLocaleString('vi-VN'));
 });
+
+for (const action of ['unsuspend', 'reduce_warning', 'hide_review']) {
+  test(`APPEAL-MASTER ${action} requires confirmation and changes only the linked entity`, async ({ page }) => {
+    const state = createDemoState(fixedTime);
+    const issue = state.issues.find(i => i.id === 'ISSUE-105');
+    const account = state.users.find(u => u.id === 'demo-tutor');
+    const review = state.reviews[0];
+    if (action === 'unsuspend') account.status = 'suspended';
+    issue.relatedReviewId = review.id;
+    const priorCount = account.warningCount;
+    state.appeals = [{ id: 'appeal-account-audit', issueId: issue.id, accountId: account.id, reason: 'wrongful', content: 'Đề nghị đối chiếu lại hồ sơ, cảnh cáo và đánh giá liên quan tới sự cố.', truthful: true,
+      evidence: [{ kind: 'link', url: 'https://example.org/account-proof', description: 'Bằng chứng demo phục vụ xét hồ sơ.' }], status: 'pending', createdAt: fixedTime.toISOString() }];
+    await resetDemo(page, { state });
+    await login(page, 'admin', '/admin/appeals');
+    await page.getByRole('button', { name: 'Xem kháng cáo appeal-account-audit' }).click();
+    await page.getByRole('combobox', { name: /^Kết quả xem xét/ }).selectOption('accepted');
+    await page.getByLabel('Căn cứ / phản hồi').fill('Đã đối chiếu bằng chứng độc lập và xác nhận xử lý đúng đối tượng liên quan.');
+    if (action === 'hide_review') await page.getByRole('combobox', { name: /^Đánh giá liên quan/ }).selectOption(review.id);
+    else {
+      await page.getByRole('combobox', { name: /^Xử lý tài khoản/ }).selectOption(action);
+      if (action === 'reduce_warning') await page.getByRole('combobox', { name: /^Cảnh cáo cần xem xét/ }).selectOption(account.warnings.find(w => w.issueId === issue.id).id);
+    }
+    await page.getByRole('button', { name: 'Lưu kết quả', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Xác nhận áp dụng demo', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Xác nhận áp dụng demo', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Đã lưu');
+    const updated = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));
+    if (action === 'unsuspend') expect(updated.users.find(u => u.id === account.id).status).toBe('active');
+    else if (action === 'reduce_warning') expect(updated.users.find(u => u.id === account.id).warningCount).toBe(priorCount - 1);
+    else expect(updated.reviews.find(r => r.id === review.id).moderationStatus).toBe('hidden');
+    await page.goto('/admin/logs');
+    await expect(page.locator('tbody')).toContainText('APPEAL_DECISION');
+  });
+}

@@ -99,7 +99,7 @@ export function reviewAppeal(state, actor, id, status, note, now = new Date(), a
   if (actions.hideReviewId) {
     const review = state.reviews.find(r => r.id === actions.hideReviewId && (r.id === issue.relatedReviewId || (issue.relatedLessonId || issue.lessonId) && r.lessonId === (issue.relatedLessonId || issue.lessonId)));
     if (!review) return { error: 'Đánh giá không thuộc sự cố.' };
-    next = { ...next, reviews: next.reviews.map(r => r.id === review.id ? { ...r, status: 'hidden' } : r) };
+    next = { ...next, reviews: next.reviews.map(r => r.id === review.id ? { ...r, status: 'hidden', moderationStatus: 'hidden' } : r) };
   }
   return { state: { ...next, appeals: next.appeals.map(a => a.id === id ? { ...a, status, reviewNote: note.trim(), actions: structuredClone(actions), appliedActions: structuredClone(actions), reviewedBy: actor.id, reviewedAt: now.toISOString() } : a), auditLogs: [{ id: `audit-appeal-${id}-${status}`, actorId: actor.id, role: 'admin', action: 'APPEAL_DECISION', targetId: id, createdAt: now.toISOString(), details: note }, ...next.auditLogs] } };
 }

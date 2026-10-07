@@ -21,12 +21,15 @@ import {
   submitTutorReviewOfLearner,
 } from '../src/features/domain/demoDomain.js';
 import { selectAdminStats, selectAdminOverview } from '../src/features/domain/useAdminDomain.js';
+import { getBookableRanges, isFutureSession } from '../src/data/tutorSchedule.js';
+import { bookableSessions } from '../src/features/learner/profileSelection.js';
 
 const referenceDate = new Date('2026-10-06T08:00:00+07:00');
 
 test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual Bidding, Chat Negotiation, and In-Chat Escrow Hold', () => {
   let state = createDemoState(referenceDate);
   const initialRequestsCount = state.requests.length;
+  const initialRequestIds = state.requests.map(r=>r.id);
   assert.equal(initialRequestsCount, 9, 'Initial canonical requests must be 9');
 
   // --- Step 1: Learner (demo-learner) posts a class ---
@@ -58,6 +61,7 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   // --- Step 3: Tutor 1 (demo-tutor - Standard 10% fee) submits Proposal ---
   const tutor1 = {
     id: 'demo-tutor',
+    role: 'tutor',
     fullName: 'Trần Gia Bảo',
     university: 'ĐH Sư phạm TP.HCM',
     rating: 4.9,
@@ -79,12 +83,18 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   // --- Step 4: Tutor 2 (tutor-thu-trang - Top-Rated 7% fee) submits competitive Proposal ---
   const tutor2 = {
     id: 'tutor-thu-trang',
+    role: 'tutor',
     fullName: 'Lê Thu Trang',
     university: 'ĐH Ngoại Thương',
     rating: 5.0,
     verified: true,
     tier: 'top_rated',
   };
+  // Controlled runtime setup exercises the real tier rule, rather than trusting
+  // a presentation-only account tier flag. Public fixture values stay untouched.
+  const topProfile=state.profiles.find(p=>p.id==='thu-trang');
+  topProfile.accountId=tutor2.id;topProfile.rating=5;topProfile.punctualityRate=99;
+  state.lessons.push(...Array.from({length:30},(_,i)=>({id:`test-tier-completed-${i}`,tutorId:topProfile.id,status:'completed',date:'2026-09-01'})));
   const prop2Result = submitTutorProposal(state, tutor2, {
     classPostId: postResult.postId,
     proposedFee: 280000,
@@ -102,18 +112,25 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   assert.equal(updatedPost.proposalCount, 2);
 
   // --- Step 5: Learner opens chat with Tutor 1 to negotiate ---
-  const threadId = state.chatThreads[0]?.id || 'thread-1';
+  const selected=selectTutorProposal(state,learner.id,prop1Result.proposalId);
+  assert.ok(selected.threadId,'Selecting a candidate opens its private negotiation thread');
+  state=selected.state;
+  assert.equal(state.classPosts.find(p=>p.id===postResult.postId).status,'awaiting_deposit','Selection waits for escrow, not an already matched class');
+  const threadId = selected.threadId;
   state = sendChatMessage(state, threadId, learner, 'Chào thầy Gia Bảo, em muốn trao đổi lịch học cụ thể trước khi cọc.');
   const lastMsg = state.messages[state.messages.length - 1];
   assert.equal(lastMsg.senderId, learner.id);
   assert.equal(lastMsg.text, 'Chào thầy Gia Bảo, em muốn trao đổi lịch học cụ thể trước khi cọc.');
 
   // --- Step 6: Tutor sends Custom Offer Card in chat (4 sessions * 300k = 1.2M Escrow) ---
+  const proposals=bookableSessions(getBookableRanges(state.availability,state.lessons,'quoc-bao'),45).filter(p=>isFutureSession(p,referenceDate)).slice(0,4);
+  assert.equal(proposals.length,4,'Four concrete future bookable sessions are required');
   state = sendInChatOffer(state, threadId, tutor1, {
     subject: 'Toán 10 Nâng cao',
     grade: 'Lớp 10',
     sessionsCount: 4,
     sessionFee: 300000,
+    proposals,
     scheduleDesc: 'Thứ 3 và Thứ 5 hàng tuần',
   });
   const offerMsg = state.messages.find((m) => m.type === 'custom_offer' && m.offerData.totalAmount === 1200000);
@@ -125,7 +142,7 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   assert.ok(state.wallets[learner.id].availableBalance >= 1500000, 'Learner wallet must have >= 1.5M');
 
   // --- Step 8: Learner clicks "Đồng ý & Đặt cọc ngay" on Custom Offer ---
-  state = respondInChatOffer(state, offerMsg.id, 'accepted', learner);
+  state = respondInChatOffer(state, offerMsg.id, 'accepted', learner, {proposals}, referenceDate);
   const acceptedOfferMsg = state.messages.find((m) => m.id === offerMsg.id);
   assert.equal(acceptedOfferMsg.offerData.status, 'accepted');
 
@@ -135,17 +152,17 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   assert.ok(heldEscrowTx, 'Escrow transaction held for 1.2M must exist');
 
   // --- Step 9: Learner formally selects Tutor 1's Proposal on Marketplace ---
-  const selResult = selectTutorProposal(state, learner.id, prop1Result.proposalId);
-  state = selResult.state;
   const finalPost = state.classPosts.find((cp) => cp.id === postResult.postId);
   assert.equal(finalPost.status, 'matched', 'Class post must transition to matched');
   const finalProp1 = state.proposals.find((p) => p.id === prop1Result.proposalId);
   const finalProp2 = state.proposals.find((p) => p.id === prop2Result.proposalId);
-  assert.equal(finalProp1.status, 'selected', 'Chosen proposal must be selected');
+  assert.equal(finalProp1.status, 'matched', 'Chosen proposal must be linked after escrow acceptance');
   assert.equal(finalProp2.status, 'rejected', 'Other proposal must be rejected');
 
   // Strict invariant BUG-010 check
-  assert.equal(state.requests.length, 9, 'Requests count strictly unchanged');
+  assert.equal(state.requests.length, initialRequestsCount+1, 'Accepted offer creates one new shared request');
+  assert.deepEqual(state.requests.filter(r=>initialRequestIds.includes(r.id)).map(r=>r.id),initialRequestIds,'All nine approved seed requests remain');
+  assert.equal(state.lessons.filter(l=>l.requestId===heldEscrowTx.requestId).length,4,'Four linked canonical lessons are created');
 });
 
 test('E2E-J2: Multi-Account Journey 2 – Tutor Safety Shield Tracking, Lesson Completion, Escrow Disbursement, and Bank Payout', () => {
@@ -284,6 +301,9 @@ test('E2E-J3: Multi-Account Journey 3 – Emergency SOS Alert, Progressive Late 
     },
     ...state.lessons,
   ];
+  const fundedPenalty=holdEscrowDeposit(state,{learnerId,tutorId,lessonId:sampleLessonId,amount:200000,subject:'Toán lớp 10',sessionCount:1,feePerSession:200000});
+  assert.ok(fundedPenalty.state,'Cancellation compensation must settle real linked escrow');
+  state=fundedPenalty.state;
 
   // Case 1: Cancel > 24h before -> 100% refund, 0 penalty
   const sAfter26h = cancelDomainLessonWithPenalty(state, sampleLessonId, 'learner', 26, 'Bận việc gia đình');

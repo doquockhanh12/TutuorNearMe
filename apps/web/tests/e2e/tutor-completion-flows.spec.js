@@ -20,6 +20,16 @@ test('TUTOR-FLOW Help opens a private canonical Admin support conversation',asyn
   await expect(page.locator('main')).toContainText(/hỗ trợ/i);
 });
 
+test('TUTOR-FLOW Wallet fee labels follow the same earned tier as bidding',async({page})=>{
+  const state=createDemoState(fixedTime);const profile=state.profiles.find(p=>p.id==='quoc-bao');
+  profile.rating=4.9;profile.punctualityRate=99;
+  const count=state.lessons.filter(l=>l.tutorId===profile.id&&l.status==='completed').length;
+  for(let i=count;i<30;i++)state.lessons.push({id:`test-tier-${i}`,tutorId:profile.id,status:'completed',date:'2026-09-01'});
+  await resetDemo(page,{state});await login(page,'giabao','/tutor/wallet');
+  await expect(page.locator('main')).toContainText('7%');
+  await expect(page.locator('main')).toContainText('93%');
+});
+
 test('TUTOR-FLOW share trip opens a functional local demo view and stays within mobile bounds', async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await resetDemo(page); await login(page,'giabao','/tutor/timetable');
@@ -91,11 +101,17 @@ for(const width of [1440,1024,390])test(`TUTOR-QA all connected Tutor screens an
     expect(await page.evaluate(()=>document.documentElement.scrollWidth),path).toBeLessThanOrEqual(width);
     await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-${path.replaceAll('/','-')}.png`,fullPage:true});
     if(path==='timetable'){
-      for(const timeline of await page.locator('.weekly-timeline__scroll').all())await timeline.evaluate(el=>{el.scrollTop=el.scrollHeight;el.scrollLeft=el.scrollWidth;});
+      const timelines=page.locator('.weekly-timeline-scroll');await expect(timelines).toHaveCount(1);
+      for(const timeline of await timelines.all()){
+        await timeline.evaluate(el=>{el.scrollTop=el.scrollHeight;el.scrollLeft=el.scrollWidth;});
+        expect(await timeline.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThanOrEqual(1);
+      }
       await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-timetable-end.png`,fullPage:true});
       await page.getByRole('button',{name:'Chia sẻ buổi dạy',exact:true}).first().click();
       const dialog=page.getByRole('dialog');const bounds=await dialog.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
+      const heading=await dialog.getByRole('heading',{level:2}).boundingBox();const close=await dialog.getByRole('button',{name:'Đóng cửa sổ'}).boundingBox();
+      expect(heading.x+heading.width,'Share title must not extend under close target').toBeLessThanOrEqual(close.x);
       await page.screenshot({path:`playwright-report/completion-tutor/qa/${width}-share-modal.png`});
       await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
     }

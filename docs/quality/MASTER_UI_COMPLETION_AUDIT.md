@@ -1,5 +1,7 @@
 # Kiểm duyệt Master UI Completion — 06/10/2026
 
+> Báo cáo này bảo tồn audit trước khi sửa. Implementation và kết quả kiểm thử mới nằm tại [MASTER_UI_COMPLETION_REPORT.md](MASTER_UI_COMPLETION_REPORT.md); các RED/history bên dưới không phải trạng thái acceptance mới.
+
 ## Kết luận
 
 **Chưa đạt tiêu chí nghiệm thu của `MASTER_UI_COMPLETION_PLAN.md`; chưa thể gọi giao diện/luồng mới là production-ready.**

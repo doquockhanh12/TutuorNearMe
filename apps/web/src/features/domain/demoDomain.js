@@ -1,3 +1,4 @@
+import { reconcileSubjectCatalog, hasUploadedStudentCard } from './configuration.js';
 import { demoReferenceData as fixture } from '../../data/demoReferenceData.js';
 import { linkedEscrow, settleEscrow, accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, selectTutorTier } from './commerce.js';
 import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, subtractRange, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
@@ -468,7 +469,7 @@ export function createDemoState(now = new Date()) {
     issues: seed.issues || [],
     appeals: [],
     nextAppealNumber: 1,
-    subjects: structuredClone(defaultSubjects),
+    subjects: reconcileSubjectCatalog(structuredClone(defaultSubjects), defaultSubjects),
     locations: structuredClone(defaultLocations),
     systemSettings: structuredClone(defaultSystemSettings),
     auditLogs: structuredClone(defaultAuditLogs),
@@ -552,7 +553,7 @@ function reconcileLessonSeed(state) {
     issues: [...issueMap.values()],
     lessons,
     availability: subtractLessons(state.availability || [], lessons),
-    subjects: state.subjects || structuredClone(defaultSubjects),
+    subjects: reconcileSubjectCatalog(state.subjects || structuredClone(defaultSubjects), defaultSubjects),
     locations: state.locations || structuredClone(defaultLocations),
     systemSettings: state.systemSettings || structuredClone(defaultSystemSettings),
     auditLogs: state.auditLogs || structuredClone(defaultAuditLogs),
@@ -649,6 +650,7 @@ export function approveTutor(state, tutorId) {
     status: 'approved',
     rejectionReason: null,
     approvedAt: target.approvedAt || nowIso,
+    verified: hasUploadedStudentCard(target) || Boolean(target.verified),
   };
 
   const accountId = target.accountId || target.id;
@@ -1272,15 +1274,15 @@ export function createClassPost(state, learnerUser, postData) {
     learnerId: learnerUser.id,
     learnerName: learnerUser.fullName || 'Học viên',
     subject: postData.subject,
-    grade: postData.grade || 'Cấp 2',
+    grade: postData.grade || '',
     format: postData.format || 'offline',
-    location: postData.location || 'TP. Hồ Chí Minh',
+    location: postData.location || '',
     address: postData.address || '',
     scheduleDesc: postData.scheduleDesc || 'Thương lượng',
     budgetMode: postData.budgetMode || 'fixed',
-    budgetAmount: Number.isFinite(Number(postData.budgetAmount)) ? Number(postData.budgetAmount) : (Number.isFinite(Number(postData.maxBudget)) ? Number(postData.maxBudget) : 200000),
-    minBudget: Number.isFinite(Number(postData.minBudget)) ? Number(postData.minBudget) : 200000,
-    maxBudget: Number.isFinite(Number(postData.maxBudget)) ? Number(postData.maxBudget) : (Number.isFinite(Number(postData.budgetAmount)) ? Number(postData.budgetAmount) : 300000),
+    budgetAmount: postData.budgetMode === 'negotiable' || postData.budgetAmount == null || postData.budgetAmount === '' ? null : Number(postData.budgetAmount),
+    minBudget: postData.budgetMode !== 'range' || postData.minBudget == null || postData.minBudget === '' ? null : Number(postData.minBudget),
+    maxBudget: !['range', 'max'].includes(postData.budgetMode) || postData.maxBudget == null || postData.maxBudget === '' ? null : Number(postData.maxBudget),
     trialLessonRequested: Boolean(postData.trialLessonRequested),
     learningGoal: postData.learningGoal || '',
     proposals: structuredClone(postData.proposals || []),
@@ -1499,7 +1501,7 @@ export function triggerLessonSOS(state, { lessonId, tutorId, note, emergencyCont
     tutorId: tutorId || null,
     action: 'sos',
     timestamp: nowIso,
-    location: 'Vị trí khẩn cấp đã gửi SMS',
+    location: 'Tín hiệu nội bộ demo; không truy cập GPS hoặc gửi SMS',
     note: note || 'BÁO ĐỘNG SOS KHẨN CẤP ĐÃ KÍCH HOẠT!',
     emergencyContact: emergencyContact || 'Hotline 113',
   };
@@ -1533,14 +1535,28 @@ export function cancelDomainLessonWithPenalty(state, lessonId, cancelledByRole, 
   const escrow = linkedEscrow(state, lessonId);
   const refundRatio = cancelledByRole === 'tutor' || hours >= 24 ? 1 : hours >= 2 ? .5 : 0;
   let next = escrow ? settleEscrow(state, escrow.id, { lessonId, refundRatio, compensation: true, reason, now }) : state;
-  if (cancelledByRole === 'tutor') {
+  if (cancelledByRole === 'tutor' && hours < 24) {
     const accountId = accountForTutor(state, lesson.tutorId);
     const warning = { id: 'warning-' + lessonId, reason: reason || 'Cancelled lesson', warnedAt: now.toISOString(), warnedBy: 'system' };
-    next = { ...next, users: next.users.map(u => u.id === accountId ? { ...u, warningCount: (u.warningCount || 0) + 1, warnings: [...(u.warnings || []), warning], ...(hours < 2 ? { status: 'suspended' } : {}) } : u) };
+    next = { ...next, users: next.users.map(u => u.id === accountId ? { ...u, warningCount: (u.warningCount || 0) + 1, warnings: [...(u.warnings || []), warning], ...(hours < 2 || (u.warningCount || 0) + 1 > (state.systemSettings?.autoSuspendThreshold ?? 3) ? { status: 'suspended' } : {}) } : u) };
   }
   next = { ...next, lessons: next.lessons.map(l => l.id === lessonId ? { ...l, status: 'cancelled', cancelledAt: now.toISOString(), cancelledByRole, cancelReason: reason || '' } : l) };
   if (hours >= 2) next.availability = normalizeRanges([...next.availability, { id: 'restored-' + lessonId, tutorId: lesson.tutorId, date: lesson.date, start: lesson.start, end: lesson.end }]);
   return next;
+}
+
+// Attendance resolution is a confirmed local demo action, distinct from a future cancellation.
+export function markDomainLearnerNoShow(state, lessonId, actor, { confirmed = false, reason = '' } = {}, now = new Date()) {
+  const lesson = state.lessons.find(l => l.id === lessonId);
+  if (!confirmed || actor?.role !== 'tutor' || actor.appealOnly || !lesson || !canCompleteLesson(lesson)
+    || accountForTutor(state, lesson.tutorId) !== actor.id) return { error: 'Xác nhận buổi học thuộc gia sư và vẫn đang diễn ra hoặc sắp diễn ra.' };
+  const start = new Date(lesson.date + 'T00:00:00'); start.setMinutes(lesson.start);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(now.getTime()) || now < start) return { error: 'Chỉ ghi nhận người học vắng mặt sau giờ bắt đầu thực tế.' };
+  const escrow = linkedEscrow(state, lessonId);
+  let next = escrow ? settleEscrow(state, escrow.id, { lessonId, refundRatio: 0, compensation: true, reason: reason.trim() || 'Người học vắng mặt (demo)', now }) : state;
+  const settled = next !== state;
+  next = { ...next, lessons: next.lessons.map(l => l.id === lessonId ? { ...l, status: 'cancelled', cancelledAt: now.toISOString(), cancelledByRole: 'learner', cancellationCode: 'learner_no_show', cancelReason: reason.trim() || 'Người học vắng mặt (demo)' } : l) };
+  return { ok: true, state: next, settled };
 }
 
 // Two-Way Reviews

@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, CheckCircle2, XCircle, Clock, BookOpen, Calendar } from 'lucide-react';
 import OfferSessionPicker from './OfferSessionPicker.jsx';
+import useDialogFocus from '../../hooks/useDialogFocus.js';
+import { proposalLabel } from '../../data/tutorSchedule.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 
@@ -33,6 +36,8 @@ export default function CustomOfferCard({
   const isLearner = propIsLearner !== undefined ? propIsLearner : (user?.role === 'learner' || !user);
   const [selected, setSelected] = useState([]);
   const [error, setError] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const confirmRef = useDialogFocus(() => setConfirmOpen(false), confirmOpen);
   const thread = domain?.chatThreads?.find(item => item.id === msgItem?.threadId);
   const tutor = domain?.profiles?.find(profile => profile.id === thread?.tutorId || profile.accountId === thread?.tutorId);
 
@@ -41,6 +46,7 @@ export default function CustomOfferCard({
     if (!action || !msgId) return;
     const result = action(msgId, decision, { proposals: offer.proposals?.length ? offer.proposals : selected });
     setError(result?.error || '');
+    setConfirmOpen(false);
   };
 
   const sessionsCount = Number(offer.sessionsCount || 1);
@@ -105,7 +111,7 @@ export default function CustomOfferCard({
             {totalAmount.toLocaleString('vi-VN')} đ
           </div>
           <p className="custom-offer-escrow-highlight__note">
-            Bảo vệ 100% hoàn tiền bởi TutorNearMe Escrow Shield. Tiền chỉ giải ngân sau khi buổi học hoàn thành.
+            Ký quỹ demo được xử lý theo buổi học và chính sách hủy. Không có tiền hoặc giao dịch ngân hàng thật.
           </p>
         </div>
 
@@ -117,7 +123,7 @@ export default function CustomOfferCard({
             <button
               type="button"
               className="btn-accept-offer"
-              onClick={() => handleRespond('accepted')}
+              onClick={() => setConfirmOpen(true)}
             >
               <CheckCircle2 size={16} aria-hidden="true" /> Đồng ý & Đặt cọc ngay
             </button>
@@ -150,6 +156,7 @@ export default function CustomOfferCard({
           </div>
         )}
       </div>
+      {confirmOpen && createPortal(<div className="custom-offer-modal-overlay" onClick={() => setConfirmOpen(false)}><div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Xác nhận đặt cọc" onClick={event => event.stopPropagation()}><div className="custom-offer-modal__form"><h3>Xác nhận đặt cọc</h3><p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p><strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong><ul>{(offer.proposals?.length ? offer.proposals : selected).map(session => <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>)}</ul><p>Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.</p><button type="button" className="button button--secondary" onClick={() => setConfirmOpen(false)}>Quay lại</button><button type="button" className="button button--primary" onClick={() => handleRespond('accepted')}>Xác nhận đặt cọc</button></div></div></div>, document.body)}
     </div>
   );
 }

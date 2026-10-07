@@ -23,8 +23,8 @@ Learner/Tutor ưu tiên current implementation/behavior; Figma chỉ historical/
 | L13 | Bản đồ gia sư gần bạn | Approved demo extension | Implemented `/learner/map`; vị trí/khoảng cách minh họa |
 | L14 | Đăng tin lớp học mới | Yes (Omnichannel) | Implemented `/learner/post-class`; bộ điều khiển ngân sách 4 chế độ, học thử |
 | L15 | Quản lý lớp & So sánh gia sư | Yes (Omnichannel) | Implemented `/learner/my-classes`; so sánh đa chiều ứng viên gia sư |
-| L16 | Lịch học & Phòng học Online | Yes (Omnichannel) | Implemented `/learner/schedule`; Google Meet, tài liệu/bài tập, hủy phạt luỹ tiến & hoàn tiền 100% |
-| L17 | Ví học viên & Ký quỹ Escrow | Yes (Omnichannel) | Implemented `/learner/wallet`; VietQR Napas 247 đếm ngược 04:59, két ký quỹ an toàn |
+| L16 | Lịch học & Phòng học Online | Yes (Omnichannel) | Implemented `/learner/schedule`; phòng học demo, file/tiến độ, hủy/đổi lịch, linked refund, review và gia hạn 4/8/12 |
+| L17 | Ví học viên & Ký quỹ Escrow | Yes (Omnichannel) | Implemented `/learner/wallet`; QR minh họa local đếm ngược và nạp demo sau 3 giây, không chuyển tiền thật |
 
 L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng/viền/bo góc. Các trang app dùng LearnerHeader có avatar/username, chuông thông báo và Đăng xuất.
 
@@ -33,7 +33,7 @@ L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng
 | ID | Screen | MVP | Trạng thái / route |
 |---|---|---|---|
 | T01 | Login | Yes | Shared `/login`, không role selector |
-| T02 | Register / Onboarding | Yes | `/tutor/register`; onboarding mở rộng còn backlog |
+| T02 | Register / Onboarding | Yes | `/tutor/register`; checklist động trong Dashboard, upload hai mặt thẻ tại profile |
 | T03 | Dashboard | Yes | Implemented `/tutor/dashboard` |
 | T04 | Edit Tutor Profile | Yes | Implemented `/tutor/profile` |
 | T05 | Subject Settings | Yes | Tích hợp T04; quản trị danh mục trong `/admin/subjects` |
@@ -44,19 +44,19 @@ L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng
 | T10 | Request Detail | Yes | Implemented `/tutor/requests/:id` |
 | T11 | Accept / Reject State | Yes | Action trong dashboard/request/detail |
 | T12 | Confirmed Schedule / Lessons | Yes | Lesson theo ngày/giờ cụ thể, chung `/tutor/timetable` với T08 |
-| T13 | Lesson Detail & Tutor Safety Shield | Yes (Omnichannel) | Modal chi tiết lớp; Safety Shield (Moving/Check-in/Check-out, SOS 113, Chia sẻ link chuyến đi) |
+| T13 | Lesson Detail & Tutor Safety Shield | Yes (Omnichannel) | Modal; Moving/Check-in/Check-out, giữ SOS 3s nội bộ demo; share-trip `/safety/trip`, không SMS/GPS/hotline tự động |
 | T14 | Mark Lesson Completed | Yes | Action trong timetable/detail hiện có |
 | T15 | Tìm học viên mới (Marketplace) | Approved demo extension | Implemented `/tutor/find-students`; cảnh báo lừa đảo đa cấp, bảng tin lớp, modal ứng tuyển tính phí sàn |
 | T16 | Tìm lớp gần tôi | Approved demo extension | Implemented `/tutor/map`, bản đồ minh họa |
 | T17 | Thu nhập | Approved demo extension | Implemented protected `/tutor/income`; monthly summary, SVG 6 tháng |
-| T18 | Ví gia sư & Rút tiền ngân hàng | Yes (Omnichannel) | Implemented `/tutor/wallet`; số dư khả dụng, lệnh rút về STK, sổ cái giải ngân 90% & bồi thường |
+| T18 | Ví gia sư & Rút tiền ngân hàng | Yes (Omnichannel) | Implemented `/tutor/wallet`; lệnh rút demo, ledger và phí theo tier/config snapshot, distinct với T17 Income |
 
 ## Chat & Hỗ trợ (Cross-Role)
 
 | ID | Screen | MVP | Trạng thái / route |
 |---|---|---|---|
 | M01 | Tin nhắn & Chat Commerce | Yes (Omnichannel) | Implemented `/messages` & `FloatingChatWidget`; Custom Offer Card, cọc ký quỹ tự động |
-| H01 | Trung tâm Trợ giúp & An toàn | Yes (Omnichannel) | Implemented `/help`; chính sách hoàn cọc 100%, bảo hiểm an toàn gia sư, hotline 113 |
+| H01 | Trung tâm Trợ giúp & An toàn | Yes (Omnichannel) | Implemented `/help`; FAQ và private support chat demo; không hotline/bảo hiểm vận hành thật |
 
 ## Admin
 
@@ -76,7 +76,7 @@ L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng
 | A12 | Reports / Complaints | User-approved | Implemented `/admin/issues`, báo cáo/cảnh cáo theo account ID |
 | A13 | System Settings | Later | Implemented `/admin/settings`; cấu hình phí sàn 10%/7%, 45/90p, giờ tối đa 22h, ngưỡng khóa >3 |
 | A14 | Logs / Permissions | Later | Implemented `/admin/logs`; nhật ký Audit Trail hoạt động hệ thống |
-| A15 | Appeal Review | User-approved extension | Implemented `/admin/appeals`; xem bằng chứng, căn cứ xét duyệt |
+| A15 | Appeal Review | User-approved extension | Implemented `/admin/appeals`; bằng chứng hai bên, confirmed demo account/escrow/review actions và audit |
 | A-CLASSES | Kiểm duyệt tin đăng lớp học | Yes (Omnichannel) | Implemented `/admin/classes`; duyệt/từ chối bài đăng lớp từ học viên, kiểm tra gian lận |
 | A-FINANCE | Tài chính Escrow & Rút tiền | Yes (Omnichannel) | Implemented `/admin/finance`; két ký quỹ Escrow, phê duyệt lệnh rút tiền ngân hàng gia sư |
 

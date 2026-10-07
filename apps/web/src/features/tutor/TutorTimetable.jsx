@@ -84,7 +84,7 @@ export function TimetableBoard() {
       .filter((other) => overlaps(lesson, other))
       .map((other) => [lesson, other])
   );
-  const selected = tutorLessons.find((lesson) => lesson.id === selectedId);
+  const selected = lessons.find((lesson) => lesson.tutorId === tutorId && lesson.id === selectedId);
   const unchanged = (range) =>
     tutorRanges.some((saved) => rangeSignature(saved) === rangeSignature(range));
   const blocks = [
@@ -566,7 +566,7 @@ function TutorShareTripModal({ lesson, tutorId, onClose }) {
           <X size={20} />
         </button>
 
-        <header style={{ marginBottom: '16px' }}>
+        <header style={{ marginBottom: '16px', paddingRight: '36px' }}>
           <h2 id="share-trip-title" style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Share2 size={20} color="var(--brand-primary)" /> Chia sẻ hành trình dạy học cho người thân
           </h2>

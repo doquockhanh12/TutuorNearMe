@@ -10,7 +10,15 @@ export default function NotificationBell() {
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ left: 16, top: 80, width: 340 });
   const dropdownRef = useRef(null);
+  const buttonRef = useRef(null);
+  const placePanel = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const width = Math.min(340, window.innerWidth - 32);
+    setPosition({ width, left: Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16)), top: rect.bottom + 8 });
+  };
 
   // Filter notifications relevant to current user
   const userNotifications = notifications.filter((n) => {
@@ -31,6 +39,13 @@ export default function NotificationBell() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const keydown = event => { if (event.key === 'Escape') { setOpen(false); buttonRef.current?.focus(); } };
+    window.addEventListener('resize', placePanel);
+    document.addEventListener('keydown', keydown);
+    return () => { window.removeEventListener('resize', placePanel); document.removeEventListener('keydown', keydown); };
+  }, [open]);
 
   const handleItemClick = (n) => {
     markNotificationAsRead(n.id);
@@ -58,9 +73,11 @@ export default function NotificationBell() {
     <div style={{ position: 'relative' }} ref={dropdownRef}>
       <button
         type="button"
+        ref={buttonRef}
         className="icon-button"
-        onClick={() => setOpen(!open)}
+        onClick={() => { placePanel(); setOpen(!open); }}
         aria-label="Thông báo"
+        aria-expanded={open}
         title="Thông báo hệ thống"
         style={{
           position: 'relative',
@@ -103,12 +120,12 @@ export default function NotificationBell() {
 
       {open && (
         <div
+          role="region"
+          aria-label="Thông báo của bạn"
           style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            right: 0,
-            width: '340px',
-            maxWidth: '90vw',
+            position: 'fixed',
+            ...position,
+            maxHeight: `calc(100dvh - ${position.top + 16}px)`,
             background: '#FFF',
             borderRadius: '12px',
             border: '1px solid #E2E8F0',

@@ -1,3 +1,4 @@
+import { saveConfiguredAvailability, sessionDurationAllowed } from './configuration.js';
 import { createContext, useContext, useEffect, useState } from 'react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import {
@@ -44,13 +45,14 @@ import {
   recordSafetyEvent,
   triggerLessonSOS,
   cancelDomainLessonWithPenalty,
+  markDomainLearnerNoShow,
   submitTutorReviewOfLearner,
 } from './demoDomain.js';
-import { normalizeRanges, normalizeSessionMinutes, isValidAvailability, overlaps } from '../../data/tutorSchedule.js';
+import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
 import { submitAppeal, reviewAppeal, submitAppealEvidence as addAppealEvidence } from './appeals.js';
-import { acceptDomainOffer, openDomainConversation, openDomainSupport, threadHasUser, profileForTutor, linkedEscrow, settleEscrow } from './commerce.js';
-import { saveVerificationDocuments, saveLearningRecord, submitLessonReview, withdrawDomainProposal, renewDomainLesson, submitHomework } from './learning.js';
+import { acceptDomainOffer, openDomainConversation, openDomainSupport, threadHasUser, profileForTutor, linkedEscrow, settleEscrow, selectTutorTier } from './commerce.js';
+import { saveVerificationDocuments, saveLearningRecord, submitLessonReview, withdrawDomainProposal, renewDomainLesson, submitHomework, rescheduleDomainLesson, reportSuspiciousClass as reportClass } from './learning.js';
 
 const Context = createContext(null);
 export function DemoDomainProvider({ children }) {
@@ -58,6 +60,11 @@ export function DemoDomainProvider({ children }) {
   const [state, setState] = useState(() => restoreDemoState(localStorage));
   const [anonymousSaved, setAnonymousSaved] = useState([]);
   const applyResult = (result) => { if (result.state) setState(result.state); return { ...result, ok: Boolean(result.state) }; };
+  const adminMutation = (action, id, details, reducer) => setState(current => {
+    if (user?.role !== 'admin' || user.appealOnly) return current;
+    const next = reducer(current);
+    return next === current ? current : recordAuditLog(next, { actorId: user.id, actorName: user.fullName, role: 'admin', action, targetId: id, details });
+  });
   useEffect(() => { setAnonymousSaved([]); }, [user?.id]);
   useEffect(() => {
     if (!user?.id) return;
@@ -66,7 +73,7 @@ export function DemoDomainProvider({ children }) {
   useEffect(() => {
     if (user?.role !== 'tutor') return;
     setState((current) => {
-      if (current.profiles.some((p) => p.accountId === user.id)) return current;
+      if (profileForTutor(current, user.id)) return current;
       // New profile values come only from the user's registration fields.
       const profile = { id: user.id, accountId: user.id, name: user.fullName,
         initials: user.fullName.split(/\s+/).slice(-2).map((s) => s[0]).join(''),
@@ -79,10 +86,10 @@ export function DemoDomainProvider({ children }) {
     });
   }, [user]);
   useEffect(() => { try { localStorage.setItem(DOMAIN_STORAGE_KEY, JSON.stringify(state)); } catch { /* Demo storage may be unavailable. */ } }, [state]);
-  const tutorId = state.profiles.find((p) => p.accountId === user?.id)?.id;
+  const tutorId = user?.role === 'tutor' ? profileForTutor(state, user.id)?.id : undefined;
   const proposals = state.proposals.map(proposal => {
     const profile = profileForTutor(state, proposal.tutorId);
-    return profile ? { ...proposal, tutorName: profile.name, tutorUniversity: profile.university, tutorRating: profile.rating,
+    return profile ? { ...proposal, tier: selectTutorTier(state, profile.id).tier, tutorTier: selectTutorTier(state, profile.id).tier, feePercent: selectTutorTier(state, profile.id).feePercent, tutorName: profile.name, tutorUniversity: profile.university, tutorRating: profile.rating,
       tutorPunctualityRate: profile.punctualityRate, hasStudentBadge: profile.verified,
       ...(proposal.id === 'prop-201' ? { coverNote: '' } : {}) } : proposal;
   });
@@ -99,17 +106,13 @@ export function DemoDomainProvider({ children }) {
       [user.id]: typeof update === 'function' ? update(current.savedByAccount[user.id] || []) : update } }));
   };
   const saveAvailability = (ranges, duration) => {
-    const next = normalizeRanges(ranges);
-    if (!tutorId || next.length !== ranges.length || next.some((range) => {
-      const unchanged = state.availability.some((old) => old.id === range.id && old.date === range.date && old.start === range.start && old.end === range.end);
-      return range.tutorId !== tutorId || (!unchanged && !isValidAvailability(range, next, state.lessons, range.id)) || next.some((other) => other !== range && overlaps(other, range)) || state.lessons.some((l) => l.status !== 'cancelled' && overlaps(l, range));
-    })) return 'Không thể lưu: khoảng thời gian không hợp lệ hoặc trùng lịch. Lịch nháp được giữ để bạn chỉnh sửa.';
-    setState((current) => ({ ...current, availability: [...current.availability.filter((r) => r.tutorId !== tutorId), ...next],
-      settings: duration === undefined ? current.settings : { ...current.settings, [tutorId]: { sessionMinutes: normalizeSessionMinutes(duration) } } })); return '';
+    const result = saveConfiguredAvailability(state, tutorId, ranges, duration);
+    if (result.error) return result.error;
+    setState(result.state); return '';
   };
-  const setSessionMinutes = (duration) => setState((current) => ({ ...current, settings: { ...current.settings, [tutorId]: { sessionMinutes: normalizeSessionMinutes(duration) } } }));
+  const setSessionMinutes = (duration) => setState(current => !tutorId || !sessionDurationAllowed(current, tutorId, duration) ? current : { ...current, settings: { ...current.settings, [tutorId]: { sessionMinutes: Number(duration) } } });
   const saveTutorProfile = (draft) => {
-    if (!tutorId) return;
+    if (!tutorId || !sessionDurationAllowed(state, tutorId, draft.sessionMinutes)) return;
     updateProfile({ fullName: draft.name });
     setState((current) => ({ ...current, profiles: current.profiles.map((profile) => profile.id === tutorId ? {
       ...profile, name: draft.name.trim(), initials: draft.name.trim().split(/\s+/).slice(-2).map((s) => s[0]).join(''),
@@ -122,8 +125,8 @@ export function DemoDomainProvider({ children }) {
   const saveLessonNotes = (id, notes) => setState((current) => ({ ...current, lessons: current.lessons.map((l) => l.id === id && l.tutorId === tutorId ? { ...l, notes } : l) }));
 
   // Admin Domain Actions
-  const approveTutorAction = (targetTutorId) => setState((current) => approveTutor(current, targetTutorId));
-  const rejectTutorAction = (targetTutorId, reason) => setState((current) => rejectTutor(current, targetTutorId, reason));
+  const approveTutorAction = (targetTutorId) => adminMutation('APPROVE_TUTOR', targetTutorId, 'Phê duyệt hồ sơ; cấp tích xanh khi có đủ hai mặt thẻ đã tải lên.', current => approveTutor(current, targetTutorId));
+  const rejectTutorAction = (targetTutorId, reason) => adminMutation('REJECT_TUTOR', targetTutorId, reason, current => rejectTutor(current, targetTutorId, reason));
   const setTutorSuspensionAction = (targetTutorId, isSuspended, reason) => setState((current) => user?.role === 'admin' ? recordAuditLog(setTutorSuspension(current, targetTutorId, isSuspended, reason), { actorId: user.id, actorName: user.fullName, action: isSuspended ? 'SUSPEND_TUTOR' : 'UNSUSPEND_TUTOR', targetId: targetTutorId, details: reason }) : current);
   const toggleSuspendTutor = (targetTutorId) => setState((current) => {
     const tutor = (current.profiles || []).find((p) => p.id === targetTutorId);
@@ -136,12 +139,12 @@ export function DemoDomainProvider({ children }) {
     const isCurrentlySuspended = targetUser?.status === 'suspended';
     return setUserSuspension(current, userId, !isCurrentlySuspended);
   });
-  const moderateReviewAction = (reviewId, decision) => setState((current) => moderateReview(current, reviewId, decision));
-  const approveReview = (reviewId) => setState((current) => moderateReview(current, reviewId, 'approved'));
-  const hideReview = (reviewId) => setState((current) => moderateReview(current, reviewId, 'hidden'));
-  const updateIssueStatusAction = (issueId, status, resolutionNote) => setState((current) => updateIssueStatus(current, issueId, status, resolutionNote));
-  const warnUserIssueAction = (issueId, warningReason) => setState((current) => warnUserIssue(current, issueId, warningReason));
-  const dismissIssueAction = (issueId, rejectionReason) => setState((current) => dismissIssue(current, issueId, rejectionReason));
+  const moderateReviewAction = (reviewId, decision) => adminMutation(decision === 'hidden' ? 'HIDE_REVIEW' : 'APPROVE_REVIEW', reviewId, decision, current => moderateReview(current, reviewId, decision));
+  const approveReview = (reviewId) => adminMutation('APPROVE_REVIEW', reviewId, 'approved', current => moderateReview(current, reviewId, 'approved'));
+  const hideReview = (reviewId) => adminMutation('HIDE_REVIEW', reviewId, 'hidden', current => moderateReview(current, reviewId, 'hidden'));
+  const updateIssueStatusAction = (issueId, status, resolutionNote) => adminMutation('UPDATE_ISSUE', issueId, resolutionNote || status, current => updateIssueStatus(current, issueId, status, resolutionNote));
+  const warnUserIssueAction = (issueId, warningReason) => adminMutation('WARN_USER', issueId, warningReason, current => warnUserIssue(current, issueId, warningReason));
+  const dismissIssueAction = (issueId, rejectionReason) => adminMutation('DISMISS_ISSUE', issueId, rejectionReason, current => dismissIssue(current, issueId, rejectionReason));
   const createAppeal = (values) => {
     const result = submitAppeal(state, user, values);
     if (result.state) setState(result.state);
@@ -155,13 +158,13 @@ export function DemoDomainProvider({ children }) {
   const submitAppealEvidence = (id, values) => applyResult(addAppealEvidence(state, user, id, values));
 
   // Omnichannel Actions
-  const addSubject = (data) => setState((current) => addDomainSubject(current, data));
-  const updateSubject = (id, patch) => setState((current) => updateDomainSubject(current, id, patch));
-  const toggleSubjectStatus = (id) => setState((current) => toggleDomainSubjectStatus(current, id));
+  const addSubject = (data) => adminMutation('ADD_SUBJECT', data.name, data.name, current => addDomainSubject(current, data));
+  const updateSubject = (id, patch) => adminMutation('UPDATE_SUBJECT', id, patch.name || state.subjects.find(s => s.id === id)?.name, current => updateDomainSubject(current, id, patch));
+  const toggleSubjectStatus = (id) => adminMutation('TOGGLE_SUBJECT', id, state.subjects.find(s => s.id === id)?.name, current => toggleDomainSubjectStatus(current, id));
 
-  const addLocation = (data) => setState((current) => addDomainLocation(current, data));
-  const updateLocation = (id, patch) => setState((current) => updateDomainLocation(current, id, patch));
-  const toggleLocationStatus = (id) => setState((current) => toggleDomainLocationStatus(current, id));
+  const addLocation = (data) => adminMutation('ADD_LOCATION', data.name, data.name, current => addDomainLocation(current, data));
+  const updateLocation = (id, patch) => adminMutation('UPDATE_LOCATION', id, patch.name || state.locations.find(l => l.id === id)?.name, current => updateDomainLocation(current, id, patch));
+  const toggleLocationStatus = (id) => adminMutation('TOGGLE_LOCATION', id, state.locations.find(l => l.id === id)?.name, current => toggleDomainLocationStatus(current, id));
 
   const updateSystemSettings = (patch) => {
     if (user?.role !== 'admin') return { error: 'Chỉ Admin được thay đổi cấu hình.' };
@@ -197,7 +200,7 @@ export function DemoDomainProvider({ children }) {
     if (res.state) setState(res.state);
     return res;
   };
-  const processPayout = (payoutId, decision, note) => setState((current) => processPayoutRequest(current, payoutId, decision, note));
+  const processPayout = (payoutId, decision, note) => adminMutation('PROCESS_PAYOUT', payoutId, note || decision, current => processPayoutRequest(current, payoutId, decision, note));
 
   const postClass = (postData) => {
     const res = createClassPost(state, user, postData);
@@ -205,7 +208,7 @@ export function DemoDomainProvider({ children }) {
     return res;
   };
   const setClassPostStatus = (postId, status) => setState((current) => updateClassPostStatus(current, postId, status));
-  const moderateClass = (postId, status) => setState((current) => moderateClassPost(current, postId, status));
+  const moderateClass = (postId, status) => adminMutation('MODERATE_CLASS', postId, status, current => moderateClassPost(current, postId, status));
   const submitProposal = (proposalData) => {
     const res = submitTutorProposal(state, user, proposalData);
     if (res.state) setState(res.state);
@@ -232,6 +235,8 @@ export function DemoDomainProvider({ children }) {
   const submitLearnerReview = (id, values) => applyResult(submitLessonReview(state, user, id, values));
   const renewLesson = (id, values) => applyResult(renewDomainLesson(state, user, id, values));
   const submitLessonHomework = (id, file) => applyResult(submitHomework(state, user, id, file));
+  const rescheduleLesson = (id, proposal) => applyResult(rescheduleDomainLesson(state, user, id, proposal));
+  const reportSuspiciousClass = (values) => applyResult(reportClass(state, user, values));
 
   const logSafety = (params) => setState((current) => recordSafetyEvent(current, params));
   const triggerSOS = (params) => setState((current) => triggerLessonSOS(current, params));
@@ -241,6 +246,7 @@ export function DemoDomainProvider({ children }) {
     if (next === state) return { error: 'Buổi học không thuộc tài khoản, đã kết thúc hoặc không thể hủy.' };
     setState(next); return { ok: true };
   };
+  const markLearnerNoShow = (lessonId, confirmation) => applyResult(markDomainLearnerNoShow(state, lessonId, user, confirmation));
 
   const submitTutorReview = (params) => applyResult(submitLessonReview(state, user, params.lessonId, params));
 
@@ -311,9 +317,12 @@ export function DemoDomainProvider({ children }) {
         submitLearnerReview,
         renewLesson,
         submitLessonHomework,
+        rescheduleLesson,
+        reportSuspiciousClass,
         logSafety,
         triggerSOS,
         cancelLessonWithPenalty,
+        markLearnerNoShow,
         submitTutorReview,
       }}
     >

@@ -28,7 +28,7 @@ import {
 const ISSUE_TABS = ['Mới tiếp nhận', 'Đang xử lý', 'Đã giải quyết', 'Đã từ chối', 'Tất cả'];
 
 export default function AdminIssuesPage() {
-  const { issues, updateIssueStatus, warnUserIssue, dismissIssue, getAccountHistory } = useAdminIssues();
+  const { issues, warningThreshold, updateIssueStatus, warnUserIssue, dismissIssue, getAccountHistory } = useAdminIssues();
   const [historyAccount, setHistoryAccount] = useState(null);
 
   const [activeTab, setActiveTab] = useState('Mới tiếp nhận');
@@ -94,15 +94,15 @@ export default function AdminIssuesPage() {
     }
     warnUserIssue(issue.id, warningReason.trim());
     const nextCount = (issue.targetUser?.warningCount || 0) + 1;
-    if (nextCount > 3) {
+    if (nextCount > warningThreshold) {
       setFeedback({
         type: 'danger',
-        message: `Đã gửi cảnh cáo vi phạm tới ${issue.targetUser.name} (Cảnh cáo lần thứ ${nextCount} - vượt quá 3 lần). Tài khoản đã TỰ ĐỘNG BỊ KHÓA!`,
+        message: `Đã gửi cảnh cáo vi phạm tới ${issue.targetUser.name} (Cảnh cáo lần thứ ${nextCount} - vượt quá ${warningThreshold} lần). Tài khoản đã TỰ ĐỘNG BỊ KHÓA!`,
       });
     } else {
       setFeedback({
         type: 'warning',
-        message: `Đã gửi cảnh cáo tranh chấp vi phạm tới ${issue.targetUser.name} (${nextCount}/3 cảnh cáo). Sự cố ${issue.id} đã giải quyết xong.`,
+        message: `Đã gửi cảnh cáo tranh chấp vi phạm tới ${issue.targetUser.name} (${nextCount}/${warningThreshold} cảnh cáo). Sự cố ${issue.id} đã giải quyết xong.`,
       });
     }
     handleCloseDrawer();

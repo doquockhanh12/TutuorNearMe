@@ -1,7 +1,7 @@
 import { isFutureSession, isValidProposal, selectPublicTutorSchedule, weekDates, subtractLessons } from '../../data/tutorSchedule.js';
 
-export const accountForTutor = (state, id) => state.profiles.find(p => p.id === id || p.accountId === id)?.accountId || id;
-export const profileForTutor = (state, id) => state.profiles.find(p => p.id === id || p.accountId === id);
+export const profileForTutor = (state, id) => state.profiles.find(p => p.id === id || p.accountId === id || p.id === state.users?.find(u => u.id === id)?.tutorProfileId);
+export const accountForTutor = (state, id) => profileForTutor(state, id)?.accountId || state.users?.find(u => u.tutorProfileId === id)?.id || id;
 export const threadHasUser = (thread, id) => Boolean(id && thread && (thread.learnerId === id || thread.tutorId === id || thread.participants?.includes(id)));
 const uniqueId = (prefix, collection = []) => { let n = 1; while (collection.some(item => item.id === `${prefix}-${n}`)) n++; return `${prefix}-${n}`; };
 const wallet = (state, id) => state.wallets?.[id] || { accountId: id, availableBalance: 0, escrowBalance: 0, ledger: [] };
@@ -19,14 +19,15 @@ export function selectTutorTier(state, tutorId) {
 export function openDomainConversation(state, actor, tutorId, classPostId) {
   const tutor = profileForTutor(state, tutorId);
   const post = classPostId && state.classPosts.find(p => p.id === classPostId);
-  if (!actor?.id || !tutor || (post && post.learnerId !== actor.id && tutor.accountId !== actor.id)) return { error: 'Không thể mở cuộc trò chuyện này.' };
+  if (!actor?.id || !tutor || (post && post.learnerId !== actor.id && accountForTutor(state, tutor.id) !== actor.id)) return { error: 'Không thể mở cuộc trò chuyện này.' };
   const learnerId = actor.role === 'learner' ? actor.id : post?.learnerId;
-  if (!learnerId || !tutor.accountId) return { error: 'Chưa có tài khoản của hai bên để trò chuyện.' };
-  const existing = state.chatThreads.find(t => t.learnerId === learnerId && t.tutorId === tutor.accountId && (t.classPostId || null) === (classPostId || null));
+  const tutorAccount = accountForTutor(state, tutor.id);
+  if (!learnerId || !tutorAccount) return { error: 'Chưa có tài khoản của hai bên để trò chuyện.' };
+  const existing = state.chatThreads.find(t => t.learnerId === learnerId && t.tutorId === tutorAccount && (t.classPostId || null) === (classPostId || null));
   if (existing) return { state, threadId: existing.id };
   const threadId = uniqueId('thread', state.chatThreads);
   const learnerName = actor.role === 'learner' ? actor.fullName : post?.learnerName;
-  const thread = { id: threadId, learnerId, tutorId: tutor.accountId, publicTutorId: tutor.id, participants: [learnerId, tutor.accountId], learnerName, tutorName: tutor.name, classPostId: classPostId || null, lastMessageText: '', lastMessageAt: new Date().toISOString() };
+  const thread = { id: threadId, learnerId, tutorId: tutorAccount, publicTutorId: tutor.id, participants: [learnerId, tutorAccount], learnerName, tutorName: tutor.name, classPostId: classPostId || null, lastMessageText: '', lastMessageAt: new Date().toISOString() };
   return { threadId, state: { ...state, chatThreads: [...state.chatThreads, thread] } };
 }
 export function openDomainSupport(state, actor) {
@@ -91,11 +92,12 @@ export function acceptDomainOffer(state, messageId, decision, actor, selection =
   const request = { id: requestId, tutorId: tutor.id, learnerId: actor.id, learner: actor.fullName, subject: offer.subject, subjects: [offer.subject], levels: [offer.grade].filter(Boolean), proposals: structuredClone(proposals), sessionFee: offer.sessionFee, status: 'accepted', offerId: offer.id, threadId: thread.id, classPostId: thread.classPostId || null, escrowId };
   const currentWallet = wallet(state, actor.id);
   const feePercent = selectTutorTier(state, tutor.id).feePercent;
-  const escrow = { id: escrowId, requestId, lessonIds: lessons.map(l => l.id), classPostId: thread.classPostId || null, learnerId: actor.id, tutorId: tutor.accountId, subject: offer.subject, amount, sessionCount: lessons.length, feePerSession: offer.sessionFee, platformFeePercent: feePercent, status: 'held', heldAt: now.toISOString(), settlements: [] };
+  const escrow = { id: escrowId, requestId, lessonIds: lessons.map(l => l.id), classPostId: thread.classPostId || null, learnerId: actor.id, tutorId: accountForTutor(state, tutor.id), subject: offer.subject, amount, sessionCount: lessons.length, feePerSession: offer.sessionFee, platformFeePercent: feePercent, status: 'held', heldAt: now.toISOString(), settlements: [] };
   const next = { ...state, requests: [...state.requests, request], lessons: [...state.lessons, ...lessons], availability: subtractLessons(state.availability, lessons), escrowTransactions: [escrow, ...state.escrowTransactions],
     wallets: { ...state.wallets, [actor.id]: { ...currentWallet, availableBalance: currentWallet.availableBalance - amount, escrowBalance: currentWallet.escrowBalance + amount, ledger: [{ id: `tx-${escrowId}-hold`, type: 'escrow_hold', amount: -amount, refId: escrowId, status: 'held', createdAt: now.toISOString(), description: `Ký quỹ ${offer.subject}` }, ...currentWallet.ledger] } },
     messages: state.messages.map(m => m.id === messageId ? { ...m, offerData: { ...offer, proposals: structuredClone(proposals), status: 'accepted', requestId, escrowId, decidedAt: now.toISOString() } } : m),
     classPosts: state.classPosts.map(p => p.id === thread.classPostId ? { ...p, status: 'matched', requestId, escrowId } : p),
+    proposals: state.proposals.map(p => { const post = state.classPosts.find(item => item.id === thread.classPostId); return p.classPostId === post?.id ? { ...p, status: p.id === post.selectedProposalId ? 'matched' : p.status === 'withdrawn' ? p.status : 'rejected' } : p; }),
   };
   return { ok: true, state: next, requestId, lessonIds: lessons.map(l => l.id) };
 }
