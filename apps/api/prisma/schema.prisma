@@ -727,12 +727,22 @@ model bank_accounts {
   is_default                                                              Boolean           @default(false)
   created_at                                                              DateTime          @default(now()) @db.Timestamptz(6)
   updated_at                                                              DateTime          @default(now()) @db.Timestamptz(6)
+  verified_at                                                             DateTime?         @db.Timestamptz(6)
+  verification_method                                                     String?           @db.VarChar(30)
+  verified_by                                                             String?           @db.Uuid
+  encryption_key_version                                                  Int?
+  deactivated_at                                                          DateTime?         @db.Timestamptz(6)
+  supersedes_bank_account_id                                              String?           @db.Uuid
+  bank_accounts                                                           bank_accounts?    @relation("bank_accountsTobank_accounts", fields: [supersedes_bank_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  other_bank_accounts                                                     bank_accounts[]   @relation("bank_accountsTobank_accounts")
   users                                                                   public_users      @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  users_bank_accounts_verified_byTousers                                  public_users?     @relation("bank_accounts_verified_byTousers", fields: [verified_by], references: [id], onUpdate: NoAction)
   payout_requests_payout_requests_bank_account_id_tutor_idTobank_accounts payout_requests[] @relation("payout_requests_bank_account_id_tutor_idTobank_accounts")
   payout_requests_payout_requests_bank_account_idTobank_accounts          payout_requests[] @relation("payout_requests_bank_account_idTobank_accounts")
 
   @@unique([id, user_id], map: "bank_accounts_user_identity_key")
   @@index([user_id], map: "bank_accounts_user_idx")
+  @@index([user_id, verification_status, verified_at(sort: Desc)], map: "bank_accounts_user_verified_idx")
   @@schema("public")
 }
 
@@ -781,12 +791,14 @@ model class_post_education_levels {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model class_post_schedule_slots {
-  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  class_post_id String      @db.Uuid
-  starts_at     DateTime    @db.Timestamptz(6)
-  ends_at       DateTime    @db.Timestamptz(6)
-  created_at    DateTime    @default(now()) @db.Timestamptz(6)
-  class_posts   class_posts @relation(fields: [class_post_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_post_id            String                     @db.Uuid
+  starts_at                DateTime                   @db.Timestamptz(6)
+  ends_at                  DateTime                   @db.Timestamptz(6)
+  created_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  class_posts              class_posts                @relation(fields: [class_post_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  confirmed_schedule_slots confirmed_schedule_slots[]
+  request_schedule_slots   request_schedule_slots[]
 
   @@index([class_post_id, starts_at], map: "class_post_schedule_slots_post_idx")
   @@schema("public")
@@ -824,11 +836,7 @@ model class_posts {
   subject_id                                                                 String?                       @db.Uuid
   education_level_id                                                         String?                       @db.Uuid
   format                                                                     String                        @db.VarChar(20)
-  area_id                                                                    String?                       @db.Uuid
   address_id                                                                 String?                       @db.Uuid
-  address_snapshot                                                           String?
-  latitude                                                                   Decimal?                      @db.Decimal(9, 6)
-  longitude                                                                  Decimal?                      @db.Decimal(9, 6)
   schedule_note                                                              String?
   learning_goal                                                              String
   budget_mode                                                                String                        @db.VarChar(20)
@@ -850,13 +858,15 @@ model class_posts {
   discipline_id                                                              String                        @db.Uuid
   title                                                                      String                        @db.VarChar(180)
   learner_age                                                                Int?                          @db.SmallInt
+  dependent_id                                                               String?                       @db.Uuid
+  session_minutes                                                            Int                           @db.SmallInt
   class_applications_class_applications_class_post_idToclass_posts           class_applications[]          @relation("class_applications_class_post_idToclass_posts")
   class_post_education_levels                                                class_post_education_levels[]
   class_post_schedule_slots                                                  class_post_schedule_slots[]
   class_post_skill_levels                                                    class_post_skill_levels[]
   class_post_topics                                                          class_post_topics[]
   user_addresses                                                             user_addresses?               @relation(fields: [address_id], references: [id], onUpdate: NoAction)
-  locations                                                                  locations?                    @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  learner_dependents                                                         learner_dependents?           @relation(fields: [dependent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   disciplines                                                                disciplines                   @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
   education_levels                                                           education_levels?             @relation(fields: [education_level_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   users_class_posts_learner_idTousers                                        public_users                  @relation("class_posts_learner_idTousers", fields: [learner_id], references: [id], onUpdate: NoAction)
@@ -869,7 +879,6 @@ model class_posts {
   tutoring_requests                                                          tutoring_requests[]
 
   @@index([discipline_id, learner_age, status], map: "class_posts_age_idx", where: raw("(learner_age IS NOT NULL)"))
-  @@index([area_id, status], map: "class_posts_area_idx", where: raw("(area_id IS NOT NULL)"))
   @@index([moderation_status, status, subject_id, created_at(sort: Desc)], map: "class_posts_discovery_idx")
   @@index([learner_id, status, created_at(sort: Desc)], map: "class_posts_learner_idx")
   @@index([moderation_status, status, discipline_id, created_at(sort: Desc)], map: "class_posts_v2_discovery_idx")
@@ -891,7 +900,6 @@ model commercial_offers {
   fee_per_session_minor                                                                                  BigInt
   currency                                                                                               String                    @default("VND") @db.Char(3)
   format                                                                                                 String?                   @db.VarChar(20)
-  area_id                                                                                                String?                   @db.Uuid
   schedule_note                                                                                          String?
   status                                                                                                 String                    @default("pending") @db.VarChar(20)
   expires_at                                                                                             DateTime?                 @db.Timestamptz(6)
@@ -901,7 +909,8 @@ model commercial_offers {
   updated_at                                                                                             DateTime                  @default(now()) @db.Timestamptz(6)
   discipline_id                                                                                          String                    @db.Uuid
   offering_id                                                                                            String?                   @db.Uuid
-  locations                                                                                              locations?                @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  address_id                                                                                             String?                   @db.Uuid
+  user_addresses                                                                                         user_addresses?           @relation(fields: [address_id], references: [id], onUpdate: NoAction)
   class_posts                                                                                            class_posts?              @relation(fields: [class_post_id], references: [id], onUpdate: NoAction)
   conversations                                                                                          conversations             @relation(fields: [conversation_id], references: [id], onUpdate: NoAction)
   disciplines                                                                                            disciplines               @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
@@ -1074,12 +1083,15 @@ model escrows {
   settled_at                      DateTime?            @db.Timestamptz(6)
   created_at                      DateTime             @default(now()) @db.Timestamptz(6)
   updated_at                      DateTime             @default(now()) @db.Timestamptz(6)
+  hold_transaction_id             String?              @unique(map: "escrows_hold_transaction_v3_uq", where: raw("(hold_transaction_id IS NOT NULL)")) @db.Uuid
   escrow_allocations              escrow_allocations[]
   class_posts                     class_posts?         @relation(fields: [class_post_id], references: [id], onUpdate: NoAction)
+  ledger_transactions             ledger_transactions? @relation(fields: [hold_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   users_escrows_learner_idTousers public_users         @relation("escrows_learner_idTousers", fields: [learner_id], references: [id], onUpdate: NoAction)
   commercial_offers               commercial_offers?   @relation(fields: [offer_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   tutoring_requests               tutoring_requests?   @relation(fields: [request_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   users_escrows_tutor_idTousers   public_users         @relation("escrows_tutor_idTousers", fields: [tutor_id], references: [id], onUpdate: NoAction)
+  payment_intents                 payment_intents[]
 
   @@index([status, created_at], map: "escrows_status_idx")
   @@schema("public")
@@ -1214,21 +1226,25 @@ model ledger_entries {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model ledger_transactions {
-  id                                                                         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  transaction_type                                                           String               @db.VarChar(40)
-  currency                                                                   String               @default("VND") @db.Char(3)
-  reference_type                                                             String?              @db.VarChar(50)
-  reference_id                                                               String?              @db.Uuid
-  idempotency_key                                                            String               @unique @db.VarChar(200)
-  status                                                                     String               @default("pending") @db.VarChar(16)
-  description                                                                String?
-  metadata                                                                   Json                 @default("{}")
-  created_at                                                                 DateTime             @default(now()) @db.Timestamptz(6)
-  posted_at                                                                  DateTime?            @db.Timestamptz(6)
-  escrow_allocations                                                         escrow_allocations[]
-  ledger_entries                                                             ledger_entries[]
-  payout_requests_payout_requests_hold_transaction_idToledger_transactions   payout_requests[]    @relation("payout_requests_hold_transaction_idToledger_transactions")
-  payout_requests_payout_requests_payout_transaction_idToledger_transactions payout_requests[]    @relation("payout_requests_payout_transaction_idToledger_transactions")
+  id                                                                           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transaction_type                                                             String               @db.VarChar(40)
+  currency                                                                     String               @default("VND") @db.Char(3)
+  reference_type                                                               String?              @db.VarChar(50)
+  reference_id                                                                 String?              @db.Uuid
+  idempotency_key                                                              String               @unique @db.VarChar(200)
+  status                                                                       String               @default("pending") @db.VarChar(16)
+  description                                                                  String?
+  metadata                                                                     Json                 @default("{}")
+  created_at                                                                   DateTime             @default(now()) @db.Timestamptz(6)
+  posted_at                                                                    DateTime?            @db.Timestamptz(6)
+  escrow_allocations                                                           escrow_allocations[]
+  escrows                                                                      escrows?
+  ledger_entries                                                               ledger_entries[]
+  payment_intents_payment_intents_funding_transaction_idToledger_transactions  payment_intents?     @relation("payment_intents_funding_transaction_idToledger_transactions")
+  payment_intents_payment_intents_refund_transaction_idToledger_transactions   payment_intents?     @relation("payment_intents_refund_transaction_idToledger_transactions")
+  payout_requests_payout_requests_hold_transaction_idToledger_transactions     payout_requests?     @relation("payout_requests_hold_transaction_idToledger_transactions")
+  payout_requests_payout_requests_payout_transaction_idToledger_transactions   payout_requests?     @relation("payout_requests_payout_transaction_idToledger_transactions")
+  payout_requests_payout_requests_reversal_transaction_idToledger_transactions payout_requests?     @relation("payout_requests_reversal_transaction_idToledger_transactions")
 
   @@index([created_at(sort: Desc)], map: "ledger_transactions_created_idx")
   @@index([reference_type, reference_id], map: "ledger_transactions_reference_idx")
@@ -1344,51 +1360,51 @@ model lesson_reviews {
 /// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model lessons {
-  id                                                                          String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  request_id                                                                  String                   @db.Uuid
-  request_schedule_slot_id                                                    String?                  @db.Uuid
-  tutor_id                                                                    String                   @db.Uuid
-  learner_id                                                                  String                   @db.Uuid
-  subject_id                                                                  String?                  @db.Uuid
-  education_level_id                                                          String?                  @db.Uuid
-  starts_at                                                                   DateTime                 @db.Timestamptz(6)
-  ends_at                                                                     DateTime                 @db.Timestamptz(6)
-  format                                                                      String                   @db.VarChar(20)
-  location_id                                                                 String?                  @db.Uuid
+  id                                                                          String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_id                                                                  String                    @db.Uuid
+  request_schedule_slot_id                                                    String?                   @db.Uuid
+  tutor_id                                                                    String                    @db.Uuid
+  learner_id                                                                  String                    @db.Uuid
+  subject_id                                                                  String?                   @db.Uuid
+  education_level_id                                                          String?                   @db.Uuid
+  starts_at                                                                   DateTime                  @db.Timestamptz(6)
+  ends_at                                                                     DateTime                  @db.Timestamptz(6)
+  format                                                                      String                    @db.VarChar(20)
   address_snapshot                                                            String?
-  latitude                                                                    Decimal?                 @db.Decimal(9, 6)
-  longitude                                                                   Decimal?                 @db.Decimal(9, 6)
+  latitude                                                                    Decimal?                  @db.Decimal(9, 6)
+  longitude                                                                   Decimal?                  @db.Decimal(9, 6)
   meeting_url                                                                 String?
   fee_per_session_minor                                                       BigInt
-  currency                                                                    String                   @default("VND") @db.Char(3)
-  status                                                                      String                   @default("scheduled") @db.VarChar(20)
-  completed_at                                                                DateTime?                @db.Timestamptz(6)
-  created_at                                                                  DateTime                 @default(now()) @db.Timestamptz(6)
-  updated_at                                                                  DateTime                 @default(now()) @db.Timestamptz(6)
-  discipline_id                                                               String                   @db.Uuid
-  offering_id                                                                 String?                  @db.Uuid
-  learning_title_snapshot                                                     String?                  @db.VarChar(180)
+  currency                                                                    String                    @default("VND") @db.Char(3)
+  status                                                                      String                    @default("scheduled") @db.VarChar(20)
+  completed_at                                                                DateTime?                 @db.Timestamptz(6)
+  created_at                                                                  DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at                                                                  DateTime                  @default(now()) @db.Timestamptz(6)
+  discipline_id                                                               String                    @db.Uuid
+  offering_id                                                                 String?                   @db.Uuid
+  learning_title_snapshot                                                     String?                   @db.VarChar(180)
+  confirmed_schedule_slot_id                                                  String?                   @unique(map: "lessons_confirmed_schedule_slot_uq", where: raw("(confirmed_schedule_slot_id IS NOT NULL)")) @db.Uuid
   escrow_allocations                                                          escrow_allocations?
-  homework_submissions_homework_submissions_lesson_id_learner_idTolessons     homework_submissions[]   @relation("homework_submissions_lesson_id_learner_idTolessons")
-  homework_submissions_homework_submissions_lesson_idTolessons                homework_submissions[]   @relation("homework_submissions_lesson_idTolessons")
+  homework_submissions_homework_submissions_lesson_id_learner_idTolessons     homework_submissions[]    @relation("homework_submissions_lesson_id_learner_idTolessons")
+  homework_submissions_homework_submissions_lesson_idTolessons                homework_submissions[]    @relation("homework_submissions_lesson_idTolessons")
   issues                                                                      issues[]
   lesson_cancellations                                                        lesson_cancellations?
   lesson_learning_records                                                     lesson_learning_records?
   lesson_materials                                                            lesson_materials[]
   lesson_reschedules                                                          lesson_reschedules[]
   lesson_reviews                                                              lesson_reviews[]
-  disciplines                                                                 disciplines              @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
-  education_levels                                                            education_levels?        @relation(fields: [education_level_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  users                                                                       public_users             @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
-  locations                                                                   locations?               @relation(fields: [location_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  tutor_offerings                                                             tutor_offerings?         @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
-  tutoring_requests_lessons_request_idTotutoring_requests                     tutoring_requests        @relation("lessons_request_idTotutoring_requests", fields: [request_id], references: [id], onUpdate: NoAction)
-  tutoring_requests_lessons_request_id_learner_id_tutor_idTotutoring_requests tutoring_requests        @relation("lessons_request_id_learner_id_tutor_idTotutoring_requests", fields: [request_id, learner_id, tutor_id], references: [id, learner_id, tutor_id], onUpdate: NoAction, map: "lessons_request_participants_fk")
-  request_schedule_slots                                                      request_schedule_slots?  @relation(fields: [request_schedule_slot_id], references: [id], onUpdate: NoAction)
-  subjects                                                                    subjects?                @relation(fields: [subject_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  tutor_profiles                                                              tutor_profiles           @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
-  safety_events_safety_events_lesson_idTolessons                              safety_events[]          @relation("safety_events_lesson_idTolessons")
-  safety_events_safety_events_lesson_id_tutor_idTolessons                     safety_events[]          @relation("safety_events_lesson_id_tutor_idTolessons")
+  confirmed_schedule_slots                                                    confirmed_schedule_slots? @relation(fields: [confirmed_schedule_slot_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  disciplines                                                                 disciplines               @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
+  education_levels                                                            education_levels?         @relation(fields: [education_level_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  users                                                                       public_users              @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
+  tutor_offerings                                                             tutor_offerings?          @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
+  tutoring_requests_lessons_request_idTotutoring_requests                     tutoring_requests         @relation("lessons_request_idTotutoring_requests", fields: [request_id], references: [id], onUpdate: NoAction)
+  tutoring_requests_lessons_request_id_learner_id_tutor_idTotutoring_requests tutoring_requests         @relation("lessons_request_id_learner_id_tutor_idTotutoring_requests", fields: [request_id, learner_id, tutor_id], references: [id, learner_id, tutor_id], onUpdate: NoAction, map: "lessons_request_participants_fk")
+  request_schedule_slots                                                      request_schedule_slots?   @relation(fields: [request_schedule_slot_id], references: [id], onUpdate: NoAction)
+  subjects                                                                    subjects?                 @relation(fields: [subject_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  tutor_profiles                                                              tutor_profiles            @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
+  safety_events_safety_events_lesson_idTolessons                              safety_events[]           @relation("safety_events_lesson_idTolessons")
+  safety_events_safety_events_lesson_id_tutor_idTolessons                     safety_events[]           @relation("safety_events_lesson_id_tutor_idTolessons")
   safety_share_links                                                          safety_share_links[]
 
   @@unique([id, learner_id], map: "lessons_learner_identity_key")
@@ -1398,81 +1414,6 @@ model lessons {
   @@index([request_id], map: "lessons_request_idx")
   @@index([status, starts_at], map: "lessons_status_start_idx")
   @@index([tutor_id, starts_at], map: "lessons_tutor_start_idx")
-  @@schema("public")
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-model location_changes {
-  id                                                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  from_location_id                                       String    @db.Uuid
-  to_location_id                                         String    @db.Uuid
-  change_type                                            String    @db.VarChar(24)
-  effective_date                                         DateTime  @db.Date
-  source_name                                            String?   @db.VarChar(160)
-  source_ref                                             String?
-  created_at                                             DateTime  @default(now()) @db.Timestamptz(6)
-  locations_location_changes_from_location_idTolocations locations @relation("location_changes_from_location_idTolocations", fields: [from_location_id], references: [id], onUpdate: NoAction)
-  locations_location_changes_to_location_idTolocations   locations @relation("location_changes_to_location_idTolocations", fields: [to_location_id], references: [id], onUpdate: NoAction)
-
-  @@unique([from_location_id, to_location_id, change_type, effective_date])
-  @@index([from_location_id, effective_date(sort: Desc)], map: "location_changes_from_idx")
-  @@index([to_location_id, effective_date(sort: Desc)], map: "location_changes_to_idx")
-  @@schema("public")
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-model location_versions {
-  id                                                        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  location_id                                               String     @unique(map: "location_versions_one_current_uq", where: raw("(valid_to IS NULL)")) @db.Uuid
-  official_code                                             String?    @db.VarChar(40)
-  name                                                      String     @db.VarChar(160)
-  type                                                      String     @db.VarChar(30)
-  parent_location_id                                        String?    @db.Uuid
-  valid_from                                                DateTime   @db.Date
-  valid_to                                                  DateTime?  @db.Date
-  source_name                                               String?    @db.VarChar(160)
-  source_ref                                                String?
-  created_at                                                DateTime   @default(now()) @db.Timestamptz(6)
-  locations_location_versions_location_idTolocations        locations  @relation("location_versions_location_idTolocations", fields: [location_id], references: [id], onUpdate: NoAction)
-  locations_location_versions_parent_location_idTolocations locations? @relation("location_versions_parent_location_idTolocations", fields: [parent_location_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-
-  @@unique([location_id, valid_from])
-  @@index([official_code, valid_from(sort: Desc)], map: "location_versions_official_code_idx", where: raw("(official_code IS NOT NULL)"))
-  @@index([parent_location_id, valid_from(sort: Desc)], map: "location_versions_parent_idx", where: raw("(parent_location_id IS NOT NULL)"))
-  @@schema("public")
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
-model locations {
-  id                                                                String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  parent_id                                                         String?               @db.Uuid
-  code                                                              String?               @unique(map: "locations_code_uq", where: raw("(code IS NOT NULL)")) @db.VarChar(80)
-  type                                                              String                @db.VarChar(20)
-  name                                                              String                @db.VarChar(160)
-  latitude                                                          Decimal?              @db.Decimal(9, 6)
-  longitude                                                         Decimal?              @db.Decimal(9, 6)
-  is_active                                                         Boolean               @default(true)
-  created_at                                                        DateTime              @default(now()) @db.Timestamptz(6)
-  updated_at                                                        DateTime              @default(now()) @db.Timestamptz(6)
-  class_posts                                                       class_posts[]
-  commercial_offers                                                 commercial_offers[]
-  lessons                                                           lessons[]
-  location_changes_location_changes_from_location_idTolocations     location_changes[]    @relation("location_changes_from_location_idTolocations")
-  location_changes_location_changes_to_location_idTolocations       location_changes[]    @relation("location_changes_to_location_idTolocations")
-  location_versions_location_versions_location_idTolocations        location_versions?    @relation("location_versions_location_idTolocations")
-  location_versions_location_versions_parent_location_idTolocations location_versions[]   @relation("location_versions_parent_location_idTolocations")
-  locations                                                         locations?            @relation("locationsTolocations", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  other_locations                                                   locations[]           @relation("locationsTolocations")
-  request_locations                                                 request_locations[]
-  tutor_service_areas                                               tutor_service_areas[]
-  user_addresses                                                    user_addresses[]
-
-  @@index([parent_id], map: "locations_parent_idx")
-  @@index([type, is_active], map: "locations_type_active_idx")
   @@schema("public")
 }
 
@@ -1518,12 +1459,13 @@ model notifications {
 /// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model offer_session_slots {
-  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  offer_id          String            @db.Uuid
-  starts_at         DateTime          @db.Timestamptz(6)
-  ends_at           DateTime          @db.Timestamptz(6)
-  created_at        DateTime          @default(now()) @db.Timestamptz(6)
-  commercial_offers commercial_offers @relation(fields: [offer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  offer_id               String                   @db.Uuid
+  starts_at              DateTime                 @db.Timestamptz(6)
+  ends_at                DateTime                 @db.Timestamptz(6)
+  created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  commercial_offers      commercial_offers        @relation(fields: [offer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  request_schedule_slots request_schedule_slots[]
 
   @@index([offer_id, starts_at], map: "offer_session_slots_offer_idx")
   @@schema("public")
@@ -1532,22 +1474,32 @@ model offer_session_slots {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model payment_intents {
-  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id            String       @db.Uuid
-  provider           String       @db.VarChar(40)
-  payment_method     String       @db.VarChar(40)
-  provider_reference String?
-  amount_minor       BigInt
-  currency           String       @default("VND") @db.Char(3)
-  status             String       @default("created") @db.VarChar(20)
-  qr_payload         String?
-  provider_payload   Json         @default("{}")
-  idempotency_key    String       @unique @db.VarChar(200)
-  expires_at         DateTime?    @db.Timestamptz(6)
-  paid_at            DateTime?    @db.Timestamptz(6)
-  created_at         DateTime     @default(now()) @db.Timestamptz(6)
-  updated_at         DateTime     @default(now()) @db.Timestamptz(6)
-  users              public_users @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  id                                                                                         String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                                                                    String                    @db.Uuid
+  provider                                                                                   String                    @db.VarChar(40)
+  payment_method                                                                             String                    @db.VarChar(40)
+  provider_reference                                                                         String?
+  amount_minor                                                                               BigInt
+  currency                                                                                   String                    @default("VND") @db.Char(3)
+  status                                                                                     String                    @default("created") @db.VarChar(20)
+  qr_payload                                                                                 String?
+  provider_payload                                                                           Json                      @default("{}")
+  idempotency_key                                                                            String                    @unique @db.VarChar(200)
+  expires_at                                                                                 DateTime?                 @db.Timestamptz(6)
+  paid_at                                                                                    DateTime?                 @db.Timestamptz(6)
+  created_at                                                                                 DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at                                                                                 DateTime                  @default(now()) @db.Timestamptz(6)
+  escrow_id                                                                                  String?                   @db.Uuid
+  funding_transaction_id                                                                     String?                   @unique(map: "payment_intents_funding_transaction_uq", where: raw("(funding_transaction_id IS NOT NULL)")) @db.Uuid
+  verified_success_event_id                                                                  String?                   @db.Uuid
+  refund_transaction_id                                                                      String?                   @unique(map: "payment_intents_refund_transaction_uq", where: raw("(refund_transaction_id IS NOT NULL)")) @db.Uuid
+  refunded_at                                                                                DateTime?                 @db.Timestamptz(6)
+  escrows                                                                                    escrows?                  @relation(fields: [escrow_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledger_transactions_payment_intents_funding_transaction_idToledger_transactions            ledger_transactions?      @relation("payment_intents_funding_transaction_idToledger_transactions", fields: [funding_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledger_transactions_payment_intents_refund_transaction_idToledger_transactions             ledger_transactions?      @relation("payment_intents_refund_transaction_idToledger_transactions", fields: [refund_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  users                                                                                      public_users              @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  payment_provider_events_payment_intents_verified_success_event_idTopayment_provider_events payment_provider_events?  @relation("payment_intents_verified_success_event_idTopayment_provider_events", fields: [verified_success_event_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  payment_provider_events_payment_provider_events_payment_intent_idTopayment_intents         payment_provider_events[] @relation("payment_provider_events_payment_intent_idTopayment_intents")
 
   @@unique([provider, provider_reference], map: "payment_intents_provider_reference_uq", where: raw("(provider_reference IS NOT NULL)"))
   @@index([user_id, status, created_at(sort: Desc)], map: "payment_intents_user_status_idx")
@@ -1557,28 +1509,35 @@ model payment_intents {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model payout_requests {
-  id                                                                             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tutor_id                                                                       String               @db.Uuid
-  bank_account_id                                                                String               @db.Uuid
-  amount_minor                                                                   BigInt
-  currency                                                                       String               @default("VND") @db.Char(3)
-  status                                                                         String               @default("pending") @db.VarChar(20)
-  hold_transaction_id                                                            String?              @db.Uuid
-  payout_transaction_id                                                          String?              @db.Uuid
-  provider_reference                                                             String?
-  requested_at                                                                   DateTime             @default(now()) @db.Timestamptz(6)
-  reviewed_by                                                                    String?              @db.Uuid
-  reviewed_at                                                                    DateTime?            @db.Timestamptz(6)
-  processed_at                                                                   DateTime?            @db.Timestamptz(6)
-  admin_note                                                                     String?
-  created_at                                                                     DateTime             @default(now()) @db.Timestamptz(6)
-  updated_at                                                                     DateTime             @default(now()) @db.Timestamptz(6)
-  bank_accounts_payout_requests_bank_account_id_tutor_idTobank_accounts          bank_accounts        @relation("payout_requests_bank_account_id_tutor_idTobank_accounts", fields: [bank_account_id, tutor_id], references: [id, user_id], onUpdate: NoAction, map: "payout_bank_account_owner_fk")
-  bank_accounts_payout_requests_bank_account_idTobank_accounts                   bank_accounts        @relation("payout_requests_bank_account_idTobank_accounts", fields: [bank_account_id], references: [id], onUpdate: NoAction)
-  ledger_transactions_payout_requests_hold_transaction_idToledger_transactions   ledger_transactions? @relation("payout_requests_hold_transaction_idToledger_transactions", fields: [hold_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  ledger_transactions_payout_requests_payout_transaction_idToledger_transactions ledger_transactions? @relation("payout_requests_payout_transaction_idToledger_transactions", fields: [payout_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  users_payout_requests_reviewed_byTousers                                       public_users?        @relation("payout_requests_reviewed_byTousers", fields: [reviewed_by], references: [id], onUpdate: NoAction)
-  users_payout_requests_tutor_idTousers                                          public_users         @relation("payout_requests_tutor_idTousers", fields: [tutor_id], references: [id], onUpdate: NoAction)
+  id                                                                               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tutor_id                                                                         String               @db.Uuid
+  bank_account_id                                                                  String               @db.Uuid
+  amount_minor                                                                     BigInt
+  currency                                                                         String               @default("VND") @db.Char(3)
+  status                                                                           String               @default("pending") @db.VarChar(20)
+  hold_transaction_id                                                              String?              @unique(map: "payout_requests_hold_transaction_v3_uq", where: raw("(hold_transaction_id IS NOT NULL)")) @db.Uuid
+  payout_transaction_id                                                            String?              @unique(map: "payout_requests_payout_transaction_v3_uq", where: raw("(payout_transaction_id IS NOT NULL)")) @db.Uuid
+  provider_reference                                                               String?              @unique(map: "payout_requests_provider_reference_v3_uq", where: raw("(provider_reference IS NOT NULL)"))
+  requested_at                                                                     DateTime             @default(now()) @db.Timestamptz(6)
+  reviewed_by                                                                      String?              @db.Uuid
+  reviewed_at                                                                      DateTime?            @db.Timestamptz(6)
+  processed_at                                                                     DateTime?            @db.Timestamptz(6)
+  admin_note                                                                       String?
+  created_at                                                                       DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at                                                                       DateTime             @default(now()) @db.Timestamptz(6)
+  reversal_transaction_id                                                          String?              @unique(map: "payout_requests_reversal_transaction_v3_uq", where: raw("(reversal_transaction_id IS NOT NULL)")) @db.Uuid
+  bank_code_snapshot                                                               String?              @db.VarChar(30)
+  bank_name_snapshot                                                               String?              @db.VarChar(160)
+  account_number_last4_snapshot                                                    String?              @db.VarChar(8)
+  account_holder_snapshot                                                          String?              @db.VarChar(200)
+  bank_verified_at_snapshot                                                        DateTime?            @db.Timestamptz(6)
+  bank_accounts_payout_requests_bank_account_id_tutor_idTobank_accounts            bank_accounts        @relation("payout_requests_bank_account_id_tutor_idTobank_accounts", fields: [bank_account_id, tutor_id], references: [id, user_id], onUpdate: NoAction, map: "payout_bank_account_owner_fk")
+  bank_accounts_payout_requests_bank_account_idTobank_accounts                     bank_accounts        @relation("payout_requests_bank_account_idTobank_accounts", fields: [bank_account_id], references: [id], onUpdate: NoAction)
+  ledger_transactions_payout_requests_hold_transaction_idToledger_transactions     ledger_transactions? @relation("payout_requests_hold_transaction_idToledger_transactions", fields: [hold_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledger_transactions_payout_requests_payout_transaction_idToledger_transactions   ledger_transactions? @relation("payout_requests_payout_transaction_idToledger_transactions", fields: [payout_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledger_transactions_payout_requests_reversal_transaction_idToledger_transactions ledger_transactions? @relation("payout_requests_reversal_transaction_idToledger_transactions", fields: [reversal_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  users_payout_requests_reviewed_byTousers                                         public_users?        @relation("payout_requests_reviewed_byTousers", fields: [reviewed_by], references: [id], onUpdate: NoAction)
+  users_payout_requests_tutor_idTousers                                            public_users         @relation("payout_requests_tutor_idTousers", fields: [tutor_id], references: [id], onUpdate: NoAction)
 
   @@index([status, requested_at], map: "payout_requests_admin_queue_idx", where: raw("((status)::text = ANY ((ARRAY['pending'::character varying, 'approved'::character varying, 'processing'::character varying])::text[]))"))
   @@index([tutor_id, status, requested_at(sort: Desc)], map: "payout_requests_tutor_status_idx")
@@ -1639,28 +1598,24 @@ model request_levels {
   @@schema("public")
 }
 
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-model request_locations {
-  request_id        String            @db.Uuid
-  location_id       String            @db.Uuid
-  locations         locations         @relation(fields: [location_id], references: [id], onUpdate: NoAction)
-  tutoring_requests tutoring_requests @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@id([request_id, location_id])
-  @@schema("public")
-}
-
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model request_schedule_slots {
-  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  request_id        String            @db.Uuid
-  starts_at         DateTime          @db.Timestamptz(6)
-  ends_at           DateTime          @db.Timestamptz(6)
-  status            String            @default("proposed") @db.VarChar(20)
-  created_at        DateTime          @default(now()) @db.Timestamptz(6)
-  lessons           lessons[]
-  tutoring_requests tutoring_requests @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_id                         String                     @db.Uuid
+  starts_at                          DateTime                   @db.Timestamptz(6)
+  ends_at                            DateTime                   @db.Timestamptz(6)
+  status                             String                     @default("proposed") @db.VarChar(20)
+  created_at                         DateTime                   @default(now()) @db.Timestamptz(6)
+  source_tutor_availability_slot_id  String?                    @db.Uuid
+  source_class_post_schedule_slot_id String?                    @db.Uuid
+  source_offer_session_slot_id       String?                    @db.Uuid
+  confirmed_schedule_slots           confirmed_schedule_slots?
+  lessons                            lessons[]
+  tutoring_requests                  tutoring_requests          @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  class_post_schedule_slots          class_post_schedule_slots? @relation(fields: [source_class_post_schedule_slot_id], references: [id], onUpdate: NoAction)
+  offer_session_slots                offer_session_slots?       @relation(fields: [source_offer_session_slot_id], references: [id], onUpdate: NoAction)
+  tutor_availability_slots           tutor_availability_slots?  @relation(fields: [source_tutor_availability_slot_id], references: [id], onUpdate: NoAction)
 
   @@index([request_id, starts_at], map: "request_schedule_slots_request_idx")
   @@schema("public")
@@ -1795,14 +1750,21 @@ model subjects {
 /// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model tutor_availability_slots {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tutor_id       String         @db.Uuid
-  starts_at      DateTime       @db.Timestamptz(6)
-  ends_at        DateTime       @db.Timestamptz(6)
-  status         String         @default("available") @db.VarChar(20)
-  created_at     DateTime       @default(now()) @db.Timestamptz(6)
-  updated_at     DateTime       @default(now()) @db.Timestamptz(6)
-  tutor_profiles tutor_profiles @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                        String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tutor_id                  String                     @db.Uuid
+  starts_at                 DateTime                   @db.Timestamptz(6)
+  ends_at                   DateTime                   @db.Timestamptz(6)
+  status                    String                     @default("available") @db.VarChar(20)
+  created_at                DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime                   @default(now()) @db.Timestamptz(6)
+  session_minutes_snapshot  Int                        @db.SmallInt
+  invalidated_at            DateTime?                  @db.Timestamptz(6)
+  invalidated_reason        String?                    @db.VarChar(40)
+  invalidated_by_request_id String?                    @db.Uuid
+  confirmed_schedule_slots  confirmed_schedule_slots[]
+  request_schedule_slots    request_schedule_slots[]
+  tutoring_requests         tutoring_requests?         @relation(fields: [invalidated_by_request_id], references: [id], onUpdate: NoAction)
+  tutor_profiles            tutor_profiles             @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([tutor_id, starts_at], map: "tutor_availability_tutor_start_idx", where: raw("((status)::text = 'available'::text)"))
   @@schema("public")
@@ -1940,7 +1902,9 @@ model tutor_profiles {
   updated_at                              DateTime                       @default(now()) @db.Timestamptz(6)
   base_address_id                         String?                        @db.Uuid
   max_travel_distance_meters              Int?
+  availability_revision                   BigInt                         @default(0)
   class_applications                      class_applications[]
+  confirmed_schedule_slots                confirmed_schedule_slots[]
   lessons                                 lessons[]
   safety_events                           safety_events[]
   saved_tutors                            saved_tutors[]
@@ -1952,7 +1916,6 @@ model tutor_profiles {
   user_addresses                          user_addresses?                @relation(fields: [base_address_id], references: [id], onUpdate: NoAction)
   users_tutor_profiles_rejected_byTousers public_users?                  @relation("tutor_profiles_rejected_byTousers", fields: [rejected_by], references: [id], onUpdate: NoAction)
   users_tutor_profiles_user_idTousers     public_users                   @relation("tutor_profiles_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction)
-  tutor_service_areas                     tutor_service_areas[]
   tutor_subjects                          tutor_subjects[]
   tutor_verification_documents            tutor_verification_documents[]
   tutoring_requests                       tutoring_requests[]
@@ -1965,28 +1928,13 @@ model tutor_profiles {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-model tutor_service_areas {
-  tutor_id       String         @db.Uuid
-  location_id    String         @db.Uuid
-  radius_meters  Int?
-  created_at     DateTime       @default(now()) @db.Timestamptz(6)
-  locations      locations      @relation(fields: [location_id], references: [id], onUpdate: NoAction)
-  tutor_profiles tutor_profiles @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@id([tutor_id, location_id])
-  @@index([location_id, tutor_id], map: "tutor_service_areas_location_idx")
-  @@schema("public")
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model tutor_subjects {
-  tutor_id           String         @db.Uuid
-  subject_id         String         @db.Uuid
-  fee_override_minor BigInt?
-  created_at         DateTime       @default(now()) @db.Timestamptz(6)
-  subjects           subjects       @relation(fields: [subject_id], references: [id], onUpdate: NoAction)
-  tutor_profiles     tutor_profiles @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tutor_id              String         @db.Uuid
+  subject_id            String         @db.Uuid
+  fee_per_session_minor BigInt
+  created_at            DateTime       @default(now()) @db.Timestamptz(6)
+  subjects              subjects       @relation(fields: [subject_id], references: [id], onUpdate: NoAction)
+  tutor_profiles        tutor_profiles @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([tutor_id, subject_id])
   @@index([subject_id, tutor_id], map: "tutor_subjects_subject_idx")
@@ -2010,6 +1958,14 @@ model tutor_verification_documents {
   rejection_reason           String?
   created_at                 DateTime       @default(now()) @db.Timestamptz(6)
   updated_at                 DateTime       @default(now()) @db.Timestamptz(6)
+  issued_at                  DateTime?      @db.Date
+  expires_at                 DateTime?      @db.Date
+  mime_type                  String?        @db.VarChar(120)
+  size_bytes                 BigInt?
+  sha256                     String?        @db.Char(64)
+  verification_method        String?        @db.VarChar(30)
+  verified_at                DateTime?      @db.Timestamptz(6)
+  encryption_key_version     Int?
   users                      public_users?  @relation(fields: [reviewed_by], references: [id], onUpdate: NoAction)
   tutor_profiles             tutor_profiles @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
 
@@ -2020,42 +1976,45 @@ model tutor_verification_documents {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model tutoring_requests {
-  id                                                                String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  learner_id                                                        String                   @db.Uuid
-  tutor_id                                                          String                   @db.Uuid
-  source_type                                                       String                   @db.VarChar(24)
-  class_post_id                                                     String?                  @db.Uuid
-  class_application_id                                              String?                  @unique(map: "tutoring_requests_application_uq", where: raw("(class_application_id IS NOT NULL)")) @db.Uuid
-  commercial_offer_id                                               String?                  @unique(map: "tutoring_requests_offer_uq", where: raw("(commercial_offer_id IS NOT NULL)")) @db.Uuid
+  id                                                                String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  learner_id                                                        String                     @db.Uuid
+  tutor_id                                                          String                     @db.Uuid
+  source_type                                                       String                     @db.VarChar(24)
+  class_post_id                                                     String?                    @db.Uuid
+  class_application_id                                              String?                    @unique(map: "tutoring_requests_application_uq", where: raw("(class_application_id IS NOT NULL)")) @db.Uuid
+  commercial_offer_id                                               String?                    @unique(map: "tutoring_requests_offer_uq", where: raw("(commercial_offer_id IS NOT NULL)")) @db.Uuid
   goal                                                              String?
   fee_per_session_minor                                             BigInt
-  currency                                                          String                   @default("VND") @db.Char(3)
-  status                                                            String                   @default("pending") @db.VarChar(20)
-  created_at                                                        DateTime                 @default(now()) @db.Timestamptz(6)
-  updated_at                                                        DateTime                 @default(now()) @db.Timestamptz(6)
-  accepted_at                                                       DateTime?                @db.Timestamptz(6)
-  rejected_at                                                       DateTime?                @db.Timestamptz(6)
-  cancelled_at                                                      DateTime?                @db.Timestamptz(6)
-  discipline_id                                                     String                   @db.Uuid
-  offering_id                                                       String?                  @db.Uuid
+  currency                                                          String                     @default("VND") @db.Char(3)
+  status                                                            String                     @default("pending") @db.VarChar(20)
+  created_at                                                        DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at                                                        DateTime                   @default(now()) @db.Timestamptz(6)
+  accepted_at                                                       DateTime?                  @db.Timestamptz(6)
+  rejected_at                                                       DateTime?                  @db.Timestamptz(6)
+  cancelled_at                                                      DateTime?                  @db.Timestamptz(6)
+  discipline_id                                                     String                     @db.Uuid
+  offering_id                                                       String?                    @db.Uuid
+  address_id                                                        String?                    @db.Uuid
+  confirmed_schedule_slots                                          confirmed_schedule_slots[]
   escrows                                                           escrows?
   issues                                                            issues[]
-  lessons_lessons_request_idTotutoring_requests                     lessons[]                @relation("lessons_request_idTotutoring_requests")
-  lessons_lessons_request_id_learner_id_tutor_idTotutoring_requests lessons[]                @relation("lessons_request_id_learner_id_tutor_idTotutoring_requests")
+  lessons_lessons_request_idTotutoring_requests                     lessons[]                  @relation("lessons_request_idTotutoring_requests")
+  lessons_lessons_request_id_learner_id_tutor_idTotutoring_requests lessons[]                  @relation("lessons_request_id_learner_id_tutor_idTotutoring_requests")
   request_formats                                                   request_formats[]
   request_levels                                                    request_levels[]
-  request_locations                                                 request_locations[]
   request_schedule_slots                                            request_schedule_slots[]
   request_skill_levels                                              request_skill_levels[]
   request_subjects                                                  request_subjects[]
   request_topics                                                    request_topics[]
-  class_applications                                                class_applications?      @relation(fields: [class_application_id], references: [id], onUpdate: NoAction)
-  class_posts                                                       class_posts?             @relation(fields: [class_post_id], references: [id], onUpdate: NoAction)
-  commercial_offers                                                 commercial_offers?       @relation(fields: [commercial_offer_id], references: [id], onUpdate: NoAction)
-  disciplines                                                       disciplines              @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
-  users                                                             public_users             @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
-  tutor_offerings                                                   tutor_offerings?         @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
-  tutor_profiles                                                    tutor_profiles           @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
+  tutor_availability_slots                                          tutor_availability_slots[]
+  user_addresses                                                    user_addresses?            @relation(fields: [address_id], references: [id], onUpdate: NoAction)
+  class_applications                                                class_applications?        @relation(fields: [class_application_id], references: [id], onUpdate: NoAction)
+  class_posts                                                       class_posts?               @relation(fields: [class_post_id], references: [id], onUpdate: NoAction)
+  commercial_offers                                                 commercial_offers?         @relation(fields: [commercial_offer_id], references: [id], onUpdate: NoAction)
+  disciplines                                                       disciplines                @relation(fields: [discipline_id], references: [id], onUpdate: NoAction)
+  users                                                             public_users               @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
+  tutor_offerings                                                   tutor_offerings?           @relation(fields: [offering_id], references: [id], onUpdate: NoAction)
+  tutor_profiles                                                    tutor_profiles             @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
 
   @@unique([id, learner_id, tutor_id], map: "tutoring_requests_participant_key")
   @@index([discipline_id, status, created_at(sort: Desc)], map: "tutoring_requests_discipline_idx")
@@ -2067,23 +2026,24 @@ model tutoring_requests {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model user_addresses {
-  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id        String           @unique(map: "user_addresses_one_default_uq", where: raw("is_default")) @db.Uuid
-  label          String?          @db.VarChar(80)
-  address_line   String
-  location_id    String?          @db.Uuid
-  latitude       Decimal?         @db.Decimal(9, 6)
-  longitude      Decimal?         @db.Decimal(9, 6)
-  is_default     Boolean          @default(false)
-  created_at     DateTime         @default(now()) @db.Timestamptz(6)
-  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
-  class_posts    class_posts[]
-  tutor_profiles tutor_profiles[]
-  locations      locations?       @relation(fields: [location_id], references: [id], onUpdate: NoAction, map: "user_addresses_location_fk")
-  users          public_users     @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  id                                             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                        String              @db.Uuid
+  label                                          String?             @db.VarChar(80)
+  address_line                                   String
+  latitude                                       Decimal?            @db.Decimal(9, 6)
+  longitude                                      Decimal?            @db.Decimal(9, 6)
+  created_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  class_posts                                    class_posts[]
+  commercial_offers                              commercial_offers[]
+  tutor_profiles                                 tutor_profiles[]
+  tutoring_requests                              tutoring_requests[]
+  users                                          public_users        @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  users_users_default_address_idTouser_addresses public_users[]      @relation("users_default_address_idTouser_addresses")
 
   @@index([latitude, longitude], map: "user_addresses_lat_lon_idx", where: raw("((latitude IS NOT NULL) AND (longitude IS NOT NULL))"))
   @@index([user_id], map: "user_addresses_user_idx")
+  @@index([user_id, created_at(sort: Desc)], map: "user_addresses_user_v3_idx")
   @@schema("public")
 }
 
@@ -2091,76 +2051,228 @@ model user_addresses {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model public_users {
-  id                                                          String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  auth_user_id                                                String                         @unique @db.Uuid
-  username                                                    String?                        @db.VarChar(50)
-  email                                                       String?                        @db.VarChar(254)
-  phone_e164                                                  String?                        @unique(map: "users_phone_uq", where: raw("(phone_e164 IS NOT NULL)")) @db.VarChar(20)
-  full_name                                                   String                         @db.VarChar(150)
-  role                                                        String                         @db.VarChar(20)
-  status                                                      String                         @default("active") @db.VarChar(20)
-  timezone                                                    String                         @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
-  email_verified_at                                           DateTime?                      @db.Timestamptz(6)
-  phone_verified_at                                           DateTime?                      @db.Timestamptz(6)
-  last_login_at                                               DateTime?                      @db.Timestamptz(6)
-  metadata                                                    Json                           @default("{}")
-  created_at                                                  DateTime                       @default(now()) @db.Timestamptz(6)
-  updated_at                                                  DateTime                       @default(now()) @db.Timestamptz(6)
-  deactivated_at                                              DateTime?                      @db.Timestamptz(6)
-  account_restrictions_account_restrictions_created_byTousers account_restrictions[]         @relation("account_restrictions_created_byTousers")
-  account_restrictions_account_restrictions_lifted_byTousers  account_restrictions[]         @relation("account_restrictions_lifted_byTousers")
-  account_restrictions_account_restrictions_user_idTousers    account_restrictions[]         @relation("account_restrictions_user_idTousers")
-  account_warnings_account_warnings_issued_byTousers          account_warnings[]             @relation("account_warnings_issued_byTousers")
-  account_warnings_account_warnings_revoked_byTousers         account_warnings[]             @relation("account_warnings_revoked_byTousers")
-  account_warnings_account_warnings_user_idTousers            account_warnings[]             @relation("account_warnings_user_idTousers")
-  appeal_evidence                                             appeal_evidence[]
-  appeal_responses                                            appeal_responses[]
-  appeals_appeals_appellant_idTousers                         appeals[]                      @relation("appeals_appellant_idTousers")
-  appeals_appeals_reviewed_byTousers                          appeals[]                      @relation("appeals_reviewed_byTousers")
-  audit_logs                                                  audit_logs[]
-  bank_accounts                                               bank_accounts?
-  class_posts_class_posts_learner_idTousers                   class_posts[]                  @relation("class_posts_learner_idTousers")
-  class_posts_class_posts_moderated_byTousers                 class_posts[]                  @relation("class_posts_moderated_byTousers")
-  commercial_offers_commercial_offers_learner_user_idTousers  commercial_offers[]            @relation("commercial_offers_learner_user_idTousers")
-  commercial_offers_commercial_offers_tutor_user_idTousers    commercial_offers[]            @relation("commercial_offers_tutor_user_idTousers")
-  conversation_participants                                   conversation_participants[]
-  escrows_escrows_learner_idTousers                           escrows[]                      @relation("escrows_learner_idTousers")
-  escrows_escrows_tutor_idTousers                             escrows[]                      @relation("escrows_tutor_idTousers")
-  financial_accounts                                          financial_accounts[]
-  homework_submissions                                        homework_submissions[]
-  issue_evidence                                              issue_evidence[]
-  issues_issues_assigned_admin_idTousers                      issues[]                       @relation("issues_assigned_admin_idTousers")
-  issues_issues_reporter_idTousers                            issues[]                       @relation("issues_reporter_idTousers")
-  issues_issues_resolved_byTousers                            issues[]                       @relation("issues_resolved_byTousers")
-  issues_issues_target_user_idTousers                         issues[]                       @relation("issues_target_user_idTousers")
-  learner_profiles                                            learner_profiles?
-  lesson_cancellations                                        lesson_cancellations[]
-  lesson_learning_records                                     lesson_learning_records[]
-  lesson_materials                                            lesson_materials[]
-  lesson_reschedules                                          lesson_reschedules[]
-  lesson_reviews_lesson_reviews_moderated_byTousers           lesson_reviews[]               @relation("lesson_reviews_moderated_byTousers")
-  lesson_reviews_lesson_reviews_reviewee_idTousers            lesson_reviews[]               @relation("lesson_reviews_reviewee_idTousers")
-  lesson_reviews_lesson_reviews_reviewer_idTousers            lesson_reviews[]               @relation("lesson_reviews_reviewer_idTousers")
-  lessons                                                     lessons[]
-  messages                                                    messages[]
-  notifications                                               notifications[]
-  payment_intents                                             payment_intents[]
-  payout_requests_payout_requests_reviewed_byTousers          payout_requests[]              @relation("payout_requests_reviewed_byTousers")
-  payout_requests_payout_requests_tutor_idTousers             payout_requests[]              @relation("payout_requests_tutor_idTousers")
-  platform_settings                                           platform_settings[]
-  policy_versions                                             policy_versions[]
-  safety_share_links                                          safety_share_links[]
-  saved_tutors                                                saved_tutors[]
-  tutor_profiles_tutor_profiles_approved_byTousers            tutor_profiles[]               @relation("tutor_profiles_approved_byTousers")
-  tutor_profiles_tutor_profiles_rejected_byTousers            tutor_profiles[]               @relation("tutor_profiles_rejected_byTousers")
-  tutor_profiles_tutor_profiles_user_idTousers                tutor_profiles?                @relation("tutor_profiles_user_idTousers")
-  tutor_verification_documents                                tutor_verification_documents[]
-  tutoring_requests                                           tutoring_requests[]
-  user_addresses                                              user_addresses?
-  users                                                       auth_users                     @relation(fields: [auth_user_id], references: [id], onUpdate: NoAction)
+  id                                                                 String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  auth_user_id                                                       String                         @unique @db.Uuid
+  username                                                           String?                        @db.VarChar(50)
+  email                                                              String?                        @db.VarChar(254)
+  phone_e164                                                         String?                        @unique(map: "users_phone_uq", where: raw("(phone_e164 IS NOT NULL)")) @db.VarChar(20)
+  full_name                                                          String                         @db.VarChar(150)
+  role                                                               String                         @db.VarChar(20)
+  status                                                             String                         @default("active") @db.VarChar(20)
+  timezone                                                           String                         @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
+  email_verified_at                                                  DateTime?                      @db.Timestamptz(6)
+  phone_verified_at                                                  DateTime?                      @db.Timestamptz(6)
+  last_login_at                                                      DateTime?                      @db.Timestamptz(6)
+  metadata                                                           Json                           @default("{}")
+  created_at                                                         DateTime                       @default(now()) @db.Timestamptz(6)
+  updated_at                                                         DateTime                       @default(now()) @db.Timestamptz(6)
+  deactivated_at                                                     DateTime?                      @db.Timestamptz(6)
+  display_name                                                       String                         @db.VarChar(150)
+  legal_name                                                         String?                        @db.VarChar(180)
+  date_of_birth                                                      DateTime?                      @db.Date
+  identity_verification_status                                       String                         @default("unverified") @db.VarChar(20)
+  identity_verified_at                                               DateTime?                      @db.Timestamptz(6)
+  default_address_id                                                 String?                        @db.Uuid
+  account_restrictions_account_restrictions_created_byTousers        account_restrictions[]         @relation("account_restrictions_created_byTousers")
+  account_restrictions_account_restrictions_lifted_byTousers         account_restrictions[]         @relation("account_restrictions_lifted_byTousers")
+  account_restrictions_account_restrictions_user_idTousers           account_restrictions[]         @relation("account_restrictions_user_idTousers")
+  account_warnings_account_warnings_issued_byTousers                 account_warnings[]             @relation("account_warnings_issued_byTousers")
+  account_warnings_account_warnings_revoked_byTousers                account_warnings[]             @relation("account_warnings_revoked_byTousers")
+  account_warnings_account_warnings_user_idTousers                   account_warnings[]             @relation("account_warnings_user_idTousers")
+  appeal_evidence                                                    appeal_evidence[]
+  appeal_responses                                                   appeal_responses[]
+  appeals_appeals_appellant_idTousers                                appeals[]                      @relation("appeals_appellant_idTousers")
+  appeals_appeals_reviewed_byTousers                                 appeals[]                      @relation("appeals_reviewed_byTousers")
+  audit_logs                                                         audit_logs[]
+  bank_accounts                                                      bank_accounts?
+  bank_accounts_bank_accounts_verified_byTousers                     bank_accounts[]                @relation("bank_accounts_verified_byTousers")
+  class_posts_class_posts_learner_idTousers                          class_posts[]                  @relation("class_posts_learner_idTousers")
+  class_posts_class_posts_moderated_byTousers                        class_posts[]                  @relation("class_posts_moderated_byTousers")
+  commercial_offers_commercial_offers_learner_user_idTousers         commercial_offers[]            @relation("commercial_offers_learner_user_idTousers")
+  commercial_offers_commercial_offers_tutor_user_idTousers           commercial_offers[]            @relation("commercial_offers_tutor_user_idTousers")
+  confirmed_schedule_slots                                           confirmed_schedule_slots[]
+  conversation_participants                                          conversation_participants[]
+  escrows_escrows_learner_idTousers                                  escrows[]                      @relation("escrows_learner_idTousers")
+  escrows_escrows_tutor_idTousers                                    escrows[]                      @relation("escrows_tutor_idTousers")
+  financial_accounts                                                 financial_accounts[]
+  guardian_relationships                                             guardian_relationships[]
+  homework_submissions                                               homework_submissions[]
+  issue_evidence                                                     issue_evidence[]
+  issues_issues_assigned_admin_idTousers                             issues[]                       @relation("issues_assigned_admin_idTousers")
+  issues_issues_reporter_idTousers                                   issues[]                       @relation("issues_reporter_idTousers")
+  issues_issues_resolved_byTousers                                   issues[]                       @relation("issues_resolved_byTousers")
+  issues_issues_target_user_idTousers                                issues[]                       @relation("issues_target_user_idTousers")
+  learner_dependents                                                 learner_dependents[]
+  learner_profiles                                                   learner_profiles?
+  lesson_cancellations                                               lesson_cancellations[]
+  lesson_learning_records                                            lesson_learning_records[]
+  lesson_materials                                                   lesson_materials[]
+  lesson_reschedules                                                 lesson_reschedules[]
+  lesson_reviews_lesson_reviews_moderated_byTousers                  lesson_reviews[]               @relation("lesson_reviews_moderated_byTousers")
+  lesson_reviews_lesson_reviews_reviewee_idTousers                   lesson_reviews[]               @relation("lesson_reviews_reviewee_idTousers")
+  lesson_reviews_lesson_reviews_reviewer_idTousers                   lesson_reviews[]               @relation("lesson_reviews_reviewer_idTousers")
+  lessons                                                            lessons[]
+  messages                                                           messages[]
+  notifications                                                      notifications[]
+  payment_intents                                                    payment_intents[]
+  payout_requests_payout_requests_reviewed_byTousers                 payout_requests[]              @relation("payout_requests_reviewed_byTousers")
+  payout_requests_payout_requests_tutor_idTousers                    payout_requests[]              @relation("payout_requests_tutor_idTousers")
+  platform_settings                                                  platform_settings[]
+  policy_versions                                                    policy_versions[]
+  safety_share_links                                                 safety_share_links[]
+  saved_tutors                                                       saved_tutors[]
+  tutor_profiles_tutor_profiles_approved_byTousers                   tutor_profiles[]               @relation("tutor_profiles_approved_byTousers")
+  tutor_profiles_tutor_profiles_rejected_byTousers                   tutor_profiles[]               @relation("tutor_profiles_rejected_byTousers")
+  tutor_profiles_tutor_profiles_user_idTousers                       tutor_profiles?                @relation("tutor_profiles_user_idTousers")
+  tutor_verification_documents                                       tutor_verification_documents[]
+  tutoring_requests                                                  tutoring_requests[]
+  user_addresses                                                     user_addresses[]
+  user_identity_documents_user_identity_documents_user_idTousers     user_identity_documents?       @relation("user_identity_documents_user_idTousers")
+  user_identity_documents_user_identity_documents_verified_byTousers user_identity_documents[]      @relation("user_identity_documents_verified_byTousers")
+  user_identity_fingerprints                                         user_identity_fingerprints[]
+  users                                                              auth_users                     @relation(fields: [auth_user_id], references: [id], onUpdate: NoAction)
+  user_addresses_users_default_address_idTouser_addresses            user_addresses?                @relation("users_default_address_idTouser_addresses", fields: [default_address_id], references: [id], onUpdate: NoAction)
 
   @@index([role, status])
   @@map("users")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model confirmed_schedule_slots {
+  id                                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_id                         String                     @db.Uuid
+  tutor_id                           String                     @db.Uuid
+  learner_id                         String                     @db.Uuid
+  source_type                        String                     @db.VarChar(24)
+  source_tutor_availability_slot_id  String?                    @db.Uuid
+  source_class_post_schedule_slot_id String?                    @db.Uuid
+  source_request_schedule_slot_id    String?                    @unique(map: "confirmed_schedule_source_request_slot_v3_uq", where: raw("(source_request_schedule_slot_id IS NOT NULL)")) @db.Uuid
+  starts_at                          DateTime                   @db.Timestamptz(6)
+  ends_at                            DateTime                   @db.Timestamptz(6)
+  session_minutes_snapshot           Int                        @db.SmallInt
+  status                             String                     @default("confirmed") @db.VarChar(20)
+  created_at                         DateTime                   @default(now()) @db.Timestamptz(6)
+  cancelled_at                       DateTime?                  @db.Timestamptz(6)
+  cancellation_reason                String?
+  users                              public_users               @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
+  tutoring_requests                  tutoring_requests          @relation(fields: [request_id], references: [id], onUpdate: NoAction)
+  class_post_schedule_slots          class_post_schedule_slots? @relation(fields: [source_class_post_schedule_slot_id], references: [id], onUpdate: NoAction)
+  request_schedule_slots             request_schedule_slots?    @relation(fields: [source_request_schedule_slot_id], references: [id], onUpdate: NoAction)
+  tutor_availability_slots           tutor_availability_slots?  @relation(fields: [source_tutor_availability_slot_id], references: [id], onUpdate: NoAction)
+  tutor_profiles                     tutor_profiles             @relation(fields: [tutor_id], references: [id], onUpdate: NoAction)
+  lessons                            lessons?
+
+  @@index([learner_id, starts_at], map: "confirmed_schedule_learner_idx", where: raw("((status)::text = 'confirmed'::text)"))
+  @@index([request_id, starts_at], map: "confirmed_schedule_request_idx")
+  @@index([tutor_id, starts_at], map: "confirmed_schedule_tutor_idx", where: raw("((status)::text = 'confirmed'::text)"))
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model guardian_relationships {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  guardian_user_id   String             @db.Uuid
+  dependent_id       String             @db.Uuid
+  relationship       String             @db.VarChar(30)
+  status             String             @default("active") @db.VarChar(20)
+  created_at         DateTime           @default(now()) @db.Timestamptz(6)
+  revoked_at         DateTime?          @db.Timestamptz(6)
+  learner_dependents learner_dependents @relation(fields: [dependent_id], references: [id], onUpdate: NoAction)
+  users              public_users       @relation(fields: [guardian_user_id], references: [id], onUpdate: NoAction)
+
+  @@unique([guardian_user_id, dependent_id], map: "guardian_relationships_active_uq", where: raw("((status)::text = 'active'::text)"))
+  @@index([dependent_id, status], map: "guardian_relationships_dependent_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model learner_dependents {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  display_name           String                   @db.VarChar(150)
+  date_of_birth          DateTime?                @db.Date
+  created_by_user_id     String                   @db.Uuid
+  created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  class_posts            class_posts[]
+  guardian_relationships guardian_relationships[]
+  users                  public_users             @relation(fields: [created_by_user_id], references: [id], onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payment_provider_events {
+  id                                                                                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider                                                                           String            @db.VarChar(40)
+  event_id                                                                           String            @db.VarChar(200)
+  event_type                                                                         String            @db.VarChar(80)
+  provider_reference                                                                 String?
+  payment_intent_id                                                                  String?           @db.Uuid
+  payload_hash                                                                       String            @db.Char(64)
+  signature_verified                                                                 Boolean           @default(false)
+  processing_status                                                                  String            @default("received") @db.VarChar(20)
+  received_at                                                                        DateTime          @default(now()) @db.Timestamptz(6)
+  processed_at                                                                       DateTime?         @db.Timestamptz(6)
+  error_code                                                                         String?           @db.VarChar(80)
+  created_at                                                                         DateTime          @default(now()) @db.Timestamptz(6)
+  payment_intents_payment_intents_verified_success_event_idTopayment_provider_events payment_intents[] @relation("payment_intents_verified_success_event_idTopayment_provider_events")
+  payment_intents_payment_provider_events_payment_intent_idTopayment_intents         payment_intents?  @relation("payment_provider_events_payment_intent_idTopayment_intents", fields: [payment_intent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([provider, event_id])
+  @@index([payment_intent_id, received_at(sort: Desc)], map: "payment_provider_events_intent_idx")
+  @@index([provider, provider_reference], map: "payment_provider_events_reference_idx", where: raw("(provider_reference IS NOT NULL)"))
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_identity_documents {
+  id                                               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                          String        @unique(map: "user_identity_documents_one_verified_uq", where: raw("((verification_status)::text = 'verified'::text)")) @db.Uuid
+  document_type                                    String        @db.VarChar(30)
+  storage_key                                      String
+  document_number_ciphertext                       Bytes?
+  document_number_hash                             Bytes?        @unique(map: "user_identity_documents_number_hash_uq", where: raw("((document_number_hash IS NOT NULL) AND ((verification_status)::text = ANY ((ARRAY['pending'::character varying, 'verified'::character varying])::text[])))"))
+  document_number_last4                            String?       @db.VarChar(8)
+  encryption_key_version                           Int?
+  extracted_legal_name                             String?       @db.VarChar(180)
+  extracted_date_of_birth                          DateTime?     @db.Date
+  issuer                                           String?       @db.VarChar(200)
+  issued_at                                        DateTime?     @db.Date
+  expires_at                                       DateTime?     @db.Date
+  mime_type                                        String?       @db.VarChar(120)
+  size_bytes                                       BigInt?
+  sha256                                           String?       @db.Char(64)
+  verification_status                              String        @default("pending") @db.VarChar(20)
+  verification_method                              String?       @db.VarChar(30)
+  verified_by                                      String?       @db.Uuid
+  verified_at                                      DateTime?     @db.Timestamptz(6)
+  rejection_reason                                 String?
+  uploaded_at                                      DateTime      @default(now()) @db.Timestamptz(6)
+  created_at                                       DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at                                       DateTime      @default(now()) @db.Timestamptz(6)
+  users_user_identity_documents_user_idTousers     public_users  @relation("user_identity_documents_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction)
+  users_user_identity_documents_verified_byTousers public_users? @relation("user_identity_documents_verified_byTousers", fields: [verified_by], references: [id], onUpdate: NoAction)
+
+  @@index([verification_status, uploaded_at(sort: Desc)], map: "user_identity_documents_review_idx")
+  @@index([user_id, verification_status, uploaded_at(sort: Desc)], map: "user_identity_documents_user_status_idx")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_identity_fingerprints {
+  document_number_hash Bytes        @id
+  user_id              String       @db.Uuid
+  created_at           DateTime     @default(now()) @db.Timestamptz(6)
+  users                public_users @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+
   @@schema("public")
 }
 

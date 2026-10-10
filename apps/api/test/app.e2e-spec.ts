@@ -1,29 +1,26 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import { createReadTestApp } from './read-test-app.js';
 
 describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+  let harness: Awaited<ReturnType<typeof createReadTestApp>>;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    harness = await createReadTestApp();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
+  it('/api (GET) preserves the root response for an authenticated user', () => {
+    return request(harness.app.getHttpServer())
+      .get('/api')
+      .set('Cookie', 'tnm_access_dev=valid')
       .expect(200)
       .expect('Hello World!');
   });
 
+  it('/api (GET) enforces the existing global auth guard', () => {
+    return request(harness.app.getHttpServer()).get('/api').expect(401);
+  });
+
   afterEach(async () => {
-    await app.close();
+    await harness.app.close();
   });
 });
