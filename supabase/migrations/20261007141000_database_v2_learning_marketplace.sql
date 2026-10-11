@@ -18,9 +18,7 @@
 -- should use discipline/topic/level/offering fields instead.
 
 begin;
-
 set search_path = public, extensions;
-
 -- =========================================================
 -- 0. Preflight
 -- =========================================================
@@ -58,7 +56,6 @@ begin
   end if;
 end
 $$;
-
 -- =========================================================
 -- 1. Controlled taxonomy: disciplines + curated topics
 -- =========================================================
@@ -75,10 +72,8 @@ create table public.disciplines (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create index disciplines_active_sort_idx
   on public.disciplines(is_active, sort_order, name);
-
 create table public.discipline_topics (
   id uuid primary key default gen_random_uuid(),
   discipline_id uuid not null references public.disciplines(id) on delete restrict,
@@ -90,10 +85,8 @@ create table public.discipline_topics (
   updated_at timestamptz not null default now(),
   unique (discipline_id, slug)
 );
-
 create index discipline_topics_discovery_idx
   on public.discipline_topics(discipline_id, is_active, sort_order, name);
-
 insert into public.disciplines
   (name, slug, level_scheme, supports_age_filter, sort_order)
 values
@@ -117,7 +110,6 @@ values
   ('Thiết kế & Sáng tạo', 'thiet-ke-sang-tao', 'skill', true, 180),
   ('Nhiếp ảnh & Video', 'nhiep-anh-video', 'skill', true, 190)
 on conflict (slug) do nothing;
-
 -- Curated topics are intentionally bounded search facets, not free-form course titles.
 insert into public.discipline_topics (discipline_id, name, slug, sort_order)
 select d.id, v.name, v.slug, v.sort_order
@@ -241,7 +233,6 @@ join (
 ) as v(discipline_slug, name, slug, sort_order)
   on v.discipline_slug = d.slug
 on conflict (discipline_id, slug) do nothing;
-
 -- =========================================================
 -- 2. Skill levels + atomic education levels
 -- =========================================================
@@ -255,7 +246,6 @@ create table public.skill_levels (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 insert into public.skill_levels (code, name, sort_order)
 values
   ('INTRO', 'Nhập môn', 10),
@@ -263,19 +253,15 @@ values
   ('INTERMEDIATE', 'Trung cấp', 30),
   ('ADVANCED', 'Nâng cao', 40)
 on conflict (code) do nothing;
-
 alter table public.education_levels
   add column is_selectable boolean not null default true;
-
 update public.education_levels
 set is_selectable = false
 where code in ('PRIMARY', 'MIDDLE', 'HIGH', 'UNIVERSITY');
-
 update public.education_levels
 set is_selectable = true
 where code in ('PRESCHOOL', 'WORKING_ADULT')
    or code like 'GRADE\_%' escape '\';
-
 insert into public.education_levels (parent_id, code, name, sort_order, is_selectable)
 select p.id, v.code, v.name, v.sort_order, true
 from public.education_levels p
@@ -288,18 +274,15 @@ cross join (
 ) as v(code, name, sort_order)
 where p.code = 'UNIVERSITY'
 on conflict (code) do nothing;
-
 create index education_levels_selectable_idx
   on public.education_levels(is_selectable, sort_order)
   where is_active;
-
 -- =========================================================
 -- 3. Classify legacy subjects under disciplines
 -- =========================================================
 
 alter table public.subjects
   add column discipline_id uuid references public.disciplines(id) on delete restrict;
-
 update public.subjects s
 set discipline_id = d.id
 from public.disciplines d
@@ -318,11 +301,9 @@ where d.slug = case s.slug
   when 'lap-trinh-python' then 'tin-hoc-lap-trinh'
   else null
 end;
-
 create index subjects_discipline_idx
   on public.subjects(discipline_id, is_active)
   where discipline_id is not null;
-
 -- =========================================================
 -- 4. Tutor offerings: free-form title + structured matching facets
 -- =========================================================
@@ -344,50 +325,39 @@ create table public.tutor_offerings (
   updated_at timestamptz not null default now(),
   check (max_age is null or min_age is null or max_age >= min_age)
 );
-
 create index tutor_offerings_discovery_idx
   on public.tutor_offerings(discipline_id, status, tutor_id);
-
 create index tutor_offerings_age_idx
   on public.tutor_offerings(discipline_id, status, min_age, max_age)
   where status = 'active';
-
 create table public.tutor_offering_topics (
   offering_id uuid not null references public.tutor_offerings(id) on delete cascade,
   topic_id uuid not null references public.discipline_topics(id) on delete restrict,
   primary key (offering_id, topic_id)
 );
-
 create index tutor_offering_topics_topic_idx
   on public.tutor_offering_topics(topic_id, offering_id);
-
 create table public.tutor_offering_education_levels (
   offering_id uuid not null references public.tutor_offerings(id) on delete cascade,
   education_level_id uuid not null references public.education_levels(id) on delete restrict,
   primary key (offering_id, education_level_id)
 );
-
 create index tutor_offering_education_levels_level_idx
   on public.tutor_offering_education_levels(education_level_id, offering_id);
-
 create table public.tutor_offering_skill_levels (
   offering_id uuid not null references public.tutor_offerings(id) on delete cascade,
   skill_level_id uuid not null references public.skill_levels(id) on delete restrict,
   primary key (offering_id, skill_level_id)
 );
-
 create index tutor_offering_skill_levels_level_idx
   on public.tutor_offering_skill_levels(skill_level_id, offering_id);
-
 create table public.tutor_offering_formats (
   offering_id uuid not null references public.tutor_offerings(id) on delete cascade,
   format varchar(20) not null check (format in ('online', 'in_person')),
   primary key (offering_id, format)
 );
-
 create index tutor_offering_formats_format_idx
   on public.tutor_offering_formats(format, offering_id);
-
 -- =========================================================
 -- 5. Exact tutor base address remains private; radius is searchable
 -- =========================================================
@@ -396,11 +366,9 @@ alter table public.tutor_profiles
   add column base_address_id uuid references public.user_addresses(id) on delete set null,
   add column max_travel_distance_meters integer
     check (max_travel_distance_meters is null or max_travel_distance_meters > 0);
-
 create index tutor_profiles_base_address_idx
   on public.tutor_profiles(base_address_id)
   where base_address_id is not null;
-
 create or replace function public.validate_tutor_base_address_owner()
 returns trigger
 language plpgsql
@@ -420,12 +388,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutor_profiles_base_address_owner_trg
 before insert or update of user_id, base_address_id
 on public.tutor_profiles
 for each row execute function public.validate_tutor_base_address_owner();
-
 -- =========================================================
 -- 6. Learner class posts become the symmetric demand-side model
 -- =========================================================
@@ -435,13 +401,11 @@ alter table public.class_posts
   add column title varchar(180),
   add column learner_age smallint
     check (learner_age is null or learner_age between 1 and 120);
-
 update public.class_posts cp
 set discipline_id = s.discipline_id
 from public.subjects s
 where s.id = cp.subject_id
   and cp.discipline_id is null;
-
 update public.class_posts cp
 set title = left(
   coalesce(
@@ -453,12 +417,10 @@ set title = left(
 from public.subjects s
 where s.id = cp.subject_id
   and cp.title is null;
-
 -- Handle the theoretical case of a legacy row whose subject disappeared.
 update public.class_posts
 set title = left(coalesce(nullif(trim(learning_goal), ''), 'Nhu cầu học'), 180)
 where title is null;
-
 do $$
 begin
   if exists (
@@ -471,92 +433,74 @@ begin
   end if;
 end
 $$;
-
 alter table public.class_posts
   alter column discipline_id set not null,
   alter column title set not null,
   alter column subject_id drop not null,
   alter column education_level_id drop not null;
-
 create index class_posts_v2_discovery_idx
   on public.class_posts(moderation_status, status, discipline_id, created_at desc);
-
 create index class_posts_age_idx
   on public.class_posts(discipline_id, learner_age, status)
   where learner_age is not null;
-
 create table public.class_post_topics (
   class_post_id uuid not null references public.class_posts(id) on delete cascade,
   topic_id uuid not null references public.discipline_topics(id) on delete restrict,
   primary key (class_post_id, topic_id)
 );
-
 create index class_post_topics_topic_idx
   on public.class_post_topics(topic_id, class_post_id);
-
 create table public.class_post_education_levels (
   class_post_id uuid not null references public.class_posts(id) on delete cascade,
   education_level_id uuid not null references public.education_levels(id) on delete restrict,
   primary key (class_post_id, education_level_id)
 );
-
 create index class_post_education_levels_level_idx
   on public.class_post_education_levels(education_level_id, class_post_id);
-
 create table public.class_post_skill_levels (
   class_post_id uuid not null references public.class_posts(id) on delete cascade,
   skill_level_id uuid not null references public.skill_levels(id) on delete restrict,
   primary key (class_post_id, skill_level_id)
 );
-
 create index class_post_skill_levels_level_idx
   on public.class_post_skill_levels(skill_level_id, class_post_id);
-
 insert into public.class_post_education_levels (class_post_id, education_level_id)
 select id, education_level_id
 from public.class_posts
 where education_level_id is not null
 on conflict do nothing;
-
 -- =========================================================
 -- 7. Link applications/offers/requests/lessons to v2 concepts
 -- =========================================================
 
 alter table public.class_applications
   add column offering_id uuid references public.tutor_offerings(id) on delete set null;
-
 create index class_applications_offering_idx
   on public.class_applications(offering_id)
   where offering_id is not null;
-
 alter table public.commercial_offers
   add column discipline_id uuid references public.disciplines(id) on delete restrict,
   add column offering_id uuid references public.tutor_offerings(id) on delete set null;
-
 update public.commercial_offers co
 set discipline_id = s.discipline_id
 from public.subjects s
 where s.id = co.subject_id
   and co.discipline_id is null;
-
 alter table public.tutoring_requests
   add column discipline_id uuid references public.disciplines(id) on delete restrict,
   add column offering_id uuid references public.tutor_offerings(id) on delete set null;
-
 -- Prefer class post, then accepted offer, then legacy request subject.
 update public.tutoring_requests tr
 set discipline_id = cp.discipline_id
 from public.class_posts cp
 where cp.id = tr.class_post_id
   and tr.discipline_id is null;
-
 update public.tutoring_requests tr
 set discipline_id = co.discipline_id,
     offering_id = co.offering_id
 from public.commercial_offers co
 where co.id = tr.commercial_offer_id
   and tr.discipline_id is null;
-
 update public.tutoring_requests tr
 set discipline_id = x.discipline_id
 from (
@@ -569,25 +513,21 @@ from (
 ) x
 where x.request_id = tr.id
   and tr.discipline_id is null;
-
 alter table public.lessons
   add column discipline_id uuid references public.disciplines(id) on delete restrict,
   add column offering_id uuid references public.tutor_offerings(id) on delete set null,
   add column learning_title_snapshot varchar(180);
-
 update public.lessons l
 set discipline_id = tr.discipline_id,
     offering_id = tr.offering_id
 from public.tutoring_requests tr
 where tr.id = l.request_id
   and l.discipline_id is null;
-
 update public.lessons l
 set discipline_id = s.discipline_id
 from public.subjects s
 where s.id = l.subject_id
   and l.discipline_id is null;
-
 update public.lessons l
 set learning_title_snapshot = left(
   coalesce(
@@ -603,7 +543,6 @@ set learning_title_snapshot = left(
   180
 )
 where l.learning_title_snapshot is null;
-
 -- V2 requires a discipline on all persisted marketplace/lesson records.
 do $$
 begin
@@ -620,45 +559,34 @@ begin
   end if;
 end
 $$;
-
 alter table public.commercial_offers
   alter column discipline_id set not null,
   alter column subject_id drop not null;
-
 alter table public.tutoring_requests
   alter column discipline_id set not null;
-
 alter table public.lessons
   alter column discipline_id set not null,
   alter column subject_id drop not null;
-
 create index commercial_offers_discipline_idx
   on public.commercial_offers(discipline_id, status, created_at desc);
-
 create index tutoring_requests_discipline_idx
   on public.tutoring_requests(discipline_id, status, created_at desc);
-
 create index lessons_discipline_idx
   on public.lessons(discipline_id, starts_at);
-
 create table public.request_topics (
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
   topic_id uuid not null references public.discipline_topics(id) on delete restrict,
   primary key (request_id, topic_id)
 );
-
 create index request_topics_topic_idx
   on public.request_topics(topic_id, request_id);
-
 create table public.request_skill_levels (
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
   skill_level_id uuid not null references public.skill_levels(id) on delete restrict,
   primary key (request_id, skill_level_id)
 );
-
 create index request_skill_levels_level_idx
   on public.request_skill_levels(skill_level_id, request_id);
-
 -- =========================================================
 -- 8. Structured facet integrity
 -- =========================================================
@@ -701,19 +629,15 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutor_offering_topics_discipline_trg
 before insert or update on public.tutor_offering_topics
 for each row execute function public.validate_topic_matches_parent_discipline();
-
 create trigger class_post_topics_discipline_trg
 before insert or update on public.class_post_topics
 for each row execute function public.validate_topic_matches_parent_discipline();
-
 create trigger request_topics_discipline_trg
 before insert or update on public.request_topics
 for each row execute function public.validate_topic_matches_parent_discipline();
-
 create or replace function public.validate_level_selection()
 returns trigger
 language plpgsql
@@ -774,32 +698,25 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutor_offering_education_levels_validate_trg
 before insert or update on public.tutor_offering_education_levels
 for each row execute function public.validate_level_selection();
-
 create trigger class_post_education_levels_validate_trg
 before insert or update on public.class_post_education_levels
 for each row execute function public.validate_level_selection();
-
 -- Existing request_levels now follows the same atomic-level rule.
 create trigger request_levels_validate_trg
 before insert or update on public.request_levels
 for each row execute function public.validate_level_selection();
-
 create trigger tutor_offering_skill_levels_validate_trg
 before insert or update on public.tutor_offering_skill_levels
 for each row execute function public.validate_level_selection();
-
 create trigger class_post_skill_levels_validate_trg
 before insert or update on public.class_post_skill_levels
 for each row execute function public.validate_level_selection();
-
 create trigger request_skill_levels_validate_trg
 before insert or update on public.request_skill_levels
 for each row execute function public.validate_level_selection();
-
 -- Validate existing request_levels before the trigger begins governing future writes.
 do $$
 begin
@@ -816,7 +733,6 @@ begin
   end if;
 end
 $$;
-
 create or replace function public.validate_offering_application()
 returns trigger
 language plpgsql
@@ -850,12 +766,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_applications_offering_validate_trg
 before insert or update of class_post_id, tutor_id, offering_id
 on public.class_applications
 for each row execute function public.validate_offering_application();
-
 create or replace function public.validate_commercial_offer_v2()
 returns trigger
 language plpgsql
@@ -892,12 +806,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger commercial_offers_v2_validate_trg
 before insert or update of tutor_user_id, class_post_id, discipline_id, offering_id
 on public.commercial_offers
 for each row execute function public.validate_commercial_offer_v2();
-
 create or replace function public.guard_commercial_offer_v2_mutation()
 returns trigger
 language plpgsql
@@ -915,12 +827,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger commercial_offers_v2_guard_trg
 before update of discipline_id, offering_id
 on public.commercial_offers
 for each row execute function public.guard_commercial_offer_v2_mutation();
-
 create or replace function public.validate_tutoring_request_v2()
 returns trigger
 language plpgsql
@@ -985,7 +895,6 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutoring_requests_v2_validate_trg
 before insert or update of
   class_post_id,
@@ -996,7 +905,6 @@ before insert or update of
   offering_id
 on public.tutoring_requests
 for each row execute function public.validate_tutoring_request_v2();
-
 -- Replace the v1 lesson/request validator so v2 lessons no longer require a legacy subject.
 create or replace function public.validate_lesson_request_attributes()
 returns trigger
@@ -1093,10 +1001,8 @@ begin
   return new;
 end;
 $$;
-
 -- Existing trigger keeps its name but must react to v2 columns too.
 drop trigger if exists lessons_request_attributes_trg on public.lessons;
-
 create trigger lessons_request_attributes_trg
 before insert or update of
   request_id,
@@ -1109,7 +1015,6 @@ before insert or update of
   location_id
 on public.lessons
 for each row execute function public.validate_lesson_request_attributes();
-
 -- =========================================================
 -- 9. Stable administrative locations with version history
 -- =========================================================
@@ -1130,19 +1035,15 @@ create table public.location_versions (
   check (valid_to is null or valid_to > valid_from),
   check (location_id is distinct from parent_location_id)
 );
-
 create unique index location_versions_one_current_uq
   on public.location_versions(location_id)
   where valid_to is null;
-
 create index location_versions_official_code_idx
   on public.location_versions(official_code, valid_from desc)
   where official_code is not null;
-
 create index location_versions_parent_idx
   on public.location_versions(parent_location_id, valid_from desc)
   where parent_location_id is not null;
-
 create table public.location_changes (
   id uuid primary key default gen_random_uuid(),
   from_location_id uuid not null references public.locations(id) on delete restrict,
@@ -1156,13 +1057,10 @@ create table public.location_changes (
   unique (from_location_id, to_location_id, change_type, effective_date),
   check (from_location_id <> to_location_id)
 );
-
 create index location_changes_from_idx
   on public.location_changes(from_location_id, effective_date desc);
-
 create index location_changes_to_idx
   on public.location_changes(to_location_id, effective_date desc);
-
 -- Existing seed locations become initial snapshots only. Their old `code` values are
 -- retained as source_ref; they are not treated as official government identifiers.
 insert into public.location_versions (
@@ -1186,7 +1084,6 @@ select
   l.code
 from public.locations l
 on conflict (location_id, valid_from) do nothing;
-
 -- =========================================================
 -- 10. Private coordinate search helper (no PostGIS column type in v2)
 -- =========================================================
@@ -1194,7 +1091,6 @@ on conflict (location_id, valid_from) do nothing;
 create index user_addresses_lat_lon_idx
   on public.user_addresses(latitude, longitude)
   where latitude is not null and longitude is not null;
-
 create or replace function public.haversine_distance_meters(
   lat1 numeric,
   lon1 numeric,
@@ -1219,7 +1115,6 @@ as $$
     )
   );
 $$;
-
 -- =========================================================
 -- 11. Updated-at triggers
 -- =========================================================
@@ -1243,7 +1138,6 @@ begin
   end loop;
 end
 $$;
-
 -- =========================================================
 -- 12. RLS / backend-only access for all new v2 tables
 -- =========================================================
@@ -1276,7 +1170,6 @@ begin
   end loop;
 end
 $$;
-
 revoke execute on function public.validate_tutor_base_address_owner() from public, anon, authenticated;
 revoke execute on function public.validate_topic_matches_parent_discipline() from public, anon, authenticated;
 revoke execute on function public.validate_level_selection() from public, anon, authenticated;
@@ -1285,7 +1178,6 @@ revoke execute on function public.validate_commercial_offer_v2() from public, an
 revoke execute on function public.guard_commercial_offer_v2_mutation() from public, anon, authenticated;
 revoke execute on function public.validate_tutoring_request_v2() from public, anon, authenticated;
 revoke execute on function public.haversine_distance_meters(numeric, numeric, numeric, numeric) from public, anon, authenticated;
-
 grant execute on function public.validate_tutor_base_address_owner() to service_role;
 grant execute on function public.validate_topic_matches_parent_discipline() to service_role;
 grant execute on function public.validate_level_selection() to service_role;
@@ -1294,5 +1186,4 @@ grant execute on function public.validate_commercial_offer_v2() to service_role;
 grant execute on function public.guard_commercial_offer_v2_mutation() to service_role;
 grant execute on function public.validate_tutoring_request_v2() to service_role;
 grant execute on function public.haversine_distance_meters(numeric, numeric, numeric, numeric) to service_role;
-
 commit;

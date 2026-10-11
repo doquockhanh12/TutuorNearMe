@@ -1,0 +1,38 @@
+# IDV-01 integration contract
+
+IdentityModule is registered in AppModule and imports the existing AuthModule for its unchanged AuthGuard → CSRF → Roles pipeline. API clients use the existing Bearer/cookie transports; cookie mutations require the existing CSRF binding.
+
+`POST /api/identity/verification/start` accepts only `{ "operationId": "<UUID v4>" }`, no query parameters. Generate one operation ID per deliberate start and retain it across network retries. Owner is always the AuthGuard principal. Response is safe session metadata (`verificationId`, `provider`, `status`, `currentStep`, `expiresAt`, `resumed`); HTTP 201 can also mean resume. A closed operation returns 409 `KYC_OPERATION_CLOSED`; a submitted session returns 409 `KYC_REVIEW_PENDING` for a new start. New operation IDs resume the same active session. No start changes account verification status.
+
+`GET /api/identity/verification/status` accepts no query parameters and returns only the authenticated owner's account status and latest session. Both endpoints disable caching. PostgreSQL time governs the 24-hour expiry, including lock waits. The account row lock and partial unique index enforce one open session per owner. Retain start-operation bindings and evidence receipts for replay protection; establish retention rules before production without silently removing replay tombstones.
+
+The additive IDV migrations are prepared, not applied to Cloud. `20261011154226_idv01_backend_integration.sql` forces RLS and grants `tnm_backend` only session metadata SELECT, initial `in_progress`/`front` INSERT, elapsed-session UPDATE(status, updated_at), and owner-matched start-operation SELECT/INSERT. Challenge, deadline and evidence-step edits, operation deletion/update and evidence access are denied; client roles have no privileges. The account row lock serializes start/resume; the session lookup must remain a plain SELECT because FOR UPDATE applies the expire-only UPDATE policy and hides active sessions. Evidence ingestion and verified decisions remain separate future work. No Prisma schema or AUTH migration changes are required for these raw SQL tables.
+
+## Provider evidence boundary
+
+`provider-evidence.contract.ts` is a server-only adapter contract, not an implemented provider and not a public submission DTO. Provider authentication configuration, signing keys, server credentials, policy thresholds and Regula server entitlement are **UNVERIFIED**. No adapter or endpoint currently ingests evidence or grants `verified`.
+
+Future ingestion must authenticate the provider/server first, then lock the owner's account and session, check active status, deadline, exact owner/session/challenge nonce binding and event freshness, and insert the unique provider event ID + digest receipt in the same transaction as a transition to `submitted`/`finish`. A used event, digest, nonce/session or expired/cancelled session must fail closed. Challenge nonce is server-generated and immutable for that session; provisioning it to the provider is a separate trusted integration step. A verified account decision is outside IDV-01 and requires independently authenticated document authenticity, NFC signature/hash/certificate trust, liveness and face-match evidence under an approved policy. Client booleans, NFC reads, screenshots, OCR and SDK completion events are never evidence of verified identity.
+
+## Regula / Expo evidence (2026-10-11)
+
+Installed packages: Expo 57.0.27, RN 0.86.3, Document Reader JS 9.9.1206, FullAuthRFID Core 9.9.3305, expo-dev-client 57.0.19. Existing app config includes the Regula plugin, camera/NFC permissions and a `.license` Metro asset extension. License asset exists locally; its contents are not read into logs or fixtures. Package presence is not entitlement proof. Face SDK is not installed.
+
+Regula's documented default Face Web Service endpoint is demo-only; production matching requires an appropriate Face service license. Document Reader + FullAuthRFID does not establish that entitlement. If using a Face SDK liveness transaction, its livenessTransactionId and authoritative result must be retrieved by the trusted server and bound to the same owner/session/challenge. Mobile Face capture needs its own native Face integration and license proof; neither is supplied by IDV-01. Matching/liveness thresholds and provider-side anti-replay configuration remain UNVERIFIED.
+
+Regula documents Expo plugin integration and the API/Core pair. Installed Android Gradle modules use compileSdk 36/minSdk 24 and native API 9.9.13507/Core 9.9.16829. Native compilation, RN 0.86 interop and physical-device acceptance remain **UNVERIFIED** until a development build is built and exercised. Expo Go cannot use these native modules. Shared build configuration and generated Android files are untouched.
+
+`expo install --check` passes for the current SDK dependency versions. This checks package alignment only, not Regula native compilation or licensing.
+
+Android diagnostics lazily load the SDK after validating the native bridge, initialize database/license, check readiness, and handle COMPLETE/CANCEL/TIMEOUT. The installed default-UI RFIDConfig callback returns DocumentReaderCompletion/DocReaderException, so optical and NFC errors both use ErrorCodes. RFID_ERROR (12) does not identify a particular RFID cryptographic failure; detailed RFIDException codes belong to RFIDConfig.withoutUI and are not inferred here. Unknown errors retain their numeric code without exposing raw provider messages. Only COMPLETE with a result permits the local NFC diagnostic. A new optical scan invalidates earlier NFC eligibility. SDK license `isRfidAvailable` is displayed separately from device usability and cryptographic authenticity. Country filters alone cannot establish support for a specific Vietnamese CCCD template. CCCD support/entitlement, NFC certificate trust, Face Matching and Liveness remain **UNVERIFIED** without provider/license proof. Native SDK logging/retention must also be checked on the real development build before using real identity data.
+
+Tests: API unit/HTTP tests run without a database. `node test/auth02-local.mjs` creates a separate labelled Docker PostgreSQL/GoTrue stack, applies every current migration verbatim and runs `backend-role.integration.spec.ts` through real `tnm_backend`, JWT/session validation and CSRF. Its Identity cases cover start/status/resume, RBAC/ownership, concurrent retry, database-time expiry/replay, evidence isolation and denied verification writes. The older `IDV01_TEST_DATABASE_URL` suite still requires a new empty loopback `idv01_test_*` database and tests the IDV migration with a minimal synthetic users table; it does not establish full application integration. Mobile tests exercise callback protocol/errors and parse JS/JSX; they do not simulate document contents or establish native-device acceptance.
+
+Primary references:
+
+- [Regula JavaScript/Expo installation](https://docs.regulaforensics.com/develop/doc-reader-sdk/mobile/getting-started/installation/javascript/)
+- [Regula initialization](https://docs.regulaforensics.com/develop/doc-reader-sdk/mobile/getting-started/initialization/)
+- [Regula server-side verification](https://docs.regulaforensics.com/develop/doc-reader-sdk/mobile/integration/server-side-verification/)
+- [Regula Face SDK integration](https://docs.regulaforensics.com/develop/doc-reader-sdk/mobile/integration/integration-with-face-sdk/)
+- [Expo native development builds](https://docs.expo.dev/develop/development-builds/introduction/)
+- [Expo SDK 57 FileSystem, including legacy API](https://docs.expo.dev/versions/latest/sdk/filesystem/)

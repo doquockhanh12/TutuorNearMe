@@ -7,9 +7,13 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import type { AuthenticatedRequest } from './supabase-auth.guard.js';
+import type {
+  AuthenticatedRequest,
+} from './supabase-auth.guard.js';
 import { CsrfService } from './csrf.service.js';
-import type { CsrfBinding } from './csrf.service.js';
+import type {
+  CsrfBinding,
+} from './csrf.service.js';
 
 const SAFE_METHODS = new Set([
   'GET',
@@ -28,9 +32,12 @@ export class CsrfGuard implements CanActivate {
     const isProduction =
       config.get<string>('NODE_ENV') === 'production';
 
-    const configuredOrigin = config.getOrThrow<string>(
-      isProduction ? 'APP_ORIGIN' : 'FRONTEND_URL',
-    );
+    const configuredOrigin =
+      config.getOrThrow<string>(
+        isProduction
+          ? 'APP_ORIGIN'
+          : 'FRONTEND_URL',
+      );
 
     const url = new URL(configuredOrigin);
 
@@ -39,13 +46,17 @@ export class CsrfGuard implements CanActivate {
       url.href !== `${url.origin}/` ||
       (isProduction && url.protocol !== 'https:')
     ) {
-      throw new Error('Invalid application origin');
+      throw new Error(
+        'Invalid application origin',
+      );
     }
 
     this.allowedOrigin = url.origin;
   }
 
-  canActivate(context: ExecutionContext): boolean {
+  canActivate(
+    context: ExecutionContext,
+  ): boolean {
     if (context.getType() !== 'http') {
       throw new ForbiddenException(
         'Unsupported request context',
@@ -56,39 +67,101 @@ export class CsrfGuard implements CanActivate {
       .switchToHttp()
       .getRequest<AuthenticatedRequest>();
 
-    if (SAFE_METHODS.has(request.method.toUpperCase())) {
+    const method = request.method.toUpperCase();
+
+    // Safe HTTP methods do not require CSRF tokens.
+    // Controllers must not mutate state through GET.
+    if (SAFE_METHODS.has(method)) {
       return true;
     }
 
     const origin = request.get('origin');
+    const fetchSite = request.get('sec-fetch-site');
 
-    if (!origin || origin !== this.allowedOrigin) {
-      throw new ForbiddenException(
-        'Invalid request origin',
-      );
-    }
-
-    if (request.get('sec-fetch-site') === 'cross-site') {
+    // Reject explicitly cross-site requests.
+    // Native applications normally do not send
+    // browser Fetch Metadata headers.
+    if (fetchSite === 'cross-site') {
       throw new ForbiddenException(
         'Cross-site request denied',
       );
     }
 
+    /**
+     * Native mobile authentication:
+     *
+     * SupabaseAuthGuard must have already verified
+     * the Bearer JWT and assigned authTransport.
+     *
+     * An Authorization header alone is NEVER
+     * sufficient to bypass CSRF validation.
+     */
+    if (request.auth?.authTransport === 'bearer') {
+      // A Bearer-authenticated request must not
+      // contain browser cookies.
+      if (request.get('cookie') !== undefined) {
+        throw new ForbiddenException(
+          'Mixed authentication credentials',
+        );
+      }
+
+      // Native clients may omit Origin.
+      // If Origin is supplied, restrict it to
+      // the trusted application origin.
+      if (
+        origin !== undefined &&
+        origin !== this.allowedOrigin
+      ) {
+        throw new ForbiddenException(
+          'Invalid request origin',
+        );
+      }
+
+      return true;
+    }
+
+    /**
+     * Browser cookie authentication:
+     *
+     * Preserve strict Origin and CSRF validation.
+     *
+     * This branch also covers public endpoints
+     * such as login, refresh and logout.
+     */
+    if (
+      !origin ||
+      origin !== this.allowedOrigin
+    ) {
+      throw new ForbiddenException(
+        'Invalid request origin',
+      );
+    }
+
     const nonce =
-      request.cookies?.[this.csrfService.cookieName];
+      request.cookies?.[
+        this.csrfService.cookieName
+      ];
 
-    const token = request.get('x-csrf-token');
+    const token =
+      request.get('x-csrf-token');
 
-    const binding: CsrfBinding = request.auth
-      ? {
-          kind: 'authenticated',
-          sessionId: request.auth.sessionId,
-        }
-      : {
-          kind: 'anonymous',
-        };
+    const binding: CsrfBinding =
+      request.auth
+        ? {
+            kind: 'authenticated',
+            sessionId: request.auth.sessionId,
+          }
+        : {
+            kind: 'anonymous',
+          };
 
-    if (!this.csrfService.verify(nonce, token, binding)) {
+    if (
+      !this.csrfService.verify(
+        nonce,
+        token,
+        binding,
+      )
+    ) {
       throw new ForbiddenException(
         'Invalid CSRF token',
       );

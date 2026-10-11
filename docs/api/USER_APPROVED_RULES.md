@@ -11,7 +11,8 @@
 
 ## D-02. Giá và lịch là cố định, không thương lượng
 
-- [x] Gia sư thiết lập giá niêm yết, thời lượng và các slot lịch rảnh; Learner chọn từ dữ liệu đang mở.
+- [x] **Quyết định 11/10/2026:** người tạo lớp (Learner hoặc Tutor) đặt học phí cố định theo buổi cho chính lớp đó; người ứng tuyển chấp nhận đúng giá. `class_listing_prices` là nguồn chuẩn; không dùng giá môn, hồ sơ hoặc giá nền tảng. Xem [contract hiện hành](modules/CLASS_TUITION.md).
+- [x] Gia sư thiết lập các slot lịch rảnh; Learner chọn từ dữ liệu đang mở. Học phí đã công bố không được sửa; snapshot Request/Lesson/tài chính được giữ riêng, bất biến.
 - [x] **Không có counter-offer, deal, thương lượng lịch hoặc thương lượng học phí** qua message, request hay API riêng.
 - [x] Khi request được chốt, backend snapshot học phí và các slot cụ thể, tránh giá đổi hồi tố.
 - [x] Chat hỗ trợ giao tiếp, không phải hệ thống chỉnh giá hay đề xuất lịch thay thế.
@@ -39,6 +40,6 @@
 ## Tuyệt đối không tái xuất hiện khi tạo API mới
 
 - Không thêm `role=parent`, `parent` controller, phụ huynh-learner linking API.
-- Không thêm `/offers`, `/counter-offers`, `/negotiations`, sửa giá/lịch qua messaging.
+- Không thêm counter-offer/negotiation hoặc sửa giá/lịch qua messaging. `/commercial-offers` chỉ là lời mời chấp nhận lớp đã có giá cố định, theo task tuition 11/10/2026; không phải thương lượng.
 - Không cho client gửi/sửa `identity_verification_status`, legal name đã verified, CCCD hash, trạng thái phê duyệt admin.
 - Không coi OCR thành công là xác minh CCCD thành công.

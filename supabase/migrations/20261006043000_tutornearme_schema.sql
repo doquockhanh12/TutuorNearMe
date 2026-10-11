@@ -10,12 +10,9 @@
 -- 4) Financial balances are derived from the double-entry ledger. Never mutate a "balance" column.
 
 begin;
-
 set search_path = public, extensions;
-
 create extension if not exists pgcrypto with schema extensions;
 create extension if not exists btree_gist with schema extensions;
-
 -- =========================================================
 -- Helpers
 -- =========================================================
@@ -30,7 +27,6 @@ begin
   return new;
 end;
 $$;
-
 -- =========================================================
 -- 1. Identity & Accounts
 -- =========================================================
@@ -56,21 +52,16 @@ create table public.users (
   deactivated_at timestamptz,
   check (username is not null or email is not null or phone_e164 is not null or auth_user_id is not null)
 );
-
 create unique index users_username_ci_uq
   on public.users (lower(username))
   where username is not null;
-
 create unique index users_email_ci_uq
   on public.users (lower(email))
   where email is not null;
-
 create unique index users_phone_uq
   on public.users (phone_e164)
   where phone_e164 is not null;
-
 create index users_role_status_idx on public.users (role, status);
-
 create table public.auth_identities (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete restrict,
@@ -82,9 +73,7 @@ create table public.auth_identities (
   last_used_at timestamptz,
   unique (provider, provider_subject)
 );
-
 create index auth_identities_user_idx on public.auth_identities(user_id);
-
 create table public.learner_profiles (
   user_id uuid primary key references public.users(id) on delete restrict,
   account_type varchar(16) not null default 'learner'
@@ -92,7 +81,6 @@ create table public.learner_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create table public.user_addresses (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete restrict,
@@ -107,13 +95,10 @@ create table public.user_addresses (
   check (latitude is null or latitude between -90 and 90),
   check (longitude is null or longitude between -180 and 180)
 );
-
 create unique index user_addresses_one_default_uq
   on public.user_addresses(user_id)
   where is_default;
-
 create index user_addresses_user_idx on public.user_addresses(user_id);
-
 -- =========================================================
 -- 2. Catalog
 -- =========================================================
@@ -127,10 +112,8 @@ create table public.subjects (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create unique index subjects_name_ci_uq on public.subjects(lower(name));
 create index subjects_active_idx on public.subjects(is_active);
-
 create table public.education_levels (
   id uuid primary key default gen_random_uuid(),
   parent_id uuid references public.education_levels(id) on delete restrict,
@@ -142,10 +125,8 @@ create table public.education_levels (
   updated_at timestamptz not null default now(),
   check (id is distinct from parent_id)
 );
-
 create index education_levels_parent_idx on public.education_levels(parent_id);
 create index education_levels_active_sort_idx on public.education_levels(is_active, sort_order);
-
 create table public.locations (
   id uuid primary key default gen_random_uuid(),
   parent_id uuid references public.locations(id) on delete restrict,
@@ -162,19 +143,15 @@ create table public.locations (
   check (latitude is null or latitude between -90 and 90),
   check (longitude is null or longitude between -180 and 180)
 );
-
 create unique index locations_code_uq
   on public.locations(code)
   where code is not null;
-
 create index locations_parent_idx on public.locations(parent_id);
 create index locations_type_active_idx on public.locations(type, is_active);
 create index locations_name_idx on public.locations(lower(name));
-
 alter table public.user_addresses
   add constraint user_addresses_location_fk
   foreign key (location_id) references public.locations(id) on delete set null;
-
 -- =========================================================
 -- 3. Tutor
 -- =========================================================
@@ -204,12 +181,9 @@ create table public.tutor_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create index tutor_profiles_moderation_idx
   on public.tutor_profiles(moderation_status, created_at desc);
-
 create index tutor_profiles_user_idx on public.tutor_profiles(user_id);
-
 create table public.tutor_subjects (
   tutor_id uuid not null references public.tutor_profiles(id) on delete cascade,
   subject_id uuid not null references public.subjects(id) on delete restrict,
@@ -217,25 +191,20 @@ create table public.tutor_subjects (
   created_at timestamptz not null default now(),
   primary key (tutor_id, subject_id)
 );
-
 create index tutor_subjects_subject_idx on public.tutor_subjects(subject_id, tutor_id);
-
 create table public.tutor_levels (
   tutor_id uuid not null references public.tutor_profiles(id) on delete cascade,
   education_level_id uuid not null references public.education_levels(id) on delete restrict,
   created_at timestamptz not null default now(),
   primary key (tutor_id, education_level_id)
 );
-
 create index tutor_levels_level_idx on public.tutor_levels(education_level_id, tutor_id);
-
 create table public.tutor_formats (
   tutor_id uuid not null references public.tutor_profiles(id) on delete cascade,
   format varchar(20) not null check (format in ('online', 'in_person')),
   created_at timestamptz not null default now(),
   primary key (tutor_id, format)
 );
-
 create table public.tutor_service_areas (
   tutor_id uuid not null references public.tutor_profiles(id) on delete cascade,
   location_id uuid not null references public.locations(id) on delete restrict,
@@ -243,10 +212,8 @@ create table public.tutor_service_areas (
   created_at timestamptz not null default now(),
   primary key (tutor_id, location_id)
 );
-
 create index tutor_service_areas_location_idx
   on public.tutor_service_areas(location_id, tutor_id);
-
 create table public.tutor_availability_slots (
   id uuid primary key default gen_random_uuid(),
   tutor_id uuid not null references public.tutor_profiles(id) on delete cascade,
@@ -258,7 +225,6 @@ create table public.tutor_availability_slots (
   updated_at timestamptz not null default now(),
   check (ends_at > starts_at)
 );
-
 alter table public.tutor_availability_slots
   add constraint tutor_availability_no_overlap
   exclude using gist (
@@ -266,11 +232,9 @@ alter table public.tutor_availability_slots
     tstzrange(starts_at, ends_at, '[)') with &&
   )
   where (status = 'available');
-
 create index tutor_availability_tutor_start_idx
   on public.tutor_availability_slots(tutor_id, starts_at)
   where status = 'available';
-
 create table public.tutor_verification_documents (
   id uuid primary key default gen_random_uuid(),
   tutor_id uuid not null references public.tutor_profiles(id) on delete restrict,
@@ -289,17 +253,14 @@ create table public.tutor_verification_documents (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create index tutor_verification_pending_idx
   on public.tutor_verification_documents(status, uploaded_at desc);
-
 create table public.saved_tutors (
   learner_id uuid not null references public.users(id) on delete cascade,
   tutor_id uuid not null references public.tutor_profiles(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (learner_id, tutor_id)
 );
-
 -- =========================================================
 -- 4. Platform Configuration & Versioned Policies
 -- =========================================================
@@ -311,7 +272,6 @@ create table public.platform_settings (
   updated_by uuid references public.users(id) on delete set null,
   updated_at timestamptz not null default now()
 );
-
 create table public.policy_versions (
   id uuid primary key default gen_random_uuid(),
   policy_type varchar(80) not null,
@@ -324,10 +284,8 @@ create table public.policy_versions (
   unique (policy_type, version),
   check (effective_to is null or effective_to > effective_from)
 );
-
 create index policy_versions_active_idx
   on public.policy_versions(policy_type, effective_from desc);
-
 -- =========================================================
 -- 5. Marketplace
 -- =========================================================
@@ -395,17 +353,13 @@ create table public.class_posts (
     (format = 'in_person' and (area_id is not null or address_snapshot is not null))
   )
 );
-
 create index class_posts_discovery_idx
   on public.class_posts(moderation_status, status, subject_id, created_at desc);
-
 create index class_posts_learner_idx
   on public.class_posts(learner_id, status, created_at desc);
-
 create index class_posts_area_idx
   on public.class_posts(area_id, status)
   where area_id is not null;
-
 create table public.class_post_schedule_slots (
   id uuid primary key default gen_random_uuid(),
   class_post_id uuid not null references public.class_posts(id) on delete cascade,
@@ -414,10 +368,8 @@ create table public.class_post_schedule_slots (
   created_at timestamptz not null default now(),
   check (ends_at > starts_at)
 );
-
 create index class_post_schedule_slots_post_idx
   on public.class_post_schedule_slots(class_post_id, starts_at);
-
 create table public.class_applications (
   id uuid primary key default gen_random_uuid(),
   class_post_id uuid not null references public.class_posts(id) on delete restrict,
@@ -435,23 +387,18 @@ create table public.class_applications (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create unique index class_applications_one_active_per_tutor_uq
   on public.class_applications(class_post_id, tutor_id)
   where status in ('submitted', 'selected');
-
 create index class_applications_post_status_idx
   on public.class_applications(class_post_id, status, submitted_at);
-
 create index class_applications_tutor_status_idx
   on public.class_applications(tutor_id, status, submitted_at desc);
-
 alter table public.class_posts
   add constraint class_posts_selected_application_fk
   foreign key (selected_application_id)
   references public.class_applications(id)
   on delete set null;
-
 -- =========================================================
 -- 6. Chat & Commercial Offers
 -- =========================================================
@@ -465,14 +412,11 @@ create table public.conversations (
   last_message_at timestamptz,
   closed_at timestamptz
 );
-
 create index conversations_last_message_idx
   on public.conversations(last_message_at desc nulls last);
-
 create index conversations_class_post_idx
   on public.conversations(class_post_id)
   where class_post_id is not null;
-
 create table public.conversation_participants (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
   user_id uuid not null references public.users(id) on delete restrict,
@@ -481,10 +425,8 @@ create table public.conversation_participants (
   last_read_at timestamptz,
   primary key (conversation_id, user_id)
 );
-
 create index conversation_participants_user_idx
   on public.conversation_participants(user_id, conversation_id);
-
 create table public.messages (
   id uuid primary key default gen_random_uuid(),
   conversation_id uuid not null references public.conversations(id) on delete cascade,
@@ -498,10 +440,8 @@ create table public.messages (
   unique (id, conversation_id),
   check (type = 'system' or sender_id is not null)
 );
-
 create index messages_conversation_time_idx
   on public.messages(conversation_id, created_at);
-
 create table public.commercial_offers (
   id uuid primary key default gen_random_uuid(),
   source_message_id uuid not null unique references public.messages(id) on delete restrict,
@@ -526,28 +466,23 @@ create table public.commercial_offers (
   updated_at timestamptz not null default now(),
   check (tutor_user_id <> learner_user_id)
 );
-
 alter table public.commercial_offers
   add constraint commercial_offers_tutor_participant_fk
   foreign key (conversation_id, tutor_user_id)
   references public.conversation_participants(conversation_id, user_id)
   on delete restrict;
-
 alter table public.commercial_offers
   add constraint commercial_offers_learner_participant_fk
   foreign key (conversation_id, learner_user_id)
   references public.conversation_participants(conversation_id, user_id)
   on delete restrict;
-
 alter table public.commercial_offers
   add constraint commercial_offers_source_message_conversation_fk
   foreign key (source_message_id, conversation_id)
   references public.messages(id, conversation_id)
   on delete restrict;
-
 create index commercial_offers_conversation_idx
   on public.commercial_offers(conversation_id, status, created_at desc);
-
 create table public.offer_session_slots (
   id uuid primary key default gen_random_uuid(),
   offer_id uuid not null references public.commercial_offers(id) on delete cascade,
@@ -556,10 +491,8 @@ create table public.offer_session_slots (
   created_at timestamptz not null default now(),
   check (ends_at > starts_at)
 );
-
 create index offer_session_slots_offer_idx
   on public.offer_session_slots(offer_id, starts_at);
-
 -- =========================================================
 -- 7. Tutoring Requests
 -- =========================================================
@@ -591,41 +524,33 @@ create table public.tutoring_requests (
     (source_type = 'chat_offer' and commercial_offer_id is not null)
   )
 );
-
 create unique index tutoring_requests_offer_uq
   on public.tutoring_requests(commercial_offer_id)
   where commercial_offer_id is not null;
-
 create index tutoring_requests_learner_status_idx
   on public.tutoring_requests(learner_id, status, created_at desc);
-
 create index tutoring_requests_tutor_status_idx
   on public.tutoring_requests(tutor_id, status, created_at desc);
-
 create table public.request_subjects (
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
   subject_id uuid not null references public.subjects(id) on delete restrict,
   primary key (request_id, subject_id)
 );
-
 create table public.request_levels (
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
   education_level_id uuid not null references public.education_levels(id) on delete restrict,
   primary key (request_id, education_level_id)
 );
-
 create table public.request_formats (
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
   format varchar(20) not null check (format in ('online', 'in_person')),
   primary key (request_id, format)
 );
-
 create table public.request_locations (
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
   location_id uuid not null references public.locations(id) on delete restrict,
   primary key (request_id, location_id)
 );
-
 create table public.request_schedule_slots (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null references public.tutoring_requests(id) on delete cascade,
@@ -636,10 +561,8 @@ create table public.request_schedule_slots (
   created_at timestamptz not null default now(),
   check (ends_at > starts_at)
 );
-
 create index request_schedule_slots_request_idx
   on public.request_schedule_slots(request_id, starts_at);
-
 -- =========================================================
 -- 8. Lessons & Learning
 -- =========================================================
@@ -671,7 +594,6 @@ create table public.lessons (
   check (latitude is null or latitude between -90 and 90),
   check (longitude is null or longitude between -180 and 180)
 );
-
 alter table public.lessons
   add constraint lessons_no_tutor_overlap
   exclude using gist (
@@ -679,7 +601,6 @@ alter table public.lessons
     tstzrange(starts_at, ends_at, '[)') with &&
   )
   where (status in ('scheduled', 'in_progress'));
-
 alter table public.lessons
   add constraint lessons_no_learner_overlap
   exclude using gist (
@@ -687,31 +608,25 @@ alter table public.lessons
     tstzrange(starts_at, ends_at, '[)') with &&
   )
   where (status in ('scheduled', 'in_progress'));
-
 create index lessons_tutor_start_idx on public.lessons(tutor_id, starts_at);
 create index lessons_learner_start_idx on public.lessons(learner_id, starts_at);
 create index lessons_request_idx on public.lessons(request_id);
 create index lessons_status_start_idx on public.lessons(status, starts_at);
-
 -- Composite keys used to enforce participant consistency in child records.
 alter table public.tutoring_requests
   add constraint tutoring_requests_participant_key
   unique (id, learner_id, tutor_id);
-
 alter table public.lessons
   add constraint lessons_request_participants_fk
   foreign key (request_id, learner_id, tutor_id)
   references public.tutoring_requests(id, learner_id, tutor_id)
   on delete restrict;
-
 alter table public.lessons
   add constraint lessons_tutor_identity_key
   unique (id, tutor_id);
-
 alter table public.lessons
   add constraint lessons_learner_identity_key
   unique (id, learner_id);
-
 create table public.lesson_reschedules (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons(id) on delete restrict,
@@ -725,10 +640,8 @@ create table public.lesson_reschedules (
   check (old_ends_at > old_starts_at),
   check (new_ends_at > new_starts_at)
 );
-
 create index lesson_reschedules_lesson_idx
   on public.lesson_reschedules(lesson_id, created_at desc);
-
 create table public.lesson_cancellations (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null unique references public.lessons(id) on delete restrict,
@@ -742,7 +655,6 @@ create table public.lesson_cancellations (
   policy_version_id uuid references public.policy_versions(id) on delete restrict,
   policy_snapshot jsonb not null default '{}'::jsonb
 );
-
 create table public.lesson_learning_records (
   lesson_id uuid primary key references public.lessons(id) on delete restrict,
   progress_summary text,
@@ -751,7 +663,6 @@ create table public.lesson_learning_records (
   updated_by uuid references public.users(id) on delete set null,
   updated_at timestamptz not null default now()
 );
-
 create table public.lesson_materials (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons(id) on delete restrict,
@@ -765,10 +676,8 @@ create table public.lesson_materials (
   sha256 char(64),
   created_at timestamptz not null default now()
 );
-
 create index lesson_materials_lesson_idx
   on public.lesson_materials(lesson_id, created_at);
-
 create table public.homework_submissions (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons(id) on delete restrict,
@@ -780,16 +689,13 @@ create table public.homework_submissions (
   sha256 char(64),
   submitted_at timestamptz not null default now()
 );
-
 create index homework_submissions_lesson_idx
   on public.homework_submissions(lesson_id, submitted_at);
-
 alter table public.homework_submissions
   add constraint homework_submissions_learner_matches_lesson_fk
   foreign key (lesson_id, learner_id)
   references public.lessons(id, learner_id)
   on delete restrict;
-
 create table public.lesson_reviews (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons(id) on delete restrict,
@@ -811,13 +717,10 @@ create table public.lesson_reviews (
   unique (lesson_id, reviewer_id),
   check (reviewer_id <> reviewee_id)
 );
-
 create index lesson_reviews_reviewee_idx
   on public.lesson_reviews(reviewee_id, moderation_status, created_at desc);
-
 create index lesson_reviews_moderation_idx
   on public.lesson_reviews(moderation_status, created_at);
-
 -- =========================================================
 -- 9. Finance: Double-entry Ledger
 -- =========================================================
@@ -844,19 +747,15 @@ create table public.financial_accounts (
     (account_type <> 'user_available' and owner_user_id is null)
   )
 );
-
 create unique index financial_accounts_user_available_uq
   on public.financial_accounts(owner_user_id, currency)
   where account_type = 'user_available';
-
 create unique index financial_accounts_platform_type_uq
   on public.financial_accounts(account_type, currency)
   where owner_user_id is null;
-
 create index financial_accounts_owner_idx
   on public.financial_accounts(owner_user_id)
   where owner_user_id is not null;
-
 create table public.ledger_transactions (
   id uuid primary key default gen_random_uuid(),
   transaction_type varchar(40) not null
@@ -883,13 +782,10 @@ create table public.ledger_transactions (
   created_at timestamptz not null default now(),
   posted_at timestamptz
 );
-
 create index ledger_transactions_reference_idx
   on public.ledger_transactions(reference_type, reference_id);
-
 create index ledger_transactions_created_idx
   on public.ledger_transactions(created_at desc);
-
 create table public.ledger_entries (
   id uuid primary key default gen_random_uuid(),
   transaction_id uuid not null references public.ledger_transactions(id) on delete restrict,
@@ -897,13 +793,10 @@ create table public.ledger_entries (
   amount_minor bigint not null check (amount_minor <> 0),
   created_at timestamptz not null default now()
 );
-
 create index ledger_entries_transaction_idx
   on public.ledger_entries(transaction_id);
-
 create index ledger_entries_account_time_idx
   on public.ledger_entries(financial_account_id, created_at);
-
 create or replace function public.guard_ledger_entry_mutation()
 returns trigger
 language plpgsql
@@ -957,11 +850,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger ledger_entries_guard_trg
 before insert or update or delete on public.ledger_entries
 for each row execute function public.guard_ledger_entry_mutation();
-
 create or replace function public.guard_ledger_transaction_posting()
 returns trigger
 language plpgsql
@@ -1018,11 +909,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger ledger_transactions_guard_trg
 before insert or update or delete on public.ledger_transactions
 for each row execute function public.guard_ledger_transaction_posting();
-
 create table public.payment_intents (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete restrict,
@@ -1041,14 +930,11 @@ create table public.payment_intents (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create unique index payment_intents_provider_reference_uq
   on public.payment_intents(provider, provider_reference)
   where provider_reference is not null;
-
 create index payment_intents_user_status_idx
   on public.payment_intents(user_id, status, created_at desc);
-
 create table public.escrows (
   id uuid primary key default gen_random_uuid(),
   learner_id uuid not null references public.users(id) on delete restrict,
@@ -1074,17 +960,13 @@ create table public.escrows (
   updated_at timestamptz not null default now(),
   check (learner_id <> tutor_id)
 );
-
 create unique index escrows_request_uq
   on public.escrows(request_id)
   where request_id is not null;
-
 create unique index escrows_offer_uq
   on public.escrows(offer_id)
   where offer_id is not null;
-
 create index escrows_status_idx on public.escrows(status, created_at);
-
 create table public.escrow_allocations (
   id uuid primary key default gen_random_uuid(),
   escrow_id uuid not null references public.escrows(id) on delete restrict,
@@ -1109,10 +991,8 @@ create table public.escrow_allocations (
     or refund_amount_minor + platform_fee_minor + tutor_net_amount_minor = gross_amount_minor
   )
 );
-
 create index escrow_allocations_escrow_idx
   on public.escrow_allocations(escrow_id, status);
-
 create table public.bank_accounts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete restrict,
@@ -1127,17 +1007,13 @@ create table public.bank_accounts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create unique index bank_accounts_one_default_uq
   on public.bank_accounts(user_id)
   where is_default;
-
 create index bank_accounts_user_idx on public.bank_accounts(user_id);
-
 alter table public.bank_accounts
   add constraint bank_accounts_user_identity_key
   unique (id, user_id);
-
 create table public.payout_requests (
   id uuid primary key default gen_random_uuid(),
   tutor_id uuid not null references public.users(id) on delete restrict,
@@ -1157,20 +1033,16 @@ create table public.payout_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 create index payout_requests_tutor_status_idx
   on public.payout_requests(tutor_id, status, requested_at desc);
-
 create index payout_requests_admin_queue_idx
   on public.payout_requests(status, requested_at)
   where status in ('pending', 'approved', 'processing');
-
 alter table public.payout_requests
   add constraint payout_bank_account_owner_fk
   foreign key (bank_account_id, tutor_id)
   references public.bank_accounts(id, user_id)
   on delete restrict;
-
 -- =========================================================
 -- 10. Trust, Safety, Moderation & Appeals
 -- =========================================================
@@ -1198,13 +1070,10 @@ create table public.issues (
   resolved_by uuid references public.users(id) on delete set null,
   check (reporter_id <> target_user_id)
 );
-
 create index issues_queue_idx
   on public.issues(status, priority, created_at);
-
 create index issues_target_idx
   on public.issues(target_user_id, created_at desc);
-
 create table public.issue_evidence (
   id uuid primary key default gen_random_uuid(),
   issue_id uuid not null references public.issues(id) on delete cascade,
@@ -1223,9 +1092,7 @@ create table public.issue_evidence (
     (kind = 'link' and external_url is not null)
   )
 );
-
 create index issue_evidence_issue_idx on public.issue_evidence(issue_id, created_at);
-
 create table public.account_warnings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete restrict,
@@ -1238,11 +1105,9 @@ create table public.account_warnings (
   revoke_reason text,
   check (revoked_at is null or revoked_at >= issued_at)
 );
-
 create index account_warnings_active_idx
   on public.account_warnings(user_id, issued_at desc)
   where revoked_at is null;
-
 create table public.account_restrictions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete restrict,
@@ -1264,11 +1129,9 @@ create table public.account_restrictions (
   check (ends_at is null or ends_at > starts_at),
   check (lifted_at is null or lifted_at >= starts_at)
 );
-
 create index account_restrictions_active_idx
   on public.account_restrictions(user_id, restriction_type, starts_at desc)
   where lifted_at is null;
-
 create table public.appeals (
   id uuid primary key default gen_random_uuid(),
   issue_id uuid not null references public.issues(id) on delete restrict,
@@ -1287,14 +1150,11 @@ create table public.appeals (
   check (char_length(trim(content)) >= 20),
   check (truthful_declared = true)
 );
-
 create unique index appeals_one_active_per_issue_user_uq
   on public.appeals(issue_id, appellant_id)
   where status in ('pending', 'in_review');
-
 create index appeals_queue_idx
   on public.appeals(status, created_at);
-
 create table public.appeal_responses (
   id uuid primary key default gen_random_uuid(),
   appeal_id uuid not null references public.appeals(id) on delete cascade,
@@ -1307,10 +1167,8 @@ create table public.appeal_responses (
   check (char_length(trim(content)) >= 20),
   check (truthful_declared = true)
 );
-
 create index appeal_responses_appeal_idx
   on public.appeal_responses(appeal_id, created_at);
-
 create table public.appeal_evidence (
   id uuid primary key default gen_random_uuid(),
   appeal_id uuid not null references public.appeals(id) on delete cascade,
@@ -1330,16 +1188,13 @@ create table public.appeal_evidence (
     (kind = 'link' and external_url is not null)
   )
 );
-
 create index appeal_evidence_appeal_idx
   on public.appeal_evidence(appeal_id, created_at);
-
 alter table public.appeal_evidence
   add constraint appeal_evidence_response_matches_appeal_fk
   foreign key (response_id, appeal_id)
   references public.appeal_responses(id, appeal_id)
   on delete cascade;
-
 create table public.safety_events (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons(id) on delete restrict,
@@ -1355,20 +1210,16 @@ create table public.safety_events (
   check (latitude is null or latitude between -90 and 90),
   check (longitude is null or longitude between -180 and 180)
 );
-
 alter table public.safety_events
   add constraint safety_events_tutor_matches_lesson_fk
   foreign key (lesson_id, tutor_id)
   references public.lessons(id, tutor_id)
   on delete restrict;
-
 create index safety_events_lesson_idx
   on public.safety_events(lesson_id, created_at);
-
 create index safety_events_sos_idx
   on public.safety_events(event_type, created_at desc)
   where event_type = 'sos';
-
 create table public.safety_share_links (
   id uuid primary key default gen_random_uuid(),
   lesson_id uuid not null references public.lessons(id) on delete restrict,
@@ -1379,10 +1230,8 @@ create table public.safety_share_links (
   created_at timestamptz not null default now(),
   check (expires_at > created_at)
 );
-
 create index safety_share_links_lesson_idx
   on public.safety_share_links(lesson_id, expires_at);
-
 -- =========================================================
 -- 11. Notifications & Audit
 -- =========================================================
@@ -1397,14 +1246,11 @@ create table public.notifications (
   read_at timestamptz,
   created_at timestamptz not null default now()
 );
-
 create index notifications_recipient_unread_idx
   on public.notifications(recipient_id, created_at desc)
   where read_at is null;
-
 create index notifications_recipient_time_idx
   on public.notifications(recipient_id, created_at desc);
-
 create table public.audit_logs (
   id uuid primary key default gen_random_uuid(),
   actor_user_id uuid references public.users(id) on delete set null,
@@ -1419,17 +1265,13 @@ create table public.audit_logs (
   user_agent text,
   created_at timestamptz not null default now()
 );
-
 create index audit_logs_actor_time_idx
   on public.audit_logs(actor_user_id, created_at desc);
-
 create index audit_logs_entity_idx
   on public.audit_logs(entity_type, entity_id, created_at desc);
-
 create index audit_logs_correlation_idx
   on public.audit_logs(correlation_id)
   where correlation_id is not null;
-
 -- =========================================================
 -- 12. Domain integrity triggers
 -- =========================================================
@@ -1486,31 +1328,24 @@ begin
   return new;
 end;
 $$;
-
 create trigger learner_profiles_role_trg
 before insert or update of user_id on public.learner_profiles
 for each row execute function public.enforce_domain_user_roles();
-
 create trigger tutor_profiles_role_trg
 before insert or update of user_id on public.tutor_profiles
 for each row execute function public.enforce_domain_user_roles();
-
 create trigger class_posts_role_trg
 before insert or update of learner_id on public.class_posts
 for each row execute function public.enforce_domain_user_roles();
-
 create trigger tutoring_requests_role_trg
 before insert or update of learner_id on public.tutoring_requests
 for each row execute function public.enforce_domain_user_roles();
-
 create trigger commercial_offers_role_trg
 before insert or update of learner_user_id, tutor_user_id on public.commercial_offers
 for each row execute function public.enforce_domain_user_roles();
-
 create trigger payout_requests_role_trg
 before insert or update of tutor_id on public.payout_requests
 for each row execute function public.enforce_domain_user_roles();
-
 create or replace function public.validate_selected_class_application()
 returns trigger
 language plpgsql
@@ -1529,11 +1364,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_posts_selected_application_trg
 before insert or update of selected_application_id on public.class_posts
 for each row execute function public.validate_selected_class_application();
-
 create or replace function public.validate_message_sender_participant()
 returns trigger
 language plpgsql
@@ -1553,11 +1386,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger messages_sender_participant_trg
 before insert or update of conversation_id, sender_id, type on public.messages
 for each row execute function public.validate_message_sender_participant();
-
 create or replace function public.validate_offer_acceptance()
 returns trigger
 language plpgsql
@@ -1604,11 +1435,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger commercial_offers_acceptance_trg
 before insert or update of status on public.commercial_offers
 for each row execute function public.validate_offer_acceptance();
-
 create or replace function public.validate_lesson_review_participants()
 returns trigger
 language plpgsql
@@ -1641,12 +1470,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger lesson_reviews_participants_trg
 before insert or update of lesson_id, reviewer_id, reviewee_id, direction
 on public.lesson_reviews
 for each row execute function public.validate_lesson_review_participants();
-
 create or replace function public.validate_appeal_actor()
 returns trigger
 language plpgsql
@@ -1678,11 +1505,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger appeals_actor_trg
 before insert or update of issue_id, appellant_id on public.appeals
 for each row execute function public.validate_appeal_actor();
-
 create or replace function public.validate_appeal_response_actor()
 returns trigger
 language plpgsql
@@ -1714,11 +1539,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger appeal_responses_actor_trg
 before insert or update of appeal_id, user_id on public.appeal_responses
 for each row execute function public.validate_appeal_response_actor();
-
 create or replace function public.validate_escrow_participants()
 returns trigger
 language plpgsql
@@ -1758,12 +1581,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger escrows_participants_trg
 before insert or update of learner_id, tutor_id, request_id, offer_id
 on public.escrows
 for each row execute function public.validate_escrow_participants();
-
 create or replace function public.validate_escrow_allocation()
 returns trigger
 language plpgsql
@@ -1788,12 +1609,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger escrow_allocations_link_trg
 before insert or update of escrow_id, lesson_id
 on public.escrow_allocations
 for each row execute function public.validate_escrow_allocation();
-
 create or replace function public.assert_escrow_allocation_total()
 returns trigger
 language plpgsql
@@ -1834,12 +1653,10 @@ begin
   return null;
 end;
 $$;
-
 create constraint trigger escrow_allocations_total_trg
 after insert or update or delete on public.escrow_allocations
 deferrable initially deferred
 for each row execute function public.assert_escrow_allocation_total();
-
 create or replace function public.assert_escrow_has_complete_allocations()
 returns trigger
 language plpgsql
@@ -1877,12 +1694,10 @@ begin
   return null;
 end;
 $$;
-
 create constraint trigger escrows_allocation_total_trg
 after insert or update on public.escrows
 deferrable initially deferred
 for each row execute function public.assert_escrow_has_complete_allocations();
-
 create or replace function public.prevent_audit_log_mutation()
 returns trigger
 language plpgsql
@@ -1892,11 +1707,9 @@ begin
   raise exception 'audit_logs are append-only';
 end;
 $$;
-
 create trigger audit_logs_immutable_trg
 before update or delete on public.audit_logs
 for each row execute function public.prevent_audit_log_mutation();
-
 -- =========================================================
 -- 13. updated_at triggers
 -- =========================================================
@@ -1939,7 +1752,6 @@ begin
   end loop;
 end
 $$;
-
 -- =========================================================
 -- 14. Optional helper views for backend reporting
 --    Security-invoker: permissions/RLS are evaluated as caller.
@@ -1960,7 +1772,6 @@ left join public.ledger_entries le
 left join public.ledger_transactions lt
   on lt.id = le.transaction_id
 group by fa.id, fa.owner_user_id, fa.account_type, fa.currency;
-
 create view public.tutor_review_metrics
 with (security_invoker = true)
 as
@@ -1978,7 +1789,6 @@ from public.tutor_profiles tp
 left join public.users u on u.id = tp.user_id
 left join public.lesson_reviews lr on lr.reviewee_id = u.id
 group by tp.id;
-
 -- =========================================================
 -- 15. Supabase security posture: backend-only business DB
 -- =========================================================
@@ -2056,26 +1866,19 @@ begin
   end loop;
 end
 $$;
-
 revoke all privileges on table public.financial_account_balances from anon, authenticated;
 revoke all privileges on table public.tutor_review_metrics from anon, authenticated;
 grant select on public.financial_account_balances to service_role;
 grant select on public.tutor_review_metrics to service_role;
-
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on all functions in schema public to service_role;
-
 -- Future objects created by postgres in public should not become browser-accessible.
 alter default privileges for role postgres in schema public
   revoke all on tables from anon, authenticated;
-
 alter default privileges for role postgres in schema public
   revoke execute on functions from public, anon, authenticated;
-
 alter default privileges for role postgres in schema public
   grant select, insert, update, delete on tables to service_role;
-
 alter default privileges for role postgres in schema public
   grant execute on functions to service_role;
-
 commit;

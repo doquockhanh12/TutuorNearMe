@@ -2,9 +2,7 @@
 -- Apply after 001_tutornearme_schema.sql
 
 begin;
-
 set search_path = public, extensions;
-
 -- =========================================================
 -- Platform settings
 -- =========================================================
@@ -22,7 +20,6 @@ on conflict (key) do update
 set value = excluded.value,
     description = excluded.description,
     updated_at = now();
-
 -- =========================================================
 -- Versioned business policies
 -- =========================================================
@@ -62,7 +59,6 @@ values
   '2026-10-06T00:00:00+07:00'::timestamptz
 )
 on conflict (policy_type, version) do nothing;
-
 -- =========================================================
 -- Subjects from current Gemini domain
 -- =========================================================
@@ -82,7 +78,6 @@ values
   ('TOEIC', 'toeic', 'Chứng chỉ ngoại ngữ'),
   ('Lập trình Python', 'lap-trinh-python', 'Công nghệ')
 on conflict (slug) do nothing;
-
 -- =========================================================
 -- Education level hierarchy
 -- =========================================================
@@ -96,7 +91,6 @@ values
   ('UNIVERSITY', 'Đại học', 50),
   ('WORKING_ADULT', 'Người đi làm', 60)
 on conflict (code) do nothing;
-
 insert into public.education_levels (parent_id, code, name, sort_order)
 select p.id, v.code, v.name, v.sort_order
 from public.education_levels p
@@ -110,7 +104,6 @@ cross join (
 ) as v(code, name, sort_order)
 where p.code = 'PRIMARY'
 on conflict (code) do nothing;
-
 insert into public.education_levels (parent_id, code, name, sort_order)
 select p.id, v.code, v.name, v.sort_order
 from public.education_levels p
@@ -123,7 +116,6 @@ cross join (
 ) as v(code, name, sort_order)
 where p.code = 'MIDDLE'
 on conflict (code) do nothing;
-
 insert into public.education_levels (parent_id, code, name, sort_order)
 select p.id, v.code, v.name, v.sort_order
 from public.education_levels p
@@ -135,7 +127,6 @@ cross join (
 ) as v(code, name, sort_order)
 where p.code = 'HIGH'
 on conflict (code) do nothing;
-
 -- =========================================================
 -- Minimal location catalog from current Gemini demo.
 -- Production can import official administrative codes later.
@@ -145,7 +136,6 @@ insert into public.locations (code, type, name)
 values
   ('VN', 'country', 'Việt Nam')
 on conflict (code) where code is not null do nothing;
-
 insert into public.locations (parent_id, code, type, name)
 select p.id, v.code, 'city', v.name
 from public.locations p
@@ -156,7 +146,6 @@ cross join (
 ) as v(code, name)
 where p.code = 'VN'
 on conflict (code) where code is not null do nothing;
-
 insert into public.locations (parent_id, code, type, name)
 select p.id, v.code, 'district', v.name
 from public.locations p
@@ -173,7 +162,6 @@ cross join (
 ) as v(code, name)
 where p.code = 'HCM'
 on conflict (code) where code is not null do nothing;
-
 insert into public.locations (parent_id, code, type, name)
 select p.id, v.code, 'district', v.name
 from public.locations p
@@ -184,5 +172,4 @@ cross join (
 ) as v(code, name)
 where p.code = 'HN'
 on conflict (code) where code is not null do nothing;
-
 commit;

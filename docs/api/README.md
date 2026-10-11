@@ -5,7 +5,7 @@
 ## Điểm khác biệt so với checklist V1
 
 1. **Learner/Phụ huynh:** cùng role/flow `learner`, không có API/role phụ huynh riêng.
-2. **Không có thương lượng:** giá niêm yết và slot cụ thể đã chọn, không `offer/counter-offer` hay tùy ý chỉnh giá/giờ.
+2. **Không có thương lượng:** người tạo lớp đặt giá cố định cho từng lớp; applicant chấp nhận đúng giá và slot đã niêm yết. Commercial invitation không cho chọn giá riêng. [Creator-owned tuition contract](modules/CLASS_TUITION.md).
 3. **Gia sư xác minh CCCD lúc đăng ký:** upload riêng tư, OCR prefills/readonly, verification thật, khóa field đã verified và flow correction.
 4. Đánh dấu rõ **source implemented** so với **proposed**, ghi chú legacy Prisma V3 không còn nằm trong API scope nhưng **chưa xóa bảng**.
 5. Tách checklist, hợp đồng, quyền, trạng thái, mapping DB và module files để dễ giao việc và theo dõi.

@@ -2,7 +2,7 @@
 
 > Ưu tiên: **P0** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
-Đặt lịch theo đề xuất buổi học đã niêm yết, **giá cố định và lịch cố định**. Không có API `offer`, `counter-offer`, `deal`, `negotiation`; server chụp fee snapshot và bảo đảm transaction.
+Đặt lịch theo buổi học đã niêm yết, **giá cố định do người tạo lớp đặt và lịch cố định**. Không counter-offer/deal/negotiation. Commercial invitation chỉ dùng giá lớp đã có, không chọn giá độc lập. Xem [Class Tuition](CLASS_TUITION.md) cho contract source mới nhất; server chụp fee snapshot trong transaction.
 
 > **Đọc đúng trạng thái:** “Có source” ≠ “đã kiểm thử live” ≠ “production ready”. Contract của API **đề xuất** cần review DTO/DB/test trước khi giao agent code.
 
@@ -10,19 +10,19 @@
 
 | ID | Method và route | Hiện trạng |
 |---|---|---|
-| [REQ-01](#req-01) | `POST /api/requests` | Đề xuất |
+| [REQ-01](#req-01) | `POST /api/requests` | Source implemented; unit/HTTP PASS; DB/live pending |
 | [REQ-02](#req-02) | `GET /api/requests` | Source implemented; live pending |
 | [REQ-03](#req-03) | `GET /api/requests/:requestId` | Source implemented; live pending |
 | [REQ-04](#req-04) | `POST /api/requests/:requestId/cancel` | Đề xuất |
-| [REQ-05](#req-05) | `POST /api/requests/:requestId/accept` | Đề xuất |
+| [REQ-05](#req-05) | `POST /api/requests/:requestId/accept` | Source implemented; unit/HTTP PASS; DB/live pending |
 | [REQ-06](#req-06) | `POST /api/requests/:requestId/reject` | Đề xuất |
 
 ## Chi tiết từng API
 
 <a id="req-01"></a>
 ### REQ-01 — `POST /api/requests`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED_IN_SOURCE`; unit/HTTP PASS; PostgreSQL execution/live pending.
+**Contract hiện hành:** [Class Tuition](CLASS_TUITION.md). Gate production phía dưới không mặc nhiên hoàn tất.
 
 - [ ] **Chốt hợp đồng:** Tạo request thuộc learner và tutor đã chọn; validate slot, future clock, session duration.
 - [ ] **Đúng quyền:** learner + CSRF.
@@ -31,7 +31,7 @@
 - [ ] **Lỗi:** 400/403/404/409.
 - [ ] **Chứng minh:** DB transaction, race prevention, input server validation; thêm unit + HTTP test + E2E theo rủi ro.
 
-**Hợp đồng nghiệp vụ đã chốt:** giá là niêm yết theo Tutor Offering (`fee_minor`, `currency`) hoặc bảng giá hiện hành được backend xác định; giờ là slot còn mở. Backend xác minh `tutor_id`, `offering_id`, thời lượng 45/90 nếu áp dụng và chọn đúng slot.
+**Nguồn học phí:** `class_listing_prices`, theo người tạo lớp. Không dùng `tutor_offerings.fee_minor`, giá môn/hồ sơ hoặc bảng giá nền tảng. Giờ là slot còn mở; backend xác minh Tutor, offering và thời lượng lớp rồi snapshot giá.
 - [ ] Phần tiền trong request được snapshot một lần (`fee_per_session_minor`); không nhận `customPrice`/`counterOffer`.
 - [ ] Chặn slot quá khứ, trùng, lệch múi giờ, slot bị booked, tutor chưa verified/approved.
 - [ ] `POST` có idempotency key hoặc chính sách retry chống request trùng.
@@ -110,20 +110,20 @@
 
 <a id="req-05"></a>
 ### REQ-05 — `POST /api/requests/:requestId/accept`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED_IN_SOURCE`; unit/HTTP PASS; PostgreSQL execution/live pending.
+**Contract hiện hành:** [Class Tuition](CLASS_TUITION.md). Chấp nhận đầy đủ slot, không subset; replay accepted trả cùng Request và không tạo Lesson mới.
 
 - [ ] **Chốt hợp đồng:** Atomic accept tạo lessons, khóa/xác minh overlap và cập nhật availability; tránh accept lặp.
 - [ ] **Đúng quyền:** tutor assigned + CSRF.
-- [ ] **Input:** requestId, requestId; chốt cách xác nhận các slot đã chọn trong request. Không cho tutor đàm phán/đặt mức giá hay lịch thay thế qua endpoint này.
-- [ ] **Output:** 200 accepted + linked lessons.
+- [x] **Input hiện hành:** requestId trong path, body `{}`; không sửa phí/lịch.
+- [x] **Output hiện hành:** 200 `{id,status,feePerSessionMinor,currency}`; Lessons liên kết trong shared DB, được đọc qua Lessons API.
 - [ ] **Lỗi:** 403/404/409.
 - [ ] **Chứng minh:** DB unique/transaction; double-click/replay; thêm unit + HTTP test + E2E theo rủi ro.
 
 **Giao dịch cần atomic:** kiểm tutor sở hữu request, trạng thái pending, toàn bộ các slot đã chốt còn hợp lệ, tạo `confirmed_schedule_slots` và `lessons`, cập nhật request và lịch, snapshot học phí; lỗi ở bất kỳ bước nào thì rollback.
 - [ ] Hành động lặp không nhân đôi `lessons`; hai request cạnh tranh một slot chỉ một thành công.
 - [ ] Không chấp nhận body thay phí hay thêm slot tùy ý.
-- [ ] Chốt quy tắc nhận tất cả slot trong request hay cho chọn subset; mặc định chưa cho code subset nếu chưa duyệt.
+- [x] Source giữ quy tắc V3 nhận tất cả slot; không implement subset.
 
 **Acceptance gate trước khi đổi sang DONE:**
 - [ ] Chốt DTO field/kiểu/nullable/range, query/filter/page và ví dụ JSON request/response.

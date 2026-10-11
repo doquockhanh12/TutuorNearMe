@@ -55,11 +55,25 @@
 
 | Source | ID | Endpoint | Contract reviewed | Unit/HTTP/Live | DONE |
 |---|---|---|---|---|---|
-| [ ] | [REQ-01](modules/REQUESTS.md#req-01) | `POST /api/requests` | [ ] | [ ] | [ ] |
+| [x] | [REQ-01](modules/REQUESTS.md#req-01) | `POST /api/requests` | Creator-owned tuition task | Unit/HTTP PASS; DB/live pending | [ ] |
 | [x] | [REQ-02](modules/REQUESTS.md#req-02) | `GET /api/requests` | Batch GET contract | Unit/HTTP PASS; DB read PASS; Live pending | [ ] |
 | [x] | [REQ-03](modules/REQUESTS.md#req-03) | `GET /api/requests/:requestId` | Batch GET contract | Unit/HTTP PASS; DB read PASS; Live pending | [ ] |
 | [ ] | [REQ-04](modules/REQUESTS.md#req-04) | `POST /api/requests/:requestId/cancel` | [ ] | [ ] | [ ] |
-| [ ] | [REQ-05](modules/REQUESTS.md#req-05) | `POST /api/requests/:requestId/accept` | [ ] | [ ] | [ ] |
+| [x] | [REQ-05](modules/REQUESTS.md#req-05) | `POST /api/requests/:requestId/accept` | Creator-owned tuition task; full slot set | Unit/HTTP PASS; DB/live pending | [ ] |
+
+## Creator-owned Class Tuition — 11/10/2026
+
+Contract: [CLASS_TUITION.md](modules/CLASS_TUITION.md). Source implemented; unit/HTTP/static SQL tests passed. New migration is local only; DB execution/RLS/concurrency/live verification pending. Not Production Ready.
+
+| Source | Endpoint | Verification |
+|---|---|---|
+| Implemented | `POST /api/tutors/me/offerings` | Unit/HTTP PASS; DB/live pending |
+| Implemented | `POST /api/classes` | Unit/HTTP PASS; DB/live pending |
+| Implemented | `POST /api/classes/:classId/applications` | Unit/HTTP PASS; DB/live pending |
+| Implemented | `POST /api/classes/:classId/applications/:applicationId/accept` | Unit/HTTP PASS; DB/live pending |
+| Implemented | `POST /api/commercial-offers` | Unit/HTTP PASS; DB/live pending |
+| Implemented | `POST /api/commercial-offers/:offerId/accept` | Unit/HTTP PASS; DB/live pending |
+| Updated | Tutor subject POST/PATCH and self profile | No subject tuition; unit/HTTP PASS |
 | [ ] | [REQ-06](modules/REQUESTS.md#req-06) | `POST /api/requests/:requestId/reject` | [ ] | [ ] | [ ] |
 ## SCHEDULING — [SCHEDULING.md](modules/SCHEDULING.md)
 

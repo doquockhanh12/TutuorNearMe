@@ -1,0 +1,52 @@
+import { Body, Controller, Header, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Roles } from '../auth/roles.decorator.js';
+import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
+import { CurrentUser } from '../common/read-api.js';
+import { AcceptClassDto, ApplyToClassDto, CreateClassDto, CreateClassOfferDto, CreateClassRequestDto, CreateOfferingDto } from './class-tuition.dto.js';
+import { ClassesService } from './classes.service.js';
+
+@Controller()
+export class ClassesController {
+  constructor(private readonly classes: ClassesService) {}
+
+  @Header('Cache-Control', 'private, no-store') @Post('tutors/me/offerings') @Roles('tutor')
+  createOffering(@CurrentUser() user: AuthPrincipal, @Body() body: CreateOfferingDto) {
+    return this.classes.createOffering(user.userId, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('classes') @Roles('learner')
+  createClass(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassDto) {
+    return this.classes.createClass(user.userId, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('classes/:classId/applications') @Roles('tutor')
+  apply(@CurrentUser() user: AuthPrincipal, @Param('classId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() body: ApplyToClassDto) {
+    return this.classes.apply(user.userId, id, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('classes/:classId/applications/:applicationId/accept') @Roles('learner') @HttpCode(200)
+  acceptApplication(@CurrentUser() user: AuthPrincipal, @Param('classId', new ParseUUIDPipe({ version: 'all' })) id: string,
+    @Param('applicationId', new ParseUUIDPipe({ version: 'all' })) applicationId: string, @Body() _body: AcceptClassDto) {
+    return this.classes.acceptApplication(user.userId, id, applicationId);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('requests') @Roles('learner')
+  createRequest(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassRequestDto) {
+    return this.classes.createRequest(user.userId, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/accept') @Roles('tutor') @HttpCode(200)
+  acceptRequest(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() _body: AcceptClassDto) {
+    return this.classes.acceptRequest(user.userId, id);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('commercial-offers') @Roles('tutor')
+  createOffer(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassOfferDto) {
+    return this.classes.createOffer(user.userId, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('commercial-offers/:offerId/accept') @Roles('learner') @HttpCode(200)
+  acceptOffer(@CurrentUser() user: AuthPrincipal, @Param('offerId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() _body: AcceptClassDto) {
+    return this.classes.acceptOffer(user.userId, id);
+  }
+}

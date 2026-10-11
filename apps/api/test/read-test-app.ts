@@ -28,6 +28,7 @@ export async function createReadTestApp() {
     email: 'self@test.invalid', phone_e164: null, user_addresses: [], learner_profiles: null,
     auth_user_id: OTHER_ID, legal_name: 'private', metadata: { secret: 'private' } };
   const db = {
+    sessions: { findUnique: vi.fn().mockResolvedValue({ user_id: OTHER_ID, not_after: null }) },
     public_users: { findUnique: vi.fn(({ where, select }) => where.auth_user_id
       ? { id: USER_ID, ...identity } : where.id === USER_ID ? project(profile, select) : null) },
     tutor_profiles: { findUnique: vi.fn().mockResolvedValue(null) },
@@ -43,7 +44,18 @@ export async function createReadTestApp() {
   };
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ConfigService).useValue({ get: (key: string) => values[key], getOrThrow: (key: string) => values[key] })
-    .overrideProvider(PrismaService).useValue(db)
+    .overrideProvider(PrismaService).useValue(Object.assign(Object.create(db), {
+      // Keep the authoritative accessor separate from each test's business-query mock.
+      $queryRaw: async (parts: TemplateStringsArray, ...values: unknown[]) => {
+        if (parts.join('?').includes('public.auth02_session_lookup')) {
+          const session = await db.sessions.findUnique({
+            where: { id: values[0] }, select: { user_id: true, not_after: true },
+          });
+          return session ? [{ auth_user_id: session.user_id, not_after: session.not_after }] : [];
+        }
+        return db.$queryRaw(parts, ...values);
+      },
+    }))
     .overrideProvider(AuthSessionService).useValue({})
     .overrideProvider(SupabaseJwtVerifier).useValue({ verifyAccessToken: vi.fn((token: string) => {
       if (token !== 'valid') throw new UnauthorizedException();

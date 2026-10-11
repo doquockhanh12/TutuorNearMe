@@ -1,0 +1,30 @@
+import {
+  Controller,
+  Delete,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+} from '@nestjs/common';
+import { Roles } from '../auth/roles.decorator.js';
+import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
+import { CurrentUser } from '../common/read-api.js';
+import { LearnerClassCancellationService } from './learner-class-cancellation.service.js';
+
+/** Learner-owned listing cancellation; not confirmed-lesson cancellation. */
+@Controller('classes')
+@Roles('learner')
+export class LearnerClassCancellationController {
+  constructor(private readonly cancellation: LearnerClassCancellationService) {}
+
+  @Delete(':classId')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'private, no-store')
+  cancel(
+    @CurrentUser() user: AuthPrincipal,
+    @Param('classId', new ParseUUIDPipe({ version: 'all' })) classId: string,
+  ) {
+    return this.cancellation.cancelOwnClass(user.userId, classId);
+  }
+}

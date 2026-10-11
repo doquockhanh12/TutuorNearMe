@@ -10,9 +10,7 @@
 --   4) Make the schema safe for Prisma introspection.
 
 begin;
-
 set search_path = public, extensions;
-
 -- =========================================================
 -- 0. Preflight: this project has not started production auth yet.
 --    Abort rather than silently deleting legacy credential data.
@@ -50,7 +48,6 @@ begin
   end if;
 end
 $$;
-
 -- =========================================================
 -- 1. Authentication ownership
 --    Supabase Auth owns credentials/provider identities.
@@ -58,40 +55,31 @@ $$;
 -- =========================================================
 
 drop table public.auth_identities;
-
 alter table public.users
   drop column password_hash;
-
 alter table public.users
   drop constraint if exists users_auth_user_id_fkey;
-
 alter table public.users
   alter column auth_user_id set not null;
-
 alter table public.users
   add constraint users_auth_user_id_fkey
   foreign key (auth_user_id)
   references auth.users(id)
   on delete restrict;
-
 -- =========================================================
 -- 2. Missing updated_at triggers
 -- =========================================================
 
 drop trigger if exists platform_settings_set_updated_at_trg
   on public.platform_settings;
-
 create trigger platform_settings_set_updated_at_trg
 before update on public.platform_settings
 for each row execute function public.set_updated_at();
-
 drop trigger if exists lesson_learning_records_set_updated_at_trg
   on public.lesson_learning_records;
-
 create trigger lesson_learning_records_set_updated_at_trg
 before update on public.lesson_learning_records
 for each row execute function public.set_updated_at();
-
 -- =========================================================
 -- 3. Versioned policy integrity
 --    The same policy type must never have overlapping effective windows.
@@ -103,7 +91,6 @@ alter table public.policy_versions
     policy_type with =,
     tstzrange(effective_from, effective_to, '[)') with &&
   );
-
 -- =========================================================
 -- 4. Class-post address ownership
 -- =========================================================
@@ -128,15 +115,12 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists class_posts_address_owner_trg
   on public.class_posts;
-
 create trigger class_posts_address_owner_trg
 before insert or update of learner_id, address_id
 on public.class_posts
 for each row execute function public.validate_class_post_address_owner();
-
 -- =========================================================
 -- 5. Commercial offers
 -- =========================================================
@@ -146,7 +130,6 @@ for each row execute function public.validate_class_post_address_owner();
 alter table public.commercial_offers
   add constraint commercial_offers_source_message_conversation_uq
   unique (source_message_id, conversation_id);
-
 -- Session slots belonging to the same offer must not overlap.
 alter table public.offer_session_slots
   add constraint offer_session_slots_no_overlap
@@ -154,7 +137,6 @@ alter table public.offer_session_slots
     offer_id with =,
     tstzrange(starts_at, ends_at, '[)') with &&
   );
-
 create or replace function public.validate_offer_acceptance()
 returns trigger
 language plpgsql
@@ -232,10 +214,8 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists commercial_offers_acceptance_trg
   on public.commercial_offers;
-
 create trigger commercial_offers_acceptance_trg
 before insert or update of
   status,
@@ -246,7 +226,6 @@ before insert or update of
   sessions_count
 on public.commercial_offers
 for each row execute function public.validate_offer_acceptance();
-
 create or replace function public.guard_commercial_offer_mutation()
 returns trigger
 language plpgsql
@@ -290,14 +269,11 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists commercial_offers_guard_trg
   on public.commercial_offers;
-
 create trigger commercial_offers_guard_trg
 before update or delete on public.commercial_offers
 for each row execute function public.guard_commercial_offer_mutation();
-
 create or replace function public.guard_offer_session_slot_mutation()
 returns trigger
 language plpgsql
@@ -342,14 +318,11 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists offer_session_slots_guard_trg
   on public.offer_session_slots;
-
 create trigger offer_session_slots_guard_trg
 before insert or update or delete on public.offer_session_slots
 for each row execute function public.guard_offer_session_slot_mutation();
-
 -- =========================================================
 -- 6. Tutoring request source integrity
 -- =========================================================
@@ -376,11 +349,9 @@ alter table public.tutoring_requests
       and class_application_id is null
     )
   );
-
 create unique index tutoring_requests_application_uq
   on public.tutoring_requests(class_application_id)
   where class_application_id is not null;
-
 create or replace function public.validate_tutoring_request_source()
 returns trigger
 language plpgsql
@@ -485,10 +456,8 @@ begin
     new.source_type;
 end;
 $$;
-
 drop trigger if exists tutoring_requests_source_integrity_trg
   on public.tutoring_requests;
-
 create trigger tutoring_requests_source_integrity_trg
 before insert or update of
   source_type,
@@ -501,7 +470,6 @@ before insert or update of
   currency
 on public.tutoring_requests
 for each row execute function public.validate_tutoring_request_source();
-
 -- Once a selected application has produced a request, its source facts become
 -- historical and must not be rewritten.
 create or replace function public.guard_selected_application_source()
@@ -539,14 +507,11 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists class_applications_source_guard_trg
   on public.class_applications;
-
 create trigger class_applications_source_guard_trg
 before update or delete on public.class_applications
 for each row execute function public.guard_selected_application_source();
-
 -- =========================================================
 -- 7. Lesson/request consistency
 -- =========================================================
@@ -625,10 +590,8 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists lessons_request_attributes_trg
   on public.lessons;
-
 create trigger lessons_request_attributes_trg
 before insert or update of
   request_id,
@@ -639,17 +602,14 @@ before insert or update of
   location_id
 on public.lessons
 for each row execute function public.validate_lesson_request_attributes();
-
 -- =========================================================
 -- 8. Lesson cancellation and review integrity
 -- =========================================================
 
 alter table public.lesson_cancellations
   alter column cancelled_by_user_id drop not null;
-
 alter table public.lesson_cancellations
   add column cancellation_code varchar(40) not null default 'other';
-
 alter table public.lesson_cancellations
   add constraint lesson_cancellations_code_ck
   check (
@@ -663,7 +623,6 @@ alter table public.lesson_cancellations
       'other'
     )
   );
-
 alter table public.lesson_cancellations
   add constraint lesson_cancellations_actor_presence_ck
   check (
@@ -677,7 +636,6 @@ alter table public.lesson_cancellations
       and cancelled_by_user_id is not null
     )
   );
-
 create or replace function public.validate_lesson_cancellation()
 returns trigger
 language plpgsql
@@ -746,14 +704,11 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists lesson_cancellations_integrity_trg
   on public.lesson_cancellations;
-
 create trigger lesson_cancellations_integrity_trg
 before insert or update on public.lesson_cancellations
 for each row execute function public.validate_lesson_cancellation();
-
 create or replace function public.validate_lesson_review_participants()
 returns trigger
 language plpgsql
@@ -805,12 +760,10 @@ begin
   return new;
 end;
 $$;
-
 -- Existing trigger already points at this function. Recreate explicitly so the
 -- final migration is self-documenting.
 drop trigger if exists lesson_reviews_participants_trg
   on public.lesson_reviews;
-
 create trigger lesson_reviews_participants_trg
 before insert or update of
   lesson_id,
@@ -819,7 +772,6 @@ before insert or update of
   direction
 on public.lesson_reviews
 for each row execute function public.validate_lesson_review_participants();
-
 -- =========================================================
 -- 9. Double-entry ledger hardening
 -- =========================================================
@@ -831,7 +783,6 @@ alter table public.ledger_transactions
     or
     (status <> 'posted' and posted_at is null)
   );
-
 create or replace function public.guard_ledger_entry_mutation()
 returns trigger
 language plpgsql
@@ -905,7 +856,6 @@ begin
   return new;
 end;
 $$;
-
 create or replace function public.guard_ledger_transaction_posting()
 returns trigger
 language plpgsql
@@ -1001,23 +951,18 @@ begin
   return new;
 end;
 $$;
-
 -- Existing trigger names remain valid, but recreate them to make ordering and
 -- ownership explicit.
 drop trigger if exists ledger_entries_guard_trg
   on public.ledger_entries;
-
 create trigger ledger_entries_guard_trg
 before insert or update or delete on public.ledger_entries
 for each row execute function public.guard_ledger_entry_mutation();
-
 drop trigger if exists ledger_transactions_guard_trg
   on public.ledger_transactions;
-
 create trigger ledger_transactions_guard_trg
 before insert or update or delete on public.ledger_transactions
 for each row execute function public.guard_ledger_transaction_posting();
-
 -- =========================================================
 -- 10. Escrow consistency
 -- =========================================================
@@ -1105,10 +1050,8 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists escrows_participants_trg
   on public.escrows;
-
 create trigger escrows_participants_trg
 before insert or update of
   learner_id,
@@ -1119,7 +1062,6 @@ before insert or update of
   currency
 on public.escrows
 for each row execute function public.validate_escrow_participants();
-
 create or replace function public.validate_escrow_allocation()
 returns trigger
 language plpgsql
@@ -1205,10 +1147,8 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists escrow_allocations_link_trg
   on public.escrow_allocations;
-
 create trigger escrow_allocations_link_trg
 before insert or update of
   escrow_id,
@@ -1217,7 +1157,6 @@ before insert or update of
   settlement_transaction_id
 on public.escrow_allocations
 for each row execute function public.validate_escrow_allocation();
-
 -- =========================================================
 -- 11. Evidence storage shape
 -- =========================================================
@@ -1237,7 +1176,6 @@ alter table public.issue_evidence
       and storage_key is null
     )
   );
-
 alter table public.appeal_evidence
   add constraint appeal_evidence_source_exact_ck
   check (
@@ -1253,7 +1191,6 @@ alter table public.appeal_evidence
       and storage_key is null
     )
   );
-
 -- =========================================================
 -- 12. Admin-reference integrity
 --     System-owned actions remain represented by NULL.
@@ -1292,10 +1229,8 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists tutor_profiles_admin_actor_trg
   on public.tutor_profiles;
-
 create trigger tutor_profiles_admin_actor_trg
 before insert or update of approved_by, rejected_by
 on public.tutor_profiles
@@ -1303,40 +1238,32 @@ for each row execute function public.enforce_admin_actor_columns(
   'approved_by',
   'rejected_by'
 );
-
 drop trigger if exists class_posts_admin_actor_trg
   on public.class_posts;
-
 create trigger class_posts_admin_actor_trg
 before insert or update of moderated_by
 on public.class_posts
 for each row execute function public.enforce_admin_actor_columns(
   'moderated_by'
 );
-
 drop trigger if exists lesson_reviews_admin_actor_trg
   on public.lesson_reviews;
-
 create trigger lesson_reviews_admin_actor_trg
 before insert or update of moderated_by
 on public.lesson_reviews
 for each row execute function public.enforce_admin_actor_columns(
   'moderated_by'
 );
-
 drop trigger if exists payout_requests_admin_actor_trg
   on public.payout_requests;
-
 create trigger payout_requests_admin_actor_trg
 before insert or update of reviewed_by
 on public.payout_requests
 for each row execute function public.enforce_admin_actor_columns(
   'reviewed_by'
 );
-
 drop trigger if exists issues_admin_actor_trg
   on public.issues;
-
 create trigger issues_admin_actor_trg
 before insert or update of assigned_admin_id, resolved_by
 on public.issues
@@ -1344,35 +1271,28 @@ for each row execute function public.enforce_admin_actor_columns(
   'assigned_admin_id',
   'resolved_by'
 );
-
 drop trigger if exists appeals_admin_actor_trg
   on public.appeals;
-
 create trigger appeals_admin_actor_trg
 before insert or update of reviewed_by
 on public.appeals
 for each row execute function public.enforce_admin_actor_columns(
   'reviewed_by'
 );
-
 drop trigger if exists platform_settings_admin_actor_trg
   on public.platform_settings;
-
 create trigger platform_settings_admin_actor_trg
 before insert or update of updated_by
 on public.platform_settings
 for each row execute function public.enforce_admin_actor_columns(
   'updated_by'
 );
-
 -- =========================================================
 -- 13. Security posture after dropping auth_identities
 -- =========================================================
 
 revoke all privileges on all tables in schema public from anon, authenticated;
 revoke execute on all functions in schema public from public, anon, authenticated;
-
 grant select, insert, update, delete on all tables in schema public to service_role;
 grant execute on all functions in schema public to service_role;
-
 commit;

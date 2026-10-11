@@ -9,7 +9,7 @@
 - [ ] **KYC onboarding:** Có cho user account pending đăng nhập vào màn KYC trong khi profile bị khóa? Nếu không thì cách resume upload và khôi phục đăng ký?
 - [ ] **KYC editable:** Sau OCR field nào read-only ngay, trường nào chờ đối chiếu, quy trình correction, yêu cầu reviewer tách khỏi OCR.
 - [ ] **Tutor approval:** Duyệt chuyên môn thủ công/auto sau khi CCCD verified, ai được phê duyệt, khi bị rejected thì retry?
-- [ ] **Nguồn giá chuẩn:** dùng `tutor_offerings.fee_minor` hay `tutor_profiles.base_fee_minor`? Có giá riêng theo môn/level hay một mức cho tất cả?
+- [x] **Nguồn giá chuẩn đã chốt 11/10/2026:** `class_listing_prices`; người tạo Learner/Tutor class đặt học phí cố định theo buổi. Không giá môn/hồ sơ/nền tảng; không negotiation; snapshot tài chính bất biến. Xem [Class Tuition](modules/CLASS_TUITION.md).
 - [ ] **Request nhiều slot:** accept toàn bộ hoặc một phần (theo yêu cầu hiện tại, không cho đổi giá/giờ trong response).
 - [ ] **Transactions:** isolation/locking/idempotency scheme và unique DB khi đồng thời book một slot.
 - [ ] **Auth live:** Xác thực Supabase JWT signing mode, user provisioning, refresh multi-tab/CSRF lifecycle, cookie browser staging.

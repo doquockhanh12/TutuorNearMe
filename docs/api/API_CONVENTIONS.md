@@ -18,7 +18,7 @@
 - [ ] UUID theo Prisma, timestamp ISO 8601 kèm offset/UTC; hiển thị timezone qua `public_users.timezone` mặc định Asia/Ho_Chi_Minh.
 - [ ] Các slot giờ niêm yết từ server (start/end UTC) và format lịch; không chấp nhận giá/lịch tự chọn ngoài danh mục.
 - [ ] `*_minor` là BigInt/đơn vị tiền nhỏ nhất trong DB; serialized JSON phải dùng **decimal string** khi vượt phạm vi JS Number; không dùng float tính tiền. Chốt currency code.
-- [ ] Price snapshot dùng authoritative `tutor_offerings.fee_minor` / policy niêm yết; không tin `price`/`amount` từ trình duyệt.
+- [x] Price snapshot dùng `class_listing_prices`: người tạo lớp đặt giá lúc tạo lớp; applicant không chọn giá. Request/Lesson giữ snapshot bất biến; `tutor_offerings.fee_minor` và giá môn/hồ sơ không còn là price authority. Xem [Class Tuition](modules/CLASS_TUITION.md).
 - [ ] `role` và `userId` nhận từ verified `request.auth`, không nhận từ body/query.
 
 ## Bảo mật và vòng đời phiên

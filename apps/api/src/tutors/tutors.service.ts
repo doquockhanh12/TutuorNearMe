@@ -62,7 +62,6 @@ export class TutorsService {
         tutor_subjects: {
           select: {
             subject_id: true,
-            fee_per_session_minor: true,
             subjects: {
               select: { name: true },
             },
@@ -90,11 +89,6 @@ export class TutorsService {
       ...profile,
       availability_revision:
         profile.availability_revision.toString(),
-      tutor_subjects: profile.tutor_subjects.map((subject) => ({
-        ...subject,
-        fee_per_session_minor:
-          subject.fee_per_session_minor.toString(),
-      })),
     };
   }
 
@@ -653,6 +647,7 @@ export class TutorsService {
           await tx.public_users.update({
             where: { id: userId },
             data: { default_address_id: created.id },
+            select: { id: true },
           });
 
           address = {
@@ -709,8 +704,6 @@ export class TutorsService {
     userId: string,
     input: CreateTutorSubjectDto,
   ) {
-    const fee = this.parseSubjectFee(input.feePerSessionMinor);
-
     return this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT id
@@ -771,25 +764,15 @@ export class TutorsService {
         });
       }
 
-      const created = await tx.tutor_subjects.create({
-        data: {
-          tutor_id: tutorId,
-          subject_id: subject.id,
-          fee_per_session_minor: fee,
-        },
-        select: {
-          subject_id: true,
-          fee_per_session_minor: true,
-          created_at: true,
-        },
-      });
-
+      const rows = await tx.$queryRaw<Array<{ subject_id: string; created_at: Date }>>`
+        INSERT INTO public.tutor_subjects (tutor_id, subject_id)
+        VALUES (${tutorId}::uuid, ${subject.id}::uuid)
+        RETURNING subject_id, created_at
+      `;
       return {
-        subjectId: created.subject_id,
+        subjectId: rows[0].subject_id,
         subjectName: subject.name,
-        feePerSessionMinor:
-          created.fee_per_session_minor.toString(),
-        createdAt: created.created_at,
+        createdAt: rows[0].created_at,
       };
     }, {
       maxWait: 5000,
@@ -797,83 +780,17 @@ export class TutorsService {
     });
   }
 
-  async patchOwnSubject(
-    userId: string,
-    subjectId: string,
-    input: PatchTutorSubjectDto,
-  ) {
-    const fee = this.parseSubjectFee(input.feePerSessionMinor);
-
-    return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT id
-        FROM public.tutor_profiles
-        WHERE user_id = ${userId}::uuid
-        FOR UPDATE
-      `;
-
-      const tutorId = locked[0]?.id;
-
-      if (!tutorId) {
-        throw new NotFoundException('Tutor profile not found');
-      }
-
-      const existing = await tx.tutor_subjects.findUnique({
-        where: {
-          tutor_id_subject_id: {
-            tutor_id: tutorId,
-            subject_id: subjectId,
-          },
-        },
-        select: {
-          subject_id: true,
-          fee_per_session_minor: true,
-          subjects: {
-            select: {
-              name: true,
-              is_active: true,
-            },
-          },
-        },
-      });
-
-      if (!existing) {
-        throw new NotFoundException({
-          code: 'TUTOR_SUBJECT_NOT_FOUND',
-          message: 'Subject is not registered by this tutor',
-        });
-      }
-
-      if (!existing.subjects.is_active) {
-        throw new ConflictException({
-          code: 'SUBJECT_INACTIVE',
-          message: 'Cannot update an inactive subject',
-        });
-      }
-
-      if (existing.fee_per_session_minor !== fee) {
-        await tx.tutor_subjects.update({
-          where: {
-            tutor_id_subject_id: {
-              tutor_id: tutorId,
-              subject_id: subjectId,
-            },
-          },
-          data: {
-            fee_per_session_minor: fee,
-          },
-        });
-      }
-
-      return {
-        subjectId,
-        subjectName: existing.subjects.name,
-        feePerSessionMinor: fee.toString(),
-      };
-    }, {
-      maxWait: 5000,
-      timeout: 10000,
+  async patchOwnSubject(userId: string, subjectId: string, _input: PatchTutorSubjectDto) {
+    const tutor = await this.prisma.tutor_profiles.findUnique({
+      where: { user_id: userId }, select: { id: true },
     });
+    if (!tutor) throw new NotFoundException('Tutor profile not found');
+    const subject = await this.prisma.tutor_subjects.findUnique({
+      where: { tutor_id_subject_id: { tutor_id: tutor.id, subject_id: subjectId } },
+      select: { subject_id: true, subjects: { select: { name: true } } },
+    });
+    if (!subject) throw new NotFoundException('Subject is not registered by this tutor');
+    return { subjectId, subjectName: subject.subjects.name };
   }
 
   async deleteOwnSubject(
@@ -911,29 +828,6 @@ export class TutorsService {
       maxWait: 5000,
       timeout: 10000,
     });
-  }
-
-  private parseSubjectFee(value: string): bigint {
-    if (
-      typeof value !== 'string' ||
-      !/^[1-9]\d{0,18}$/.test(value)
-    ) {
-      throw new BadRequestException({
-        code: 'INVALID_SUBJECT_FEE',
-        message: 'Fee must be a positive integer string',
-      });
-    }
-
-    const fee = BigInt(value);
-
-    if (fee > 9223372036854775807n) {
-      throw new BadRequestException({
-        code: 'SUBJECT_FEE_OUT_OF_RANGE',
-        message: 'Fee exceeds PostgreSQL BIGINT limit',
-      });
-    }
-
-    return fee;
   }
 
 }

@@ -13,6 +13,10 @@ export interface AuthSessionTokens {
   expiresIn: number;
 }
 
+export type UpstreamRevocationOutcome =
+  | { status: 'confirmed' }
+  | { status: 'not_confirmed'; reason: 'missing_credentials' | 'credentials_rejected' };
+
 type GrantType = 'password' | 'refresh_token';
 
 @Injectable()
@@ -42,6 +46,7 @@ export class AuthSessionService {
     if (!accessToken) throw new UnauthorizedException('Invalid session');
     const response = await this.post('logout?scope=local', undefined, accessToken);
     this.assertSuccess(response);
+    if (response.status !== 204) throw new BadGatewayException('Unconfirmed authentication revocation response');
   }
 
   // Idempotent sign-out. If access JWT expired, refresh once to obtain a
@@ -50,25 +55,39 @@ export class AuthSessionService {
     accessToken?: string,
     refreshToken?: string,
   ): Promise<void> {
+    // Preserve the existing logout API; integration must inspect the explicit outcome below.
+    await this.revokeSessionWithOutcome(accessToken, refreshToken);
+  }
+
+  /** Legacy refresh fallback is optional; AUTH-02 passes only accessToken after local commit. */
+  async revokeSessionWithOutcome(
+    accessToken?: string,
+    refreshToken?: string,
+  ): Promise<UpstreamRevocationOutcome> {
     if (accessToken) {
       try {
         await this.signOut(accessToken);
-        return;
+        return { status: 'confirmed' };
       } catch (error) {
         if (!(error instanceof UnauthorizedException)) throw error;
       }
     }
 
-    if (!refreshToken) return;
+    if (!refreshToken) {
+      return { status: 'not_confirmed', reason: accessToken ? 'credentials_rejected' : 'missing_credentials' };
+    }
     let rotated: AuthSessionTokens;
     try {
       rotated = await this.refreshSession(refreshToken);
     } catch (error) {
-      if (error instanceof UnauthorizedException) return;
+      if (error instanceof UnauthorizedException) {
+        return { status: 'not_confirmed', reason: 'credentials_rejected' };
+      }
       throw error;
     }
     // Once refresh succeeded, do not silently hide a failed revocation.
     await this.signOut(rotated.accessToken);
+    return { status: 'confirmed' };
   }
 
   private async exchange(

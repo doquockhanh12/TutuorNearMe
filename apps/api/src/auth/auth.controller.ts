@@ -8,6 +8,7 @@ import {
   Post,
   Req,
   Res,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -20,7 +21,10 @@ import {
   type AuthSessionTokens,
 } from './auth-session.service.js';
 import { SignInDto } from './dto/sign-in.dto.js';
+import { LogoutAllDto } from './dto/logout-all.dto.js';
 import { Public } from './public.decorator.js';
+import { SessionRevocationService } from './session-revocation.service.js';
+import { SessionValidityService } from './session-validity.service.js';
 import type { AuthenticatedRequest } from './supabase-auth.guard.js';
 import { SupabaseJwtVerifier } from './supabase-jwt.verifier.js';
 
@@ -31,6 +35,8 @@ export class AuthController {
     private readonly verifier: SupabaseJwtVerifier,
     private readonly users: UsersService,
     private readonly cookies: AuthCookieService,
+    private readonly validity: SessionValidityService,
+    private readonly revocations: SessionRevocationService,
   ) {}
 
   @Public()
@@ -82,18 +88,26 @@ export class AuthController {
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
+    if (request.get('authorization') !== undefined) {
+      throw new UnauthorizedException('Refresh requires cookie authentication');
+    }
     const refreshToken = this.cookies.readAuthCookie(
       request.cookies,
       'refresh',
     );
     if (!refreshToken) {
+      this.cookies.clearSession(response);
       throw new UnauthorizedException('Refresh session required');
     }
-    const tokens = await this.sessions.refreshSession(refreshToken);
-    return this.establishSession(tokens, response);
+    try {
+      const tokens = await this.sessions.refreshSession(refreshToken);
+      return await this.establishSession(tokens, response);
+    } catch (error) {
+      if (error instanceof UnauthorizedException) this.cookies.clearSession(response);
+      throw error;
+    }
   }
 
-  @Public()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -102,12 +116,65 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     try {
-      await this.sessions.revokeSession(
-        this.cookies.readAuthCookie(request.cookies, 'access'),
-        this.cookies.readAuthCookie(request.cookies, 'refresh'),
-      );
+      if (!request.auth) throw new UnauthorizedException();
+      let localRevocation = 'not_enabled';
+      if (this.validity.registryEnforced) {
+        await this.revocations.revokeSession(request.auth);
+        localRevocation = 'committed';
+      }
+      const accessToken = request.auth.authTransport === 'bearer'
+        ? request.get('authorization')?.replace(/^Bearer /i, '')
+        : this.cookies.readAuthCookie(request.cookies, 'access');
+      let upstream;
+      try {
+        // Never rotate refresh credentials after the local security transaction.
+        upstream = await this.sessions.revokeSessionWithOutcome(accessToken);
+      } catch {
+        upstream = { status: 'not_confirmed', reason: 'upstream_unavailable' };
+      }
+      if (upstream.status !== 'confirmed') {
+        throw new ServiceUnavailableException({
+          statusCode: 503, message: 'Upstream session revocation not confirmed',
+          localRevocation, upstreamRevocation: upstream,
+        });
+      }
     } finally {
       this.cookies.clearSession(response);
+    }
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('logout-all')
+  @HttpCode(HttpStatus.OK)
+  async logoutAll(
+    @Body() input: LogoutAllDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    let clearCookies = true;
+    response.setHeader('Cache-Control', 'no-store');
+    try {
+      if (!request.auth) throw new UnauthorizedException();
+      if (!this.validity.registryEnforced) {
+        throw new ServiceUnavailableException('Session registry enforcement is not enabled');
+      }
+      const result = await this.revocations.revokeAllSessions(request.auth, input.operationId);
+      // A retried receipt must not log out a newer, still-authorized Web session.
+      try {
+        await this.validity.assertRegisteredSession(request.auth);
+        clearCookies = false;
+      } catch (error) {
+        if (!(error instanceof UnauthorizedException)) throw error;
+      }
+      // Supabase v2.197 /logout global is unbounded: it can destroy post-barrier logins on retries.
+      // The prepared hook denies old refreshes; do not claim their tokens were physically revoked.
+      return {
+        localRevocation: 'committed', operationId: result.operationId,
+        generation: result.generation.toString(),
+        upstreamRevocation: { status: 'not_confirmed', reason: 'bounded_revocation_unsupported' },
+      };
+    } finally {
+      if (clearCookies) this.cookies.clearSession(response);
     }
   }
 
@@ -128,7 +195,13 @@ export class AuthController {
     response: Response,
   ) {
     const verified = await this.verifier.verifyAccessToken(tokens.accessToken);
-    const user = await this.users.findByAuthUserId(verified.authUserId);
+    await this.validity.assertSession(verified);
+    let user;
+    try {
+      user = await this.users.findByAuthUserId(verified.authUserId);
+    } catch {
+      throw new ServiceUnavailableException('Account verification unavailable');
+    }
 
     if (!user) throw new UnauthorizedException('Account not found');
     if (user.status !== 'active') {

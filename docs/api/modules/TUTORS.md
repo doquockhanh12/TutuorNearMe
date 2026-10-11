@@ -2,7 +2,7 @@
 
 > Ưu tiên: **P0** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
-Gia sư tự công bố giá niêm yết, thời lượng, lịch mở. Learner chỉ chọn lịch/giá đang có, không đề xuất giờ hoặc giá mới. Mọi thay đổi về phí/lịch về sau chỉ áp dụng giao dịch mới, không hồi tố.
+Người tạo từng lớp (Learner hoặc Tutor) đặt học phí cố định theo buổi; đăng ký môn dạy và hồ sơ Tutor không định nghĩa giá. Người ứng tuyển chấp nhận đúng giá lớp, không thương lượng. Giá đã công bố không được sửa; muốn giá khác phải tạo lớp khác. Xem [Class Tuition](CLASS_TUITION.md) cho source API và migration hiện hành.
 
 > **Đọc đúng trạng thái:** “Có source” ≠ “đã kiểm thử live” ≠ “production ready”. Contract của API **đề xuất** cần review DTO/DB/test trước khi giao agent code.
 
@@ -110,7 +110,7 @@ Gia sư tự công bố giá niêm yết, thời lượng, lịch mở. Learner 
 
 - [ ] **Chốt hợp đồng:** Session minutes 45/90 theo UI hiện tại; cần map DB V3, versioning tránh overwrite.
 - [ ] **Đúng quyền:** tutor + CSRF.
-- [ ] **Input:** bio, offerings, disciplines, levels, baseFeeMinor, area, sessionMinutes; không sửa legal_name/date_of_birth hoặc verification_status.
+- [ ] **Backlog input:** bio, disciplines, levels, area, sessionMinutes; không có baseFeeMinor hoặc giá môn/hồ sơ, không sửa legal_name/date_of_birth hoặc verification_status. Tạo lớp có giá là endpoint riêng trong [Class Tuition](CLASS_TUITION.md).
 - [ ] **Output:** 200 profile phiên bản mới.
 - [ ] **Lỗi:** 400/401/403/409.
 - [ ] **Chứng minh:** không cho client tự approve; thêm unit + HTTP test + E2E theo rủi ro.

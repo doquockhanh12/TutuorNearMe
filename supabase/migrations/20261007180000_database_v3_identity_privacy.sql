@@ -3,7 +3,6 @@
 
 begin;
 set search_path = public, extensions;
-
 -- =========================================================
 -- 0. Preflight
 -- =========================================================
@@ -27,7 +26,6 @@ begin
   end if;
 end
 $$;
-
 -- =========================================================
 -- 1. Public user profile: display identity vs legal identity
 -- =========================================================
@@ -37,11 +35,9 @@ alter table public.users
   add column date_of_birth date,
   add column identity_verification_status varchar(20) not null default 'unverified',
   add column identity_verified_at timestamptz;
-
 update public.users
 set display_name = full_name
 where display_name is null;
-
 alter table public.users
   alter column display_name set not null,
   add constraint users_identity_verification_status_v3_ck
@@ -54,7 +50,6 @@ alter table public.users
     ),
   add constraint users_phone_e164_v3_ck
     check (phone_e164 is null or phone_e164 ~ '^\+[1-9][0-9]{7,14}$');
-
 create or replace function public.validate_user_profile_identity_v3()
 returns trigger
 language plpgsql
@@ -143,14 +138,12 @@ begin
   return new;
 end;
 $$;
-
 create trigger users_identity_v3_trg
 before insert or update of
   auth_user_id, email, email_verified_at, phone_e164, phone_verified_at,
   legal_name, date_of_birth, identity_verification_status, identity_verified_at
 on public.users
 for each row execute function public.validate_user_profile_identity_v3();
-
 -- =========================================================
 -- 2. Generic identity documents for learner / parent / tutor
 -- =========================================================
@@ -189,14 +182,12 @@ create table public.user_identity_documents (
     or verification_status <> 'verified'
   )
 );
-
 -- Only one live document record per fingerprint. Historical/superseded
 -- documents remain auditable and can be replaced by the same account.
 create unique index user_identity_documents_number_hash_uq
   on public.user_identity_documents(document_number_hash)
   where document_number_hash is not null
     and verification_status in ('pending', 'verified');
-
 -- Lifetime ownership map: an identity number cannot silently switch to
 -- another account after its older document is superseded/rejected.
 create table public.user_identity_fingerprints (
@@ -205,7 +196,6 @@ create table public.user_identity_fingerprints (
   created_at timestamptz not null default now(),
   check (octet_length(document_number_hash) = 32)
 );
-
 create or replace function public.guard_identity_fingerprint_owner_v3()
 returns trigger
 language plpgsql
@@ -231,27 +221,20 @@ begin
   return new;
 end;
 $$;
-
 create trigger user_identity_documents_fingerprint_owner_v3_trg
 before insert or update of document_number_hash, user_id, verification_status
 on public.user_identity_documents
 for each row execute function public.guard_identity_fingerprint_owner_v3();
-
-
 create unique index user_identity_documents_one_verified_uq
   on public.user_identity_documents(user_id)
   where verification_status = 'verified';
-
 create index user_identity_documents_user_status_idx
   on public.user_identity_documents(user_id, verification_status, uploaded_at desc);
-
 create index user_identity_documents_review_idx
   on public.user_identity_documents(verification_status, uploaded_at desc);
-
 create trigger user_identity_documents_updated_at_trg
 before update on public.user_identity_documents
 for each row execute function public.set_updated_at();
-
 create or replace function public.validate_user_identity_document_v3()
 returns trigger
 language plpgsql
@@ -298,11 +281,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger user_identity_documents_validate_v3_trg
 before insert or update on public.user_identity_documents
 for each row execute function public.validate_user_identity_document_v3();
-
 create or replace function public.guard_user_identity_document_mutation_v3()
 returns trigger
 language plpgsql
@@ -348,11 +329,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger user_identity_documents_guard_v3_trg
 before update or delete on public.user_identity_documents
 for each row execute function public.guard_user_identity_document_mutation_v3();
-
 create or replace function public.sync_verified_identity_to_user_v3()
 returns trigger
 language plpgsql
@@ -395,12 +374,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger user_identity_documents_sync_user_v3_trg
 after insert or update of verification_status, extracted_legal_name, extracted_date_of_birth, verified_at
 on public.user_identity_documents
 for each row execute function public.sync_verified_identity_to_user_v3();
-
 -- Move any legacy tutor identity_card rows to the generic identity table.
 -- Legacy "verified" rows are deliberately re-opened as pending because V2 did not
 -- require an extracted legal name, DOB, keyed fingerprint, or encryption key version.
@@ -432,10 +409,8 @@ select
 from public.tutor_verification_documents tvd
 join public.tutor_profiles tp on tp.id = tvd.tutor_id
 where tvd.document_type = 'identity_card';
-
 delete from public.tutor_verification_documents
 where document_type = 'identity_card';
-
 -- Tutor verification documents now represent education/professional credentials.
 do $$
 declare
@@ -452,7 +427,6 @@ begin
   end loop;
 end
 $$;
-
 alter table public.tutor_verification_documents
   add column issued_at date,
   add column expires_at date,
@@ -473,12 +447,10 @@ alter table public.tutor_verification_documents
       (status = 'verified' and reviewed_at is not null)
       or status <> 'verified'
     );
-
 update public.tutor_verification_documents
 set verified_at = reviewed_at,
     verification_method = case when status = 'verified' then 'legacy_admin' else verification_method end
 where status = 'verified';
-
 alter table public.tutor_verification_documents
   add constraint tutor_verification_documents_verified_metadata_v3_ck
     check (
@@ -489,7 +461,6 @@ alter table public.tutor_verification_documents
     check (document_number_ciphertext is null or encryption_key_version is not null),
   add constraint tutor_verification_documents_file_metadata_v3_ck
     check (mime_type is not null and size_bytes is not null and sha256 is not null) not valid;
-
 create or replace function public.guard_tutor_credential_mutation_v3()
 returns trigger
 language plpgsql
@@ -512,11 +483,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutor_verification_documents_guard_v3_trg
 before update or delete on public.tutor_verification_documents
 for each row execute function public.guard_tutor_credential_mutation_v3();
-
 -- =========================================================
 -- 3. Parent / guardian support without collecting unnecessary child IDs
 -- =========================================================
@@ -529,7 +498,6 @@ create table public.learner_dependents (
   updated_at timestamptz not null default now(),
   check (date_of_birth is null or date_of_birth < current_date)
 );
-
 create table public.guardian_relationships (
   id uuid primary key default gen_random_uuid(),
   guardian_user_id uuid not null references public.users(id) on delete restrict,
@@ -542,14 +510,11 @@ create table public.guardian_relationships (
   revoked_at timestamptz,
   check ((status = 'active' and revoked_at is null) or status = 'revoked')
 );
-
 create unique index guardian_relationships_active_uq
   on public.guardian_relationships(guardian_user_id, dependent_id)
   where status = 'active';
-
 create index guardian_relationships_dependent_idx
   on public.guardian_relationships(dependent_id, status);
-
 create or replace function public.validate_guardian_relationship_v3()
 returns trigger
 language plpgsql
@@ -568,19 +533,15 @@ begin
   return new;
 end;
 $$;
-
 create trigger guardian_relationships_validate_v3_trg
 before insert or update of guardian_user_id, dependent_id, status
 on public.guardian_relationships
 for each row execute function public.validate_guardian_relationship_v3();
-
 create trigger learner_dependents_updated_at_trg
 before update on public.learner_dependents
 for each row execute function public.set_updated_at();
-
 alter table public.class_posts
   add column dependent_id uuid references public.learner_dependents(id) on delete restrict;
-
 create or replace function public.validate_class_post_dependent_owner_v3()
 returns trigger
 language plpgsql
@@ -601,12 +562,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_posts_dependent_owner_v3_trg
 before insert or update of learner_id, dependent_id
 on public.class_posts
 for each row execute function public.validate_class_post_dependent_owner_v3();
-
 -- Revoking an active guardian must not orphan an open/in-flight class.
 create or replace function public.guard_guardian_revoke_with_active_class_v3()
 returns trigger
@@ -631,30 +590,24 @@ begin
   return new;
 end;
 $$;
-
 create trigger guardian_relationships_revoke_guard_v3_trg
 before update on public.guardian_relationships
 for each row execute function public.guard_guardian_revoke_with_active_class_v3();
-
 -- =========================================================
 -- 4. Address model: multiple addresses + one explicit default pointer
 --    (avoids Prisma treating partial-unique user_id as a one-to-one relation).
 -- =========================================================
 alter table public.users
   add column default_address_id uuid references public.user_addresses(id) on delete set null;
-
 update public.users u
 set default_address_id = ua.id
 from public.user_addresses ua
 where ua.user_id = u.id
   and ua.is_default = true;
-
 drop index if exists public.user_addresses_one_default_uq;
 alter table public.user_addresses drop column is_default;
-
 create index user_addresses_user_v3_idx
   on public.user_addresses(user_id, created_at desc);
-
 -- Address owner is a permanent identity. Otherwise a class can silently
 -- point to an address that now belongs to someone else.
 create or replace function public.guard_user_address_owner_v3()
@@ -669,11 +622,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger user_addresses_owner_immutable_v3_trg
 before update of user_id on public.user_addresses
 for each row execute function public.guard_user_address_owner_v3();
-
 create or replace function public.validate_user_default_address_owner_v3()
 returns trigger
 language plpgsql
@@ -693,12 +644,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger users_default_address_owner_v3_trg
 before insert or update of id, default_address_id
 on public.users
 for each row execute function public.validate_user_default_address_owner_v3();
-
 -- =========================================================
 -- 5. Remove administrative location IDs completely.
 --    Address text + exact coordinates remain private source data.
@@ -707,24 +656,20 @@ for each row execute function public.validate_user_default_address_owner_v3();
 -- Preserve private address references for request/offer flows after area_id/location_id removal.
 alter table public.tutoring_requests
   add column address_id uuid references public.user_addresses(id) on delete set null;
-
 alter table public.commercial_offers
   add column address_id uuid references public.user_addresses(id) on delete set null;
-
 update public.tutoring_requests tr
 set address_id = cp.address_id
 from public.class_posts cp
 where tr.class_post_id = cp.id
   and tr.address_id is null
   and cp.address_id is not null;
-
 update public.commercial_offers co
 set address_id = cp.address_id
 from public.class_posts cp
 where co.class_post_id = cp.id
   and co.address_id is null
   and cp.address_id is not null;
-
 create or replace function public.validate_private_address_owner_v3()
 returns trigger
 language plpgsql
@@ -756,22 +701,18 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_posts_address_owner_v3_trg
 before insert or update of learner_id, address_id
 on public.class_posts
 for each row execute function public.validate_private_address_owner_v3();
-
 create trigger tutoring_requests_address_owner_v3_trg
 before insert or update of learner_id, address_id
 on public.tutoring_requests
 for each row execute function public.validate_private_address_owner_v3();
-
 create trigger commercial_offers_address_owner_v3_trg
 before insert or update of learner_user_id, address_id
 on public.commercial_offers
 for each row execute function public.validate_private_address_owner_v3();
-
 -- Replace lesson/request validator before removing request_locations/location_id.
 create or replace function public.validate_lesson_request_attributes()
 returns trigger
@@ -846,7 +787,6 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists lessons_request_attributes_trg on public.lessons;
 create trigger lessons_request_attributes_trg
 before insert or update of
@@ -859,7 +799,6 @@ before insert or update of
   format
 on public.lessons
 for each row execute function public.validate_lesson_request_attributes();
-
 -- Replace immutable-offer guard so it no longer references area_id.
 create or replace function public.guard_commercial_offer_mutation()
 returns trigger
@@ -899,7 +838,6 @@ begin
   return new;
 end;
 $$;
-
 -- Remove the old in-person class-post check that depends on area_id.
 do $$
 declare
@@ -916,7 +854,6 @@ begin
   end loop;
 end
 $$;
-
 -- V3 class posts use only a private address reference. Do not keep duplicate exact
 -- address/coordinate snapshots on publicly discoverable class-post records.
 do $$
@@ -931,10 +868,8 @@ begin
   end if;
 end
 $$;
-
 drop table public.request_locations;
 drop table public.tutor_service_areas;
-
 alter table public.user_addresses drop column location_id;
 alter table public.class_posts
   drop column area_id,
@@ -943,16 +878,13 @@ alter table public.class_posts
   drop column longitude;
 alter table public.commercial_offers drop column area_id;
 alter table public.lessons drop column location_id;
-
 alter table public.class_posts
   add constraint class_posts_in_person_address_v3_ck
   check (format = 'online' or (format = 'in_person' and address_id is not null));
-
 -- For confirmed in-person lessons, require an address snapshot for new/updated rows.
 alter table public.lessons
   add constraint lessons_in_person_address_v3_ck
   check (format = 'online' or address_snapshot is not null) not valid;
-
 do $$
 begin
   if not exists (
@@ -963,11 +895,9 @@ begin
   end if;
 end
 $$;
-
 drop table public.location_changes;
 drop table public.location_versions;
 drop table public.locations;
-
 -- =========================================================
 -- 6. RLS for new V3 tables
 -- =========================================================
@@ -975,5 +905,4 @@ alter table public.user_identity_documents enable row level security;
 alter table public.user_identity_fingerprints enable row level security;
 alter table public.learner_dependents enable row level security;
 alter table public.guardian_relationships enable row level security;
-
 commit;

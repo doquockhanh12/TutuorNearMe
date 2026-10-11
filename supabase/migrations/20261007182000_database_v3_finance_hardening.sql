@@ -2,7 +2,6 @@
 
 begin;
 set search_path = public, extensions;
-
 -- =========================================================
 -- 0. Preflight
 -- =========================================================
@@ -25,7 +24,6 @@ begin
   end if;
 end
 $$;
-
 -- =========================================================
 -- 1. Financial restrictions
 -- =========================================================
@@ -44,7 +42,6 @@ begin
   end loop;
 end
 $$;
-
 alter table public.account_restrictions
   add constraint account_restrictions_type_v3_ck
   check (restriction_type in (
@@ -54,7 +51,6 @@ alter table public.account_restrictions
     'appeal_only',
     'cannot_withdraw'
   ));
-
 insert into public.platform_settings(key, value, description)
 values (
   'finance.payout_bank_cooldown_hours',
@@ -62,7 +58,6 @@ values (
   'Minimum hours after bank-account verification before it can receive a payout.'
 )
 on conflict (key) do nothing;
-
 -- =========================================================
 -- 2. Double-entry ledger: prevent user available balances going negative
 --    under concurrent payout/hold transactions.
@@ -200,13 +195,11 @@ begin
   return new;
 end;
 $$;
-
 -- Existing trigger already uses this function; recreate explicitly.
 drop trigger if exists ledger_transactions_guard_trg on public.ledger_transactions;
 create trigger ledger_transactions_guard_trg
 before insert or update or delete on public.ledger_transactions
 for each row execute function public.guard_ledger_transaction_posting();
-
 -- =========================================================
 -- 3. Bank accounts: verified beneficiary data becomes immutable
 -- =========================================================
@@ -217,7 +210,6 @@ alter table public.bank_accounts
   add column encryption_key_version integer,
   add column deactivated_at timestamptz,
   add column supersedes_bank_account_id uuid references public.bank_accounts(id) on delete restrict;
-
 -- V2 did not persist key-version / reviewer metadata. Security-first migration:
 -- require legacy verified beneficiary records to pass V3 verification again.
 update public.bank_accounts
@@ -225,10 +217,8 @@ set verification_status = 'pending',
     verified_at = null,
     verification_method = 'v3_reverify_required'
 where verification_status = 'verified';
-
 create index bank_accounts_user_verified_idx
   on public.bank_accounts(user_id, verification_status, verified_at desc);
-
 create or replace function public.guard_bank_account_v3()
 returns trigger
 language plpgsql
@@ -269,21 +259,17 @@ begin
   return new;
 end;
 $$;
-
 create trigger bank_accounts_guard_v3_trg
 before insert or update on public.bank_accounts
 for each row execute function public.guard_bank_account_v3();
-
 -- =========================================================
 -- 4. Escrow funding must be backed by a posted ledger hold
 -- =========================================================
 alter table public.escrows
   add column hold_transaction_id uuid references public.ledger_transactions(id) on delete restrict;
-
 create unique index escrows_hold_transaction_v3_uq
   on public.escrows(hold_transaction_id)
   where hold_transaction_id is not null;
-
 -- Do not silently reinterpret already-funded legacy escrows.
 do $$
 begin
@@ -295,7 +281,6 @@ begin
   end if;
 end
 $$;
-
 create or replace function public.validate_escrow_hold_v3(
   p_escrow_id uuid,
   p_learner_id uuid,
@@ -372,7 +357,6 @@ begin
   end if;
 end;
 $$;
-
 create or replace function public.guard_escrow_state_v3()
 returns trigger
 language plpgsql
@@ -427,11 +411,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger escrows_state_v3_trg
 before insert or update on public.escrows
 for each row execute function public.guard_escrow_state_v3();
-
 -- =========================================================
 -- 5. Payment provider event idempotency / replay protection
 -- =========================================================
@@ -456,14 +438,11 @@ create table public.payment_provider_events (
     or processing_status <> 'processed'
   )
 );
-
 create index payment_provider_events_intent_idx
   on public.payment_provider_events(payment_intent_id, received_at desc);
-
 create index payment_provider_events_reference_idx
   on public.payment_provider_events(provider, provider_reference)
   where provider_reference is not null;
-
 create or replace function public.guard_payment_provider_event_v3()
 returns trigger
 language plpgsql
@@ -494,13 +473,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger payment_provider_events_guard_v3_trg
 before insert or update on public.payment_provider_events
 for each row execute function public.guard_payment_provider_event_v3();
-
 alter table public.payment_provider_events enable row level security;
-
 -- =========================================================
 -- 6. Payment intent state machine + internal ledger linkage
 -- =========================================================
@@ -511,15 +487,12 @@ alter table public.payment_intents
   add column verified_success_event_id uuid references public.payment_provider_events(id) on delete restrict,
   add column refund_transaction_id uuid references public.ledger_transactions(id) on delete restrict,
   add column refunded_at timestamptz;
-
 create unique index payment_intents_funding_transaction_uq
   on public.payment_intents(funding_transaction_id)
   where funding_transaction_id is not null;
-
 create unique index payment_intents_refund_transaction_uq
   on public.payment_intents(refund_transaction_id)
   where refund_transaction_id is not null;
-
 create or replace function public.validate_payment_deposit_leg_v3(
   p_payment_intent_id uuid,
   p_user_id uuid,
@@ -596,7 +569,6 @@ begin
   end if;
 end;
 $$;
-
 create or replace function public.validate_payment_intent_finance_v3()
 returns trigger
 language plpgsql
@@ -687,11 +659,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger payment_intents_finance_v3_trg
 before insert or update on public.payment_intents
 for each row execute function public.validate_payment_intent_finance_v3();
-
 -- =========================================================
 -- 7. Payout hardening
 -- =========================================================
@@ -702,23 +672,18 @@ alter table public.payout_requests
   add column account_number_last4_snapshot varchar(8),
   add column account_holder_snapshot varchar(200),
   add column bank_verified_at_snapshot timestamptz;
-
 create unique index payout_requests_provider_reference_v3_uq
   on public.payout_requests(provider_reference)
   where provider_reference is not null;
-
 create unique index payout_requests_hold_transaction_v3_uq
   on public.payout_requests(hold_transaction_id)
   where hold_transaction_id is not null;
-
 create unique index payout_requests_payout_transaction_v3_uq
   on public.payout_requests(payout_transaction_id)
   where payout_transaction_id is not null;
-
 create unique index payout_requests_reversal_transaction_v3_uq
   on public.payout_requests(reversal_transaction_id)
   where reversal_transaction_id is not null;
-
 -- Do not migrate a live in-flight payout queue into stricter semantics implicitly.
 do $$
 begin
@@ -730,7 +695,6 @@ begin
   end if;
 end
 $$;
-
 create or replace function public.validate_payout_ledger_leg_v3(
   p_transaction_id uuid,
   p_expected_type varchar,
@@ -802,7 +766,6 @@ begin
   end if;
 end;
 $$;
-
 create or replace function public.guard_payout_request_v3()
 returns trigger
 language plpgsql
@@ -996,11 +959,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger payout_requests_guard_v3_trg
 before insert or update on public.payout_requests
 for each row execute function public.guard_payout_request_v3();
-
 -- =========================================================
 -- 8. Existing rows must not already violate the new available-balance rule
 -- =========================================================
@@ -1022,5 +983,4 @@ begin
   end if;
 end
 $$;
-
 commit;

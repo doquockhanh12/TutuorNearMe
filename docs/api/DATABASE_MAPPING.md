@@ -18,7 +18,7 @@
 
 **D-01 Learner/Parent chung:** `public_users.role` là `String`; app dùng giá trị `learner`. Hai model `guardian_relationships` và `learner_dependents` **đang có trong V3** từ thiết kế trước, nhưng **không tạo endpoints mới sử dụng chúng**. Giữ nguyên cho đến khi có migration được duyệt; không tự xóa dữ liệu/bảng.
 
-**D-02 Không đàm phán:** V3 còn `commercial_offers`, `offer_session_slots`, `tutoring_requests.commercial_offer_id`, `escrows.offer_id`. Không tạo API offer hay counter-offer; trực tiếp liên kết `tutoring_requests` với tutor/offering niêm yết và slots. Migration loại bỏ legacy chỉ sau khi kiểm dependencies/data thật.
+**D-02 Không đàm phán:** `commercial_offers`, `offer_session_slots`, `tutoring_requests.commercial_offer_id`, `escrows.offer_id` được bảo tồn. Theo task 11/10/2026, commercial invitation chỉ tham chiếu lớp có giá cố định trong `class_listing_prices`; không counter-offer/negotiation. Xem [Class Tuition](modules/CLASS_TUITION.md). Không drop legacy hoặc financial snapshots.
 
 **D-03 CCCD:** V3 đã có:
 
@@ -29,7 +29,7 @@
 
 ## Ranh giới tiền và lịch
 
-- `tutor_offerings.fee_minor` và `tutor_profiles.base_fee_minor` là nguồn giá niêm yết tiềm năng — **chọn 1 quy tắc ưu tiên và chốt trước khi code**.
+- `class_listing_prices` là nguồn học phí lớp chuẩn: một chủ Learner class hoặc Tutor offering, học phí dương VND và bất biến. `tutor_offerings.fee_minor`, giá hồ sơ/môn là legacy, không định nghĩa học phí. Request và Lesson lưu snapshot riêng.
 - `tutoring_requests.fee_per_session_minor`, `lessons.fee_per_session_minor` là snapshot cho giao dịch; không đọc lại giá hiện tại để thay dữ liệu cũ.
 - `tutor_availability_slots` có timestamps, `session_minutes_snapshot`, `status`; `request_schedule_slots` có `starts_at`/`ends_at`; `confirmed_schedule_slots` và `lessons` phải nhất quán qua transaction.
 - Currency mặc định `VND`, các cột amount `BigInt` cần serialization và arithmetic chính xác.
@@ -39,7 +39,7 @@
 - [ ] SQL migrations/CHECK constraints, RLS policies, triggers, indexes, partial uniqueness từ Supabase V3, không chỉ `schema.prisma`.
 - [ ] `public_users` onboarding role/status và identity verification có CHECK constraint phù hợp trạng thái đăng ký dở hay không.
 - [ ] `auth_users` do Supabase quản lý, không trực tiếp sửa schema Auth bằng Prisma migration.
-- [ ] Giá lấy từ offering hay base_fee; session length gắn với bảng nào; state machines names chính xác.
+- [x] Học phí lấy từ `class_listing_prices`; lớp Learner là authority nếu flow đồng thời tham chiếu một Tutor offering. Session duration và state machines giữ constraints V3 hiện hành; không dùng giá môn/hồ sơ.
 - [ ] Anti double-booking bằng DB constraint hoặc transaction-lock; Prisma `findMany` check đơn lẻ không đủ.
 - [ ] RLS test theo role, không dựa vào mỗi Guard. Prisma backend dùng DB pool/service credentials phải kiểm ownership chính xác.
 - [ ] Tài liệu này **chỉ mapping**, không tự thay đổi DB V3.

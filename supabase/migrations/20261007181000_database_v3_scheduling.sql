@@ -2,7 +2,6 @@
 
 begin;
 set search_path = public, extensions;
-
 -- =========================================================
 -- 0. Preflight
 -- =========================================================
@@ -32,7 +31,6 @@ begin
   end if;
 end
 $$;
-
 -- =========================================================
 -- 1. Arbitrary session duration (not hard-coded 45/90)
 -- =========================================================
@@ -59,19 +57,15 @@ begin
   end loop;
 end
 $$;
-
 alter table public.tutor_profiles
   add constraint tutor_profiles_session_minutes_v3_ck
   check (session_minutes between 15 and 480);
-
 alter table public.tutor_offerings
   add constraint tutor_offerings_session_minutes_v3_ck
   check (session_minutes is null or session_minutes between 15 and 480);
-
 -- Learner/class side gets the same arbitrary duration concept.
 alter table public.class_posts
   add column session_minutes smallint;
-
 -- Backfill from class schedule slots only when all slots for a class have one
 -- consistent whole-minute duration inside the supported technical range.
 with slot_durations as (
@@ -95,7 +89,6 @@ set session_minutes = u.minutes
 from usable u
 where cp.id = u.class_post_id
   and cp.session_minutes is null;
-
 -- Do not silently invent durations for legacy rows.
 do $$
 begin
@@ -105,12 +98,10 @@ begin
   end if;
 end
 $$;
-
 alter table public.class_posts
   alter column session_minutes set not null,
   add constraint class_posts_session_minutes_v3_ck
     check (session_minutes between 15 and 480);
-
 -- =========================================================
 -- 2. Tutor availability remains tutor-created concrete sessions
 -- =========================================================
@@ -120,7 +111,6 @@ alter table public.tutor_availability_slots
   add column invalidated_at timestamptz,
   add column invalidated_reason varchar(40),
   add column invalidated_by_request_id uuid references public.tutoring_requests(id) on delete set null;
-
 -- Existing slots must already represent usable whole-minute sessions.
 do $$
 begin
@@ -134,11 +124,9 @@ begin
   end if;
 end
 $$;
-
 update public.tutor_availability_slots
 set session_minutes_snapshot = (extract(epoch from (ends_at - starts_at)) / 60)::smallint
 where session_minutes_snapshot is null;
-
 alter table public.tutor_availability_slots
   alter column session_minutes_snapshot set not null,
   add constraint tutor_availability_session_minutes_v3_ck
@@ -148,7 +136,6 @@ alter table public.tutor_availability_slots
       (status = 'invalidated' and invalidated_at is not null and invalidated_reason is not null)
       or status <> 'invalidated'
     );
-
 -- Expand status to include invalidated.
 do $$
 declare
@@ -165,11 +152,9 @@ begin
   end loop;
 end
 $$;
-
 alter table public.tutor_availability_slots
   add constraint tutor_availability_status_v3_ck
   check (status in ('available', 'cancelled', 'invalidated'));
-
 create or replace function public.validate_tutor_availability_duration_v3()
 returns trigger
 language plpgsql
@@ -221,12 +206,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutor_availability_duration_v3_trg
 before insert or update of tutor_id, starts_at, ends_at, session_minutes_snapshot, status
 on public.tutor_availability_slots
 for each row execute function public.validate_tutor_availability_duration_v3();
-
 -- =========================================================
 -- 3. Class schedule slots must equal the learner-selected duration
 -- =========================================================
@@ -261,12 +244,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_post_schedule_duration_v3_trg
 before insert or update of class_post_id, starts_at, ends_at
 on public.class_post_schedule_slots
 for each row execute function public.validate_class_post_schedule_duration_v3();
-
 create or replace function public.guard_class_schedule_after_selection_v3()
 returns trigger
 language plpgsql
@@ -296,11 +277,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_post_schedule_guard_v3_trg
 before insert or update or delete on public.class_post_schedule_slots
 for each row execute function public.guard_class_schedule_after_selection_v3();
-
 create or replace function public.guard_class_post_session_minutes_v3()
 returns trigger
 language plpgsql
@@ -332,11 +311,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_posts_session_minutes_guard_v3_trg
 before update of session_minutes on public.class_posts
 for each row execute function public.guard_class_post_session_minutes_v3();
-
 -- Validate any existing class schedule rows against the newly backfilled duration.
 do $$
 begin
@@ -351,14 +328,12 @@ begin
   end if;
 end
 $$;
-
 alter table public.class_post_schedule_slots
   add constraint class_post_schedule_no_overlap_v3
   exclude using gist (
     class_post_id with =,
     tstzrange(starts_at, ends_at, '[)') with &&
   );
-
 -- =========================================================
 -- 4. Schedule provenance: who is searching determines the source of truth
 -- =========================================================
@@ -366,7 +341,6 @@ alter table public.request_schedule_slots
   add column source_tutor_availability_slot_id uuid references public.tutor_availability_slots(id) on delete set null,
   add column source_class_post_schedule_slot_id uuid references public.class_post_schedule_slots(id) on delete set null,
   add column source_offer_session_slot_id uuid references public.offer_session_slots(id) on delete set null;
-
 -- Backfill provenance for active legacy pending requests only when the source can
 -- be derived exactly; never invent a schedule source.
 update public.request_schedule_slots rss
@@ -381,7 +355,6 @@ where rss.request_id = tr.id
   and tas.starts_at = rss.starts_at
   and tas.ends_at = rss.ends_at
   and rss.source_tutor_availability_slot_id is null;
-
 update public.request_schedule_slots rss
 set source_class_post_schedule_slot_id = cpss.id
 from public.tutoring_requests tr
@@ -393,7 +366,6 @@ where rss.request_id = tr.id
   and cpss.starts_at = rss.starts_at
   and cpss.ends_at = rss.ends_at
   and rss.source_class_post_schedule_slot_id is null;
-
 update public.request_schedule_slots rss
 set source_offer_session_slot_id = oss.id
 from public.tutoring_requests tr
@@ -405,7 +377,6 @@ where rss.request_id = tr.id
   and oss.starts_at = rss.starts_at
   and oss.ends_at = rss.ends_at
   and rss.source_offer_session_slot_id is null;
-
 do $$
 begin
   if exists (
@@ -423,7 +394,6 @@ begin
   end if;
 end
 $$;
-
 create or replace function public.validate_request_schedule_source_v3()
 returns trigger
 language plpgsql
@@ -504,7 +474,6 @@ begin
   return new;
 end;
 $$;
-
 create trigger request_schedule_source_v3_trg
 before insert or update of
   request_id, starts_at, ends_at,
@@ -513,7 +482,6 @@ before insert or update of
   source_offer_session_slot_id
 on public.request_schedule_slots
 for each row execute function public.validate_request_schedule_source_v3();
-
 -- No in-place edits or deletes of a request slot that has already been booked.
 create or replace function public.guard_booked_request_schedule_slot_v3()
 returns trigger
@@ -542,7 +510,6 @@ begin
   return new;
 end;
 $$;
-
 -- This trigger is installed AFTER confirmed_schedule_slots is defined below.
 create or replace function public.class_schedule_fits_tutor_availability_v3(
   p_class_post_id uuid,
@@ -573,7 +540,6 @@ as $$
         )
     );
 $$;
-
 create or replace function public.validate_class_application_schedule_v3()
 returns trigger
 language plpgsql
@@ -588,12 +554,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_applications_schedule_v3_trg
 before insert or update of class_post_id, tutor_id, status
 on public.class_applications
 for each row execute function public.validate_class_application_schedule_v3();
-
 -- =========================================================
 -- 5. Confirmed schedule is the single booking authority
 --    Pending requests/applications DO NOT occupy time.
@@ -623,7 +587,6 @@ create table public.confirmed_schedule_slots (
     or (status = 'cancelled' and cancelled_at is not null)
   )
 );
-
 alter table public.confirmed_schedule_slots
   add constraint confirmed_schedule_no_tutor_overlap
   exclude using gist (
@@ -631,7 +594,6 @@ alter table public.confirmed_schedule_slots
     tstzrange(starts_at, ends_at, '[)') with &&
   )
   where (status = 'confirmed');
-
 alter table public.confirmed_schedule_slots
   add constraint confirmed_schedule_no_learner_overlap
   exclude using gist (
@@ -639,23 +601,18 @@ alter table public.confirmed_schedule_slots
     tstzrange(starts_at, ends_at, '[)') with &&
   )
   where (status = 'confirmed');
-
 -- A request slot can produce at most one confirmed booking, including history.
 create unique index confirmed_schedule_source_request_slot_v3_uq
   on public.confirmed_schedule_slots(source_request_schedule_slot_id)
   where source_request_schedule_slot_id is not null;
-
 create index confirmed_schedule_request_idx
   on public.confirmed_schedule_slots(request_id, starts_at);
-
 create index confirmed_schedule_tutor_idx
   on public.confirmed_schedule_slots(tutor_id, starts_at)
   where status = 'confirmed';
-
 create index confirmed_schedule_learner_idx
   on public.confirmed_schedule_slots(learner_id, starts_at)
   where status = 'confirmed';
-
 create or replace function public.validate_confirmed_schedule_slot_v3()
 returns trigger
 language plpgsql
@@ -778,11 +735,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger request_schedule_booked_immutable_v3_trg
 before update or delete on public.request_schedule_slots
 for each row execute function public.guard_booked_request_schedule_slot_v3();
-
 create trigger confirmed_schedule_validate_v3_trg
 before insert or update of
   request_id, tutor_id, learner_id, source_type,
@@ -792,7 +747,6 @@ before insert or update of
   starts_at, ends_at, session_minutes_snapshot, status
 on public.confirmed_schedule_slots
 for each row execute function public.validate_confirmed_schedule_slot_v3();
-
 create or replace function public.guard_confirmed_schedule_mutation_v3()
 returns trigger
 language plpgsql
@@ -845,11 +799,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger confirmed_schedule_guard_v3_trg
 before update or delete on public.confirmed_schedule_slots
 for each row execute function public.guard_confirmed_schedule_mutation_v3();
-
 -- =========================================================
 -- 6. Accepting a schedule invalidates the WHOLE overlapping tutor slot.
 --    It never auto-splits or restores leftover availability.
@@ -876,12 +828,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger confirmed_schedule_invalidate_availability_v3_trg
 after insert or update of status
 on public.confirmed_schedule_slots
 for each row execute function public.invalidate_overlapping_tutor_availability_v3();
-
 -- =========================================================
 -- 7. Pending items remain allowed to overlap; once another schedule wins,
 --    overlapping pending items become schedule_conflict.
@@ -912,15 +862,12 @@ begin
   end loop;
 end
 $$;
-
 alter table public.tutoring_requests
   add constraint tutoring_requests_status_v3_ck
   check (status in ('pending', 'accepted', 'rejected', 'cancelled', 'schedule_conflict'));
-
 alter table public.class_applications
   add constraint class_applications_status_v3_ck
   check (status in ('submitted', 'selected', 'rejected', 'withdrawn', 'expired', 'schedule_conflict'));
-
 create or replace function public.reconcile_pending_schedule_after_availability_change_v3()
 returns trigger
 language plpgsql
@@ -968,12 +915,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutor_availability_reconcile_pending_v3_trg
 after update of status, starts_at, ends_at
 on public.tutor_availability_slots
 for each row execute function public.reconcile_pending_schedule_after_availability_change_v3();
-
 create or replace function public.reconcile_class_applications_after_class_schedule_change_v3()
 returns trigger
 language plpgsql
@@ -997,11 +942,9 @@ begin
   return new;
 end;
 $$;
-
 create trigger class_post_schedule_reconcile_applications_v3_trg
 after insert or update or delete on public.class_post_schedule_slots
 for each row execute function public.reconcile_class_applications_after_class_schedule_change_v3();
-
 create or replace function public.mark_overlapping_pending_schedule_conflicts_v3()
 returns trigger
 language plpgsql
@@ -1049,12 +992,10 @@ begin
   return new;
 end;
 $$;
-
 create trigger confirmed_schedule_mark_conflicts_v3_trg
 after insert or update of status
 on public.confirmed_schedule_slots
 for each row execute function public.mark_overlapping_pending_schedule_conflicts_v3();
-
 -- An accepted request must already have at least one confirmed schedule row.
 create or replace function public.require_schedule_before_request_accept_v3()
 returns trigger
@@ -1107,22 +1048,18 @@ begin
   return new;
 end;
 $$;
-
 create trigger tutoring_requests_require_schedule_v3_trg
 before update of status on public.tutoring_requests
 for each row execute function public.require_schedule_before_request_accept_v3();
-
 -- =========================================================
 -- 8. Lessons must fit a confirmed schedule for the same request.
 --    Existing lesson overlap constraints remain in place as a second barrier.
 -- =========================================================
 alter table public.lessons
   add column confirmed_schedule_slot_id uuid references public.confirmed_schedule_slots(id) on delete restrict;
-
 create unique index lessons_confirmed_schedule_slot_uq
   on public.lessons(confirmed_schedule_slot_id)
   where confirmed_schedule_slot_id is not null;
-
 create or replace function public.validate_lesson_confirmed_schedule_v3()
 returns trigger
 language plpgsql
@@ -1157,7 +1094,6 @@ begin
   return new;
 end;
 $$;
-
 -- Re-check when status changes from cancelled to active on legacy lessons.
 drop trigger if exists lessons_confirmed_schedule_v3_trg on public.lessons;
 create trigger lessons_confirmed_schedule_v3_trg
@@ -1165,7 +1101,5 @@ before insert or update of confirmed_schedule_slot_id, request_id, tutor_id, lea
   starts_at, ends_at, status
 on public.lessons
 for each row execute function public.validate_lesson_confirmed_schedule_v3();
-
 alter table public.confirmed_schedule_slots enable row level security;
-
 commit;

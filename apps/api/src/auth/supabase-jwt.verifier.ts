@@ -18,9 +18,16 @@ export interface VerifiedSupabaseToken {
 const UUID_PATTERN =
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+// Allow a small clock difference between
+// Supabase Auth and the NestJS API server.
+const CLOCK_TOLERANCE_SECONDS = 5;
+
+const MAX_TOKEN_LENGTH = 8192;
+
 @Injectable()
 export class SupabaseJwtVerifier {
   private readonly issuer: string;
+
   private readonly jwks: ReturnType<
     typeof createRemoteJWKSet
   >;
@@ -64,7 +71,7 @@ export class SupabaseJwtVerifier {
     if (
       typeof token !== 'string' ||
       !token ||
-      token.length > 8192
+      token.length > MAX_TOKEN_LENGTH
     ) {
       throw new UnauthorizedException(
         'Invalid or expired session',
@@ -86,13 +93,15 @@ export class SupabaseJwtVerifier {
             'role',
             'session_id',
           ],
-          clockTolerance: 5,
+          clockTolerance:
+            CLOCK_TOLERANCE_SECONDS,
         },
       );
 
       const authUserId = payload.sub;
       const sessionId = payload.session_id;
       const expiresAt = payload.exp;
+      const issuedAt = payload.iat;
 
       if (
         payload.role !== 'authenticated' ||
@@ -100,9 +109,30 @@ export class SupabaseJwtVerifier {
         !UUID_PATTERN.test(authUserId) ||
         typeof sessionId !== 'string' ||
         !UUID_PATTERN.test(sessionId) ||
-        typeof expiresAt !== 'number'
+        typeof expiresAt !== 'number' ||
+        !Number.isSafeInteger(expiresAt) ||
+        typeof issuedAt !== 'number' ||
+        !Number.isSafeInteger(issuedAt)
       ) {
         throw new Error('Invalid token claims');
+      }
+
+      const now = Math.floor(
+        Date.now() / 1000,
+      );
+
+      // A JWT must not claim to have been issued
+      // too far in the future.
+      //
+      // JOSE validates the required iat claim,
+      // but the future-iat policy is enforced here.
+      if (
+        issuedAt >
+        now + CLOCK_TOLERANCE_SECONDS
+      ) {
+        throw new Error(
+          'Token issued in the future',
+        );
       }
 
       return {
@@ -111,6 +141,8 @@ export class SupabaseJwtVerifier {
         expiresAt,
       };
     } catch {
+      // Do not expose JWT validation details
+      // or cryptographic errors to clients.
       throw new UnauthorizedException(
         'Invalid or expired session',
       );

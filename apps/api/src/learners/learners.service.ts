@@ -1,0 +1,102 @@
+
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { UpdateLearnerProfileDto } from './dto/update-learner-profile.dto.js';
+
+@Injectable()
+export class LearnersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getOwnProfile(userId: string) {
+    const user = await this.prisma.public_users.findFirst({
+      where: { id: userId, role: 'learner' },
+      select: {
+        id: true,
+        display_name: true,
+        email: true,
+        phone_e164: true,
+        role: true,
+        status: true,
+        timezone: true,
+        default_address_id: true,
+        learner_profiles: { select: { account_type: true } },
+        user_addresses: {
+          where: { user_id: userId },
+          select: { id: true, label: true, address_line: true },
+          orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+        },
+      },
+    });
+    if (!user) throw new NotFoundException('Learner profile not found');
+    return user;
+  }
+
+  async updateOwnProfile(userId: string, input: UpdateLearnerProfileDto) {
+    const displayName = input.displayName?.replace(/\s+/g, ' ').trim();
+    const addressLine = input.addressLine?.replace(/\s+/g, ' ').trim();
+
+    if (displayName === undefined && addressLine === undefined) {
+      throw new BadRequestException({
+        code: 'EMPTY_PROFILE_UPDATE',
+        message: 'At least one editable field is required',
+      });
+    }
+    if (displayName !== undefined && (displayName.length < 2 || displayName.length > 150)) {
+      throw new BadRequestException({ code: 'INVALID_DISPLAY_NAME' });
+    }
+    if (addressLine !== undefined && (addressLine.length < 5 || addressLine.length > 500)) {
+      throw new BadRequestException({ code: 'INVALID_ADDRESS' });
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<Array<{ id: string; role: string; status: string }>>`
+        SELECT id, role, status FROM public.users
+        WHERE id = ${userId}::uuid FOR UPDATE
+      `;
+      const user = locked[0];
+      if (!user || user.role !== 'learner') {
+        throw new NotFoundException('Learner profile not found');
+      }
+      if (user.status !== 'active') {
+        throw new ForbiddenException('Account is restricted');
+      }
+
+      let defaultAddressId: string | undefined;
+      if (addressLine !== undefined) {
+        const current = await tx.public_users.findUniqueOrThrow({
+          where: { id: userId },
+          select: { default_address_id: true },
+        });
+        const previous = current.default_address_id
+          ? await tx.user_addresses.findFirst({
+              where: { id: current.default_address_id, user_id: userId },
+              select: { address_line: true },
+            })
+          : null;
+        if (previous?.address_line !== addressLine) {
+          const created = await tx.user_addresses.create({
+            data: { user_id: userId, label: 'Home', address_line: addressLine },
+            select: { id: true },
+          });
+          defaultAddressId = created.id;
+        }
+      }
+
+      await tx.public_users.update({
+        where: { id: userId },
+        data: {
+          ...(displayName !== undefined ? { display_name: displayName } : {}),
+          ...(defaultAddressId !== undefined ? { default_address_id: defaultAddressId } : {}),
+        },
+        select: { id: true },
+      });
+    }, { maxWait: 5000, timeout: 10000 });
+
+    return this.getOwnProfile(userId);
+  }
+}
