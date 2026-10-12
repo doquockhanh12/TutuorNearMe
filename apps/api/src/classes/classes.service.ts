@@ -1,9 +1,25 @@
+import { createHash } from 'node:crypto';
+import { isUUID } from 'class-validator';
 import { BadRequestException, ConflictException, HttpException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { lockVerifiedUser } from '../authorization/identity-verification.policy.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ApplyToClassDto, ClassSlotDto, CreateClassDto, CreateClassOfferDto, CreateClassRequestDto, CreateOfferingDto } from './class-tuition.dto.js';
 
 type Tx = Prisma.TransactionClient;
+type CreationOperation = {
+  userId: string; role: 'learner' | 'tutor';
+  kind: 'learner_class' | 'tutor_class' | 'direct_request' | 'class_offer';
+  input: { operationId: string };
+};
+
+function canonicalPayload(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalPayload);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => [key, canonicalPayload(item)]));
+  }
+  return value;
+}
 type Price = { fee_per_session_minor: bigint; currency: string };
 type Slot = { id: string; starts_at: Date; ends_at: Date };
 
@@ -18,9 +34,34 @@ export function creatorFee(value: string): bigint {
 export class ClassesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private async transaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+  private async transaction<T>(work: (tx: Tx) => Promise<T>, operation?: CreationOperation): Promise<T> {
+    if (operation && (typeof operation.input.operationId !== 'string' || !isUUID(operation.input.operationId, '4'))) {
+      throw new BadRequestException('Creation requires a UUIDv4 operationId');
+    }
     try {
-      return await this.prisma.$transaction(work, { maxWait: 5000, timeout: 15000 });
+      return await this.prisma.$transaction(async (tx) => {
+        if (!operation) return work(tx);
+        const operationId = operation.input.operationId.toLowerCase();
+        const { operationId: _operationId, ...payload } = operation.input;
+        const hash = createHash('sha256').update(JSON.stringify(canonicalPayload(payload))).digest('hex');
+        const lockKey = 'core_api_mutation:' + operation.userId.toLowerCase() + ':' + operationId;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))::text`;
+        const receipts = await tx.$queryRaw<Array<{ operation_kind: string; payload_hash: string; response: T }>>`
+          SELECT operation_kind, payload_hash, response FROM public.core_api_mutation_receipts
+          WHERE actor_user_id = ${operation.userId}::uuid AND operation_id = ${operationId}::uuid`;
+        if (receipts[0]) {
+          if (receipts[0].operation_kind !== operation.kind || receipts[0].payload_hash !== hash) {
+            throw new ConflictException('Operation ID was already used for another request');
+          }
+          await lockVerifiedUser(tx, operation.userId, operation.role);
+          return receipts[0].response;
+        }
+        const result = await work(tx);
+        await tx.$executeRaw`
+          INSERT INTO public.core_api_mutation_receipts (actor_user_id, operation_id, operation_kind, payload_hash, response)
+          VALUES (${operation.userId}::uuid, ${operationId}::uuid, ${operation.kind}, ${hash}, ${JSON.stringify(result)}::jsonb)`;
+        return result;
+      }, { maxWait: 5000, timeout: 15000 });
     } catch (error) {
       if (error instanceof HttpException) throw error;
       const db = error as { code?: string; meta?: { code?: string } };
@@ -35,22 +76,21 @@ export class ClassesService {
     }
   }
 
-  // Same tutor lock as availability edits; acquire before class/application/request locks.
-  private async lockTutor(tx: Tx, id: string, byUser = false) {
-    const rows = byUser
-      ? await tx.$queryRaw<Array<{ id: string; user_id: string; moderation_status: string; identity_verification_status: string; account_status: string }>>`
-          SELECT t.id, t.user_id, t.moderation_status, u.identity_verification_status, u.status AS account_status
-          FROM public.tutor_profiles t JOIN public.users u ON u.id = t.user_id
-          WHERE t.user_id = ${id}::uuid FOR UPDATE OF t`
-      : await tx.$queryRaw<Array<{ id: string; user_id: string; moderation_status: string; identity_verification_status: string; account_status: string }>>`
-          SELECT t.id, t.user_id, t.moderation_status, u.identity_verification_status, u.status AS account_status
-          FROM public.tutor_profiles t JOIN public.users u ON u.id = t.user_id
-          WHERE t.id = ${id}::uuid FOR UPDATE OF t`;
-    const tutor = rows[0];
-    if (!tutor) throw new NotFoundException('Tutor profile not found');
-    if (tutor.moderation_status !== 'approved' || tutor.identity_verification_status !== 'verified' || tutor.account_status !== 'active') {
-      throw new ConflictException('Tutor must be active, identity-verified and approved');
+  // Lock participant accounts in UUID order before Tutor and relationship rows.
+  private async lockTutor(tx: Tx, id: string, byUser = false, learnerId?: string) {
+    const owner = await tx.tutor_profiles.findUnique({
+      where: byUser ? { user_id: id } : { id }, select: { id: true, user_id: true },
+    });
+    if (!owner) throw new NotFoundException('Tutor profile not found');
+    for (const userId of [...new Set([owner.user_id, ...(learnerId ? [learnerId] : [])])].sort()) {
+      await lockVerifiedUser(tx, userId, userId === owner.user_id ? 'tutor' : 'learner');
     }
+    const rows = await tx.$queryRaw<Array<{ id: string; user_id: string; moderation_status: string }>>`
+      SELECT id, user_id, moderation_status FROM public.tutor_profiles
+      WHERE id = ${owner.id}::uuid FOR UPDATE`;
+    const tutor = rows[0];
+    if (!tutor || tutor.user_id !== owner.user_id) throw new NotFoundException('Tutor profile not found');
+    if (tutor.moderation_status !== 'approved') throw new ConflictException('Tutor profile must be approved');
     return tutor;
   }
 
@@ -132,13 +172,14 @@ export class ClassesService {
       await tx.$executeRaw`INSERT INTO public.class_listing_prices (tutor_offering_id, fee_per_session_minor, currency)
         VALUES (${row.id}::uuid, ${fee}::bigint, 'VND')`;
       return { ...row, feePerSessionMinor: fee.toString(), currency: 'VND' };
-    });
+    }, { userId, role: 'tutor', kind: 'tutor_class', input });
   }
 
   async createClass(userId: string, input: CreateClassDto) {
     const fee = creatorFee(input.feePerSessionMinor);
-    const slots = this.validateSlots(input.slots, input.sessionMinutes);
     return this.transaction(async (tx) => {
+      const slots = this.validateSlots(input.slots, input.sessionMinutes);
+      await lockVerifiedUser(tx, userId, 'learner');
       await this.discipline(tx, input.disciplineId);
       const address = await this.address(tx, userId, input.format, input.addressId);
       const row = await tx.class_posts.create({ data: {
@@ -150,12 +191,14 @@ export class ClassesService {
       // The already-applied AFTER INSERT trigger inserts the canonical Learner price.
       const price = await this.price(tx, row.id, null);
       return { ...row, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
-    });
+    }, { userId, role: 'learner', kind: 'learner_class', input });
   }
 
   async apply(userId: string, classId: string, input: ApplyToClassDto) {
     return this.transaction(async (tx) => {
-      const tutor = await this.lockTutor(tx, userId, true);
+      const found = await tx.class_posts.findFirst({ where: { id: classId }, select: { learner_id: true } });
+      if (!found) throw new NotFoundException('Class not found');
+      const tutor = await this.lockTutor(tx, userId, true, found.learner_id);
       const post = await this.lockClass(tx, classId);
       if (post.status !== 'open' || post.moderation_status !== 'approved' || (post.expires_at && post.expires_at <= new Date())) {
         throw new ConflictException('Class is not accepting applications');
@@ -177,7 +220,7 @@ export class ClassesService {
   async createRequest(userId: string, input: CreateClassRequestDto) {
     return this.transaction(async (tx) => {
       const found = await this.offering(tx, input.offeringId);
-      await this.lockTutor(tx, found.tutor_id);
+      await this.lockTutor(tx, found.tutor_id, false, userId);
       const offering = await this.offering(tx, input.offeringId, found.tutor_id);
       if (!await tx.tutor_offering_formats.findUnique({ where: { offering_id_format: { offering_id: offering.id, format: input.format } }, select: { offering_id: true } })) {
         throw new BadRequestException('Format is not offered by this class');
@@ -192,14 +235,14 @@ export class ClassesService {
         request_schedule_slots: { create: slots.map((slot) => ({ starts_at: slot.starts_at, ends_at: slot.ends_at, source_tutor_availability_slot_id: slot.id })) },
       }, select: { id: true, status: true } });
       return { ...request, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
-    });
+    }, { userId, role: 'learner', kind: 'direct_request', input });
   }
 
   async acceptApplication(userId: string, classId: string, applicationId: string) {
     return this.transaction(async (tx) => {
       const candidate = await tx.class_applications.findFirst({ where: { id: applicationId, class_post_id: classId }, select: { tutor_id: true } });
       if (!candidate) throw new NotFoundException('Application not found');
-      await this.lockTutor(tx, candidate.tutor_id);
+      await this.lockTutor(tx, candidate.tutor_id, false, userId);
       const post = await this.lockClass(tx, classId, userId);
       await tx.$queryRaw`SELECT id FROM public.class_applications WHERE id = ${applicationId}::uuid FOR UPDATE`;
       const application = await tx.class_applications.findUniqueOrThrow({ where: { id: applicationId } });
@@ -232,9 +275,9 @@ export class ClassesService {
 
   async acceptRequest(userId: string, requestId: string) {
     return this.transaction(async (tx) => {
-      const found = await tx.tutoring_requests.findFirst({ where: { id: requestId }, select: { tutor_id: true, source_type: true } });
+      const found = await tx.tutoring_requests.findFirst({ where: { id: requestId }, select: { tutor_id: true, learner_id: true, source_type: true } });
       if (!found || found.source_type !== 'direct') throw new NotFoundException('Direct request not found');
-      const tutor = await this.lockTutor(tx, userId, true);
+      const tutor = await this.lockTutor(tx, userId, true, found.learner_id);
       if (tutor.id !== found.tutor_id) throw new NotFoundException('Request not found');
       return this.confirm(tx, requestId);
     });
@@ -242,7 +285,6 @@ export class ClassesService {
 
   async createOffer(userId: string, input: CreateClassOfferDto) {
     return this.transaction(async (tx) => {
-      const tutor = await this.lockTutor(tx, userId, true);
       const message = await tx.messages.findFirst({ where: { id: input.sourceMessageId, sender_id: userId, type: 'custom_offer', deleted_at: null },
         select: { id: true, conversation_id: true, conversations: { select: { kind: true, class_post_id: true,
           conversation_participants: { where: { left_at: null }, select: { user_id: true, users: { select: { role: true } } } } } } } });
@@ -252,6 +294,7 @@ export class ClassesService {
         throw new NotFoundException('Owned tutoring offer message not found');
       }
       const learnerId = learners[0].user_id;
+      const tutor = await this.lockTutor(tx, userId, true, learnerId);
       const classId = message.conversations.class_post_id;
       const post = classId ? await this.lockClass(tx, classId, learnerId) : null;
       if (post && (post.status !== 'open' || post.moderation_status !== 'approved' || post.selected_application_id ||
@@ -277,14 +320,14 @@ export class ClassesService {
         offer_session_slots: { create: slots.map((slot) => ({ starts_at: slot.starts_at, ends_at: slot.ends_at })) },
       }, select: { id: true, status: true } });
       return { ...row, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
-    });
+    }, { userId, role: 'tutor', kind: 'class_offer', input });
   }
 
   async acceptOffer(userId: string, offerId: string) {
     return this.transaction(async (tx) => {
       const found = await tx.commercial_offers.findFirst({ where: { id: offerId, learner_user_id: userId }, select: { tutor_user_id: true, class_post_id: true } });
       if (!found) throw new NotFoundException('Offer not found');
-      const tutor = await this.lockTutor(tx, found.tutor_user_id, true);
+      const tutor = await this.lockTutor(tx, found.tutor_user_id, true, userId);
       const post = found.class_post_id ? await this.lockClass(tx, found.class_post_id, userId) : null;
       await tx.$queryRaw`SELECT id FROM public.commercial_offers WHERE id = ${offerId}::uuid FOR UPDATE`;
       const offer = await tx.commercial_offers.findUniqueOrThrow({ where: { id: offerId } });

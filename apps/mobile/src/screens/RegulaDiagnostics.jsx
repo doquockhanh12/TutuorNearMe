@@ -78,7 +78,7 @@ export default function RegulaDiagnostics() {
     <Text style={s.title}>Quyền và bằng chứng hiện có</Text>
     <Text style={s.message}>Vietnamese CCCD: chưa xác minh quyền license và mẫu giấy tờ được hỗ trợ.</Text>
     <Text style={s.message}>License NFC: {diagnostic.capabilities.nfcLicense==='licensed'?'SDK báo có quyền RFID':diagnostic.capabilities.nfcLicense==='not_licensed'?'SDK báo không có quyền RFID':'chưa xác minh'}. Xác thực mật mã chip: chưa xác minh.</Text>
-    <Text style={s.message}>Face Matching / Liveness: chưa xác minh; chưa cài Face SDK và chưa có bằng chứng quyền server.</Text>
+    <Text style={s.message}>Face Matching / Liveness: chưa xác minh. Source Face capture đã được chuẩn bị; còn cần server được cấp phép và kiểm thử thiết bị thật.</Text>
     <Text style={s.foot}>Đọc được NFC không chứng minh chip đã qua kiểm tra mật mã. Kết quả phải được NestJS và provider đánh giá trước khi cấp verified.</Text>
   </ScrollView></SafeAreaView>;
 }

@@ -5,6 +5,7 @@ test('UI-COMP-S02 mobile chat launcher does not cover the post-class primary act
   await page.setViewportSize({ width: 390, height: 900 });
   await login(page, 'minhanh', '/learner/post-class');
   const primary = page.getByRole('button', { name: /Tiếp tục/ });
+  await primary.scrollIntoViewIfNeeded();
   await expect(primary).toBeVisible();
   const usable = await primary.evaluate(button => {
     const r = button.getBoundingClientRect();
@@ -16,24 +17,21 @@ test('UI-COMP-S02 mobile chat launcher does not cover the post-class primary act
   expect(usable, 'Every section of the primary action should accept its own clicks, including the right edge').toBe(true);
 });
 
-test('UI-COMP-S02 mobile chat launcher avoids controls after scrolling and changing form step', async ({ page }, testInfo) => {
-  await resetDemo(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await login(page, 'minhanh', '/learner/post-class');
-  for (const step of [1, 2]) {
-    const primary = page.getByRole('button', { name: /Tiếp tục/ });
-    await primary.scrollIntoViewIfNeeded();
-    await expect.poll(() => primary.evaluate(button => {
-      const r = button.getBoundingClientRect();
-      return [.15, .5, .85, .97].every(horizontal => [.15, .5, .85].every(vertical => {
-        const hit = document.elementFromPoint(r.left + r.width * horizontal, r.top + r.height * vertical);
-        return hit === button || button.contains(hit);
-      }));
+test('UI-COMP-S02 mobile chat launcher avoids controls while scrolling the form', async ({ page }, testInfo) => {
+  await resetDemo(page); await page.setViewportSize({ width:390, height:844 });
+  await login(page,'minhanh','/learner/post-class');
+  for (const selector of ['#class-subject','#class-budget']) {
+    const control=page.locator(selector); await control.scrollIntoViewIfNeeded();
+    await expect.poll(() => control.evaluate(node => {
+      const r=node.getBoundingClientRect();
+      return [.15,.5,.85].every(horizontal => {
+        const hit=document.elementFromPoint(r.left+r.width*horizontal,r.top+r.height/2);
+        return hit===node||node.contains(hit);
+      });
     })).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`post-step-${step}-launcher.png`) });
-    await primary.click();
+    await page.screenshot({path:testInfo.outputPath(selector.slice(1)+'-launcher.png')});
   }
-  await expect(page.getByRole('heading', { name: 'Bước 3: Ngân sách & Mục tiêu học tập', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading',{name:/Mức học phí cố định đề xuất/})).toBeVisible();
 });
 
 test('UI-COMP-S02 mobile chat launcher does not obstruct footer navigation', async ({ page }) => {

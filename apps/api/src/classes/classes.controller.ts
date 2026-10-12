@@ -1,4 +1,5 @@
-import { Body, Controller, Header, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Header, HttpCode, Param, ParseUUIDPipe, Post, UseGuards, ValidationPipe } from '@nestjs/common';
+import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser } from '../common/read-api.js';
@@ -6,17 +7,25 @@ import { AcceptClassDto, ApplyToClassDto, CreateClassDto, CreateClassOfferDto, C
 import { ClassesService } from './classes.service.js';
 
 @Controller()
+@UseGuards(IdentityVerificationGuard)
 export class ClassesController {
   constructor(private readonly classes: ClassesService) {}
+
+  private readonly createValidation = new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true });
 
   @Header('Cache-Control', 'private, no-store') @Post('tutors/me/offerings') @Roles('tutor')
   createOffering(@CurrentUser() user: AuthPrincipal, @Body() body: CreateOfferingDto) {
     return this.classes.createOffering(user.userId, body);
   }
 
-  @Header('Cache-Control', 'private, no-store') @Post('classes') @Roles('learner')
-  createClass(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassDto) {
-    return this.classes.createClass(user.userId, body);
+  @Header('Cache-Control', 'private, no-store') @Post('classes') @Roles('learner', 'tutor')
+  async createClass(@CurrentUser() user: AuthPrincipal, @Body() body: unknown) {
+    if (user.role === 'tutor') {
+      const input: CreateOfferingDto = await this.createValidation.transform(body, { type: 'body', metatype: CreateOfferingDto });
+      return this.classes.createOffering(user.userId, input);
+    }
+    const input: CreateClassDto = await this.createValidation.transform(body, { type: 'body', metatype: CreateClassDto });
+    return this.classes.createClass(user.userId, input);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('classes/:classId/applications') @Roles('tutor')

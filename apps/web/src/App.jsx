@@ -4,6 +4,7 @@ import LearnerMapPage from './features/learner/LearnerMapPage.jsx';
 import LearnerDashboard from './features/learner/LearnerDashboard.jsx';
 import LearnerPostClass from './features/learner/LearnerPostClass.jsx';
 import LearnerMyClasses from './features/learner/LearnerMyClasses.jsx';
+import LearnerClassDetail from './features/learner/LearnerClassDetail.jsx';
 import TutorDashboard from './features/tutor/TutorDashboard.jsx';
 import TutorClassMap from './features/tutor/TutorClassMap.jsx';
 import TutorClassSearch from './features/tutor/TutorClassSearch.jsx';
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="/learner/dashboard" element={<Protected role="learner"><LearnerDashboard /></Protected>} />
         <Route path="/learner/post-class" element={<Protected role="learner"><LearnerPostClass /></Protected>} />
         <Route path="/learner/my-classes" element={<Protected role="learner"><LearnerMyClasses /></Protected>} />
+        <Route path="/learner/classes/:id" element={<Protected role="learner"><LearnerClassDetail /></Protected>} />
         <Route path="/learner/wallet" element={<Protected role="learner"><LearnerWallet /></Protected>} />
         <Route path="/learner/schedule" element={<Protected role="learner"><LearnerSchedule /></Protected>} />
         <Route path="/tutor/timetable" element={<Protected role="tutor"><TutorTimetable /></Protected>} />

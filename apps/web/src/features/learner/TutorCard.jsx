@@ -1,4 +1,6 @@
-import { ArrowUpRight, BadgeCheck, Bookmark, Clock3, MapPin, Star } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Clock3, Star } from 'lucide-react';
+import { useState } from 'react';
+import { learnerDemoPortraits } from './learnerDemoPortraits.js';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import { Link } from 'react-router-dom';
@@ -9,12 +11,12 @@ const money = (value) => new Intl.NumberFormat('vi-VN').format(value);
 
 export default function TutorCard({ tutor, saved, onSave, highlighted = false, onHighlight }) {
   const { ranges } = usePublicTutorSchedule(tutor);
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <article id={`tutor-card-${tutor.id}`} onMouseEnter={() => onHighlight?.(tutor.id)} onFocus={() => onHighlight?.(tutor.id)} className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''} ${highlighted ? 'is-highlighted' : ''}`}>
       <div className="tutor-card__top">
-        <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} size={tutor.featured ? 'xl' : 'lg'} />
+        {tutor.image && !imageFailed ? <img className="stitch-tutor-photo" src={learnerDemoPortraits[tutor.id] || tutor.image} alt={`Ảnh minh họa hồ sơ ${tutor.name}`} loading="lazy" onError={() => setImageFailed(true)} /> : <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} size="lg" />}
         <div className="tutor-card__identity">
-          {tutor.featured && <span className="eyebrow tutor-card__featured-label">Gia sư nổi bật</span>}
           <h3>{tutor.name}</h3>
           <p>{tutor.university}</p>
         </div>
@@ -25,15 +27,15 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
 
       <div className="tutor-card__meta">
         {Number.isFinite(tutor.rating) ? <span className="tutor-card__rating"><Star size={15} fill="currentColor" aria-hidden="true" /> <strong>{tutor.rating}</strong> <span>({tutor.reviews} đánh giá)</span></span> : <span>Chưa có đánh giá</span>}
-        {tutor.verified && <span className="tutor-card__verified"><BadgeCheck size={15} aria-hidden="true" /> Đã xác minh</span>}
+        <span className="tutor-card__verified">Hồ sơ minh họa</span>
       </div>
 
-      {tutor.featured && <p className="tutor-card__intro">{tutor.intro}</p>}
+      <p className="tutor-card__intro">{tutor.intro}</p>
 
       <div className="tutor-card__subjects" aria-label="Môn dạy">{tutor.subjects.map((subject) => <Badge key={subject}>{subject}</Badge>)}</div>
 
       <div className="tutor-card__facts">
-        <span><MapPin size={16} aria-hidden="true" />{tutor.location}</span>
+        <span>{(tutor.formats || []).join(' · ') || 'Chưa có hình thức học'}</span>
         <span><Clock3 size={16} aria-hidden="true" />{rangesSummary(ranges)}</span>
       </div>
 

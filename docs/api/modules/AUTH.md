@@ -1,10 +1,10 @@
 # Auth — API specification
 
-> Ưu tiên: **P0** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
+> Ưu tiên: **P0** · Trạng thái: **Core API Phase 1 đã implement; cloud/live chưa xác nhận** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md) và [báo cáo Core API Phase 1/2](../CORE_API_PHASE12_REPORT.md).
 
-Login/refresh/logout hiện có; account registration/recovery là backlog. Phụ huynh và người học cùng role `learner`, không tạo role `parent`. Gia sư chỉ chuyển sang khả dụng sau quy trình CCCD và chính sách duyệt hồ sơ.
+Login/refresh/logout và đăng ký learner/tutor hiện có trong Core API Phase 1. Phụ huynh và người học cùng role `learner`, không tạo role `parent`. Đăng ký tutor chỉ tạo/repair hồ sơ tối thiểu; tutor có thể hoàn tất setup thông thường khi chưa verified, còn đúng các thao tác được đánh dấu KYC mới yêu cầu identity status `verified`.
 
-> **Đọc đúng trạng thái:** “Có source” ≠ “đã kiểm thử live” ≠ “production ready”. Contract của API **đề xuất** cần review DTO/DB/test trước khi giao agent code.
+> **Đọc đúng trạng thái:** các route được ghi `IMPLEMENTED` đã được kiểm tra trên synthetic local Docker DB; cloud migration chưa áp dụng, live production chưa xác nhận, và CCCD thật chưa được xác minh. Xem báo cáo Phase 1/2 để biết phạm vi bằng chứng.
 
 ## Danh sách endpoint
 
@@ -12,12 +12,13 @@ Login/refresh/logout hiện có; account registration/recovery là backlog. Ph�
 |---|---|---|
 | [AUTH-01](#auth-01) | `GET /api/auth/csrf` | Có trong source |
 | [AUTH-02](#auth-02) | `GET /api/auth/csrf/session` | Có trong source |
+| [AUTH-02A](#auth-02a) | `GET /api/auth/register/csrf` | Implemented; pre-profile cookie CSRF |
 | [AUTH-03](#auth-03) | `POST /api/auth/login` | Có trong source |
 | [AUTH-04](#auth-04) | `POST /api/auth/refresh` | Có trong source |
 | [AUTH-05](#auth-05) | `POST /api/auth/logout` | Có trong source |
 | [AUTH-06](#auth-06) | `GET /api/auth/me` | Có trong source |
-| [ID-01](#id-01) | `POST /api/auth/register/learner` | Đề xuất |
-| [ID-02](#id-02) | `POST /api/auth/register/tutor` | Đề xuất |
+| [ID-01](#id-01) | `POST /api/auth/register/learner` | Implemented; Phase 1 |
+| [ID-02](#id-02) | `POST /api/auth/register/tutor` | Implemented; Phase 1 |
 | [ID-03](#id-03) | `POST /api/auth/password/forgot` | Đề xuất |
 | [ID-04](#id-04) | `POST /api/auth/password/reset` | Đề xuất |
 | [ID-05](#id-05) | `POST /api/auth/email/verify` | Đề xuất |
@@ -74,6 +75,14 @@ Login/refresh/logout hiện có; account registration/recovery là backlog. Ph�
 - [ ] Live integration với DB/Supabase và browser khi liên quan.
 - [ ] Test lỗi mạng, sai quyền, timeout, rate limiting, logging không lộ dữ liệu.
 - [ ] Người review ký duyệt contract hiện hành với log và commit.
+
+---
+
+<a id="auth-02a"></a>
+### AUTH-02A — `GET /api/auth/register/csrf`
+**Trạng thái:** `IMPLEMENTED` — authenticated pre-profile CSRF bootstrap.
+
+Requires a valid Supabase JWT and admitted session, and returns the CSRF token/cookie used before the application profile exists. This is not anonymous CSRF. It does not create an Auth identity, accept registration data, or bypass origin/CSRF checks on writes. Cloud/live browser behavior remains unverified.
 
 ---
 
@@ -186,52 +195,29 @@ Login/refresh/logout hiện có; account registration/recovery là backlog. Ph�
 
 <a id="id-01"></a>
 ### ID-01 — `POST /api/auth/register/learner`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED` — Core API Phase 1; synthetic local DB verified, cloud/live pending.
 
-- [ ] **Chốt hợp đồng:** Tạo Supabase Auth identity + mapping `public.users` learner; không nhận role admin từ client.
-- [ ] **Đúng quyền:** Public + anonymous CSRF.
-- [ ] **Input:** email, password, tên hiển thị, thông tin tài khoản tối thiểu; **không** nhận trường role phân biệt phụ huynh/người học.
-- [ ] **Output:** 201/202 trạng thái cần xác minh; không trả JWT trước khi xác minh.
-- [ ] **Lỗi:** 400 validation; 409 duplicate (nếu thống nhất); 429.
-- [ ] **Chứng minh:** thống nhất giao dịch 2 hệ thống, email confirmation, tránh user orphan; thêm unit + HTTP test + E2E theo rủi ro.
+- **Auth:** requires a valid Supabase JWT and an active admitted Auth principal. The route fixes role to `learner`; request body cannot choose role.
+- **Input:** `{ "displayName": "..." }`. Provider contact values are taken only from the verified Auth principal and only on initial profile insertion.
+- **Repeat call:** same-role registration preserves existing display name, contacts, and KYC state, and repairs a missing learner profile. A principal already registered under the other role receives `409`.
+- **Result/errors:** success returns the minimal learner account/profile result; malformed input returns `400`; role conflict returns `409`; do not infer provider contacts absent from the verified Auth payload.
+- Learner and parent-facing UI use the same role and permissions. There is no `parent` role or dependent CRUD API.
 
-**Quy tắc đã chốt:** chỉ `learner`; giao diện có thể gọi “Người học” hoặc “Phụ huynh”, nhưng dùng cùng account, role, quyền và request ownership. Không `parent_id`, không dependent CRUD.
-- [ ] Quy định khi Supabase tạo user thành công nhưng insert `public.users` thất bại: retry idempotent + compensation hoặc job reconciliation.
-- [ ] Kiểm tra Supabase email confirmation, không đánh dấu xác minh khi chưa có bằng chứng.
-
-**Acceptance gate trước khi đổi sang DONE:**
-- [ ] Chốt DTO field/kiểu/nullable/range, query/filter/page và ví dụ JSON request/response.
-- [ ] Chốt HTTP status và machine-readable error code cho từng case (không chỉ số 400/403/409).
-- [ ] Xác định actor, tenant/object ownership, giá trị derived server-side; kiểm tra role khác, account khác.
-- [ ] Mapping Prisma V3/constraints, transaction/locking/idempotency và audit nếu có mutation.
-- [ ] Unit + HTTP + DB integration tests PASS, bằng chứng commit/log và review.
+Cloud migration has not been applied. This route is not a password/signup wrapper and does not create Supabase Auth identities.
 
 ---
 
 <a id="id-02"></a>
 ### ID-02 — `POST /api/auth/register/tutor`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED` — Core API Phase 1; synthetic local DB verified, cloud/live pending.
 
-- [ ] **Chốt hợp đồng:** Khởi tạo tài khoản gia sư ở trạng thái chưa đủ điều kiện hoạt động; phải hoàn tất xác minh CCCD trong onboarding, role cấp server-side; xác minh danh tính khác duyệt hồ sơ chuyên môn.
-- [ ] **Đúng quyền:** Public + anonymous CSRF.
-- [ ] **Input:** email, password, thông tin đăng ký tối thiểu; CCCD gửi qua luồng `KYC-*` an toàn riêng, không nhét ảnh vào JSON register.
-- [ ] **Output:** 201/202 + hồ sơ ở trạng thái chờ kiểm duyệt (cần quyết định).
-- [ ] **Lỗi:** 400/409/429.
-- [ ] **Chứng minh:** chặn user tự set role/approval, tài liệu identity; thêm unit + HTTP test + E2E theo rủi ro.
+- **Auth:** requires a valid Supabase JWT and active admitted principal. Route fixes role to `tutor`; the client cannot set role or approval state.
+- **Input:** `{ "displayName": "..." }`. Verified Auth contacts are used only for initial profile insertion.
+- **Repeat call:** same-role registration preserves existing name, contacts, and KYC state, and repairs a missing Tutor profile. A principal registered under another role receives `409`.
+- **Setup and KYC:** ordinary Tutor profile setup is allowed while identity is unverified. Only explicitly KYC-gated operations require `identity_verification_status = verified`; an unmet gate returns `403 IDENTITY_VERIFICATION_REQUIRED`. Identity verification and Tutor moderation approval remain separate states.
+- **Result/errors:** malformed input returns `400`; role conflict returns `409`; KYC-specific protected operations return the code above. Registration does not accept CCCD image/data, create an Auth identity, or provide password/signup wrapping.
 
-**Quy tắc đã chốt:** ngay khi bấm tạo tài khoản gia sư, bắt buộc đi qua `KYC-01` → `KYC-07` (nếu cần review). Không bypass bằng login lại hoặc gọi API trực tiếp.
-- [ ] Account được tạo với trạng thái onboarding phù hợp; `verified` CCCD và `approved` hồ sơ gia sư là hai điều kiện tách biệt.
-- [ ] Khi OCR chưa đọc đủ, trường không có bằng chứng để trống và cho nhập thủ công theo quy tắc xác thực; không tự gán verified.
-- [ ] Định nghĩa recover khi upload thất bại, kết nối đứt, đăng ký bỏ dở hoặc đăng ký lại.
-
-**Acceptance gate trước khi đổi sang DONE:**
-- [ ] Chốt DTO field/kiểu/nullable/range, query/filter/page và ví dụ JSON request/response.
-- [ ] Chốt HTTP status và machine-readable error code cho từng case (không chỉ số 400/403/409).
-- [ ] Xác định actor, tenant/object ownership, giá trị derived server-side; kiểm tra role khác, account khác.
-- [ ] Mapping Prisma V3/constraints, transaction/locking/idempotency và audit nếu có mutation.
-- [ ] Unit + HTTP + DB integration tests PASS, bằng chứng commit/log và review.
+The real CCCD provider and verification are blocked/pending policy decisions. Cloud migration has not been applied.
 
 ---
 

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createDemoState, DOMAIN_STORAGE_KEY } from '../../src/features/domain/demoDomain.js';
 import { getBookableRanges, isFutureSession, proposalLabel, timeLabel, shortDate } from '../../src/data/tutorSchedule.js';
 import { bookableSessions } from '../../src/features/learner/profileSelection.js';
-import { resetDemo, login, logout, fixedTime } from './demoHelpers.js';
+import { resetDemo, login, logout, fixedTime, confirmLearnerPost } from './demoHelpers.js';
 
 // Storage is initialized once by resetDemo. Every subsequent mutation is a UI action.
 const readState = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), DOMAIN_STORAGE_KEY);
@@ -30,7 +30,6 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
   await test.step('Learner creates a pending English class using canonical fee and concrete future dates', async () => {
     await page.getByLabel('Môn học cần tìm gia sư *').fill(profile.subjects[0]);
     await page.getByLabel('Khối lớp học viên *').selectOption(exemplar.grade);
-    await page.getByRole('button', { name: 'Tiếp tục: Địa điểm & Lịch học' }).click();
     await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
     for (const session of sessions) {
       await page.getByLabel('Ngày học mong muốn').fill(session.date);
@@ -38,12 +37,10 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
       await page.getByLabel('Thời lượng buổi học').selectOption('45');
       await page.getByRole('button', { name: 'Thêm buổi học', exact: true }).click();
     }
-    await page.getByRole('button', { name: 'Tiếp tục: Ngân sách & Mục tiêu' }).click();
-    await page.getByLabel('Nhập số tiền học phí mong muốn (VNĐ / buổi học):').fill(String(profile.price));
+    await page.locator('#class-budget').fill(String(profile.price));
     await page.locator('#class-goal').fill(goal);
-    await page.getByRole('button', { name: /Đăng tin|Gửi tin/ }).last().click();
-    await expect(page).toHaveURL(/\/learner\/my-classes$/);
-    await expect(page.locator('.myclass-card').filter({ hasText: goal })).toContainText('Chờ kiểm duyệt');
+    await confirmLearnerPost(page);
+    await expect(page.locator('main')).toContainText('Chờ kiểm duyệt');
   });
 
   const created = (await readState(page)).classPosts.find(post => post.learningGoal === goal);
@@ -78,15 +75,16 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
   await test.step('Learner selects that Tutor without booking early and sends a private message', async () => {
     await logout(page);
     await login(page, learner.username, '/learner/my-classes');
-    const card = page.locator('.myclass-card').filter({ hasText: goal });
-    await expect(card).toContainText(profile.name);
-    await card.getByRole('button', { name: 'Chọn gia sư này', exact: true }).click();
-    await expect(card).toContainText('Đã chọn · Chờ đặt cọc');
+    const card = page.locator('.learner-owned-card').filter({ hasText: goal });
+    await card.getByRole('button', { name: /hồ sơ ứng tuyển/ }).click();
+    const candidate = page.locator('.learner-application').filter({ hasText: profile.name });
+    await candidate.getByRole('button', { name: 'Chọn gia sư này', exact: true }).click();
+    await expect(card).toContainText('Đã chọn · Chờ chốt lớp demo');
     const selected = await readState(page);
     expect(selected.classPosts.find(post => post.id === created.id)).toMatchObject({ status: 'awaiting_deposit', selectedProposalId: application.id });
     expect(selected.lessons.map(lesson => lesson.id)).toEqual(seed.lessons.map(lesson => lesson.id));
     expect(selected.wallets[learner.id].availableBalance).toBe(seed.wallets[learner.id].availableBalance);
-    await page.getByRole('link', { name: 'Đặt cọc trong hội thoại', exact: true }).click();
+    await page.getByRole('link', { name: 'Mở hội thoại demo', exact: true }).click();
     await expect(page).toHaveURL(/\/messages\?thread=/);
     await page.getByLabel('Nội dung tin nhắn', { exact: true }).fill('Tin nhắn kiểm thử riêng: xác nhận hai buổi học đã chọn.');
     await page.getByRole('button', { name: 'Gửi', exact: true }).click();
@@ -140,6 +138,7 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
 
   await test.step('Tutor completes those same Lesson IDs and receives only their linked allocation', async () => {
     await page.goto('/learner/schedule');
+    await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
     for (const lesson of booked) await expect(page.locator('.lesson-card').filter({ hasText: shortDate(lesson.date) }).filter({ hasText: `${timeLabel(lesson.start)} – ${timeLabel(lesson.end)}` }).filter({ hasText: lesson.subject })).toBeVisible();
     await logout(page); await login(page, tutor.username, '/tutor/timetable');
     for (const lesson of booked) {
@@ -191,6 +190,7 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
 
   await test.step('Learner sees the completed shared lessons after role switch and reload', async () => {
     await logout(page); await login(page, learner.username, '/learner/schedule');
+    await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
     await page.getByRole('button', { name: 'Đã hoàn thành', exact: true }).click();
     for (const lesson of booked) {
       const card = page.locator('.lesson-card').filter({ hasText: shortDate(lesson.date) }).filter({ hasText: `${timeLabel(lesson.start)} – ${timeLabel(lesson.end)}` }).filter({ hasText: lesson.subject });

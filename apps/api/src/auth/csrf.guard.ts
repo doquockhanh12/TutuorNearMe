@@ -75,6 +75,7 @@ export class CsrfGuard implements CanActivate {
       return true;
     }
 
+    const principal = request.auth ?? request.provisioningAuth;
     const origin = request.get('origin');
     const fetchSite = request.get('sec-fetch-site');
 
@@ -96,7 +97,7 @@ export class CsrfGuard implements CanActivate {
      * An Authorization header alone is NEVER
      * sufficient to bypass CSRF validation.
      */
-    if (request.auth?.authTransport === 'bearer') {
+    if (principal?.authTransport === 'bearer') {
       // A Bearer-authenticated request must not
       // contain browser cookies.
       if (request.get('cookie') !== undefined) {
@@ -146,10 +147,10 @@ export class CsrfGuard implements CanActivate {
       request.get('x-csrf-token');
 
     const binding: CsrfBinding =
-      request.auth
+      principal
         ? {
             kind: 'authenticated',
-            sessionId: request.auth.sessionId,
+            sessionId: principal.sessionId,
           }
         : {
             kind: 'anonymous',

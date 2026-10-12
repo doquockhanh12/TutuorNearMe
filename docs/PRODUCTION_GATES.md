@@ -17,9 +17,13 @@
 - Frontend flow UI: provided.
 - Camera capture: implemented, NOT independently device-tested.
 - Generic error mapping / retry dependency reset: implemented and unit-tested.
-- Production OCR / NFC / liveness / matching: NOT implemented. Provider fail-closed adapter only.
-- Real NestJS KYC endpoints / session verification: NOT implemented.
+- Production OCR / NFC / liveness / matching: NOT verified or activated. Document Reader/NFC diagnostics and a native Face capture adapter exist; the product provider remains fail-closed pending licensed servers and trusted evidence ingestion.
+- NestJS Identity start/status: implemented. Authenticated provider ingestion and a verified account decision are NOT implemented; the internal evidence policy alone cannot establish provider authenticity or replay protection.
 - Production license + Vietnam CCCD NFC chip authentication verified: NOT verified.
+
+## Integration boundary (2026-10-12)
+
+Additive Identity APIs/migration permissions were approved, but the user confirmed there is no Regula server configuration yet. Do not enable verified writes or widen the backend role until server authentication, exact provider transaction binding, Vietnamese NFC trust material, biometric policy and private encrypted identity extraction/storage are established. Preserve existing start/status, Auth/CSRF/RBAC and verified-document/fingerprint constraints. Do not substitute a client SDK result or mock evidence for these prerequisites.
 
 ## Provider adapter endpoints to implement
 - `inspectDocumentPhoto({side,uri})` runs Regula native OCR / quality-check and maps exact codes to canonical error enum. Return `{trustedEvidenceId}` **only after provider's signed/server-verifiable evidence has been registered with backend**.

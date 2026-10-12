@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+
+<html lang="vi" style=""><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-secondary-container":"#684000","surface-tint":"#4d44e3","secondary-container":"#fea619","surface":"#faf8ff","on-error-container":"#93000a","inverse-primary":"#c3c0ff","on-primary-container":"#dad7ff","on-tertiary":"#ffffff","on-primary-fixed-variant":"#3323cc","error-container":"#ffdad6","surface-container-highest":"#dae2fd","on-secondary-fixed":"#2a1700","inverse-on-surface":"#eef0ff","surface-variant":"#dae2fd","on-tertiary-container":"#67f4b7","tertiary":"#005338","surface-dim":"#d2d9f4","secondary":"#855300","primary-fixed-dim":"#c3c0ff","outline":"#777587","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","background":"#faf8ff","surface-bright":"#faf8ff","on-surface":"#131b2e","surface-container":"#eaedff","tertiary-fixed":"#6ffbbe","secondary-fixed-dim":"#ffb95f","primary-container":"#4f46e5","primary":"#3525cd","outline-variant":"#c7c4d8","on-surface-variant":"#464555","tertiary-container":"#006e4b","on-background":"#131b2e","on-primary":"#ffffff","inverse-surface":"#283044","on-tertiary-fixed":"#002113","on-error":"#ffffff","surface-container-low":"#f2f3ff","on-primary-fixed":"#0f0069","tertiary-fixed-dim":"#4edea3","surface-container-lowest":"#ffffff","on-tertiary-fixed-variant":"#005236","secondary-fixed":"#ffddb8","on-secondary":"#ffffff","on-secondary-fixed-variant":"#653e00","error":"#ba1a1a"},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},"spacing":{"margin-mobile":"1rem","gutter-mobile":"1rem","space-md":"1rem","space-xl":"2.5rem","space-lg":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","margin":"2rem","gutter":"1.5rem"},"fontFamily":{"label-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"display-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"title":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"]},"fontSize":{"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"700"}],"display-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"800"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"title":["18px",{"lineHeight":"26px","fontWeight":"600"}],"display":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"800"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.015em","fontWeight":"700"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.015em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface"><a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-md focus:outline-none" href="#main-content">Chuyển đến nội dung chính</a>
+<!-- HEADER (Giữ nguyên 100% Header chuẩn) -->
+<header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 w-full px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm" data-path="tim-gia-su" href="#"><img alt="TutorNearMe Logo" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcztkgrAE6KwWMh7lYPE_yTXCwzLZ8AzgKTsjLaE_2upYgMkp6etTZs-rfD1Rk3EfMcHmBJSLZay5Fs3oo_-m0eaIHCjO1cJ1S7XKgX7CALMxhMn83Ai-4A1dJlIcIxfdqCko2mn092wHejRpeKtOzqdoWxnjma-bw4nMixROfw79z43Anmutc0wKwBkb_i2qFD8ZCNpKiiG08HTXbhMAXGaPekDMM7yknIxg60ehAsMPRoNrmcL-hv05qigpkHNWzPDg"/><span class="font-title text-title text-on-surface font-bold tracking-tight">TutorNearMe</span></a><nav class="hidden lg:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-full" data-active-classes="bg-primary-container text-on-primary font-bold shadow-sm"><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary font-bold shadow-sm transition-all whitespace-nowrap" data-path="tim-gia-su" href="#">Tìm gia sư</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-path="lop-hoc-cua-toi" href="#">Lớp học</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-path="thoi-khoa-bieu" href="#">Thời khóa biểu</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-path="vi-cua-toi" href="#">Ví của tôi</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all whitespace-nowrap" data-path="tin-nhan" href="#">Tin nhắn</a></nav></div><div class="flex items-center gap-space-md shrink-0"><a class="hidden md:inline-flex items-center px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-primary hover:bg-surface-container-high hover:text-on-surface transition-colors whitespace-nowrap" data-path="danh-cho-gia-su" href="#">Dành cho Gia sư</a><button aria-label="Thông báo" class="relative p-space-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-secondary-container rounded-full ring-2 ring-surface"></span></button><a class="inline-flex items-center px-space-lg py-space-xs rounded-full bg-secondary-container text-on-secondary font-label-lg text-label-lg font-bold shadow-md transition-all hover:-translate-y-0.5 whitespace-nowrap" data-path="dang-tin-tim-lop" href="#">+ Đăng tin tìm lớp</a><a class="flex items-center pl-space-xs" data-path="ho-so-ca-nhan" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20" src="https://lh3.googleusercontent.com/aida/AEtjO1Vxn11zZLEylVYdYkz79r16q_WqSgKA3jrhe9wmbvCi9xy5IOsn-paPOe6Au8pQaOIfirHSd2NGnA7ejTB6cO32O7qKhIRZd3XCpz0R5wd9D6XFnF0o3fwvmvvNd70sgyAkvN2Y799UTZbbwGz4j1wfI8yagUzk8qqmUiC2DDWlJWHUz2_icfd2UjsfIyWSctoY0CGyOQyWRyiwceQL3dOOZ2Vuql5xiWIc-lKKSOSMf1cJtXUn3EKVUmPUk7V795b6a5XwBgnFCd8"/></a></div></div></header>
+<main class="w-full pt-28 pb-16 bg-background" id="main-content"><div class="flex flex-col w-full">
+<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+<!-- Top Breadcrumb & Status Meta Bar -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-primary-container text-on-primary flex items-center justify-center shadow-md shadow-primary/20">
+<span class="material-symbols-outlined text-[28px]">account_balance_wallet</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Ví Của Tôi</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified_user</span> Escrow Bảo Chứng
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quản lý quỹ học tập, số dư ký quỹ tự động và lịch sử học phí minh bạch</p>
+</div>
+</div>
+<!-- Quick Trust Indicators -->
+<div class="flex items-center gap-2 self-start sm:self-auto bg-surface-container-low px-4 py-2 rounded-full border border-surface-container-high/60">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ví an toàn 24/7</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-md text-label-md text-primary font-bold">NAPAS &amp; VietQR 0đ phí</span>
+</div>
+</div>
+<!-- BALANCE OVERVIEW SECTION (BENTO ROW) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- Primary Balance Card (Hero Indigo) -->
+<div class="lg:col-span-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary-container to-surface-tint p-7 text-on-primary shadow-xl shadow-primary/20 flex flex-col justify-between min-h-[260px]">
+<div class="absolute -right-8 -bottom-8 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+<div class="absolute top-4 right-5 opacity-20 pointer-events-none">
+<img alt="TutorNearMe Emblem" class="w-28 h-auto object-contain brightness-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCi3f27IPlirM5rE9j2zvMI9L_yVetdnu5m9LKo6rMC2QyE_s6fBIEfK1ZwhUG-ZT7vUobCvKBANEKZK8DHscFmSd3skpkVtMotrhFfivBEjqppk7mlIth62uTD4joiK5kvDHF88htse_ZTy8c31b9LO2s-ZWDhwQMzG4GQSS_sMj5em2iymOrgJ5qu3VbMHIA3cfzUuSguql_Op1vsWvGljCEbp2VXzpXg3a6tikfQ7nXRDh17iN0QAz31HTF0qvIy3RU"/>
+</div>
+<div class="relative z-10">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-primary-container font-semibold">Số Dư Khả Dụng</span>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md font-label-sm text-label-sm transition-all" id="toggle-balance-btn" title="Ẩn/Hiện số tiền">
+<span class="material-symbols-outlined text-[16px]" id="eye-icon">visibility</span>
+<span id="eye-label">Ẩn số dư</span>
+</button>
+</div>
+<div class="mt-4 flex items-baseline gap-2">
+<span class="font-display text-display tracking-tight font-extrabold" id="main-balance-text">3.450.000</span>
+<span class="font-title text-title text-on-primary-container font-medium" id="main-balance-currency">đ</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-primary-container/90 mt-1 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">check_circle</span> Sẵn sàng thanh toán lớp học hoặc rút về tài khoản
+          </p>
+</div>
+<!-- Action CTAs inside Card -->
+<div class="relative z-10 pt-6 mt-4 border-t border-white/15 flex items-center gap-3">
+<button class="flex-1 py-3 px-4 rounded-full bg-secondary-container hover:brightness-105 active:scale-95 text-on-secondary-container font-label-lg text-label-lg font-bold shadow-md transition-all flex items-center justify-center gap-2" id="open-topup-btn-primary">
+<span class="material-symbols-outlined text-[20px]">add_circle</span> Nạp tiền vào ví
+          </button>
+<button class="flex-1 py-3 px-4 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-on-primary font-label-lg text-label-lg font-bold backdrop-blur-md transition-all flex items-center justify-center gap-2 border border-white/20" id="open-withdraw-btn-primary">
+<span class="material-symbols-outlined text-[20px]">account_balance</span> Rút tiền
+          </button>
+</div>
+</div>
+<!-- Escrow / Ký Quỹ Card -->
+<div class="lg:col-span-4 rounded-3xl bg-surface-container-lowest p-6 shadow-sm border border-surface-container-high/60 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Tạm Giữ Học Phí (Escrow)</span>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock_clock</span> 6 buổi học
+            </span>
+</div>
+<div class="mt-4 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface" id="escrow-balance-text">1.320.000</span>
+<span class="font-title text-title text-outline font-normal" id="escrow-balance-currency">đ</span>
+</div>
+<div class="mt-3.5 p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/40 text-on-surface-variant space-y-1.5">
+<div class="flex items-center gap-2 font-label-md text-label-md text-primary font-bold">
+<span class="material-symbols-outlined text-[18px]">verified</span> Minh bạch 100%
+            </div>
+<p class="font-body-sm text-body-sm leading-relaxed">
+              Tiền tạm giữ cho các lớp đang diễn ra. <strong>Chỉ trừ tiền sau khi buổi học hoàn thành</strong> và bạn bấm xác nhận. Nếu nghỉ có báo trước, tiền hoàn trả ngay lập tức vào số dư ví.
+            </p>
+</div>
+</div>
+<div class="pt-4 mt-3 flex items-center justify-between text-body-sm text-on-surface-variant border-t border-surface-container-high/30">
+<span>Lớp Toán 9 (4 buổi): <strong class="text-on-surface">880.000đ</strong></span>
+<span>IELTS (2 buổi): <strong class="text-on-surface">440.000đ</strong></span>
+</div>
+</div>
+<!-- Quick Spending Metric & Security Banner -->
+<div class="lg:col-span-3 rounded-3xl bg-surface-container-low p-6 flex flex-col justify-between border border-surface-container-high/50">
+<div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Chi Tiêu Tháng Này</span>
+<div class="mt-3 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-primary" id="spent-balance-text">1.760.000</span>
+<span class="font-title text-title text-on-surface-variant font-normal">đ</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Đã học 8 buổi kèm cá nhân</p>
+<!-- Spending breakdown mini sparkline progress -->
+<div class="mt-5 space-y-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Ngân sách dự kiến/tháng</span>
+<span class="font-bold text-on-surface">1.76M / 2.50M</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 70.4%;"></div>
+</div>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container-high/60 flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-tertiary-container/15 text-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">format_image_left</span>
+</div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-bold text-on-surface truncate">Bảo vệ giao dịch</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-xs">Mã hóa chuẩn PCI DSS</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SPENDING ANALYTICS & INTERACTIVE MONTHLY BAR CHART -->
+<div class="rounded-3xl bg-surface-container-lowest p-6 sm:p-8 shadow-sm border border-surface-container-high/60 space-y-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Sơ Đồ Chi Tiêu Học Phí 6 Tháng Gần Nhất</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+            Bấm vào từng cột tháng để xem thống kê phân loại và danh sách giao dịch tương ứng
+          </p>
+</div>
+<!-- Filter tag preview -->
+<div class="flex items-center gap-2 self-start md:self-auto bg-surface-container-low px-3 py-1.5 rounded-full border border-surface-container-high">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_month</span>
+<span class="font-label-md text-label-md text-on-surface">Đang chọn: <strong class="text-primary" id="selected-month-label">Tháng 03/2026</strong></span>
+</div>
+</div>
+<!-- Chart Display Area -->
+<div class="p-4 sm:p-6 rounded-2xl bg-surface-container-low/60 border border-surface-container-high/40">
+<div class="grid grid-cols-6 gap-2 sm:gap-6 items-end h-64 pt-8 pb-3 px-2">
+<!-- Month 10/2025 -->
+<button class="month-col group flex flex-col items-center h-full justify-end focus:outline-none transition-all" data-month="Tháng 10/2025" data-subjects='[{"name":"Toán 9","cost":"660.000đ","sessions":"3 buổi"},{"name":"Tiếng Anh","cost":"440.000đ","sessions":"2 buổi"}]' data-total="1.100.000đ" type="button">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity font-label-sm text-label-sm text-on-surface-variant mb-2 pointer-events-none text-center">1.10M</div>
+<div class="w-full max-w-[56px] rounded-t-2xl bg-primary-fixed group-hover:bg-primary-container transition-all flex items-end justify-center" style="height: 44%;"></div>
+<span class="mt-3 font-label-md text-label-md text-outline group-hover:text-primary transition-colors text-center whitespace-nowrap">T10/25</span>
+</button>
+<!-- Month 11/2025 -->
+<button class="month-col group flex flex-col items-center h-full justify-end focus:outline-none transition-all" data-month="Tháng 11/2025" data-subjects='[{"name":"Toán 9","cost":"880.000đ","sessions":"4 buổi"},{"name":"Tiếng Anh","cost":"440.000đ","sessions":"2 buổi"}]' data-total="1.320.000đ" type="button">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity font-label-sm text-label-sm text-on-surface-variant mb-2 pointer-events-none text-center">1.32M</div>
+<div class="w-full max-w-[56px] rounded-t-2xl bg-primary-fixed group-hover:bg-primary-container transition-all flex items-end justify-center" style="height: 52%;"></div>
+<span class="mt-3 font-label-md text-label-md text-outline group-hover:text-primary transition-colors text-center whitespace-nowrap">T11/25</span>
+</button>
+<!-- Month 12/2025 -->
+<button class="month-col group flex flex-col items-center h-full justify-end focus:outline-none transition-all" data-month="Tháng 12/2025" data-subjects='[{"name":"Toán 9","cost":"880.000đ","sessions":"4 buổi"},{"name":"Tiếng Anh","cost":"660.000đ","sessions":"3 buổi"}]' data-total="1.540.000đ" type="button">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity font-label-sm text-label-sm text-on-surface-variant mb-2 pointer-events-none text-center">1.54M</div>
+<div class="w-full max-w-[56px] rounded-t-2xl bg-primary-fixed group-hover:bg-primary-container transition-all flex items-end justify-center" style="height: 61%;"></div>
+<span class="mt-3 font-label-md text-label-md text-outline group-hover:text-primary transition-colors text-center whitespace-nowrap">T12/25</span>
+</button>
+<!-- Month 01/2026 -->
+<button class="month-col group flex flex-col items-center h-full justify-end focus:outline-none transition-all" data-month="Tháng 01/2026" data-subjects='[{"name":"Toán 9 Ôn Thi Tuyển Sinh","cost":"1.100.000đ","sessions":"5 buổi"},{"name":"IELTS Luyện Đề","cost":"660.000đ","sessions":"3 buổi"},{"name":"Khóa Ôn Tập Tết","cost":"220.000đ","sessions":"1 buổi"}]' data-total="1.980.000đ" type="button">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity font-label-sm text-label-sm text-on-surface-variant mb-2 pointer-events-none text-center">1.98M</div>
+<div class="w-full max-w-[56px] rounded-t-2xl bg-primary-fixed group-hover:bg-primary-container transition-all flex items-end justify-center" style="height: 79%;"></div>
+<span class="mt-3 font-label-md text-label-md text-outline group-hover:text-primary transition-colors text-center whitespace-nowrap">T01/26</span>
+</button>
+<!-- Month 02/2026 -->
+<button class="month-col group flex flex-col items-center h-full justify-end focus:outline-none transition-all" data-month="Tháng 02/2026" data-subjects='[{"name":"Toán 9 Ôn Thi Tuyển Sinh","cost":"660.000đ","sessions":"3 buổi"},{"name":"IELTS Foundation","cost":"220.000đ","sessions":"1 buổi"}]' data-total="880.000đ" type="button">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity font-label-sm text-label-sm text-on-surface-variant mb-2 pointer-events-none text-center">880K</div>
+<div class="w-full max-w-[56px] rounded-t-2xl bg-primary-fixed group-hover:bg-primary-container transition-all flex items-end justify-center" style="height: 35%;"></div>
+<span class="mt-3 font-label-md text-label-md text-outline group-hover:text-primary transition-colors text-center whitespace-nowrap">T02/26</span>
+</button>
+<!-- Month 03/2026 (ACTIVE) -->
+<button class="month-col active group flex flex-col items-center h-full justify-end focus:outline-none transition-all" data-month="Tháng 03/2026" data-subjects='[{"name":"Toán 9 Ôn Thi Tuyển Sinh Vào 10 (Cô Thùy Linh)","cost":"880.000đ","sessions":"4 buổi"},{"name":"Tiếng Anh IELTS Giao Tiếp (Thầy Đức)","cost":"660.000đ","sessions":"3 buổi"},{"name":"Bộ đề thi thử và tài liệu ôn tập độc quyền","cost":"220.000đ","sessions":"1 gói tài liệu"}]' data-total="1.760.000đ" type="button">
+<div class="font-label-sm text-label-sm font-bold text-primary mb-2 text-center flex items-center gap-1">
+<span>1.76M</span>
+<span class="hidden sm:inline px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary font-bold text-[10px]">Đang xem</span>
+</div>
+<div class="w-full max-w-[56px] rounded-t-2xl bg-primary-container shadow-lg shadow-primary/25 ring-4 ring-primary-fixed flex items-end justify-center" style="height: 70%;"></div>
+<span class="mt-3 font-label-md text-label-md font-bold text-primary text-center whitespace-nowrap">T03/26</span>
+</button>
+</div>
+</div>
+<!-- Categories & Breakdown for Selected Month -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2" id="breakdown-cards-container">
+<!-- Card 1: Math -->
+<div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex items-start justify-between">
+<div class="space-y-1">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold">Toán 9 Vào 10</span>
+<div class="font-title text-base font-bold text-on-surface pt-1">880.000đ</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">4 buổi đã xác nhận với Cô Thùy Linh</p>
+</div>
+<div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">calculate</span>
+</div>
+</div>
+<!-- Card 2: English -->
+<div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex items-start justify-between">
+<div class="space-y-1">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-secondary font-label-sm text-label-sm font-bold">Tiếng Anh IELTS</span>
+<div class="font-title text-base font-bold text-on-surface pt-1">660.000đ</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">3 buổi với Thầy Đức (220k/buổi)</p>
+</div>
+<div class="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</div>
+</div>
+<!-- Card 3: Materials -->
+<div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex items-start justify-between">
+<div class="space-y-1">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-label-sm font-bold">Tài Liệu Đề Thi</span>
+<div class="font-title text-base font-bold text-on-surface pt-1">220.000đ</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Bộ đề chuẩn cấu trúc tuyển sinh 2026</p>
+</div>
+<div class="w-9 h-9 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+</div>
+</div>
+</div>
+</div>
+<!-- TRANSACTION HISTORY (FULL TRANSPARENCY LIST) -->
+<div class="rounded-3xl bg-surface-container-lowest p-6 sm:p-8 shadow-sm border border-surface-container-high/60 space-y-6">
+<!-- Top Filters & Search -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Lịch Sử Giao Dịch</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Mọi khoản học phí, nạp rút đều có hóa đơn điện tử và mã tham chiếu</p>
+</div>
+<!-- Search & Filter Controls -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" id="tx-search-input" placeholder="Tìm theo mã GD, tên lớp..." type="text"/>
+</div>
+<button class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md border border-surface-container-high flex items-center gap-1.5 transition-colors shrink-0">
+<span class="material-symbols-outlined text-[18px]">download</span> Xuất sao kê
+          </button>
+</div>
+</div>
+<!-- Tab Categories Filter -->
+<div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-surface-container-high/50" id="filter-tabs">
+<button class="tab-btn active px-4 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold transition-all shadow-sm" data-filter="all">Tất cả giao dịch</button>
+<button class="tab-btn px-4 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md font-medium transition-all" data-filter="topup">Nạp tiền (+)</button>
+<button class="tab-btn px-4 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md font-medium transition-all" data-filter="tuition">Học phí (-)</button>
+<button class="tab-btn px-4 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md font-medium transition-all" data-filter="withdraw">Rút tiền (-)</button>
+<button class="tab-btn px-4 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md font-medium transition-all" data-filter="refund">Hoàn tiền (+)</button>
+</div>
+<!-- Transaction Items Table / List -->
+<div class="divide-y divide-surface-container-high/50" id="tx-list">
+<!-- TX 1: Tuition Lesson 18 -->
+<div class="tx-item py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 px-3 rounded-2xl transition-colors" data-ref="TNM-HP-84920" data-type="tuition">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">school</span>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title text-base font-bold text-on-surface">Trừ tiền buổi học #18</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed/50 text-primary font-label-sm text-xs font-semibold">Toán 9 Ôn Thi Tuyển Sinh (Cô Thùy Linh)</span>
+</div>
+<div class="flex items-center gap-3 text-body-sm text-outline mt-1 text-xs">
+<span>15:30 • 24/03/2026</span>
+<span>•</span>
+<span class="font-mono">Mã: TNM-HP-84920</span>
+<span class="hidden md:inline">•</span>
+<span class="hidden md:inline text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Thành công
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+<div class="text-right">
+<div class="font-title text-base font-bold text-error">-220.000đ</div>
+<div class="text-xs text-outline">Đã tất toán cho gia sư</div>
+</div>
+<button class="view-receipt-btn px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-xs font-bold text-primary transition-colors flex items-center gap-1" data-amount="-220.000đ" data-id="TNM-HP-84920" data-time="15:30 - 24/03/2026" data-title="Buổi học #18 - Toán 9 (Cô Thùy Linh)">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span> Biên lai
+            </button>
+</div>
+</div>
+<!-- TX 2: Top-up VietQR Techcombank -->
+<div class="tx-item py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 px-3 rounded-2xl transition-colors" data-ref="TNM-TOPUP-99381" data-type="topup">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-tertiary-container/15 text-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">add_card</span>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title text-base font-bold text-on-surface">Nạp tiền vào ví qua VietQR Techcombank</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-xs font-semibold">Tự động cộng ngay</span>
+</div>
+<div class="flex items-center gap-3 text-body-sm text-outline mt-1 text-xs">
+<span>09:15 • 22/03/2026</span>
+<span>•</span>
+<span class="font-mono">Mã: TNM-TOPUP-99381</span>
+<span class="hidden md:inline">•</span>
+<span class="hidden md:inline text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Thành công
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+<div class="text-right">
+<div class="font-title text-base font-bold text-tertiary-container">+1.500.000đ</div>
+<div class="text-xs text-outline">Số dư ví đã cập nhật</div>
+</div>
+<button class="view-receipt-btn px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-xs font-bold text-primary transition-colors flex items-center gap-1" data-amount="+1.500.000đ" data-id="TNM-TOPUP-99381" data-time="09:15 - 22/03/2026" data-title="Nạp tiền qua VietQR Techcombank">
+<span class="material-symbols-outlined text-[14px]">info</span> Chi tiết
+            </button>
+</div>
+</div>
+<!-- TX 3: Tuition Lesson 17 -->
+<div class="tx-item py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 px-3 rounded-2xl transition-colors" data-ref="TNM-HP-84210" data-type="tuition">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">school</span>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title text-base font-bold text-on-surface">Trừ tiền buổi học #17</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed/50 text-primary font-label-sm text-xs font-semibold">Toán 9 Ôn Thi Tuyển Sinh (Cô Thùy Linh)</span>
+</div>
+<div class="flex items-center gap-3 text-body-sm text-outline mt-1 text-xs">
+<span>19:00 • 21/03/2026</span>
+<span>•</span>
+<span class="font-mono">Mã: TNM-HP-84210</span>
+<span class="hidden md:inline">•</span>
+<span class="hidden md:inline text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Thành công
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+<div class="text-right">
+<div class="font-title text-base font-bold text-error">-220.000đ</div>
+<div class="text-xs text-outline">Đã tất toán cho gia sư</div>
+</div>
+<button class="view-receipt-btn px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-xs font-bold text-primary transition-colors flex items-center gap-1" data-amount="-220.000đ" data-id="TNM-HP-84210" data-time="19:00 - 21/03/2026" data-title="Buổi học #17 - Toán 9 (Cô Thùy Linh)">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span> Biên lai
+            </button>
+</div>
+</div>
+<!-- TX 4: Tuition Lesson 5 English -->
+<div class="tx-item py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 px-3 rounded-2xl transition-colors" data-ref="TNM-HP-83991" data-type="tuition">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">school</span>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title text-base font-bold text-on-surface">Trừ tiền buổi học #5</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-secondary font-label-sm text-xs font-semibold">Tiếng Anh Giao Tiếp (Thầy Đức)</span>
+</div>
+<div class="flex items-center gap-3 text-body-sm text-outline mt-1 text-xs">
+<span>18:30 • 19/03/2026</span>
+<span>•</span>
+<span class="font-mono">Mã: TNM-HP-83991</span>
+<span class="hidden md:inline">•</span>
+<span class="hidden md:inline text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Thành công
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+<div class="text-right">
+<div class="font-title text-base font-bold text-error">-220.000đ</div>
+<div class="text-xs text-outline">Đã tất toán cho gia sư</div>
+</div>
+<button class="view-receipt-btn px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-xs font-bold text-primary transition-colors flex items-center gap-1" data-amount="-220.000đ" data-id="TNM-HP-83991" data-time="18:30 - 19/03/2026" data-title="Buổi học #5 - Tiếng Anh Giao Tiếp">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span> Biên lai
+            </button>
+</div>
+</div>
+<!-- TX 5: Refund -->
+<div class="tx-item py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 px-3 rounded-2xl transition-colors" data-ref="TNM-REF-10924" data-type="refund">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">currency_exchange</span>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title text-base font-bold text-on-surface">Hoàn tiền buổi học nghỉ có báo trước</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-container/15 text-tertiary-container font-label-sm text-xs font-semibold">Chính sách 24h</span>
+</div>
+<div class="flex items-center gap-3 text-body-sm text-outline mt-1 text-xs">
+<span>14:00 • 16/03/2026</span>
+<span>•</span>
+<span class="font-mono">Mã: TNM-REF-10924</span>
+<span class="hidden md:inline">•</span>
+<span class="hidden md:inline text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Hoàn tất vào số dư khả dụng
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+<div class="text-right">
+<div class="font-title text-base font-bold text-tertiary-container">+220.000đ</div>
+<div class="text-xs text-outline">Đã giải phóng từ escrow</div>
+</div>
+<button class="view-receipt-btn px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-xs font-bold text-primary transition-colors flex items-center gap-1" data-amount="+220.000đ" data-id="TNM-REF-10924" data-time="14:00 - 16/03/2026" data-title="Hoàn tiền buổi nghỉ trước 24h - Lớp Toán 9">
+<span class="material-symbols-outlined text-[14px]">info</span> Chi tiết
+            </button>
+</div>
+</div>
+<!-- TX 6: Top-up VNPay -->
+<div class="tx-item py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/40 px-3 rounded-2xl transition-colors" data-ref="TNM-TOPUP-98124" data-type="topup">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-tertiary-container/15 text-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">payments</span>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title text-base font-bold text-on-surface">Nạp tiền qua Cổng VNPay-QR</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-xs font-semibold">Ví điện tử / Ngân hàng</span>
+</div>
+<div class="flex items-center gap-3 text-body-sm text-outline mt-1 text-xs">
+<span>10:00 • 05/03/2026</span>
+<span>•</span>
+<span class="font-mono">Mã: TNM-TOPUP-98124</span>
+<span class="hidden md:inline">•</span>
+<span class="hidden md:inline text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Thành công
+                </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+<div class="text-right">
+<div class="font-title text-base font-bold text-tertiary-container">+1.000.000đ</div>
+<div class="text-xs text-outline">Số dư ví đã cập nhật</div>
+</div>
+<button class="view-receipt-btn px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-xs font-bold text-primary transition-colors flex items-center gap-1" data-amount="+1.000.000đ" data-id="TNM-TOPUP-98124" data-time="10:00 - 05/03/2026" data-title="Nạp tiền qua VNPay">
+<span class="material-symbols-outlined text-[14px]">info</span> Chi tiết
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- TRANSPARENT ESCROW POLICY FOOTER BANNER -->
+<div class="rounded-3xl bg-surface-container-low p-6 sm:p-8 border border-surface-container-high/60">
+<div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 rounded-2xl bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-md">
+<span class="material-symbols-outlined text-[32px]">security</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Chính Sách Tài Chính Minh Bạch TutorNearMe</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Bảo đảm quyền lợi học viên và phụ huynh tối đa trong mọi tình huống</p>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 w-full lg:w-auto">
+<div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-surface-container-high/40">
+<div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface">
+<span class="material-symbols-outlined text-tertiary text-[18px]">lock_reset</span> Không Giam Tiền
+            </div>
+<p class="font-body-sm text-body-sm text-outline mt-1 text-xs">Rút tiền về tài khoản ngân hàng bất cứ lúc nào với phí 0đ.</p>
+</div>
+<div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-surface-container-high/40">
+<div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">hourglass_top</span> Trừ Từng Buổi
+            </div>
+<p class="font-body-sm text-body-sm text-outline mt-1 text-xs">Gia sư dạy xong &amp; học viên xác nhận mới trừ tiền ký quỹ.</p>
+</div>
+<div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-surface-container-high/40">
+<div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[18px]">bolt</span> Nạp Rút Tức Thì
+            </div>
+<p class="font-body-sm text-body-sm text-outline mt-1 text-xs">Hệ thống chuyển khoản Napas 24/7 chỉ trong 10-30 giây.</p>
+</div>
+<div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-surface-container-high/40">
+<div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface">
+<span class="material-symbols-outlined text-tertiary-container text-[18px]">receipt</span> Hóa Đơn Điện Tử
+            </div>
+<p class="font-body-sm text-body-sm text-outline mt-1 text-xs">Tự động xuất biên nhận và hóa đơn VAT theo yêu cầu phụ huynh.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ==================== MODAL: NẠP TIỀN VÀO VÍ ==================== -->
+<div aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden" id="modal-topup" role="dialog">
+<div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl shadow-2xl border border-surface-container-high/60 overflow-hidden animate-in fade-in zoom-in duration-200">
+<div class="p-6 border-b border-surface-container-high/40 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">add_circle</span>
+</div>
+<div>
+<h3 class="font-title text-title font-bold text-on-surface">Nạp Tiền Vào Ví TutorNearMe</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tự động ghi nhận số dư chỉ sau vài giây</p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors" id="close-modal-topup">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+<!-- Amount Presets -->
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant font-bold block mb-2">Chọn nhanh số tiền nạp</label>
+<div class="grid grid-cols-4 gap-2">
+<button class="preset-amount-btn py-2 px-3 rounded-2xl bg-surface-container-low hover:bg-primary-fixed border border-surface-container-high text-on-surface font-label-md text-label-md font-bold transition-all" data-value="200000" type="button">200.000đ</button>
+<button class="preset-amount-btn active py-2 px-3 rounded-2xl bg-primary text-on-primary border border-primary font-label-md text-label-md font-bold transition-all shadow-sm" data-value="500000" type="button">500.000đ</button>
+<button class="preset-amount-btn py-2 px-3 rounded-2xl bg-surface-container-low hover:bg-primary-fixed border border-surface-container-high text-on-surface font-label-md text-label-md font-bold transition-all" data-value="1000000" type="button">1.000.000đ</button>
+<button class="preset-amount-btn py-2 px-3 rounded-2xl bg-surface-container-low hover:bg-primary-fixed border border-surface-container-high text-on-surface font-label-md text-label-md font-bold transition-all" data-value="2000000" type="button">2.000.000đ</button>
+</div>
+</div>
+<!-- Custom Input -->
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant font-bold block mb-1.5">Hoặc nhập số tiền khác</label>
+<div class="relative">
+<input class="w-full pl-4 pr-12 py-3 rounded-2xl bg-surface-container-low border border-surface-container-high text-headline-sm font-bold text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="custom-amount-input" type="text" value="500.000"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 font-title text-title text-outline font-bold">đ</span>
+</div>
+</div>
+<!-- Payment Method Select -->
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant font-bold block mb-2">Phương thức thanh toán</label>
+<div class="space-y-2">
+<label class="flex items-center justify-between p-3.5 rounded-2xl bg-primary-fixed/30 border-2 border-primary cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[24px]">qr_code_scanner</span>
+<div>
+<div class="font-label-md text-label-md font-bold text-on-surface">Chuyển khoản VietQR Ngân Hàng (Khuyên dùng)</div>
+<div class="text-xs text-outline">Miễn phí 100% • Quét qua app mọi ngân hàng</div>
+</div>
+</div>
+<input checked="" class="text-primary focus:ring-primary" name="payment-method" type="radio"/>
+</label>
+<label class="flex items-center justify-between p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[24px]">account_balance_wallet</span>
+<div>
+<div class="font-label-md text-label-md font-bold text-on-surface">Ví điện tử MoMo</div>
+<div class="text-xs text-outline">Xác nhận bằng mã OTP liên kết</div>
+</div>
+</div>
+<input class="text-primary focus:ring-primary" name="payment-method" type="radio"/>
+</label>
+<label class="flex items-center justify-between p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary-container text-[24px]">credit_card</span>
+<div>
+<div class="font-label-md text-label-md font-bold text-on-surface">Cổng thanh toán VNPay / Thẻ ATM Nội Địa</div>
+<div class="text-xs text-outline">Thẻ ATM Napas các ngân hàng Việt Nam</div>
+</div>
+</div>
+<input class="text-primary focus:ring-primary" name="payment-method" type="radio"/>
+</label>
+</div>
+</div>
+<!-- Dynamic QR Display Section -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex items-center gap-4">
+<div class="w-24 h-24 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 border border-surface-container-high">
+<svg class="w-full h-full text-on-surface" fill="currentColor" viewbox="0 0 100 100">
+<path d="M10 10h30v30h-30zM15 15v20h20v-20zM22 22h6v6h-6zM60 10h30v30h-30zM65 15v20h20v-20zM72 22h6v6h-6zM10 60h30v30h-30zM15 65v20h20v-20zM22 72h6v6h-6zM50 15h5v5h-5zM45 25h10v5h-10zM55 35h5v15h-5zM65 55h15v5h-15zM50 65h10v10h-10zM70 70h15v15h-15zM85 85h5v5h-5z"></path>
+</svg>
+</div>
+<div class="space-y-1">
+<div class="font-label-sm text-xs uppercase tracking-wider text-outline font-bold">Mã VietQR Động</div>
+<div class="font-label-md text-sm font-bold text-on-surface">TUTORNEARME ESCROW VN</div>
+<p class="text-xs text-on-surface-variant">Số TK: <strong>09819928394</strong> (Techcombank)</p>
+<p class="text-xs text-primary font-bold">Nội dung CK: <span class="font-mono bg-primary-fixed px-1.5 py-0.5 rounded">TNM 84920</span></p>
+</div>
+</div>
+</div>
+<div class="p-6 pt-3 pb-6 flex items-center justify-end gap-3 bg-surface-container-lowest border-t border-surface-container-high/40">
+<button class="px-5 py-2.5 rounded-full border border-surface-container-high hover:bg-surface-container text-on-surface-variant font-label-lg text-label-lg font-bold transition-all" id="cancel-topup-btn">Đóng</button>
+<button class="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2" id="confirm-topup-action-btn">
+<span class="material-symbols-outlined text-[20px]">check_circle</span> Xác nhận đã quét mã
+        </button>
+</div>
+</div>
+</div>
+<!-- ==================== MODAL: RÚT TIỀN VỀ NGÂN HÀNG ==================== -->
+<div aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden" id="modal-withdraw" role="dialog">
+<div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl shadow-2xl border border-surface-container-high/60 overflow-hidden animate-in fade-in zoom-in duration-200">
+<div class="p-6 border-b border-surface-container-high/40 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-secondary-fixed text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">account_balance</span>
+</div>
+<div>
+<h3 class="font-title text-title font-bold text-on-surface">Rút Tiền Về Ngân Hàng</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Phí giao dịch 0đ • Chuyển nhanh 24/7</p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors" id="close-modal-withdraw">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+<!-- Linked Bank Account Preview -->
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant font-bold block mb-2">Tài khoản thụ hưởng</label>
+<div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-error-container text-error flex items-center justify-center font-bold text-sm">
+                VCB
+              </div>
+<div>
+<div class="font-label-md text-label-md font-bold text-on-surface">VIETCOMBANK - CN SÀI GÒN</div>
+<div class="font-body-sm text-xs text-outline font-mono">**** **** 8829 • NGUYEN VAN A</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-xs font-bold">Mặc định</span>
+</div>
+</div>
+<!-- Withdraw Amount Input -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant font-bold">Số tiền muốn rút</label>
+<button class="font-label-sm text-label-sm text-primary font-bold hover:underline" id="withdraw-all-btn">Rút toàn bộ số dư</button>
+</div>
+<div class="relative">
+<input class="w-full pl-4 pr-12 py-3 rounded-2xl bg-surface-container-low border border-surface-container-high text-headline-sm font-bold text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="withdraw-amount-input" placeholder="Ví dụ: 1.000.000" type="text"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 font-title text-title text-outline font-bold">đ</span>
+</div>
+<div class="flex items-center justify-between mt-1 text-xs text-on-surface-variant">
+<span>Hạn mức khả dụng: <strong class="text-on-surface">3.450.000đ</strong></span>
+<span class="text-tertiary-container font-semibold">Phí chuyển: 0đ (Miễn phí)</span>
+</div>
+</div>
+<!-- Note on Security -->
+<div class="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex items-start gap-2.5 text-xs text-on-surface-variant leading-relaxed">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">info</span>
+<span>Tiền sẽ được chuyển thẳng về tài khoản ngân hàng liên kết trong vòng 5 - 15 phút. Bạn sẽ nhận được thông báo SMS/App ngay khi hoàn tất.</span>
+</div>
+</div>
+<div class="p-6 pt-3 pb-6 flex items-center justify-end gap-3 bg-surface-container-lowest border-t border-surface-container-high/40">
+<button class="px-5 py-2.5 rounded-full border border-surface-container-high hover:bg-surface-container text-on-surface-variant font-label-lg text-label-lg font-bold transition-all" id="cancel-withdraw-btn">Hủy bỏ</button>
+<button class="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2" id="confirm-withdraw-action-btn">
+<span class="material-symbols-outlined text-[20px]">send</span> Xác nhận rút tiền
+        </button>
+</div>
+</div>
+</div>
+<!-- ==================== MODAL: BIÊN LAI GIAO DỊCH ==================== -->
+<div aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden" id="modal-receipt" role="dialog">
+<div class="bg-surface-container-lowest w-full max-w-md rounded-3xl shadow-2xl border border-surface-container-high/60 overflow-hidden animate-in fade-in zoom-in duration-200">
+<div class="p-6 border-b border-surface-container-high/40 flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<span class="font-title text-base font-bold text-on-surface">Biên Lai Điện Tử TutorNearMe</span>
+</div>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors" id="close-modal-receipt">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-6 space-y-4">
+<div class="text-center py-2 border-b border-surface-container-high/40">
+<span class="text-xs uppercase tracking-wider text-outline font-semibold">Số tiền thanh toán</span>
+<div class="font-headline-lg text-headline-lg font-bold text-on-surface mt-1" id="receipt-amount">-220.000đ</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-xs font-bold mt-2">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Đã hạch toán thành công
+          </span>
+</div>
+<div class="space-y-2 text-xs sm:text-sm text-on-surface">
+<div class="flex justify-between py-1 border-b border-surface-container-high/30">
+<span class="text-outline">Mục thanh toán:</span>
+<span class="font-bold text-right" id="receipt-title">Buổi học #18</span>
+</div>
+<div class="flex justify-between py-1 border-b border-surface-container-high/30">
+<span class="text-outline">Mã giao dịch:</span>
+<span class="font-mono font-bold" id="receipt-id">TNM-HP-84920</span>
+</div>
+<div class="flex justify-between py-1 border-b border-surface-container-high/30">
+<span class="text-outline">Thời gian tạo:</span>
+<span id="receipt-time">15:30 - 24/03/2026</span>
+</div>
+<div class="flex justify-between py-1 border-b border-surface-container-high/30">
+<span class="text-outline">Phương thức trừ tiền:</span>
+<span class="font-medium">Số dư ký quỹ Escrow</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-outline">Trạng thái thuế / VAT:</span>
+<span class="text-tertiary font-medium">Hợp lệ • Sẵn sàng tải XML</span>
+</div>
+</div>
+</div>
+<div class="p-6 pt-2 pb-6 flex items-center justify-between gap-3 bg-surface-container-low border-t border-surface-container-high/40">
+<button class="flex-1 py-2.5 rounded-full bg-surface-container-highest hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-bold transition-all flex items-center justify-center gap-1.5" id="download-receipt-btn">
+<span class="material-symbols-outlined text-[18px]">download</span> Tải PDF hóa đơn
+        </button>
+<button class="flex-1 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold transition-all flex items-center justify-center" id="close-receipt-btn">
+          Đã hiểu
+        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- SCRIPT: INTERACTION & CHART DYNAMICS -->
+<script>
+  (function() {
+    // 1. Toggle balance visibility
+    let balanceHidden = false;
+    const toggleBtn = document.getElementById('toggle-balance-btn');
+    const eyeIcon = document.getElementById('eye-icon');
+    const eyeLabel = document.getElementById('eye-label');
+    const mainBal = document.getElementById('main-balance-text');
+    const escrowBal = document.getElementById('escrow-balance-text');
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        balanceHidden = !balanceHidden;
+        if (balanceHidden) {
+          mainBal.textContent = '••••••••';
+          escrowBal.textContent = '••••••••';
+          eyeIcon.textContent = 'visibility_off';
+          eyeLabel.textContent = 'Hiện số dư';
+        } else {
+          mainBal.textContent = '3.450.000';
+          escrowBal.textContent = '1.320.000';
+          eyeIcon.textContent = 'visibility';
+          eyeLabel.textContent = 'Ẩn số dư';
+        }
+      });
+    }
+
+    // 2. Interactive Bar Chart Month Click
+    const monthCols = document.querySelectorAll('.month-col');
+    const selectedMonthLabel = document.getElementById('selected-month-label');
+    const breakdownContainer = document.getElementById('breakdown-cards-container');
+
+    monthCols.forEach(col => {
+      col.addEventListener('click', () => {
+        monthCols.forEach(c => {
+          c.classList.remove('active');
+          const bar = c.querySelector('div:nth-child(2)');
+          const text = c.querySelector('span');
+          if (bar) {
+            bar.className = 'w-full max-w-[56px] rounded-t-2xl bg-primary-fixed group-hover:bg-primary-container transition-all flex items-end justify-center';
+          }
+          if (text) {
+            text.className = 'mt-3 font-label-md text-label-md text-outline group-hover:text-primary transition-colors text-center whitespace-nowrap';
+          }
+        });
+
+        // Set active
+        col.classList.add('active');
+        const activeBar = col.querySelector('div:nth-child(2)');
+        const activeText = col.querySelector('span');
+        if (activeBar) {
+          activeBar.className = 'w-full max-w-[56px] rounded-t-2xl bg-primary-container shadow-lg shadow-primary/25 ring-4 ring-primary-fixed flex items-end justify-center';
+        }
+        if (activeText) {
+          activeText.className = 'mt-3 font-label-md text-label-md font-bold text-primary text-center whitespace-nowrap';
+        }
+
+        const monthName = col.getAttribute('data-month');
+        const total = col.getAttribute('data-total');
+        selectedMonthLabel.textContent = `${monthName} (Tổng: ${total})`;
+
+        // Parse subjects
+        const subjectsData = col.getAttribute('data-subjects');
+        if (subjectsData && breakdownContainer) {
+          try {
+            const subjects = JSON.parse(subjectsData);
+            let html = '';
+            const icons = ['calculate', 'translate', 'menu_book', 'science'];
+            const badges = ['bg-primary-fixed text-primary', 'bg-secondary-fixed text-secondary', 'bg-tertiary-fixed text-tertiary'];
+            subjects.forEach((sub, idx) => {
+              const icon = icons[idx % icons.length];
+              const badgeClass = badges[idx % badges.length];
+              html += `
+                <div class="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex items-start justify-between">
+                  <div class="space-y-1">
+                    <span class="px-2.5 py-0.5 rounded-full ${badgeClass} font-label-sm text-label-sm font-bold">${sub.name}</span>
+                    <div class="font-title text-base font-bold text-on-surface pt-1">${sub.cost}</div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">${sub.sessions}</p>
+                  </div>
+                  <div class="w-9 h-9 rounded-xl bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">${icon}</span>
+                  </div>
+                </div>
+              `;
+            });
+            breakdownContainer.innerHTML = html;
+          } catch(e) {
+            console.error(e);
+          }
+        }
+      });
+    });
+
+    // 3. Transactions Filter Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const txItems = document.querySelectorAll('.tx-item');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => {
+          b.classList.remove('active', 'bg-primary', 'text-on-primary', 'shadow-sm');
+          b.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        });
+        btn.classList.add('active', 'bg-primary', 'text-on-primary', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+
+        const filter = btn.getAttribute('data-filter');
+        txItems.forEach(item => {
+          const type = item.getAttribute('data-type');
+          if (filter === 'all' || type === filter) {
+            item.style.display = 'flex';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // 4. Search filter in transactions
+    const searchInput = document.getElementById('tx-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase().trim();
+        txItems.forEach(item => {
+          const text = item.textContent.toLowerCase();
+          const ref = (item.getAttribute('data-ref') || '').toLowerCase();
+          if (text.includes(val) || ref.includes(val)) {
+            item.style.display = 'flex';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    // 5. Modals Management: Top-up & Withdraw & Receipt
+    const modalTopup = document.getElementById('modal-topup');
+    const modalWithdraw = document.getElementById('modal-withdraw');
+    const modalReceipt = document.getElementById('modal-receipt');
+
+    const openTopupBtn = document.getElementById('open-topup-btn-primary');
+    const openWithdrawBtn = document.getElementById('open-withdraw-btn-primary');
+
+    const closeTopupBtn = document.getElementById('close-modal-topup');
+    const cancelTopupBtn = document.getElementById('cancel-topup-btn');
+    const confirmTopupBtn = document.getElementById('confirm-topup-action-btn');
+
+    const closeWithdrawBtn = document.getElementById('close-modal-withdraw');
+    const cancelWithdrawBtn = document.getElementById('cancel-withdraw-btn');
+    const confirmWithdrawBtn = document.getElementById('confirm-withdraw-action-btn');
+    const withdrawAllBtn = document.getElementById('withdraw-all-btn');
+    const withdrawInput = document.getElementById('withdraw-amount-input');
+
+    if (openTopupBtn) openTopupBtn.addEventListener('click', () => modalTopup.classList.remove('hidden'));
+    if (closeTopupBtn) closeTopupBtn.addEventListener('click', () => modalTopup.classList.add('hidden'));
+    if (cancelTopupBtn) cancelTopupBtn.addEventListener('click', () => modalTopup.classList.add('hidden'));
+
+    if (openWithdrawBtn) openWithdrawBtn.addEventListener('click', () => modalWithdraw.classList.remove('hidden'));
+    if (closeWithdrawBtn) closeWithdrawBtn.addEventListener('click', () => modalWithdraw.classList.add('hidden'));
+    if (cancelWithdrawBtn) cancelWithdrawBtn.addEventListener('click', () => modalWithdraw.classList.add('hidden'));
+
+    if (withdrawAllBtn && withdrawInput) {
+      withdrawAllBtn.addEventListener('click', () => {
+        withdrawInput.value = '3.450.000';
+      });
+    }
+
+    if (confirmTopupBtn) {
+      confirmTopupBtn.addEventListener('click', () => {
+        alert('Hệ thống đã nhận thông tin quét mã VietQR! Số dư ví của bạn sẽ được cập nhật tự động trong 30 giây.');
+        modalTopup.classList.add('hidden');
+      });
+    }
+
+    if (confirmWithdrawBtn) {
+      confirmWithdrawBtn.addEventListener('click', () => {
+        alert('Lệnh rút tiền về Techcombank/Vietcombank đã được gửi thành công! Tiền sẽ về tài khoản sau ít phút.');
+        modalWithdraw.classList.add('hidden');
+      });
+    }
+
+    // Preset amounts in Topup Modal
+    const presetBtns = document.querySelectorAll('.preset-amount-btn');
+    const customAmountInput = document.getElementById('custom-amount-input');
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => {
+          b.classList.remove('active', 'bg-primary', 'text-on-primary', 'border-primary', 'shadow-sm');
+          b.classList.add('bg-surface-container-low', 'text-on-surface', 'border-surface-container-high');
+        });
+        btn.classList.add('active', 'bg-primary', 'text-on-primary', 'border-primary', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-low', 'text-on-surface', 'border-surface-container-high');
+        const val = btn.getAttribute('data-value');
+        if (customAmountInput && val) {
+          customAmountInput.value = parseInt(val, 10).toLocaleString('vi-VN');
+        }
+      });
+    });
+
+    // Receipt Modal Trigger
+    const receiptBtns = document.querySelectorAll('.view-receipt-btn');
+    const receiptAmount = document.getElementById('receipt-amount');
+    const receiptTitle = document.getElementById('receipt-title');
+    const receiptId = document.getElementById('receipt-id');
+    const receiptTime = document.getElementById('receipt-time');
+    const closeReceiptTop = document.getElementById('close-modal-receipt');
+    const closeReceiptBottom = document.getElementById('close-receipt-btn');
+    const downloadReceipt = document.getElementById('download-receipt-btn');
+
+    receiptBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id') || 'TNM-GD-000';
+        const title = btn.getAttribute('data-title') || 'Thanh toán lớp học';
+        const amount = btn.getAttribute('data-amount') || '-220.000đ';
+        const time = btn.getAttribute('data-time') || '24/03/2026';
+
+        if (receiptAmount) receiptAmount.textContent = amount;
+        if (receiptTitle) receiptTitle.textContent = title;
+        if (receiptId) receiptId.textContent = id;
+        if (receiptTime) receiptTime.textContent = time;
+
+        modalReceipt.classList.remove('hidden');
+      });
+    });
+
+    if (closeReceiptTop) closeReceiptTop.addEventListener('click', () => modalReceipt.classList.add('hidden'));
+    if (closeReceiptBottom) closeReceiptBottom.addEventListener('click', () => modalReceipt.classList.add('hidden'));
+    if (downloadReceipt) {
+      downloadReceipt.addEventListener('click', () => {
+        alert('Đang tạo và tải về biên lai điện tử PDF hợp chuẩn...');
+      });
+    }
+
+    // Close on click outside
+    [modalTopup, modalWithdraw, modalReceipt].forEach(mod => {
+      if (mod) {
+        mod.addEventListener('click', (e) => {
+          if (e.target === mod) mod.classList.add('hidden');
+        });
+      }
+    });
+
+  })();
+</script></main>
+<!-- FOOTER (Giữ đồng bộ chuẩn TutorNearMe) -->
+<footer class="w-full bg-surface-container-low pt-space-xl pb-space-lg shadow-[0_-1px_8px_rgba(0,0,0,0.02)] border-t border-surface-container-high/60"><div class="w-full max-w-7xl mx-auto px-4 lg:px-8"><div class="flex flex-col md:flex-row items-center justify-between gap-space-md pb-space-lg"><div class="flex items-center gap-space-sm"><img alt="TutorNearMe Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcztkgrAE6KwWMh7lYPE_yTXCwzLZ8AzgKTsjLaE_2upYgMkp6etTZs-rfD1Rk3EfMcHmBJSLZay5Fs3oo_-m0eaIHCjO1cJ1S7XKgX7CALMxhMn83Ai-4A1dJlIcIxfdqCko2mn092wHejRpeKtOzqdoWxnjma-bw4nMixROfw79z43Anmutc0wKwBkb_i2qFD8ZCNpKiiG08HTXbhMAXGaPekDMM7yknIxg60ehAsMPRoNrmcL-hv05qigpkHNWzPDg"/><span class="font-title text-title text-primary font-bold">TutorNearMe</span><span class="text-body-sm text-on-surface-variant">— Nền tảng kết nối gia sư gần bạn</span></div><div class="flex items-center gap-space-lg text-body-sm text-on-surface-variant"><a class="hover:text-primary transition-colors" href="#">Trung tâm trợ giúp</a><a class="hover:text-primary transition-colors" href="#">Điều khoản &amp; Dịch vụ</a><a class="hover:text-primary transition-colors" href="#">Chính sách an toàn</a><a class="hover:text-primary transition-colors" href="#">Liên hệ</a></div></div><div class="pt-space-md text-center md:text-left text-body-sm text-on-surface-variant opacity-80">© 2025 TutorNearMe Ecosystem. Đồng hành cùng tri thức Việt.</div></div></footer>
+<div aria-labelledby="modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-all duration-300 hidden" id="confirm-modal" role="dialog"><div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl shadow-2xl border border-surface-container-high/60 overflow-hidden transform transition-all"><div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-surface-container-high/40"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-2xl bg-primary-container/15 text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">verified</span></div><div><h3 class="font-headline-sm text-headline-sm text-on-surface font-bold" id="modal-title">Xác nhận chọn gia sư</h3><p class="text-body-sm text-on-surface-variant">Kiểm tra thông tin trước khi duyệt kết nối lớp</p></div></div><button aria-label="Đóng hộp thoại" class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors" id="close-modal-btn" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button></div><div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto"><div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/50 flex items-center gap-3.5"><img alt="Nguyễn Thùy Linh" class="w-14 h-14 rounded-xl object-cover shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA"/><div><div class="flex items-center gap-2 mb-0.5"><h4 class="font-title text-base font-bold text-on-surface">Nguyễn Thùy Linh</h4><span class="px-2 py-0.5 rounded-full bg-tertiary-container/15 text-tertiary-container font-label-sm text-xs font-bold inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">verified</span>Đã xác minh</span></div><p class="text-body-sm text-on-surface-variant font-medium">ĐH Sư Phạm TP.HCM · Khoa Sư phạm Toán</p><div class="flex items-center gap-2 mt-1 text-xs text-outline"><span class="flex items-center gap-0.5 text-secondary font-bold"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span> 4.9/5</span><span class="">•</span><span class="">Đã hoàn thành 18 lớp</span></div></div></div><div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/50 space-y-2.5"><div class="flex items-center justify-between"><span class="text-xs font-bold uppercase tracking-wider text-outline">Lớp học áp dụng</span><span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/50 text-primary text-xs font-bold">Học tại nhà</span></div><div><p class="font-title text-sm font-bold text-on-surface">Toán 9 Ôn Thi Tuyển Sinh Vào Lớp 10</p><p class="text-xs text-on-surface-variant mt-0.5">Hình thức: Tại nhà (2 buổi/tuần, 60-90 phút/buổi)</p></div><div class="pt-2 border-t border-surface-container-high/50 flex items-center justify-between text-body-sm"><span class="text-on-surface-variant">Học phí áp dụng:</span><span class="font-bold text-primary text-base">220.000đ <span class="text-xs font-normal text-outline">/ buổi</span></span></div></div><div class="space-y-2.5 p-4 rounded-2xl bg-tertiary-container/10 border border-tertiary-container/20 text-xs text-on-surface leading-relaxed"><div class="flex items-start gap-2"><span class="material-symbols-outlined text-tertiary-container text-[18px] shrink-0">verified_user</span><span class=""><strong>Buổi học đầu tiên là buổi trải nghiệm:</strong> Hỗ trợ 30 phút kiểm tra năng lực và làm quen, miễn phí đổi gia sư nếu không phù hợp.</span></div><div class="flex items-start gap-2"><span class="material-symbols-outlined text-primary text-[18px] shrink-0">shield</span><span class=""><strong>Bảo đảm an toàn TutorNearMe Escrow:</strong> Học phí chỉ giải ngân cho gia sư sau khi từng buổi học được học viên và phụ huynh xác nhận thành công.</span></div></div></div><div class="p-6 pt-3 pb-6 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 bg-surface-container-lowest border-t border-surface-container-high/40"><button class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-surface-container-high hover:bg-surface-container text-on-surface-variant font-label-lg text-label-lg font-bold transition-all text-center" id="cancel-modal-btn" type="button">Xem lại / Hủy</button><button class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-primary hover:bg-primary-container text-white font-label-lg text-label-lg font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2" id="confirm-action-btn" type="button"><span class="material-symbols-outlined text-[20px]">check_circle</span>Xác nhận &amp; Bắt đầu kết nối</button></div></div></div><script>
+  (function() {
+    const modal = document.getElementById('confirm-modal');
+    const closeBtn = document.getElementById('close-modal-btn');
+    const cancelBtn = document.getElementById('cancel-modal-btn');
+    const confirmBtn = document.getElementById('confirm-action-btn');
+
+    function openModal() {
+      if (modal) {
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeModal() {
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.textContent.includes('Duyệt gia sư cho lớp học')) {
+        btn.addEventListener('click', openModal);
+      }
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+    }
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        alert('Đã gửi yêu cầu kết nối lớp thành công tới gia sư Nguyễn Thùy Linh!');
+        closeModal();
+      });
+    }
+  })();
+</script></body></html>

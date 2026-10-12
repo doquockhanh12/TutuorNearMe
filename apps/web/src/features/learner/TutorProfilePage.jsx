@@ -13,11 +13,14 @@ import {
 
 import {
   ArrowLeft,
-  BadgeCheck,
+  ArrowLeftRight,
+  BookOpen,
   Bookmark,
   Clock3,
   MapPin,
+  ShieldAlert,
   Star,
+  VideoOff,
 } from 'lucide-react';
 
 import Avatar from '../../components/Avatar.jsx';
@@ -39,6 +42,7 @@ import {
 import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import TutorRequestForm from './TutorRequestForm.jsx';
+import { learnerDemoPortraits } from './learnerDemoPortraits.js';
 
 import './search.css';
 import './profile.css';
@@ -79,8 +83,8 @@ export default function TutorProfilePage() {
   const tutor = (rawTutor && (rawTutor.moderationStatus || 'approved') === 'approved') ? rawTutor : null;
 
   return (
-    <div className="public-page public-page--learner learner-page learner-search-page density-comfortable">
-      <LearnerHeader />
+    <div className="public-page public-page--learner learner-page learner-search-page learner-stitch learner-profile-stitch density-comfortable">
+      <LearnerHeader stitch />
 
       <main className="learner-container tutor-profile-page">
         <nav
@@ -173,6 +177,7 @@ function ProfileContent({
 
   const [saved, setSaved] =
     useSavedTutors();
+  const [portraitFailed, setPortraitFailed] = useState(false);
 
   const [params] =
     useSearchParams();
@@ -270,10 +275,19 @@ function ProfileContent({
     );
 
   return (
+    <>
+    <section className="profile-demo-boundary" aria-label="Giới hạn xác minh danh tính">
+      <ShieldAlert size={23} aria-hidden="true" />
+      <div>
+        <strong>Xác minh danh tính trước khi kết nối</strong>
+        <p>Hồ sơ chi tiết, lịch rảnh và gửi yêu cầu trên hệ thống thật cần trạng thái xác minh từ máy chủ. Trang này chỉ là môi trường DEMO; thông tin trong trình duyệt không chứng minh danh tính.</p>
+      </div>
+      <span>DEMO</span>
+    </section>
     <div className="tutor-profile-layout">
       <div className="tutor-profile-main">
         <section className="profile-identity">
-          <Avatar
+          {tutor.image && !portraitFailed ? <img className="profile-portrait" src={learnerDemoPortraits[tutor.id] || tutor.image} alt={`Ảnh minh họa hồ sơ ${tutor.name}`} onError={() => setPortraitFailed(true)} /> : <Avatar
             initials={
               tutor.initials
             }
@@ -284,7 +298,7 @@ function ProfileContent({
               tutor.avatarTone
             }
             size="xl"
-          />
+          />}
 
           <div className="profile-identity__info">
             <span className="eyebrow">
@@ -295,21 +309,7 @@ function ProfileContent({
               {tutor.name}
             </h1>
 
-            <span
-              className={`profile-verification ${
-                tutor.verified
-                  ? 'is-verified'
-                  : ''
-              }`}
-            >
-              <BadgeCheck
-                size={16}
-              />
-
-              {tutor.verified
-                ? 'Hồ sơ demo đã xác minh'
-                : 'Hồ sơ demo chưa xác minh'}
-            </span>
+            <span className="profile-verification">Dữ liệu minh họa · chưa xác thực bởi máy chủ</span>
 
             <p>
               {tutor.university}
@@ -401,14 +401,21 @@ function ProfileContent({
           </div>
         </section>
 
-        <section className="profile-section">
+        <section className="profile-section" id="profile-introduction">
           <h2>
+            <BookOpen size={21} />
             Giới thiệu
           </h2>
 
           <p>
             {tutor.intro}
           </p>
+
+          <div className="profile-media-empty" role="status">
+            <VideoOff size={36} aria-hidden="true" />
+            <strong>Chưa có video giới thiệu</strong>
+            <span>Hồ sơ DEMO này chưa có nội dung video.</span>
+          </div>
 
           <h3>
             Phương pháp đồng hành
@@ -433,6 +440,7 @@ function ProfileContent({
           }
         >
           <h2>
+            <BookOpen size={21} />
             Môn dạy & cấp độ
           </h2>
 
@@ -479,6 +487,8 @@ function ProfileContent({
           />
         </section>
 
+        <div className="profile-calendar-group">
+        <p className="profile-calendar-scroll-hint"><ArrowLeftRight size={17} aria-hidden="true" />Cuộn ngang lịch để xem đủ 7 ngày. Khi chọn khung lịch, bạn có thể dùng phím mũi tên.</p>
         <ProfileCalendar
           tutor={tutor}
           selected={
@@ -505,6 +515,7 @@ function ProfileContent({
             removeRange
           }
         />
+        </div>
 
         <section
           className={
@@ -574,6 +585,7 @@ function ProfileContent({
       <aside className="tutor-profile-aside">
         <TutorRequestForm
           tutor={tutor}
+          sessionMinutes={sessionMinutes}
           selection={
             selection
           }
@@ -588,7 +600,7 @@ function ProfileContent({
           }
         />
 
-        <section className="profile-reviews">
+        <section className="profile-reviews" id="profile-reviews">
           <h2>
             Đánh giá gần đây
           </h2>
@@ -645,5 +657,6 @@ function ProfileContent({
         </section>
       </aside>
     </div>
+    </>
   );
 }

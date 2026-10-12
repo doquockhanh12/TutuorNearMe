@@ -6,12 +6,14 @@ Learner/Tutor ưu tiên current implementation/behavior; Figma chỉ historical/
 
 ## Learner / Parent
 
+Visual authority từ 2026-10-12: latest Google Stitch project `16580336374153964739` cho các màn Learner được mapping trong [Learner Stitch implementation](../design/LEARNER_STITCH_IMPLEMENTATION_2026-10-12.md). Các màn không có reference giữ presentation hiện tại; không suy rộng sang Tutor/Admin/Auth. Tất cả interaction trong batch vẫn dùng mock/local state, không xác nhận KYC hoặc thanh toán thật.
+
 | ID | Screen | MVP | Trạng thái / route |
 |---|---|---|---|
 | L01 | Login | Yes | Implemented, shared `/login` |
 | L02 | Register | Yes | Implemented `/register` |
-| L03 | Tutor Search / Discovery | Yes | Implemented `/learner/search`; View Mode switcher (Danh sách vs Bản đồ chia đôi 50/50), pin giá tương tác, lọc bán kính 3/5/10km |
-| L04 | Search Filters | Yes | Tích hợp L03; nhiều môn/khu vực/thời gian/bán kính |
+| L03 | Tutor Search / Discovery | Yes | Stitch redesign `/learner/search`; search theo tên, cards, sắp xếp và lưu gia sư demo; không hiển thị tọa độ/khoảng cách giả |
+| L04 | Search Filters | Yes | Tích hợp L03; nhiều môn/cấp độ/thời gian demo, hình thức và học phí; area/radius BLOCKED |
 | L05 | Tutor Profile Detail | Yes | Implemented `/tutors/:id`; bảng 7 ngày gọn, chỉ chọn buổi có sẵn, đồng bộ form L06 |
 | L06 | Create Tutoring Request | Yes | Form trong L05; `/requests/new` redirect tới profile |
 | L07 | Request Confirmation | Yes | Tích hợp L09 sau submit; chưa có page riêng |
@@ -19,14 +21,15 @@ Learner/Tutor ưu tiên current implementation/behavior; Figma chỉ historical/
 | L09 | Request Detail / Status | Yes | Implemented `/requests/:id` |
 | L10 | Confirmed Schedule / Lesson Detail | Yes | Thông tin lịch trong L09; xem lịch tổng quan tại `/learner/schedule` |
 | L11 | Submit Tutor Review | Yes | Form trong L09 khi Hoàn tất; đánh giá 2 chiều trong domain |
-| L12 | Learner Account/Profile | Recommended | Implemented `/learner/dashboard`; sửa hồ sơ/địa chỉ |
-| L13 | Bản đồ gia sư gần bạn | Approved demo extension | Implemented `/learner/map`; vị trí/khoảng cách minh họa |
-| L14 | Đăng tin lớp học mới | Yes (Omnichannel) | Implemented `/learner/post-class`; bộ điều khiển ngân sách 4 chế độ, học thử |
-| L15 | Quản lý lớp & So sánh gia sư | Yes (Omnichannel) | Implemented `/learner/my-classes`; so sánh đa chiều ứng viên gia sư |
+| L12 | Learner Account/Profile | Recommended | Stitch redesign `/learner/dashboard`; sửa hồ sơ/địa chỉ, chỉ số owned state; KYC/bank chưa tích hợp |
+| L13 | Bản đồ gia sư gần bạn | Approved demo extension | `/learner/map` giữ shell và thông báo BLOCKED; không có Stitch map reference hoặc dữ liệu địa lý đủ dùng |
+| L14 | Đăng tin lớp học mới | Yes (Omnichannel) | Stitch redesign `/learner/post-class`; giá cố định mỗi buổi, lịch cụ thể, preview và xác nhận trước khi lưu local |
+| L15 | Quản lý lớp & So sánh gia sư | Yes (Omnichannel) | Stitch redesign `/learner/my-classes`; lớp thuộc tài khoản, ứng viên và link hồ sơ canonical; chọn local chờ đặt cọc |
 | L16 | Lịch học & Phòng học Online | Yes (Omnichannel) | Implemented `/learner/schedule`; phòng học demo, file/tiến độ, hủy/đổi lịch, linked refund, review và gia hạn 4/8/12 |
-| L17 | Ví học viên & Ký quỹ Escrow | Yes (Omnichannel) | Implemented `/learner/wallet`; QR minh họa local đếm ngược và nạp demo sau 3 giây, không chuyển tiền thật |
+| L17 | Ví học viên & Ký quỹ Escrow | Yes (Omnichannel) | Stitch redesign `/learner/wallet`; metrics/chart từ ledger owned, lịch sử cuộn nội bộ, nạp demo chỉ sau xác nhận thủ công; không QR/timer tự ghi tiền |
+| L18 | Chi tiết lớp đã đăng | Yes (Omnichannel) | Implemented protected `/learner/classes/:id`; Stitch reference, kiểm tra owner, buổi học/học phí snapshot/tài liệu/ghi chú thực có trong local state |
 
-L03/L04 giữ hero Learner; cột lọc và cột hỗ trợ cùng khung trắng/viền/bo góc. Các trang app dùng LearnerHeader có avatar/username, chuông thông báo và Đăng xuất.
+Các trang Learner đã mapping dùng consumer navigation Stitch, Plus Jakarta Sans và palette lavender/indigo; tablet/mobile reflow riêng. Các trang ngoài mapping giữ LearnerHeader mặc định. L16 vẫn dùng WeeklyTimeline chung, có cuộn ngang/dọc, lane riêng khi trùng lịch và cảnh báo conflict; không thay Tutor timetable.
 
 ## Tutor
 

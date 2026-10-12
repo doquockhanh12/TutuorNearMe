@@ -8,6 +8,8 @@ import request from 'supertest';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AuthModule } from '../src/auth/auth.module.js';
+import { getAuthCookieName } from '../src/auth/session-cookie.config.js';
+import { ProvisioningModule } from '../src/auth/provisioning/provisioning.module.js';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { LearnersModule } from '../src/learners/learners.module.js';
@@ -21,7 +23,7 @@ import { CatalogModule } from '../src/catalog/catalog.module.js';
 import { IdentityModule } from '../src/identity/identity.module.js';
 
 const enabled = process.env.AUTH02_LOCAL_INTEGRATION === '1';
-type Actor = { userId: string; token: string; email: string; password: string };
+type Actor = { userId: string; authUserId: string; token: string; email: string; password: string };
 
 describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable PostgreSQL', () => {
   let app: INestApplication;
@@ -37,7 +39,7 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
   let end: string;
   const base = process.env.AUTH02_TEST_SUPABASE_URL!;
 
-  async function actor(role: 'learner' | 'tutor' | 'admin'): Promise<Actor> {
+  async function actor(role: 'learner' | 'tutor' | 'admin', createProfile = true): Promise<Actor> {
     const email = `backend-role-${randomUUID()}@example.test`;
     const password = randomBytes(20).toString('hex');
     const created = await fetch(`${base}/auth/v1/admin/users`, {
@@ -46,18 +48,19 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
     });
     expect(created.status).toBe(200);
     const owner = await created.json();
-    const row = await admin.query(`INSERT INTO public.users(auth_user_id,role,full_name,display_name,email)
-      VALUES ($1,$2,'Backend role test','Backend role test',$3) RETURNING id`, [owner.id, role, email]);
+    const row = createProfile ? await admin.query(`INSERT INTO public.users(auth_user_id,role,full_name,display_name,email)
+      VALUES ($1,$2,'Backend role test','Backend role test',$3) RETURNING id`, [owner.id, role, email]) : null;
     const login = await fetch(`${base}/auth/v1/token?grant_type=password`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
     });
     expect(login.status).toBe(200);
-    return { userId: row.rows[0].id, token: (await login.json()).access_token, email, password };
+    return { userId: row?.rows[0].id ?? '', authUserId: owner.id, token: (await login.json()).access_token, email, password };
   }
 
   function api(who: Actor, method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: Record<string, unknown>) {
     const req = request(app.getHttpServer())[method](`/api/${path}`).set('Authorization', `Bearer ${who.token}`);
-    return body === undefined ? req : req.send(body);
+    return body === undefined ? req : req.send(method === 'post' && ['classes', 'tutors/me/offerings', 'requests', 'commercial-offers'].includes(path)
+      ? { operationId: randomUUID(), ...body } : body);
   }
 
   async function createApplication(databaseUrl: string) {
@@ -67,6 +70,7 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
       CSRF_HMAC_KEY: randomBytes(32).toString('base64url') });
     const module = await Test.createTestingModule({ imports: [
       ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), PrismaModule, AuthModule,
+      ProvisioningModule,
       LearnersModule, TutorsModule, ClassesModule, RequestsModule, LessonsModule, WalletModule, NotificationsModule, CatalogModule,
       IdentityModule,
     ] }).overrideProvider(ConfigService).useValue(config).compile();
@@ -93,11 +97,11 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
     app = await createApplication(url.href);
     learner = await actor('learner'); otherLearner = await actor('learner'); tutor = await actor('tutor');
     // Synthetic KYC evidence belongs exclusively to this labelled test DB; use real constraints/triggers.
-    await admin.query(`INSERT INTO public.user_identity_documents
+    for (const verifiedActor of [learner, otherLearner, tutor]) await admin.query(`INSERT INTO public.user_identity_documents
       (user_id,document_type,storage_key,document_number_ciphertext,document_number_hash,encryption_key_version,
        extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
       VALUES ($1,'identity_card','test-only/evidence',$2,$3,1,'Backend role test','1995-01-01','image/png',1,$4,'verified','provider',now())`,
-    [tutor.userId, Buffer.from('synthetic-test-ciphertext'), randomBytes(32), '0'.repeat(64)]);
+    [verifiedActor.userId, Buffer.from('synthetic-test-ciphertext'), randomBytes(32), '0'.repeat(64)]);
     tutorId = (await admin.query(`INSERT INTO public.tutor_profiles(user_id,public_slug,moderation_status,session_minutes)
       VALUES ($1,$2,'approved',45) RETURNING id`, [tutor.userId, `backend-${randomUUID()}`])).rows[0].id;
     disciplineId = (await admin.query('SELECT id FROM public.disciplines WHERE is_active ORDER BY id LIMIT 1')).rows[0].id;
@@ -124,6 +128,135 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
       WHERE relname LIKE 'app_session_%' AND relkind='r'`)).rows).toHaveLength(4);
     for (const row of (await admin.query(`SELECT relrowsecurity,relforcerowsecurity FROM pg_class
       WHERE relname LIKE 'app_session_%' AND relkind='r'`)).rows) expect(row).toEqual({ relrowsecurity: true, relforcerowsecurity: true });
+  });
+
+  it('provisions concurrent Learner retries through real JWT, session, runtime grants and RLS exactly once', async () => {
+    const fresh = await actor('learner', false);
+    await api(fresh, 'get', 'auth/me').expect(401);
+    const results = await Promise.all([
+      api(fresh, 'post', 'auth/register/learner', { displayName: 'Synthetic learner' }),
+      api(fresh, 'post', 'auth/register/learner', { displayName: 'Synthetic learner' }),
+    ]);
+    for (const result of results) expect(result.status).toBe(200);
+    expect(results[0].body).toEqual(results[1].body);
+    fresh.userId = results[0].body.user.id;
+    const users = await admin.query('SELECT id,role,status,identity_verification_status,email,email_verified_at FROM public.users WHERE auth_user_id=$1', [fresh.authUserId]);
+    expect(users.rows).toHaveLength(1);
+    expect(users.rows[0]).toMatchObject({ id: fresh.userId, role: 'learner', status: 'active', identity_verification_status: 'unverified', email: fresh.email });
+    expect(users.rows[0].email_verified_at).not.toBeNull();
+    expect((await admin.query('SELECT user_id FROM public.learner_profiles WHERE user_id=$1', [fresh.userId])).rows).toHaveLength(1);
+    await api(fresh, 'post', 'auth/register/learner', { displayName: 'Retry replacement' }).expect(200);
+    expect((await admin.query('SELECT display_name FROM public.users WHERE id=$1', [fresh.userId])).rows[0].display_name).toBe('Synthetic learner');
+    await admin.query('DELETE FROM public.learner_profiles WHERE user_id=$1', [fresh.userId]);
+    await api(fresh, 'post', 'auth/register/learner', { displayName: 'Resume' }).expect(200);
+    expect((await admin.query('SELECT user_id FROM public.learner_profiles WHERE user_id=$1', [fresh.userId])).rows).toHaveLength(1);
+    await api(fresh, 'post', 'auth/register/tutor', { displayName: 'Role swap' }).expect(409);
+    await api(fresh, 'patch', 'learners/me/profile', { accountType: 'parent' }).expect(200);
+    expect((await admin.query('SELECT role FROM public.users WHERE id=$1', [fresh.userId])).rows[0].role).toBe('learner');
+    expect((await admin.query('SELECT account_type FROM public.learner_profiles WHERE user_id=$1', [fresh.userId])).rows[0].account_type).toBe('parent');
+    await api(fresh, 'get', 'tutors').expect(200);
+    const denied = await api(fresh, 'get', `tutors/${tutorId}`).expect(403);
+    expect(denied.body.code).toBe('IDENTITY_VERIFICATION_REQUIRED');
+    await api(fresh, 'post', 'classes', {
+      disciplineId, title: 'Forbidden class', learningGoal: 'Synthetic goal', feePerSessionMinor: '100000',
+      sessionMinutes: 45, format: 'online', slots: [{ startsAt: start, endsAt: end }],
+    }).expect(403);
+  });
+
+  it('issues preprofile cookie CSRF and requires its session binding and trusted origin for provisioning', async () => {
+    const fresh = await actor('learner', false);
+    const origin = 'https://127.0.0.1:3000';
+    const accessCookie = `${getAuthCookieName('access', 'production')}=${fresh.token}`;
+    await request(app.getHttpServer()).get('/api/auth/register/csrf').expect(401);
+    const csrf = await request(app.getHttpServer()).get('/api/auth/register/csrf').set('Cookie', accessCookie).expect(200);
+    expect(csrf.headers['cache-control']).toBe('no-store');
+    const nonceCookie = (csrf.headers['set-cookie'] as unknown as string[])[0].split(';')[0];
+    const cookies = `${accessCookie}; ${nonceCookie}`;
+    await request(app.getHttpServer()).post('/api/auth/register/learner').set('Origin', origin).set('Cookie', cookies)
+      .send({ displayName: 'Cookie learner' }).expect(403);
+    await request(app.getHttpServer()).post('/api/auth/register/learner').set('Origin', 'https://untrusted.invalid')
+      .set('Cookie', cookies).set('X-CSRF-Token', csrf.body.csrfToken).send({ displayName: 'Cookie learner' }).expect(403);
+    expect((await admin.query('SELECT id FROM public.users WHERE auth_user_id=$1', [fresh.authUserId])).rows).toHaveLength(0);
+    const registered = await request(app.getHttpServer()).post('/api/auth/register/learner').set('Origin', origin)
+      .set('Cookie', cookies).set('X-CSRF-Token', csrf.body.csrfToken).send({ displayName: 'Cookie learner' }).expect(200);
+    expect(registered.body.user.role).toBe('learner');
+    const me = await request(app.getHttpServer()).get('/api/auth/me').set('Cookie', accessCookie).expect(200);
+    expect(me.body.user).toEqual(registered.body.user);
+  });
+
+  it('provisions an unverified Tutor with pending moderation and permits setup while blocking teaching mutations', async () => {
+    const fresh = await actor('tutor', false);
+    const response = await api(fresh, 'post', 'auth/register/tutor', { displayName: 'Synthetic tutor' }).expect(200);
+    fresh.userId = response.body.user.id;
+    expect((await admin.query('SELECT moderation_status FROM public.tutor_profiles WHERE user_id=$1', [fresh.userId])).rows)
+      .toEqual([{ moderation_status: 'pending' }]);
+    await api(fresh, 'get', 'tutors/me/profile').expect(200);
+    await api(fresh, 'patch', 'tutors/me/profile', { bio: 'Synthetic tutor introduction' }).expect(200);
+    await api(fresh, 'post', 'tutors/me/subjects', { subjectId }).expect(201);
+    const availability = await api(fresh, 'get', `tutors/me/availability?from=${start}&to=${end}`).expect(200);
+    await api(fresh, 'put', 'tutors/me/availability', { expectedRevision: availability.body.availability_revision,
+      from: start, to: end, slots: [{ startsAt: start, endsAt: end }] }).expect(200);
+    await api(fresh, 'get', 'classes').expect(200);
+    const denied = await api(fresh, 'post', 'classes', { disciplineId, title: 'Forbidden offering', feePerSessionMinor: '100000', sessionMinutes: 45, formats: ['online'] }).expect(403);
+    expect(denied.body.code).toBe('IDENTITY_VERIFICATION_REQUIRED');
+    await api(fresh, 'post', 'auth/register/tutor', { displayName: 'Injected', role: 'admin' }).expect(400);
+    expect((await admin.query('SELECT role,identity_verification_status FROM public.users WHERE id=$1', [fresh.userId])).rows)
+      .toEqual([{ role: 'tutor', identity_verification_status: 'unverified' }]);
+  });
+
+  it('uses immutable creator tuition and one receipt for concurrent class creation and rejects changed replay payload', async () => {
+    const operationId = randomUUID();
+    const body = { operationId, disciplineId, title: 'Idempotent tutor class', feePerSessionMinor: '240000', sessionMinutes: 45, formats: ['online'] };
+    const results = await Promise.all([api(tutor, 'post', 'classes', body), api(tutor, 'post', 'classes', body)]);
+    for (const result of results) expect(result.status).toBe(201);
+    expect(results[0].body).toEqual(results[1].body);
+    const id = results[0].body.id;
+    expect((await admin.query('SELECT fee_per_session_minor::text AS price FROM public.class_listing_prices WHERE tutor_offering_id=$1', [id])).rows)
+      .toEqual([{ price: '240000' }]);
+    expect((await admin.query('SELECT response FROM public.core_api_mutation_receipts WHERE actor_user_id=$1 AND operation_id=$2', [tutor.userId, operationId])).rows)
+      .toEqual([{ response: results[0].body }]);
+    await api(tutor, 'post', 'classes', { ...body, feePerSessionMinor: '250000' }).expect(409);
+    await expect(backend.query('UPDATE public.core_api_mutation_receipts SET response=$1::jsonb WHERE actor_user_id=$2', ['{}', tutor.userId])).rejects.toMatchObject({ code: '42501' });
+    const listed = await api(learner, 'get', 'tutors').expect(200);
+    const card = listed.body.data.find((item: { id: string }) => item.id === tutorId);
+    expect(card).toBeDefined();
+    for (const key of ['bio', 'teaching_approach', 'email', 'phone_e164', 'legal_name', 'date_of_birth', 'user_addresses']) expect(card).not.toHaveProperty(key);
+    const detail = await api(learner, 'get', `tutors/${tutorId}`).expect(200);
+    expect(detail.body.tutor_offerings.find((item: { id: string }) => item.id === id).class_listing_prices)
+      .toEqual({ fee_per_session_minor: '240000', currency: 'VND' });
+  });
+
+  it('rejects missing creation keys before writes and denies privileged provisioning fields at the runtime role', async () => {
+    await request(app.getHttpServer()).post('/api/classes').set('Authorization', `Bearer ${tutor.token}`)
+      .send({ disciplineId, title: 'Missing creation key', feePerSessionMinor: '200000', sessionMinutes: 45, formats: ['online'] }).expect(400);
+    const fresh = await actor('learner', false);
+    await expect(backend.query(`INSERT INTO public.users(auth_user_id,role,full_name,display_name)
+      VALUES ($1,'admin','Synthetic','Synthetic')`, [fresh.authUserId])).rejects.toMatchObject({ code: '42501' });
+    await expect(backend.query(`INSERT INTO public.users(auth_user_id,role,full_name,display_name,identity_verification_status)
+      VALUES ($1,'learner','Synthetic','Synthetic','verified')`, [fresh.authUserId])).rejects.toMatchObject({ code: '42501' });
+    await expect(backend.query('SELECT email FROM auth.users WHERE id=$1', [fresh.authUserId])).rejects.toMatchObject({ code: '42501' });
+    expect((await admin.query('SELECT id FROM public.users WHERE auth_user_id=$1', [fresh.authUserId])).rows).toHaveLength(0);
+  });
+
+  it('rolls back the application user if role-profile creation fails under real PostgreSQL', async () => {
+    const fresh = await actor('learner', false);
+    // This test-only trigger exists solely in the validated disposable database.
+    await admin.query(`CREATE FUNCTION public.core_test_profile_failure() RETURNS trigger LANGUAGE plpgsql AS $test$
+      BEGIN
+        IF EXISTS (SELECT 1 FROM public.users WHERE id=NEW.user_id AND auth_user_id='${fresh.authUserId}'::uuid) THEN
+          RAISE EXCEPTION 'Synthetic provisioning failure';
+        END IF;
+        RETURN NEW;
+      END; $test$;
+      CREATE TRIGGER core_test_profile_failure BEFORE INSERT ON public.learner_profiles
+      FOR EACH ROW EXECUTE FUNCTION public.core_test_profile_failure()`);
+    try {
+      await api(fresh, 'post', 'auth/register/learner', { displayName: 'Rollback learner' }).expect(503);
+      expect((await admin.query('SELECT id FROM public.users WHERE auth_user_id=$1', [fresh.authUserId])).rows).toHaveLength(0);
+    } finally {
+      await admin.query('DROP TRIGGER core_test_profile_failure ON public.learner_profiles; DROP FUNCTION public.core_test_profile_failure()');
+    }
+    await api(fresh, 'post', 'auth/register/learner', { displayName: 'Resumed rollback learner' }).expect(200);
   });
 
   it('allows Learner read/edit APIs and preserves role checks and private ownership', async () => {
@@ -158,6 +291,8 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
     const saved = await api(tutor, 'put', 'tutors/me/availability', {
       expectedRevision: current.body.availability_revision, ...range, slots: [{ startsAt: start, endsAt: end }],
     }).expect(200);
+    const publicSlots = await api(learner, 'get', `tutors/${tutorId}/availability?from=${range.from}&to=${range.to}`).expect(200);
+    expect(publicSlots.body.slots.map((slot: { id: string }) => slot.id)).toContain(saved.body.slots[0].id);
     const offering = await api(tutor, 'post', 'tutors/me/offerings', {
       disciplineId, title: 'Test fixed Tutor class', sessionMinutes: 45, feePerSessionMinor: '220000', formats: ['online'],
     }).expect(201);
@@ -175,6 +310,8 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
     await api(otherLearner, 'get', `requests/${proposal.body.id}`).expect(404);
     await api(otherLearner, 'get', `lessons/${lessons.body.data[0].id}`).expect(404);
     expect((await admin.query('SELECT status FROM public.tutor_availability_slots WHERE id=$1', [saved.body.slots[0].id])).rows[0].status).toBe('invalidated');
+    const remainingSlots = await api(learner, 'get', `tutors/${tutorId}/availability?from=${range.from}&to=${range.to}`).expect(200);
+    expect(remainingSlots.body.slots.map((slot: { id: string }) => slot.id)).not.toContain(saved.body.slots[0].id);
   });
 
   it('allows Learner class creation/cancellation without granting physical deletion or price modification', async () => {
@@ -184,6 +321,11 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
       sessionMinutes: 45, format: 'online', slots: [{ startsAt: next.toISOString(), endsAt: new Date(next.getTime() + 45 * 60000).toISOString() }],
     }).expect(201);
     expect(listing.body.feePerSessionMinor).toBe('200000');
+    const ownDetail = await api(learner, 'get', `classes/${listing.body.id}`).expect(200);
+    expect(ownDetail.body.feePerSessionMinor).toBe('200000');
+    for (const key of ['learner_id', 'user_addresses', 'email', 'phone_e164']) expect(ownDetail.body).not.toHaveProperty(key);
+    await api(otherLearner, 'get', `classes/${listing.body.id}`).expect(404);
+    await api(tutor, 'get', `classes/${listing.body.id}`).expect(404);
     await api(otherLearner, 'delete', `classes/${listing.body.id}`).expect(404);
     await api(learner, 'delete', `classes/${listing.body.id}`).expect(200);
     await api(learner, 'delete', `classes/${listing.body.id}`).expect(200);
@@ -210,6 +352,10 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
     }).expect(201);
     // Moderation is fixture preparation by the test operator, never a backend grant/API.
     await admin.query("UPDATE public.class_posts SET moderation_status='approved' WHERE id=$1", [listing.body.id]);
+    const publicDetail = await api(tutor, 'get', `classes/${listing.body.id}`).expect(200);
+    expect(publicDetail.body.feePerSessionMinor).toBe('210000');
+    const publicClasses = await api(tutor, 'get', 'classes').expect(200);
+    expect(publicClasses.body.data.map((item: { id: string }) => item.id)).toContain(listing.body.id);
     const application = await api(tutor, 'post', `classes/${listing.body.id}/applications`, {}).expect(201);
     expect(application.body.feePerSessionMinor).toBe('210000');
     await api(otherLearner, 'post', `classes/${listing.body.id}/applications/${application.body.id}/accept`, {}).expect(404);

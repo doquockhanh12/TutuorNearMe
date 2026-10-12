@@ -51,7 +51,9 @@ function createHarness() {
       : null,
   );
 
+  const updateAccountType = vi.fn().mockResolvedValue({ count: 1 });
   const tx = {
+    learner_profiles: { updateMany: updateAccountType },
     $queryRaw,
     public_users: { findUniqueOrThrow, update },
     user_addresses: { findFirst: findAddress, create: createAddress },
@@ -69,6 +71,7 @@ function createHarness() {
     record,
     mocks: {
       $queryRaw,
+      updateAccountType,
       findUniqueOrThrow,
       update,
       findAddress,
@@ -93,6 +96,18 @@ describe('LearnersService', () => {
 
   it('GET returns 404 for an unknown learner', async () => {
     await expect(h.service.getOwnProfile(OTHER_ID)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('updates the learner or parent label without changing role or adding guardian records', async () => {
+    await h.service.updateOwnProfile(USER_ID, { accountType: 'parent' });
+    expect(h.mocks.updateAccountType).toHaveBeenCalledWith({ where: { user_id: USER_ID }, data: { account_type: 'parent' } });
+    expect(h.record.role).toBe('learner');
+  });
+  it('rejects invalid account types and absent learner profile', async () => {
+    await expect(h.service.updateOwnProfile(USER_ID, { accountType: 'admin' } as never)).rejects.toMatchObject({ status: 400 });
+    h.mocks.updateAccountType.mockResolvedValue({ count: 0 });
+    await expect(h.service.updateOwnProfile(USER_ID, { accountType: 'parent' })).rejects.toMatchObject({ status: 404 });
+    expect(h.mocks.update).not.toHaveBeenCalled();
   });
 
   it('rejects a PATCH without editable fields', async () => {

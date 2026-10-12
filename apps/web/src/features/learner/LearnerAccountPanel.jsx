@@ -19,7 +19,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
     const changes = addressOnly ? { address: draft.address } : { fullName: draft.fullName, email: draft.email, phone: draft.phone, accountType: draft.accountType };
     const result = updateProfile(changes);
     if (result.error) { setError(result.error); return; }
-    setEditing(false); setNotice(addressOnly ? 'Đã lưu địa chỉ mới.' : 'Đã cập nhật thông tin cá nhân.');
+    setEditing(false); setNotice(addressOnly ? 'Đã lưu địa chỉ trong demo local.' : 'Đã cập nhật hồ sơ trong demo local.');
   };
   return <section className="learner-dashboard-panel" id={addressOnly ? 'account-address' : 'account-profile'} aria-labelledby={addressOnly ? 'address-title' : 'profile-title'}>
     <div className="learner-dashboard-section-head"><div><span className="learner-dashboard-kicker">{addressOnly ? 'KHU VỰC CỦA BẠN' : 'HỒ SƠ TÀI KHOẢN'}</span><h2 id={addressOnly ? 'address-title' : 'profile-title'}>{addressOnly ? <MapPin size={21} /> : <UserRound size={21} />}{addressOnly ? 'Địa chỉ đang sinh sống' : 'Thông tin cá nhân'}</h2></div>
@@ -39,9 +39,9 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
       <div><dt>Username</dt><dd>@{user.username}</dd></div>
     </dl>}
     {notice && <p className="learner-dashboard-success" role="status"><BadgeCheck size={18} />{notice}</p>}
-    {!addressOnly && <p className="learner-dashboard-note">Username được giữ nguyên. Thay đổi email hoặc số điện thoại sẽ bỏ trạng thái xác minh của thông tin đó.</p>}
+    {!addressOnly && <p className="learner-dashboard-note">Chỉnh sửa được lưu trong demo trên trình duyệt. Username được giữ nguyên. Thay đổi thông tin liên hệ sẽ bỏ trạng thái cũ của thông tin đó.</p>}
   </section>;
 }
 function Verification({ verified }) {
-  return <small className={`learner-dashboard-verification${verified ? ' is-verified' : ''}`}>{verified && <BadgeCheck size={14} />}{verified ? 'Đã xác minh' : 'Chưa xác minh'}</small>;
+  return <small className="learner-dashboard-verification">{verified ? 'Thông tin liên hệ demo' : 'Chưa kết nối xác minh'}</small>;
 }

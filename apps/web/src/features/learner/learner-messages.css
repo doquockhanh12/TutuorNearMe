@@ -1,0 +1,40 @@
+.learner-messages-stitch.messages-page-wrapper { height: 100dvh; max-height: 100dvh; }
+.learner-messages-stitch .stitch-header { flex: none; }
+.learner-messages-stitch .messages-container { min-height: 0; height: auto; padding: 20px 24px; gap: 20px; background: #faf8ff; }
+.learner-messages-stitch .chat-threads-sidebar { width: 300px; min-width: 240px; border: 0; border-radius: 20px; background: #fff; }
+.learner-messages-stitch .chat-thread-item { padding: 16px; border: 0; border-radius: 16px; margin: 4px 8px; width: calc(100% - 16px); }
+.learner-messages-stitch .chat-thread-item.active { background: #e2dfff; }
+.learner-messages-stitch .chat-thread-item__name { font-size: .875rem; }
+.learner-messages-stitch .chat-conversation-area { min-width: 0; border-radius: 20px; background: #fff; overflow: hidden; }
+.learner-messages-stitch .chat-conversation-header { padding: 16px; background: #fff; border-bottom: 1px solid #eaedff; }
+.learner-messages-stitch .chat-conversation-header__info h3 { font-size: 1rem; }
+.learner-messages-stitch .chat-conversation-header__user { margin-right: auto; flex: 1; }
+.learner-messages-stitch .chat-thread-item.active { border-left: 0; }
+.learner-messages-stitch .chat-conversation-header .online-dot { display: none; }
+.learner-messages-stitch .chat-safety-warning-banner { padding: 12px 16px; background: #f2f3ff; border-color: #eaedff; color: #464555; font-size: .75rem; }
+.learner-messages-stitch .chat-messages-stream { background: #faf8ff; padding: 20px; }
+.learner-messages-stitch .chat-bubble { border-radius: 16px; background: #fff; border: 1px solid #eaedff; }
+.learner-messages-stitch .chat-bubble-row.mine .chat-bubble { background: #3525cd; color: #fff; border-color: #3525cd; }
+.learner-messages-stitch .chat-bubble-row.mine .chat-bubble__time { color: #e2dfff; }
+.learner-messages-stitch .chat-input-area { padding: 16px; background: #fff; }
+.learner-messages-stitch .chat-input-form { gap: 8px; }
+.learner-messages-stitch .chat-input-form input { background: #f2f3ff; border: 0; padding: 12px; }
+.learner-messages-stitch .chat-send-btn { background: #3525cd; min-height: 44px; }
+.learner-messages-stitch .learner-chat-context { flex: 0 0 240px; align-self: flex-start; display: grid; justify-items: center; gap: 12px; background: #f2f3ff; border-radius: 20px; padding: 24px 20px; text-align: center; }
+.learner-messages-stitch .learner-chat-context h2 { margin: 0; font-size: 1rem; }
+.learner-messages-stitch .learner-chat-context p { margin: 0; color: #464555; font-size: .8rem; }
+.learner-messages-stitch .learner-chat-context .button { width: 100%; white-space: normal; }
+.learner-messages-stitch .learner-chat-context section { margin-block: 8px; text-align: left; }
+.learner-messages-stitch .learner-chat-context h3 { font-size: .9rem; }
+.learner-messages-stitch .learner-chat-context > a:not(.button) { font-size: .85rem; color: #3525cd; }
+@media (max-width: 1200px) { .learner-messages-stitch .learner-chat-context { display: none; } }
+@media (max-width: 767px) {
+  .learner-messages-stitch .messages-container { padding: 12px; gap: 0; }
+  .learner-messages-stitch .chat-threads-sidebar { width: 100%; max-width: none; min-width: 0; }
+  .learner-messages-stitch .chat-conversation-area { width: 100%; }
+  .learner-messages-stitch .chat-conversation-header__user { min-width: 0; }
+  .learner-messages-stitch .chat-conversation-header__info h3 { white-space: normal; }
+  .learner-messages-stitch .chat-messages-stream { padding: 12px; }
+  .learner-messages-stitch .chat-input-area { padding: 12px; }
+  .learner-messages-stitch .chat-send-btn { min-width: 60px; padding-inline: 10px; }
+}

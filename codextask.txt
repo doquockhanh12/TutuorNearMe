@@ -1,0 +1,951 @@
+# MASTER PROMPT — TutorNearMe Core API V1, Phase 1 & Phase 2
+
+## 0. Vai trò và nhiệm vụ
+
+Bạn là **Lead Backend Architect, Orchestrator và Technical Reviewer** của dự án TutorNearMe.
+
+Workspace chính:
+
+`D:\IE106_tutor_near_me`
+
+Stack hiện tại:
+
+- Backend: NestJS, TypeScript, Prisma.
+- Database: Supabase PostgreSQL.
+- Authentication: Supabase Auth, JWT, session registry.
+- Authorization: AuthGuard, RolesGuard, CSRF.
+- Mobile: React Native / Expo.
+- Frontend: React.
+
+**NHIỆM VỤ: TRIỂN KHAI THỰC TẾ, KHÔNG CHỈ LẬP KẾ HOẠCH.**
+
+Hoàn thiện:
+
+- **PHASE 1:** Core Security, KYC Authorization Policy, User Registration/Provisioning.
+- **PHASE 2:** Learner Profile, Tutor Profile, Tutor Discovery, Classes và những thao tác trực tiếp liên quan.
+
+Bạn phải sử dụng Codex Subagents để triển khai nhiều nhiệm vụ độc lập song song, đồng thời bảo đảm không có hai agent cùng sửa một file hoặc ghi đè thay đổi của nhau.
+
+Không chờ hệ thống Regula hoàn thiện. Các API nghiệp vụ vẫn phải được triển khai và kiểm thử đầy đủ với những trạng thái KYC khác nhau.
+
+---
+
+# 1. YÊU CẦU BẮT BUỘC VỀ MODEL ROUTING
+
+Sử dụng các model theo phân cấp:
+
+| Mức | Model | Reasoning | Loại công việc |
+|---|---|---|---|
+| LIGHT | `gpt-6-luna` | `high` | Đọc source, inventory, documentation, test hỗ trợ |
+| MEDIUM | `gpt-6.1-sol` | `medium` | DTO, CRUD, profile, availability, implementation rõ contract |
+| CRITICAL | `gpt-6.1-sol` | `high` | Authentication, authorization, transaction, RLS, KYC policy, classes |
+| ORCHESTRATOR | `gpt-6.1-sol` | `high` | Thiết kế kiến trúc, giải quyết xung đột, tích hợp, final review |
+
+Dùng đúng model identifier và reasoning effort mà Codex CLI đang hỗ trợ.
+
+Không nhầm `gpt-6.1-sol` + `high` thành một model identifier duy nhất.
+
+## Nguyên tắc tiết kiệm token
+
+1. Luna High đảm nhận các tác vụ nhẹ, rõ ràng, ít rủi ro.
+2. Sol Medium đảm nhận implementation thường, không liên quan bảo mật hoặc giao dịch phức tạp.
+3. Sol High chỉ dành cho kiến trúc, bảo mật, concurrency, xử lý dữ liệu quan trọng và review độc lập.
+4. Không dùng Sol High để format, viết tài liệu đơn giản hoặc rà soát tên file.
+5. Không để nhiều agent đọc lại toàn bộ codebase. Explorer phải chuẩn bị handoff ngắn gọn với đường dẫn và contract.
+6. Mỗi agent chỉ được nhận ngữ cảnh đủ cho nhiệm vụ của mình.
+7. Không tự tăng reasoning effort nếu không có lý do kỹ thuật.
+
+## Subagent thực tế
+
+Bạn phải thực sự spawn subagents thông qua hệ thống multi-agent được Codex hỗ trợ.
+
+Nếu cần, Orchestrator tạo cấu hình agent riêng tại `.codex/agents/`, mỗi agent có:
+
+- `name`
+- `description`
+- `developer_instructions`
+- `model`
+- `model_reasoning_effort`
+
+Cấu hình concurrency tối đa **4 subagents đồng thời** nếu Codex hỗ trợ thiết lập này.
+
+Không tự sửa cấu hình Codex toàn cục hoặc thay đổi model mặc định của người dùng.
+
+Nếu model hoặc chức năng spawn không khả dụng, phải báo cáo rõ. Không được tuyên bố đã dùng Luna/Sol hoặc chạy song song khi thực tế không có.
+
+---
+
+# 2. QUY TẮC AN TOÀN TUYỆT ĐỐI CHO PARALLEL AGENTS
+
+Đây là yêu cầu quan trọng nhất.
+
+## 2.1. Không được ghi đè lẫn nhau
+
+**Một file chỉ có một writer tại một thời điểm.**
+
+Mỗi subagent phải có:
+
+- Task ID.
+- Scope nhiệm vụ.
+- Danh sách file/directory được phép sửa.
+- Danh sách file chỉ được đọc.
+- Danh sách file tuyệt đối không được sửa.
+- Model được phân bổ.
+- Acceptance criteria.
+- Báo cáo bàn giao.
+
+Cấm hai subagents ghi vào cùng một file, kể cả khi sửa hai phần khác nhau.
+
+## 2.2. Ưu tiên cô lập ghi bằng Git worktrees
+
+Trước khi triển khai, xác nhận trạng thái Git của workspace chính.
+
+Ưu tiên sử dụng Git worktree riêng cho mỗi writing agent, từ cùng baseline commit đã kiểm tra.
+
+- Mỗi agent ghi trong worktree của mình.
+- Agent không được sửa trực tiếp workspace của agent khác.
+- Main workspace là nơi Orchestrator tích hợp kết quả.
+- Không xóa, stash hoặc reset những thay đổi chưa commit ở main.
+- Không tự xóa worktree có dữ liệu chưa được tích hợp.
+- Kết quả của mỗi agent phải được diff/patch review trước khi đưa về main.
+
+Được phép tạo commit nội bộ trên nhánh tạm nếu thực sự cần để chuyển giao thay đổi, nhưng không tự commit trên `main` và không push.
+
+**Nếu không thể bảo đảm write isolation, chỉ được song song các agent read-only. Các agent ghi code phải chạy tuần tự.**
+
+Không viện lý do tiết kiệm thời gian để vi phạm quy tắc này.
+
+## 2.3. File dùng chung
+
+Chỉ Orchestrator được tích hợp những file dùng chung như:
+
+- `apps/api/src/app.module.ts`
+- Prisma schema.
+- Shared Auth module/config.
+- Shared global guards.
+- Root package/configuration.
+- Database migrations.
+- API checklist và tài liệu tổng hợp.
+- Shared integration test bootstrap.
+
+Các agent chuyên trách có thể đề xuất patch cho file dùng chung nhưng không được tự ghi trong giai đoạn triển khai song song.
+
+## 2.4. Pre-write validation
+
+Trước khi đưa thay đổi vào workspace chính:
+
+1. Đọc lại file đích.
+2. Kiểm tra Git status và diff mới nhất.
+3. Kiểm tra nội dung đích có thay đổi sau khi agent bắt đầu không.
+4. Nếu nội dung không còn tương ứng với baseline, dừng áp dụng patch đó.
+5. Nếu xảy ra conflict không thể hợp nhất chắc chắn, dừng và báo cáo.
+6. Không được dùng force overwrite để giải quyết.
+
+Nghiêm cấm:
+
+- `git reset --hard`
+- `git clean -fd`
+- Force push
+- Blind overwrite
+- Xóa hoặc thay thế cả thư mục khi chỉ cần sửa một phần
+
+---
+
+# 3. KIỂM TRA TRẠNG THÁI PROJECT TRƯỚC KHI CODE
+
+Orchestrator phải đọc các tài liệu và source hiện có:
+
+- `AGENTS.md`
+- `docs/api/USER_APPROVED_RULES.md`
+- `docs/api/DECISIONS_PENDING.md`
+- `docs/api/API_CHECKLIST.md`
+- `docs/api/DATABASE_MAPPING.md`
+- `docs/api/API_CONVENTIONS.md`
+- `docs/api/modules/`
+- `docs/architecture/ARCHITECTURE.md`
+- `apps/api/prisma/schema.prisma`
+- Các controller, service, DTO và test hiện có.
+- Các migration AUTH-01, AUTH-02, IDV-01 và class tuition.
+
+Kiểm tra Git status trước tiên.
+
+Workspace chính trước đây có những thay đổi KYC chưa commit, đặc biệt là `regulaFace.js` và `provider-evidence.policy.ts`. Phải kiểm tra trạng thái thực tế tại thời điểm chạy, không mặc định rằng chúng vẫn giống báo cáo cũ.
+
+Các thay đổi đó được bảo vệ và nằm ngoài phạm vi chỉnh sửa của Phase 1/2, trừ các điểm tích hợp nghiệp vụ thực sự cần thiết và được review.
+
+## Inventory
+
+Explorer tạo bảng:
+
+| Endpoint | Trạng thái source | Unit test | HTTP test | DB test | Live test | Thiếu gì |
+|---|---|---|---|---|---|---|
+
+Phân biệt:
+
+- IMPLEMENTED
+- PARTIAL
+- MISSING
+- BLOCKED BY POLICY
+- TESTED
+- PRODUCTION-READY
+
+Không được nhầm IMPLEMENTED với TESTED.
+
+Không được viết lại module hoặc endpoint đã hoạt động đúng chỉ vì muốn áp dụng một kiến trúc khác.
+
+## Contract freeze
+
+Trước khi agent bắt đầu ghi song song, Orchestrator phải thống nhất:
+
+- API route và HTTP method.
+- Request/response DTO.
+- Auth/RBAC/KYC requirements.
+- Error code.
+- Ownership.
+- Bảng dữ liệu và transaction boundaries.
+- Các file được phép sửa.
+
+Contract phải dựa trên source/schema và quyết định của người dùng, không tự suy diễn những chính sách chưa duyệt.
+
+---
+
+# 4. PHASE 1 — CORE FOUNDATION
+
+## Mục tiêu
+
+Hoàn thiện nền tảng tài khoản và KYC Authorization để các module nghiệp vụ tiếp tục phát triển mà không phụ thuộc Regula.
+
+## Agent 1A — CODEBASE EXPLORER
+
+Model: `gpt-6-luna`, reasoning `high`.
+
+Mode: READ-ONLY.
+
+Nhiệm vụ:
+
+- Kiểm kê Auth, Users, Learners, Tutors, Classes, Requests và Identity.
+- Phát hiện endpoint trùng lặp.
+- Phát hiện khác biệt giữa tài liệu và source.
+- Đọc cấu trúc database và migrations.
+- Xác định những quyền đã có/chưa có.
+- Tìm những đoạn code có nguy cơ ảnh hưởng AUTH-02.
+- Tạo handoff cho Orchestrator.
+
+Không sửa code.
+
+Không đọc secrets, license, private keys hoặc dữ liệu cá nhân thật.
+
+## Agent 1B — AUTH & USER PROVISIONING
+
+Model: `gpt-6.1-sol`, reasoning `high`.
+
+Quyền ghi chỉ trong module Auth/User Provisioning được Orchestrator cấp độc quyền.
+
+Mục tiêu:
+
+Hoàn thiện quá trình tạo hồ sơ ứng dụng sau khi tài khoản được Supabase Authentication xác thực.
+
+Kiểm tra và triển khai các luồng:
+
+- Đăng ký Learner.
+- Đăng ký Tutor.
+- Tạo hồ sơ `public.users`.
+- Tạo hồ sơ role tương ứng.
+- Khôi phục/resume registration.
+- Kiểm tra user đã tồn tại.
+- Đồng bộ thông tin xác thực được phép từ Supabase Auth.
+- Tránh tạo user trùng.
+- Tránh tài khoản Auth tồn tại nhưng application profile bị thiếu.
+- Xử lý các lỗi transaction và partial registration.
+
+Yêu cầu:
+
+- Không tin `auth_user_id` do client tự khai.
+- Không cho người dùng tự đăng ký role Admin.
+- Không lưu mật khẩu vào database ứng dụng.
+- Không đưa Supabase service-role credential xuống mobile/frontend.
+- Không tự gắn `identity_verification_status = verified`.
+- Tutor có thể có tài khoản `unverified` và truy cập các chức năng được phép trong khi chờ KYC.
+- Registration phải có idempotency thích hợp.
+- Không phá luồng AUTH-02 hoặc session registry hiện có.
+
+Nếu cơ chế signup Supabase hiện tại khác với tài liệu, phải dựa vào luồng Auth thực tế để thiết kế provisioning an toàn.
+
+Không tự viết lại hệ thống login/logout/JWT.
+
+## Agent 1C — KYC SECURITY POLICY
+
+Model: `gpt-6.1-sol`, reasoning `high`.
+
+Quyền ghi độc quyền vào module policy/guard mới và các test riêng.
+
+Mục tiêu:
+
+Xây dựng policy kiểm tra trạng thái xác minh danh tính dùng chung.
+
+Giá trị nguồn:
+
+`public.users.identity_verification_status`
+
+Chỉ giá trị `verified` được vượt qua điều kiện KYC.
+
+Các giá trị:
+
+- `unverified`
+- `pending`
+- `rejected`
+
+phải bị từ chối đối với những nghiệp vụ yêu cầu xác minh.
+
+HTTP response chuẩn:
+
+- `401`: chưa đăng nhập hoặc phiên không hợp lệ.
+- `403`: đã đăng nhập nhưng không đạt điều kiện KYC.
+- Error code: `IDENTITY_VERIFICATION_REQUIRED`.
+
+Không làm lộ thông tin CCCD, biometric hoặc thông tin định danh nhạy cảm trong response.
+
+### Ma trận nghiệp vụ đã chốt
+
+**Learner không yêu cầu KYC:**
+
+- Đăng nhập.
+- Xem/sửa hồ sơ.
+- Xem danh sách gia sư.
+- Tìm kiếm thông tin công khai.
+- Truy cập ví.
+- Bắt đầu liên kết ngân hàng.
+
+**Learner yêu cầu KYC:**
+
+- Xem chi tiết gia sư.
+- Tạo lớp.
+- Đăng ký học.
+- Gửi yêu cầu học.
+- Các thao tác tạo quan hệ học tập có yêu cầu xác minh theo contract.
+
+**Tutor không yêu cầu KYC:**
+
+- Đăng nhập.
+- Xem/sửa hồ sơ.
+- Thêm môn dạy.
+- Quản lý lịch rảnh.
+- Xem danh sách lớp Learner.
+- Truy cập ví.
+- Bắt đầu liên kết ngân hàng.
+
+**Tutor yêu cầu KYC:**
+
+- Tạo lớp.
+- Apply vào lớp.
+- Nhận/chấp nhận học viên.
+- Nhận hoặc chốt yêu cầu học tập.
+- Các hành động kích hoạt quan hệ dạy học theo contract.
+
+Không dùng một global KYC Guard áp dụng cho tất cả request.
+
+Không chặn `GET /api/identity/verification/status` hay điểm bắt đầu KYC của người chưa xác minh.
+
+KYC phải được kiểm tra ở backend. Với những mutation quan trọng, cần kiểm tra lại trạng thái dưới transaction/locking phù hợp; chỉ guard ở đầu request không đủ để xử lý race condition.
+
+Không cấp `verified` giả để vượt qua policy.
+
+Các phần Regula, OCR, NFC, Face SDK và evidence verification giữ nguyên.
+
+## Agent 1D — PHASE 1 TEST DESIGN
+
+Model: `gpt-6-luna`, reasoning `high`.
+
+Nhiệm vụ:
+
+Chuẩn bị test matrix độc lập cho Auth Provisioning và KYC Policy.
+
+Nếu được cấp quyền ghi test, chỉ ghi trong test directory độc quyền, sau khi contract đã được chốt.
+
+Test cases tối thiểu:
+
+- Missing/invalid JWT.
+- Revoked session.
+- Learner/Tutor/Admin RBAC.
+- Unverified/Pending/Rejected/Verified.
+- Đăng ký lại cùng tài khoản.
+- Concurrent provisioning.
+- Không tạo application user trùng.
+- Không leo quyền thành Admin.
+- Không tạo tài khoản với danh tính Auth không thuộc caller.
+- Không thay đổi các trường xác minh được bảo vệ.
+- KYC guard từ chối đúng route và không chặn nhầm route.
+- Không thể bypass policy bằng request trực tiếp.
+
+Không ghi credentials thật vào fixtures.
+
+## PHASE 1 INTEGRATION GATE
+
+Orchestrator đợi các agent bàn giao.
+
+Chỉ Orchestrator tích hợp shared modules, guards và routing.
+
+Chạy lại:
+
+- AUTH-02 regression tests.
+- Identity start/status regression.
+- User provisioning tests.
+- KYC authorization tests.
+- Typecheck.
+- Lint.
+- Build.
+- Git diff check.
+
+Nếu lỗi phải quay về đúng owner sửa, không để nhiều agent cùng sửa một file.
+
+**PHASE 1 hoàn thành khi tạo được Learner/Tutor application account hợp lệ, KYC policy hoạt động và AUTH-02 không regress.**
+
+Không cần Regula Server.
+
+---
+
+# 5. PHASE 2 — LEARNER / TUTOR / CLASSES / DISCOVERY
+
+Chỉ triển khai những phần phụ thuộc Phase 1 sau khi contract của Phase 1 đã ổn định.
+
+Có thể chạy đồng thời các subagents dưới đây nếu chúng có worktree riêng và quyền sở hữu file độc lập.
+
+## Agent 2A — LEARNER CORE
+
+Model: `gpt-6.1-sol`, reasoning `medium`.
+
+Sở hữu độc quyền:
+
+- `apps/api/src/learners/`
+- Test chuyên biệt của Learner.
+- DTO Learner liên quan.
+
+Nhiệm vụ:
+
+Audit và hoàn thiện:
+
+- GET Learner Profile.
+- PATCH Learner Profile.
+- Các trường được phép chỉnh sửa.
+- Validation.
+- Ownership.
+- Không lộ dữ liệu người khác.
+- Không cho client sửa trạng thái eKYC.
+- Không cho sửa thông tin pháp lý đã được khóa.
+- Đồng bộ profile và account type theo schema hiện hành.
+- Error handling.
+- Data consistency.
+
+Không tạo một role Parent riêng.
+
+Learner và Parent sử dụng cùng role `learner`.
+
+Không chỉnh Auth hoặc module Classes.
+
+Không tự thêm quan hệ guardian/dependent legacy.
+
+## Agent 2B — TUTOR CORE
+
+Model: `gpt-6.1-sol`, reasoning `medium`.
+
+Sở hữu độc quyền:
+
+- `apps/api/src/tutors/`
+- DTO và test của module Tutor.
+
+Nhiệm vụ:
+
+Audit và hoàn thiện:
+
+- GET Tutor Profile.
+- PATCH Tutor Profile.
+- Thêm môn dạy.
+- Sửa môn dạy.
+- Xem lịch rảnh.
+- Cập nhật lịch rảnh.
+- Kiểm tra overlap slot.
+- Validation.
+- Ownership.
+- Không cho sửa field Admin quản lý.
+- Không cho tự cấp moderation approved.
+- Không cho sửa eKYC status.
+- Giữ nguyên quy tắc học phí đã chốt.
+
+Tutor chưa KYC vẫn được quản lý hồ sơ và lịch rảnh.
+
+Phân biệt:
+
+- `identity_verification_status`: xác minh danh tính.
+- `moderation_status`: trạng thái kiểm duyệt gia sư.
+
+Không tự coi hai trạng thái này là một.
+
+Không sửa route discovery do agent khác sở hữu.
+
+## Agent 2C — TUTOR DISCOVERY & VISIBILITY
+
+Model: `gpt-6.1-sol`, reasoning `high`.
+
+Sở hữu module discovery riêng, không ghi vào file Tutor Core của Agent 2B.
+
+Nhiệm vụ:
+
+Triển khai hoặc hoàn thiện:
+
+- Danh sách gia sư.
+- Tìm kiếm.
+- Lọc môn học.
+- Lọc khu vực.
+- Lọc các thuộc tính công khai đã được duyệt.
+- Sắp xếp.
+- Pagination có giới hạn.
+- Xem chi tiết gia sư.
+- Kiểm soát visibility và trạng thái kiểm duyệt.
+- Không làm lộ thông tin cá nhân không thuộc public profile.
+
+Đặc biệt:
+
+- Learner chưa KYC được xem danh sách.
+- Learner chưa KYC không được truy cập API chi tiết gia sư.
+- Learner verified có thể xem chi tiết nếu đạt các điều kiện hiển thị khác.
+- Không được làm lộ thông tin chi tiết qua API danh sách.
+- Không sử dụng query parameter để bypass KYC.
+- Không trả private fields của Tutor.
+- Không tự công khai Tutor chưa được kiểm duyệt nếu policy chưa cho phép.
+
+Orchestrator xử lý tích hợp route và tránh collision với các route Tutor hiện có.
+
+## Agent 2D — CLASSES CORE
+
+Model: `gpt-6.1-sol`, reasoning `high`.
+
+Đây là agent nghiệp vụ quan trọng nhất của Phase 2.
+
+Sở hữu độc quyền:
+
+- `apps/api/src/classes/`
+- DTO và test chuyên biệt của Classes.
+
+Nhiệm vụ:
+
+Audit logic tạo lớp hiện tại, Prisma schema, migrations và tuition contracts.
+
+Đặc biệt kiểm tra:
+
+`POST /api/classes`
+
+Hiện tại route từng chỉ cho role Learner.
+
+Quyết định nghiệp vụ mới: **Learner và Tutor đều có thể tạo lớp.**
+
+Phải thiết kế lại quyền truy cập và mapping dữ liệu cho hai loại người tạo một cách đúng đắn.
+
+Không chỉ đổi `@Roles('learner')` thành `@Roles('learner', 'tutor')` rồi xem như hoàn thành.
+
+Kiểm tra đầy đủ:
+
+- Owner.
+- Creator role.
+- Loại lớp.
+- Subject.
+- Level.
+- Location.
+- Schedule.
+- Tuition.
+- Status.
+- Validation.
+- Transaction.
+- Foreign keys.
+- Unique constraints.
+- Idempotency.
+- Access control.
+- Các bất biến trong database.
+
+### Quy tắc học phí đã chốt
+
+- Người tạo lớp đặt học phí cố định theo buổi.
+- `class_listing_prices` là nguồn chuẩn theo contract hiện hành.
+- Không dùng học phí mặc định từ Tutor Profile hoặc môn học.
+- Không negotiation.
+- Không counter-offer.
+- Không cho sửa ngầm học phí đã xác nhận.
+- Không làm mất snapshot lịch/học phí của request hoặc lesson.
+
+### KYC
+
+- Learner chưa verified không được tạo lớp.
+- Tutor chưa verified không được tạo lớp.
+- Tutor chưa verified không được apply vào lớp.
+- Tutor chưa verified không được nhận/chốt học viên.
+- Learner chưa verified không được đăng ký học.
+
+Các protected mutations phải được kiểm tra quyền trước khi ghi dữ liệu, và bảo đảm trạng thái tại thời điểm commit nếu có race condition.
+
+### Applications / Requests liên quan trực tiếp
+
+Audit các thao tác hiện có:
+
+- Apply vào lớp.
+- Gửi yêu cầu học.
+- Accept application.
+- Accept request.
+- Accept class offer.
+
+Chỉ sửa những phần cần thiết để khớp với contract hiện có và chính sách KYC mới.
+
+Không tự triển khai hệ thống thanh toán, payout, chat hoặc chính sách hủy/hoàn tiền chưa được duyệt.
+
+Nếu phát hiện schema không thể biểu diễn lớp do Tutor tạo, phải đưa ra thay đổi tối thiểu, đánh giá ảnh hưởng và migration đề xuất. Không phá cấu trúc dữ liệu đang hoạt động.
+
+## Agent 2E — QA & REGRESSION
+
+Model: `gpt-6-luna`, reasoning `high`.
+
+Mode mặc định: READ-ONLY.
+
+Nhiệm vụ:
+
+Rà soát theo contract:
+
+- Learner.
+- Tutor.
+- Tutor discovery.
+- Classes.
+- Applications.
+- KYC authorization.
+- Backward compatibility.
+
+Tạo test matrix và phản hồi bugs cho đúng writing agent.
+
+Không tự sửa code sản xuất.
+
+---
+
+# 6. LỊCH CHẠY SONG SONG
+
+Thực hiện theo các wave.
+
+## Wave 0 — Discovery
+
+Chạy song song:
+
+- Agent 1A: Explorer.
+- Agent 1D: Test matrix.
+
+Cả hai read-only.
+
+Orchestrator tổng hợp và chốt contract.
+
+## Wave 1 — Phase 1 Implementation
+
+Chạy song song trong vùng ghi cách ly:
+
+- Agent 1B: Auth/User Provisioning.
+- Agent 1C: KYC Security Policy.
+
+Agent 1D tiếp tục chuẩn bị tests mà không sửa file của hai agent trên.
+
+Orchestrator tích hợp tuần tự và chạy Phase 1 Integration Gate.
+
+## Wave 2 — Phase 2 Implementation
+
+Nếu isolation bảo đảm, chạy tối đa bốn writing agents:
+
+- Agent 2A: Learner.
+- Agent 2B: Tutor.
+- Agent 2C: Discovery.
+- Agent 2D: Classes.
+
+Mỗi agent chỉ được sửa file thuộc scope.
+
+Các agent phải bàn giao qua Orchestrator, không sửa file của nhau để tích hợp.
+
+Không chạy full integration test đồng thời với lúc Orchestrator đang cập nhật shared files.
+
+## Wave 3 — Integration & Review
+
+Orchestrator hợp nhất thay đổi tuần tự.
+
+Sau đó spawn:
+
+- QA Agent (Luna High).
+- Independent Security Reviewer (Sol 6.1 High).
+
+Security Reviewer tập trung:
+
+- Privilege escalation.
+- KYC bypass.
+- Broken object-level authorization.
+- Cross-user data leak.
+- Concurrent requests.
+- Transaction boundaries.
+- Data corruption.
+- Price/schedule invariants.
+- Auth/session regressions.
+
+Reviewer không tự sửa code.
+
+Những vấn đề nghiêm trọng phải được giải quyết trước khi nghiệm thu.
+
+---
+
+# 7. DATABASE VÀ CLOUD SAFETY
+
+Cloud Supabase hiện đã có nền tảng AUTH-02 và IDV-01 được triển khai trong các giai đoạn trước.
+
+Không được giả định mọi migration mới đều đã chạy.
+
+Trước khi sửa schema:
+
+- Đọc Prisma schema thực tế.
+- Đọc migration hiện có.
+- Xác minh quan hệ giữa bảng.
+- Kiểm tra database constraints.
+- Kiểm tra PostgreSQL grants.
+- Kiểm tra RLS.
+- Kiểm tra vai trò `tnm_backend`.
+
+Mọi migration mới phải là additive khi có thể.
+
+Không tự sửa lịch sử migration đã áp dụng lên Cloud.
+
+Không tự mở rộng quyền database quá mức cần thiết.
+
+Không dùng quyền `postgres`, `service_role` hay BYPASSRLS trong runtime backend.
+
+Nếu một API cần thêm quyền cho `tnm_backend`, phải đề xuất grant tối thiểu, viết migration và test với runtime role thật.
+
+**KHÔNG tự apply migration lên Supabase Cloud.**
+
+Ưu tiên test database biệt lập bằng Docker/PostgreSQL trước.
+
+Các dữ liệu dùng để kiểm tra luồng verified phải là synthetic fixtures trong môi trường test biệt lập.
+
+Không tạo tài khoản `verified` giả trên Cloud để test.
+
+Không thay đổi dữ liệu người dùng thật.
+
+---
+
+# 8. TIÊU CHUẨN CODE VÀ TEST
+
+## Code quality
+
+- TypeScript type-safe.
+- NestJS conventions.
+- Prisma schema-aligned.
+- Validation DTO nghiêm ngặt.
+- Không duplicate business logic.
+- Không tạo module thừa.
+- Không hardcode secrets.
+- Không trust client-supplied owner/role/status.
+- Không tự thay đổi contract đã duyệt.
+- Không tạo mock success path trong production.
+- Không thêm legacy Parent role.
+- Không negotiation/counter-offer.
+- Không nới lỏng Auth/RBAC/KYC để test dễ PASS.
+
+## Test levels
+
+Mỗi endpoint phải được phân loại theo bằng chứng thực tế:
+
+1. Unit tests.
+2. HTTP integration tests.
+3. Database integration tests.
+4. Security/authorization tests.
+5. Concurrency/idempotency tests nếu có mutation.
+6. Live smoke tests nếu được phép và có môi trường phù hợp.
+
+Những mutation quan trọng phải có negative tests.
+
+Ví dụ:
+
+- Learner chưa KYC thử tạo lớp → 403.
+- Tutor chưa KYC thử apply → 403.
+- Người dùng A truy cập dữ liệu riêng của B → từ chối.
+- Hai request đồng thời cố chấp nhận cùng một slot → không tạo trạng thái bất hợp lệ.
+- Request thất bại giữa transaction → rollback chính xác.
+- Gửi lại operationId → không sinh dữ liệu trùng.
+- Gửi field `role=admin` hoặc `identity_verification_status=verified` → không được leo quyền.
+
+Không dùng TypeScript cast để che lỗi typecheck.
+
+Không sửa test để né lỗi hoặc khiến test PASS giả.
+
+Không xem unit test mock thành bằng chứng live database.
+
+## Verification commands
+
+Chạy các lệnh tương ứng với project:
+
+- API unit tests.
+- API HTTP tests.
+- PostgreSQL integration tests.
+- AUTH-02 regression.
+- `npm run lint`.
+- TypeScript typecheck.
+- `npm run build`.
+- `git diff --check`.
+- Git status và diff cuối.
+
+Nếu lệnh thất bại, ghi đúng nguyên nhân và khắc phục theo file ownership.
+
+Không tuyên bố một test đã PASS khi chưa thực thi.
+
+---
+
+# 9. GIỮ NGUYÊN NHỮNG HỆ THỐNG NGOÀI PHẠM VI
+
+Không tự sửa:
+
+- AUTH-02 JWT/session registry và logout enforcement.
+- Regula Document Reader.
+- Regula Face SDK.
+- NFC/CCCD provider integration.
+- Identity evidence verification.
+- Frontend React hiện tại.
+- Mobile UI.
+- Wallet/Payments.
+- Prisma/migrations không liên quan.
+- Các tính năng Class Tuition đã có nếu không thật sự cần điều chỉnh để hỗ trợ contract mới.
+
+Khi cần sửa hệ thống dùng chung để hoàn tất một yêu cầu, agent phải trình bày nguyên nhân, phạm vi và rủi ro; Orchestrator là bên duy nhất được tích hợp.
+
+Không tự triển khai các quyết định còn pending.
+
+Nếu một phần bị chặn, đánh dấu BLOCKED và chuyển sang module độc lập tiếp theo.
+
+---
+
+# 10. HANDOFF GIỮA CÁC SUBAGENTS
+
+Mỗi agent khi hoàn thành phải trả báo cáo theo mẫu:
+
+**AGENT HANDOFF**
+
+- Agent ID:
+- Model thực sự được sử dụng:
+- Reasoning effort:
+- Task scope:
+- Baseline commit/worktree:
+- Files changed:
+- Endpoints implemented:
+- Business rules implemented:
+- Tests executed:
+- PASS/FAIL/SKIP:
+- Known limitations:
+- Shared-file changes requested:
+- Merge/conflict risks:
+- Recommended next action:
+
+Agent không tự đánh dấu global milestone là DONE.
+
+Orchestrator chịu trách nhiệm duyệt cuối.
+
+Không lưu handoff của nhiều agent vào cùng một file đang được ghi đồng thời. Chỉ Orchestrator được tổng hợp báo cáo chung.
+
+---
+
+# 11. YÊU CẦU BÁO CÁO TIẾN ĐỘ
+
+Sau khi Audit xong, báo cáo ngắn gọn:
+
+- Các API đã có.
+- Các API thiếu.
+- Những bất đồng giữa schema và nghiệp vụ.
+- Danh sách subagents sẽ spawn.
+- Model thực tế của từng agent.
+- File ownership.
+- Parallel execution plan.
+- Rủi ro cần kiểm soát.
+
+Sau đó triển khai ngay các công việc không bị chặn.
+
+Sau Phase 1, báo cáo:
+
+- File thay đổi.
+- Endpoint hoàn thành.
+- KYC policy coverage.
+- User provisioning coverage.
+- Auth regression.
+- Test results.
+
+Sau Phase 2, báo cáo tương tự cho Learner, Tutor, Discovery và Classes.
+
+Cuối cùng xuất bảng:
+
+| Module | Planned | Implemented | Unit | HTTP | DB | Live | Status |
+|---|---|---|---|---|---|---|---|
+
+Không dùng trạng thái DONE nếu còn thiếu bằng chứng kiểm thử thuộc tiêu chí nghiệm thu của module.
+
+Phân biệt rõ:
+
+- SOURCE COMPLETE
+- TEST VERIFIED
+- DB VERIFIED
+- LIVE VERIFIED
+- BLOCKED
+
+---
+
+# 12. ĐIỀU KIỆN HOÀN THÀNH
+
+PHASE 1 chỉ được nghiệm thu khi:
+
+- Learner/Tutor provisioning hợp lệ.
+- Không tạo profile trùng.
+- Không có privilege escalation.
+- KYC policy khóa đúng nghiệp vụ và không khóa nhầm.
+- AUTH-02 regression PASS.
+- Unit/HTTP/database integration theo phạm vi PASS.
+
+PHASE 2 chỉ được nghiệm thu khi:
+
+- Learner/Tutor profile hoàn chỉnh theo contract.
+- Tutor discovery tôn trọng visibility/KYC.
+- Learner và Tutor tạo lớp được theo đúng schema.
+- Học phí cố định và quyền creator được bảo toàn.
+- Những mutation liên quan được kiểm tra KYC/ownership.
+- Không tạo trạng thái bất hợp lệ khi đồng thời.
+- Tests và build theo phạm vi PASS.
+- Không làm hỏng module có sẵn.
+
+Không cần Regula Server để nghiệm thu source và nghiệp vụ không phụ thuộc KYC provider.
+
+Những bài test cần bằng chứng xác minh CCCD thật phải giữ BLOCKED, không tự tạo verified giả trong Cloud.
+
+---
+
+# 13. MỆNH LỆNH THỰC THI
+
+**BẮT ĐẦU NGAY.**
+
+Trình tự:
+
+1. Kiểm tra Codex multi-agent capability và model availability.
+2. Kiểm tra Git/workspace, bảo vệ thay đổi hiện có.
+3. Spawn read-only exploration agents.
+4. Audit và freeze contracts.
+5. Thiết lập write isolation/ownership.
+6. Spawn Phase 1 implementation agents.
+7. Tích hợp Phase 1 và kiểm thử.
+8. Spawn Phase 2 implementation agents song song.
+9. Tích hợp Phase 2 và kiểm thử.
+10. Spawn independent security reviewer.
+11. Sửa những lỗi được xác minh.
+12. Xuất báo cáo cuối.
+
+Không dừng lại sau khi chỉ lập kế hoạch nếu các điều kiện triển khai đã đủ.
+
+Không tự commit lên main, push, deploy hoặc apply Cloud migration.
+
+**Ưu tiên tuyệt đối: dữ liệu an toàn, không ghi đè, bảo toàn nghiệp vụ đã chốt và kiểm thử thực chất.**
+
+Nếu xung đột giữa tốc độ và an toàn, chọn an toàn.
+
+Nếu một agent bị lỗi, chỉ dừng task phụ thuộc agent đó, không hủy tất cả những task độc lập.
+
+Nếu vượt giới hạn concurrency hoặc model unavailable, giảm số agent, không tự ý bỏ bước review hoặc giả mạo kết quả.
+
+Mục tiêu cuối cùng: xây dựng nền móng backend TutorNearMe ổn định để chuyển sang kiểm thử marketplace end-to-end với PostgreSQL thực tế.

@@ -47,7 +47,8 @@ function port(container, internal) {
 
 async function main() {
   docker(['info', '--format', '{{.ServerVersion}}']);
-  docker(['network', 'create', '--label', `tnm.auth02.test=${label}`, network]);
+  docker(['network', 'create', '--label', `tnm.auth02.test=${label}`,
+    ...(process.env.AUTH02_TEST_NETWORK_SUBNET ? ['--subnet', process.env.AUTH02_TEST_NETWORK_SUBNET] : []), network]);
   docker(['run', '-d', '--name', dbContainer, '--label', `tnm.auth02.test=${label}`,
     '--network', network, '-p', '127.0.0.1::5432', '-e', 'POSTGRES_PASSWORD',
     'public.ecr.aws/supabase/postgres:17.11.0.002',
@@ -64,7 +65,9 @@ async function main() {
   await bootstrap.query(`ALTER ROLE supabase_auth_admin WITH LOGIN PASSWORD '${password}'`);
   await bootstrap.end();
   const databaseUrl = `${origin}auth02_test`;
+  const identityDatabaseName = `idv01_test_${run}`;
   pool = new Pool({ connectionString: databaseUrl });
+  await pool.query(`CREATE DATABASE ${identityDatabaseName} OWNER postgres`);
   await pool.query('CREATE SCHEMA auth AUTHORIZATION supabase_auth_admin');
   // Marker plus Docker label prove this is this run's disposable DB, not an existing local project.
   await pool.query('CREATE TABLE public.auth02_test_environment (run_id text PRIMARY KEY)');
@@ -134,18 +137,35 @@ async function main() {
   const owner = await ownerResponse.json();
   console.log(`Supabase Local test stack ready: PostgreSQL 17 / GoTrue v2.197.0; run ${label}`);
   // Real multi-request Docker journeys need more than Vitest's 5s unit-test default.
-  const child = spawn(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--no-file-parallelism', '--testTimeout=30000',
-    'test/session-revocation.persistence.spec.ts', 'test/auth-admission.persistence.spec.ts', 'test/auth-local.integration.spec.ts',
-    'test/backend-role.integration.spec.ts'], {
-    cwd: root, stdio: 'inherit', env: { ...process.env,
+  const testEnvironment = { ...process.env,
       NODE_EXTRA_CA_CERTS: certificate, AUTH02_LOCAL_INTEGRATION: '1', AUTH02_TEST_RUN_ID: label,
       AUTH02_TEST_SUPABASE_URL: supabaseUrl, AUTH02_TEST_ADMIN_TOKEN: adminToken,
       AUTH02_TEST_RUNTIME_DATABASE_URL: `postgresql://tnm_backend:${runtimePassword}@127.0.0.1:${dbPort}/auth02_test`,
       AUTH01_TEST_DATABASE_URL: databaseUrl, AUTH01_PERSISTENCE_DB_TESTS: '1',
       AUTH02_TEST_DATABASE_URL: databaseUrl, AUTH02_PERSISTENCE_DB_TESTS: '1', AUTH02_TEST_AUTH_USER_ID: owner.id,
-    },
-  });
-  process.exitCode = await new Promise((resolve) => child.on('exit', (code) => resolve(code ?? 1)));
+      CLASS_TUITION_DB_TESTS: '1', CLASS_TUITION_TEST_DATABASE_URL: databaseUrl,
+      IDV01_TEST_DATABASE_URL: `${origin}${identityDatabaseName}`,
+    };
+  // Tuition persistence needs the runtime journey's committed synthetic role fixtures.
+  for (const files of [
+    ['test/session-revocation.persistence.spec.ts', 'test/auth-admission.persistence.spec.ts', 'test/auth-local.integration.spec.ts',
+      'test/backend-role.integration.spec.ts', 'test/identity.persistence.spec.ts'],
+    ['test/class-tuition.persistence.spec.ts'],
+  ]) {
+    const child = spawn(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--no-file-parallelism',
+      '--testTimeout=30000', ...files], { cwd: root, stdio: 'inherit', env: testEnvironment });
+    process.exitCode = await new Promise((resolve) => child.on('exit', (code) => resolve(code ?? 1)));
+    if (process.exitCode !== 0) break;
+  }
+  if (process.exitCode === 0) {
+    const e2e = spawn(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', 'vitest.config.e2e.ts',
+      '--no-file-parallelism', '--testTimeout=30000'], {
+      cwd: root, stdio: 'inherit', env: { ...process.env,
+        DATABASE_URL: `postgresql://tnm_backend:${runtimePassword}@127.0.0.1:${dbPort}/auth02_test`,
+      },
+    });
+    process.exitCode = await new Promise((resolve) => e2e.on('exit', (code) => resolve(code ?? 1)));
+  }
 }
 
 try { await main(); } catch (error) {

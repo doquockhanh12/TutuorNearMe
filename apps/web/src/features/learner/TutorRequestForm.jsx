@@ -1,4 +1,4 @@
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, Clock3, X } from 'lucide-react';
 import {
   useEffect,
   useRef,
@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom';
 
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { classOperation } from './learnerClassForm.js';
 
 import {
   concreteScheduleLabel,
@@ -86,6 +87,7 @@ const choices = (items) =>
 
 export default function TutorRequestForm({
   tutor,
+  sessionMinutes,
   selection,
   onToggle,
   onRemoveRange,
@@ -106,6 +108,7 @@ export default function TutorRequestForm({
     useState(false);
 
   const goalRef = useRef(null);
+  const operation = useRef(null);
 
   const ranges = selection.proposals;
 
@@ -270,7 +273,7 @@ export default function TutorRequestForm({
       })
     );
 
-    const result = createRequest({
+    const payload = {
         tutorId: tutor.id,
 
         subjects:
@@ -302,7 +305,9 @@ export default function TutorRequestForm({
           goal.trim(),
 
         status: 'pending',
-    });
+    };
+    operation.current = classOperation(operation.current, payload);
+    const result = createRequest({ ...payload, operationId: operation.current.id });
 
     if (result.error) { setSubmitError(result.error); return; }
     navigate(`/requests/${result.id}`);
@@ -319,17 +324,18 @@ export default function TutorRequestForm({
       onSubmit={submit}
       noValidate
     >
-      <span className="eyebrow">
-        BẮT ĐẦU KẾT NỐI
-      </span>
+      <div className="profile-request__rate">
+        <span>Học phí minh họa</span>
+        <strong>{new Intl.NumberFormat('vi-VN').format(tutor.price)}đ <small>/ buổi</small></strong>
+        <span><Clock3 size={15} aria-hidden="true" /> {sessionMinutes} phút / buổi</span>
+      </div>
 
       <h2>
         Gửi yêu cầu học
       </h2>
 
       <p>
-        Các lựa chọn trong hồ sơ tự cập
-        nhật ở đây. Bạn không cần nhập lại.
+        Môn học, lịch và hình thức bạn chọn tự cập nhật ở đây.
       </p>
 
       <SelectedGroup
@@ -525,10 +531,7 @@ export default function TutorRequestForm({
       </button>
 
       <small>
-        Yêu cầu demo được lưu trong trình
-        duyệt. Các khung giờ là thời gian
-        bạn đề xuất, chưa phải lịch học
-        được xác nhận.
+        Yêu cầu DEMO được lưu trong trình duyệt, chưa gửi tới API. Gửi yêu cầu thật cần xác minh danh tính bởi máy chủ; lịch đề xuất chưa phải lịch đã xác nhận.
       </small>
     </form>
   );

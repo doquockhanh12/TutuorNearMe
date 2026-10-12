@@ -22,6 +22,7 @@ import {
 } from './auth-session.service.js';
 import { SignInDto } from './dto/sign-in.dto.js';
 import { LogoutAllDto } from './dto/logout-all.dto.js';
+import { Provisioning } from './provisioning/provisioning.decorator.js';
 import { Public } from './public.decorator.js';
 import { SessionRevocationService } from './session-revocation.service.js';
 import { SessionValidityService } from './session-validity.service.js';
@@ -48,6 +49,19 @@ export class AuthController {
     return {
       csrfToken: this.cookies.issueCsrf(response, { kind: 'anonymous' }),
     };
+  }
+
+  @Provisioning()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Get('register/csrf')
+  getRegistrationCsrf(
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    if (!request.provisioningAuth) throw new UnauthorizedException();
+    return { csrfToken: this.cookies.issueCsrf(response, {
+      kind: 'authenticated', sessionId: request.provisioningAuth.sessionId,
+    }) };
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })

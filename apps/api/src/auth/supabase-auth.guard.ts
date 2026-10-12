@@ -11,6 +11,8 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 
+import { IS_PROVISIONING_KEY } from './provisioning/provisioning.decorator.js';
+import type { ProvisioningPrincipal } from './provisioning/provisioning.types.js';
 import { UsersService } from '../users/users.service.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 import type { AppRole } from './roles.decorator.js';
@@ -41,6 +43,7 @@ export interface AuthPrincipal {
 export type AuthenticatedRequest = Request & {
   cookies?: Record<string, unknown>;
   auth?: AuthPrincipal;
+  provisioningAuth?: ProvisioningPrincipal;
 };
 
 interface AccessCredential {
@@ -73,7 +76,10 @@ export class SupabaseAuthGuard implements CanActivate {
         ],
       );
 
-    if (isPublic) {
+    const isProvisioning = this.reflector.getAllAndOverride<boolean>(
+      IS_PROVISIONING_KEY, [context.getHandler(), context.getClass()],
+    );
+    if (isPublic && !isProvisioning) {
       return true;
     }
 
@@ -90,6 +96,7 @@ export class SupabaseAuthGuard implements CanActivate {
     // Never retain an authentication principal
     // that was not established by this request.
     delete request.auth;
+    delete request.provisioningAuth;
 
     /**
      * Step 1: Extract exactly one credential.
@@ -133,10 +140,20 @@ export class SupabaseAuthGuard implements CanActivate {
      * If the database check fails, access must
      * not be granted.
      */
-    await this.sessionValidity.assertSession({
+    const session = {
       authUserId: verified.authUserId,
       sessionId: verified.sessionId,
-    });
+    };
+    if (isProvisioning) {
+      await this.sessionValidity.assertRegisteredSession(session);
+    } else {
+      await this.sessionValidity.assertSession(session);
+    }
+
+    if (isProvisioning) {
+      request.provisioningAuth = { ...verified, authTransport: credential.transport, accessToken: credential.token };
+      return true;
+    }
 
     /**
      * Step 4: Authoritative application account.

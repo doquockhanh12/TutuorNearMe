@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassesService } from '../src/classes/classes.service.js';
@@ -17,7 +18,10 @@ describe('creator-owned tuition HTTP boundary', () => {
   const acceptApplication = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'accepted', feePerSessionMinor: '220000' });
   const acceptOffer = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'accepted', feePerSessionMinor: '220000' });
   const subject = vi.fn().mockResolvedValue({ subjectId: OTHER_ID });
-  const post = (path: string, body: object) => request(app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').send(body);
+  const post = (path: string, body: object) => request(app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').send(
+    ['/api/classes', '/api/tutors/me/offerings', '/api/requests', '/api/commercial-offers'].includes(path)
+      ? { operationId: randomUUID(), ...body } : body,
+  );
   const classBody = { disciplineId: OTHER_ID, title: 'Class', learningGoal: 'Learn', sessionMinutes: 45,
     feePerSessionMinor: '220000', format: 'online', slots: [{ startsAt: '2030-10-15T10:00:00Z', endsAt: '2030-10-15T10:45:00Z' }] };
   beforeAll(async () => {
@@ -53,7 +57,7 @@ describe('creator-owned tuition HTTP boundary', () => {
   });
   it('Tutor cannot create a Learner class', async () => {
     h.identity.role = 'tutor';
-    expect((await post('/api/classes', classBody)).status).toBe(403);
+    expect((await post('/api/classes', classBody)).status).toBe(400);
     expect(createClass).not.toHaveBeenCalled();
   });
   it('Tutor creates a class with its own required tuition', async () => {

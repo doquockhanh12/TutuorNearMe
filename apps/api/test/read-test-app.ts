@@ -23,14 +23,14 @@ export function project(row: Record<string, any>, select: Record<string, any>): 
 }
 
 export async function createReadTestApp() {
-  const identity = { role: 'learner', status: 'active' };
+  const identity = { role: 'learner', status: 'active', identity_verification_status: 'verified' };
   const profile = { id: USER_ID, role: 'learner', full_name: 'Self', display_name: 'Self',
     email: 'self@test.invalid', phone_e164: null, user_addresses: [], learner_profiles: null,
     auth_user_id: OTHER_ID, legal_name: 'private', metadata: { secret: 'private' } };
   const db = {
     sessions: { findUnique: vi.fn().mockResolvedValue({ user_id: OTHER_ID, not_after: null }) },
     public_users: { findUnique: vi.fn(({ where, select }) => where.auth_user_id
-      ? { id: USER_ID, ...identity } : where.id === USER_ID ? project(profile, select) : null) },
+      ? { id: USER_ID, ...identity } : where.id === USER_ID ? project({ ...profile, ...identity }, select) : null) },
     tutor_profiles: { findUnique: vi.fn().mockResolvedValue(null) },
     tutoring_requests: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn().mockResolvedValue(null) },
     lessons: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn().mockResolvedValue(null) },

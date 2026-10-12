@@ -40,7 +40,7 @@ export class LearnersService {
     const displayName = input.displayName?.replace(/\s+/g, ' ').trim();
     const addressLine = input.addressLine?.replace(/\s+/g, ' ').trim();
 
-    if (displayName === undefined && addressLine === undefined) {
+    if (displayName === undefined && addressLine === undefined && input.accountType === undefined) {
       throw new BadRequestException({
         code: 'EMPTY_PROFILE_UPDATE',
         message: 'At least one editable field is required',
@@ -51,6 +51,10 @@ export class LearnersService {
     }
     if (addressLine !== undefined && (addressLine.length < 5 || addressLine.length > 500)) {
       throw new BadRequestException({ code: 'INVALID_ADDRESS' });
+    }
+
+    if (input.accountType !== undefined && !['learner', 'parent'].includes(input.accountType)) {
+      throw new BadRequestException({ code: 'INVALID_ACCOUNT_TYPE' });
     }
 
     await this.prisma.$transaction(async (tx) => {
@@ -64,6 +68,13 @@ export class LearnersService {
       }
       if (user.status !== 'active') {
         throw new ForbiddenException('Account is restricted');
+      }
+
+      if (input.accountType !== undefined) {
+        const profile = await tx.learner_profiles.updateMany({
+          where: { user_id: userId }, data: { account_type: input.accountType },
+        });
+        if (profile.count !== 1) throw new NotFoundException('Learner profile not found');
       }
 
       let defaultAddressId: string | undefined;

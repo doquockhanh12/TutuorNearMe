@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { resetDemo, login, logout } from './demoHelpers.js';
+import { resetDemo, login, logout, confirmLearnerPost } from './demoHelpers.js';
 import { createDemoState } from '../../src/features/domain/demoDomain.js';
 import { fixedTime } from './demoHelpers.js';
 import { acceptDomainOffer } from '../../src/features/domain/commerce.js';
@@ -11,6 +11,7 @@ test('Learner lesson downloads real attached content and can submit homework', a
   const lesson = state.lessons.find(item => item.learnerId === 'demo-learner');
   lesson.materials = [{ name: 'assignment.txt', type: 'text/plain', dataUrl: 'data:text/plain;base64,bGVzc29u' }];
   await resetDemo(page, { state }); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
   await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
   const downloaded = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Tải assignment.txt' }).click();
@@ -21,6 +22,7 @@ test('Learner lesson downloads real attached content and can submit homework', a
 
 test('Learner completed lesson supports review and a four-session renewal with concrete dates', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
   await page.getByRole('button', { name: 'Đã hoàn thành', exact: true }).click();
   await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
   await page.getByLabel('Nhận xét', { exact: true }).fill('Buổi học rõ ràng, giải thích dễ hiểu.');
@@ -40,6 +42,7 @@ test('Learner reschedules an owned future lesson while preserving linked lesson 
   expect(paid.ok, paid.error).toBe(true);
   const original = paid.state.lessons.find(lesson => lesson.id === paid.lessonIds[0]);
   await resetDemo(page, { state: paid.state }); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
   await page.getByRole('button', { name: 'Sắp diễn ra', exact: true }).click();
   await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
   await page.getByRole('button', { name: 'Yêu cầu đổi lịch' }).click();
@@ -60,6 +63,7 @@ test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked de
   const lesson = paid.state.lessons.find(item => item.id === paid.lessonIds[0]);
   const referenceTime = new Date(new Date(`${lesson.date}T00:00:00+07:00`).getTime() + lesson.start * 60000 - 5 * 3600000);
   await resetDemo(page, { state: paid.state, referenceTime }); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
   await page.getByRole('button', { name: 'Sắp diễn ra', exact: true }).click();
   await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
   await expect(page.getByRole('dialog')).toContainText('Hủy trong 2h – 24h: Hoàn tiền 50%');
@@ -92,41 +96,41 @@ test('UI-COMP-L18 concrete offer form remains scrollable and payable across role
   await expect(offer.locator('[data-status="accepted"]')).toBeVisible();
 });
 
-test('Learner discovery preserves tutor map positions after sorting and filters by level', async ({ page }) => {
+test('Learner discovery blocks geography and filters by level without fabricated map data', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/search');
-  await page.getByRole('button', { name: 'Bản đồ chia đôi', exact: true }).click();
-  const pin = page.getByRole('button', { name: /Chọn Trần Gia Bảo,/ });
-  const before = await pin.getAttribute('transform');
+  await expect(page.getByLabel('Bán kính')).toBeDisabled();
+  await expect(page.locator('.tutor-map')).toHaveCount(0);
   await page.getByLabel('Sắp xếp').selectOption('price');
-  expect(await pin.getAttribute('transform')).toBe(before);
+  await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
   await page.getByRole('group', { name: 'Cấp độ học' }).getByLabel('THCS', { exact: true }).check();
-  await expect(page.locator('.learner-split-list .tutor-card')).not.toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tutor-results-grid .tutor-card')).not.toHaveCount(0);
 });
 
 test('Learner post supports Mầm non and stores user-selected concrete session proposals', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
   await page.getByLabel('Khối lớp học viên *').selectOption('Mầm non');
-  await page.getByRole('button', { name: 'Tiếp tục: Địa điểm & Lịch học' }).click();
+  await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
+  await page.locator('#class-goal').fill('Củng cố kiến thức và kỹ năng học tập.');
   await page.getByLabel('Ngày học mong muốn').fill('2026-10-08');
   await page.getByLabel('Giờ bắt đầu').fill('18:00');
   await page.getByRole('button', { name: 'Thêm buổi học' }).click();
-  await page.getByRole('button', { name: 'Tiếp tục: Ngân sách & Mục tiêu' }).click();
-  await page.getByRole('button', { name: /Đăng tin|Gửi tin/ }).last().click();
-  await expect(page).toHaveURL(/my-classes$/);
-  await expect(page.locator('.myclass-card').filter({ hasText: 'Mầm non' })).toContainText('08/10');
+  await confirmLearnerPost(page);
+  await expect(page.locator('main')).toContainText('08/10');
 });
 
-test('UI-COMP-L17 negotiable class does not persist hidden mock budget amounts', async ({ page }) => {
+test('UI-COMP-L17 fixed-fee class does not persist hidden negotiation budgets', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/post-class');
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).classPosts.map(post => post.id));
-  await page.getByRole('button', { name: 'Tiếp tục: Địa điểm & Lịch học' }).click();
-  await page.getByRole('button', { name: 'Tiếp tục: Ngân sách & Mục tiêu' }).click();
-  await page.getByRole('button', { name: /4. Thương lượng/ }).click();
-  await page.getByRole('button', { name: /Đăng tin|Gửi tin/ }).last().click();
-  await expect(page).toHaveURL(/my-classes$/);
+  await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
+  await page.locator('#class-goal').fill('Luyện tập kiến thức cơ bản.');
+  await page.locator('#class-schedule').fill('Hai buổi tối mỗi tuần.');
+  await page.locator('#class-budget').fill('230000');
+  await expect(page.getByRole('button', { name: /Thương lượng|Khoảng giá/ })).toHaveCount(0);
+  await confirmLearnerPost(page);
   const created = await page.evaluate(ids => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).classPosts.find(post => !ids.includes(post.id)), before);
-  expect(created.budgetMode).toBe('negotiable');
-  for (const field of ['budgetAmount', 'minBudget', 'maxBudget']) expect(created[field]).toBeNull();
+  expect(created.budgetMode).toBe('fixed'); expect(created.budgetAmount).toBe(230000);
+  for (const field of ['minBudget', 'maxBudget']) expect(created[field]).toBeNull();
 });
 
 test('Learner incident refund records selected reason and only settles the linked lesson allocation', async ({ page }) => {
@@ -136,6 +140,7 @@ test('Learner incident refund records selected reason and only settles the linke
   expect(paid.ok, paid.error).toBe(true);
   const lesson = paid.state.lessons.find(item => item.id === paid.lessonIds[0]);
   await resetDemo(page, { state: paid.state }); await login(page, 'minhanh', '/learner/schedule');
+  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
   await page.getByRole('button', { name: 'Sắp diễn ra', exact: true }).click();
   await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
   const refund = page.getByRole('button', { name: 'Yêu cầu Hoàn tiền 100% vì Sự cố' });

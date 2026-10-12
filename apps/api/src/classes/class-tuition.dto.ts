@@ -9,6 +9,7 @@ export class ClassSlotDto {
 }
 
 export class CreateOfferingDto {
+  @IsUUID('4') operationId!: string;
   @IsUUID('all') disciplineId!: string;
   @IsString() @MinLength(2) @MaxLength(180) title!: string;
   @IsOptional() @IsString() @MaxLength(5000) description?: string;
@@ -19,6 +20,7 @@ export class CreateOfferingDto {
 }
 
 export class CreateClassDto {
+  @IsUUID('4') operationId!: string;
   @IsUUID('all') disciplineId!: string;
   @IsString() @MinLength(2) @MaxLength(180) title!: string;
   @IsString() @MinLength(2) @MaxLength(5000) learningGoal!: string;
@@ -36,6 +38,7 @@ export class ApplyToClassDto {
 }
 
 export class CreateClassRequestDto {
+  @IsUUID('4') operationId!: string;
   @IsUUID('all') offeringId!: string;
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ArrayUnique()
   @IsUUID('all', { each: true }) availabilitySlotIds!: string[];
@@ -46,6 +49,7 @@ export class CreateClassRequestDto {
 
 // A commercial offer is a fixed-price invitation, not a price counteroffer.
 export class CreateClassOfferDto {
+  @IsUUID('4') operationId!: string;
   @IsUUID('all') sourceMessageId!: string;
   @IsOptional() @IsUUID('all') offeringId?: string;
   @IsOptional() @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ArrayUnique()

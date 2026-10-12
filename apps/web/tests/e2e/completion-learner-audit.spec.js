@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createDemoState, DOMAIN_STORAGE_KEY } from '../../src/features/domain/demoDomain.js';
-import { resetDemo, login, logout, fixedTime } from './demoHelpers.js';
+import { resetDemo, login, logout, fixedTime, confirmLearnerPost } from './demoHelpers.js';
 
 const seed = () => createDemoState(fixedTime);
 async function stateOf(page) {
@@ -26,7 +26,9 @@ test('UI-COMP-L02 secondary learner cannot see another account class posts', asy
   const state=seed(); const user=state.users.find(u=>u.id==='user-learner-active-2');
   await setup(page,state,user);
   await page.goto('/learner/my-classes');
-  await expect(page.getByText('MÃ LỚP: #post-101', {exact:true})).toHaveCount(0);
+  await expect(page.locator('a[href="/learner/classes/post-101"]')).toHaveCount(0);
+  await page.goto('/learner/classes/post-101');
+  await expect(page.getByRole('heading',{name:'Không tìm thấy lớp học'})).toBeVisible();
 });
 
 test('UI-COMP-L02 secondary learner cannot see another account conversation', async ({page}) => {
@@ -46,12 +48,14 @@ test('UI-COMP-L02 unauthenticated visitor cannot read private seeded chat', asyn
 test('UI-COMP-L02 learner schedule only shows owned lesson IDs, not unowned history', async ({page}) => {
   await setup(page);
   await page.goto('/learner/schedule');
+  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
   const ownedCount=seed().lessons.filter(l=>l.learnerId==='demo-learner').length;
   await expect(page.locator('.lesson-card')).toHaveCount(ownedCount);
 });
 
 test('UI-COMP-L03 completed lesson cannot be cancelled by learner', async ({page}) => {
   await setup(page); await page.goto('/learner/schedule');
+  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
   await page.getByRole('button', {name:/Đã hoàn thành/}).click();
   await page.getByRole('button', {name:'Chi tiết & Hủy lịch'}).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -60,6 +64,7 @@ test('UI-COMP-L03 completed lesson cannot be cancelled by learner', async ({page
 
 test('UI-COMP-L04 refund without linked escrow never consumes unrelated class escrow', async ({page}) => {
   await setup(page); await page.goto('/learner/schedule');
+  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
   await page.getByRole('button', {name:'Chi tiết & Hủy lịch'}).first().click();
   const before=await stateOf(page);
   await page.getByLabel('Lý do yêu cầu hoàn tiền').selectOption('Gia sư vắng mặt');
@@ -98,6 +103,7 @@ test('UI-COMP-L06 paid offer produces linked shared lessons visible to Tutor', a
 
 test('UI-COMP-L07 lesson modal supports keyboard Escape and focus return', async ({page}) => {
   await setup(page);await page.goto('/learner/schedule');
+  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
   const trigger=page.getByRole('button',{name:'Chi tiết & Hủy lịch'}).first();
   await trigger.click();await expect(page.getByRole('dialog')).toBeVisible();
   await expect.poll(()=>page.getByRole('dialog').evaluate(el=>el.contains(document.activeElement))).toBe(true);
@@ -107,27 +113,34 @@ test('UI-COMP-L07 lesson modal supports keyboard Escape and focus return', async
 
 test('UI-COMP-L08 proposal profile agrees with canonical public tutor university', async ({page}) => {
   await setup(page);await page.goto('/learner/my-classes');
+  await page.getByRole('button',{name:/hồ sơ ứng tuyển/}).first().click();
   const profile=seed().profiles.find(p=>p.id==='quoc-bao');
-  const candidate=page.locator('.myclass-proposal-card').filter({hasText:'Trần Gia Bảo'});
+  const candidate=page.locator('.learner-application').filter({hasText:'Trần Gia Bảo'});
   await expect(candidate).toContainText(profile.university);
 });
 
 test('UI-COMP-L09 newly submitted class awaits Admin moderation', async ({page}) => {
   await setup(page);await page.goto('/learner/post-class');
-  await page.getByRole('button',{name:'Tiếp tục: Địa điểm & Lịch học'}).click();
-  await page.getByRole('button',{name:'Tiếp tục: Ngân sách & Mục tiêu'}).click();
+  await page.getByRole('button',{name:/Trực tuyến/}).click();
+  await page.locator('#class-goal').fill('Củng cố kiến thức cơ bản.');
+  await page.locator('#class-schedule').fill('Hai buổi tối mỗi tuần.');
   const before=await stateOf(page);
-  await page.getByRole('button',{name:/Đăng tin|Gửi tin/}).last().click();
-  await expect(page).toHaveURL(/\/learner\/my-classes$/);
+  await confirmLearnerPost(page);
   const created=(await stateOf(page)).classPosts.find(p=>!before.classPosts.some(old=>old.id===p.id));
   expect(created).toBeTruthy();expect(created.moderationStatus).toBe('pending');
 });
 
 test('UI-COMP-L10 selected candidate provides a deposit next step before claiming matched class', async ({page}) => {
-  await setup(page);await page.goto('/learner/my-classes');
-  const candidate=page.locator('.myclass-proposal-card').filter({hasText:'Trần Gia Bảo'});
+  const state=seed();
+  const post=state.classPosts.find(post=>post.learnerId==='demo-learner');
+  const candidateData=state.proposals.find(candidate=>candidate.classPostId===post.id&&candidate.tutorId==='demo-tutor');
+  post.budgetMode='fixed'; candidateData.proposedFee=post.budgetAmount;
+  await setup(page,state); await page.goto('/learner/my-classes');
+  await page.getByRole('button',{name:/hồ sơ ứng tuyển/}).first().click();
+  const candidate=page.locator('.learner-application').filter({hasText:'Trần Gia Bảo'});
   await candidate.getByRole('button',{name:'Chọn gia sư này'}).click();
-  await expect(page.getByRole('button',{name:/Đặt cọc/}).or(page.getByRole('link',{name:/Đặt cọc/}))).toBeVisible();
+  await expect(page.getByRole('link',{name:'Mở hội thoại demo'})).toBeVisible();
+  expect((await stateOf(page)).classPosts.find(item=>item.id===post.id).status).toBe('awaiting_deposit');
 });
 
 test('UI-COMP-L11 mobile thread selection opens a readable conversation and composer', async ({page}) => {
@@ -141,7 +154,7 @@ test('UI-COMP-L12 mobile post-class Next control stays entirely inside form', as
   await page.setViewportSize({width:390,height:844});
   await setup(page);await page.goto('/learner/post-class');
   await page.evaluate(()=>document.fonts.ready);
-  const next=page.getByRole('button',{name:'Tiếp tục: Địa điểm & Lịch học'});
+  const next=page.getByRole('button',{name:'Tiếp tục: Kiểm tra & Đăng tin'});
   const box=await next.boundingBox();
   expect(box.x+box.width,'Full label and arrow must not clip outside the viewport').toBeLessThanOrEqual(390);
 });
@@ -149,19 +162,21 @@ test('UI-COMP-L12 mobile post-class Next control stays entirely inside form', as
 test('UI-COMP-L13 background chat cannot overlap and intercept a lesson dialog', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await setup(page);await page.goto('/learner/schedule');
+  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
   await page.getByRole('button',{name:'Chi tiết & Hủy lịch'}).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  const intercepts=await page.getByRole('button',{name:'Mở cửa sổ trò chuyện'}).evaluate(button=>{
+  const intercepts=await page.locator('button[aria-label="Mở cửa sổ trò chuyện"]').evaluate(button=>{
     const r=button.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
     return Boolean(hit&&button.contains(hit));
   });
   expect(intercepts,'Background widget must stay below modal overlay').toBe(false);
 });
 
-test('UI-COMP-L14 mobile split-map tutor profile CTA remains fully inside its card', async ({page}) => {
+test('UI-COMP-L14 mobile tutor profile CTA remains fully inside its card', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await setup(page);await page.goto('/learner/search');
-  await page.getByRole('button',{name:'Bản đồ chia đôi',exact:true}).click();
+  await expect(page.getByLabel('Bán kính')).toBeDisabled();
+  await expect(page.locator('.tutor-map')).toHaveCount(0);
   await page.evaluate(()=>document.fonts.ready);
   const card=page.locator('#tutor-card-mai-anh');
   const cardBox=await card.boundingBox();const linkBox=await card.getByRole('link',{name:'Xem hồ sơ'}).boundingBox();

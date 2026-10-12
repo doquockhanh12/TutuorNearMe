@@ -28,11 +28,21 @@ export async function login(page, username, destination) {
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('demo1234');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${destination}$`));
+  await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toHaveCount(0);
 }
 
 export async function logout(page) {
+  await expect(page.getByRole('button', { name: 'Đăng xuất', exact: true }).or(page.getByRole('button', { name: 'Mở menu', exact: true })).first()).toBeVisible();
   if (await page.getByRole('button', { name: 'Đăng xuất', exact: true }).count() === 0) {
     await page.getByRole('button', { name: 'Mở menu', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+}
+
+export async function confirmLearnerPost(page) {
+  await page.getByRole('button', { name: 'Tiếp tục: Kiểm tra & Đăng tin', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Kiểm tra thông tin trước khi đăng tin' });
+  await dialog.getByRole('checkbox').check();
+  await dialog.getByRole('button', { name: 'Xác nhận & Đăng tin ngay', exact: true }).click();
+  await expect(page).toHaveURL(/\/learner\/classes\/[^/]+$/);
 }

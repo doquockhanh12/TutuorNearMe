@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="vi" class="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TutorNearMe - Nền Tảng Kết Nối Gia Sư Gần Bạn</title>
+  
+  <!-- Font & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#3525cd",
+            "primary-container": "#4f46e5",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#dad7ff",
+            "primary-fixed": "#e2dfff",
+            "primary-fixed-dim": "#c3c0ff",
+            "secondary": "#855300",
+            "secondary-container": "#fea619",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#684000",
+            "secondary-fixed": "#ffddb8",
+            "secondary-fixed-dim": "#ffb95f",
+            "tertiary": "#005338",
+            "tertiary-container": "#006e4b",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#67f4b7",
+            "tertiary-fixed": "#6ffbbe",
+            "tertiary-fixed-dim": "#4edea3",
+            "surface": "#faf8ff",
+            "on-surface": "#131b2e",
+            "surface-dim": "#d2d9f4",
+            "surface-bright": "#faf8ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-container": "#eaedff",
+            "surface-container-high": "#e2e7ff",
+            "surface-container-highest": "#dae2fd",
+            "on-surface-variant": "#464555",
+            "outline": "#777587",
+            "outline-variant": "#c7c4d8",
+            "background": "#faf8ff",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6"
+          },
+          borderRadius: {
+            DEFAULT: "1rem",
+            lg: "2rem",
+            xl: "3rem",
+            full: "9999px"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #c7c4d8;
+        border-radius: 9999px;
+      }
+    }
+  </style>
+
+  <!-- React 18, React Router v6, Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+  <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+  <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col">
+  <div id="root" class="flex flex-col min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const { createRoot } = ReactDOM;
+    const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+    // --- REUSABLE GLOBAL HEADER ---
+    function Header() {
+      const navigate = useNavigate();
+      const location = useLocation();
+
+      const navItems = [
+        { label: "Tìm gia sư", path: "/" },
+        { label: "Lớp học", path: "/classes" },
+        { label: "Thời khóa biểu", path: "/timetable" },
+        { label: "Ví của tôi", path: "/wallet" },
+        { label: "Tin nhắn", path: "/messages" }
+      ];
+
+      return (
+        <header class="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-b border-surface-container-high/60 shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)]">
+          <div class="h-20 w-full px-4 lg:px-8 max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+              <Link to="/" class="flex items-center gap-2.5 cursor-pointer flex-shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-primary-container text-white flex items-center justify-center font-bold text-xl shadow-md">
+                  T
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-primary whitespace-nowrap">TutorNearMe</span>
+              </Link>
+
+              <nav class="hidden xl:flex items-center gap-1 p-1 bg-surface-container-low rounded-full border border-surface-container-high/50 whitespace-nowrap">
+                {navItems.map(item => {
+                  const isActive = location.pathname === item.path || (item.path !== "/" && location.pathname.startsWith(item.path));
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      class={`px-4 py-2 rounded-full font-semibold text-sm transition-all whitespace-nowrap ${
+                        isActive
+                          ? "bg-primary text-white shadow-sm"
+                          : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div class="flex items-center gap-3 whitespace-nowrap flex-shrink-0">
+              <Link
+                to="/tutor/1"
+                class="hidden md:flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-fixed/50 hover:bg-primary-fixed text-primary font-semibold text-xs transition-colors whitespace-nowrap"
+              >
+                <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                <span>Dành cho Gia sư</span>
+              </Link>
+              
+              <button
+                aria-label="Thông báo"
+                class="relative p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors"
+                type="button"
+                onClick={() => alert("Bạn có 2 thông báo mới từ lớp Toán 9 và Ví học tập!")}
+              >
+                <span class="material-symbols-outlined text-[24px]">notifications</span>
+                <span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+              </button>
+
+              <Link
+                to="/post-class"
+                class="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-[0_4px_14px_rgba(245,158,11,0.35)] transition-all transform hover:-translate-y-0.5 whitespace-nowrap"
+              >
+                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>+ Đăng tin tìm lớp</span>
+              </Link>
+
+              <Link to="/profile" class="flex items-center pl-1" title="Xem hồ sơ học viên">
+                <div class="relative cursor-pointer">
+                  <img
+                    alt="Avatar"
+                    class="w-9 h-9 rounded-full object-cover ring-2 ring-primary/20"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrKNMPsBz2lqOf5cspIx9VMx3g4SqtKZx5TEWFcftZ_W3e6Lda43Eo-RXqt5qolLh_qzc--7SP2iSd9_l68W3nesHM_ULWhy7vXE_k0HNdZcjQxt6zKT66cSKGhi0llWmu3tw08l2C5tfBv_ooD5x6fasHY6JcYdBb_OVE_kOM0tvD-Ic8Stfg40cM58u5N2LuoBwBd35EFl4ECzeEiAb2sHtKODYwz_V-WStgJNuCc7C3uUk3ShezXA"
+                  />
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // --- REUSABLE FOOTER ---
+    function Footer() {
+      return (
+        <footer class="w-full bg-surface-container-low pt-10 pb-8 mt-auto border-t border-surface-container-high/60">
+          <div class="w-full max-w-7xl mx-auto px-4 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-surface-container-high/60">
+              <div class="flex items-center gap-2">
+                <span class="text-xl font-black text-primary">TutorNearMe</span>
+                <span class="text-xs text-on-surface-variant">— Nền tảng kết nối gia sư gần bạn uy tín hàng đầu</span>
+              </div>
+              <div class="flex items-center gap-6 text-xs text-on-surface-variant font-medium">
+                <a class="hover:text-primary transition-colors cursor-pointer">Trung tâm trợ giúp</a>
+                <a class="hover:text-primary transition-colors cursor-pointer">Điều khoản & Dịch vụ</a>
+                <a class="hover:text-primary transition-colors cursor-pointer">Chính sách an toàn</a>
+                <a class="hover:text-primary transition-colors cursor-pointer">Bảo hiểm Escrow</a>
+              </div>
+            </div>
+            <div class="pt-6 text-center md:text-left text-xs text-on-surface-variant opacity-80 flex flex-col sm:flex-row justify-between items-center gap-2">
+              <span>© 2025 TutorNearMe Ecosystem. Đồng hành cùng tri thức Việt.</span>
+              <span class="flex items-center gap-1 font-semibold text-tertiary">
+                <span class="material-symbols-outlined text-[16px]">verified</span> 100% Gia sư xác thực CCCD & Bằng cấp
+              </span>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    // --- SCREEN 1: SEARCH TUTORS & MAP (TRANG CHỦ TÌM GIA SƯ) ---
+    function SearchTutorsScreen() {
+      const navigate = useNavigate();
+      const [keyword, setKeyword] = useState("Toán ôn thi đại học");
+      const [radius, setRadius] = useState(5);
+      const [mode, setMode] = useState("all");
+
+      const tutors = [
+        {
+          id: 1,
+          name: "Nguyễn Thùy Linh",
+          avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA",
+          rating: 4.9,
+          reviews: 54,
+          distance: "1.2 km",
+          school: "ĐH Sư Phạm TP.HCM",
+          tags: ["Toán 9", "Toán 12", "Luyện thi ĐGNL"],
+          desc: "4 năm chuyên kèm luyện thi đại học & vào lớp 10, phong cách giảng dạy trực quan, giúp học sinh mất gốc lấy lại căn bản nhanh.",
+          fee: "220.000đ"
+        },
+        {
+          id: 2,
+          name: "Trần Minh Đức",
+          avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuD4FWvrFGVCMjh7AszihNr6KkIMtO5Ef684hhXTHgre_pwrwRbyDt73HTvZtU4m88SUq1uDfeKH4DRXRiYMCNoodO9V0wymTJrZVJYVUGEpjSD6nMvv8_AB_FHs_vMYluyEWBHF57ACZxNV3RAqZ5lZhsLQ8N9KkJxaf5HU_2dGYT6d0Ri91idy6HcxxCio2m4YNJjqWg9x4oHwgKOH8yvMM-WQqrjNw3_J9NVcBYZhE4G3R8TB6yqQhQ",
+          rating: 5.0,
+          reviews: 72,
+          distance: "2.1 km",
+          school: "IELTS 8.5 • Ngoại Thương",
+          tags: ["IELTS Speaking", "Writing 7.0+", "Dạy thử free"],
+          desc: "Lộ trình cá nhân hóa, rèn phát âm chuẩn bản xứ và kỹ năng viết luận logic, từng hỗ trợ hơn 30 học viên đạt 7.0+ IELTS.",
+          fee: "280.000đ"
+        },
+        {
+          id: 3,
+          name: "Lê Hoàng Yến",
+          avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuA0CQuOCil-Ymtio42viVJVqTAw4qkRVvcgAwIQzF54qDfkIaxK_91xWbjQtvmfnZBkAS-pM5CYJrwAle8bpOH-cIcZvQBavUSVE5jFAkiSGAxxbxN9ZaBCky-LMudRZfoAsRl4-LK4I9lDTJehrjHzIiFNf4g3biU_5w5h6Tt1IZGABe4cfImVL2OCtG3zy_MU5CtVDjmUcxCf9KKfeuOz5fVyCVnrks9Aq1Oi_U-i7AOKFjlX7ghrqQ",
+          rating: 4.8,
+          reviews: 38,
+          distance: "3.4 km",
+          school: "ĐH Sư Phạm Hà Nội",
+          tags: ["Vật lý 10 - 12", "Luyện thi tốt nghiệp", "Học tại nhà"],
+          desc: "Nắm chắc kiến thức vật lý qua sơ đồ tư duy thực nghiệm sinh động, kiên nhẫn giảng giải từng dạng bài khó.",
+          fee: "220.000đ"
+        },
+        {
+          id: 4,
+          name: "Phạm Quốc Bảo",
+          avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAQyrKuWAs7bGYHU-iK4T0kddJQJ-8DbpXLU1JX0Podf0U4UVP2orE5335RvY5tNsIw4ylVBhjm3Q_YFdN8lz3vGQhvG6XnITLeeWz2YKzn1JkcAwEJCrS-U0nkL01PPsq_jhYfjSRAcDwz1Bd-2AnphZz4s2dEoQiLhq5GCjyM1lvDMUKwuxH_mJ7iZmlZkNXocyfYyMrjEjrRReOTESC8s3_ThkyCKzrf_a0fRAJaP7huIIWvDiZyQA",
+          rating: 4.9,
+          reviews: 61,
+          distance: "1.8 km",
+          school: "ĐH Bách Khoa Hà Nội",
+          tags: ["Lập trình Python", "Tin học trẻ & C++", "Online & Offline"],
+          desc: "Kỹ sư phần mềm đam mê sư phạm, hướng dẫn tư duy thuật toán và lập trình ứng dụng thực tế từ con số 0.",
+          fee: "300.000đ"
+        },
+        {
+          id: 5,
+          name: "Đặng Mai Chi",
+          avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuDzwlMw4rC_DU_S-Qf6aeoFJAuw6P6JDLRv3ixYeAZ1za9PjrlM-bXC-yzF8GvGw6axGJ-S1yT4B81JodZn6t5AEP6B6BS6PZKh6iLAq4Eyldk-FzZOVcUnezUMjyTot4Pq5kUhx9BUeQKZIHVNwhAnrApxitbMyOWoUGiyZkjaPTqa4OS746q3tJSNu1IszBQfFsgiVHFR5JxDnmtKI2mr1K0Hub4FFVIWFU8yt07Pw5pD6h4nrJ9TAQ",
+          rating: 4.9,
+          reviews: 45,
+          distance: "2.7 km",
+          school: "Gia sư Xuất sắc 2024",
+          tags: ["Hóa học 8 - 12", "Luyện thi Chuyên", "Học thử 1 buổi"],
+          desc: "Cựu học sinh chuyên Hóa KHTN, phương pháp giải toán Hóa bằng bảo toàn electron & liên kết hóa học siêu nhanh.",
+          fee: "240.000đ"
+        },
+        {
+          id: 6,
+          name: "Vũ Tuấn Anh",
+          avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuDKH2R593CYfh6Tmpb0alBOlWG34vosyzB3qJQSkYW-EZU4ctYWxTr2dSxevOz-Ld3YVozoTWa4ycOIDVZuCt7Za6FaIzRkjmINZD3VIxW1XY8VL9viPq3lOVx-lJHUn9cg1f7x7puNowKv9sGhtPASg77UJ4iKjeFCStqFchzg60vboBTv9W3Kvovqx1UogjJDIT5MXqHc66sZ3YjWb2VVLh2DCyv3txDC2-N0-hXeLoLcZ1fiw2p35Q",
+          rating: 4.8,
+          reviews: 29,
+          distance: "4.2 km",
+          school: "ĐH Sư Phạm Hà Nội 2",
+          tags: ["Ngữ Văn Cấp 2-3", "Luyện viết NLXH", "Dạy tại nhà"],
+          desc: "Rèn luyện kỹ năng cảm thụ văn học, lập luận sắc sảo, kỹ thuật đạt điểm 8+ bài thi tốt nghiệp THPT quốc gia.",
+          fee: "200.000đ"
+        }
+      ];
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-background flex-1">
+          <div class="max-w-7xl mx-auto px-4 lg:px-8 space-y-8">
+            {/* Hero Search Filters */}
+            <div class="bg-surface-container-lowest p-3 lg:p-4 rounded-3xl shadow-[0_12px_36px_-6px_rgba(53,37,205,0.08)] border border-surface-container-high/60">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+                {/* Col 1 */}
+                <div class="lg:col-span-5 flex items-center gap-3 bg-surface-container-low px-4 py-2.5 rounded-2xl">
+                  <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0">search</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="block text-[11px] font-bold uppercase text-on-surface-variant tracking-wider">Môn học / Lớp</span>
+                    <input
+                      class="w-full bg-transparent border-0 p-0 text-sm font-semibold text-on-surface placeholder:text-outline focus:ring-0 outline-none"
+                      placeholder="Toán 12, IELTS, Lập trình..."
+                      value={keyword}
+                      onChange={(e) => setKeyword(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Col 2 */}
+                <div class="lg:col-span-2 flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-2xl min-w-0">
+                  <span class="material-symbols-outlined text-secondary text-[22px] flex-shrink-0">near_me</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="block text-[11px] font-bold uppercase text-on-surface-variant tracking-wider">Bán kính</span>
+                    <div class="flex items-center gap-1 mt-0.5">
+                      <input
+                        class="w-14 bg-white px-2 py-0.5 rounded-lg border border-surface-container-high text-sm font-bold text-on-surface outline-none"
+                        type="number"
+                        min="1"
+                        max="50"
+                        value={radius}
+                        onChange={(e) => setRadius(e.target.value)}
+                      />
+                      <span class="text-xs font-bold text-on-surface-variant">km</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Col 3 */}
+                <div class="lg:col-span-2 flex items-center gap-2 bg-surface-container-low px-3.5 py-2.5 rounded-2xl">
+                  <span class="material-symbols-outlined text-on-surface-variant text-[20px] flex-shrink-0">home_work</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="block text-[11px] font-bold uppercase text-on-surface-variant tracking-wider">Hình thức</span>
+                    <select
+                      class="w-full bg-transparent border-0 p-0 text-xs font-bold text-on-surface focus:ring-0 cursor-pointer outline-none"
+                      value={mode}
+                      onChange={(e) => setMode(e.target.value)}
+                    >
+                      <option value="all">Tất cả hình thức</option>
+                      <option value="home">Học tại nhà</option>
+                      <option value="online">Học Online</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Col 4 */}
+                <div class="lg:col-span-2 flex items-center gap-2 bg-surface-container-low px-3.5 py-2.5 rounded-2xl">
+                  <span class="material-symbols-outlined text-on-surface-variant text-[20px] flex-shrink-0">payments</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="block text-[11px] font-bold uppercase text-on-surface-variant tracking-wider">Học phí</span>
+                    <select class="w-full bg-transparent border-0 p-0 text-xs font-bold text-on-surface focus:ring-0 cursor-pointer outline-none">
+                      <option>Tất cả mức giá</option>
+                      <option>&lt; 200k / buổi</option>
+                      <option>200k - 400k</option>
+                      <option>&gt; 400k / buổi</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Search CTA */}
+                <div class="lg:col-span-1 flex">
+                  <button
+                    class="w-full h-11 rounded-2xl bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-1 shadow-md shadow-primary/25 transition-all font-semibold"
+                    type="button"
+                    onClick={() => alert(`Đang tìm kiếm gia sư "${keyword}" trong bán kính ${radius}km`)}
+                  >
+                    <span class="material-symbols-outlined text-[22px]">search</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Filter Summary */}
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-base lg:text-lg font-bold text-on-surface inline-block">
+                  Tìm thấy <span class="text-primary font-black">128</span> gia sư gần bạn
+                </h1>
+                <span class="text-xs text-on-surface-variant font-medium">(bán kính {radius}km)</span>
+                <div class="hidden sm:block h-4 w-px bg-outline-variant mx-2"></div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button class="px-3 py-1 rounded-full text-xs font-semibold bg-surface-container hover:bg-primary-fixed text-primary transition-all">
+                    ⭐ Đánh giá 4.8+
+                  </button>
+                  <button class="px-3 py-1 rounded-full text-xs font-semibold bg-surface-container hover:bg-primary-fixed text-primary transition-all">
+                    🛡️ Đã xác thực CCCD & Bằng cấp
+                  </button>
+                  <button class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-all">
+                    🔥 Dạy thử miễn phí
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-on-surface-variant font-medium">Sắp xếp:</span>
+                <select class="bg-surface-container-lowest border border-surface-container-high rounded-full px-3 py-1.5 text-xs font-bold text-on-surface cursor-pointer outline-none">
+                  <option>Gần tôi nhất</option>
+                  <option>Đánh giá cao nhất</option>
+                  <option>Học phí: Thấp đến cao</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Tutor Cards Grid */}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {tutors.map(tutor => (
+                <div
+                  key={tutor.id}
+                  class="bg-surface-container-lowest rounded-3xl p-5 border border-surface-container-high/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(53,37,205,0.08)] transition-all flex flex-col justify-between group"
+                >
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-3.5">
+                      <div class="relative flex-shrink-0 cursor-pointer" onClick={() => navigate(`/tutor/${tutor.id}`)}>
+                        <img
+                          alt={tutor.name}
+                          class="w-16 h-16 rounded-2xl object-cover ring-2 ring-primary/20"
+                          src={tutor.avatar}
+                        />
+                        <span class="absolute -bottom-1.5 -right-1.5 bg-emerald-500 text-white p-0.5 rounded-full flex items-center justify-center ring-2 ring-white">
+                          <span class="material-symbols-outlined text-[13px] font-bold">verified</span>
+                        </span>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                          <h3
+                            onClick={() => navigate(`/tutor/${tutor.id}`)}
+                            class="text-base font-bold text-on-surface truncate cursor-pointer group-hover:text-primary transition-colors"
+                          >
+                            {tutor.name}
+                          </h3>
+                          <span class="inline-flex items-center gap-0.5 text-xs font-bold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-md">
+                            <span class="material-symbols-outlined text-[14px]">star</span> {tutor.rating}
+                          </span>
+                        </div>
+                        <div class="text-xs text-on-surface-variant mt-0.5 flex items-center gap-2">
+                          <span class="inline-flex items-center gap-1 text-primary font-medium">
+                            <span class="material-symbols-outlined text-[14px]">location_on</span> Cách {tutor.distance}
+                          </span>
+                          <span class="text-outline-variant">•</span>
+                          <span>({tutor.reviews} đánh giá)</span>
+                        </div>
+                        <div class="mt-1.5">
+                          <span class="inline-block text-[11px] font-semibold text-primary bg-primary-fixed/40 px-2 py-0.5 rounded-full">
+                            {tutor.school}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        {tutor.tags.map((tag, i) => (
+                          <span key={i} class="text-xs font-semibold px-2 py-0.5 rounded-md bg-surface-container text-on-surface">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
+                        {tutor.desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 mt-4 border-t border-surface-container">
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="text-xs text-on-surface-variant font-medium">Học phí:</span>
+                      <span class="text-sm font-bold text-primary">
+                        {tutor.fee} <span class="text-xs font-normal text-on-surface-variant">/ buổi (90p)</span>
+                      </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => navigate('/messages')}
+                        class="px-3 py-2 rounded-xl border border-outline-variant hover:border-primary text-on-surface font-semibold text-xs flex items-center justify-center gap-1 hover:bg-surface-container transition-all"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[16px]">chat</span> Nhắn tin
+                      </button>
+                      <button
+                        onClick={() => navigate(`/tutor/${tutor.id}`)}
+                        class="px-3 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold text-xs flex items-center justify-center gap-1 shadow-sm transition-all"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[16px]">calendar_month</span> Xem lịch & Đặt
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Escrow Guarantee Banner */}
+            <div class="rounded-3xl bg-gradient-to-r from-primary-container via-primary to-indigo-900 text-white p-6 lg:p-8 shadow-xl">
+              <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-2 text-center md:text-left">
+                  <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold text-primary-fixed">
+                    <span class="material-symbols-outlined text-[16px]">verified</span> Cam kết chất lượng dịch vụ
+                  </div>
+                  <h3 class="text-lg lg:text-xl font-bold">100% Gia sư được xác minh danh tính & bằng cấp chuyên môn</h3>
+                  <p class="text-sm text-primary-fixed/80 max-w-2xl leading-relaxed">
+                    Đổi gia sư hoặc hoàn tiền 100% nếu buổi học đầu tiên không phù hợp nguyện vọng. Tiền học phí được ký quỹ Escrow bảo đảm an toàn tuyệt đối.
+                  </p>
+                </div>
+                <div class="flex items-center gap-3 flex-shrink-0">
+                  <button
+                    onClick={() => navigate('/wallet')}
+                    class="px-5 py-2.5 rounded-full bg-white text-primary font-bold text-xs hover:bg-slate-50 transition-colors shadow-md"
+                  >
+                    Xem bảo chứng Escrow
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      );
+    }
+
+    // --- SCREEN 2 & 8 & 9: TUTOR DETAIL & BOOKING SCREEN ---
+    function TutorDetailScreen() {
+      const navigate = useNavigate();
+      const [selectedSlot, setSelectedSlot] = useState("T2-Sang");
+      const [learningMode, setLearningMode] = useState("home");
+      const [note, setNote] = useState("");
+      const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+      const handleBooking = () => {
+        setShowConfirmModal(true);
+      };
+
+      const handleConfirmConnect = () => {
+        setShowConfirmModal(false);
+        alert("Đã gửi yêu cầu đặt lịch học tới cô Nguyễn Thùy Linh thành công! Gia sư sẽ phản hồi trong vòng 15 phút.");
+        navigate("/classes");
+      };
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-background flex-1">
+          <div class="w-full max-w-7xl mx-auto px-4 lg:px-8 py-6">
+            {/* Breadcrumb */}
+            <nav class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div class="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
+                <Link to="/" class="hover:text-primary">Tìm gia sư</Link>
+                <span>/</span>
+                <span class="text-primary">Hồ sơ gia sư Nguyễn Thùy Linh</span>
+              </div>
+              <Link
+                to="/"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary text-xs font-bold transition-all shadow-sm"
+              >
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span>Quay lại danh sách</span>
+              </Link>
+            </nav>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column (8 cols) */}
+              <div class="lg:col-span-8 flex flex-col gap-6">
+                {/* Profile Header Card */}
+                <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+                  <div class="flex flex-col sm:flex-row gap-6 items-start">
+                    <div class="relative shrink-0">
+                      <img
+                        class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover shadow-md"
+                        alt="Nguyễn Thùy Linh"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA"
+                      />
+                      <div class="absolute -bottom-2 -right-2 bg-tertiary-container text-white px-2 py-1 rounded-full flex items-center gap-1 text-[11px] font-bold shadow-md">
+                        <span class="material-symbols-outlined text-[14px]">verified</span>
+                        <span>Chính chủ</span>
+                      </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                            <span class="material-symbols-outlined text-[16px]">verified_user</span> Hồ sơ đã xác minh
+                          </span>
+                          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                            <span class="material-symbols-outlined text-[16px]">workspace_premium</span> Gia sư tiêu biểu
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => alert("Đã lưu gia sư vào mục yêu thích!")}
+                          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-surface-container-high hover:bg-surface-container text-on-surface-variant hover:text-primary text-xs font-bold"
+                        >
+                          <span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+                          <span>Lưu hồ sơ</span>
+                        </button>
+                      </div>
+
+                      <h1 class="text-2xl font-black text-on-surface mb-1">Nguyễn Thùy Linh</h1>
+                      <p class="text-sm text-on-surface-variant font-medium mb-3">ĐH Sư Phạm TP.HCM · 4+ năm kinh nghiệm ôn thi</p>
+                      
+                      <div class="flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-on-surface-variant font-medium">
+                        <div class="flex items-center gap-1 text-secondary font-bold">
+                          <span class="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                          <span>4.9/5</span> (54 đánh giá)
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <span class="material-symbols-outlined text-[18px] text-primary">distance</span>
+                          <span>Quận 1, TP.HCM (cách 1.2 km)</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <span class="material-symbols-outlined text-[18px] text-tertiary-container">schedule</span>
+                          <span>Phản hồi trong 15 phút</span>
+                        </div>
+                      </div>
+
+                      <div class="mt-4 pt-4 border-t border-surface-container-high/60 flex flex-wrap items-baseline justify-between gap-3">
+                        <div class="flex items-baseline gap-2">
+                          <span class="text-2xl font-extrabold text-primary">220.000đ</span>
+                          <span class="text-xs text-outline">/ buổi (90 phút)</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+                          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Đang nhận học viên mới
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                {/* About & Philosophy */}
+                <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+                  <div>
+                    <h2 class="text-lg font-bold text-on-surface flex items-center gap-2 mb-3">
+                      <span class="material-symbols-outlined text-primary">person</span> Giới thiệu & Triết lý sư phạm
+                    </h2>
+                    <p class="text-sm text-on-surface leading-relaxed">
+                      Chào bạn! Mình là Thùy Linh, tốt nghiệp thủ khoa khối ngành <strong>Sư phạm Toán - ĐH Sư Phạm TP.HCM</strong> và đạt chứng chỉ <strong>IELTS Academic 7.5</strong>. Mình có hơn 4 năm kinh nghiệm đồng hành cùng học sinh từ cơ bản đến luyện thi chuyên sâu, tập trung vào khả năng tự tư duy và hình thành phản xạ tự nhiên.
+                    </p>
+                  </div>
+
+                  <div class="pt-4 border-t border-surface-container-high/60">
+                    <h3 class="text-sm font-bold text-on-surface flex items-center gap-2 mb-3">
+                      <span class="material-symbols-outlined text-secondary">psychology</span> Phương pháp giảng dạy
+                    </h3>
+                    <ul class="space-y-2 text-xs text-on-surface leading-relaxed">
+                      <li class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+                        <span><strong>Hiểu bản chất thay vì học vẹt:</strong> Hệ thống hóa bài học bằng Mindmap sơ đồ tư duy trực quan, cô đọng kiến thức trọng tâm.</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+                        <span><strong>Lộ trình cá nhân hóa:</strong> Kiểm tra năng lực ban đầu, xây dựng giáo án riêng theo tốc độ tiếp thu của từng học viên.</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+                        <span><strong>Báo cáo định kỳ minh bạch:</strong> Cập nhật tiến độ sau mỗi buổi học và nhận xét chi tiết gửi cho phụ huynh qua ứng dụng.</span>
+                      </li>
+                    </ul>
+                  </div>
+                </article>
+
+                {/* Weekly Schedule Picker */}
+                <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 class="text-lg font-bold text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">calendar_month</span> Lịch rảnh trong tuần
+                      </h2>
+                      <p class="text-xs text-on-surface-variant">Bấm vào khung giờ để chọn buổi học mong muốn</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-semibold">
+                      <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-primary"></span> Còn trống</div>
+                      <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-surface-container-highest"></span> Đã có lớp</div>
+                    </div>
+                  </div>
+
+                  <div class="overflow-x-auto pb-2">
+                    <table class="w-full text-center border-collapse min-w-[560px]">
+                      <thead>
+                        <tr class="text-xs font-bold text-on-surface-variant">
+                          <th class="py-2.5 px-2 text-left">Buổi</th>
+                          <th>Thứ 2</th><th>Thứ 3</th><th>Thứ 4</th><th>Thứ 5</th><th>Thứ 6</th>
+                          <th class="text-primary">Thứ 7</th><th class="text-secondary">CN</th>
+                        </tr>
+                      </thead>
+                      <tbody class="space-y-2 text-xs">
+                        <tr>
+                          <th class="text-left py-2 font-bold text-on-surface">Sáng (08:00 - 11:30)</th>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T2-Sang")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T2-Sang" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T2-Sang" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Bận</span></td>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T4-Sang")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T4-Sang" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T4-Sang" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Bận</span></td>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T6-Sang")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T6-Sang" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T6-Sang" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T7-Sang")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T7-Sang" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T7-Sang" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Nghỉ</span></td>
+                        </tr>
+                        <tr>
+                          <th class="text-left py-2 font-bold text-on-surface">Tối (18:00 - 21:00)</th>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T2-Toi")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T2-Toi" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T2-Toi" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T3-Toi")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T3-Toi" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T3-Toi" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Bận</span></td>
+                          <td class="p-1">
+                            <button
+                              onClick={() => setSelectedSlot("T5-Toi")}
+                              class={`w-full py-2 rounded-xl font-bold transition-all ${selectedSlot === "T5-Toi" ? "bg-primary text-white" : "bg-primary-fixed/50 text-primary"}`}
+                            >
+                              {selectedSlot === "T5-Toi" ? "Đã chọn" : "Trống"}
+                            </button>
+                          </td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Bận</span></td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Bận</span></td>
+                          <td class="p-1"><span class="block w-full py-2 rounded-xl bg-surface-container text-outline">Bận</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+
+                {/* Mode Selector */}
+                <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+                  <h2 class="text-lg font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">menu_book</span> Hình thức học mong muốn
+                  </h2>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div
+                      onClick={() => setLearningMode("home")}
+                      class={`p-4 rounded-2xl cursor-pointer transition-all border-2 flex flex-col justify-between ${
+                        learningMode === "home" ? "border-primary bg-primary-fixed/20 shadow-sm" : "border-surface-container-high bg-surface-container-low"
+                      }`}
+                    >
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <span class="material-symbols-outlined text-primary">home_pin</span>
+                          <span class="font-bold text-sm text-on-surface">Kèm tại nhà 1-1</span>
+                        </div>
+                        {learningMode === "home" && <span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>}
+                      </div>
+                      <p class="text-xs text-on-surface-variant mt-2">Gia sư đến tận nơi, hướng dẫn từng bước và kèm cặp chi tiết.</p>
+                    </div>
+
+                    <div
+                      onClick={() => setLearningMode("online")}
+                      class={`p-4 rounded-2xl cursor-pointer transition-all border-2 flex flex-col justify-between ${
+                        learningMode === "online" ? "border-primary bg-primary-fixed/20 shadow-sm" : "border-surface-container-high bg-surface-container-low"
+                      }`}
+                    >
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <span class="material-symbols-outlined text-primary">videocam</span>
+                          <span class="font-bold text-sm text-on-surface">Online Google Meet</span>
+                        </div>
+                        {learningMode === "online" && <span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>}
+                      </div>
+                      <p class="text-xs text-on-surface-variant mt-2">Linh hoạt không gian, chia sẻ bảng vẽ điện tử và lưu lại bản ghi.</p>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              {/* Right Sticky Booking Box (4 cols) */}
+              <aside class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-5">
+                <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 shadow-xl border border-surface-container-high/60 relative">
+                  <div class="flex items-baseline justify-between mb-4">
+                    <div>
+                      <span class="text-xs text-on-surface-variant block">Ước tính học phí</span>
+                      <div class="flex items-baseline gap-1">
+                        <span class="text-3xl font-black text-primary">220.000đ</span>
+                        <span class="text-xs text-outline">/ buổi</span>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                      Sẵn sàng dạy
+                    </span>
+                  </div>
+
+                  <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs mb-5 flex items-start gap-2">
+                    <span class="material-symbols-outlined text-amber-600 text-[18px]">local_offer</span>
+                    <span><strong>Ưu đãi buổi trải nghiệm:</strong> Trải nghiệm thử 30 phút kiểm tra năng lực ban đầu hoàn toàn miễn phí.</span>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-surface-container-low space-y-2 text-xs">
+                      <span class="font-bold uppercase text-outline tracking-wider block">Tóm tắt yêu cầu:</span>
+                      <div class="flex justify-between">
+                        <span class="text-on-surface-variant">Môn học:</span>
+                        <span class="font-bold text-primary">Toán 9 (Luyện thi vào 10)</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-on-surface-variant">Khung giờ đã chọn:</span>
+                        <span class="font-bold text-on-surface">{selectedSlot}</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-on-surface-variant">Hình thức:</span>
+                        <span class="font-bold text-on-surface">{learningMode === "home" ? "Tại nhà" : "Trực tuyến"}</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="text-xs font-bold text-on-surface block mb-1">Ghi chú cho gia sư:</label>
+                      <textarea
+                        class="w-full rounded-2xl bg-surface-container-low p-3 text-xs text-on-surface border-none focus:ring-2 focus:ring-primary outline-none"
+                        placeholder="VD: Mục tiêu lấy lại gốc môn Hình học và luyện đề thi vào lớp 10 chuyên..."
+                        rows="3"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </div>
+
+                    <button
+                      onClick={handleBooking}
+                      class="w-full py-3.5 px-6 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">send</span>
+                      <span>Gửi yêu cầu đặt lớp</span>
+                    </button>
+
+                    <p class="text-[11px] text-outline text-center">
+                      Không trừ tiền ngay. Học phí được bảo chứng qua ví Escrow an toàn.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Quick Reviews */}
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-on-surface flex items-center gap-1">
+                      <span class="material-symbols-outlined text-secondary text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span> Đánh giá gần đây
+                    </span>
+                    <span class="text-xs text-primary font-bold">54 lượt</span>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-surface-container-low text-xs space-y-1">
+                    <div class="flex justify-between font-bold">
+                      <span>Mai Anh (Phụ huynh bé Quân)</span>
+                      <span class="text-amber-600">5.0 ★</span>
+                    </div>
+                    <p class="text-on-surface-variant italic">
+                      "Cô Linh dạy cực kỳ tận tâm, con tiến bộ từ 6.0 lên 8.5 điểm môn Toán thi học kỳ."
+                    </p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          {/* Confirm Modal */}
+          {showConfirmModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl shadow-2xl p-6 space-y-5 animate-in fade-in">
+                <div class="flex items-center justify-between border-b border-surface-container-high/60 pb-3">
+                  <h3 class="text-lg font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">verified</span> Xác nhận đặt lịch học
+                  </h3>
+                  <button onClick={() => setShowConfirmModal(false)} class="text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                  <p class="text-on-surface-variant">Bạn đang gửi yêu cầu đặt lịch học kèm tới gia sư <strong>Nguyễn Thùy Linh</strong>:</p>
+                  <div class="bg-surface-container-low p-4 rounded-2xl space-y-2">
+                    <div class="flex justify-between"><span>Môn học:</span> <strong>Toán 9 Ôn Thi Tuyển Sinh</strong></div>
+                    <div class="flex justify-between"><span>Thời gian:</span> <strong>{selectedSlot} (90 phút)</strong></div>
+                    <div class="flex justify-between"><span>Hình thức:</span> <strong>{learningMode === "home" ? "Tại nhà" : "Online"}</strong></div>
+                    <div class="flex justify-between border-t border-surface-container pt-2">
+                      <span>Học phí tạm tính:</span> <strong class="text-primary text-sm">220.000đ / buổi</strong>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-tertiary font-semibold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">shield</span> Buổi đầu tiên có 30 phút trải nghiệm miễn phí, đổi gia sư 0đ nếu chưa hợp ý.
+                  </p>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                  <button
+                    onClick={() => setShowConfirmModal(false)}
+                    class="px-5 py-2.5 rounded-full border border-surface-container-high text-xs font-bold text-on-surface"
+                  >
+                    Xem lại
+                  </button>
+                  <button
+                    onClick={handleConfirmConnect}
+                    class="px-6 py-2.5 rounded-full bg-primary text-white text-xs font-bold shadow-md hover:bg-primary-container"
+                  >
+                    Xác nhận & Gửi yêu cầu
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    // --- SCREEN 3: MY CLASSES DASHBOARD (LỚP HỌC CỦA TÔI) ---
+    function ClassesDashboardScreen() {
+      const navigate = useNavigate();
+      const [filter, setFilter] = useState("all");
+      const [showApplicantsModal, setShowApplicantsModal] = useState(false);
+
+      const handleAcceptApplicant = (name) => {
+        alert(`Bạn đã đồng ý nhận ${name} làm gia sư cho lớp Vật Lý 12! Lịch học đã được cập nhật vào thời khóa biểu.`);
+        setShowApplicantsModal(false);
+        navigate("/timetable");
+      };
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-background flex-1">
+          <div class="w-full max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-8">
+            {/* Header info */}
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold uppercase tracking-wider mb-2">
+                  <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> QUẢN LÝ LỚP HỌC · LEARNER DASHBOARD
+                </div>
+                <h1 class="text-3xl font-black text-on-surface tracking-tight">Lớp học của tôi</h1>
+                <p class="text-sm text-on-surface-variant mt-1">Theo dõi tiến độ, lịch học kèm và trạng thái kết nối với các gia sư.</p>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <Link
+                  to="/timetable"
+                  class="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-bold flex items-center gap-2 shadow-md hover:bg-primary-container transition-all"
+                >
+                  <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+                  <span>Xem thời khóa biểu</span>
+                </Link>
+                <Link
+                  to="/post-class"
+                  class="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold flex items-center gap-1 shadow-md transition-all"
+                >
+                  <span class="material-symbols-outlined text-[20px]">add</span>
+                  <span>Đăng lớp mới</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Quick KPI Strip */}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined text-[26px]">play_circle</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block font-semibold">Lớp đang học</span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-black text-on-surface">02</span>
+                    <span class="text-xs text-emerald-700 font-bold">Toán 9, IELTS</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined text-[26px]">hourglass_top</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block font-semibold">Chờ xác nhận</span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-black text-on-surface">01</span>
+                    <span class="text-xs text-amber-700 font-bold">Hóa học 9</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined text-[26px]">event_upcoming</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block font-semibold">Buổi học kế tiếp</span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-xl font-black text-primary">18:30</span>
+                    <span class="text-xs text-on-surface-variant">Hôm nay</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-surface-container-highest text-on-surface flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined text-[26px]">task_alt</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block font-semibold">Đã hoàn thành</span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-black text-on-surface">01</span>
+                    <span class="text-xs text-on-surface-variant">12 buổi học</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Content Layout */}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Classes List (8 cols) */}
+              <div class="lg:col-span-8 flex flex-col gap-6">
+                {/* Tabs filter */}
+                <div class="bg-surface-container-lowest p-3 rounded-2xl shadow-sm flex items-center gap-2 overflow-x-auto">
+                  {[
+                    { id: "all", label: "Tất cả lớp (4)" },
+                    { id: "active", label: "Đang học (2)" },
+                    { id: "applicants", label: "Lớp chờ chọn gia sư (1)" },
+                    { id: "completed", label: "Đã hoàn thành (1)" }
+                  ].map(tab => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setFilter(tab.id)}
+                      class={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                        filter === tab.id ? "bg-primary text-white shadow-sm" : "hover:bg-surface-container text-on-surface-variant"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* CARD 1: ĐANG HỌC TOÁN 9 */}
+                {(filter === "all" || filter === "active") && (
+                  <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-container-high/60">
+                      <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+                          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Đang diễn ra
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold">
+                          Kèm 1-1 tại nhà
+                        </span>
+                      </div>
+                      <div class="text-right">
+                        <span class="text-xl font-bold text-primary">220.000đ</span>
+                        <span class="text-xs text-on-surface-variant"> / buổi</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                      <img
+                        class="w-14 h-14 rounded-2xl object-cover shadow-sm ring-2 ring-primary/10"
+                        alt="Cô Nguyễn Thùy Linh"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA"
+                      />
+                      <div class="flex-1">
+                        <h3 class="text-lg font-bold text-on-surface">Toán 9 - Ôn thi vào lớp 10</h3>
+                        <p class="text-xs text-on-surface-variant mt-0.5">Cô Nguyễn Thùy Linh • ĐH Sư Phạm TP.HCM • 4.9 ★</p>
+                        <p class="text-xs text-tertiary font-bold mt-1">Lịch học: Thứ 2 & Thứ 5 (18:30 - 20:00)</p>
+                      </div>
+                    </div>
+
+                    {/* Progress */}
+                    <div class="py-2">
+                      <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-on-surface-variant">Tiến độ khóa học: 8/24 buổi (33%)</span>
+                        <span class="text-primary">Còn 16 buổi</span>
+                      </div>
+                      <div class="w-full bg-surface-container rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full" style={{ width: "33%" }}></div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                      <button
+                        onClick={() => navigate("/messages")}
+                        class="px-4 py-2 rounded-full bg-surface-container hover:bg-surface-container-high text-primary font-bold text-xs flex items-center gap-1"
+                      >
+                        <span class="material-symbols-outlined text-[16px]">chat</span> Nhắn tin
+                      </button>
+                      <button
+                        onClick={() => navigate("/class-detail")}
+                        class="px-5 py-2 rounded-full bg-primary text-white font-bold text-xs shadow-sm hover:bg-primary-container"
+                      >
+                        Chi tiết lớp học
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* CARD 2: LỚP CHỜ CHỌN GIA SƯ ỨNG TUYỂN */}
+                {(filter === "all" || filter === "applicants") && (
+                  <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border-2 border-primary/20 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-container-high/60">
+                      <span class="px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[14px]">group</span> Đang nhận hồ sơ · 3 gia sư đã ứng tuyển
+                      </span>
+                      <span class="text-sm font-bold text-primary">250.000đ / buổi</span>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                      <div class="w-14 h-14 rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-[32px]">post_add</span>
+                      </div>
+                      <div class="flex-1">
+                        <h3 class="text-lg font-bold text-on-surface">Vật Lý 12 - Luyện đề THPT Quốc Gia</h3>
+                        <p class="text-xs text-on-surface-variant mt-0.5">
+                          Mục tiêu 8.5+ điểm • Lịch: Tối T3 & T6 (19:30 - 21:00) tại nhà Quận 10
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="p-3.5 bg-primary-fixed/20 rounded-2xl flex items-center justify-between text-xs">
+                      <span class="font-bold text-primary">3 gia sư uy tín đã nộp đơn nhận lớp</span>
+                      <span class="text-outline">Mới cập nhật 15 phút trước</span>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                      <button
+                        onClick={() => alert("Đã gỡ bài đăng lớp Vật Lý 12")}
+                        class="px-4 py-2 rounded-full hover:bg-error-container/40 text-error text-xs font-bold"
+                      >
+                        Hủy tin
+                      </button>
+                      <button
+                        onClick={() => setShowApplicantsModal(true)}
+                        class="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold shadow-md hover:bg-primary-container flex items-center gap-1.5"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">badge</span>
+                        <span>Xem danh sách gia sư ứng tuyển (3)</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sidebar Right (4 cols) */}
+              <div class="lg:col-span-4 flex flex-col gap-6">
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-4">
+                  <h3 class="text-sm font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">calendar_view_week</span> Lịch học tuần này
+                  </h3>
+                  <div class="space-y-3 text-xs">
+                    <div class="p-3 bg-primary-fixed/30 rounded-2xl">
+                      <div class="flex justify-between font-bold text-primary">
+                        <span>Hôm nay · 18:30</span>
+                        <span>Sắp diễn ra</span>
+                      </div>
+                      <p class="font-bold text-on-surface mt-1">Toán 9 (Hình học không gian)</p>
+                      <p class="text-on-surface-variant mt-0.5">Cô Nguyễn Thùy Linh • Tại nhà</p>
+                    </div>
+
+                    <div class="p-3 bg-surface-container-low rounded-2xl">
+                      <div class="flex justify-between font-bold text-on-surface">
+                        <span>Thứ 4 · 19:00</span>
+                        <span class="text-outline">Online</span>
+                      </div>
+                      <p class="font-bold text-on-surface mt-1">IELTS Speaking Mock Test</p>
+                      <p class="text-on-surface-variant mt-0.5">Thầy Trần Minh Đức</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-3xl p-6 bg-gradient-to-br from-primary to-primary-container text-white shadow-lg space-y-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold inline-block">Tìm gia sư mới</span>
+                  <h3 class="text-lg font-bold">Cần gia sư môn học khác?</h3>
+                  <p class="text-xs text-primary-fixed/90 leading-relaxed">
+                    Đăng tin tìm lớp chỉ mất 2 phút để nhận đề xuất từ hơn 500+ gia sư ưu tú đã thẩm định.
+                  </p>
+                  <Link
+                    to="/post-class"
+                    class="w-full py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-md"
+                  >
+                    + Đăng tin tìm gia sư mới
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* APPLICANTS MODAL POPUP */}
+          {showApplicantsModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-2xl rounded-3xl shadow-2xl p-6 space-y-5 animate-in fade-in max-h-[921px] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-surface-container-high/60 pb-3">
+                  <div>
+                    <h3 class="text-lg font-bold text-on-surface">Danh sách gia sư ứng tuyển - Vật Lý 12</h3>
+                    <p class="text-xs text-on-surface-variant">3 gia sư xuất sắc đã gửi đề xuất dạy kèm</p>
+                  </div>
+                  <button onClick={() => setShowApplicantsModal(false)} class="text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+
+                <div class="space-y-4">
+                  {/* Applicant 1 */}
+                  <div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="flex items-center gap-3">
+                        <img
+                          class="w-12 h-12 rounded-xl object-cover"
+                          alt="Thầy Trần Minh Đức"
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4FWvrFGVCMjh7AszihNr6KkIMtO5Ef684hhXTHgre_pwrwRbyDt73HTvZtU4m88SUq1uDfeKH4DRXRiYMCNoodO9V0wymTJrZVJYVUGEpjSD6nMvv8_AB_FHs_vMYluyEWBHF57ACZxNV3RAqZ5lZhsLQ8N9KkJxaf5HU_2dGYT6d0Ri91idy6HcxxCio2m4YNJjqWg9x4oHwgKOH8yvMM-WQqrjNw3_J9NVcBYZhE4G3R8TB6yqQhQ"
+                        />
+                        <div>
+                          <h4 class="font-bold text-sm text-on-surface">Thầy Trần Minh Đức</h4>
+                          <span class="text-xs text-on-surface-variant">Thạc sĩ Vật Lý Ứng Dụng • 5 năm kinh nghiệm</span>
+                        </div>
+                      </div>
+                      <span class="text-sm font-bold text-primary">250.000đ/buổi</span>
+                    </div>
+                    <p class="text-xs text-on-surface italic bg-white p-2.5 rounded-xl">
+                      "Thầy từng luyện nhiều bạn đạt điểm 9+ môn Lý kỳ thi tốt nghiệp. Có ngân hàng đề thi độc quyền."
+                    </p>
+                    <div class="flex justify-end gap-2 pt-1">
+                      <button
+                        onClick={() => handleAcceptApplicant("Thầy Trần Minh Đức")}
+                        class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container"
+                      >
+                        Chấp nhận & Đặt lịch
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Applicant 2 */}
+                  <div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div class="flex items-center gap-3">
+                        <img
+                          class="w-12 h-12 rounded-xl object-cover"
+                          alt="Cô Lê Hoàng Mai"
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiKQulNB3rEj6qSne3QQVDnj1aE3qlt5xCIzKijsonND7pcZ-ouIb8PWjwEC3CdTEzUp2zjRv9hmxjUA7IFBkZhcixYuH7o8Z-Uo5vcs5CaHY5AIZonC_0EwDmIe8NIwGyWoU_JHlIeXSZt7QugJQNhbCdhiM-mdlqTwZcLuzht5yjVc-xgN40AsR9i0ufw1ueJSTV1BTSyo8ZyQEmTvu26Q8v82rACx8ES5H1oWXEUEYnJvp01uEURA"
+                        />
+                        <div>
+                          <h4 class="font-bold text-sm text-on-surface">Cô Lê Hoàng Mai</h4>
+                          <span class="text-xs text-on-surface-variant">Cử nhân Sư Phạm Vật Lý TP.HCM</span>
+                        </div>
+                      </div>
+                      <span class="text-sm font-bold text-primary">240.000đ/buổi</span>
+                    </div>
+                    <p class="text-xs text-on-surface italic bg-white p-2.5 rounded-xl">
+                      "Cô ở gần Quận 10 (cách 1.5km), có thể qua đúng giờ thứ 3 và thứ 6. Giáo án rèn bấm máy tính nhanh."
+                    </p>
+                    <div class="flex justify-end gap-2 pt-1">
+                      <button
+                        onClick={() => handleAcceptApplicant("Cô Lê Hoàng Mai")}
+                        class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container"
+                      >
+                        Chấp nhận & Đặt lịch
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    // --- SCREEN 4: TIMETABLE (THỜI KHÓA BIỂU CÁ NHÂN) ---
+    function TimetableScreen() {
+      const navigate = useNavigate();
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-surface min-h-[calc(100vh-80px)] flex-1">
+          <div class="w-full max-w-[1400px] mx-auto px-4 md:px-8 py-4 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-primary text-xs font-bold uppercase tracking-wider mb-2">
+                  <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> LỊCH HỌC TỔNG QUAN · LEARNER TIMETABLE
+                </div>
+                <h1 class="text-3xl font-black text-on-surface tracking-tight">Thời khóa biểu tuần này</h1>
+                <p class="text-sm text-on-surface-variant mt-1">Lịch học tự động đồng bộ theo thời gian thực từ các lớp đang diễn ra.</p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  onClick={() => alert("Đã đồng bộ lịch học với Google Calendar của bạn!")}
+                  class="px-4 py-2 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold flex items-center gap-1.5 shadow-sm"
+                >
+                  <span class="material-symbols-outlined text-[18px] text-primary">sync</span> Google Calendar
+                </button>
+                <Link
+                  to="/post-class"
+                  class="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold flex items-center gap-1 shadow-sm"
+                >
+                  <span class="material-symbols-outlined text-[18px]">add</span> Thêm buổi học
+                </Link>
+              </div>
+            </div>
+
+            {/* KPI Cards */}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container-high flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined">event_available</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block uppercase font-bold">Tổng số buổi</span>
+                  <div class="text-lg font-bold text-on-surface">4 buổi (6.0h)</div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container-high flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined">notification_important</span>
+                </div>
+                <div>
+                  <span class="text-xs text-amber-700 block uppercase font-bold">Hôm nay</span>
+                  <div class="text-lg font-bold text-on-surface">18:30 · Toán 9</div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container-high flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined">video_call</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block uppercase font-bold">Online</span>
+                  <div class="text-lg font-bold text-emerald-800">2 buổi Meet</div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container-high flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined">home_pin</span>
+                </div>
+                <div>
+                  <span class="text-xs text-on-surface-variant block uppercase font-bold">Tại nhà</span>
+                  <div class="text-lg font-bold text-primary">2 buổi (Q.10)</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Timetable Table Grid */}
+            <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 overflow-hidden">
+              <div class="w-full overflow-x-auto">
+                <table class="w-full min-w-[800px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr class="bg-surface-container-low text-on-surface-variant border-b border-surface-container">
+                      <th class="p-3 w-24 font-bold text-center">Khung giờ</th>
+                      <th class="p-3 font-bold text-primary bg-primary-fixed/20">Thứ 2 (Hôm nay)</th>
+                      <th class="p-3 font-bold">Thứ 3</th>
+                      <th class="p-3 font-bold">Thứ 4</th>
+                      <th class="p-3 font-bold">Thứ 5</th>
+                      <th class="p-3 font-bold">Thứ 6</th>
+                      <th class="p-3 font-bold">Thứ 7</th>
+                      <th class="p-3 font-bold text-secondary">CN</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-surface-container">
+                    <tr class="hover:bg-surface-container-low/50">
+                      <td class="p-3 text-center font-bold text-outline">18:00 - 19:30</td>
+                      <td class="p-2 bg-primary-fixed/10">
+                        <div class="bg-surface-container-lowest p-2.5 rounded-2xl border border-primary/20 shadow-sm space-y-1">
+                          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">18:30 - 20:00</span>
+                          <h4 class="font-bold text-on-surface">Toán 9 (Hình học)</h4>
+                          <p class="text-[11px] text-on-surface-variant">Cô Thùy Linh • Tại nhà</p>
+                          <Link to="/class-detail" class="text-[11px] text-primary font-bold hover:underline block pt-1">Chi tiết →</Link>
+                        </div>
+                      </td>
+                      <td class="p-2"></td>
+                      <td class="p-2"></td>
+                      <td class="p-2">
+                        <div class="bg-surface-container-lowest p-2.5 rounded-2xl border border-surface-container shadow-sm space-y-1">
+                          <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary text-[10px] font-bold">18:30 - 20:00</span>
+                          <h4 class="font-bold text-on-surface">Toán 9 (Bất đẳng thức)</h4>
+                          <p class="text-[11px] text-on-surface-variant">Cô Thùy Linh • Đề thi thử</p>
+                        </div>
+                      </td>
+                      <td class="p-2"></td>
+                      <td class="p-2"></td>
+                      <td class="p-2"></td>
+                    </tr>
+                    <tr class="hover:bg-surface-container-low/50">
+                      <td class="p-3 text-center font-bold text-outline">19:30 - 21:00</td>
+                      <td class="p-2 bg-primary-fixed/10"></td>
+                      <td class="p-2"></td>
+                      <td class="p-2">
+                        <div class="bg-emerald-50 p-2.5 rounded-2xl border border-emerald-200 shadow-sm space-y-1">
+                          <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">19:00 - 20:30</span>
+                          <h4 class="font-bold text-on-surface">IELTS Speaking Mock</h4>
+                          <p class="text-[11px] text-on-surface-variant">Thầy Minh Đức • Online</p>
+                          <a href="https://meet.google.com" target="_blank" class="text-[11px] text-emerald-800 font-bold hover:underline block pt-1">Vào Meet →</a>
+                        </div>
+                      </td>
+                      <td class="p-2"></td>
+                      <td class="p-2"></td>
+                      <td class="p-2">
+                        <div class="bg-emerald-50 p-2.5 rounded-2xl border border-emerald-200 shadow-sm space-y-1">
+                          <span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">19:00 - 20:30</span>
+                          <h4 class="font-bold text-on-surface">IELTS Writing Task 2</h4>
+                          <p class="text-[11px] text-on-surface-variant">Thầy Minh Đức • Online</p>
+                        </div>
+                      </td>
+                      <td class="p-2"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      );
+    }
+
+    // --- SCREEN 5: CLASS DETAIL (CHI TIẾT LỚP HỌC & TÀI LIỆU & NGHỈ DỜI LỊCH) ---
+    function ClassDetailScreen() {
+      const navigate = useNavigate();
+      const [activeTab, setActiveTab] = useState("docs");
+      const [showLeaveModal, setShowLeaveModal] = useState(false);
+      const [copied, setCopied] = useState(false);
+
+      const copyMeetLink = () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      };
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-background flex-1">
+          <div class="w-full max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6">
+            {/* Header info */}
+            <div class="bg-surface-container-lowest rounded-3xl p-6 md:p-8 shadow-sm border border-surface-container-high/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div class="flex items-center gap-4">
+                <img
+                  class="w-20 h-20 rounded-2xl object-cover shadow-sm ring-2 ring-primary/20"
+                  alt="Cô Thùy Linh"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA"
+                />
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-xs font-bold">Toán 9 Luyện Thi</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Buổi 16 / 30</span>
+                  </div>
+                  <h1 class="text-xl md:text-2xl font-black text-on-surface">Toán 9 - Luyện Đề Tuyển Sinh Vào Lớp 10</h1>
+                  <p class="text-xs text-on-surface-variant mt-0.5">Cô Nguyễn Thùy Linh • Thứ 2 & Thứ 5 (18:30 - 20:00)</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 w-full md:w-auto">
+                <button
+                  onClick={() => setShowLeaveModal(true)}
+                  class="flex-1 md:flex-none px-4 py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-xs font-bold text-on-surface flex items-center justify-center gap-1.5"
+                >
+                  <span class="material-symbols-outlined text-[18px]">event_busy</span> Xin nghỉ / Dời lịch
+                </button>
+                <a
+                  href="https://meet.google.com"
+                  target="_blank"
+                  class="flex-1 md:flex-none px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md hover:bg-primary-container"
+                >
+                  <span class="material-symbols-outlined text-[18px]">videocam</span> Vào Meet
+                </a>
+              </div>
+            </div>
+
+            {/* Layout 8 - 4 */}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column (8 cols) */}
+              <div class="lg:col-span-8 space-y-6">
+                {/* Progress Card */}
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-4">
+                  <div class="flex justify-between items-center">
+                    <h2 class="text-base font-bold text-on-surface">Tiến độ khóa học</h2>
+                    <span class="text-xs font-bold text-primary">16 / 30 buổi (53%)</span>
+                  </div>
+                  <div class="w-full bg-surface-container rounded-full h-3 overflow-hidden">
+                    <div class="bg-primary h-3 rounded-full" style={{ width: "53%" }}></div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-3 pt-2 text-center text-xs">
+                    <div class="bg-surface-container-low p-3 rounded-2xl">
+                      <span class="text-on-surface-variant block">Đã hoàn thành</span>
+                      <strong class="text-sm font-bold text-on-surface">16 buổi</strong>
+                    </div>
+                    <div class="bg-surface-container-low p-3 rounded-2xl">
+                      <span class="text-on-surface-variant block">Còn lại</span>
+                      <strong class="text-sm font-bold text-on-surface">14 buổi</strong>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-2xl text-amber-900 border border-amber-200">
+                      <span class="block">Buổi kế tiếp</span>
+                      <strong class="text-xs font-bold">T5, 16/10 (18:30)</strong>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Google Meet Box */}
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <h3 class="font-bold text-sm text-on-surface flex items-center gap-2">
+                      <span class="material-symbols-outlined text-primary">video_call</span> Phòng Google Meet Lớp Học
+                    </h3>
+                    <p class="text-xs text-on-surface-variant font-mono">https://meet.google.com/tnm-toan9-linh</p>
+                  </div>
+                  <button
+                    onClick={copyMeetLink}
+                    class="px-4 py-2 rounded-full border border-primary text-primary text-xs font-bold hover:bg-primary-fixed/40 flex items-center gap-1"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">{copied ? "done" : "content_copy"}</span>
+                    <span>{copied ? "Đã chép!" : "Sao chép link"}</span>
+                  </button>
+                </div>
+
+                {/* Tabs: Docs & Homework */}
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-4">
+                  <div class="flex items-center gap-2 border-b border-surface-container pb-2">
+                    <button
+                      onClick={() => setActiveTab("docs")}
+                      class={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeTab === "docs" ? "bg-primary text-white" : "text-on-surface-variant hover:bg-surface-container"}`}
+                    >
+                      Tài liệu học tập (3)
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("homework")}
+                      class={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeTab === "homework" ? "bg-primary text-white" : "text-on-surface-variant hover:bg-surface-container"}`}
+                    >
+                      Bài tập về nhà (2)
+                    </button>
+                  </div>
+
+                  {activeTab === "docs" ? (
+                    <div class="space-y-3">
+                      <div class="p-3 bg-surface-container-low rounded-2xl flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-3">
+                          <span class="material-symbols-outlined text-error text-[24px]">picture_as_pdf</span>
+                          <div>
+                            <strong class="text-on-surface block">Chuyen_de_Hinh_hoc_khong_gian_2024.pdf</strong>
+                            <span class="text-outline text-[11px]">4.2 MB • Cô Linh gửi 2 ngày trước</span>
+                          </div>
+                        </div>
+                        <button onClick={() => alert("Đang tải tài liệu PDF...")} class="p-2 hover:text-primary">
+                          <span class="material-symbols-outlined text-[20px]">download</span>
+                        </button>
+                      </div>
+
+                      <div class="p-3 bg-surface-container-low rounded-2xl flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-3">
+                          <span class="material-symbols-outlined text-error text-[24px]">picture_as_pdf</span>
+                          <div>
+                            <strong class="text-on-surface block">De_thi_thu_vao_10_so_05.pdf</strong>
+                            <span class="text-outline text-[11px]">2.8 MB • Cô Linh gửi tuần trước</span>
+                          </div>
+                        </div>
+                        <button onClick={() => alert("Đang tải đề thi PDF...")} class="p-2 hover:text-primary">
+                          <span class="material-symbols-outlined text-[20px]">download</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div class="space-y-3">
+                      <div class="p-3 bg-surface-container-low rounded-2xl space-y-2 text-xs">
+                        <div class="flex justify-between font-bold">
+                          <span>Bài tập BĐT Cauchy tìm cực trị (10 bài)</span>
+                          <span class="text-amber-700">Hạn: Thứ 4</span>
+                        </div>
+                        <p class="text-on-surface-variant italic">Làm ra vở rồi chụp ảnh tải lên trước buổi học số 17.</p>
+                        <button onClick={() => alert("Mở cửa sổ nộp bài tập!")} class="px-3 py-1.5 rounded-full bg-primary text-white font-bold text-[11px]">
+                          Nộp bài tập
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Right Column (4 cols) */}
+              <div class="lg:col-span-4 space-y-6">
+                {/* Chat Preview */}
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-4">
+                  <div class="flex items-center justify-between border-b border-surface-container pb-3">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                      <h4 class="font-bold text-sm text-on-surface">Cô Thùy Linh</h4>
+                    </div>
+                    <Link to="/messages" class="text-xs text-primary font-bold hover:underline">Hộp thư →</Link>
+                  </div>
+                  <div class="bg-surface-container-low p-3 rounded-2xl text-xs text-on-surface-variant italic">
+                    "Chào em! Chiều nay nhớ chuẩn bị sẵn compa và thước đo góc nha 📐"
+                  </div>
+                  <Link
+                    to="/messages"
+                    class="w-full py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-primary font-bold text-xs flex items-center justify-center gap-1"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">chat</span> Nhắn tin trực tiếp
+                  </Link>
+                </div>
+
+                {/* Escrow Fee Card */}
+                <div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-3 text-xs">
+                  <h4 class="font-bold text-sm text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-tertiary">shield</span> Học phí & Bảo chứng Escrow
+                  </h4>
+                  <div class="flex justify-between py-1">
+                    <span class="text-on-surface-variant">Đơn giá:</span>
+                    <strong>220.000đ / buổi</strong>
+                  </div>
+                  <div class="flex justify-between py-1 border-t border-surface-container">
+                    <span class="text-on-surface-variant">Thanh toán:</span>
+                    <span class="text-emerald-700 font-bold">Ví học tập (Tự động)</span>
+                  </div>
+                  <p class="text-outline text-[11px] leading-relaxed pt-1">
+                    Tiền chỉ giải ngân cho gia sư sau khi buổi học hoàn thành trọn vẹn.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Modal Xin Nghỉ / Dời Lịch */}
+          {showLeaveModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in">
+                <div class="flex items-center justify-between border-b border-surface-container pb-2">
+                  <h3 class="font-bold text-base text-on-surface">Báo vắng & Xin dời lịch học</h3>
+                  <button onClick={() => setShowLeaveModal(false)} class="text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div>
+                    <label class="font-bold text-on-surface block mb-1">Chọn buổi học:</label>
+                    <select class="w-full rounded-xl bg-surface-container-low p-2.5 text-xs font-semibold outline-none">
+                      <option>Thứ 5, 16/10 (18:30 - 20:00) - Buổi 17</option>
+                      <option>Thứ 2, 20/10 (18:30 - 20:00) - Buổi 18</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="font-bold text-on-surface block mb-1">Lý do xin vắng:</label>
+                    <input
+                      class="w-full rounded-xl bg-surface-container-low p-2.5 text-xs outline-none"
+                      placeholder="VD: Bận thi học kỳ trên trường..."
+                    />
+                  </div>
+                  <p class="text-[11px] text-outline">
+                    💡 Học viên được đổi tối đa 2 buổi/tháng hoàn toàn miễn phí khi báo trước ít nhất 4 tiếng.
+                  </p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button
+                    onClick={() => setShowLeaveModal(false)}
+                    class="px-4 py-2 rounded-full border border-surface-container-high text-xs font-bold"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    onClick={() => {
+                      alert("Yêu cầu xin dời lịch đã được gửi đến cô Thùy Linh!");
+                      setShowLeaveModal(false);
+                    }}
+                    class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold"
+                  >
+                    Gửi yêu cầu
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    // --- SCREEN 6: MESSAGES SCREEN (ĐOẠN CHAT HỌC TẬP) ---
+    function MessagesScreen() {
+      const [messages, setMessages] = useState([
+        { id: 1, sender: "tutor", text: "Chào em! Hôm nay mình sẽ giải quyết trọn vẹn phần bài toán thực tế nhé!", time: "16:40" },
+        { id: 2, sender: "student", text: "Dạ cô, em đã xem trước tài liệu đề thi cô gửi rồi ạ.", time: "16:48" },
+        { id: 3, sender: "tutor", text: "Tốt lắm, em chuẩn bị sẵn compa và thước đo góc nha 📐", time: "16:52" }
+      ]);
+      const [inputMsg, setInputMsg] = useState("");
+
+      const handleSend = () => {
+        if (!inputMsg.trim()) return;
+        const newMsg = {
+          id: Date.now(),
+          sender: "student",
+          text: inputMsg.trim(),
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages([...messages, newMsg]);
+        setInputMsg("");
+      };
+
+      return (
+        <main class="w-full pt-20 bg-surface flex-1 flex flex-col h-[calc(100vh-5rem)]">
+          <div class="flex flex-row w-full h-full overflow-hidden">
+            {/* Conversation list (Left 320px) */}
+            <aside class="w-80 border-r border-surface-container-high bg-surface-container-lowest hidden md:flex flex-col h-full">
+              <div class="p-4 border-b border-surface-container-high space-y-2">
+                <div class="flex justify-between items-center">
+                  <h2 class="font-extrabold text-base text-on-surface">Đoạn chat</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-xs font-bold">12</span>
+                </div>
+                <input
+                  class="w-full bg-surface-container-low px-3 py-1.5 rounded-full text-xs outline-none"
+                  placeholder="Tìm kiếm gia sư..."
+                />
+              </div>
+
+              <div class="flex-1 overflow-y-auto p-2 space-y-1">
+                <div class="p-3 rounded-2xl bg-surface-container flex items-center gap-3 cursor-pointer">
+                  <img
+                    class="w-10 h-10 rounded-full object-cover"
+                    alt="Cô Thùy Linh"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA"
+                  />
+                  <div class="flex-1 min-w-0 text-xs">
+                    <div class="flex justify-between font-bold">
+                      <span class="truncate">Cô Thùy Linh</span>
+                      <span class="text-primary">16:52</span>
+                    </div>
+                    <p class="text-on-surface-variant truncate">Tốt lắm, em chuẩn bị sẵn compa...</p>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl hover:bg-surface-container-low flex items-center gap-3 cursor-pointer">
+                  <img
+                    class="w-10 h-10 rounded-full object-cover"
+                    alt="Thầy Minh Đức"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4FWvrFGVCMjh7AszihNr6KkIMtO5Ef684hhXTHgre_pwrwRbyDt73HTvZtU4m88SUq1uDfeKH4DRXRiYMCNoodO9V0wymTJrZVJYVUGEpjSD6nMvv8_AB_FHs_vMYluyEWBHF57ACZxNV3RAqZ5lZhsLQ8N9KkJxaf5HU_2dGYT6d0Ri91idy6HcxxCio2m4YNJjqWg9x4oHwgKOH8yvMM-WQqrjNw3_J9NVcBYZhE4G3R8TB6yqQhQ"
+                  />
+                  <div class="flex-1 min-w-0 text-xs">
+                    <div class="flex justify-between font-bold">
+                      <span class="truncate">Thầy Trần Minh Đức</span>
+                      <span class="text-outline">14:20</span>
+                    </div>
+                    <p class="text-on-surface-variant truncate">Thầy đã gửi đề mock Speaking...</p>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            {/* Chat Area (Center) */}
+            <section class="flex-1 flex flex-col h-full bg-surface">
+              {/* Chat Header */}
+              <div class="h-16 px-6 bg-surface-container-lowest border-b border-surface-container-high flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <img
+                    class="w-9 h-9 rounded-full object-cover"
+                    alt="Cô Thùy Linh"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDa94OviZonF7RWXdBTpALXgwGP7hKf1uPkjt8l4c_iplZx_nxTsY3zQKcen9kx2COnEAPxobb94M9iAMVBOFZ6ClOtJ7c84XchD4fVoIUBXbuo_83vy7jm48YhqU_mCiixsnzU0cpQfNV6XtafMwLc4RFU45czneBNcqIHX9m_HSVidIOFO20y3TeMC10GoXhBsOb1x-yuropWT7onqsQ-lA2i0Q17-OXEhGe7iJAHzPO21InzGuwbqA"
+                  />
+                  <div>
+                    <h3 class="font-bold text-sm text-on-surface">Cô Nguyễn Thùy Linh</h3>
+                    <span class="text-[11px] text-emerald-600 font-bold">Đang hoạt động</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    href="https://meet.google.com"
+                    target="_blank"
+                    class="px-3 py-1.5 rounded-full bg-primary-fixed text-primary text-xs font-bold flex items-center gap-1"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">videocam</span> Phòng học
+                  </a>
+                  <button onClick={() => alert("Gọi thoại cho gia sư...")} class="p-2 hover:bg-surface-container rounded-full text-on-surface">
+                    <span class="material-symbols-outlined text-[20px]">call</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Message List */}
+              <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                {messages.map(msg => (
+                  <div
+                    key={msg.id}
+                    class={`flex flex-col ${msg.sender === "student" ? "items-end" : "items-start"}`}
+                  >
+                    <div
+                      class={`px-4 py-2.5 rounded-2xl max-w-md text-xs leading-relaxed shadow-sm ${
+                        msg.sender === "student"
+                          ? "bg-primary text-white rounded-tr-sm"
+                          : "bg-surface-container-lowest text-on-surface rounded-tl-sm border border-surface-container-high"
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                    <span class="text-[10px] text-on-surface-variant mt-1 px-1">{msg.time}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Input Area */}
+              <div class="p-4 bg-surface-container-lowest border-t border-surface-container-high flex items-center gap-2">
+                <input
+                  class="flex-1 bg-surface-container-low px-4 py-2.5 rounded-full text-xs text-on-surface outline-none focus:bg-surface-container"
+                  placeholder="Nhập tin nhắn cho cô Linh..."
+                  value={inputMsg}
+                  onChange={(e) => setInputMsg(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                />
+                <button
+                  onClick={handleSend}
+                  class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-container"
+                >
+                  <span class="material-symbols-outlined text-[20px]">send</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </main>
+      );
+    }
+
+    // --- SCREEN 7: POST NEW CLASS (ĐĂNG TIN TÌM LỚP HỌC MỚI) ---
+    function PostClassScreen() {
+      const navigate = useNavigate();
+      const [title, setTitle] = useState("Toán 9 Ôn Thi Tuyển Sinh Lớp 10");
+      const [level, setLevel] = useState("THCS");
+      const [grade, setGrade] = useState("Lớp 9");
+      const [subject, setSubject] = useState("Toán học");
+      const [mode, setMode] = useState("home");
+      const [fee, setFee] = useState("250.000");
+      const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+      const handleConfirmSubmit = () => {
+        setShowConfirmModal(false);
+        alert("Đăng tin tìm lớp thành công! Hệ thống đã gửi thông báo tới các gia sư trong khu vực.");
+        navigate("/classes");
+      };
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-surface flex-1">
+          <div class="max-w-[1280px] mx-auto px-4 lg:px-8 py-6 space-y-6">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-bold uppercase">
+                TIẾP CẬN HÀNG NGHÌN GIA SƯ XÁC THỰC
+              </span>
+              <h1 class="text-3xl font-black text-on-surface mt-2 tracking-tight">Đăng tin tìm gia sư & Tạo lớp học mới</h1>
+              <p class="text-sm text-on-surface-variant mt-1">Điền thông tin chi tiết để nhận đề xuất từ các gia sư chất lượng và phù hợp nhất.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Form Col (7 cols) */}
+              <div class="lg:col-span-7 space-y-6">
+                {/* Step 1 */}
+                <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm border border-surface-container-high/60 space-y-4">
+                  <h2 class="font-bold text-base text-on-surface flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-xs">1</span>
+                    Tên lớp học / Nhu cầu học tập
+                  </h2>
+                  <input
+                    class="w-full px-4 py-3 rounded-2xl bg-surface-container-low text-xs font-semibold outline-none focus:ring-2 focus:ring-primary"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="VD: Toán 9 Ôn Thi Tuyển Sinh..."
+                  />
+                </div>
+
+                {/* Step 2 */}
+                <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm border border-surface-container-high/60 space-y-4">
+                  <h2 class="font-bold text-base text-on-surface flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-xs">2</span>
+                    Cấp độ & Môn học
+                  </h2>
+                  <div class="grid grid-cols-3 gap-2">
+                    {["Tiểu học", "THCS", "THPT"].map(lvl => (
+                      <button
+                        key={lvl}
+                        onClick={() => setLevel(lvl)}
+                        class={`py-2 rounded-xl text-xs font-bold transition-all ${level === lvl ? "bg-primary text-white" : "bg-surface-container-low text-on-surface-variant"}`}
+                      >
+                        {lvl}
+                      </button>
+                    ))}
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-2">
+                    {["Lớp 6", "Lớp 7", "Lớp 8", "Lớp 9", "Lớp 10", "Lớp 11", "Lớp 12"].map(grd => (
+                      <button
+                        key={grd}
+                        onClick={() => setGrade(grd)}
+                        class={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${grade === grd ? "bg-primary text-white" : "bg-surface-container-low text-on-surface-variant"}`}
+                      >
+                        {grd}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Step 3 */}
+                <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm border border-surface-container-high/60 space-y-4">
+                  <h2 class="font-bold text-base text-on-surface flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-xs">3</span>
+                    Hình thức học
+                  </h2>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div
+                      onClick={() => setMode("home")}
+                      class={`p-4 rounded-2xl cursor-pointer border-2 text-xs ${mode === "home" ? "border-primary bg-primary-fixed/20 font-bold text-primary" : "border-surface-container bg-surface-container-low text-on-surface"}`}
+                    >
+                      Học kèm tại nhà (1-1)
+                    </div>
+                    <div
+                      onClick={() => setMode("online")}
+                      class={`p-4 rounded-2xl cursor-pointer border-2 text-xs ${mode === "online" ? "border-primary bg-primary-fixed/20 font-bold text-primary" : "border-surface-container bg-surface-container-low text-on-surface"}`}
+                    >
+                      Học trực tuyến qua Google Meet
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 4: Fixed fee */}
+                <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm border border-surface-container-high/60 space-y-4">
+                  <h2 class="font-bold text-base text-on-surface flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center text-xs">4</span>
+                    Học phí đề xuất / buổi
+                  </h2>
+                  <div class="flex items-center gap-3">
+                    <input
+                      class="px-4 py-2.5 rounded-xl bg-surface-container-low text-lg font-black text-primary outline-none w-48 text-center"
+                      value={fee}
+                      onChange={(e) => setFee(e.target.value)}
+                    />
+                    <span class="text-xs font-bold text-outline">VNĐ / buổi (90 phút)</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setShowConfirmModal(true)}
+                  class="w-full py-4 rounded-full bg-primary text-white font-bold text-base shadow-lg hover:bg-primary-container transition-all"
+                >
+                  Tiếp tục & Xác nhận đăng tin
+                </button>
+              </div>
+
+              {/* Live Preview (5 cols) */}
+              <div class="lg:col-span-5 bg-surface-container-lowest p-6 rounded-3xl shadow-sm border border-surface-container-high/60 space-y-4 sticky top-24">
+                <span class="text-xs font-bold text-primary uppercase">Bản xem trước tin đăng</span>
+                <div class="p-4 bg-surface-container-low rounded-2xl space-y-3 text-xs">
+                  <h3 class="font-extrabold text-sm text-on-surface">{title}</h3>
+                  <div class="flex justify-between text-primary font-bold text-base">
+                    <span>{fee} đ</span>
+                    <span class="text-xs text-outline font-normal">/ buổi</span>
+                  </div>
+                  <div class="text-on-surface-variant space-y-1">
+                    <p>• Cấp học: {level} - {grade}</p>
+                    <p>• Hình thức: {mode === "home" ? "Tại nhà (Quận 10)" : "Online Meet"}</p>
+                    <p>• Lịch dự kiến: 2 buổi / tuần</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Confirm Dialog */}
+          {showConfirmModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in">
+                <h3 class="font-bold text-base text-on-surface">Kiểm tra thông tin đăng lớp</h3>
+                <div class="text-xs text-on-surface-variant space-y-2 bg-surface-container-low p-4 rounded-2xl">
+                  <p><strong>Lớp:</strong> {title}</p>
+                  <p><strong>Cấp độ:</strong> {grade} ({level})</p>
+                  <p><strong>Học phí:</strong> {fee} đ / buổi</p>
+                  <p><strong>Hình thức:</strong> {mode === "home" ? "Tại nhà" : "Online"}</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button onClick={() => setShowConfirmModal(false)} class="px-4 py-2 rounded-full border border-surface-container-high text-xs font-bold">
+                    Sửa lại
+                  </button>
+                  <button onClick={handleConfirmSubmit} class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold">
+                    Xác nhận đăng tin
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    // --- SCREEN 10: WALLET & ESCROW MANAGEMENT (VÍ CỦA TÔI) ---
+    function WalletScreen() {
+      const [balanceHidden, setBalanceHidden] = useState(false);
+      const [showTopupModal, setShowTopupModal] = useState(false);
+      const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+      const [showReceiptModal, setShowReceiptModal] = useState(false);
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-background flex-1">
+          <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            {/* Top header */}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-md">
+                  <span class="material-symbols-outlined text-[28px]">account_balance_wallet</span>
+                </div>
+                <div>
+                  <h1 class="text-2xl font-black text-on-surface">Ví Của Tôi & Bảo Chứng Escrow</h1>
+                  <p class="text-xs text-on-surface-variant">Quản lý quỹ học tập, số dư ký quỹ tự động và lịch sử học phí minh bạch</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 bg-surface-container-low px-4 py-2 rounded-full border border-surface-container-high text-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="font-bold text-primary">Bảo vệ giao dịch 100% Escrow</span>
+              </div>
+            </div>
+
+            {/* Bento Row Cards */}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              {/* Primary Balance Card */}
+              <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-primary via-primary-container to-surface-tint p-7 text-white shadow-xl flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs uppercase tracking-wider text-primary-fixed font-bold">Số Dư Khả Dụng</span>
+                    <button
+                      onClick={() => setBalanceHidden(!balanceHidden)}
+                      class="flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">{balanceHidden ? "visibility_off" : "visibility"}</span>
+                      <span>{balanceHidden ? "Hiện" : "Ẩn"}</span>
+                    </button>
+                  </div>
+                  <div class="mt-4 flex items-baseline gap-2">
+                    <span class="text-4xl font-black tracking-tight">
+                      {balanceHidden ? "••••••••" : "3.450.000"}
+                    </span>
+                    <span class="text-base font-semibold">đ</span>
+                  </div>
+                  <p class="text-xs text-primary-fixed mt-1">Sẵn sàng thanh toán lớp học hoặc rút về tài khoản ngân hàng</p>
+                </div>
+
+                <div class="pt-6 mt-4 border-t border-white/20 flex gap-3">
+                  <button
+                    onClick={() => setShowTopupModal(true)}
+                    class="flex-1 py-3 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">add_circle</span> Nạp tiền
+                  </button>
+                  <button
+                    onClick={() => setShowWithdrawModal(true)}
+                    class="flex-1 py-3 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center gap-1.5 backdrop-blur"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">account_balance</span> Rút tiền
+                  </button>
+                </div>
+              </div>
+
+              {/* Escrow card */}
+              <div class="lg:col-span-4 rounded-3xl bg-surface-container-lowest p-6 shadow-sm border border-surface-container-high flex flex-col justify-between">
+                <div>
+                  <div class="flex justify-between items-center text-xs font-bold text-outline">
+                    <span>TẠM GIỮ HỌC PHÍ (ESCROW)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">6 buổi</span>
+                  </div>
+                  <div class="mt-4 text-3xl font-black text-on-surface">1.320.000 đ</div>
+                  <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+                    Học phí chỉ trừ sau khi học xong từng buổi. Nếu gia sư vắng hoặc học viên xin nghỉ đúng hạn, tiền hoàn trả lại số dư ví ngay lập tức.
+                  </p>
+                </div>
+                <div class="pt-4 border-t border-surface-container text-xs text-on-surface-variant flex justify-between">
+                  <span>Toán 9 (4 buổi): <strong>880.000đ</strong></span>
+                  <span>IELTS (2 buổi): <strong>440.000đ</strong></span>
+                </div>
+              </div>
+
+              {/* Monthly Spending */}
+              <div class="lg:col-span-3 rounded-3xl bg-surface-container-low p-6 border border-surface-container-high flex flex-col justify-between">
+                <div>
+                  <span class="text-xs uppercase font-bold text-outline">Chi tiêu tháng 03</span>
+                  <div class="mt-3 text-2xl font-black text-primary">1.760.000 đ</div>
+                  <p class="text-xs text-on-surface-variant mt-1">Đã học 8 buổi kèm cá nhân</p>
+                </div>
+                <div class="pt-4 border-t border-surface-container-high/60 flex items-center gap-2 text-xs font-bold text-tertiary">
+                  <span class="material-symbols-outlined text-[18px]">verified</span> An toàn bảo chứng
+                </div>
+              </div>
+            </div>
+
+            {/* Transactions List */}
+            <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container-high/60 space-y-4">
+              <div class="flex items-center justify-between border-b border-surface-container pb-3">
+                <h2 class="text-lg font-bold text-on-surface">Lịch sử giao dịch</h2>
+                <button
+                  onClick={() => alert("Đang xuất sao kê PDF...")}
+                  class="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+                >
+                  <span class="material-symbols-outlined text-[16px]">download</span> Xuất sao kê
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                <div class="p-3 bg-surface-container-low rounded-2xl flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-error-container text-error flex items-center justify-center font-bold">
+                      <span class="material-symbols-outlined">school</span>
+                    </div>
+                    <div>
+                      <strong class="text-on-surface block">Trừ học phí buổi #18 - Toán 9 (Cô Thùy Linh)</strong>
+                      <span class="text-outline text-[11px]">15:30 • 24/03/2026</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-bold text-error">-220.000đ</span>
+                    <button onClick={() => setShowReceiptModal(true)} class="text-xs font-bold text-primary hover:underline">
+                      Biên lai
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-3 bg-surface-container-low rounded-2xl flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                      <span class="material-symbols-outlined">add_card</span>
+                    </div>
+                    <div>
+                      <strong class="text-on-surface block">Nạp tiền vào ví qua VietQR Techcombank</strong>
+                      <span class="text-outline text-[11px]">09:15 • 22/03/2026</span>
+                    </div>
+                  </div>
+                  <span class="font-bold text-emerald-700">+1.500.000đ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Modal Topup */}
+          {showTopupModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in">
+                <div class="flex items-center justify-between border-b border-surface-container pb-2">
+                  <h3 class="font-bold text-base text-on-surface">Nạp tiền qua VietQR</h3>
+                  <button onClick={() => setShowTopupModal(false)} class="text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div class="bg-surface-container-low p-4 rounded-2xl flex flex-col items-center gap-2">
+                    <div class="w-32 h-32 bg-white p-2 rounded-xl border border-surface-container-high flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[64px] text-primary">qr_code_2</span>
+                    </div>
+                    <span class="font-bold text-sm text-primary">500.000 đ</span>
+                    <p class="text-outline text-[11px]">Nội dung CK: <strong>TNM 84920</strong></p>
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button onClick={() => setShowTopupModal(false)} class="px-4 py-2 rounded-full border border-surface-container-high text-xs font-bold">
+                    Hủy
+                  </button>
+                  <button
+                    onClick={() => {
+                      alert("Đã ghi nhận quét mã! Số dư đã được cộng 500.000đ vào ví.");
+                      setShowTopupModal(false);
+                    }}
+                    class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold"
+                  >
+                    Xác nhận đã chuyển khoản
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal Withdraw */}
+          {showWithdrawModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in">
+                <div class="flex items-center justify-between border-b border-surface-container pb-2">
+                  <h3 class="font-bold text-base text-on-surface">Rút tiền về tài khoản ngân hàng</h3>
+                  <button onClick={() => setShowWithdrawModal(false)} class="text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div class="bg-surface-container-low p-3 rounded-2xl">
+                    <span class="text-outline block">Tài khoản nhận:</span>
+                    <strong class="text-on-surface text-sm">Vietcombank • **** 8923 (TRẦN HOÀNG NAM)</strong>
+                  </div>
+                  <div>
+                    <label class="font-bold text-on-surface block mb-1">Số tiền rút:</label>
+                    <input class="w-full rounded-xl bg-surface-container-low p-2.5 text-xs font-bold text-primary outline-none" value="1.000.000" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button onClick={() => setShowWithdrawModal(false)} class="px-4 py-2 rounded-full border border-surface-container-high text-xs font-bold">
+                    Hủy
+                  </button>
+                  <button
+                    onClick={() => {
+                      alert("Đã tạo lệnh rút tiền 1.000.000đ về Vietcombank!");
+                      setShowWithdrawModal(false);
+                    }}
+                    class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold"
+                  >
+                    Xác nhận rút tiền
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal Receipt */}
+          {showReceiptModal && (
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div class="bg-surface-container-lowest w-full max-w-sm rounded-3xl shadow-2xl p-6 space-y-4 animate-in fade-in">
+                <div class="flex items-center justify-between border-b border-surface-container pb-2">
+                  <h3 class="font-bold text-base text-on-surface">Biên lai điện tử</h3>
+                  <button onClick={() => setShowReceiptModal(false)} class="text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <div class="text-center py-2">
+                    <span class="text-2xl font-black text-on-surface">-220.000đ</span>
+                    <span class="block text-emerald-600 font-bold mt-1">Đã hạch toán thành công</span>
+                  </div>
+                  <div class="bg-surface-container-low p-3 rounded-2xl space-y-1.5">
+                    <div class="flex justify-between"><span>Mục chi:</span> <strong>Buổi học #18 Toán 9</strong></div>
+                    <div class="flex justify-between"><span>Gia sư:</span> <strong>Nguyễn Thùy Linh</strong></div>
+                    <div class="flex justify-between"><span>Mã GD:</span> <strong class="font-mono">TNM-HP-84920</strong></div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowReceiptModal(false)}
+                  class="w-full py-2.5 rounded-full bg-primary text-white text-xs font-bold"
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    // --- SCREEN 11: USER PROFILE & SETTINGS & APPEALS (HỒ SƠ HỌC VIÊN) ---
+    function ProfileScreen() {
+      const [address, setAddress] = useState("268 Lý Thường Kiệt, Phường 14, Quận 10, TP. Hồ Chí Minh");
+      const [appealCat, setAppealCat] = useState("kyc");
+      const [appealNote, setAppealNote] = useState("");
+
+      const handleSaveAddress = (e) => {
+        e.preventDefault();
+        alert("Đã lưu địa chỉ học tập thành công!");
+      };
+
+      const handleSendAppeal = (e) => {
+        e.preventDefault();
+        alert(`Đã gửi yêu cầu khiếu nại tới Ban Quản Trị!\nMã Ticket: #TKT-${Math.floor(10000 + Math.random() * 90000)}\nPhản hồi trong vòng 24 giờ.`);
+        setAppealNote("");
+      };
+
+      return (
+        <main class="w-full pt-28 pb-16 bg-background flex-1">
+          <div class="max-w-[1280px] mx-auto px-4 lg:px-8 py-6 space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h1 class="text-3xl font-black text-on-surface tracking-tight">Hồ sơ học viên & Quản lý tài khoản</h1>
+                <p class="text-sm text-on-surface-variant mt-1">
+                  Cập nhật địa chỉ nhận gia sư tại nhà, thông tin liên lạc, tài khoản ngân hàng và yêu cầu hỗ trợ pháp lý.
+                </p>
+              </div>
+              <span class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1 self-start">
+                <span class="material-symbols-outlined text-[16px]">verified_user</span> Tài khoản đã định danh KYC
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column (7 cols) */}
+              <div class="lg:col-span-7 space-y-6">
+                {/* Avatar & Basic Info */}
+                <section class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container-high/60 space-y-6">
+                  <div class="flex items-center gap-4">
+                    <img
+                      class="w-20 h-20 rounded-full object-cover ring-4 ring-primary/20 shadow-md"
+                      alt="Trần Hoàng Nam"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw5GP_aitlNgH_ZXU7Zm6sRU1dbHmceYzSvaSyokRngZF5PcwYYbeCLiqPeOAwTaYsvqTvGDg3RkyC7u_bstbee-qhDpZfmn__iKBaJ-64SjfyvcWwtLf3vXkfReAtAryTQT_9qnOZuuK4rC4vSmaT9SLxparJxeiie4RkAJRc2wI_aW6OfwvejStR00Kka-_17JXXlrnpta2joeXa5hPcX6wXRakyPuoqgUFdJdgQTkFKjlWKLUlJdw"
+                    />
+                    <div>
+                      <h2 class="text-xl font-black text-on-surface">Trần Hoàng Nam</h2>
+                      <p class="text-xs text-on-surface-variant">Học viên Lớp 9 • Quận 10, TP.HCM</p>
+                      <button onClick={() => alert("Mở bộ chọn ảnh đại diện...")} class="mt-2 text-xs text-primary font-bold hover:underline">
+                        Thay đổi ảnh đại diện
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Address input */}
+                  <form onSubmit={handleSaveAddress} class="space-y-3 pt-4 border-t border-surface-container">
+                    <label class="text-xs font-bold text-on-surface block">Địa chỉ nhận gia sư tại nhà:</label>
+                    <div class="flex gap-2">
+                      <input
+                        class="flex-1 rounded-xl bg-surface-container-low px-4 py-2.5 text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                      />
+                      <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold">
+                        Lưu địa chỉ
+                      </button>
+                    </div>
+                  </form>
+                </section>
+
+                {/* Appeals Center */}
+                <section class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container-high/60 space-y-4">
+                  <h2 class="text-base font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">shield_with_heart</span>
+                    Trung tâm Khiếu nại & Kháng cáo sự cố
+                  </h2>
+                  <p class="text-xs text-on-surface-variant">
+                    Gửi yêu cầu đổi gia sư, sự cố học phí hoặc đính chính thông tin định danh trực tiếp tới Admin.
+                  </p>
+
+                  <form onSubmit={handleSendAppeal} class="space-y-3 text-xs">
+                    <div>
+                      <label class="font-bold text-on-surface block mb-1">Loại sự cố:</label>
+                      <select
+                        class="w-full rounded-xl bg-surface-container-low p-2.5 text-xs font-semibold outline-none"
+                        value={appealCat}
+                        onChange={(e) => setAppealCat(e.target.value)}
+                      >
+                        <option value="kyc">Đính chính thông tin cá nhân / CCCD</option>
+                        <option value="tutor_quality">Khiếu nại chất lượng gia sư / Đổi gia sư</option>
+                        <option value="refund">Sự cố hoàn tiền buổi học / Hủy lớp</option>
+                        <option value="conduct">Báo cáo hành vi vi phạm đạo đức</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="font-bold text-on-surface block mb-1">Mô tả chi tiết:</label>
+                      <textarea
+                        class="w-full rounded-xl bg-surface-container-low p-3 text-xs outline-none"
+                        placeholder="Vui lòng cung cấp mã lớp học, tên gia sư và giải trình chi tiết sự việc..."
+                        rows="3"
+                        required
+                        value={appealNote}
+                        onChange={(e) => setAppealNote(e.target.value)}
+                      />
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                      <button type="submit" class="px-6 py-2.5 rounded-full bg-primary text-white font-bold text-xs shadow-md">
+                        Gửi tới Ban Quản Trị
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+
+              {/* Right Column (5 cols - KYC locked) */}
+              <div class="lg:col-span-5 space-y-6">
+                <section class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-surface-container-high/60 space-y-4 text-xs">
+                  <div class="flex items-center justify-between border-b border-surface-container pb-3">
+                    <h3 class="font-bold text-sm text-on-surface flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-tertiary">policy</span> Định danh pháp lý (KYC)
+                    </h3>
+                    <span class="material-symbols-outlined text-outline text-[18px]" title="Khóa bảo mật">lock</span>
+                  </div>
+
+                  <p class="text-on-surface-variant leading-relaxed text-[11px]">
+                    Thông tin định danh dưới đây được khóa an toàn theo Cơ sở dữ liệu Quốc gia.
+                  </p>
+
+                  <div class="space-y-2.5">
+                    <div>
+                      <span class="text-outline text-[11px] block font-semibold">HỌ VÀ TÊN</span>
+                      <strong class="text-on-surface text-sm">TRẦN HOÀNG NAM</strong>
+                    </div>
+                    <div>
+                      <span class="text-outline text-[11px] block font-semibold">NGÀY SINH</span>
+                      <strong class="text-on-surface">12 / 10 / 2009</strong>
+                    </div>
+                    <div>
+                      <span class="text-outline text-[11px] block font-semibold">SỐ CCCD ĐÃ XÁC MINH</span>
+                      <strong class="text-on-surface font-mono">0792 •••• •••• 5678</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <div class="bg-surface-container-low rounded-3xl p-6 border border-surface-container-high text-xs space-y-2">
+                  <span class="font-bold text-on-surface block">Cần hỗ trợ khẩn cấp 24/7?</span>
+                  <p class="text-on-surface-variant">Đường dây nóng bảo vệ quyền lợi học sinh & phụ huynh:</p>
+                  <a href="tel:19006886" class="text-primary font-bold text-sm block">1900 6886 (Phím 1)</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      );
+    }
+
+    // --- APP CONTAINER WITH MEMORYROUTER ---
+    function App() {
+      return (
+        <MemoryRouter initialEntries={["/"]}>
+          <div class="flex flex-col min-h-screen bg-background">
+            <Header />
+            <Routes>
+              <Route path="/" element={<SearchTutorsScreen />} />
+              <Route path="/tutor/:id" element={<TutorDetailScreen />} />
+              <Route path="/classes" element={<ClassesDashboardScreen />} />
+              <Route path="/class-detail" element={<ClassDetailScreen />} />
+              <Route path="/timetable" element={<TimetableScreen />} />
+              <Route path="/messages" element={<MessagesScreen />} />
+              <Route path="/post-class" element={<PostClassScreen />} />
+              <Route path="/wallet" element={<WalletScreen />} />
+              <Route path="/profile" element={<ProfileScreen />} />
+            </Routes>
+            <Footer />
+          </div>
+        </MemoryRouter>
+      );
+    }
+
+    const container = document.getElementById("root");
+    const root = createRoot(container);
+    root.render(<App />);
+  </script>
+</body>
+</html>

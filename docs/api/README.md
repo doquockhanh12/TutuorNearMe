@@ -2,6 +2,10 @@
 
 > **Ngày:** 10/10/2026 · **Nguồn thực tế:** NestJS `apps/api/src` và Prisma V3 `apps/api/prisma/schema.prisma` từ IE106, đối chiếu UI `docs/planning/PRODUCT_SPEC.md`. **Chỉ tạo tài liệu, không chỉnh source/migrations/UI.**
 
+## Snapshot hiện hành — 2026-10-12
+
+[Core API Phase 1/2 report](CORE_API_PHASE12_REPORT.md) ghi contract đã triển khai, endpoint inventory, model routing và evidence Unit/HTTP/DB. Auth provisioning là tạo hồ sơ sau Supabase Auth, không phải password signup. Tutor chưa KYC được setup; detail/teaching mutations được gate theo nghiệp vụ. Learner/Tutor đều tạo lớp với giá cố định và UUIDv4 operationId bắt buộc. Discovery visibility đã chốt active + verified + approved; area filter giữ BLOCKED theo user. Migration mới chỉ được áp dụng vào Docker synthetic, chưa Cloud/live. Các số liệu và backlog bên dưới là snapshot 10/10, không thay thế báo cáo hiện hành.
+
 ## Điểm khác biệt so với checklist V1
 
 1. **Learner/Phụ huynh:** cùng role/flow `learner`, không có API/role phụ huynh riêng.
@@ -10,7 +14,7 @@
 4. Đánh dấu rõ **source implemented** so với **proposed**, ghi chú legacy Prisma V3 không còn nằm trong API scope nhưng **chưa xóa bảng**.
 5. Tách checklist, hợp đồng, quyền, trạng thái, mapping DB và module files để dễ giao việc và theo dõi.
 
-## Tiến độ snapshot
+## Tiến độ snapshot lịch sử — 2026-10-10
 
 | Nhóm | Số lượng |
 |---|---:|
@@ -20,7 +24,7 @@
 
 **Không đánh đồng số API với độ hoàn thiện.** Một số backlog tăng do quy trình CCCD, payout, đổi lịch ngoại lệ và quản trị danh mục; tất cả đều ở `PROPOSED`.
 
-Batch GET 2026-10-10 đã triển khai 9 endpoints hồ sơ/request/lesson/wallet/notification. Tutor public detail còn BLOCKED vì visibility policy; credentialed live verification vẫn pending. Contract và bằng chứng kiểm thử: [READ_ONLY_API_CONTRACTS.md](READ_ONLY_API_CONTRACTS.md).
+Snapshot lịch sử: Batch GET 2026-10-10 đã triển khai 9 endpoints hồ sơ/request/lesson/wallet/notification. Tutor public detail còn BLOCKED vì visibility policy; credentialed live verification vẫn pending. Contract và bằng chứng kiểm thử: [READ_ONLY_API_CONTRACTS.md](READ_ONLY_API_CONTRACTS.md).
 
 ## Thứ tự đọc bắt buộc khi giao agent
 

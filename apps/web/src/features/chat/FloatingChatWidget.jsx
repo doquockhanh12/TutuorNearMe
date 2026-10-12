@@ -48,6 +48,7 @@ export default function FloatingChatWidget() {
   const messagesEndRef = useRef(null);
   const launcherRef = useRef(null);
   const [launcherBottom, setLauncherBottom] = useState(24);
+  const [launcherHidden, setLauncherHidden] = useState(false);
 
   useEffect(() => {
     if (isOpen || !user || location.pathname === '/messages') return;
@@ -55,7 +56,7 @@ export default function FloatingChatWidget() {
     const positionLauncher = () => {
       if (!active) return;
       const launcher = launcherRef.current;
-      if (!launcher || window.innerWidth > 768) { setLauncherBottom(24); return; }
+      if (!launcher || window.innerWidth > 768) { setLauncherBottom(24); setLauncherHidden(false); return; }
       const box = launcher.getBoundingClientRect();
       const controls = [...document.querySelectorAll('button, a, input, select, textarea, main p, main h1, main h2, main h3, main h4, main small, main strong, main dt, main dd, main .escrow-shield-badge')]
         .filter(control => !control.closest('.floating-chat-container'))
@@ -69,6 +70,8 @@ export default function FloatingChatWidget() {
         top = collision.top - box.height - 4;
       }
       setLauncherBottom(Math.max(24, window.innerHeight - Math.max(16, top) - box.height));
+      // The Learner menu still provides Messages when a dense mobile screen has no safe floating slot.
+      setLauncherHidden(isLearner && Boolean(document.querySelector('.learner-stitch')) && top < 16);
     };
     positionLauncher();
     document.fonts.ready.then(positionLauncher);
@@ -82,7 +85,7 @@ export default function FloatingChatWidget() {
       window.removeEventListener('scroll', positionLauncher, true);
       window.removeEventListener('resize', positionLauncher);
     };
-  }, [isOpen, user?.id, location.pathname]);
+  }, [isOpen, user?.id, isLearner, location.pathname]);
 
   // Calculate total unread messages
   const totalUnread = chatThreads.reduce((sum, th) => {
@@ -121,7 +124,7 @@ export default function FloatingChatWidget() {
   };
 
   return (
-    <aside className="floating-chat-container" style={{ bottom: launcherBottom }} aria-label="Widget nhắn tin nhanh">
+    <aside className="floating-chat-container" style={{ bottom: launcherBottom, visibility: !isOpen && launcherHidden ? 'hidden' : undefined }} aria-label="Widget nhắn tin nhanh">
       {/* Floating Popup Window */}
       {isOpen && (
         <div className="floating-chat-window" role="dialog" aria-label="Hộp thoại nhắn tin">
@@ -131,7 +134,7 @@ export default function FloatingChatWidget() {
               <Avatar initials={otherInitials} name={otherName} size="sm" tone={isLearner ? 'blue' : 'green'} />
               <div>
                 <h4>{otherName}</h4>
-                <p>Trực tuyến · Ký quỹ an toàn</p>
+                <p>{isLearner ? 'Hội thoại demo · Chưa có realtime' : 'Trực tuyến · Ký quỹ an toàn'}</p>
               </div>
             </div>
 
@@ -160,7 +163,7 @@ export default function FloatingChatWidget() {
           {/* Safety hint */}
           <div className="floating-chat-safety-hint">
             <ShieldCheck size={14} color="#b45309" aria-hidden="true" />
-            <span>Thanh toán qua Escrow để nhận bảo hiểm hoàn tiền 100%.</span>
+            <span>{isLearner ? 'Ký quỹ demo được lưu local. Không chuyển tiền thật.' : 'Thanh toán qua Escrow để nhận bảo hiểm hoàn tiền 100%.'}</span>
           </div>
 
           {/* Messages Body */}

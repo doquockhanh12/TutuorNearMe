@@ -1,10 +1,11 @@
 # Database V3 ↔ API — đối chiếu Prisma 7 source
 
-> Đối chiếu `apps/api/prisma/schema.prisma` ở workspace IE106, 10/10/2026. **Không** phải toàn bộ DB CHECK constraints/SQL RLS. Nhiều model được Prisma introspect có comments yêu cầu xử lý migration/check thủ công. Không tự áp dụng schema/migration.
+> Prisma mapping snapshot: 10/10/2026; Core API Phase 1/2 SQL behavior updated 12/10/2026. **Không** phải toàn bộ DB CHECK constraints/SQL RLS. Nhiều model được Prisma introspect có comments yêu cầu xử lý migration/check thủ công. See [Core API Phase 1/2 report](CORE_API_PHASE12_REPORT.md). The Phase 1/2 migration is local-only and was applied only to synthetic local Docker; cloud is not applied or verified.
 
 | API module | Model Prisma liên quan | Vai trò |
 |---|---|---|
 | Auth & Users | `auth_users` (schema auth), `public_users`, `learner_profiles`, `user_addresses` | Auth identity + app role/status/profile |
+| Core API provisioning/retries | role-specific public user/profile rows; raw SQL `core_api_mutation_receipts` | Provision minimal learner/tutor profiles from verified Auth principal; atomic operation receipts; receipt table is not represented in Prisma |
 | CCCD | `user_identity_documents`, `user_identity_fingerprints`, `tutor_verification_documents`, `public_users` | Private document, fingerprint chống trùng, verification status |
 | Tutor | `tutor_profiles`, `tutor_offerings`, `tutor_subjects`, `tutor_levels`, `tutor_formats`, `tutor_availability_slots` | Hồ sơ, giá niêm yết, lịch public |
 | Requests | `tutoring_requests`, `request_schedule_slots`, `request_subjects`, `request_levels`, `request_formats` | Snapshot người tham gia, giờ/giá đã chọn |
@@ -34,12 +35,18 @@
 - `tutor_availability_slots` có timestamps, `session_minutes_snapshot`, `status`; `request_schedule_slots` có `starts_at`/`ends_at`; `confirmed_schedule_slots` và `lessons` phải nhất quán qua transaction.
 - Currency mặc định `VND`, các cột amount `BigInt` cần serialization và arithmetic chính xác.
 
+## Core API Phase 1/2 migration boundary
+
+`supabase/migrations/20261011220316_core_api_v1_provisioning_profiles.sql` adds backend-only insert/update grants with strict RLS, replaces broad Auth-row reads in profile validation with a private boolean contact-proof function, and adds forced-RLS `core_api_mutation_receipts` with backend select/insert only. These are SQL-only internal tables/functions; no Prisma model or generated client change was made. Receipt identity is actor + UUIDv4 operation ID; canonical payload hash and business write commit in one transaction. Same-key/same-payload retries replay; different kind or payload returns 409.
+
+The migration has been applied and exercised only in synthetic local Docker. Runtime-role checks confirmed it cannot use admin privileges, forge verified status, or select Auth rows. It has not been applied to cloud or production.
+
 ## Rủi ro bắt buộc đối chiếu
 
 - [ ] SQL migrations/CHECK constraints, RLS policies, triggers, indexes, partial uniqueness từ Supabase V3, không chỉ `schema.prisma`.
 - [ ] `public_users` onboarding role/status và identity verification có CHECK constraint phù hợp trạng thái đăng ký dở hay không.
 - [ ] `auth_users` do Supabase quản lý, không trực tiếp sửa schema Auth bằng Prisma migration.
 - [x] Học phí lấy từ `class_listing_prices`; lớp Learner là authority nếu flow đồng thời tham chiếu một Tutor offering. Session duration và state machines giữ constraints V3 hiện hành; không dùng giá môn/hồ sơ.
-- [ ] Anti double-booking bằng DB constraint hoặc transaction-lock; Prisma `findMany` check đơn lẻ không đủ.
+- [x] Core API acceptance rechecks current role/status/identity, locks participants in sorted user-ID order, then Tutor/class/relation rows; schedule checks and writes stay in one transaction. Existing overlap constraints/triggers remain authoritative. Production DB concurrency remains unverified.
 - [ ] RLS test theo role, không dựa vào mỗi Guard. Prisma backend dùng DB pool/service credentials phải kiểm ownership chính xác.
 - [ ] Tài liệu này **chỉ mapping**, không tự thay đổi DB V3.

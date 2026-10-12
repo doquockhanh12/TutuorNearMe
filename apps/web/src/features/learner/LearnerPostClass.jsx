@@ -1,705 +1,122 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  MapPin,
-  Calendar,
-  DollarSign,
-  CheckCircle2,
-  Sparkles,
-  Clock,
-  AlertCircle,
-  HelpCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, Home, Laptop, MapPin, Minus, Plus, ShieldCheck, X } from 'lucide-react';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
-import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
+import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isFutureSession, localDateKey, proposalLabel } from '../../data/tutorSchedule.js';
+import { classOperation, fixedClassFee } from './learnerClassForm.js';
 import './learner.css';
-import './marketplace.css';
+import './learner-classes.css';
 
-const GRADE_OPTIONS = [
-  'Mầm non',
-  'Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5',
-  'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9',
-  'Lớp 10', 'Lớp 11', 'Lớp 12',
-  'Đại học', 'Người đi làm'
-];
-
-const SCHEDULE_SUGGESTIONS = [
-  'Thứ 3 và Thứ 5 (18:30 - 20:00)',
-  'Thứ 2, Thứ 4, Thứ 6 (19:00 - 20:30)',
-  'Thứ 7 & Chủ nhật (09:00 - 10:30)',
-  '2 buổi/tuần, các buổi tối',
-  'Lịch linh hoạt theo thỏa thuận'
-];
+const GRADES = ['Mầm non', ...Array.from({ length: 12 }, (_, index) => `Lớp ${index + 1}`), 'Đại học', 'Người đi làm'];
+const feeLabel = amount => Number(amount || 0).toLocaleString('vi-VN');
 
 export default function LearnerPostClass() {
   const navigate = useNavigate();
-  const { user } = useDemoAuth();
   const { subjects = [], locations = [], postClass } = useDemoDomain();
-
-  const [currentStep, setCurrentStep] = useState(1);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Step 1: Môn học & Khối lớp
   const [subject, setSubject] = useState('Toán');
   const [grade, setGrade] = useState('Lớp 8');
-
-  // Step 2: Hình thức, Địa điểm & Lịch học
-  const [format, setFormat] = useState('offline'); // 'offline' | 'online'
-  const [location, setLocation] = useState(locations[0]?.name ? `${locations[0].name}, ${locations[0].city}` : 'Bình Thạnh, TP. Hồ Chí Minh');
-  const [address, setAddress] = useState('123 Điện Biên Phủ, P.15, Bình Thạnh');
-  const [scheduleDesc, setScheduleDesc] = useState('Thứ 3 và Thứ 5 (18:30 - 20:00)');
+  const [format, setFormat] = useState('offline');
+  const [location, setLocation] = useState(locations[0] ? `${locations[0].name}, ${locations[0].city}` : '');
+  const [address, setAddress] = useState('');
+  const [scheduleDesc, setScheduleDesc] = useState('');
   const [proposals, setProposals] = useState([]);
   const [sessionDate, setSessionDate] = useState('');
   const [sessionTime, setSessionTime] = useState('');
   const [sessionDuration, setSessionDuration] = useState(45);
+  const [budgetAmount, setBudgetAmount] = useState('250000');
+  const [learningGoal, setLearningGoal] = useState('');
+  const [trialLessonRequested, setTrialLessonRequested] = useState(false);
+  const [error, setError] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const operation = useRef(null);
+  const submitted = useRef(false);
+  const dialogRef = useDialogFocus(() => setConfirming(false), confirming);
+  const previewTitle = `${subject} – ${grade}`;
+  const activeSubjects = subjects.filter(item => item.isActive !== false);
+
   const addSession = () => {
     const [hours, minutes] = sessionTime.split(':').map(Number);
-    const session = { date: sessionDate, start: hours * 60 + minutes, end: hours * 60 + minutes + Number(sessionDuration) };
-    if (!isFutureSession(session) || session.start > 1320 || session.end > 1440) { setErrorMsg('Chọn ngày giờ tương lai hợp lệ, bắt đầu trước hoặc lúc 22:00.'); return; }
-    if (proposals.some(item => item.date === session.date && item.start < session.end && item.end > session.start)) { setErrorMsg('Buổi này trùng với lịch đã chọn.'); return; }
-    const next = [...proposals, session].sort((a,b) => a.date.localeCompare(b.date) || a.start-b.start);
-    setProposals(next); setScheduleDesc(next.map(proposalLabel).join(' · ')); setErrorMsg('');
+    const session = { date: sessionDate, start: hours * 60 + minutes, end: hours * 60 + minutes + sessionDuration };
+    if (!isFutureSession(session) || session.start > 1320 || session.end > 1440) { setError('Chọn ngày giờ tương lai hợp lệ, bắt đầu trước hoặc lúc 22:00.'); return; }
+    if (proposals.some(item => item.date === session.date && item.start < session.end && item.end > session.start)) { setError('Buổi này trùng với lịch đã chọn.'); return; }
+    setProposals([...proposals, session].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start)); setError('');
   };
-
-  // Step 3: Bộ điều khiển Ngân sách 4 Chế độ & Mục tiêu
-  // Modes: 'fixed', 'range', 'max', 'negotiable'
-  const [budgetMode, setBudgetMode] = useState('fixed');
-  const [budgetAmount, setBudgetAmount] = useState(250000);
-  const [minBudget, setMinBudget] = useState(200000);
-  const [maxBudget, setMaxBudget] = useState(300000);
-  const [allowNegotiation, setAllowNegotiation] = useState(false);
-  const [learningGoal, setLearningGoal] = useState('Lấy lại căn bản hình học không gian, nâng cao tư duy giải bài tập và chuẩn bị kiểm tra giữa kỳ.');
-  const [trialLessonRequested, setTrialLessonRequested] = useState(true);
-
-  // Quick subject filter
-  const activeSubjects = subjects.filter((s) => s.isActive !== false);
-
-  const handleNextStep = () => {
-    setErrorMsg('');
-    if (currentStep === 1) {
-      if (!subject.trim()) {
-        setErrorMsg('Vui lòng chọn hoặc nhập môn học.');
-        return;
-      }
-      if (!grade.trim()) {
-        setErrorMsg('Vui lòng chọn khối lớp học.');
-        return;
-      }
-      setCurrentStep(2);
-    } else if (currentStep === 2) {
-      if (!location.trim()) {
-        setErrorMsg('Vui lòng chọn khu vực học tập.');
-        return;
-      }
-      if (format === 'offline' && !address.trim()) {
-        setErrorMsg('Vui lòng nhập địa chỉ cụ thể để gia sư nắm rõ.');
-        return;
-      }
-      if (!scheduleDesc.trim()) {
-        setErrorMsg('Vui lòng nhập lịch học mong muốn.');
-        return;
-      }
-      setCurrentStep(3);
-    }
+  const review = event => {
+    event.preventDefault();
+    if (!subject.trim() || !learningGoal.trim()) { setError('Nhập môn học và mục tiêu học tập, không chỉ khoảng trắng.'); return; }
+    if (fixedClassFee(budgetAmount) === null) { setError('Nhập học phí cố định là số nguyên dương, tối đa 100.000.000 đ / buổi.'); return; }
+    if (!proposals.length && !scheduleDesc.trim()) { setError('Thêm buổi học cụ thể hoặc nhập lịch học mong muốn.'); return; }
+    if (proposals.some(session => !isFutureSession(session))) { setError('Có buổi học đã qua. Hãy xóa và chọn lịch tương lai.'); return; }
+    setError(''); setConsent(false); setConfirming(true);
   };
-
-  const handlePrevStep = () => {
-    setErrorMsg('');
-    setCurrentStep((prev) => Math.max(1, prev - 1));
+  const submit = () => {
+    if (!consent || submitted.current) return;
+    const amount = fixedClassFee(budgetAmount);
+    if (amount === null || proposals.some(session => !isFutureSession(session))) { setError('Học phí hoặc lịch học không còn hợp lệ. Kiểm tra lại trước khi đăng tin.'); setConfirming(false); return; }
+    const payload = { subject: subject.trim(), grade, format, location: format === 'online' ? 'Trực tuyến' : location, address: format === 'online' ? '' : address.trim(), scheduleDesc: proposals.length ? proposals.map(proposalLabel).join(' · ') : scheduleDesc.trim(), proposals, budgetMode: 'fixed', budgetAmount: amount, minBudget: null, maxBudget: null, allowNegotiation: false, learningGoal: learningGoal.trim(), trialLessonRequested };
+    // shortcut: local state has no API receipt; keep the UUID stable for same-payload retries until an API adapter is added.
+    operation.current = classOperation(operation.current, payload);
+    submitted.current = true; setSubmitting(true);
+    try {
+      const result = postClass({ ...payload, operationId: operation.current.id });
+      if (result?.error || !result?.postId) { setError(result?.error || 'Chưa lưu được tin. Hãy thử lại.'); submitted.current = false; setSubmitting(false); setConfirming(false); return; }
+      navigate(`/learner/classes/${encodeURIComponent(result.postId)}`);
+    } catch { setError('Chưa lưu được tin. Hãy thử lại với thông tin hiện tại.'); submitted.current = false; setSubmitting(false); setConfirming(false); }
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setErrorMsg('');
-
-    if (!learningGoal.trim()) {
-      setErrorMsg('Vui lòng nhập mục tiêu học tập cụ thể.');
-      return;
-    }
-
-    if (budgetMode === 'fixed' && (!budgetAmount || budgetAmount <= 0)) {
-      setErrorMsg('Vui lòng nhập mức học phí cố định hợp lệ.');
-      return;
-    }
-
-    if (budgetMode === 'range') {
-      if (!minBudget || !maxBudget || Number(minBudget) > Number(maxBudget)) {
-        setErrorMsg('Khoảng học phí không hợp lệ (tối thiểu phải nhỏ hơn hoặc bằng tối đa).');
-        return;
-      }
-    }
-
-    if (budgetMode === 'max' && (!maxBudget || maxBudget <= 0)) {
-      setErrorMsg('Vui lòng nhập mức ngân sách tối đa hợp lệ.');
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    const postPayload = {
-      subject,
-      grade,
-      format,
-      location: format === 'online' ? 'Toàn quốc (Online)' : location,
-      address: format === 'online' ? (address || 'Học trực tuyến qua Google Meet') : address,
-      scheduleDesc,
-      proposals,
-      budgetMode,
-      budgetAmount: budgetMode === 'fixed' ? Number(budgetAmount) : null,
-      minBudget: budgetMode === 'range' ? Number(minBudget) : null,
-      maxBudget: budgetMode === 'range' || budgetMode === 'max' ? Number(maxBudget) : null,
-      trialLessonRequested: Boolean(trialLessonRequested),
-      learningGoal,
-      allowNegotiation: Boolean(allowNegotiation || budgetMode === 'negotiable'),
-    };
-
-    const res = postClass(postPayload);
-
-    if (res?.error) {
-      setErrorMsg(res.error);
-      setIsSubmitting(false);
-      return;
-    }
-
-    // Success: Redirect to my classes
-    navigate('/learner/my-classes');
-  };
-
-  return (
-    <div className="public-page public-page--learner learner-flow density-comfortable">
-      <LearnerHeader />
-
-      <main className="marketplace-container">
-        {/* Step Indicator Header */}
-        <div className="marketplace-step-header">
-          <div className="marketplace-stepper">
-            <div className={`marketplace-step-item ${currentStep === 1 ? 'is-active' : ''} ${currentStep > 1 ? 'is-completed' : ''}`}>
-              <div className="marketplace-step-circle">
-                {currentStep > 1 ? '✓' : '1'}
-              </div>
-              <div>
-                <span style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', color: '#94a3b8' }}>Bước 1</span>
-                <span>Môn & Khối lớp</span>
-              </div>
+  return <div className="public-page public-page--learner learner-flow learner-stitch learner-class-page">
+    <LearnerHeader stitch />
+    <main id="main-content" tabIndex={-1} className="learner-class-container">
+      <Link className="learner-class-back" to="/learner/my-classes"><ArrowLeft size={16} /> Lớp học của tôi</Link>
+      <div className="learner-class-intro"><h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1><p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p></div>
+      <p className="learner-class-demo"><ShieldCheck size={18} /> Sandbox demo: tin và ứng tuyển chỉ lưu trên trình duyệt. Bản thật yêu cầu xác minh danh tính trước khi tạo lớp.</p>
+      <div className="learner-class-layout">
+        <form className="learner-post-form" onSubmit={review}>
+          {error && <p className="learner-class-error" role="alert">{error}</p>}
+          <section className="learner-class-panel">
+            <h2><span className="learner-post-number">1</span> Thông tin lớp học</h2>
+            <label htmlFor="class-name">Tên lớp học</label><input id="class-name" value={previewTitle} readOnly /><p className="learner-post-hint">Tên lớp được tạo từ môn học và khối lớp bạn chọn.</p>
+            <div className="learner-post-two-fields">
+              <div><label htmlFor="class-subject">Môn học cần tìm gia sư <span>*</span></label><input id="class-subject" value={subject} onChange={event => setSubject(event.target.value)} maxLength={80} required list="learner-class-subjects" /><datalist id="learner-class-subjects">{activeSubjects.map(item => <option key={item.id} value={item.name} />)}</datalist></div>
+              <div><label htmlFor="class-grade">Khối lớp học viên <span>*</span></label><select id="class-grade" value={grade} onChange={event => setGrade(event.target.value)}>{GRADES.map(item => <option key={item}>{item}</option>)}</select></div>
             </div>
-
-            <div className={`marketplace-step-divider ${currentStep > 1 ? 'is-completed' : ''}`} />
-
-            <div className={`marketplace-step-item ${currentStep === 2 ? 'is-active' : ''} ${currentStep > 2 ? 'is-completed' : ''}`}>
-              <div className="marketplace-step-circle">
-                {currentStep > 2 ? '✓' : '2'}
-              </div>
-              <div>
-                <span style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', color: '#94a3b8' }}>Bước 2</span>
-                <span>Địa điểm & Lịch học</span>
-              </div>
-            </div>
-
-            <div className={`marketplace-step-divider ${currentStep > 2 ? 'is-completed' : ''}`} />
-
-            <div className={`marketplace-step-item ${currentStep === 3 ? 'is-active' : ''}`}>
-              <div className="marketplace-step-circle">3</div>
-              <div>
-                <span style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', color: '#94a3b8' }}>Bước 3</span>
-                <span>Ngân sách & Mục tiêu</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Error Alert */}
-        {errorMsg && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#b91c1c',
-            padding: '12px 16px',
-            borderRadius: '8px',
-            marginBottom: '20px',
-            fontSize: '0.92rem'
-          }}>
-            <AlertCircle size={18} />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {/* Multi-step Form Card */}
-        <div className="marketplace-form-card">
-          {/* STEP 1: MÔN HỌC & KHỐI LỚP */}
-          {currentStep === 1 && (
-            <div>
-              <h2 className="marketplace-form-section-title">Bước 1: Môn học và Khối lớp</h2>
-              <p className="marketplace-form-section-desc">
-                Chọn môn học và cấp độ học viên để kết nối nhanh chóng với các gia sư có chuyên môn phù hợp.
-              </p>
-
-              <div className="marketplace-form-grid">
-                {/* Chọn Môn học */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label" htmlFor="class-subject">
-                    <BookOpen size={16} color="#2563eb" />
-                    Môn học cần tìm gia sư *
-                  </label>
-                  <input
-                    id="class-subject"
-                    className="marketplace-input"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    placeholder="VD: Toán, Tiếng Anh, Ngữ văn..."
-                    required
-                  />
-
-                  {/* Quick Select Pills */}
-                  <div className="marketplace-pills">
-                    {activeSubjects.slice(0, 8).map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        className={`marketplace-pill ${subject === s.name ? 'is-selected' : ''}`}
-                        onClick={() => setSubject(s.name)}
-                      >
-                        {s.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Chọn Khối lớp */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label" htmlFor="class-grade">
-                    Khối lớp học viên *
-                  </label>
-                  <select
-                    id="class-grade"
-                    className="marketplace-select"
-                    value={grade}
-                    onChange={(e) => setGrade(e.target.value)}
-                  >
-                    {GRADE_OPTIONS.map((g) => (
-                      <option key={g} value={g}>{g}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Stepper Actions */}
-              <div className="marketplace-step-actions">
-                <Link to="/learner/my-classes" className="button button--secondary button--md">
-                  Hủy bỏ
-                </Link>
-                <button
-                  type="button"
-                  className="button button--primary button--md"
-                  onClick={handleNextStep}
-                >
-                  Tiếp tục: Địa điểm & Lịch học <ArrowRight size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: ĐỊA ĐIỂM & LỊCH HỌC */}
-          {currentStep === 2 && (
-            <div>
-              <h2 className="marketplace-form-section-title">Bước 2: Hình thức, Địa điểm & Lịch học</h2>
-              <p className="marketplace-form-section-desc">
-                Cung cấp hình thức học, địa chỉ và khung giờ rảnh để các gia sư gần bạn dễ dàng ứng tuyển.
-              </p>
-
-              <div className="marketplace-form-grid">
-                {/* Hình thức học */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label">
-                    Hình thức học tập *
-                  </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                    <button
-                      type="button"
-                      className={`marketplace-budget-mode-btn ${format === 'offline' ? 'is-active' : ''}`}
-                      onClick={() => setFormat('offline')}
-                    >
-                      <span className="marketplace-budget-mode-title">🏠 Tại nhà (Trực tiếp)</span>
-                      <span className="marketplace-budget-mode-sub">Gia sư đến tận nhà bạn giảng dạy</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`marketplace-budget-mode-btn ${format === 'online' ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setFormat('online');
-                        if (!address || address.includes('Điện Biên Phủ')) {
-                          setAddress('Học qua Google Meet / Zoom');
-                        }
-                      }}
-                    >
-                      <span className="marketplace-budget-mode-title">💻 Trực tuyến (Online)</span>
-                      <span className="marketplace-budget-mode-sub">Học qua Google Meet hoặc Zoom</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Khu vực / Quận huyện */}
-                {format === 'offline' ? (
-                  <div className="marketplace-form-group">
-                    <label className="marketplace-label" htmlFor="class-location">
-                      <MapPin size={16} color="#2563eb" />
-                      Khu vực quận / huyện *
-                    </label>
-                    <select
-                      id="class-location"
-                      className="marketplace-select"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                    >
-                      {locations.map((loc) => (
-                        <option key={loc.id} value={`${loc.name}, ${loc.city}`}>
-                          {loc.name} ({loc.city})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : (
-                  <div className="marketplace-form-group">
-                    <label className="marketplace-label">Khu vực</label>
-                    <input
-                      className="marketplace-input"
-                      type="text"
-                      value="Toàn quốc (Online)"
-                      disabled
-                    />
-                  </div>
-                )}
-
-                {/* Địa chỉ cụ thể */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label" htmlFor="class-address">
-                    Địa chỉ chi tiết {format === 'offline' ? '*' : '(Tùy chọn)'}
-                  </label>
-                  <input
-                    id="class-address"
-                    className="marketplace-input"
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder={format === 'offline' ? 'Số nhà, tên đường, phường...' : 'Link Google Meet hoặc thỏa thuận sau'}
-                    required={format === 'offline'}
-                  />
-                </div>
-
-                {/* Lịch học mong muốn */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label" htmlFor="class-schedule">
-                    <Calendar size={16} color="#2563eb" />
-                    Lịch học mong muốn *
-                  </label>
-                  <input
-                    id="class-schedule"
-                    className="marketplace-input"
-                    type="text"
-                    value={scheduleDesc}
-                    onChange={(e) => setScheduleDesc(e.target.value)}
-                    placeholder="VD: Thứ 3 và Thứ 5 (18:30 - 20:00)"
-                    required
-                  />
-
-                  <fieldset className="marketplace-concrete-sessions">
-                    <legend>Buổi học cụ thể</legend>
-                    <label htmlFor="post-session-date">Ngày học mong muốn</label>
-                    <input id="post-session-date" type="date" min={localDateKey(new Date())} value={sessionDate} onChange={event => setSessionDate(event.target.value)} />
-                    <label htmlFor="post-session-time">Giờ bắt đầu</label>
-                    <input id="post-session-time" type="time" value={sessionTime} onChange={event => setSessionTime(event.target.value)} />
-                    <label htmlFor="post-session-duration">Thời lượng buổi học</label>
-                    <select id="post-session-duration" value={sessionDuration} onChange={event => setSessionDuration(Number(event.target.value))}><option value="45">45 phút</option><option value="90">90 phút</option></select>
-                    <button type="button" className="button button--secondary button--sm" onClick={addSession}>Thêm buổi học</button>
-                    {proposals.map((session,index) => <div key={`${session.date}-${session.start}`}>{proposalLabel(session)} <button type="button" aria-label={`Bỏ ${proposalLabel(session)}`} onClick={() => { const next = proposals.filter((_, i) => i !== index); setProposals(next); setScheduleDesc(next.map(proposalLabel).join(' · ')); }}>Bỏ</button></div>)}
-                  </fieldset>
-                  {/* Schedule quick suggestions */}
-                  <div className="marketplace-pills">
-                    {SCHEDULE_SUGGESTIONS.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        className={`marketplace-pill ${scheduleDesc === item ? 'is-selected' : ''}`}
-                        onClick={() => setScheduleDesc(item)}
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Stepper Actions */}
-              <div className="marketplace-step-actions">
-                <button
-                  type="button"
-                  className="button button--secondary button--md"
-                  onClick={handlePrevStep}
-                >
-                  <ArrowLeft size={16} /> Quay lại Bước 1
-                </button>
-                <button
-                  type="button"
-                  className="button button--primary button--md"
-                  onClick={handleNextStep}
-                >
-                  Tiếp tục: Ngân sách & Mục tiêu <ArrowRight size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: BỘ ĐIỀU KHIỂN NGÂN SÁCH 4 CHẾ ĐỘ & MỤC TIÊU */}
-          {currentStep === 3 && (
-            <form onSubmit={handleSubmit}>
-              <h2 className="marketplace-form-section-title">Bước 3: Ngân sách & Mục tiêu học tập</h2>
-              <p className="marketplace-form-section-desc">
-                Linh hoạt thiết lập mức học phí phù hợp với ngân sách của gia đình và nêu rõ mục tiêu đào tạo.
-              </p>
-
-              <div className="marketplace-form-grid">
-                {/* Bộ điều khiển Ngân sách 4 Chế độ */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label">
-                    <DollarSign size={16} color="#2563eb" />
-                    Chế độ định giá học phí *
-                  </label>
-
-                  <div className="marketplace-budget-modes">
-                    <button
-                      type="button"
-                      className={`marketplace-budget-mode-btn ${budgetMode === 'fixed' ? 'is-active' : ''}`}
-                      onClick={() => setBudgetMode('fixed')}
-                    >
-                      <span className="marketplace-budget-mode-title">1. Giá cố định</span>
-                      <span className="marketplace-budget-mode-sub">Mức phí chính xác/buổi</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`marketplace-budget-mode-btn ${budgetMode === 'range' ? 'is-active' : ''}`}
-                      onClick={() => setBudgetMode('range')}
-                    >
-                      <span className="marketplace-budget-mode-title">2. Khoảng giá</span>
-                      <span className="marketplace-budget-mode-sub">Từ min đến max</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`marketplace-budget-mode-btn ${budgetMode === 'max' ? 'is-active' : ''}`}
-                      onClick={() => setBudgetMode('max')}
-                    >
-                      <span className="marketplace-budget-mode-title">3. Giá tối đa</span>
-                      <span className="marketplace-budget-mode-sub">Ngân sách trần</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`marketplace-budget-mode-btn ${budgetMode === 'negotiable' ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setBudgetMode('negotiable');
-                        setAllowNegotiation(true);
-                      }}
-                    >
-                      <span className="marketplace-budget-mode-title">4. Thương lượng</span>
-                      <span className="marketplace-budget-mode-sub">Thỏa thuận trực tiếp</span>
-                    </button>
-                  </div>
-
-                  {/* Mode 1: Giá cố định */}
-                  {budgetMode === 'fixed' && (
-                    <div className="marketplace-budget-input-box">
-                      <label htmlFor="budget-fixed" style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>
-                        Nhập số tiền học phí mong muốn (VNĐ / buổi học):
-                      </label>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <input
-                          id="budget-fixed"
-                          className="marketplace-input"
-                          type="number"
-                          step="10000"
-                          min="50000"
-                          value={budgetAmount}
-                          onChange={(e) => setBudgetAmount(Number(e.target.value))}
-                          placeholder="VD: 250000"
-                          required
-                        />
-                        <span style={{ fontWeight: 700, color: '#2563eb', whiteSpace: 'nowrap' }}>đ / buổi</span>
-                      </div>
-                      <div className="marketplace-pills">
-                        {[150000, 200000, 250000, 300000, 350000].map((amt) => (
-                          <button
-                            key={amt}
-                            type="button"
-                            className={`marketplace-pill ${budgetAmount === amt ? 'is-selected' : ''}`}
-                            onClick={() => setBudgetAmount(amt)}
-                          >
-                            {amt.toLocaleString('vi-VN')} đ
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Mode 2: Khoảng giá */}
-                  {budgetMode === 'range' && (
-                    <div className="marketplace-budget-input-box">
-                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>
-                        Khoảng học phí dao động mong muốn (VNĐ / buổi):
-                      </span>
-                      <div className="marketplace-budget-range-row">
-                        <input
-                          className="marketplace-input"
-                          type="number"
-                          step="10000"
-                          value={minBudget}
-                          onChange={(e) => setMinBudget(Number(e.target.value))}
-                          placeholder="Min: 200.000"
-                          required
-                        />
-                        <span style={{ fontWeight: 700, color: '#64748b' }}>đến</span>
-                        <input
-                          className="marketplace-input"
-                          type="number"
-                          step="10000"
-                          value={maxBudget}
-                          onChange={(e) => setMaxBudget(Number(e.target.value))}
-                          placeholder="Max: 300.000"
-                          required
-                        />
-                      </div>
-                      <small style={{ color: '#64748b' }}>
-                        Gia sư sẽ nộp hồ sơ ứng tuyển với mức học phí nằm trong khoảng dao động này.
-                      </small>
-                    </div>
-                  )}
-
-                  {/* Mode 3: Mức giá tối đa */}
-                  {budgetMode === 'max' && (
-                    <div className="marketplace-budget-input-box">
-                      <label htmlFor="budget-max" style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>
-                        Ngân sách học phí tối đa trần (VNĐ / buổi):
-                      </label>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <input
-                          id="budget-max"
-                          className="marketplace-input"
-                          type="number"
-                          step="10000"
-                          min="50000"
-                          value={maxBudget}
-                          onChange={(e) => setMaxBudget(Number(e.target.value))}
-                          placeholder="VD: 300000"
-                          required
-                        />
-                        <span style={{ fontWeight: 700, color: '#2563eb', whiteSpace: 'nowrap' }}>đ / buổi</span>
-                      </div>
-                      <small style={{ color: '#64748b' }}>
-                        Gia sư chỉ được phép đề xuất học phí thấp hơn hoặc bằng mức giá trần bạn đặt.
-                      </small>
-                    </div>
-                  )}
-
-                  {/* Mode 4: Thương lượng với gia sư */}
-                  {budgetMode === 'negotiable' && (
-                    <div className="marketplace-budget-input-box" style={{ background: '#eff6ff', borderColor: '#bfdbfe' }}>
-                      <span style={{ fontWeight: 700, color: '#1e40af', fontSize: '0.92rem' }}>
-                        💬 Chế độ thỏa thuận linh hoạt
-                      </span>
-                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#1e3a8a' }}>
-                        Gia sư sẽ xem xét yêu cầu và chủ động gửi mức học phí đề xuất kèm phương pháp giảng dạy. Bạn có thể trao đổi thêm trước khi quyết định.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Checkbox cho phép thỏa thuận (khi dùng các mode khác) */}
-                  {budgetMode !== 'negotiable' && (
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px', fontSize: '0.88rem', color: '#475569' }}>
-                      <input
-                        type="checkbox"
-                        checked={allowNegotiation}
-                        onChange={(e) => setAllowNegotiation(e.target.checked)}
-                        style={{ width: '16px', height: '16px', accentColor: '#2563eb' }}
-                      />
-                      <span>Cho phép gia sư thương lượng/thỏa thuận học phí nếu có năng lực vượt trội</span>
-                    </label>
-                  )}
-                </div>
-
-                {/* Mục tiêu học tập */}
-                <div className="marketplace-form-group">
-                  <label className="marketplace-label" htmlFor="class-goal">
-                    <Sparkles size={16} color="#2563eb" />
-                    Mục tiêu học tập & Ghi chú cho gia sư *
-                  </label>
-                  <textarea
-                    id="class-goal"
-                    className="marketplace-textarea"
-                    rows={4}
-                    value={learningGoal}
-                    onChange={(e) => setLearningGoal(e.target.value)}
-                    placeholder="VD: Học viên bị mất gốc phần đại số, cần gia sư kiên nhẫn giảng chậm, ôn thi giữa kỳ và rèn phản xạ làm đề..."
-                    required
-                  />
-                </div>
-
-                {/* Checkbox Học thử 30-45 phút */}
-                <div
-                  className={`marketplace-checkbox-card ${trialLessonRequested ? 'is-checked' : ''}`}
-                  onClick={() => setTrialLessonRequested(!trialLessonRequested)}
-                >
-                  <input
-                    type="checkbox"
-                    checked={trialLessonRequested}
-                    onChange={(e) => setTrialLessonRequested(e.target.checked)}
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                  <div className="marketplace-checkbox-label">
-                    <span className="marketplace-checkbox-title">
-                      🎯 Yêu cầu 1 buổi học thử (30-45 phút)
-                    </span>
-                    <span className="marketplace-checkbox-desc">
-                      Gia sư nhận lớp sẽ thực hiện 1 buổi học thử ngắn để đánh giá độ tương thích về phương pháp trước khi hai bên ký hợp đồng học chính thức.
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Stepper Actions */}
-              <div className="marketplace-step-actions">
-                <button
-                  type="button"
-                  className="button button--secondary button--md"
-                  onClick={handlePrevStep}
-                >
-                  <ArrowLeft size={16} /> Quay lại Bước 2
-                </button>
-                <button
-                  type="submit"
-                  className="button button--primary button--md"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Đang đăng tin...' : 'Đăng tin tìm gia sư ngay'}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      </main>
-
-      <PublicFooter />
-    </div>
-  );
+            <div className="learner-post-chips">{activeSubjects.slice(0, 8).map(item => <button className={subject === item.name ? 'is-selected' : ''} aria-pressed={subject === item.name} key={item.id} type="button" onClick={() => setSubject(item.name)}>{item.name}</button>)}</div>
+          </section>
+          <section className="learner-class-panel">
+            <h2><span className="learner-post-number">2</span> Hình thức học tập mong muốn</h2>
+            <div className="learner-post-formats">{[['offline', Home, 'Tại nhà (Trực tiếp)', 'Gia sư đến địa điểm bạn chọn'], ['online', Laptop, 'Trực tuyến (Online)', 'Học qua phòng học trực tuyến']].map(([value, Icon, label, description]) => <button key={value} type="button" className={format === value ? 'is-selected' : ''} aria-pressed={format === value} onClick={() => setFormat(value)}><Icon size={24} /><strong>{label}</strong><span>{description}</span>{format === value && <CheckCircle2 size={18} />}</button>)}</div>
+            {format === 'offline' && <div className="learner-post-two-fields"><div><label htmlFor="class-location">Khu vực quận / huyện <span>*</span></label><select id="class-location" value={location} onChange={event => setLocation(event.target.value)} required>{!locations.length && <option value="">Chưa có khu vực demo</option>}{locations.map(item => <option key={item.id} value={`${item.name}, ${item.city}`}>{item.name} ({item.city})</option>)}</select></div><div><label htmlFor="class-address">Địa chỉ chi tiết <span>*</span></label><input id="class-address" value={address} onChange={event => setAddress(event.target.value)} maxLength={240} required placeholder="Số nhà, đường, phường" /></div></div>}
+            <p className="learner-post-hint">Khu vực ở đây là dữ liệu demo, chưa có tìm kiếm khoảng cách hoặc bản đồ thật.</p>
+          </section>
+          <section className="learner-class-panel">
+            <h2><span className="learner-post-number">3</span> Đặt lịch học &amp; Số buổi</h2><p>Chọn ngày giờ cụ thể để gia sư hiểu lịch mong muốn của bạn. Lịch sẽ được xác nhận khi chốt lớp.</p>
+            <div className="learner-post-session-fields"><div><label htmlFor="post-session-date">Ngày học mong muốn</label><input id="post-session-date" type="date" min={localDateKey(new Date())} value={sessionDate} onChange={event => setSessionDate(event.target.value)} /></div><div><label htmlFor="post-session-time">Giờ bắt đầu</label><input id="post-session-time" type="time" max="22:00" value={sessionTime} onChange={event => setSessionTime(event.target.value)} /></div><div><label htmlFor="post-session-duration">Thời lượng buổi học</label><select id="post-session-duration" value={sessionDuration} onChange={event => setSessionDuration(Number(event.target.value))}><option value="45">45 phút</option><option value="90">90 phút</option></select></div></div>
+            <Button variant="secondary" icon={Plus} onClick={addSession}>Thêm buổi học</Button>
+            {proposals.length > 0 && <ul className="learner-post-session-list">{proposals.map((session, index) => <li key={`${session.date}-${session.start}`}><Calendar size={16} /><span>{proposalLabel(session)}</span><button type="button" aria-label={`Xóa buổi ${index + 1}`} onClick={() => setProposals(proposals.filter((_, position) => index !== position))}><X size={16} /></button></li>)}</ul>}
+            <label htmlFor="class-schedule">Lịch học mong muốn {proposals.length ? '(bổ sung)' : '*'}</label><input id="class-schedule" value={scheduleDesc} onChange={event => setScheduleDesc(event.target.value)} maxLength={240} placeholder="Ví dụ: 2 buổi mỗi tuần, vào các buổi tối" required={!proposals.length} />
+            <label className="learner-post-checkbox"><input type="checkbox" checked={trialLessonRequested} onChange={event => setTrialLessonRequested(event.target.checked)} /><span>Yêu cầu học thử 45 phút (gia sư cần xác nhận)</span></label>
+          </section>
+          <section className="learner-class-panel learner-post-fee-panel">
+            <h2><span className="learner-post-number">4</span> Mức học phí cố định đề xuất</h2><p>Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.</p>
+            <label htmlFor="class-budget">Học phí cố định (đ / buổi) <span>*</span></label><div className="learner-post-fee-control"><button type="button" aria-label="Giảm học phí 10.000 đồng" onClick={() => setBudgetAmount(String(Math.max(10000, (Number(budgetAmount) || 0) - 10000)))}><Minus size={18} /></button><input id="class-budget" type="number" min="1" max="100000000" step="1" value={budgetAmount} onChange={event => setBudgetAmount(event.target.value)} required /><span>đ / buổi</span><button type="button" aria-label="Tăng học phí 10.000 đồng" onClick={() => setBudgetAmount(String(Math.min(100000000, (Number(budgetAmount) || 0) + 10000)))}><Plus size={18} /></button></div>
+            <div className="learner-post-chips">{[150000, 200000, 250000, 300000].map(amount => <button key={amount} type="button" onClick={() => setBudgetAmount(String(amount))}>{feeLabel(amount)} đ</button>)}</div>
+          </section>
+          <section className="learner-class-panel"><h2><span className="learner-post-number">5</span> Ghi chú cho gia sư &amp; Mục tiêu học tập</h2><label htmlFor="class-goal">Mục tiêu học tập cụ thể <span>*</span></label><textarea id="class-goal" rows={5} maxLength={2000} value={learningGoal} onChange={event => setLearningGoal(event.target.value)} placeholder="Kiến thức cần củng cố, mục tiêu và điều bạn mong muốn ở gia sư..." required /></section>
+          <div className="learner-post-actions"><Link to="/learner/my-classes">Hủy bỏ</Link><Button type="submit" icon={ArrowRight}>Tiếp tục: Kiểm tra &amp; Đăng tin</Button></div>
+        </form>
+        <aside className="learner-post-sidebar">
+          <section className="learner-class-panel learner-post-preview"><div className="learner-post-preview-heading"><h2>Bản xem trước tin đăng</h2><span>DEMO</span></div><div className="learner-post-preview-body"><span className="learner-post-preview-subject">{subject} · {grade}</span><h3>{previewTitle}</h3><ul><li><MapPin size={16} />{format === 'online' ? 'Trực tuyến' : location || 'Chưa chọn khu vực'}</li><li><Clock size={16} />{proposals.length ? `${proposals.length} buổi đã chọn` : scheduleDesc || 'Chưa chọn lịch học'}</li><li><BookOpen size={16} />{trialLessonRequested ? 'Có yêu cầu học thử 45 phút' : 'Không yêu cầu học thử'}</li></ul><div className="learner-post-preview-fee"><span>Học phí cố định</span><strong>{feeLabel(budgetAmount)} đ <small>/ buổi</small></strong></div></div></section>
+          <section className="learner-class-panel learner-post-process"><h2>Quy trình kết nối 3 bước</h2><ol><li><strong>Đăng tin tìm gia sư</strong><span>Tin demo chờ kiểm duyệt trước khi mở ứng tuyển.</span></li><li><strong>Xem hồ sơ ứng tuyển</strong><span>So sánh thông tin đã có và chọn gia sư phù hợp.</span></li><li><strong>Xác nhận lịch học</strong><span>Theo dõi các buổi học được liên kết với lớp.</span></li></ol></section>
+          <section className="learner-post-sandbox"><ShieldCheck size={22} /><h2>Thông tin minh bạch</h2><p>Chưa gửi tin tới API, chưa xác minh danh tính thật và chưa phát sinh thanh toán. Mã thao tác được giữ cho cùng nội dung khi thử lại.</p><Link to="/help">Xem hướng dẫn &amp; hỗ trợ <ArrowRight size={14} /></Link></section>
+        </aside>
+      </div>
+    </main>
+    {confirming && <div className="learner-post-modal-scrim" onClick={() => !submitting && setConfirming(false)}><div ref={dialogRef} className="learner-post-modal" role="dialog" aria-modal="true" aria-labelledby="learner-post-confirm-title" tabIndex={-1} onClick={event => event.stopPropagation()}><h2 id="learner-post-confirm-title">Kiểm tra thông tin trước khi đăng tin</h2><p>Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.</p><dl><div><dt>Tên lớp</dt><dd>{previewTitle}</dd></div><div><dt>Môn &amp; Khối lớp</dt><dd>{subject} · {grade}</dd></div><div><dt>Hình thức</dt><dd>{format === 'online' ? 'Trực tuyến' : `Tại nhà · ${location}`}</dd></div><div><dt>Lịch mong muốn</dt><dd>{proposals.length ? proposals.map(proposalLabel).join(' · ') : scheduleDesc}</dd></div><div><dt>Học phí cố định</dt><dd>{feeLabel(budgetAmount)} đ / buổi</dd></div></dl><label className="learner-post-checkbox"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} /><span>Tôi đã kiểm tra thông tin và đồng ý lưu tin trong sandbox demo.</span></label><div className="learner-post-modal-actions"><Button variant="secondary" disabled={submitting} onClick={() => setConfirming(false)}>Kiểm tra lại (Chỉnh sửa)</Button><Button disabled={!consent || submitting} onClick={submit}>{submitting ? 'Đang lưu...' : 'Xác nhận & Đăng tin ngay'}</Button></div></div></div>}
+    <PublicFooter />
+  </div>;
 }

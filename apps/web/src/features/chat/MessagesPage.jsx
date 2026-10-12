@@ -18,6 +18,9 @@ import Avatar from '../../components/Avatar.jsx';
 import CustomOfferCard from './CustomOfferCard.jsx';
 import OfferSessionPicker from './OfferSessionPicker.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
+import LearnerHeader from '../learner/LearnerHeader.jsx';
+import '../learner/learner-stitch.css';
+import '../learner/learner-messages.css';
 import { proposalLabel } from '../../data/tutorSchedule.js';
 import './chat.css';
 
@@ -29,6 +32,7 @@ export default function MessagesPage() {
 
   const isTutor = user ? user.role === 'tutor' : true;
   const isLearner = user ? user.role === 'learner' : false;
+  const Conversation = isLearner ? 'section' : 'main';
 
   // Find relevant threads
   const relevantThreads = chatThreads.filter((th) => {
@@ -113,9 +117,9 @@ export default function MessagesPage() {
   const backLink = isTutor ? '/tutor/dashboard' : isLearner ? '/learner/dashboard' : '/';
 
   return (
-    <div className="messages-page-wrapper">
+    <div className={`messages-page-wrapper ${isLearner ? 'learner-stitch learner-messages-stitch' : ''}`}>
       {/* Top Header Bar */}
-      <header className="messages-topbar">
+      {isLearner ? <LearnerHeader stitch /> : <header className="messages-topbar">
         <Link to="/" className="messages-topbar__brand">
           <GraduationCap size={26} color="var(--brand-primary)" />
           <span>TutorNearMe <small style={{ fontSize: '0.75rem', color: '#52617c', fontWeight: 600 }}>· Trò chuyện</small></span>
@@ -132,10 +136,10 @@ export default function MessagesPage() {
             />
           )}
         </div>
-      </header>
+      </header>}
 
       {/* 2-Column Chat Layout */}
-      <div className="messages-container">
+      <div className="messages-container" id={isLearner ? 'main-content' : undefined} role={isLearner ? 'main' : undefined} tabIndex={isLearner ? -1 : undefined}>
         {/* Left Column: Threads List */}
         <aside className={`chat-threads-sidebar ${mobileConversation ? 'mobile-hidden' : ''}`}>
           <div className="chat-threads-header">
@@ -155,6 +159,7 @@ export default function MessagesPage() {
           </div>
 
           <ul className="chat-threads-list" role="list">
+            {isLearner && !filteredThreads.length && <li className="chat-empty-state">{searchQuery ? 'Không có hội thoại phù hợp. Thử tên khác.' : 'Chưa có hội thoại. Chọn gia sư để bắt đầu trao đổi demo.'}</li>}
             {filteredThreads.map((th) => {
               const other = getOtherParticipant(th);
               const initials = other.name.split(' ').slice(-2).map((w) => w[0]).join('') || 'TN';
@@ -191,7 +196,7 @@ export default function MessagesPage() {
         </aside>
 
         {/* Right Column: Conversation Window */}
-        <main className={`chat-conversation-area ${mobileConversation ? 'mobile-active' : ''}`}>
+        <Conversation className={`chat-conversation-area ${mobileConversation ? 'mobile-active' : ''}`}>
           {!activeThread && <p className="chat-empty-state" role="status">Chưa có cuộc trò chuyện. Chọn một gia sư hoặc ứng viên để bắt đầu.</p>}
           {/* Conversation Top Header */}
           <div className="chat-conversation-header">
@@ -206,7 +211,7 @@ export default function MessagesPage() {
                 <h3>{activeParticipant.name}</h3>
                 <p>
                   <span className="online-dot" aria-hidden="true" />
-                  <span>{activeParticipant.role} · Trực tuyến</span>
+                  <span>{activeParticipant.role} · {isLearner ? 'Hội thoại demo' : 'Trực tuyến'}</span>
                 </p>
               </div>
             </div>
@@ -252,7 +257,7 @@ export default function MessagesPage() {
           {/* Messages Stream */}
           <div className="chat-messages-stream">
             <div className="chat-date-separator">
-              <span>Hôm nay</span>
+              <span>{isLearner ? 'Tin nhắn đã lưu' : 'Hôm nay'}</span>
             </div>
 
             {threadMessages.map((msg) => {
@@ -300,7 +305,8 @@ export default function MessagesPage() {
               </button>
             </form>
           </div>
-        </main>
+        </Conversation>
+        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>Trao đổi trong bản demo</h3><p>Tin nhắn và đề xuất được lưu trên trình duyệt này. Chưa có API chat, gửi tệp hoặc cập nhật realtime.</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
       </div>
 
       {/* Modal: Create Custom Offer */}

@@ -2,17 +2,17 @@
 
 > **Đã chốt** nằm ở [USER_APPROVED_RULES](USER_APPROVED_RULES.md). Chỉ các câu hỏi bên dưới còn mở; không để agent tự suy ra.
 
-## P0 — chặn triển khai nếu chưa được quyết định
+## P0 — open policy or deployment gates
 
 - [ ] **KYC provider:** nhà cung cấp OCR + identity verification/liveness/anti-spoof, phạm vi pháp lý và khả năng xác minh CCCD Việt Nam.
 - [ ] **KYC data governance:** consent/minimum collection, thời gian lưu ảnh, quyền xem, encryption keys, xóa, audit, xử lý trường hợp giấy tờ không xác thực được và người chưa đủ tuổi.
-- [ ] **KYC onboarding:** Có cho user account pending đăng nhập vào màn KYC trong khi profile bị khóa? Nếu không thì cách resume upload và khôi phục đăng ký?
-- [ ] **KYC editable:** Sau OCR field nào read-only ngay, trường nào chờ đối chiếu, quy trình correction, yêu cầu reviewer tách khỏi OCR.
-- [ ] **Tutor approval:** Duyệt chuyên môn thủ công/auto sau khi CCCD verified, ai được phê duyệt, khi bị rejected thì retry?
+- [ ] **KYC provider stages and field editability:** decide what is read-only at each provider/reviewer stage and who may confirm, reject, or reopen a correction. Current extracted-DOB correction behavior does not resolve the complete review workflow.
+- [ ] **Tutor approval policy:** who may approve/reject a Tutor profile, review evidence, and retry policy. Current API keeps identity verification and moderation separate; discovery requires both verified identity and approved profile.
 - [x] **Nguồn giá chuẩn đã chốt 11/10/2026:** `class_listing_prices`; người tạo Learner/Tutor class đặt học phí cố định theo buổi. Không giá môn/hồ sơ/nền tảng; không negotiation; snapshot tài chính bất biến. Xem [Class Tuition](modules/CLASS_TUITION.md).
-- [ ] **Request nhiều slot:** accept toàn bộ hoặc một phần (theo yêu cầu hiện tại, không cho đổi giá/giờ trong response).
-- [ ] **Transactions:** isolation/locking/idempotency scheme và unique DB khi đồng thời book một slot.
-- [ ] **Auth live:** Xác thực Supabase JWT signing mode, user provisioning, refresh multi-tab/CSRF lifecycle, cookie browser staging.
+- [x] **Core API transaction/retry contract:** creation DTOs require UUIDv4 `operationId`; actor/key/payload hash and receipt commit atomically with the business write. Booking acceptance confirms the whole fixed schedule under ordered locks. See [Class Tuition](modules/CLASS_TUITION.md).
+- [ ] **Remaining transaction gates:** production concurrency/RLS verification and transaction designs for future modules such as payments remain open.
+- [ ] **Auth cloud/browser:** verify production Supabase JWT configuration, refresh across tabs, CSRF lifecycle, cookie staging, and user provisioning after cloud rollout. Local synthetic DB validation is not live verification.
+- [ ] **Tutor discovery area filter:** remains **BLOCKED** by the user's latest instruction (“Giữ BLOCKED, không thêm field mới”). Do not add an area field until separately approved.
 
 ## P1 — chốt trước khi code module tương ứng
 
@@ -36,5 +36,5 @@
 |---|---|---|---|---|---|
 | D-01 | Learner=Parent | Same role/flow | 2026-10-10 | User | ALL |
 | D-02 | Giá/lịch | Fixed/no bargaining | 2026-10-10 | User | TUT/REQ/SCH/PAY/MSG |
-| D-03 | CCCD | Tutor registration mandatory + OCR prefill + lock recognized/verified fields | 2026-10-10 | User | AUTH/KYC/USERS/ADMIN |
+| D-03 | CCCD | Historical registration-onboarding timing; current endpoint KYC/discovery matrix is in D-05; provider stages, governance, and reviewer workflow remain open | 2026-10-10 / 2026-10-12 implementation | User / implementation record | AUTH/KYC/TUTORS |
 | _TBD_ | _Topic_ | _Decision_ | _Date_ | _Reviewer_ | _Affected modules_ |

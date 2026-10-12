@@ -15,6 +15,7 @@ for (const width of [1440, 1024, 390]) test(`Learner completion real browser con
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route).toBe(true);
     await page.screenshot({ path: `${folder}/${width}-${route.replaceAll('/', '_')}.png`, fullPage: true });
     if (route === '/learner/schedule') {
+      await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
       await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
       const dialog = page.getByRole('dialog'); const box = await dialog.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width + 1);

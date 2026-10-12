@@ -27,15 +27,17 @@ import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import OfferSessionPicker from '../chat/OfferSessionPicker.jsx';
-import { weekDates, localDateKey, timeLabel, shortDate } from '../../data/tutorSchedule.js';
+import { weekDates, localDateKey, timeLabel, shortDate, overlaps } from '../../data/tutorSchedule.js';
+import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import './schedule.css';
+import './learner-stitch-workspace.css';
 import './wallet.css';
 
 export default function LearnerSchedule() {
   const { user } = useDemoAuth();
   const { lessons, profiles, escrowTransactions, cancelLessonWithPenalty, refundEscrow } = useDemoDomain();
 
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'week'
+  const [viewMode, setViewMode] = useState('week'); // 'list' | 'week'
   const [weekOffset, setWeekOffset] = useState(0);
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'upcoming' | 'completed' | 'cancelled'
   const [selectedLesson, setSelectedLesson] = useState(null);
@@ -66,18 +68,23 @@ export default function LearnerSchedule() {
   // Week dates for weekly timetable
   const dates = weekDates(weekOffset);
   const datesKeys = dates.map(localDateKey);
+  const weekLessons = learnerLessons.filter(lesson => datesKeys.includes(lesson.date));
+  const activeWeekLessons = weekLessons.filter(lesson => lesson.status !== 'cancelled');
+  const hasConflicts = activeWeekLessons.some((lesson, index) => activeWeekLessons.slice(index + 1).some(other => overlaps(lesson, other)));
+  const nextLessons = learnerLessons.filter(lesson => ['confirmed', 'upcoming'].includes(lesson.status) && new Date(`${lesson.date}T00:00:00`).getTime() + lesson.start * 60000 >= Date.now()).sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+
 
   return (
-    <div className="public-page public-page--learner learner-search-page learner-schedule-page density-comfortable">
-      <LearnerHeader />
-      <main className="learner-container learner-dashboard-main">
+    <div className="public-page public-page--learner learner-search-page learner-schedule-page learner-stitch density-comfortable">
+      <LearnerHeader stitch />
+      <main id="main-content" className="learner-container learner-dashboard-main">
         {/* Page Header */}
         <header className="schedule-header">
           <div>
             <span className="wallet-kicker">LỊCH HỌC & LỚP TRỰC TUYẾN</span>
-            <h1 className="wallet-title">Lịch học gia sư của bạn</h1>
+            <h1 className="wallet-title">Thời khóa biểu tuần này</h1>
             <p className="wallet-subtitle">
-              Xem lịch học, tham gia phòng học Google Meet và quản lý bảo lưu buổi dạy.
+              Theo dõi lịch học, tài liệu và tiến độ của bạn. Phòng học và thanh toán hiện là demo.
             </p>
           </div>
 
@@ -99,9 +106,13 @@ export default function LearnerSchedule() {
           </div>
         </header>
 
+        <div className="stitch-schedule-metrics"><div><CalendarDays size={20} /><strong>{weekLessons.filter(lesson => lesson.status !== 'cancelled').length}</strong><span>Buổi học tuần này</span></div><div><Clock size={20} /><strong>{nextLessons.length}</strong><span>Buổi học sắp tới</span></div><div><CheckCircle2 size={20} /><strong>{learnerLessons.filter(lesson => lesson.status === 'completed').length}</strong><span>Buổi đã hoàn tất</span></div><div><FileText size={20} /><strong>{learnerLessons.filter(lesson => lesson.materials?.length).length}</strong><span>Buổi có tài liệu</span></div></div>
+        <div className="stitch-schedule-notice"><ShieldCheck size={22} /><div><strong>Chủ động lịch học, theo dõi đúng buổi</strong><p>Chọn một buổi trong lịch để xem tiến độ, tài liệu và các thao tác demo liên quan.</p></div></div>
         {/* View Mode: Weekly Timetable */}
         {viewMode === 'week' && (
           <section>
+            <p className="stitch-calendar-scroll-hint">Cuộn ngang để xem đủ 7 ngày và từng buổi học; cuộn dọc để xem các khung giờ. Bạn cũng có thể chọn bảng rồi dùng phím mũi tên.</p>
+            {hasConflicts && <p role="alert" className="stitch-timeline-conflict">Trùng lịch trong dữ liệu demo. Các buổi được hiển thị cạnh nhau; mở từng buổi để kiểm tra trước khi đổi lịch.</p>}
             <div className="week-nav-bar">
               <div className="week-nav-arrows">
                 <button
@@ -135,56 +146,8 @@ export default function LearnerSchedule() {
               )}
             </div>
 
-            <div className="week-grid">
-              {dates.map((dateObj, idx) => {
-                const dateKey = datesKeys[idx];
-                const dayLessons = learnerLessons.filter((l) => l.date === dateKey);
-                const dayName = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][
-                  dateObj.getDay()
-                ];
-
-                return (
-                  <div key={dateKey} className="week-day-col">
-                    <div className="week-day-head">
-                      <div className="week-day-name">{dayName}</div>
-                      <div className="week-day-date">{dateObj.getDate()}</div>
-                    </div>
-                    <div className="week-day-lessons">
-                      {dayLessons.length === 0 ? (
-                        <div style={{ padding: '16px 4px', textAlign: 'center', color: '#94a3b8', fontSize: '0.8rem' }}>
-                          Trống lịch
-                        </div>
-                      ) : (
-                        dayLessons.map((l) => {
-                          const tutor = (profiles || []).find((p) => p.id === l.tutorId);
-                          return (
-                            <div
-                              key={l.id}
-                              className={`week-lesson-card ${
-                                l.status === 'completed'
-                                  ? 'week-lesson-card--completed'
-                                  : l.status === 'cancelled'
-                                  ? 'week-lesson-card--cancelled'
-                                  : ''
-                              }`}
-                              onClick={() => setSelectedLesson(l)}
-                            >
-                              <div className="week-lesson-subject">{l.subject}</div>
-                              <div className="week-lesson-time">
-                                <Clock size={12} /> {timeLabel(l.start)} – {timeLabel(l.end)}
-                              </div>
-                              <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '4px' }}>
-                                {tutor?.name || 'Gia sư'}
-                              </div>
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <WeeklyTimeline dates={dates} label="Thời khóa biểu của bạn" blocks={weekLessons.map(lesson => ({ ...lesson, kind: lesson.status === 'cancelled' ? 'cancelled-lesson' : 'lesson', title: lesson.subject, subtitle: `${(profiles || []).find(profile => profile.id === lesson.tutorId)?.name || 'Gia sư'} · ${lesson.status === 'completed' ? 'Hoàn tất' : lesson.status === 'cancelled' ? 'Đã hủy' : lesson.status === 'pending' ? 'Chờ xác nhận' : 'Đã lên lịch'}` }))} onBlockClick={block => setSelectedLesson(learnerLessons.find(lesson => lesson.id === block.id))} />
+            <div className="stitch-schedule-bottom"><section className="stitch-panel"><h2>Buổi học sắp tới</h2>{nextLessons.slice(0, 3).map(lesson => <button type="button" className="stitch-upcoming" key={lesson.id} onClick={() => setSelectedLesson(lesson)}><strong>{lesson.subject}</strong><span>{shortDate(lesson.date)} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}</span><ArrowRight size={18} /></button>)}{!nextLessons.length && <p>Chưa có buổi học sắp tới.</p>}</section><section className="stitch-panel"><h2>Chủ động việc học mỗi ngày</h2><p>Mở từng buổi học để xem tài liệu, nộp bài và theo dõi nhận xét từ gia sư.</p><button type="button" className="schedule-toggle-btn" onClick={() => setViewMode('list')}><List size={18} /> Xem tất cả buổi học</button></section></div>
           </section>
         )}
 
@@ -300,14 +263,14 @@ export default function LearnerSchedule() {
             onCancelLesson={(lessonId, hours, reason) => {
               const result = cancelLessonWithPenalty(lessonId, 'learner', hours, reason);
               if (result?.error) { showToast(result.error); return; }
-              showToast('Đã hủy buổi học và xử lý hoàn trả / bồi thường theo đúng chính sách.');
+              showToast('Đã hủy buổi học demo và xử lý khoản ký quỹ local liên kết.');
               setSelectedLesson(null);
             }}
             onOneClickRefund={(escrowId, amount, reason) => {
               if (!escrowId) { showToast('Buổi học này không có khoản ký quỹ liên kết để hoàn tiền.'); return; }
               const result = refundEscrow(escrowId, amount, reason, selectedLesson.id);
               if (result?.error) { showToast(result.error); return; }
-              showToast('Yêu cầu Hoàn tiền 100% vì Sự cố đã được xử lý thành công về Ví học viên!');
+              showToast('Đã xử lý hoàn khoản ký quỹ demo liên kết về ví local.');
               setSelectedLesson(null);
             }}
           />
@@ -371,7 +334,7 @@ function LearnerLessonDetailModal({
     (e) => e.status === 'held' && (e.lessonId === lesson.id || (lesson.escrowId && e.id === lesson.escrowId))
   );
 
-  const sessionFee = Number.isFinite(lesson.sessionFee) ? lesson.sessionFee : 0;
+  const sessionFee = Number.isFinite(lesson.sessionFee) ? lesson.sessionFee : null;
   const canCancel = ['confirmed', 'upcoming', 'pending'].includes(lesson.status);
 
   // Determine dynamic cancellation penalty
@@ -401,7 +364,7 @@ function LearnerLessonDetailModal({
   const compensationAmount = Math.round((sessionFee * tutorCompensationPercent) / 100);
 
   return createPortal(
-    <div className="wallet-modal-overlay" onClick={onClose}>
+    <div className="wallet-modal-overlay learner-stitch stitch-workspace-modal" onClick={onClose}>
       <div
         className="wallet-modal lesson-modal-dialog"
         ref={dialogRef}
@@ -428,7 +391,7 @@ function LearnerLessonDetailModal({
             <span>•</span>
             <span>Gia sư: <strong>{tutor?.name || 'Chưa có thông tin gia sư'}</strong></span>
             <span>•</span>
-            <span>Học phí: <strong>{sessionFee.toLocaleString('vi-VN')} đ</strong></span>
+            <span>Học phí: <strong>{sessionFee === null ? 'Chưa có dữ liệu' : `${sessionFee.toLocaleString('vi-VN')} đ`}</strong></span>
           </div>
         </header>
 
@@ -496,11 +459,11 @@ function LearnerLessonDetailModal({
               </div>
               <div className="penalty-rule-item">
                 <span>Số tiền bạn được hoàn:</span>
-                <span style={{ color: '#16a34a', fontWeight: 800 }}>+{refundAmount.toLocaleString('vi-VN')} đ ({learnerRefundPercent}%)</span>
+                <span style={{ color: '#16a34a', fontWeight: 800 }}>{sessionFee === null ? 'Chưa xác định học phí' : `+${refundAmount.toLocaleString('vi-VN')} đ (${learnerRefundPercent}%)`}</span>
               </div>
               <div className="penalty-rule-item">
                 <span>Bồi thường cho gia sư:</span>
-                <span style={{ color: '#b91c1c', fontWeight: 800 }}>{compensationAmount.toLocaleString('vi-VN')} đ ({tutorCompensationPercent}%)</span>
+                <span style={{ color: '#b91c1c', fontWeight: 800 }}>{sessionFee === null ? 'Chưa xác định học phí' : `${compensationAmount.toLocaleString('vi-VN')} đ (${tutorCompensationPercent}%)`}</span>
               </div>
               <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: '#92400e' }}>
                 {penaltyDesc}
@@ -569,7 +532,7 @@ function LearnerLessonDetailModal({
           <button
             type="button"
             className="one-click-refund-btn"
-            disabled={!refundReason}
+            disabled={!refundReason || sessionFee === null}
             onClick={() => {
               if (escrow?.id) {
                 onOneClickRefund(escrow.id, sessionFee, refundReason);

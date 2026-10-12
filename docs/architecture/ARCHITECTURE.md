@@ -13,7 +13,7 @@
 - Demo credentials: `minhanh`, `giabao`, or `admin` with `demo1234`.
 - `/admin/login` is not a route; A01 is the shared `/login` screen.
 
-Giai đoạn hiện tại chỉ có **một ứng dụng React/Vite tại `apps/web`**. Không có backend, API client, database, auth guard server-side hay authorization thực. Scaffold full-stack cũ được giữ nguyên văn trong [`PROJECT_HISTORY.md`](../archive/PROJECT_HISTORY.md) để tra cứu, không phải cấu trúc đang chạy.
+Ứng dụng React/Vite tại `apps/web` vẫn là frontend prototype dùng mock/local state, chưa kết nối backend. Theo yêu cầu Core API Phase 1/2 ngày 2026-10-12, `apps/api` có backend NestJS/Prisma độc lập, Supabase Auth/session registry và PostgreSQL runtime role `tnm_backend`; không suy ra các flow demo trên web đã dùng API thật. Scaffold full-stack lịch sử được lưu trong [`PROJECT_HISTORY.md`](../archive/PROJECT_HISTORY.md). Contract và evidence backend hiện hành tại [Core API report](../api/CORE_API_PHASE12_REPORT.md).
 
 ## Cấu trúc source
 
@@ -127,3 +127,9 @@ Tại apps/web: `node --test`, `npm run build`, `npm run test:e2e`. Playwright C
 - `/admin/appeals` dùng cùng entity ID, review action chỉ Admin, bắt buộc phản hồi/căn cứ. pending → in_review/accepted/rejected; kết quả lưu và phản ánh lại cho người gửi. Theo Master được user duyệt, acceptance có thể áp dụng hành động demo đã chọn và xác nhận: mở khóa, giảm đúng cảnh cáo, hoàn/giải ngân/chia đúng ký quỹ liên quan hoặc ẩn review liên quan. Acceptance không chọn hành động giữ nguyên enforcement; mỗi hành động ghi audit và không suy liên kết tới entity khác.
 - `loginForAppeal` xác thực credentials demo và lưu sessionStorage với appealOnly; ProtectedRoute chặn mọi product route và về `/appeals`. Standard login cho account suspended vẫn bị từ chối như trước. `/login`, Learner Dashboard và Tutor sidebar nối tới kháng cáo.
 - AdminSlideOver dùng shared useDialogFocus cho focus trap/ESC/return focus/body-scroll lock. Drawer kháng cáo rộng hiển thị bằng chứng hai bên song song trên desktop và xếp một cột trên mobile; tables cuộn trong vùng riêng, action buttons wrap giữ tap targets. Backend thay provider/adapter sau này; không thay UI bằng fixture import.
+
+## Core API Phase 1/2 — backend riêng, 2026-10-12
+
+Global Auth/RBAC/CSRF giữ pipeline hiện có; provisioning stage xác thực JWT/registry trước application profile lookup. KYC dùng guard opt-in theo nghiệp vụ và current user locks/recheck trong transaction, không global gate. Domain modules tiếp tục dùng Learners/Tutors/Classes hiện có; Tutor discovery tách public projection khỏi self profile. Participant locks, saved schedule slots và canonical immutable class prices bảo vệ relationship writes; actor-scoped required-operation receipts bảo vệ creation retries.
+
+New additive migration chỉ test local Docker synthetic với runtime role thật; Cloud/live chưa xác minh. Frontend/mobile, Regula và provider evidence không được chuyển đổi trong batch này. Public-area discovery filter giữ BLOCKED, không dùng private coordinates/address.

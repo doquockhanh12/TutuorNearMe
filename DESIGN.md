@@ -1,5 +1,9 @@
 # TutorNearMe — Design source of truth
 
+## Learner Stitch override — user-approved 2026-10-12
+
+The mapped Learner app screens now use the current Google Stitch project `16580336374153964739`: Plus Jakarta Sans, indigo/lavender, soft white panels and rounded controls. This scoped exception supersedes older Learner visual rules below only for screens listed in [the implementation mapping](docs/design/LEARNER_STITCH_IMPLEMENTATION_2026-10-12.md). Core API Phase 1/2 business requirements still govern prices, KYC, geography and financial claims. Tutor, Admin, Auth, homepage and public landings keep their existing visual authority; do not propagate the Learner override globally.
+
 TutorNearMe hiện là **frontend-only interactive prototype**. Các finalized reference dưới đây quyết định appearance cho đúng khu vực, sau yêu cầu mới nhất của user; giữ nguyên HTML/CSS/JS reference để đối chiếu:
 
 - [`reference/final/homepage/`](reference/final/homepage/) — trang chủ `/`;

@@ -1,0 +1,192 @@
+import 'reflect-metadata';
+import { type INestApplication, UnauthorizedException, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RolesGuard } from '../src/auth/roles.guard.js';
+import { SessionValidityService } from '../src/auth/session-validity.service.js';
+import { SupabaseAuthGuard } from '../src/auth/supabase-auth.guard.js';
+import { SupabaseJwtVerifier } from '../src/auth/supabase-jwt.verifier.js';
+import { IdentityVerificationGuard } from '../src/authorization/identity-verification.guard.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+import { TutorDiscoveryController } from '../src/tutors/discovery/tutor-discovery.controller.js';
+import { TutorDiscoveryService } from '../src/tutors/discovery/tutor-discovery.service.js';
+import { UsersService } from '../src/users/users.service.js';
+
+const USER = '11111111-1111-4111-8111-111111111111';
+const AUTH = '22222222-2222-4222-8222-222222222222';
+const TUTOR = '33333333-3333-4333-8333-333333333333';
+const SUBJECT = '44444444-4444-4444-8444-444444444444';
+const LEVEL = '55555555-5555-4555-8555-555555555555';
+const identity = { id: USER, role: 'learner', status: 'active', identity_verification_status: 'unverified' };
+const fixture = {
+  id: TUTOR, public_slug: 'public-tutor', experience_months: 24,
+  university: 'University', major: 'Math', bio: 'Detail biography', teaching_approach: 'Detail teaching approach', session_minutes: 45,
+  moderation_status: 'approved', user_id: AUTH, base_address_id: SUBJECT, base_fee_minor: 999n,
+  rejection_reason: 'private', tutor_verification_documents: [{ object_key: 'private-cccd' }],
+  user_addresses: { address_line: 'private street', latitude: 1, longitude: 2 },
+  users_tutor_profiles_user_idTousers: { display_name: 'Public Tutor', role: 'tutor', status: 'active', identity_verification_status: 'verified', email: 'private@test.invalid', phone_e164: '+private', legal_name: 'private legal', date_of_birth: 'private DOB', cccd_hash: 'private hash' },
+  tutor_subjects: [{ subject_id: SUBJECT, subjects: { name: 'Math', is_active: true }, fee_minor: 999n }],
+  tutor_levels: [{ education_level_id: LEVEL, education_levels: { name: 'Grade 10', is_active: true } }],
+  tutor_formats: [{ format: 'online' }],
+  tutor_offerings: [{ id: SUBJECT, discipline_id: SUBJECT, status: 'active', disciplines: { is_active: true }, session_minutes: 45, fee_minor: 999n, class_listing_prices: { fee_per_session_minor: 220000n, currency: 'VND' } }],
+};
+type Select = { [key: string]: true | { select: Select } };
+function project(row: Record<string, unknown>, select: Select): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(select).map(([key, rule]) => {
+    const value = row[key];
+    return [key, rule === true || value == null ? value : Array.isArray(value)
+      ? value.map(item => project(item, rule.select)) : project(value as Record<string, unknown>, rule.select)];
+  }));
+}
+type ProfileWhere = {
+  id?: string; moderation_status: string;
+  users_tutor_profiles_user_idTousers: { role: string; status: string; identity_verification_status: string };
+};
+function visible(where: ProfileWhere) {
+  const owner = fixture.users_tutor_profiles_user_idTousers;
+  return (!where.id || where.id === fixture.id) && where.moderation_status === fixture.moderation_status &&
+    Object.entries(where.users_tutor_profiles_user_idTousers).every(([key, value]) => owner[key as keyof typeof owner] === value);
+}
+let sessionActive = true;
+const db = {
+  public_users: { findUnique: vi.fn(async () => ({ ...identity })) },
+  tutor_profiles: {
+    findMany: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? [project(fixture, select)] : []),
+    findFirst: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? project(fixture, select) : null),
+  },
+  $queryRaw: vi.fn(async (parts: TemplateStringsArray) => parts.join('').includes('auth02_session_lookup')
+    ? sessionActive ? [{ auth_user_id: AUTH, not_after: null }] : []
+    : [{ id: SUBJECT, starts_at: new Date('2030-10-15T10:00:00Z'), ends_at: new Date('2030-10-15T10:45:00Z'), session_minutes_snapshot: 45 }]),
+};
+
+describe('phase2 discovery HTTP authorization and projection', () => {
+  let app: INestApplication;
+  const get = (path: string) => request(app.getHttpServer()).get(path).set('Authorization', 'Bearer valid');
+  const availability = '/api/tutors/' + TUTOR + '/availability?from=2030-10-15T00:00:00Z&to=2030-10-16T00:00:00Z';
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      controllers: [TutorDiscoveryController],
+      providers: [TutorDiscoveryService, IdentityVerificationGuard, UsersService, SessionValidityService, SupabaseAuthGuard, RolesGuard,
+        { provide: PrismaService, useValue: db },
+        { provide: ConfigService, useValue: { get: () => undefined } },
+        { provide: SupabaseJwtVerifier, useValue: { verifyAccessToken: (token: string) => {
+          if (token !== 'valid') throw new UnauthorizedException();
+          return { authUserId: AUTH, sessionId: SUBJECT, expiresAt: 2000000000 };
+        } } },
+      ],
+    }).compile();
+    app = module.createNestApplication();
+    app.setGlobalPrefix('api');
+    app.useGlobalGuards(module.get(SupabaseAuthGuard), new RolesGuard(module.get(Reflector)));
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    await app.init();
+  });
+  afterAll(async () => { await app?.close(); });
+  beforeEach(() => {
+    Object.assign(identity, { role: 'learner', status: 'active', identity_verification_status: 'unverified' });
+    Object.assign(fixture, { moderation_status: 'approved' });
+    Object.assign(fixture.users_tutor_profiles_user_idTousers, { role: 'tutor', status: 'active', identity_verification_status: 'verified' });
+    sessionActive = true;
+    vi.clearAllMocks();
+  });
+
+  it.each(['unverified', 'pending', 'rejected', 'verified'])('allows %s learner cards with no detail or private fields', async state => {
+    identity.identity_verification_status = state;
+    const result = await get('/api/tutors');
+    expect(result.status).toBe(200);
+    const card = result.body.data[0];
+    expect(Object.keys(card).sort()).toEqual(['id', 'public_slug', 'experience_months', 'users_tutor_profiles_user_idTousers', 'tutor_subjects', 'tutor_formats', 'tutor_levels', 'tutor_offerings'].sort());
+    expect(card.users_tutor_profiles_user_idTousers).toEqual({ display_name: 'Public Tutor' });
+    expect(card.tutor_offerings[0].class_listing_prices).toEqual({ fee_per_session_minor: '220000', currency: 'VND' });
+    expect(JSON.stringify(result.body)).not.toMatch(/private|Detail|999/);
+    expect(result.headers['cache-control']).toBe('private, no-store');
+    expect(db.tutor_profiles.findFirst).not.toHaveBeenCalled();
+  });
+
+  it.each(['unverified', 'pending', 'rejected', 'VERIFIED', 'unknown'])('blocks %s detail and availability including query bypass attempts', async state => {
+    identity.identity_verification_status = state;
+    for (const path of ['/api/tutors/' + TUTOR, '/api/tutors/' + TUTOR + '?identity_verification_status=verified', availability]) {
+      const result = await get(path);
+      expect(result.status).toBe(403);
+      expect(result.body.code).toBe('IDENTITY_VERIFICATION_REQUIRED');
+    }
+    expect(db.tutor_profiles.findFirst).not.toHaveBeenCalled();
+    expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth02_session_lookup'))).toBe(true);
+  });
+
+  it('returns verified detail allowlist and private-free availability', async () => {
+    identity.identity_verification_status = 'verified';
+    const detail = await get('/api/tutors/' + TUTOR);
+    expect(detail.status).toBe(200);
+    expect(detail.body.bio).toBe('Detail biography');
+    expect(detail.body.teaching_approach).toBe('Detail teaching approach');
+    expect(JSON.stringify(detail.body)).not.toMatch(/private|999|legal_name|date_of_birth|cccd|latitude|longitude/);
+    const slots = await get(availability);
+    expect(slots.status).toBe(200);
+    expect(Object.keys(slots.body.slots[0])).toEqual(['id', 'starts_at', 'ends_at', 'session_minutes_snapshot']);
+  });
+
+  it('requires authenticated learner and active session', async () => {
+    expect((await request(app.getHttpServer()).get('/api/tutors')).status).toBe(401);
+    expect((await request(app.getHttpServer()).get('/api/tutors').set('Authorization', 'Bearer invalid')).status).toBe(401);
+    sessionActive = false;
+    expect((await get('/api/tutors')).status).toBe(401);
+    sessionActive = true;
+    for (const role of ['tutor', 'admin']) {
+      identity.role = role;
+      expect((await get('/api/tutors')).status).toBe(403);
+    }
+    identity.role = 'learner'; identity.status = 'suspended';
+    expect((await get('/api/tutors')).status).toBe(403);
+    expect(db.tutor_profiles.findMany).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['moderation', 'pending'], ['moderation', 'rejected'], ['role', 'learner'],
+    ['status', 'suspended'], ['identity', 'unverified'], ['identity', 'pending'], ['identity', 'rejected'],
+  ])('hides tutor with %s=%s from every endpoint', async (field, value) => {
+    identity.identity_verification_status = 'verified';
+    if (field === 'moderation') fixture.moderation_status = value;
+    else fixture.users_tutor_profiles_user_idTousers[field === 'identity' ? 'identity_verification_status' : field as 'role' | 'status'] = value;
+    expect((await get('/api/tutors')).body.data).toEqual([]);
+    expect((await get('/api/tutors/' + TUTOR)).status).toBe(404);
+    expect((await get(availability)).status).toBe(404);
+    expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth02_session_lookup'))).toBe(true);
+  });
+
+  it.each(['limit=51', 'page=0', 'page=10001', 'limit=1.5', 'order=random', 'subjectId=bad', 'disciplineId=bad', 'educationLevelId=bad', 'format=hybrid', 'q=a&q=b', 'q=' + 'a'.repeat(101), 'areaId=' + SUBJECT, 'include=private', 'userId=' + AUTH])('rejects invalid or unapproved filter %s', async query => {
+    expect((await get('/api/tutors?' + query)).status).toBe(400);
+    expect(db.tutor_profiles.findMany).not.toHaveBeenCalled();
+  });
+
+  it('uses stable bounded pagination and ANDed public filters', async () => {
+    const response = await get('/api/tutors?page=2&limit=1&order=asc&q=Public&subjectId=' + SUBJECT + '&disciplineId=' + SUBJECT + '&educationLevelId=' + LEVEL + '&format=online');
+    expect(response.status).toBe(200);
+    expect(db.tutor_profiles.findMany.mock.calls[0][0]).toMatchObject({
+      skip: 1, take: 2, orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+      where: {
+        moderation_status: 'approved',
+        users_tutor_profiles_user_idTousers: { role: 'tutor', status: 'active', identity_verification_status: 'verified' },
+        AND: { users_tutor_profiles_user_idTousers: { display_name: { contains: 'Public', mode: 'insensitive' } } },
+        tutor_subjects: { some: { subject_id: SUBJECT, subjects: { is_active: true } } },
+        tutor_levels: { some: { education_level_id: LEVEL, education_levels: { is_active: true } } },
+        tutor_offerings: { some: { discipline_id: SUBJECT, status: 'active', disciplines: { is_active: true } } },
+      },
+    });
+    expect(response.body.meta).toEqual({ page: 2, limit: 1, hasMore: false });
+  });
+
+  it('rejects verified detail query injection, invalid IDs and availability ranges', async () => {
+    identity.identity_verification_status = 'verified';
+    for (const path of ['/api/tutors/' + TUTOR + '?include=private', '/api/tutors/bad',
+      '/api/tutors/' + TUTOR + '/availability?from=2030-10-16T00:00:00Z&to=2030-10-15T00:00:00Z',
+      '/api/tutors/' + TUTOR + '/availability?from=2030-10-15&to=2030-10-16',
+      '/api/tutors/' + TUTOR + '/availability?from=2030-10-15T00:00:00Z&to=2030-12-16T00:00:00Z']) {
+      expect((await get(path)).status).toBe(400);
+    }
+    expect(db.tutor_profiles.findFirst).not.toHaveBeenCalled();
+  });
+});

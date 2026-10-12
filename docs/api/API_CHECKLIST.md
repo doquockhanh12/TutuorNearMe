@@ -14,8 +14,8 @@
 | [x] | [AUTH-04](modules/AUTH.md#auth-04) | `POST /api/auth/refresh` | [ ] | [ ] | [ ] |
 | [x] | [AUTH-05](modules/AUTH.md#auth-05) | `POST /api/auth/logout` | [ ] | [ ] | [ ] |
 | [x] | [AUTH-06](modules/AUTH.md#auth-06) | `GET /api/auth/me` | [ ] | [ ] | [ ] |
-| [ ] | [ID-01](modules/AUTH.md#id-01) | `POST /api/auth/register/learner` | [ ] | [ ] | [ ] |
-| [ ] | [ID-02](modules/AUTH.md#id-02) | `POST /api/auth/register/tutor` | [ ] | [ ] | [ ] |
+| [x] | [ID-01](modules/AUTH.md#id-01) | `POST /api/auth/register/learner` | Core Phase 1 authenticated provisioning | Unit/HTTP + local Auth/DB PASS; Live pending | [ ] |
+| [x] | [ID-02](modules/AUTH.md#id-02) | `POST /api/auth/register/tutor` | Core Phase 1 authenticated provisioning | Unit/HTTP + local Auth/DB PASS; Live pending | [ ] |
 | [ ] | [ID-03](modules/AUTH.md#id-03) | `POST /api/auth/password/forgot` | [ ] | [ ] | [ ] |
 | [ ] | [ID-04](modules/AUTH.md#id-04) | `POST /api/auth/password/reset` | [ ] | [ ] | [ ] |
 | [ ] | [ID-05](modules/AUTH.md#id-05) | `POST /api/auth/email/verify` | [ ] | [ ] | [ ] |
@@ -45,23 +45,23 @@
 
 | Source | ID | Endpoint | Contract reviewed | Unit/HTTP/Live | DONE |
 |---|---|---|---|---|---|
-| [ ] | [TUT-01](modules/TUTORS.md#tut-01) | `GET /api/tutors` | [ ] | [ ] | [ ] |
-| [ ] | [TUT-02](modules/TUTORS.md#tut-02) | `GET /api/tutors/:tutorId` | BLOCKED: Public/Learner + visibility policy | Not implemented/tested | [ ] |
-| [ ] | [TUT-03](modules/TUTORS.md#tut-03) | `GET /api/tutors/:tutorId/availability` | [ ] | [ ] | [ ] |
+| [x] | [TUT-01](modules/TUTORS.md#tut-01) | `GET /api/tutors` | Learner list; active verified approved Tutors; area BLOCKED | Unit/HTTP + local DB PASS; Live pending | [ ] |
+| [x] | [TUT-02](modules/TUTORS.md#tut-02) | `GET /api/tutors/:tutorId` | Verified Learner; public detail projection | Unit/HTTP + local DB PASS; Live pending | [ ] |
+| [x] | [TUT-03](modules/TUTORS.md#tut-03) | `GET /api/tutors/:tutorId/availability` | Verified Learner; saved future free slots | Unit/HTTP + local DB PASS; Live pending | [ ] |
 | [x] | [TUT-04](modules/TUTORS.md#tut-04) | `GET /api/tutors/me/profile` | Batch GET contract | Unit/HTTP PASS; DB read PASS; Live pending | [ ] |
-| [ ] | [TUT-05](modules/TUTORS.md#tut-05) | `PATCH /api/tutors/me/profile` | [ ] | [ ] | [ ] |
-| [ ] | [TUT-06](modules/TUTORS.md#tut-06) | `PUT /api/tutors/me/availability` | [ ] | [ ] | [ ] |
+| [x] | [TUT-05](modules/TUTORS.md#tut-05) | `PATCH /api/tutors/me/profile` | Own setup allowed before KYC; protected fields excluded | Unit/HTTP + local DB PASS; Live pending | [ ] |
+| [x] | [TUT-06](modules/TUTORS.md#tut-06) | `PUT /api/tutors/me/availability` | Own availability; revisions/saved slots preserved | Unit/HTTP + local DB PASS; Live pending | [ ] |
 ## REQUESTS — [REQUESTS.md](modules/REQUESTS.md)
 
 | Source | ID | Endpoint | Contract reviewed | Unit/HTTP/Live | DONE |
 |---|---|---|---|---|---|
-| [x] | [REQ-01](modules/REQUESTS.md#req-01) | `POST /api/requests` | Creator-owned tuition task | Unit/HTTP PASS; DB/live pending | [ ] |
+| [x] | [REQ-01](modules/REQUESTS.md#req-01) | `POST /api/requests` | Verified Learner; fixed tuition; required UUIDv4 operationId | Unit/HTTP + local DB PASS; Live pending | [ ] |
 | [x] | [REQ-02](modules/REQUESTS.md#req-02) | `GET /api/requests` | Batch GET contract | Unit/HTTP PASS; DB read PASS; Live pending | [ ] |
 | [x] | [REQ-03](modules/REQUESTS.md#req-03) | `GET /api/requests/:requestId` | Batch GET contract | Unit/HTTP PASS; DB read PASS; Live pending | [ ] |
 | [ ] | [REQ-04](modules/REQUESTS.md#req-04) | `POST /api/requests/:requestId/cancel` | [ ] | [ ] | [ ] |
-| [x] | [REQ-05](modules/REQUESTS.md#req-05) | `POST /api/requests/:requestId/accept` | Creator-owned tuition task; full slot set | Unit/HTTP PASS; DB/live pending | [ ] |
+| [x] | [REQ-05](modules/REQUESTS.md#req-05) | `POST /api/requests/:requestId/accept` | Verified Tutor + participants rechecked in transaction | Unit/HTTP + local DB PASS; Live pending | [ ] |
 
-## Creator-owned Class Tuition — 11/10/2026
+## Creator-owned Class Tuition — historical snapshot 11/10/2026
 
 Contract: [CLASS_TUITION.md](modules/CLASS_TUITION.md). Source implemented; unit/HTTP/static SQL tests passed. New migration is local only; DB execution/RLS/concurrency/live verification pending. Not Production Ready.
 
@@ -142,7 +142,7 @@ Contract: [CLASS_TUITION.md](modules/CLASS_TUITION.md). Source implemented; unit
 
 ## Checklist hệ thống
 
-- [x] Source Auth gồm 6 endpoints, Catalog 3, Health 2, Root 1; batch GET thêm 9 endpoints hồ sơ/request/lesson/wallet/notification. Tutor public detail BLOCKED; không thêm API ghi.
+- [x] Batch GET 2026-10-10 được lưu trong evidence lịch sử. Core Phase 1/2 2026-10-12 bổ sung provisioning/KYC, profiles/discovery và Classes; chi tiết nguồn/test/DB tại [report](CORE_API_PHASE12_REPORT.md). Area filter vẫn BLOCKED; không đánh dấu global DONE.
 - [ ] Ghi commit SHA + kết quả build/lint/test thực tế (không tự động đánh dấu PASS).
 - [ ] Chốt các quyết định P0 và rà soát Database V3 migrations/RLS/constraints.
 - [ ] Viết DTO + response type + OpenAPI /api docs, contract tests.
@@ -162,3 +162,7 @@ Contract: [CLASS_TUITION.md](modules/CLASS_TUITION.md). Source implemented; unit
 Contract, file scope, exact tests and remaining decisions: [READ_ONLY_API_CONTRACTS.md](READ_ONLY_API_CONTRACTS.md).
 
 `npm test`: 12 files / 151 tests passed. `npm run test:e2e`: 2 files / 5 tests passed (read-only DB + root HTTP). Build/lint passed. DB metadata verified the existing posted-only `financial_account_balances` view and `security_invoker=true`; no migration/data writes. HTTP ownership/validation tests mock only external dependencies; DB probes do not provision real sessions. **Live verification pending; not Production Ready.**
+
+## Core API Phase 1/2 — 2026-10-12
+
+[Final report, endpoint inventory and module evidence table](CORE_API_PHASE12_REPORT.md) là snapshot hiện hành cho provisioning, KYC policy, Learner/Tutor profiles, discovery và Classes. Các kết quả 10–11/10 ở trên là lịch sử. Required UUIDv4 `operationId` áp dụng cho class post/offering/request/commercial offer creation. New provisioning/receipt migration đã test local synthetic bằng `tnm_backend`, chưa apply Cloud. Unit/HTTP, local Auth/DB, E2E, typecheck, build và lint đã chạy; Live/real CCCD chưa xác minh. Lint giữ 10 cảnh báo cũ, không có lỗi.

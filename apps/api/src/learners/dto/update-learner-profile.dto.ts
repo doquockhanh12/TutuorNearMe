@@ -1,7 +1,11 @@
 
-import { IsString, MaxLength, MinLength, ValidateIf } from 'class-validator';
+import { IsIn, IsString, MaxLength, MinLength, ValidateIf } from 'class-validator';
 
 export class UpdateLearnerProfileDto {
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn(['learner', 'parent'])
+  accountType?: 'learner' | 'parent';
+
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @MinLength(2)

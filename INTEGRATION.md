@@ -22,7 +22,7 @@ This is a **real native SDK diagnostic**, not a production KYC implementation. I
 - `prepareDatabase` downloads resources and may require internet/database privileges. API or native SDK versions can still fail on actual build.
 - Current SDK callback action enums and file asset loading MUST be validated on the device; this code is not claimed to have passed a native build.
 - Regula result quality, authenticity, biometric selfie matching, and chip cryptographic verification are **not yet validated**. No `PASS` state in product flow should be granted from this diagnostic.
-- No Face SDK was installed in this patch. For Phase 1 completion you also need Face SDK Core Basic, a liveness service, face comparison to trusted NFC photo, NestJS authenticated verification session, and careful private evidence transfer/audit.
+- The original diagnostic patch did not install Face SDK. Current preparation adds Core Basic and guarded liveness capture; completion still needs a licensed/authenticated service, matching against a trusted NFC portrait, NestJS authenticated evidence ingestion and physical-device acceptance. Core Basic needs no client license file; never bundle server credentials/license in Mobile.
 - Before production, test blur, glare, cropped document, unsupported CCCD, NFC retry/reconnection, anti-spoof, mismatch, interrupted workflow, and race/idempotency. Confirm provider license and lawful personal-data processing.
 - iOS future: keep the same React Native/JS adapter interfaces; iOS needs app signing and NFC capabilities, but no duplicated NestJS identity workflow.
 

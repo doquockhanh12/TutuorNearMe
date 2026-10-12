@@ -8,6 +8,7 @@ export interface ProviderEvidenceBinding {
   expiresAt: Date;
 }
 
+/** Produced only after cryptographic/provider authentication; policy validation cannot authenticate it. */
 export interface AuthenticatedProviderEvidence extends ProviderEvidenceBinding {
   provider: 'regula';
   providerEventId: string;

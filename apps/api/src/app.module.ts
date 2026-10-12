@@ -7,6 +7,7 @@ import { AppService } from './app.service.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { ProvisioningModule } from './auth/provisioning/provisioning.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { TutorsModule } from './tutors/tutors.module.js';
 import { RequestsModule } from './requests/requests.module.js';
@@ -27,6 +28,7 @@ import { IdentityModule } from './identity/identity.module.js';
     PrismaModule,
     CatalogModule,
     AuthModule,
+    ProvisioningModule,
     TutorsModule,
     RequestsModule,
     LessonsModule,

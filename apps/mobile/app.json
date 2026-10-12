@@ -27,6 +27,7 @@
         }
       ],
       "@regulaforensics/document-reader",
+      "@regulaforensics/face-sdk",
       "expo-asset"
     ],
     "extra": {

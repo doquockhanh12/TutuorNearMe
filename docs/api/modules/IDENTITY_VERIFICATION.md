@@ -6,6 +6,8 @@ Bắt buộc với tài khoản gia sư ngay khi onboarding. OCR chỉ tạo d�
 
 > **Đọc đúng trạng thái:** “Có source” ≠ “đã kiểm thử live” ≠ “production ready”. Contract của API **đề xuất** cần review DTO/DB/test trước khi giao agent code.
 
+> **Current implementation (2026-10-12):** `start` và `status` đã có source theo [Identity integration contract](../../../apps/api/src/identity/README.md), với operation ID, owner từ AuthGuard và metadata an toàn. Những contract OCR/upload/review đề xuất dưới đây chưa phải runtime contract. User đã duyệt API additive và quyền DB giới hạn, giữ nguyên hai API cũ; hiện chưa có Regula server. Native Face capture và policy kiểm tra bằng chứng đã chuẩn bị nhưng không xác thực provider, không cấp verified và không thay thế kiểm chứng NFC/server. Các bước submit/decision vẫn chưa implement.
+
 ## Danh sách endpoint
 
 | ID | Method và route | Hiện trạng |

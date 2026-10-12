@@ -2,9 +2,11 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateTutorProfileDto } from './dto/update-tutor-profile.dto.js';
 import type {
@@ -15,6 +17,19 @@ import type {
 @Injectable()
 export class TutorsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private async lockOwnTutor(tx: Prisma.TransactionClient, userId: string) {
+    const users = await tx.$queryRaw<Array<{ role: string; status: string }>>`
+      SELECT role, status FROM public.users WHERE id = ${userId}::uuid FOR UPDATE
+    `;
+    if (users[0]?.role !== 'tutor') throw new NotFoundException('Tutor profile not found');
+    if (users[0].status !== 'active') throw new ForbiddenException('Account must be active');
+    const tutors = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM public.tutor_profiles WHERE user_id = ${userId}::uuid FOR UPDATE
+    `;
+    if (!tutors[0]) throw new NotFoundException('Tutor profile not found');
+    return tutors[0].id;
+  }
 
   async getOwnProfile(userId: string) {
     const profile = await this.prisma.tutor_profiles.findUnique({
@@ -172,6 +187,9 @@ export class TutorsService {
       });
     }
 
+    if (!/^(0|[1-9]\d*)$/.test(input.expectedRevision)) {
+      throw new BadRequestException({ code: 'INVALID_AVAILABILITY_REVISION' });
+    }
     const expectedRevision = BigInt(input.expectedRevision);
 
     const requested = input.slots
@@ -216,20 +234,7 @@ export class TutorsService {
       async (tx) => {
         // Serialize edits to this tutor's availability.
         // Booking operations must acquire the same lock.
-        const locked = await tx.$queryRaw<
-          Array<{ id: string }>
-        >`
-          SELECT id
-          FROM public.tutor_profiles
-          WHERE user_id = ${userId}::uuid
-          FOR UPDATE
-        `;
-
-        if (locked.length !== 1) {
-          throw new NotFoundException(
-            'Tutor profile not found',
-          );
-        }
+        await this.lockOwnTutor(tx, userId);
 
         const tutor = await tx.tutor_profiles.findUniqueOrThrow({
           where: { user_id: userId },
@@ -428,6 +433,17 @@ export class TutorsService {
     userId: string,
     input: UpdateTutorProfileDto,
   ) {
+    const displayName = input.displayName?.trim();
+    if (input.displayName !== undefined && (!displayName || displayName.length < 2)) {
+      throw new BadRequestException('Display name must contain at least 2 characters');
+    }
+    const profileData = {
+      ...(input.bio !== undefined ? { bio: input.bio } : {}),
+      ...(input.university !== undefined ? { university: input.university } : {}),
+      ...(input.major !== undefined ? { major: input.major } : {}),
+      ...(input.teachingApproach !== undefined ? { teaching_approach: input.teachingApproach } : {}),
+      ...(input.sessionMinutes !== undefined ? { session_minutes: input.sessionMinutes } : {}),
+    };
     const addressLine = input.addressLine?.trim();
 
     const requestedLegalName = input.requestedLegalName
@@ -469,7 +485,9 @@ export class TutorsService {
     if (
       input.dateOfBirth === undefined &&
       input.addressLine === undefined &&
-      input.requestedLegalName === undefined
+      input.requestedLegalName === undefined &&
+      input.displayName === undefined &&
+      Object.keys(profileData).length === 0
     ) {
       throw new BadRequestException({
         code: 'EMPTY_PROFILE_UPDATE',
@@ -497,36 +515,34 @@ export class TutorsService {
 
     return this.prisma.$transaction(
       async (tx) => {
-        const locked = await tx.$queryRaw<
-          Array<{ id: string }>
-        >`
-          SELECT id
-          FROM public.users
-          WHERE id = ${userId}::uuid
-          FOR UPDATE
-        `;
-
-        if (!locked.length) {
-          throw new NotFoundException('User not found');
-        }
-
-        const tutor = await tx.tutor_profiles.findUnique({
-          where: { user_id: userId },
-          select: { id: true },
+        const tutorId = await this.lockOwnTutor(tx, userId);
+        const tutor = await tx.tutor_profiles.findUniqueOrThrow({
+          where: { id: tutorId }, select: { id: true, session_minutes: true },
         });
-
-        if (!tutor) {
-          throw new NotFoundException('Tutor profile not found');
+        if (input.sessionMinutes !== undefined && input.sessionMinutes !== tutor.session_minutes) {
+          const availability = await tx.tutor_availability_slots.findFirst({
+            where: { tutor_id: tutor.id, status: 'available', session_minutes_snapshot: { not: input.sessionMinutes } },
+            select: { id: true },
+          });
+          if (availability) throw new ConflictException({
+            code: 'SESSION_DURATION_HAS_AVAILABILITY',
+            message: 'Remove available slots before changing session duration',
+          });
         }
 
         const user = await tx.public_users.findUniqueOrThrow({
           where: { id: userId },
           select: {
+            status: true,
             legal_name: true,
             date_of_birth: true,
             identity_verification_status: true,
           },
         });
+
+        if (user.status !== 'active') {
+          throw new ForbiddenException('Account must be active');
+        }
 
         const currentDob =
           user.date_of_birth?.toISOString().slice(0, 10) ?? null;
@@ -535,9 +551,15 @@ export class TutorsService {
           input.dateOfBirth !== undefined &&
           input.dateOfBirth !== currentDob;
 
+        const recognizedDob = isDobChanged
+          ? await tx.user_identity_documents.findFirst({
+              where: { user_id: userId, extracted_date_of_birth: { not: null } },
+              select: { id: true },
+            })
+          : null;
         const requestedDob =
           isDobChanged &&
-          user.identity_verification_status === 'verified'
+          (user.identity_verification_status === 'verified' || recognizedDob !== null)
             ? input.dateOfBirth ?? null
             : null;
 
@@ -687,7 +709,16 @@ export class TutorsService {
           };
         }
 
+        if (Object.keys(profileData).length) {
+          await tx.tutor_profiles.update({ where: { id: tutor.id }, data: profileData });
+        }
+        if (displayName !== undefined) {
+          await tx.public_users.update({ where: { id: userId }, data: { display_name: displayName }, select: { id: true } });
+        }
+
         return {
+          ...(displayName !== undefined ? { displayName } : {}),
+          ...profileData,
           dateOfBirth: effectiveDob,
           address,
           identityCorrection,
@@ -705,18 +736,7 @@ export class TutorsService {
     input: CreateTutorSubjectDto,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT id
-        FROM public.tutor_profiles
-        WHERE user_id = ${userId}::uuid
-        FOR UPDATE
-      `;
-
-      const tutorId = locked[0]?.id;
-
-      if (!tutorId) {
-        throw new NotFoundException('Tutor profile not found');
-      }
+      const tutorId = await this.lockOwnTutor(tx, userId);
 
       const subject = await tx.subjects.findFirst({
         where: {
@@ -798,18 +818,7 @@ export class TutorsService {
     subjectId: string,
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT id
-        FROM public.tutor_profiles
-        WHERE user_id = ${userId}::uuid
-        FOR UPDATE
-      `;
-
-      const tutorId = locked[0]?.id;
-
-      if (!tutorId) {
-        throw new NotFoundException('Tutor profile not found');
-      }
+      const tutorId = await this.lockOwnTutor(tx, userId);
 
       const deleted = await tx.tutor_subjects.deleteMany({
         where: {
