@@ -24,11 +24,11 @@ const monday = '2026-10-05';
 const tuesday = '2026-10-06';
 const range = (start, end, extra = {}) => ({ tutorId: CANONICAL_TUTOR_ID, date: monday, start, end, ...extra });
 
-test('timeline spans 06:00 to 24:00 and the latest start is 22:00 for both session lengths', () => {
-  assert.equal(START_MINUTES, 360);
+test('availability is not constrained by admin operating hours; session must end within the date', () => {
+  assert.equal(START_MINUTES, 0);
   assert.equal(END_MINUTES, 1440);
-  assert.equal(latestAllowedStart(45), 1320);
-  assert.equal(latestAllowedStart(90), 1320);
+  assert.equal(latestAllowedStart(45), 1395);
+  assert.equal(latestAllowedStart(90), 1350);
   assert.equal(timeLabel(1410), '23:30');
 });
 
@@ -54,9 +54,9 @@ test('ranges on different dates or tutor owners remain separate', () => {
   ]), [range(660, 720, { tutorId: 'another-tutor' }), range(600, 660), range(660, 720, { date: tuesday })]);
 });
 
-test('availability permits a 22:00 start ending at 23:30 and rejects 22:05 or an end past 24:00', () => {
+test('availability permits valid starts after 22:00 and rejects only slots ending outside the day', () => {
   assert.equal(isValidAvailability(range(1320, 1410)), true);
-  assert.equal(isValidAvailability(range(1325, 1415)), false);
+  assert.equal(isValidAvailability(range(1325, 1415)), true);
   assert.equal(isValidAvailability(range(1320, 1445)), false);
 });
 
@@ -154,9 +154,9 @@ test('proposals require exact bookable coverage, selected-time availability, and
   assert.equal(isValidProposal(range(1080, 1170), bookable, 90, [range(1125, 1215)]), false);
 });
 
-test('a 90-minute proposal can start at 22:00 and end at 23:30, but cannot end after midnight', () => {
+test('a 90-minute proposal is valid after 22:00 if fully bookable and before midnight', () => {
   assert.equal(isValidProposal(range(1320, 1410), [range(1320, 1440)], 90), true);
-  assert.equal(isValidProposal(range(1325, 1415), [range(1320, 1440)], 90), false);
+  assert.equal(isValidProposal(range(1325, 1415), [range(1320, 1440)], 90), true);
   assert.equal(isValidProposal(range(1320, 1445), [range(1320, 1440)], 125), false);
 });
 

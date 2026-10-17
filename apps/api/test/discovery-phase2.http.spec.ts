@@ -31,7 +31,9 @@ const fixture = {
   tutor_subjects: [{ subject_id: SUBJECT, subjects: { name: 'Math', is_active: true }, fee_minor: 999n }],
   tutor_levels: [{ education_level_id: LEVEL, education_levels: { name: 'Grade 10', is_active: true } }],
   tutor_formats: [{ format: 'online' }],
-  tutor_offerings: [{ id: SUBJECT, discipline_id: SUBJECT, status: 'active', disciplines: { is_active: true }, session_minutes: 45, fee_minor: 999n, class_listing_prices: { fee_per_session_minor: 220000n, currency: 'VND' } }],
+  tutor_offerings: [{ id: SUBJECT, title: 'Math Grade 10', description: 'Fixed class content', discipline_id: SUBJECT, status: 'active', disciplines: { name: 'Math', is_active: true }, session_minutes: 45, fee_minor: 999n,
+    tutor_offering_formats: [{ format: 'online' }], tutor_offering_education_levels: [{ education_level_id: LEVEL, education_levels: { name: 'Grade 10', is_active: true } }],
+    class_listing_prices: { fee_per_session_minor: 220000n, currency: 'VND' } }],
 };
 type Select = { [key: string]: true | { select: Select } };
 function project(row: Record<string, unknown>, select: Select): Record<string, unknown> {
@@ -165,17 +167,34 @@ describe('phase2 discovery HTTP authorization and projection', () => {
   it('uses stable bounded pagination and ANDed public filters', async () => {
     const response = await get('/api/tutors?page=2&limit=1&order=asc&q=Public&subjectId=' + SUBJECT + '&disciplineId=' + SUBJECT + '&educationLevelId=' + LEVEL + '&format=online');
     expect(response.status).toBe(200);
+    const matchingOffering = {
+      discipline_id: SUBJECT, status: 'active', disciplines: { is_active: true, subjects: { some: { id: SUBJECT, is_active: true } } }, class_listing_prices: { isNot: null },
+      tutor_offering_education_levels: { some: { education_level_id: LEVEL, education_levels: { is_active: true, is_selectable: true } } },
+      tutor_offering_formats: { some: { format: 'online' } },
+    };
     expect(db.tutor_profiles.findMany.mock.calls[0][0]).toMatchObject({
       skip: 1, take: 2, orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
       where: {
         moderation_status: 'approved',
         users_tutor_profiles_user_idTousers: { role: 'tutor', status: 'active', identity_verification_status: 'verified' },
-        AND: { users_tutor_profiles_user_idTousers: { display_name: { contains: 'Public', mode: 'insensitive' } } },
         tutor_subjects: { some: { subject_id: SUBJECT, subjects: { is_active: true } } },
-        tutor_levels: { some: { education_level_id: LEVEL, education_levels: { is_active: true } } },
-        tutor_offerings: { some: { discipline_id: SUBJECT, status: 'active', disciplines: { is_active: true } } },
+        tutor_offerings: { some: { ...matchingOffering, AND: [{ OR: [
+          { title: { contains: 'Public', mode: 'insensitive' } },
+          { description: { contains: 'Public', mode: 'insensitive' } },
+          { disciplines: { name: { contains: 'Public', mode: 'insensitive' } } },
+          { tutor_profiles: { users_tutor_profiles_user_idTousers: { display_name: { contains: 'Public', mode: 'insensitive' } } } },
+        ] }] } },
       },
+      select: { tutor_offerings: { where: matchingOffering } },
     });
+    expect(db.tutor_profiles.findMany.mock.calls[0][0].where).not.toHaveProperty('tutor_levels');
+    expect(db.tutor_profiles.findMany.mock.calls[0][0].where).not.toHaveProperty('tutor_formats');
+    expect(response.body.data[0].tutor_offerings).toEqual([{
+      id: SUBJECT, title: 'Math Grade 10', description: 'Fixed class content', discipline_id: SUBJECT,
+      session_minutes: 45, disciplines: { name: 'Math' }, tutor_offering_formats: [{ format: 'online' }],
+      tutor_offering_education_levels: [{ education_level_id: LEVEL, education_levels: { name: 'Grade 10' } }],
+      class_listing_prices: { fee_per_session_minor: '220000', currency: 'VND' },
+    }]);
     expect(response.body.meta).toEqual({ page: 2, limit: 1, hasMore: false });
   });
 

@@ -11,6 +11,7 @@ import {
 
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { classOperation } from './learnerClassForm.js';
+import { isApiMode } from '../../api/mode.js';
 
 import {
   concreteScheduleLabel,
@@ -48,6 +49,7 @@ function SelectedGroup({
           {items.map((item) => (
             <button
               type="button"
+              disabled={isApiMode() && ['subjects', 'levels'].includes(validationKey)}
               key={item.key}
               onClick={() => onRemove(item.key)}
               aria-label={`Bỏ ${item.label}`}
@@ -115,7 +117,7 @@ export default function TutorRequestForm({
   const { validProposal } =
     useTutorProposalValidation(tutor);
 
-  const proposalsValid = ranges.every(
+  const proposalsValid = isApiMode() ? ranges.every(row => row.id && row.end - row.start >= sessionMinutes) : ranges.every(
     (proposal, index) =>
       validProposal(
         proposal,
@@ -123,12 +125,9 @@ export default function TutorRequestForm({
       )
   );
 
-  const areaRequired =
-    selection.formats.includes('Tại nhà');
-
   const errors = {
     subjects:
-      selection.subjects.length === 0,
+      (isApiMode() ? selection.subjects.length !== 1 : selection.subjects.length === 0),
 
     levels: selection.levels.length === 0,
 
@@ -137,11 +136,7 @@ export default function TutorRequestForm({
       !proposalsValid,
 
     formats:
-      selection.formats.length === 0,
-
-    areas:
-      areaRequired &&
-      selection.areas.length === 0,
+      (isApiMode() ? selection.formats.length !== 1 : selection.formats.length === 0),
 
     goal:
       !goal.trim(),
@@ -168,8 +163,6 @@ export default function TutorRequestForm({
     ranges.length,
     proposalsValid,
     selection.formats.length,
-    selection.areas.length,
-    areaRequired,
     goal,
     onValidationErrors,
   ]);
@@ -182,7 +175,6 @@ export default function TutorRequestForm({
       'levels',
       'proposals',
       'formats',
-      'areas',
       'goal',
     ];
 
@@ -247,7 +239,7 @@ export default function TutorRequestForm({
     }, 350);
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
 
     setValidationAttempted(true);
@@ -263,10 +255,12 @@ export default function TutorRequestForm({
 
     const proposals = ranges.map(
       ({
+        id,
         date,
         start,
         end,
       }) => ({
+        id,
         date,
         start,
         end,
@@ -275,6 +269,7 @@ export default function TutorRequestForm({
 
     const payload = {
         tutorId: tutor.id,
+        offeringId: tutor.selectedOffering?.id,
 
         subjects:
           selection.subjects,
@@ -299,7 +294,7 @@ export default function TutorRequestForm({
           selection.formats.join(', '),
 
         areas:
-          selection.areas,
+          selection.areas?.length ? selection.areas : (tutor.areas?.length ? tutor.areas : [tutor.location || 'TP. Hồ Chí Minh']),
 
         goal:
           goal.trim(),
@@ -307,7 +302,7 @@ export default function TutorRequestForm({
         status: 'pending',
     };
     operation.current = classOperation(operation.current, payload);
-    const result = createRequest({ ...payload, operationId: operation.current.id });
+    const result = await createRequest({ ...payload, operationId: operation.current.id });
 
     if (result.error) { setSubmitError(result.error); return; }
     navigate(`/requests/${result.id}`);
@@ -324,215 +319,193 @@ export default function TutorRequestForm({
       onSubmit={submit}
       noValidate
     >
-      <div className="profile-request__rate">
-        <span>Học phí minh họa</span>
-        <strong>{new Intl.NumberFormat('vi-VN').format(tutor.price)}đ <small>/ buổi</small></strong>
-        <span><Clock3 size={15} aria-hidden="true" /> {sessionMinutes} phút / buổi</span>
-      </div>
+      <div className="profile-request__overview">
+        <div className="profile-request__rate">
+          <span>{isApiMode() ? 'Học phí cố định của lớp' : 'Học phí minh họa'}</span>
+          <strong>{isApiMode() ? tutor.selectedOffering?.feePerSessionMinor ? `${BigInt(tutor.selectedOffering.feePerSessionMinor).toLocaleString('vi-VN')}đ` : 'Chưa có học phí công bố' : `${new Intl.NumberFormat('vi-VN').format(tutor.price)}đ`} <small>/ buổi</small></strong>
+          <span><Clock3 size={15} aria-hidden="true" /> {sessionMinutes} phút / buổi</span>
+        </div>
 
-      <h2>
-        Gửi yêu cầu học
-      </h2>
+        <h2>
+          Gửi yêu cầu học
+        </h2>
 
-      <p>
-        Môn học, lịch và hình thức bạn chọn tự cập nhật ở đây.
-      </p>
+        <p>
+          Môn học, lịch và hình thức bạn chọn tự cập nhật ở đây.
+        </p>
 
-      <SelectedGroup
-        title="Môn học"
-        items={choices(
-          selection.subjects
-        )}
-        target="profile-subjects"
-        validationKey="subjects"
-        invalid={showError(
-          'subjects'
-        )}
-        onRemove={(key) =>
-          onToggle(
-            'subjects',
-            key
-          )
-        }
-      />
-
-      <SelectedGroup
-        title="Cấp độ"
-        items={choices(
-          selection.levels
-        )}
-        target="profile-subjects"
-        validationKey="levels"
-        invalid={showError('levels')}
-        onRemove={(key) =>
-          onToggle(
-            'levels',
-            key
-          )
-        }
-      />
-
-      <SelectedGroup
-        title="Khung giờ mong muốn"
-        items={ranges.map(
-          (range) => ({
-            key:
-              range.date +
-              ':' +
-              range.start +
-              ':' +
-              range.end,
-
-            label:
-              concreteScheduleLabel(
-                range
-              ),
-          })
-        )}
-        target="profile-calendar"
-        validationKey="proposals"
-        invalid={showError(
-          'proposals'
-        )}
-        onRemove={(key) =>
-          onRemoveRange(
-            ranges.find(
-              (range) =>
-                range.date +
-                  ':' +
-                  range.start +
-                  ':' +
-                  range.end ===
-                key
-            )
-          )
-        }
-      />
-
-      <SelectedGroup
-        title="Hình thức học"
-        items={choices(
-          selection.formats
-        )}
-        target="profile-location"
-        validationKey="formats"
-        invalid={showError(
-          'formats'
-        )}
-        onRemove={(key) =>
-          onToggle(
-            'formats',
-            key
-          )
-        }
-      />
-
-      <SelectedGroup
-        title="Khu vực học"
-        optional={!areaRequired}
-        items={choices(
-          selection.areas
-        )}
-        target="profile-location"
-        validationKey="areas"
-        invalid={showError(
-          'areas'
-        )}
-        onRemove={(key) =>
-          onToggle(
-            'areas',
-            key
-          )
-        }
-      />
-
-      <label
-        className={
-          showError('goal')
-            ? 'is-validation-error'
-            : ''
-        }
-      >
-        Mong muốn học tập *
-
-        <textarea
-          ref={goalRef}
-          rows="4"
-          value={goal}
-          aria-required="true"
-          aria-invalid={
-            showError('goal') ||
-            undefined
-          }
-          onChange={(event) =>
-            setGoal(
-              event.target.value
+        <SelectedGroup
+          title="Môn học"
+          items={choices(
+            selection.subjects
+          )}
+          target="profile-subjects"
+          validationKey="subjects"
+          invalid={showError(
+            'subjects'
+          )}
+          onRemove={(key) =>
+            onToggle(
+              'subjects',
+              key
             )
           }
-          placeholder="Mục tiêu học, phần cần hỗ trợ và lưu ý cho gia sư..."
         />
 
-        {showError('goal') && (
-          <small
-            className="profile-field-error"
-            role="alert"
-          >
-            Vui lòng nhập mong muốn học tập.
-          </small>
-        )}
-      </label>
+        <SelectedGroup
+          title="Cấp độ"
+          items={choices(
+            selection.levels
+          )}
+          target="profile-subjects"
+          validationKey="levels"
+          invalid={showError('levels')}
+          onRemove={(key) =>
+            onToggle(
+              'levels',
+              key
+            )
+          }
+        />
 
-      {!ready &&
-        !validationAttempted && (
-          <small>
-            Chọn ít nhất một môn, cấp độ, khung
-            giờ, hình thức và nhập mục
-            tiêu. Học tại nhà cần chọn
-            khu vực.
-          </small>
-        )}
+        <SelectedGroup
+          title="Khung giờ mong muốn"
+          items={ranges.map(
+            (range) => ({
+              key:
+                range.date +
+                ':' +
+                range.start +
+                ':' +
+                range.end,
 
-      {!proposalsValid && (
-        <small
-          role="alert"
-          className="schedule-error"
+              label:
+                concreteScheduleLabel(
+                  range
+                ),
+            })
+          )}
+          target="profile-calendar"
+          validationKey="proposals"
+          invalid={showError(
+            'proposals'
+          )}
+          onRemove={(key) =>
+            onRemoveRange(
+              ranges.find(
+                (range) =>
+                  range.date +
+                    ':' +
+                    range.start +
+                    ':' +
+                    range.end ===
+                  key
+              )
+            )
+          }
+        />
+
+        <SelectedGroup
+          title="Hình thức học"
+          items={choices(
+            selection.formats
+          )}
+          target="profile-location"
+          validationKey="formats"
+          invalid={showError(
+            'formats'
+          )}
+          onRemove={(key) =>
+            onToggle(
+              'formats',
+              key
+            )
+          }
+        />
+      </div>
+
+      <div className="profile-request__sticky-action">
+        <label
+          className={
+            showError('goal')
+              ? 'is-validation-error'
+              : ''
+          }
         >
-          Lịch rảnh hoặc thời lượng đã
-          thay đổi. Bỏ khung giờ không
-          còn phù hợp và chọn lại.
-        </small>
-      )}
-      {submitError && <small role="alert" className="schedule-error">{submitError}</small>}
+          Mong muốn học tập *
 
-      {validationAttempted &&
-        !ready && (
+          <textarea
+            ref={goalRef}
+            rows="4"
+            value={goal}
+            aria-required="true"
+            aria-invalid={
+              showError('goal') ||
+              undefined
+            }
+            onChange={(event) =>
+              setGoal(
+                event.target.value
+              )
+            }
+            placeholder="Mục tiêu học, phần cần hỗ trợ và lưu ý cho gia sư..."
+          />
+
+          {showError('goal') && (
+            <small
+              className="profile-field-error"
+              role="alert"
+            >
+              Vui lòng nhập mong muốn học tập.
+            </small>
+          )}
+        </label>
+
+        {!ready &&
+          !validationAttempted && (
+            <small>
+              Chọn ít nhất một môn, cấp độ, khung
+              giờ, hình thức và nhập mục
+              tiêu.
+            </small>
+          )}
+
+        {!proposalsValid && (
           <small
-            className="profile-validation-summary"
             role="alert"
+            className="schedule-error"
           >
-            Vui lòng hoàn thành các mục
-            được đánh dấu đỏ trước khi
-            gửi yêu cầu.
+            Lịch rảnh hoặc thời lượng đã
+            thay đổi. Bỏ khung giờ không
+            còn phù hợp và chọn lại.
           </small>
         )}
+        {submitError && <small role="alert" className="schedule-error">{submitError}</small>}
 
-      {/*
-        Không disabled nữa.
+        {validationAttempted &&
+          !ready && (
+            <small
+              className="profile-validation-summary"
+              role="alert"
+            >
+              Vui lòng hoàn thành các mục
+              được đánh dấu đỏ trước khi
+              gửi yêu cầu.
+            </small>
+          )}
 
-        User luôn bấm được và validation
-        sẽ chạy trong submit().
-      */}
-      <button
-        className="button button--primary button--md"
-        type="submit"
-      >
-        Gửi yêu cầu học
-        <ArrowRight size={17} />
-      </button>
+        <button
+          className="button button--primary button--md"
+          type="submit"
+        >
+          Gửi yêu cầu học
+          <ArrowRight size={17} />
+        </button>
 
-      <small>
-        Yêu cầu DEMO được lưu trong trình duyệt, chưa gửi tới API. Gửi yêu cầu thật cần xác minh danh tính bởi máy chủ; lịch đề xuất chưa phải lịch đã xác nhận.
-      </small>
+        <small>
+          Yêu cầu DEMO được lưu trong trình duyệt, chưa gửi tới API. Gửi yêu cầu thật cần xác minh danh tính bởi máy chủ; lịch đề xuất chưa phải lịch đã xác nhận.
+        </small>
+      </div>
     </form>
   );
 }

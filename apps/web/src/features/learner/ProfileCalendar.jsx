@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isApiMode } from '../../api/mode.js';
 import {
   CalendarDays,
   Check,
@@ -45,14 +46,15 @@ export default function ProfileCalendar({
 
   const {
     ranges,
-    sessionMinutes,
+    sessionMinutes: sharedSessionMinutes,
   } = usePublicTutorSchedule(
     tutor,
     dates
   );
+  const sessionMinutes = tutor.selectedOffering?.sessionMinutes || sharedSessionMinutes;
 
   const sessions =
-    bookableSessions(
+    isApiMode() ? ranges.filter(row => row.end - row.start >= sessionMinutes) : bookableSessions(
       ranges,
       sessionMinutes
     );
@@ -73,12 +75,12 @@ export default function ProfileCalendar({
     }
 
     if (
-      isFutureSession(session) && isValidProposal(
+      isFutureSession(session) && (isApiMode() ? Boolean(session.id) && session.end - session.start >= sessionMinutes : isValidProposal(
         session,
         ranges,
         sessionMinutes,
         selected
-      )
+      ))
     ) {
       onAdd(session);
     }
@@ -258,12 +260,12 @@ export default function ProfileCalendar({
 
                               const disabled =
                                 !isFutureSession(session) || (!active &&
-                                !isValidProposal(
+                                !(isApiMode() ? Boolean(session.id) && session.end - session.start >= sessionMinutes : isValidProposal(
                                   session,
                                   ranges,
                                   sessionMinutes,
                                   selected
-                                ));
+                                )));
 
                               return (
                                 <button

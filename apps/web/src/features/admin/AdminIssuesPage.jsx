@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -15,6 +15,8 @@ import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AccountReportHistory from './AccountReportHistory.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
@@ -27,13 +29,15 @@ import {
 
 const ISSUE_TABS = ['Mới tiếp nhận', 'Đang xử lý', 'Đã giải quyết', 'Đã từ chối', 'Tất cả'];
 
-export default function AdminIssuesPage() {
+export default function AdminIssuesPage() { return isApiMode() ? <AdminApiWorkspace kind="reports" /> : <AdminIssuesPageDemo />; }
+function AdminIssuesPageDemo() {
+  const [searchParams] = useSearchParams();
   const { issues, warningThreshold, updateIssueStatus, warnUserIssue, dismissIssue, getAccountHistory } = useAdminIssues();
   const [historyAccount, setHistoryAccount] = useState(null);
 
   const [activeTab, setActiveTab] = useState('Mới tiếp nhận');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedIssueId, setSelectedIssueId] = useState(null);
+  const [selectedIssueId, setSelectedIssueId] = useState(() => searchParams.get('issue') || null);
   const [feedback, setFeedback] = useState(null);
 
   // Drawer action state

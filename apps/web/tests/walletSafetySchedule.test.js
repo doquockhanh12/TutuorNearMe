@@ -35,7 +35,7 @@ test('WSS-001: Deposit to wallet via VietQR Napas 247 simulation', () => {
   assert.equal(state.wallets[learnerId].availableBalance, initialBalance, 'Original state must remain untouched');
 });
 
-test('WSS-002: Tutor payout request creation, validation, and balance deduction', () => {
+test('WSS-002: self-service DEMO withdrawal validates amount and deducts available balance', () => {
   const state = createDemoState(testClock);
   const tutorId = 'demo-tutor';
   const initialBalance = state.wallets[tutorId].availableBalance;
@@ -58,13 +58,13 @@ test('WSS-002: Tutor payout request creation, validation, and balance deduction'
   assert.equal(tutorWallet.availableBalance, initialBalance - payoutAmount, 'Balance must be deducted immediately');
 
   const latestTx = tutorWallet.ledger[0];
-  assert.equal(latestTx.type, 'payout_hold', 'Transaction type must be payout_hold');
+  assert.equal(latestTx.type, 'wallet_withdrawal', 'Self-service deduction must have a withdrawal ledger entry');
   assert.equal(latestTx.amount, -payoutAmount, 'Transaction amount must be negative deduction');
-  assert.equal(latestTx.status, 'pending', 'Transaction status must be pending');
+  assert.equal(latestTx.status, 'completed', 'Self-service withdrawal is completed in DEMO');
 
   const payoutReq = pendingState.payoutRequests.find((p) => p.id === reqRes.payoutId);
   assert.ok(payoutReq, 'Payout request record must exist in state.payoutRequests');
-  assert.equal(payoutReq.status, 'pending', 'Payout status must be pending');
+  assert.equal(payoutReq.status, 'completed', 'Payout must not wait for Admin approval');
   assert.equal(payoutReq.amount, payoutAmount);
   assert.equal(payoutReq.bankName, 'MBBank');
   assert.equal(payoutReq.accountNumber, '0900000001');
@@ -191,7 +191,7 @@ test('WSS-005: BUG-010 9 requests invariant is strictly preserved across all ope
   state = payoutRes.state;
   assert.equal(state.requests.length, 9, 'Must preserve 9 requests after payout request');
 
-  // 3. Process payout
+  // 3. Old manual approval is a no-op for completed self-service withdrawals
   state = processPayoutRequest(state, payoutRes.payoutId, 'approved', 'Đã chuyển tiền');
   assert.equal(state.requests.length, 9, 'Must preserve 9 requests after payout processing');
 

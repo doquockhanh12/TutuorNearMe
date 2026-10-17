@@ -1,12 +1,11 @@
-import { useState, useMemo } from 'react';
+import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   CalendarDays,
-  List,
   Video,
   FileText,
   Clock,
-  MapPin,
   CheckCircle2,
   AlertTriangle,
   X,
@@ -20,8 +19,12 @@ import {
   ExternalLink,
   Info,
 } from 'lucide-react';
+import Button from '../../components/Button.jsx';
+import ApiPagination from '../../components/ApiPagination.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { isApiMode } from '../../api/mode.js';
+import { classOperation } from './learnerClassForm.js';
 import LearnerHeader from './LearnerHeader.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
@@ -29,17 +32,17 @@ import useDialogFocus from '../../hooks/useDialogFocus.js';
 import OfferSessionPicker from '../chat/OfferSessionPicker.jsx';
 import { weekDates, localDateKey, timeLabel, shortDate, overlaps } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
+import '../tutor/timetable.css';
 import './schedule.css';
 import './learner-stitch-workspace.css';
 import './wallet.css';
 
 export default function LearnerSchedule() {
   const { user } = useDemoAuth();
-  const { lessons, profiles, escrowTransactions, cancelLessonWithPenalty, refundEscrow } = useDemoDomain();
+  const { lessons, profiles, escrowTransactions, cancelLessonWithPenalty, refundEscrow, setListQuery } = useDemoDomain();
 
-  const [viewMode, setViewMode] = useState('week'); // 'list' | 'week'
   const [weekOffset, setWeekOffset] = useState(0);
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'upcoming' | 'completed' | 'cancelled'
+  const [sessionMinutes, setSessionMinutes] = useState(45);
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -50,28 +53,53 @@ export default function LearnerSchedule() {
 
   // Filter lessons for current learner
   const learnerLessons = useMemo(() => {
+    if (isApiMode()) return lessons || [];
     return (lessons || []).filter(
       (l) =>
         user?.id && l.learnerId === user.id
     );
   }, [lessons, user]);
 
-  const filteredLessons = useMemo(() => {
-    return learnerLessons.filter((lesson) => {
-      if (statusFilter === 'upcoming') return lesson.status !== 'completed' && lesson.status !== 'cancelled';
-      if (statusFilter === 'completed') return lesson.status === 'completed';
-      if (statusFilter === 'cancelled') return lesson.status === 'cancelled';
-      return true;
-    });
-  }, [learnerLessons, statusFilter]);
-
   // Week dates for weekly timetable
   const dates = weekDates(weekOffset);
+  const weekStart = new Date(dates[0]); weekStart.setHours(0, 0, 0, 0);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 7);
+  const from = weekStart.toISOString();
+  const to = new Date(weekEnd.getTime() - 1).toISOString();
+  useEffect(() => {
+    if (isApiMode()) setListQuery('lessons', { from, to, order: 'asc', page: 1, limit: 20 });
+  }, [from, to, setListQuery]);
   const datesKeys = dates.map(localDateKey);
-  const weekLessons = learnerLessons.filter(lesson => datesKeys.includes(lesson.date));
+  const weekLessons = isApiMode() ? learnerLessons : learnerLessons.filter(lesson => datesKeys.includes(lesson.date));
   const activeWeekLessons = weekLessons.filter(lesson => lesson.status !== 'cancelled');
-  const hasConflicts = activeWeekLessons.some((lesson, index) => activeWeekLessons.slice(index + 1).some(other => overlaps(lesson, other)));
-  const nextLessons = learnerLessons.filter(lesson => ['confirmed', 'upcoming'].includes(lesson.status) && new Date(`${lesson.date}T00:00:00`).getTime() + lesson.start * 60000 >= Date.now()).sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+  const conflicts = activeWeekLessons.flatMap((lesson, index) =>
+    activeWeekLessons
+      .slice(index + 1)
+      .filter((other) => overlaps(lesson, other))
+      .map((other) => [lesson, other])
+  );
+  const nextLessons = isApiMode() ? learnerLessons : learnerLessons.filter(lesson => ['confirmed', 'upcoming'].includes(lesson.status) && new Date(`${lesson.date}T00:00:00`).getTime() + lesson.start * 60000 >= Date.now()).sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+
+  const tutorNameMap = useMemo(() => {
+    return Object.fromEntries((profiles || []).map(p => [p.id, p.name]));
+  }, [profiles]);
+
+  const blocks = useMemo(() => {
+    return weekLessons.map((lesson) => ({
+      ...lesson,
+      kind: lesson.status === 'cancelled' ? 'cancelled-lesson' : 'lesson',
+      title: lesson.subject,
+      subtitle: `${tutorNameMap[lesson.tutorId] || 'Gia sư'} · ${
+        lesson.status === 'completed'
+          ? 'Hoàn tất'
+          : lesson.status === 'cancelled'
+          ? 'Đã hủy'
+          : lesson.status === 'pending'
+          ? 'Chờ xác nhận'
+          : 'Đã lên lịch'
+      }`,
+    }));
+  }, [weekLessons, tutorNameMap]);
 
 
   return (
@@ -84,174 +112,134 @@ export default function LearnerSchedule() {
             <span className="wallet-kicker">LỊCH HỌC & LỚP TRỰC TUYẾN</span>
             <h1 className="wallet-title">Thời khóa biểu tuần này</h1>
             <p className="wallet-subtitle">
-              Theo dõi lịch học, tài liệu và tiến độ của bạn. Phòng học và thanh toán hiện là demo.
+              {isApiMode() ? 'Theo dõi lịch học và trạng thái buổi học đã lưu trên máy chủ. Phòng học trực tuyến và thanh toán chưa được hỗ trợ.' : 'Theo dõi lịch học, tài liệu và tiến độ của bạn. Phòng học và thanh toán hiện là demo.'}
             </p>
-          </div>
-
-          <div className="schedule-view-toggles">
-            <button
-              type="button"
-              className={`schedule-toggle-btn ${viewMode === 'list' ? 'is-active' : ''}`}
-              onClick={() => setViewMode('list')}
-            >
-              <List size={18} /> Danh sách
-            </button>
-            <button
-              type="button"
-              className={`schedule-toggle-btn ${viewMode === 'week' ? 'is-active' : ''}`}
-              onClick={() => setViewMode('week')}
-            >
-              <CalendarDays size={18} /> Lịch tuần
-            </button>
           </div>
         </header>
 
-        <div className="stitch-schedule-metrics"><div><CalendarDays size={20} /><strong>{weekLessons.filter(lesson => lesson.status !== 'cancelled').length}</strong><span>Buổi học tuần này</span></div><div><Clock size={20} /><strong>{nextLessons.length}</strong><span>Buổi học sắp tới</span></div><div><CheckCircle2 size={20} /><strong>{learnerLessons.filter(lesson => lesson.status === 'completed').length}</strong><span>Buổi đã hoàn tất</span></div><div><FileText size={20} /><strong>{learnerLessons.filter(lesson => lesson.materials?.length).length}</strong><span>Buổi có tài liệu</span></div></div>
-        <div className="stitch-schedule-notice"><ShieldCheck size={22} /><div><strong>Chủ động lịch học, theo dõi đúng buổi</strong><p>Chọn một buổi trong lịch để xem tiến độ, tài liệu và các thao tác demo liên quan.</p></div></div>
-        {/* View Mode: Weekly Timetable */}
-        {viewMode === 'week' && (
-          <section>
-            <p className="stitch-calendar-scroll-hint">Cuộn ngang để xem đủ 7 ngày và từng buổi học; cuộn dọc để xem các khung giờ. Bạn cũng có thể chọn bảng rồi dùng phím mũi tên.</p>
-            {hasConflicts && <p role="alert" className="stitch-timeline-conflict">Trùng lịch trong dữ liệu demo. Các buổi được hiển thị cạnh nhau; mở từng buổi để kiểm tra trước khi đổi lịch.</p>}
-            <div className="week-nav-bar">
-              <div className="week-nav-arrows">
-                <button
-                  type="button"
-                  className="schedule-toggle-btn"
-                  onClick={() => setWeekOffset((o) => o - 1)}
+        <div className="stitch-schedule-metrics"><div><CalendarDays size={20} /><strong>{weekLessons.filter(lesson => lesson.status !== 'cancelled').length}</strong><span>Buổi học tuần này{isApiMode() ? ' (trong trang)' : ''}</span></div><div><Clock size={20} /><strong>{nextLessons.length}</strong><span>{isApiMode() ? 'Buổi học đã tải' : 'Buổi học sắp tới'}{isApiMode() ? ' (trong trang)' : ''}</span></div><div><CheckCircle2 size={20} /><strong>{learnerLessons.filter(lesson => lesson.status === 'completed').length}</strong><span>Buổi đã hoàn tất{isApiMode() ? ' (trong trang)' : ''}</span></div><div><FileText size={20} /><strong>{learnerLessons.filter(lesson => lesson.materials?.length).length}</strong><span>Buổi có tài liệu{isApiMode() ? ' (trong trang)' : ''}</span></div></div>
+        <div className="stitch-schedule-notice"><ShieldCheck size={22} /><div><strong>Chủ động lịch học, theo dõi đúng buổi</strong><p>{isApiMode() ? 'Chọn một buổi trong lịch để xem thông tin đã lưu. Các chức năng chưa được API hỗ trợ được ghi rõ trong chi tiết buổi học.' : 'Chọn một buổi trong lịch để xem tiến độ, tài liệu và các thao tác demo liên quan.'}</p></div></div>
+        {/* Weekly Timetable */}
+        <section className="teaching-timetable" aria-label="Thời khóa biểu lịch học của học viên">
+            {/* Timetable Toolbar */}
+            <div className="teaching-timetable__toolbar">
+              <div className="teaching-timetable__week">
+                <Button
+                  variant="secondary"
+                  size="sm"
                   aria-label="Tuần trước"
+                  onClick={() => setWeekOffset((value) => value - 1)}
                 >
-                  <ChevronLeft size={20} />
-                </button>
-                <span className="week-nav-label">
+                  <ChevronLeft size={18} />
+                </Button>
+                <strong>
                   Tuần: {dates[0].toLocaleDateString('vi-VN')} – {dates[6].toLocaleDateString('vi-VN')}
-                </span>
-                <button
-                  type="button"
-                  className="schedule-toggle-btn"
-                  onClick={() => setWeekOffset((o) => o + 1)}
+                </strong>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   aria-label="Tuần sau"
+                  onClick={() => setWeekOffset((value) => value + 1)}
                 >
-                  <ChevronRight size={20} />
-                </button>
+                  <ChevronRight size={18} />
+                </Button>
+                {weekOffset !== 0 && (
+                  <Button variant="quiet" size="sm" onClick={() => setWeekOffset(0)}>
+                    Trở về hiện tại
+                  </Button>
+                )}
               </div>
-              {weekOffset !== 0 && (
-                <button
-                  type="button"
-                  className="schedule-toggle-btn"
-                  onClick={() => setWeekOffset(0)}
+              <label className="teaching-timetable__duration">
+                Thời lượng mỗi buổi
+                <select
+                  value={sessionMinutes}
+                  onChange={(event) => setSessionMinutes(Number(event.target.value))}
                 >
-                  Trở về tuần này
-                </button>
-              )}
+                  <option value={45}>45 phút</option>
+                  <option value={90}>90 phút</option>
+                </select>
+              </label>
             </div>
 
-            <WeeklyTimeline dates={dates} label="Thời khóa biểu của bạn" blocks={weekLessons.map(lesson => ({ ...lesson, kind: lesson.status === 'cancelled' ? 'cancelled-lesson' : 'lesson', title: lesson.subject, subtitle: `${(profiles || []).find(profile => profile.id === lesson.tutorId)?.name || 'Gia sư'} · ${lesson.status === 'completed' ? 'Hoàn tất' : lesson.status === 'cancelled' ? 'Đã hủy' : lesson.status === 'pending' ? 'Chờ xác nhận' : 'Đã lên lịch'}` }))} onBlockClick={block => setSelectedLesson(learnerLessons.find(lesson => lesson.id === block.id))} />
-            <div className="stitch-schedule-bottom"><section className="stitch-panel"><h2>Buổi học sắp tới</h2>{nextLessons.slice(0, 3).map(lesson => <button type="button" className="stitch-upcoming" key={lesson.id} onClick={() => setSelectedLesson(lesson)}><strong>{lesson.subject}</strong><span>{shortDate(lesson.date)} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}</span><ArrowRight size={18} /></button>)}{!nextLessons.length && <p>Chưa có buổi học sắp tới.</p>}</section><section className="stitch-panel"><h2>Chủ động việc học mỗi ngày</h2><p>Mở từng buổi học để xem tài liệu, nộp bài và theo dõi nhận xét từ gia sư.</p><button type="button" className="schedule-toggle-btn" onClick={() => setViewMode('list')}><List size={18} /> Xem tất cả buổi học</button></section></div>
-          </section>
-        )}
-
-        {/* View Mode: List View */}
-        {viewMode === 'list' && (
-          <section>
-            {/* Filter Tabs */}
-            <div className="wallet-tabs" style={{ marginBottom: '18px' }}>
-              <button
-                type="button"
-                className={`wallet-tab-btn ${statusFilter === 'all' ? 'is-active' : ''}`}
-                onClick={() => setStatusFilter('all')}
-              >
-                Tất cả ({learnerLessons.length})
-              </button>
-              <button
-                type="button"
-                className={`wallet-tab-btn ${statusFilter === 'upcoming' ? 'is-active' : ''}`}
-                onClick={() => setStatusFilter('upcoming')}
-              >
-                Sắp diễn ra
-              </button>
-              <button
-                type="button"
-                className={`wallet-tab-btn ${statusFilter === 'completed' ? 'is-active' : ''}`}
-                onClick={() => setStatusFilter('completed')}
-              >
-                Đã hoàn thành
-              </button>
-              <button
-                type="button"
-                className={`wallet-tab-btn ${statusFilter === 'cancelled' ? 'is-active' : ''}`}
-                onClick={() => setStatusFilter('cancelled')}
-              >
-                Đã hủy
-              </button>
+            <div className="teaching-timetable__legend">
+              <span>
+                <i className="legend-unselected" />
+                Chưa có lịch
+              </span>
+              <span>
+                <i className="legend-available" />
+                Lịch trống
+              </span>
+              <span>
+                <i className="legend-lesson" />
+                Buổi học
+              </span>
+              <p>
+                Mở chi tiết một giờ bằng dấu + ở trục giờ; chọn buổi học trong bảng để xem tài liệu, vào phòng học Online hoặc đổi/hủy lịch.
+              </p>
             </div>
 
-            {/* List */}
-            {filteredLessons.length === 0 ? (
-              <div className="wallet-ledger-section" style={{ textAlign: 'center', padding: '40px' }}>
-                <CalendarDays size={36} color="var(--brand-primary)" style={{ margin: '0 auto 12px' }} />
-                <h3>Không có buổi học nào</h3>
-                <p style={{ color: 'var(--text-muted)' }}>Các buổi học mới sẽ xuất hiện ở đây khi bạn đặt lịch gia sư.</p>
-              </div>
-            ) : (
-              <div className="lesson-list">
-                {filteredLessons.map((lesson) => {
-                  const tutor = (profiles || []).find((p) => p.id === lesson.tutorId);
-                  const isOnline = lesson.format === 'online' || !lesson.place || lesson.place.includes('Meet');
-
-                  return (
-                    <article key={lesson.id} className="lesson-card">
-                      <div className="lesson-card-main">
-                        <div className="lesson-date-box">
-                          <strong>{shortDate(lesson.date)}</strong>
-                          <span>{lesson.date ? lesson.date.slice(0, 4) : '2026'}</span>
-                        </div>
-                        <div>
-                          <h3 className="lesson-info-title">{lesson.subject}</h3>
-                          <div className="lesson-info-meta">
-                            <span>
-                              <Clock size={15} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />
-                              {timeLabel(lesson.start)} – {timeLabel(lesson.end)}
-                            </span>
-                            <span>•</span>
-                            <span>
-                              Gia sư: <strong>{tutor?.name || 'Chưa có thông tin gia sư'}</strong>
-                            </span>
-                            <span>•</span>
-                            <span>
-                              <MapPin size={15} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />
-                              {isOnline ? 'Online (Google Meet)' : lesson.place || 'Tại nhà'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="lesson-card-actions">
-                        {lesson.status !== 'cancelled' && (
-                          <button
-                            type="button"
-                            className="btn-online-room"
-                            onClick={() => setSelectedLesson(lesson)}
-                            title="Vào phòng học Online Google Meet"
-                          >
-                            <Video size={18} /> Vào phòng học Online
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="wallet-tab-btn is-active"
-                          onClick={() => setSelectedLesson(lesson)}
-                        >
-                          Chi tiết & Hủy lịch
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+            {!!conflicts.length && (
+              <div
+                className="teaching-timetable__feedback teaching-timetable__feedback--error teaching-timetable__conflicts"
+                role="alert"
+              >
+                <strong>Trùng lịch trong dữ liệu đã lưu</strong>
+                <p>
+                  Các buổi học dưới đây có giờ trùng nhau và được hiển thị ở cột riêng. Ngày giờ được giữ nguyên; cần xác nhận lại lịch trước khi học.
+                </p>
+                <ul>
+                  {conflicts.map(([first, second]) => (
+                    <li key={`${first.id}:${second.id}`}>
+                      {shortDate(first.date)}: {first.subject} · {tutorNameMap[first.tutorId] || 'Gia sư'} ({timeLabel(first.start)}–
+                      {timeLabel(first.end)}) / {second.subject} · {tutorNameMap[second.tutorId] || 'Gia sư'} ({timeLabel(second.start)}–
+                      {timeLabel(second.end)})
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
+
+            <WeeklyTimeline
+              dates={dates}
+              blocks={blocks}
+              label="Thời khóa biểu của bạn"
+              onBlockClick={(block) => {
+                const found = learnerLessons.find((lesson) => lesson.id === block.id);
+                if (found) setSelectedLesson(found);
+              }}
+            />
+            <ApiPagination resource="lessons" label="Phân trang lịch học trong tuần" />
+
+            <p className="teaching-timetable__note">
+              Timeline hiển thị 06:00–24:00; lịch học và buổi học dùng ngày cùng giờ bắt đầu và kết thúc. {isApiMode() ? 'Ngày giờ và trạng thái được lấy từ buổi học đã lưu trên máy chủ.' : 'Dữ liệu được mô phỏng trong prototype.'}
+            </p>
+
+            <div className="stitch-schedule-bottom">
+              <section className="stitch-panel">
+                <h2>{isApiMode() ? 'Buổi học trong trang hiện tại' : 'Buổi học sắp tới'}</h2>
+                {nextLessons.slice(0, 3).map((lesson) => (
+                  <button
+                    type="button"
+                    className="stitch-upcoming"
+                    key={lesson.id}
+                    onClick={() => setSelectedLesson(lesson)}
+                  >
+                    <strong>{lesson.subject}</strong>
+                    <span>
+                      {shortDate(lesson.date)} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
+                    </span>
+                    <ArrowRight size={18} />
+                  </button>
+                ))}
+                {!nextLessons.length && <p>{isApiMode() ? 'Trang hiện tại không có buổi học.' : 'Chưa có buổi học sắp tới.'}</p>}
+              </section>
+              <section className="stitch-panel">
+                <h2>Chủ động việc học mỗi ngày</h2>
+                <p>Mở từng buổi học để xem tài liệu, nộp bài và theo dõi nhận xét từ gia sư.</p>
+              </section>
+            </div>
           </section>
-        )}
 
         {/* Lesson Detail Modal */}
         {selectedLesson && (
@@ -306,6 +294,7 @@ function LearnerLessonDetailModal({
   const [renewCount, setRenewCount] = useState(4);
   const [renewSessions, setRenewSessions] = useState([]);
   const [rating, setRating] = useState(5);
+  const reviewOperation = useRef(null);
   const [comment, setComment] = useState('');
   const [lessonFeedback, setLessonFeedback] = useState('');
   const [roomOpen, setRoomOpen] = useState(false);
@@ -314,10 +303,12 @@ function LearnerLessonDetailModal({
   const [refundReason, setRefundReason] = useState('');
   const currentLesson = lessons.find(item => item.id === selectedLessonId) || selectedLesson;
   const lesson = currentLesson;
+  const isCancelled = lesson.status === 'cancelled';
   const lessonStart = new Date(`${lesson.date}T00:00:00`);
   lessonStart.setMinutes(lesson.start);
   const hoursBeforeLesson = (lessonStart.getTime() - Date.now()) / 3600000;
   const uploadHomework = event => {
+    if (isCancelled || isApiMode()) return;
     const file = event.target.files?.[0];
     if (!file) return;
     if (file.size > 500 * 1024) { setUploadSuccess('Tệp tối đa 500 KB trong prototype.'); return; }
@@ -335,7 +326,7 @@ function LearnerLessonDetailModal({
   );
 
   const sessionFee = Number.isFinite(lesson.sessionFee) ? lesson.sessionFee : null;
-  const canCancel = ['confirmed', 'upcoming', 'pending'].includes(lesson.status);
+  const canCancel = !isApiMode() && ['confirmed', 'upcoming', 'pending'].includes(lesson.status);
 
   // Determine dynamic cancellation penalty
   let penaltyRuleLabel = '';
@@ -383,6 +374,7 @@ function LearnerLessonDetailModal({
           <h2 id="lesson-modal-title" className="wallet-title" style={{ fontSize: '1.4rem' }}>
             {lesson.subject}
           </h2>
+          {isCancelled && <Badge tone="danger">Đã hủy</Badge>}
           <div className="lesson-info-meta">
             <span>
               <Clock size={15} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />
@@ -401,12 +393,14 @@ function LearnerLessonDetailModal({
             type="button"
             className="btn-online-room"
             style={{ width: '100%', justifyContent: 'center', padding: '12px', fontSize: '1rem' }}
+            disabled={isCancelled || isApiMode()}
+            title={isCancelled ? 'Buổi học đã hủy' : isApiMode() ? 'Phòng học trực tuyến chưa được API hỗ trợ' : undefined}
             onClick={() => setRoomOpen(open => !open)}
           >
             <Video size={20} /> Vào phòng học Online (Google Meet)
           </button>
           <small style={{ color: 'var(--text-muted)', display: 'block', textAlign: 'center', marginTop: '6px' }}>Prototype: không kết nối phòng học hay Google Meet thật.</small>
-          {roomOpen && <div role="status" className="lesson-section-box"><strong>Phòng học demo · {lesson.subject}</strong><p>Ngày {shortDate(lesson.date)}, {timeLabel(lesson.start)}–{timeLabel(lesson.end)}. Không bật camera, gửi dữ liệu hay kết nối dịch vụ video.</p>{/^https:\/\//.test(currentLesson.meeting || '') && <a href={currentLesson.meeting} target="_blank" rel="noreferrer">Mở đường dẫn phòng học do gia sư cung cấp</a>}</div>}
+          {roomOpen && !isCancelled && !isApiMode() && <div role="status" className="lesson-section-box"><strong>Phòng học demo · {lesson.subject}</strong><p>Ngày {shortDate(lesson.date)}, {timeLabel(lesson.start)}–{timeLabel(lesson.end)}. Không bật camera, gửi dữ liệu hay kết nối dịch vụ video.</p>{/^https:\/\//.test(currentLesson.meeting || '') && <a href={currentLesson.meeting} target="_blank" rel="noreferrer">Mở đường dẫn phòng học do gia sư cung cấp</a>}</div>}
         </div>
 
         {/* 2. Homework & Study Materials Section */}
@@ -417,25 +411,27 @@ function LearnerLessonDetailModal({
           <div className="lesson-materials" style={{ display: 'grid', gap: '8px', fontSize: '0.88rem' }}>
             {(currentLesson.materials || []).map((file,index) => <div className="lesson-material-row" key={`${file.name}-${index}`}><strong>{file.name}</strong><a className="button button--secondary button--sm" download={file.name} href={file.dataUrl} aria-label={`Tải ${file.name}`}><Download size={15} /> Tải về</a></div>)}
             {!currentLesson.materials?.length && <p>Gia sư chưa đính kèm tài liệu cho buổi học này.</p>}
-            <label className="lesson-homework-label">Nộp bài tập<input type="file" onChange={uploadHomework} /></label>
+            <label className="lesson-homework-label">Nộp bài tập<input type="file" disabled={isCancelled || isApiMode()} title={isCancelled ? 'Buổi học đã hủy' : isApiMode() ? 'Nộp tệp chưa được API hỗ trợ' : undefined} onChange={uploadHomework} /></label>
             {(currentLesson.submissions || []).map((file,index) => <div key={`${file.name}-${index}`}><strong>{file.name}</strong><span> · Bài đã nộp</span></div>)}
             {uploadSuccess && <p role="status">{uploadSuccess}</p>}
             <p><strong>Nhận xét / Tiến độ:</strong> {currentLesson.progress || currentLesson.notes || 'Chưa có nhận xét từ gia sư.'}</p>
           </div>
         </section>
 
+        {isApiMode()&&<LessonCompletionPanel lessonId={lesson.id} role="learner"/>}
         {lesson.status === 'completed' && <section className="lesson-section-box">
           <h3 className="lesson-section-title">Đánh giá & Gia hạn khóa học</h3>
           <label htmlFor="lesson-rating">Đánh giá gia sư</label><select id="lesson-rating" value={rating} onChange={event => setRating(Number(event.target.value))}>{[5,4,3,2,1].map(value => <option key={value} value={value}>{value} sao</option>)}</select>
           <label htmlFor="lesson-review">Nhận xét</label><textarea id="lesson-review" value={comment} onChange={event => setComment(event.target.value)} />
-          <button className="button button--secondary" type="button" onClick={() => { const result = submitLearnerReview(lesson.id, { rating, comment }); setLessonFeedback(result.error || 'Đã gửi đánh giá.'); }}>Gửi đánh giá buổi học</button>
+          <button className="button button--secondary" type="button" onClick={async () => { reviewOperation.current = classOperation(reviewOperation.current, { rating, comment }); const result = await submitLearnerReview(lesson.id, { rating, comment, operationId: reviewOperation.current.id }); setLessonFeedback(result.error || 'Đã gửi đánh giá.'); }}>Gửi đánh giá buổi học</button>
           <label htmlFor="renew-count">Gia hạn với gia sư {tutor?.name}</label><select id="renew-count" value={renewCount} onChange={event => { setRenewCount(Number(event.target.value)); setRenewSessions([]); }}>{[4,8,12].map(value => <option key={value} value={value}>{value} buổi</option>)}</select>
           <OfferSessionPicker tutorId={lesson.tutorId} availability={availability} lessons={lessons} duration={settings?.[lesson.tutorId]?.sessionMinutes} selected={renewSessions} onChange={setRenewSessions} limit={renewCount} />
-          <button type="button" className="button button--primary" onClick={() => { const result = renewLesson(lesson.id, { sessionsCount: renewCount, proposals: renewSessions }); setLessonFeedback(result.error || 'Đã đặt cọc và gia hạn các buổi học đã chọn.'); }}>Đặt cọc gia hạn</button>
+          <button type="button" className="button button--primary" disabled={isApiMode()} title={isApiMode() ? 'Gia hạn/đặt cọc chưa được API hỗ trợ' : undefined} onClick={() => { const result = renewLesson(lesson.id, { sessionsCount: renewCount, proposals: renewSessions }); setLessonFeedback(result.error || 'Đã đặt cọc và gia hạn các buổi học đã chọn.'); }}>Đặt cọc gia hạn</button>
           {lessonFeedback && <p role="status">{lessonFeedback}</p>}
         </section>}
 
         {/* 3. Button Hủy buổi học with Dynamic Cancellation Penalty */}
+        {isApiMode() && <p role="status">Hủy/đổi lịch, hoàn tiền và bồi thường sau xác nhận đang BLOCKED: chưa có chính sách/API được duyệt.</p>}
         {canCancel && (
           <section className="lesson-section-box" style={{ borderColor: '#fed7aa', background: '#fffaf0' }}>
             <button type="button" className="button button--secondary" onClick={() => setRescheduleOpen(open => !open)}>Yêu cầu đổi lịch</button>
@@ -517,7 +513,7 @@ function LearnerLessonDetailModal({
         )}
 
         {/* 4. Button Yêu cầu Hoàn tiền 100% vì Sự cố (One-Click Refund) */}
-        <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+        {!isCancelled && <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <span style={{ fontWeight: 700, fontSize: '0.88rem', display: 'block' }}>Gặp sự cố hoặc gia sư vắng mặt?</span>
             <small style={{ color: 'var(--text-muted)' }}>Chỉ hoàn khoản ký quỹ demo còn giữ và liên kết với buổi học này.</small>
@@ -532,7 +528,7 @@ function LearnerLessonDetailModal({
           <button
             type="button"
             className="one-click-refund-btn"
-            disabled={!refundReason || sessionFee === null}
+            disabled={isApiMode() || !refundReason || sessionFee === null}
             onClick={() => {
               if (escrow?.id) {
                 onOneClickRefund(escrow.id, sessionFee, refundReason);
@@ -541,7 +537,7 @@ function LearnerLessonDetailModal({
           >
             <ShieldCheck size={18} /> Yêu cầu Hoàn tiền 100% vì Sự cố
           </button>
-        </div>
+        </div>}
       </div>
     </div>,
     document.body

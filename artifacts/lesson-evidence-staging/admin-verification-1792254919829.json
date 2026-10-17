@@ -1,0 +1,194 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "at": "2026-10-17T16:35:19.826Z",
+  "checks": [
+    {
+      "label": "anonymous GET admin/finance/disputes",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "b4e6ed5e-6350-4b87-bca6-2b81e75ef119"
+    },
+    {
+      "label": "learner GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET auth/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET users/me/profile",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "48257781-0596-45cd-824c-8af4c6bed10b"
+    },
+    {
+      "label": "admin GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "c4a3a732-1d4a-4664-a2e9-02d8187c3715"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?limit=51",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "14405aa8-e231-4648-9aa6-a4c711085728"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?status=settled",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "05cd572f-ffdb-4373-a6cb-d13554e74809"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?limit=20&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes?from=2100-01-01T00%3A00%3A00Z&to=2100-01-02T00%3A00%3A00Z",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes/8e434933-9446-4c62-92bb-dfe7d56bd945",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner GET lessons/f6455636-9992-4634-8510-b6842306e933/disputes",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST lessons/f6455636-9992-4634-8510-b6842306e933/disputes",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "584a5207-5750-44a5-8cff-44e2edf889e1"
+    },
+    {
+      "label": "tutor POST lessons/f6455636-9992-4634-8510-b6842306e933/complete",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "f7ee6a4d-5831-4a24-ad02-1a0e3119a742"
+    },
+    {
+      "label": "admin GET admin/finance/disputes/8e434933-9446-4c62-92bb-dfe7d56bd945/evidence/95f8306e-82e9-4fd3-9a61-453db2dc8ac0",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "Final server-only Storage headers and short signed private access verified",
+      "result": "PASS"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/8e434933-9446-4c62-92bb-dfe7d56bd945/resolve",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "05817d50-b8c0-4b55-8b2f-e68c2934d354"
+    },
+    {
+      "label": "tutor POST admin/finance/disputes/8e434933-9446-4c62-92bb-dfe7d56bd945/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "a293c08e-4ec2-47e0-a0ae-26d181e291c8"
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?limit=1&page=1",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?limit=1&page=2",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "Final earnings are reconciled; fixture cash remains excluded",
+      "result": "PASS"
+    },
+    {
+      "label": "learner POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "tutor POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "admin POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    }
+  ]
+}

@@ -7,9 +7,13 @@ import { ClassesController } from './classes.controller.js';
 import { ClassesService } from './classes.service.js';
 import { LearnerClassCancellationController } from './learner-class-cancellation.controller.js';
 import { LearnerClassCancellationService } from './learner-class-cancellation.service.js';
+import { ClassManagementController } from './class-management.controller.js';
+import { OfferingsController } from '../offerings/offerings.controller.js';
+import { ClassCreationGuard } from './class-creation.guard.js';
 
 @Module({
-  controllers: [ClassesController, ClassesReadController, LearnerClassCancellationController],
-  providers: [ClassesReadService, IdentityVerificationGuard, ClassesService, LearnerClassCancellationService],
+  controllers: [ClassesController, ClassesReadController, LearnerClassCancellationController, ClassManagementController, OfferingsController],
+  providers: [ClassesReadService, IdentityVerificationGuard, ClassCreationGuard, ClassesService, LearnerClassCancellationService],
+  exports: [ClassesService],
 })
 export class ClassesModule {}

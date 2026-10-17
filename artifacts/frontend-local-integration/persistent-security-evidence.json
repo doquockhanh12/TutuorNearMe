@@ -1,0 +1,1047 @@
+{
+  "environment": "TutorNearMe-Persistent-Test",
+  "time": "2026-10-15T16:32:12.175Z",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "Runtime DB is restricted tnm_backend; private Auth/KYC inaccessible",
+      "status": "PASS"
+    },
+    {
+      "name": "Real GoTrue password login and wrong-password rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "Unverified Learner lists Tutors but cannot read detail/availability; DB unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Client cannot PATCH identity/approval/admin or forge provider evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "Suspended, disabled, deactivated accounts denied without DB change",
+      "status": "PASS"
+    },
+    {
+      "name": "Unverified or unapproved Tutor cannot publish/apply",
+      "status": "PASS"
+    },
+    {
+      "name": "40 initial wallets are exact decimal strings; cross-account wallet reads rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing credentials, wrong roles, forged prices, invalid UUID and CSRF rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Browser cookie login requires real CSRF; secure cookies and authenticated wallet work",
+      "status": "PASS"
+    },
+    {
+      "name": "Every active seeded account sees only its own30m wallet; restricted accounts denied",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared slot 120m / offering60m: IDOR, concurrent retry, whole invalidation, manual leftover",
+      "status": "PASS"
+    },
+    {
+      "name": "Two concurrent accepts across offerings cannot double book",
+      "status": "PASS"
+    },
+    {
+      "name": "Multi-session conflict rolls back all lessons and preserves confirmed snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "Learner18:30–19:15 applies without consumption; Accept keeps Learner fee/schedule",
+      "status": "PASS"
+    },
+    {
+      "name": "Private lesson notes and future completion enforce participant/time; no finance side effects",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired and revoked real GoTrue sessions are denied",
+      "status": "PASS"
+    },
+    {
+      "name": "Finance detailed evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "Finance posting rules, pending exclusion, rollback, seed idempotence, restricted role",
+      "status": "PASS"
+    }
+  ],
+  "calls": [
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 400,
+      "actual": 400,
+      "code": "invalid_credentials"
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/tutors",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/tutors/a7e75210-df5f-462e-aa90-58476468d9d5",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED"
+    },
+    {
+      "endpoint": "GET /api/tutors/a7e75210-df5f-462e-aa90-58476468d9d5/availability?from=2027-08-23T11:00:00.000Z&to=2027-08-24T11:00:00.000Z",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED"
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "endpoint": "POST /api/identity/verification/start",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings/4057bee6-df59-40b1-82ff-aed842e29ff6/publish",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT"
+    },
+    {
+      "endpoint": "POST /api/classes/12875a58-bcbf-45ea-93d8-baf0cdf37726/applications",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings/204200cd-f2eb-4d1c-a574-a1d6558644d3/publish",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED"
+    },
+    {
+      "endpoint": "POST /api/classes/12875a58-bcbf-45ea-93d8-baf0cdf37726/applications",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED"
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me?userId=9734689d-94f1-4682-a7de-46baff2e65e7",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "endpoint": "POST /api/wallet/deposit",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "POST /api/payments/webhook",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "POST /api/wallet/payout",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/offerings",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "GET /api/requests/not-a-uuid",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "GET /api/auth/csrf",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-24T11:00:00.000Z&to=2027-08-24T13:01:00.000Z",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/requests/92e6423a-4961-4b7e-a8a7-4bf8f180927b",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "POST /api/requests/92e6423a-4961-4b7e-a8a7-4bf8f180927b/accept",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "GET /api/requests/92e6423a-4961-4b7e-a8a7-4bf8f180927b",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests/92e6423a-4961-4b7e-a8a7-4bf8f180927b/accept",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests/92e6423a-4961-4b7e-a8a7-4bf8f180927b/accept",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-24T12:00:00.000Z&to=2027-08-24T13:01:00.000Z",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-25T11:00:00.000Z&to=2027-08-25T13:01:00.000Z",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests/3372258e-ff62-47f6-9cfb-ddb0f43fcb94/accept",
+      "expected": "one200/one409",
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests/f9cbd6cb-4082-426f-b367-f1bc3e3c66e4/accept",
+      "expected": "one200/one409",
+      "actual": 409,
+      "code": "CONFLICT"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-26T11:00:00.000Z&to=2027-08-26T16:01:00.000Z",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests/de220775-b0f0-4009-b1f3-b9727415437b/accept",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/requests/8c1c0e38-c154-4e78-9882-09693f86e4c9/accept",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-27T11:00:00.000Z&to=2027-08-27T13:01:00.000Z",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/classes",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/classes/13edcb04-b9c1-48c5-a150-202748960db5/applications",
+      "expected": 201,
+      "actual": 201,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/classes/13edcb04-b9c1-48c5-a150-202748960db5/applications/0a017711-db3a-4001-9093-69054af5dff5/accept",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "POST /api/classes/13edcb04-b9c1-48c5-a150-202748960db5/applications/0a017711-db3a-4001-9093-69054af5dff5/accept",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/lessons/99772931-927a-4b9f-b4ac-37edb46a0d63/notes",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "endpoint": "GET /api/lessons/99772931-927a-4b9f-b4ac-37edb46a0d63/notes",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "endpoint": "POST /api/lessons/99772931-927a-4b9f-b4ac-37edb46a0d63/complete",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "expected": 200,
+      "actual": 200,
+      "code": null
+    },
+    {
+      "endpoint": "POST /api/auth/logout",
+      "expected": 204,
+      "actual": 204,
+      "code": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED"
+    }
+  ]
+}

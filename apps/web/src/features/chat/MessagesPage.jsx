@@ -1,3 +1,4 @@
+import { isApiMode } from '../../api/mode.js';
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -15,10 +16,16 @@ import {
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import Avatar from '../../components/Avatar.jsx';
+import ApiPagination from '../../components/ApiPagination.jsx';
 import CustomOfferCard from './CustomOfferCard.jsx';
 import OfferSessionPicker from './OfferSessionPicker.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import LearnerHeader from '../learner/LearnerHeader.jsx';
+import TutorHeader from '../tutor/TutorHeader.jsx';
+import TutorSidebar from '../tutor/TutorSidebar.jsx';
+import TutorFooter from '../tutor/TutorFooter.jsx';
+import '../tutor/tutor-stitch.css';
+import '../tutor/tutor-messages-stitch.css';
 import '../learner/learner-stitch.css';
 import '../learner/learner-messages.css';
 import { proposalLabel } from '../../data/tutorSchedule.js';
@@ -28,7 +35,7 @@ export default function MessagesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useDemoAuth();
-  const { chatThreads = [], messages = [], profiles, availability, lessons, settings, tutorId, systemSettings, sendMessage, sendOffer, respondOffer } = useDemoDomain();
+  const { chatThreads = [], messages = [], profiles, availability, lessons, settings, tutorId, systemSettings, sendMessage, sendOffer, respondOffer, tutorOfferings = [], classPosts = [], changeAvailabilityWindow, setListQuery, loadConversations, openChat, prepareInvitation, activeChatThread } = useDemoDomain();
 
   const isTutor = user ? user.role === 'tutor' : true;
   const isLearner = user ? user.role === 'learner' : false;
@@ -46,9 +53,13 @@ export default function MessagesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
   const [mobileConversation, setMobileConversation] = useState(() => Boolean(searchParams.get('thread')));
+  const [tutorMenuOpen, setTutorMenuOpen] = useState(false);
+  const [threadFilter, setThreadFilter] = useState('all');
 
   // Custom offer form state
   const profile = profiles.find(item => item.id === tutorId);
+  const [offeringId, setOfferingId] = useState('');
+  const genericOffering = tutorOfferings.find(row => row.id === offeringId) || tutorOfferings.find(row => row.published && row.teachingFormats?.includes('online'));
   const [offerSubject, setOfferSubject] = useState(profile?.subjects?.[0] || '');
   const [offerGrade, setOfferGrade] = useState('');
   const [offerSessionsCount, setOfferSessionsCount] = useState(2);
@@ -61,7 +72,18 @@ export default function MessagesPage() {
 
   const messagesEndRef = useRef(null);
 
-  const activeThread = displayThreads.find((th) => th.id === activeThreadId) || displayThreads[0];
+  const activeThread = displayThreads.find((th) => th.id === activeThreadId) || (activeChatThread?.id === activeThreadId ? activeChatThread : null) || displayThreads[0];
+  const classBound = isApiMode() && Boolean(activeThread?.classPostId);
+  const invitationClass = classBound ? classPosts.find(row => row.id === activeThread.classPostId) : null;
+  const classOnline = invitationClass && ['online', 'Online'].includes(invitationClass.format);
+  const classSlots = invitationClass?.slots || invitationClass?.proposals || [];
+  const classOfferings = tutorOfferings.filter(row => row.published && row.subjectId === invitationClass?.discipline_id && row.teachingFormats?.includes('online') &&
+    (invitationClass.class_post_education_levels || []).every(level => row.educationLevelIds?.includes(level.education_level_id)));
+  const fixedOffering = classBound ? classOfferings.find(row => row.id === offeringId) : genericOffering;
+  const invitationFee = classBound ? invitationClass?.feePerSessionMinor : fixedOffering?.feePerSessionMinor;
+  const invitationSchedule = classBound ? classSlots : offerProposals;
+  const classInvitationError = !classBound ? '' : !invitationClass ? 'Không tải được lớp học của hội thoại.' : !classOnline ? 'Lời mời lớp trực tiếp cần địa chỉ hợp lệ; giao diện chưa hỗ trợ.' : invitationClass.status !== 'open' || invitationClass.moderationStatus !== 'approved' ? 'Lớp học không còn mở hoặc chưa được duyệt.' : !classSlots.length ? 'Lớp học chưa có lịch cụ thể.' : '';
+
 
   const getOtherParticipant = (thread) => {
     if (!thread) return { name: 'Người dùng', role: '' };
@@ -75,6 +97,17 @@ export default function MessagesPage() {
     return { name: thread.tutorName || thread.learnerName || 'Đối tác', role: 'Thành viên' };
   };
 
+  useEffect(() => {
+    if (isApiMode()) loadConversations?.();
+  }, [loadConversations]);
+  useEffect(() => {
+    if (isApiMode() && activeThread?.id) openChat?.(activeThread.id);
+  }, [activeThread?.id, openChat]);
+  useEffect(() => {
+    if (!isApiMode()) return;
+    const timer = setTimeout(() => setListQuery?.('conversations', { q: searchQuery || undefined, page: 1 }), 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery, setListQuery]);
   const activeParticipant = getOtherParticipant(activeThread);
 
   const threadMessages = activeThread ? messages.filter((m) => m.threadId === activeThread.id) : [];
@@ -83,43 +116,48 @@ export default function MessagesPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [threadMessages.length]);
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!inputText.trim() || !activeThread?.id) return;
-    sendMessage(activeThread.id, inputText.trim());
+    const result = await sendMessage(activeThread.id, inputText.trim());
+    if (result?.error) { setOfferError(result.error); return; }
     setInputText('');
   };
 
-  const handleSendOfferSubmit = (e) => {
+  const handleSendOfferSubmit = async (e) => {
     e.preventDefault();
     if (!activeThread?.id) return;
-    if (offerProposals.length !== Number(offerSessionsCount)) { setOfferError('Chọn đủ số buổi học cụ thể trước khi gửi đề xuất.'); return; }
-    const result = sendOffer(activeThread.id, {
+    if (classInvitationError) { setOfferError(classInvitationError); return; }
+    if (!classBound && offerProposals.length !== Number(offerSessionsCount)) { setOfferError('Chọn đủ số buổi học cụ thể trước khi gửi đề xuất.'); return; }
+    const result = await sendOffer(activeThread.id, {
+      ...(isApiMode() ? { offeringId: fixedOffering?.id } : {}),
       subject: offerSubject,
       grade: offerGrade,
-      sessionsCount: Number(offerSessionsCount),
-      sessionFee: Number(offerSessionFee),
-      scheduleSummary: offerProposals.map(proposalLabel).join(' · '),
-      proposals: offerProposals,
+      sessionsCount: classBound ? classSlots.length : Number(offerSessionsCount),
+      sessionFee: isApiMode() ? invitationFee : Number(offerSessionFee),
+      scheduleSummary: invitationSchedule.map(proposalLabel).join(' · '),
+      proposals: invitationSchedule,
     });
     if (result?.error) { setOfferError(result.error); return; }
     setIsOfferModalOpen(false);
   };
 
-  const filteredThreads = displayThreads.filter((th) => {
+  const filteredThreads = isApiMode() ? displayThreads : displayThreads.filter((th) => {
     const other = getOtherParticipant(th);
     return (
-      other.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (th.lastMessageText || '').toLowerCase().includes(searchQuery.toLowerCase())
+      (other.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (th.lastMessageText || '').toLowerCase().includes(searchQuery.toLowerCase())) &&
+      (!isTutor || threadFilter !== 'unread' || Number(th.unreadCountTutor) > 0)
     );
   });
 
   const backLink = isTutor ? '/tutor/dashboard' : isLearner ? '/learner/dashboard' : '/';
 
   return (
-    <div className={`messages-page-wrapper ${isLearner ? 'learner-stitch learner-messages-stitch' : ''}`}>
+    <div className={`messages-page-wrapper ${isLearner ? 'learner-stitch learner-messages-stitch' : isTutor ? 'tutor-stitch tutor-messages-stitch' : ''}`}>
       {/* Top Header Bar */}
-      {isLearner ? <LearnerHeader stitch /> : <header className="messages-topbar">
+      {isTutor && tutorMenuOpen && <><TutorSidebar open onClose={() => setTutorMenuOpen(false)} /><button className="workspace-scrim" aria-label="Đóng điều hướng" onClick={() => setTutorMenuOpen(false)} /></>}
+      {isLearner ? <LearnerHeader stitch /> : isTutor ? <TutorHeader onOpen={() => setTutorMenuOpen(true)} /> : <header className="messages-topbar">
         <Link to="/" className="messages-topbar__brand">
           <GraduationCap size={26} color="var(--brand-primary)" />
           <span>TutorNearMe <small style={{ fontSize: '0.75rem', color: '#52617c', fontWeight: 600 }}>· Trò chuyện</small></span>
@@ -144,7 +182,8 @@ export default function MessagesPage() {
         <aside className={`chat-threads-sidebar ${mobileConversation ? 'mobile-hidden' : ''}`}>
           <div className="chat-threads-header">
             <div className="chat-threads-header__top">
-              <h2 className="chat-threads-header__title">Tin nhắn</h2>
+              <h2 className="chat-threads-header__title">{isTutor ? 'Đoạn chat' : 'Tin nhắn'}</h2>
+              {isTutor && <span className="tutor-stitch-badge tutor-stitch-badge--primary">{displayThreads.length} hội thoại</span>}
             </div>
             <div className="chat-threads-search">
               <Search size={16} color="#69768d" />
@@ -158,8 +197,10 @@ export default function MessagesPage() {
             </div>
           </div>
 
+          {isTutor && <div className="tutor-chat-filters" aria-label="Lọc hội thoại"><button aria-pressed={threadFilter === 'all'} onClick={() => setThreadFilter('all')}>Tất cả</button><button disabled={isApiMode()} title={isApiMode() ? 'API chưa cung cấp trạng thái đã đọc' : undefined} aria-pressed={threadFilter === 'unread'} onClick={() => setThreadFilter('unread')}>Chưa đọc ({isApiMode() ? 'chưa hỗ trợ' : displayThreads.filter(th => Number(th.unreadCountTutor) > 0).length})</button></div>}
+
           <ul className="chat-threads-list" role="list">
-            {isLearner && !filteredThreads.length && <li className="chat-empty-state">{searchQuery ? 'Không có hội thoại phù hợp. Thử tên khác.' : 'Chưa có hội thoại. Chọn gia sư để bắt đầu trao đổi demo.'}</li>}
+            {(isLearner || isTutor) && !filteredThreads.length && <li className="chat-empty-state">{searchQuery || threadFilter === 'unread' ? 'Không có hội thoại phù hợp. Thử bộ lọc khác.' : isApiMode() ? 'Chưa có hội thoại. Chọn một gia sư để bắt đầu trao đổi.' : 'Chưa có hội thoại. Chọn một lớp để bắt đầu trao đổi demo.'}</li>}
             {filteredThreads.map((th) => {
               const other = getOtherParticipant(th);
               const initials = other.name.split(' ').slice(-2).map((w) => w[0]).join('') || 'TN';
@@ -193,8 +234,10 @@ export default function MessagesPage() {
               );
             })}
           </ul>
+          {isApiMode() && <ApiPagination resource="conversations" label="Danh sách hội thoại" />}
         </aside>
 
+        {offerError && <p className="offer-error" role="alert">{offerError}</p>}
         {/* Right Column: Conversation Window */}
         <Conversation className={`chat-conversation-area ${mobileConversation ? 'mobile-active' : ''}`}>
           {!activeThread && <p className="chat-empty-state" role="status">Chưa có cuộc trò chuyện. Chọn một gia sư hoặc ứng viên để bắt đầu.</p>}
@@ -210,8 +253,8 @@ export default function MessagesPage() {
               <div className="chat-conversation-header__info">
                 <h3>{activeParticipant.name}</h3>
                 <p>
-                  <span className="online-dot" aria-hidden="true" />
-                  <span>{activeParticipant.role} · {isLearner ? 'Hội thoại demo' : 'Trực tuyến'}</span>
+                  {!isTutor && <span className="online-dot" aria-hidden="true" />}
+                  <span>{activeParticipant.role} · {isApiMode() ? 'Tin nhắn đã lưu trên máy chủ' : (isLearner || isTutor) ? 'Hội thoại demo' : 'Trực tuyến'}</span>
                 </p>
               </div>
             </div>
@@ -221,12 +264,12 @@ export default function MessagesPage() {
                 <button
                   type="button"
                   className="btn-send-offer-action"
-                  onClick={() => setIsOfferModalOpen(true)}
+                  onClick={() => { setOfferError(''); setIsOfferModalOpen(true); if (isApiMode() && prepareInvitation) { prepareInvitation(activeThread); } else if (isApiMode() && !classBound && changeAvailabilityWindow) { const from = new Date(), to = new Date(from.getTime() + 31 * 86400000); changeAvailabilityWindow(from.toISOString(), to.toISOString()); } }}
                   aria-label="Gửi Đề xuất Học phí"
-                  title="Tạo và gửi báo giá / kế hoạch học kèm"
+                  title={isApiMode() ? 'Lời mời học cố định lưu tại local backend' : 'Kế hoạch học mẫu, chỉ lưu trên trình duyệt'}
                 >
                   <Sparkles size={16} aria-hidden="true" />
-                  <span>Gửi đề xuất học phí</span>
+                  <span>{isApiMode() ? 'Lời mời học cố định' : 'Lời mời học demo'}</span>
                 </button>
               )}
             </div>
@@ -236,21 +279,16 @@ export default function MessagesPage() {
           <div className="chat-safety-warning-banner" role="alert">
             <ShieldAlert className="safety-warning-icon" size={22} aria-hidden="true" />
             <div className="safety-warning-content">
-              <strong>CẢNH BÁO AN TOÀN:</strong> Không chuyển khoản ngoài nền tảng. Ký quỹ ở đây chỉ là mô phỏng frontend; <strong>không chuyển tiền thật</strong> trong bản demo.
+              <strong>CẢNH BÁO AN TOÀN:</strong> {isApiMode() ? 'Môi trường local sử dụng tiền thử nghiệm, không có giá trị thật. Chưa hỗ trợ ký quỹ hoặc thanh toán.' : <>Không chuyển khoản ngoài nền tảng. Ký quỹ ở đây chỉ là mô phỏng frontend; <strong>không chuyển tiền thật</strong> trong bản demo.</>}
             </div>
           </div>
 
           {/* Quick Action Bar for Tutor */}
           {isTutor && (
             <div className="chat-quick-actions-bar">
-              <button
-                type="button"
-                className="btn-send-offer-action"
-                onClick={() => setIsOfferModalOpen(true)}
-                aria-label="Gửi Đề xuất Học phí"
-              >
-                <PlusCircle size={16} aria-hidden="true" /> Gửi Đề xuất Học phí
-              </button>
+              <Link to="/tutor/classes">Lớp & tài liệu</Link>
+              <Link to="/tutor/timetable">Lịch dạy</Link>
+              <Link to="/tutor/requests">Yêu cầu học</Link>
             </div>
           )}
 
@@ -289,6 +327,7 @@ export default function MessagesPage() {
             <div ref={messagesEndRef} />
           </div>
 
+          {isApiMode() && activeThread && <ApiPagination resource="messages" label="Tin nhắn trong hội thoại" />}
           {/* Message Input Area */}
           <div className="chat-input-area">
             <form className="chat-input-form" onSubmit={handleSendMessage}>
@@ -306,15 +345,22 @@ export default function MessagesPage() {
             </form>
           </div>
         </Conversation>
-        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>Trao đổi trong bản demo</h3><p>Tin nhắn và đề xuất được lưu trên trình duyệt này. Chưa có API chat, gửi tệp hoặc cập nhật realtime.</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
+        {isTutor && <aside className="tutor-chat-context" aria-label="Thông tin lớp học trong hội thoại">
+          <div className="tutor-chat-context__person"><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeParticipant.role}</p></div>
+          <section><h3>Thông tin hội thoại</h3><dl><div><dt>Người học</dt><dd>{activeThread?.learnerName || 'Chưa chọn'}</dd></div><div><dt>Lớp học</dt><dd>{activeThread?.classPostId || 'Trao đổi trực tiếp'}</dd></div></dl><p>Không có số điện thoại hoặc địa chỉ được chia sẻ trong dữ liệu hội thoại này.</p></section>
+          <h3>Nghiệp vụ dạy học</h3><Link to="/tutor/classes">Quản lý lớp & tài liệu <span>›</span></Link><Link to="/tutor/timetable">Ghi nhận & nhật ký buổi học <span>›</span></Link><Link to="/tutor/requests">Theo dõi yêu cầu học <span>›</span></Link>
+          <section><h3>{isApiMode() ? 'Hội thoại API local' : 'Bản demo giao diện'}</h3><p>{isApiMode() ? 'Tin nhắn được lưu trên máy chủ. Chưa hỗ trợ cập nhật realtime hoặc gửi tệp. Lời mời dùng offering và học phí niêm yết cố định.' : 'Tin nhắn lưu trên trình duyệt. Chưa kết nối chat realtime hoặc gửi tệp. Học phí production cố định theo lớp; biểu mẫu kế hoạch cũ chỉ dùng để kiểm tra demo.'}</p></section>
+        </aside>}
+        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>{isApiMode() ? 'Trao đổi qua API local' : 'Trao đổi trong bản demo'}</h3><p>{isApiMode() ? 'Tin nhắn và lời mời được lưu trên máy chủ. Chưa hỗ trợ gửi tệp hoặc cập nhật realtime.' : 'Tin nhắn và đề xuất được lưu trên trình duyệt này. Chưa có API chat, gửi tệp hoặc cập nhật realtime.'}</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
       </div>
+      {isTutor && <TutorFooter compact />}
 
       {/* Modal: Create Custom Offer */}
       {isOfferModalOpen && (
         <div className="custom-offer-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title">
           <div className="custom-offer-modal" ref={offerDialogRef} tabIndex={-1}>
             <div className="custom-offer-modal__header">
-              <h3 id="offer-modal-title">Gửi Đề xuất Học phí (Custom Offer)</h3>
+              <h3 id="offer-modal-title">{isApiMode() ? 'Lời mời học cố định' : isTutor ? 'Lời mời học · demo cũ' : 'Gửi Đề xuất Học phí (Custom Offer)'}</h3>
               <button
                 type="button"
                 className="custom-offer-modal__close"
@@ -326,25 +372,26 @@ export default function MessagesPage() {
             </div>
 
             <form onSubmit={handleSendOfferSubmit}>
+              {isTutor && <p className="tutor-chat-demo-note">{isApiMode() ? classBound ? 'Lời mời giữ nguyên học phí, hình thức và toàn bộ lịch do người học đăng. Không chọn lại slot hoặc thương lượng.' : 'Chọn offering đã công bố và nguyên slot lịch rảnh. Học phí cố định; chưa hỗ trợ thanh toán.' : 'Biểu mẫu mẫu chưa kết nối offering và giá niêm yết của API. Không dùng để thương lượng học phí hoặc chuyển tiền thật.'}</p>}
               <div className="custom-offer-modal__form">
                 <div className="offer-form-row">
-                  <div className="offer-form-group">
+                  <div className="offer-form-group" style={isApiMode() ? { minWidth: 0 } : undefined}>
                     <label htmlFor="offer-subject">Môn học</label>
-                    <input
+                    {isApiMode() ? <select id="offer-subject" style={{ width: '100%', minWidth: 0 }} value={classBound ? offeringId : fixedOffering?.id || ''} onChange={event => { setOfferingId(event.target.value); setOfferProposals([]); }} required={!classBound}><option value="">{classBound ? 'Theo lớp đã đăng' : 'Chọn gói đã công bố'}</option>{(classBound ? classOfferings : tutorOfferings.filter(row => row.published && row.teachingFormats?.includes('online'))).map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select> : <input
                       id="offer-subject"
                       type="text"
                       value={offerSubject}
                       onChange={(e) => setOfferSubject(e.target.value)}
                       placeholder="Ví dụ: Toán, Tiếng Anh..."
                       required
-                    />
+                    />}
                   </div>
-                  <div className="offer-form-group">
+                  <div className="offer-form-group" style={isApiMode() ? { minWidth: 0 } : undefined}>
                     <label htmlFor="offer-grade">Khối lớp / Trình độ</label>
                     <input
                       id="offer-grade"
                       type="text"
-                      value={offerGrade}
+                      value={isApiMode() ? (classBound ? invitationClass?.grade || invitationClass?.subject || '' : fixedOffering?.subjectName || '') : offerGrade} readOnly={isApiMode()}
                       onChange={(e) => setOfferGrade(e.target.value)}
                       placeholder="Ví dụ: Lớp 8, IELTS 6.5..."
                       required
@@ -360,7 +407,7 @@ export default function MessagesPage() {
                       type="number"
                       min="1"
                       max="100"
-                      value={offerSessionsCount}
+                      value={classBound ? classSlots.length : offerSessionsCount} readOnly={classBound}
                       onChange={(e) => setOfferSessionsCount(Math.max(1, Number(e.target.value)))}
                       required
                     />
@@ -369,24 +416,24 @@ export default function MessagesPage() {
                     <label htmlFor="offer-fee">Học phí / buổi (VNĐ)</label>
                     <input
                       id="offer-fee"
-                      type="number"
+                      type={isApiMode() ? 'text' : 'number'}
                       min="50000"
                       step="10000"
-                      value={offerSessionFee}
+                      value={isApiMode() ? invitationFee || '' : offerSessionFee} readOnly={isApiMode()}
                       onChange={(e) => setOfferSessionFee(Number(e.target.value))}
                       required
                     />
                   </div>
                 </div>
 
-                <OfferSessionPicker tutorId={tutorId} availability={availability} lessons={lessons} duration={settings?.[tutorId]?.sessionMinutes} selected={offerProposals} onChange={setOfferProposals} limit={Number(offerSessionsCount)} />
+                {classBound ? <div className="offer-session-list">{classInvitationError ? <p role="alert">{classInvitationError}</p> : classSlots.map((row, index) => <p key={row.id || index}>{proposalLabel(row)}</p>)}</div> : isApiMode() ? <div className="offer-session-list">{availability.filter(row => row.end - row.start >= fixedOffering?.sessionMinutes && new Date(row.startsAt) > new Date()).map(row => <label key={row.id}><input type="checkbox" checked={offerProposals.some(item => item.id === row.id)} onChange={event => setOfferProposals(previous => event.target.checked ? [...previous, row].slice(0, Number(offerSessionsCount)) : previous.filter(item => item.id !== row.id))} />{proposalLabel(row)}</label>)}{!availability.length && <p>Chưa có lịch rảnh trong 31 ngày tới. Đăng ký lịch ở thời khóa biểu.</p>}</div> : <OfferSessionPicker tutorId={tutorId} availability={availability} lessons={lessons} duration={settings?.[tutorId]?.sessionMinutes} selected={offerProposals} onChange={setOfferProposals} limit={Number(offerSessionsCount)} />}
                 {offerError && <p role="alert" className="offer-error">{offerError}</p>}
                 <div className="offer-form-group">
                   <label htmlFor="offer-schedule">Lịch học dự kiến</label>
                   <input
                     id="offer-schedule"
                     type="text"
-                    value={offerSchedule}
+                    value={isApiMode() ? invitationSchedule.map(proposalLabel).join(' · ') : offerSchedule} readOnly={isApiMode()}
                     onChange={(e) => setOfferSchedule(e.target.value)}
                     placeholder="Ví dụ: Thứ 3 & Thứ 5 (18:30 - 20:00)"
                     required
@@ -394,7 +441,7 @@ export default function MessagesPage() {
                 </div>
 
                 {/* Calculation preview */}
-                <div className="offer-calc-box">
+                <div className="offer-calc-box">{isApiMode() ? <p>Học phí cố định: {invitationFee ? BigInt(invitationFee).toLocaleString('vi-VN') : 'Chưa chọn'} đ / buổi. Xác nhận chỉ tạo buổi học; không thu tiền hoặc quyết toán.</p> : <>
                   <div className="offer-calc-row">
                     <span>Đơn giá buổi học:</span>
                     <span>{Number(offerSessionFee).toLocaleString('vi-VN')} đ × {offerSessionsCount} buổi</span>
@@ -413,7 +460,7 @@ export default function MessagesPage() {
                     <span>Tổng tiền cọc ký quỹ (Escrow Hold):</span>
                     <span>{(offerSessionsCount * offerSessionFee).toLocaleString('vi-VN')} đ</span>
                   </div>
-                </div>
+                </>}</div>
               </div>
 
               <div className="custom-offer-modal__footer">
@@ -424,7 +471,7 @@ export default function MessagesPage() {
                 >
                   Hủy
                 </button>
-                <button type="submit" className="btn-modal-submit">
+                <button type="submit" className="btn-modal-submit" disabled={Boolean(classInvitationError)}>
                   Xác nhận gửi đề xuất
                 </button>
               </div>

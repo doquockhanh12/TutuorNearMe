@@ -2,7 +2,7 @@ import { accountForTutor, profileForTutor, threadHasUser, openDomainConversation
 import { isFutureSession, isValidProposal, selectPublicTutorSchedule, weekDates, subtractLessons, mergeAdjacentRanges } from '../../data/tutorSchedule.js';
 const MAX_FILE = 500 * 1024;
 export function reportSuspiciousClass(state, actor, values, now = new Date()) {
-  const post = state.classPosts.find(p => p.id === values.classPostId && p.status === 'open' && p.moderationStatus === 'approved');
+  const post = state.classPosts.find(p => p.id === values.classPostId && p.status === 'open' && p.moderationStatus !== 'rejected');
   if (actor?.role !== 'tutor' || !profileForTutor(state, actor.id) || !post || typeof values.reason !== 'string' || values.reason.trim().length < 20) return { error: 'Chọn tin đang mở và ghi rõ thông tin cần đối chiếu, ít nhất 20 ký tự.' };
   const existing = state.issues.find(i => i.reporterId === actor.id && i.relatedClassPostId === post.id && ['new', 'in_progress'].includes(i.status));
   if (existing) return { ok: true, state, issueId: existing.id };

@@ -1,0 +1,793 @@
+﻿<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>TutorNearMe - Tutor Portal</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-bright": "#faf8ff", "secondary": "#855300", "tertiary-fixed": "#6ffbbe", "on-primary-fixed": "#0f0069", "on-tertiary-fixed-variant": "#005236", "on-primary-fixed-variant": "#3323cc", "inverse-on-surface": "#eef0ff", "tertiary": "#005338", "on-tertiary-fixed": "#002113", "on-surface": "#131b2e", "surface-container-high": "#e2e7ff", "on-surface-variant": "#464555", "inverse-primary": "#c3c0ff", "background": "#faf8ff", "outline": "#777587", "secondary-fixed": "#ffddb8", "on-secondary-container": "#684000", "surface-container-low": "#f2f3ff", "primary-fixed-dim": "#c3c0ff", "on-tertiary": "#ffffff", "surface-tint": "#4d44e3", "inverse-surface": "#283044", "on-secondary-fixed-variant": "#653e00", "tertiary-fixed-dim": "#4edea3", "on-error-container": "#93000a", "on-tertiary-container": "#67f4b7", "outline-variant": "#c7c4d8", "on-secondary-fixed": "#2a1700", "primary": "#3525cd", "surface-container-highest": "#dae2fd", "surface-variant": "#dae2fd", "secondary-container": "#fea619", "surface-container-lowest": "#ffffff", "error": "#ba1a1a", "on-background": "#131b2e", "on-primary": "#ffffff", "on-secondary": "#ffffff", "primary-container": "#4f46e5", "on-primary-container": "#dad7ff", "tertiary-container": "#006e4b", "primary-fixed": "#e2dfff", "secondary-fixed-dim": "#ffb95f", "error-container": "#ffdad6", "surface-container": "#eaedff", "surface-dim": "#d2d9f4", "surface": "#faf8ff", "on-error": "#ffffff" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "gutter-mobile": "1rem", "space-xs": "0.25rem", "margin": "2rem", "gutter": "1.5rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-mobile": "1rem", "space-sm": "0.5rem" }, "fontFamily": { "headline-sm": ["Plus Jakarta Sans"], "display-mobile": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "title": ["Plus Jakarta Sans"] }, "fontSize": { "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "display-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "display": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "title": ["18px", { "lineHeight": "26px", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(79,70,229,0.06)]"><div class="h-20 w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm group" data-path="find-students" href="#"><div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-display text-headline-sm shadow-[0_4px_12px_rgba(79,70,229,0.2)]"><span class="material-symbols-outlined text-headline-sm">school</span></div><div class="flex flex-col"><span class="font-headline-sm text-title text-on-surface tracking-tight group-hover:text-primary transition-colors">TutorNearMe</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Cá»ng Gia SÆ°</span></div></a><nav class="hidden lg:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-primary font-bold shadow-[0_2px_8px_rgba(79,70,229,0.08)]"><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="dashboard" href="#">BÃ n lÃ m viá»c</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="find-students" href="#">TÃ¬m lá»p má»i</a><a aria-current="page" class="px-space-md py-space-sm rounded-full transition-all bg-surface-container text-primary font-bold shadow-[0_2px_8px_rgba(79,70,229,0.08)]" data-path="classes" href="#">Lá»p dáº¡y</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="timetable" href="#">Thá»i khÃ³a biá»u</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="wallet" href="#">VÃ­ thu nháº­p</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="messages" href="#">Tin nháº¯n</a></nav></div><div class="flex items-center gap-space-md"><button class="hidden sm:inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface-variant hover:bg-primary-container hover:text-on-primary transition-all font-label-sm text-label-sm shadow-[0_2px_8px_rgba(0,0,0,0.04)]" type="button"><span class="material-symbols-outlined text-label-md">swap_horiz</span><span class="">Chuyá»n sang Há»c viÃªn</span></button><button aria-label="ThÃ´ng bÃ¡o" class="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-headline-sm">notifications</span><span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="relative flex items-center"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20" src="https://lh3.googleusercontent.com/aida/AEtjO1Vxn11zZLEylVYdYkz79r16q_WqSgKA3jrhe9wmbvCi9xy5IOsn-paPOe6Au8pQaOIfirHSd2NGnA7ejTB6cO32O7qKhIRZd3XCpz0R5wd9D6XFnF0o3fwvmvvNd70sgyAkvN2Y799UTZbbwGz4j1wfI8yagUzk8qqmUiC2DDWlJWHUz2_icfd2UjsfIyWSctoY0CGyOQyWRyiwceQL3dOOZ2Vuql5xiWIc-lKKSOSMf1cJtXUn3EKVUmPUk7V795b6a5XwBgnFCd8"/><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></div></div></div></div></header><main class="w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive script for switching tabs and toggling modal / actions -->
+<script>
+    function scrollToSection(secId) {
+      const el = document.getElementById(secId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function switchTutorTab(tabKey) {
+      const tabs = ['teaching', 'my-created', 'applied', 'completed'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tab-btn-' + t);
+        if (!btn) return;
+        if (t === tabKey) {
+          btn.className = "flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-md transition-all shrink-0";
+        } else {
+          btn.className = "flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg transition-all shrink-0";
+        }
+      });
+      if (tabKey === 'teaching') scrollToSection('section-teaching');
+      if (tabKey === 'my-created') scrollToSection('section-my-created');
+      if (tabKey === 'applied') scrollToSection('section-applied');
+      if (tabKey === 'completed') scrollToSection('section-completed');
+    }
+
+    function toggleLogModal() {
+      const modal = document.getElementById('log-session-modal');
+      modal.classList.toggle('hidden');
+    }
+  </script>
+<!-- Top Hero / Command Hub Header Bar with Asymmetric Overlap -->
+<section class="relative w-full bg-surface-container-low pb-space-xl pt-space-lg">
+<!-- Ambient light glow background subtle graphics -->
+<div class="absolute inset-0 overflow-hidden pointer-events-none">
+<div class="absolute -top-24 right-10 w-96 h-96 rounded-full bg-primary-fixed opacity-40 blur-3xl"></div>
+<div class="absolute top-1/2 left-4 w-72 h-72 rounded-full bg-tertiary-fixed-dim opacity-25 blur-3xl"></div>
+</div>
+<div class="relative w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+<!-- Breadcrumb Navigation -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant mb-space-md">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-label-md">home</span>
+<span class="">Trang chá»§</span>
+</a>
+<span class="material-symbols-outlined text-label-sm text-outline-variant">chevron_right</span>
+<span class="text-on-surface font-bold">Quáº£n lÃ½ lá»p dáº¡y cá»§a gia sÆ°</span>
+</nav>
+<!-- Page Title & Micro Quick Stats Strip -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-lg">
+<div>
+<div class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-tertiary-fixed/60 text-on-tertiary-fixed-variant font-label-sm text-label-sm uppercase tracking-wider mb-space-xs">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+            Há»c ká»³ II â¢ NiÃªn khÃ³a 2024 - 2025
+          </div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+            Quáº£n LÃ½ Lá»p Dáº¡y &amp; Tiáº¿n Äá»
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-1 max-w-2xl">
+            Theo dÃµi phÃ¢n bá» buá»i dáº¡y, lá»ch trÃ¬nh trá»±c tiáº¿p &amp; trá»±c tuyáº¿n, xÃ¡c nháº­n nháº­t kÃ½ há»c táº­p cÃ¹ng phá»¥ huynh há»c sinh.
+          </p>
+</div>
+<!-- Quick Summary Cards (Asymmetric Bento Snippet) -->
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-space-md">
+<!-- Mini stat 1 -->
+<div class="flex items-center gap-space-md bg-surface-container-lowest px-space-lg py-space-md rounded-lg shadow-sm">
+<div class="relative w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<!-- SVG Mini Gauge (98%) -->
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-tertiary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="98, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm font-bold text-tertiary">98%</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Tá»· lá» chuyÃªn cáº§n</p>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold">Ráº¥t xuáº¥t sáº¯c</p>
+</div>
+</div>
+<!-- Mini stat 2 -->
+<div class="flex items-center gap-space-md bg-surface-container-lowest px-space-lg py-space-md rounded-lg shadow-sm">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-headline-sm">verified_user</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Äá»i soÃ¡t há»c phÃ­</p>
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">100%</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold px-1.5 py-0.5 rounded-full bg-tertiary-fixed/40">Báº£o Äáº£m</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Segmented Interactive Filter Tabs -->
+<div class="flex items-center justify-between flex-wrap gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 max-w-full">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-md transition-all shrink-0" id="tab-btn-teaching" onclick="switchTutorTab('teaching')">
+<span class="material-symbols-outlined text-title" style="font-variation-settings: 'FILL' 1;">local_library</span>
+<span class="">Äang giáº£ng dáº¡y</span>
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center font-label-sm text-label-sm font-bold ml-1">04</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg transition-all shrink-0" id="tab-btn-my-created" onclick="switchTutorTab('my-created')">
+<span class="material-symbols-outlined text-title">group_add</span>
+<span class="">Lá»p tÃ´i má» - Há»c viÃªn chá» apply</span>
+<span class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-label-sm font-bold ml-1">02</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg transition-all shrink-0" id="tab-btn-applied" onclick="switchTutorTab('applied')">
+<span class="material-symbols-outlined text-title">hourglass_top</span>
+<span class="">ÄÃ£ á»©ng tuyá»n - Chá» pháº£n há»i</span>
+<span class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label-sm text-label-sm font-bold ml-1">03</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg transition-all shrink-0" id="tab-btn-completed" onclick="switchTutorTab('completed')">
+<span class="material-symbols-outlined text-title">task_alt</span>
+<span class="">Lá»p ÄÃ£ hoÃ n thÃ nh</span>
+<span class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label-sm text-label-sm font-bold ml-1">18</span>
+</button>
+</div>
+<!-- Quick filter / Calendar Shortcut -->
+<div class="hidden md:flex items-center gap-space-xs">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-label-md">filter_list</span>
+<span class="">Lá»c mÃ´n há»c</span>
+</button>
+<a class="px-space-md py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-all flex items-center gap-1 font-bold" data-path="timetable" href="#">
+<span class="material-symbols-outlined text-label-md">calendar_month</span>
+<span class="">Xem lá»ch tuáº§n</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Canvas Container: HIá»N THá» TRá»°C TIáº¾P CÃC PHáº¦N TRÃN TRANG -->
+<section class="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-xl space-y-space-xl">
+<!-- ======================================================== -->
+<!-- KHá»I 1: Lá»P DO GIA SÆ¯ Má» - Há»C VIÃN CHá» APPLY             -->
+<!-- ======================================================== -->
+<div class="scroll-mt-24 space-y-space-md" id="section-my-created">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm border-b border-surface-container-high pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-secondary-container/20 text-secondary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-title">group_add</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Lá»p do gia sÆ° má» Â· Há»c viÃªn chá» ná»p ÄÆ¡n &amp; duyá»t</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">02 lá»p tuyá»n sinh</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Lá»p há»c do báº¡n thiáº¿t káº¿ giÃ¡o Ã¡n vÃ  má» tuyá»n sinh trá»±c tiáº¿p trÃªn há» thá»ng.</p>
+</div>
+</div>
+<button class="shrink-0 px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold hover:bg-primary-container transition-all flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-label-md">add_circle</span>
+<span class="">Má» thÃªm lá»p má»i</span>
+</button>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- Lá»P Tá»° Má» 1: ToÃ¡n 9 NÃ¢ng Cao - Luyá»n Thi ChuyÃªn VÃ o 10 -->
+<article class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-surface-container-high">
+<div>
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">person_search</span>
+<span class="">Äang má» tuyá»n sinh</span>
+</span>
+<span class="px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">home_pin</span>
+<span class="">Táº¡i nhÃ  (Quáº­n 10) hoáº·c Online</span>
+</span>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+            MÃ£: LOP-TU-09A
+          </span>
+</div>
+<div class="mb-space-md">
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors tracking-tight">
+            ToÃ¡n 9 NÃ¢ng Cao - Luyá»n Thi ChuyÃªn VÃ o 10
+          </h3>
+<div class="mt-space-sm flex items-center gap-space-md flex-wrap text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-secondary font-bold font-title text-title">
+<span class="">Há»c phÃ­: 220.000 Ä / buá»i</span>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-label-md text-primary">calendar_month</span>
+<span class="">T3 - T5 - T7 (19:00 - 20:30)</span>
+</div>
+</div>
+</div>
+<!-- Badge / ThÃ´ng tin há»c viÃªn á»©ng tuyá»n -->
+<div class="bg-secondary-fixed/25 rounded-2xl p-space-md mb-space-lg space-y-space-xs border border-secondary-fixed/40">
+<div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+<span class="flex items-center gap-1 font-bold text-secondary">
+<span class="material-symbols-outlined text-title text-secondary">how_to_reg</span>
+              Há» sÆ¡ há»c viÃªn apply
+            </span>
+<span class="font-bold px-2.5 py-1 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm animate-pulse">3 há»c viÃªn Äang chá» duyá»t</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pt-1">
+            Gá»m cÃ¡c em há»c sinh tá»« THCS Nguyá»n Du, THCS LÃª QuÃ½ ÄÃ´n ÄÃ£ ná»p nguyá»n vá»ng há»c kÃ¨m cÃ¹ng báº¡n.
+          </p>
+</div>
+</div>
+<!-- Action buttons -->
+<div class="flex flex-wrap items-center justify-between gap-space-xs border-t border-surface-container-high pt-space-md">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-error hover:bg-error-container hover:text-on-error-container font-label-lg text-label-lg font-bold transition-colors flex items-center gap-1 border border-outline-variant hover:border-error" onclick="if(confirm('Báº¡n cÃ³ cháº¯c cháº¯n muá»n xÃ³a lá»p nÃ y khÃ´ng?')) alert('ÄÃ£ xÃ³a lá»p thÃ nh cÃ´ng!');">
+<span class="material-symbols-outlined text-label-md">delete</span>
+<span class="">XÃ³a lá»p</span>
+</button>
+<button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-all shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-title">format_list_bulleted</span>
+<span class="">Xem danh sÃ¡ch há»c viÃªn á»©ng tuyá»n</span>
+</button>
+</div>
+</article>
+<!-- Lá»P Tá»° Má» 2: ToÃ¡n 8 - Kháº¯c Phá»¥c Máº¥t Gá»c Äáº¡i Sá» & HÃ¬nh Há»c -->
+<article class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-surface-container-high">
+<div>
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">person_search</span>
+<span class="">Äang má» tuyá»n sinh</span>
+</span>
+<span class="px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">home_pin</span>
+<span class="">Táº¡i nhÃ  (Quáº­n 5)</span>
+</span>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+            MÃ£: LOP-TU-08B
+          </span>
+</div>
+<div class="mb-space-md">
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors tracking-tight">
+            ToÃ¡n 8 - Kháº¯c Phá»¥c Máº¥t Gá»c Äáº¡i Sá» &amp; HÃ¬nh Há»c
+          </h3>
+<div class="mt-space-sm flex items-center gap-space-md flex-wrap text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-1 text-secondary font-bold font-title text-title">
+<span class="">Há»c phÃ­: 160.000 Ä / buá»i</span>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-label-md text-primary">calendar_month</span>
+<span class="">T2 - T6 (18:00 - 19:30)</span>
+</div>
+</div>
+</div>
+<!-- Badge / ThÃ´ng tin há»c viÃªn á»©ng tuyá»n -->
+<div class="bg-secondary-fixed/25 rounded-2xl p-space-md mb-space-lg space-y-space-xs border border-secondary-fixed/40">
+<div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+<span class="flex items-center gap-1 font-bold text-secondary">
+<span class="material-symbols-outlined text-title text-secondary">how_to_reg</span>
+              Há» sÆ¡ há»c viÃªn apply
+            </span>
+<span class="font-bold px-2.5 py-1 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm animate-pulse">1 há»c viÃªn má»i ná»p ÄÆ¡n</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pt-1">
+            Há»c sinh tá»« THCS Ba ÄÃ¬nh mong muá»n láº¥y láº¡i ná»n táº£ng phÆ°Æ¡ng trÃ¬nh &amp; Äá»nh lÃ½ Talet.
+          </p>
+</div>
+</div>
+<!-- Action buttons -->
+<div class="flex flex-wrap items-center justify-between gap-space-xs border-t border-surface-container-high pt-space-md">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-error hover:bg-error-container hover:text-on-error-container font-label-lg text-label-lg font-bold transition-colors flex items-center gap-1 border border-outline-variant hover:border-error" onclick="if(confirm('Báº¡n cÃ³ cháº¯c cháº¯n muá»n xÃ³a lá»p nÃ y khÃ´ng?')) alert('ÄÃ£ xÃ³a lá»p thÃ nh cÃ´ng!');">
+<span class="material-symbols-outlined text-label-md">delete</span>
+<span class="">XÃ³a lá»p</span>
+</button>
+<button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold transition-all shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-title">format_list_bulleted</span>
+<span class="">Xem danh sÃ¡ch há»c viÃªn á»©ng tuyá»n</span>
+</button>
+</div>
+</article>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- KHá»I 2: Lá»P DO NGÆ¯á»I DÃNG Táº O - CHá» Há»C VIÃN/PHá»¤ HUYNH PHáº¢N Há»I -->
+<!-- ======================================================== -->
+<div class="scroll-mt-24 space-y-space-md" id="section-applied">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm border-b border-surface-container-high pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-title">hourglass_top</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Lá»p ÄÃ£ á»©ng tuyá»n Â· Chá» phá»¥ huynh duyá»t nháº­n lá»p</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-bold">03 yÃªu cáº§u</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">CÃ¡c lá»p do phá»¥ huynh/há»c viÃªn ÄÄng tuyá»n mÃ  báº¡n ÄÃ£ gá»­i há» sÆ¡ Äá» nghá» dáº¡y.</p>
+</div>
+</div>
+<a class="shrink-0 px-space-md py-space-xs rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-bold transition-all flex items-center gap-1 border border-surface-container-high" data-path="find-students" href="#">
+<span class="material-symbols-outlined text-label-md">search</span>
+<span class="">TÃ¬m thÃªm lá»p phÃ¹ há»£p</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+<!-- Card 1: HÃ³a Há»c 10 - ChÆ°Æ¡ng TrÃ¬nh Chuáº©n GDPT Má»i -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md flex flex-col justify-between border border-surface-container-high hover:shadow-lg transition-all">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">hourglass_empty</span>
+<span class="">Chá» phá»¥ huynh pháº£n há»i</span>
+</span>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">LOP-HOA10-44</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+          HÃ³a Há»c 10 - ChÆ°Æ¡ng TrÃ¬nh Chuáº©n GDPT Má»i
+        </h3>
+<div class="flex items-center gap-space-xs text-body-sm text-on-surface-variant mb-space-sm">
+<span class="font-semibold text-on-surface">Phá»¥ huynh: Chá» Mai PhÆ°Æ¡ng</span>
+<span class="">â¢</span>
+<span class="">Quáº­n 3</span>
+</div>
+<p class="font-body-sm text-secondary font-bold mb-space-md">
+          ThÃ¹ lao: 220.000 Ä/buá»i â¢ 2 buá»i/tuáº§n
+        </p>
+<div class="bg-surface-container-low rounded-2xl p-space-md mb-space-md space-y-space-xs border border-surface-container">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-title text-secondary">schedule</span>
+<span class="">Thá»i gian gá»­i:</span>
+<span class="text-secondary font-bold">ÄÃ£ ná»p há» sÆ¡ 2 giá» trÆ°á»c</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pl-7">
+            Há» sÆ¡ kÃ¨m thÆ° ngá» phÆ°Æ¡ng phÃ¡p trá»±c quan ÄÃ£ ÄÆ°á»£c gá»­i tá»i phá»¥ huynh.
+          </p>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-surface-container-high pt-space-md gap-space-xs">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-error hover:bg-error-container/40 font-label-md text-label-md font-bold transition-all border border-outline-variant hover:border-error flex items-center gap-1" onclick="if(confirm('Báº¡n cÃ³ muá»n rÃºt láº¡i yÃªu cáº§u á»©ng tuyá»n lá»p nÃ y?')) alert('ÄÃ£ há»§y yÃªu cáº§u á»©ng tuyá»n thÃ nh cÃ´ng!');">
+<span class="material-symbols-outlined text-label-sm">close</span>
+<span class="">Há»§y yÃªu cáº§u</span>
+</button>
+<button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-colors flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-label-md">visibility</span>
+<span class="">Xem chi tiáº¿t yÃªu cáº§u</span>
+</button>
+</div>
+</div>
+<!-- Card 2: ToÃ¡n 12 & Luyá»n Thi ÄÃ¡nh GiÃ¡ NÄng Lá»±c ÄHQG -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md flex flex-col justify-between border border-surface-container-high hover:shadow-lg transition-all">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">hourglass_empty</span>
+<span class="">Chá» phá»¥ huynh pháº£n há»i</span>
+</span>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">LOP-TOAN12-92</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+          ToÃ¡n 12 &amp; Luyá»n Thi ÄÃ¡nh GiÃ¡ NÄng Lá»±c ÄHQG
+        </h3>
+<div class="flex items-center gap-space-xs text-body-sm text-on-surface-variant mb-space-sm">
+<span class="font-semibold text-on-surface">Há»c viÃªn: Em Äá» Minh TrÃ­</span>
+<span class="">â¢</span>
+<span class="">Quáº­n 10</span>
+</div>
+<p class="font-body-sm text-secondary font-bold mb-space-md">
+          ThÃ¹ lao: 300.000 Ä/buá»i â¢ 3 buá»i/tuáº§n
+        </p>
+<div class="bg-surface-container-low rounded-2xl p-space-md mb-space-md space-y-space-xs border border-surface-container">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-title text-secondary">schedule</span>
+<span class="">Thá»i gian gá»­i:</span>
+<span class="text-secondary font-bold">ÄÃ£ gá»­i hÃ´m qua (15:20)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pl-7">
+            Há»c viÃªn Äang so khá»p nguyá»n vá»ng mÃ´n chuyÃªn vÃ  xem lá» trÃ¬nh luyá»n Äá» THPTQG.
+          </p>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-surface-container-high pt-space-md gap-space-xs">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-error hover:bg-error-container/40 font-label-md text-label-md font-bold transition-all border border-outline-variant hover:border-error flex items-center gap-1" onclick="if(confirm('Báº¡n cÃ³ muá»n rÃºt láº¡i yÃªu cáº§u á»©ng tuyá»n lá»p nÃ y?')) alert('ÄÃ£ há»§y yÃªu cáº§u á»©ng tuyá»n thÃ nh cÃ´ng!');">
+<span class="material-symbols-outlined text-label-sm">close</span>
+<span class="">Há»§y yÃªu cáº§u</span>
+</button>
+<button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-colors flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-label-md">visibility</span>
+<span class="">Xem chi tiáº¿t yÃªu cáº§u</span>
+</button>
+</div>
+</div>
+<!-- Card 3: ToÃ¡n 9 ChuyÃªn - Bá»i DÆ°á»¡ng VÃ o TrÆ°á»ng ChuyÃªn -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md flex flex-col justify-between border border-surface-container-high hover:shadow-lg transition-all">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">hourglass_empty</span>
+<span class="">Chá» phá»¥ huynh pháº£n há»i</span>
+</span>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">LOP-TOAN9-08</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-space-xs">
+          ToÃ¡n 9 ChuyÃªn - Bá»i DÆ°á»¡ng VÃ o TrÆ°á»ng ChuyÃªn
+        </h3>
+<div class="flex items-center gap-space-xs text-body-sm text-on-surface-variant mb-space-sm">
+<span class="font-semibold text-on-surface">Phá»¥ huynh: BÃ¡c Minh TrÃ­</span>
+<span class="">â¢</span>
+<span class="">PhÆ°á»ng TÃ¢n Äá»nh, Q1</span>
+</div>
+<p class="font-body-sm text-secondary font-bold mb-space-md">
+          ThÃ¹ lao: 380.000 Ä/buá»i â¢ 3 buá»i/tuáº§n
+        </p>
+<div class="bg-surface-container-low rounded-2xl p-space-md mb-space-md space-y-space-xs border border-surface-container">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-title text-secondary">schedule</span>
+<span class="">Thá»i gian gá»­i:</span>
+<span class="text-secondary font-bold">ÄÃ£ gá»­i 1 ngÃ y trÆ°á»c</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pl-7">
+            Phá»¥ huynh Äang so sÃ¡nh 2 há» sÆ¡ gia sÆ° vÃ  sáº½ chá»t lá»ch háº¹n dáº¡y thá»­ trong 24h tá»i.
+          </p>
+</div>
+</div>
+<div class="flex items-center justify-between border-t border-surface-container-high pt-space-md gap-space-xs">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-error hover:bg-error-container/40 font-label-md text-label-md font-bold transition-all border border-outline-variant hover:border-error flex items-center gap-1" onclick="if(confirm('Báº¡n cÃ³ muá»n rÃºt láº¡i yÃªu cáº§u á»©ng tuyá»n lá»p nÃ y?')) alert('ÄÃ£ há»§y yÃªu cáº§u á»©ng tuyá»n thÃ nh cÃ´ng!');">
+<span class="material-symbols-outlined text-label-sm">close</span>
+<span class="">Há»§y yÃªu cáº§u</span>
+</button>
+<button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-colors flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-label-md">visibility</span>
+<span class="">Xem chi tiáº¿t yÃªu cáº§u</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- KHá»I 3: Lá»P ÄANG GIáº¢NG Dáº Y                                -->
+<!-- ======================================================== -->
+<div class="scroll-mt-24 space-y-space-lg" id="section-teaching">
+<div class="flex items-center justify-between border-b border-surface-container-high pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-title">local_library</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Lá»p Äang Giáº£ng Dáº¡y</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold">04 lá»p Äang cháº¡y</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Lá»p há»c chÃ­nh thá»©c cÃ³ phÃ¢n bá» lá»ch há»c, nháº­t kÃ½ giáº£ng dáº¡y vÃ  Äá»i soÃ¡t vÃ­ Äá»nh ká»³.</p>
+</div>
+</div>
+</div>
+<!-- Highlighted Spotlight Notice: Lá»p tiáº¿p theo hÃ´m nay / sá»m nháº¥t -->
+<div class="w-full rounded-2xl bg-gradient-to-r from-primary-container to-primary text-on-primary p-space-lg shadow-lg relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+<div class="relative z-10 flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest/15 backdrop-blur-md text-tertiary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-headline-md">alarm_on</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider mb-0.5">
+<span class="">Lá»ch dáº¡y cáº­n ká»</span>
+<span class="">â¢</span>
+<span class="text-tertiary-fixed font-bold">HÃ´m nay báº¯t Äáº§u</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-primary">
+          ToÃ¡n 9 Ãn Thi Tuyá»n Sinh VÃ o 10 â¢ Tá»i Thá»© Hai 14/10 (18:30)
+        </h3>
+<p class="font-body-sm text-body-sm text-on-primary-container mt-1">
+          Há»c viÃªn: Em Tráº§n HoÃ ng Nam (Quáº­n 10). Báº¡n cÃ³ thá» gá»­i tÃ i liá»u chuáº©n bá» hoáº·c xem trÆ°á»c giÃ¡o Ã¡n bÃ i 17: HÃ¬nh trÃ²n &amp; GÃ³c ná»i tiáº¿p.
+        </p>
+</div>
+</div>
+<div class="relative z-10 flex items-center gap-space-sm shrink-0 w-full md:w-auto">
+<a class="w-full md:w-auto px-space-md py-space-sm rounded-full bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary font-label-lg text-label-lg font-bold shadow-md transition-all flex items-center justify-center gap-1" data-path="messages" href="#"><span class="material-symbols-outlined text-title">chat</span><span class="">Nháº¯n tin vá»i ngÆ°á»i há»c</span></a>
+</div>
+</div>
+<!-- Grid of Class Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- CLASS CARD 1: ToÃ¡n 9 Ãn Thi Tuyá»n Sinh VÃ o 10 (Táº¡i nhÃ ) -->
+<article class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+<div>
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">home_pin</span>
+<span class="">Táº¡i nhÃ  â¢ Quáº­n 10</span>
+</span>
+<span class="px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">calendar_today</span>
+<span class="">T2 - T5 (18:30 - 20:00)</span>
+</span>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+            MÃ£: LOP-9010
+          </span>
+</div>
+<div class="mb-space-md">
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors tracking-tight">
+            ToÃ¡n 9 Ãn Thi Tuyá»n Sinh VÃ o 10
+          </h3>
+<div class="mt-space-sm flex items-center gap-space-md flex-wrap">
+<div class="flex items-center gap-space-xs">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="ChÃ¢n dung há»c sinh nam cáº¥p hai Viá»t Nam Äang má»m cÆ°á»i thÃ¢n thiá»n, phong thÃ¡i chÄm chá», trang phá»¥c há»c sinh chá»n chu, ná»n phÃ²ng há»c sÃ¡ng áº¥m Ã¡p tá»± nhiÃªn." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNjC9UG6SjHCU4D8iMQ9bJSkz9raz8msSzFxa6fyAXJwpctB7XOKO1I4FqPgoMSi1Bu70YCE8DNHYZTPFgxF0uL4biX6KAgbjHWAoDc_uJOEhFtXRpBms8dfa0I0RiYHDHkQn3O5YRtJ8inTyf98d6bhX-1OQjl6DuxaUlSwgtedLRSOfJWZChYSW8L42UefBMXeu-9zRH_lMe9wUxhzAoEZYDLlylHPuO7dP2rkZLSzDpg1l8nH6S_A"/>
+<div>
+<p class="font-label-lg text-label-lg font-bold text-on-surface leading-tight">Em Tráº§n HoÃ ng Nam</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Phá»¥ huynh: Chá» Mai Anh</p>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-title text-secondary">location_on</span>
+<span class="">CÃ¡ch báº¡n: 2.1 km</span>
+</div>
+</div>
+</div>
+<!-- Progress Bar & Next Session Info Box -->
+<div class="bg-surface-container-low rounded-2xl p-space-md mb-space-lg space-y-space-sm">
+<div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+<span class="flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-label-md text-primary">auto_graph</span>
+              Tiáº¿n Äá» khÃ³a há»c
+            </span>
+<span class="font-bold text-primary">16 / 30 buá»i (53%)</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-primary transition-all duration-500" style="width: 53.3%;"></div>
+</div>
+<div class="flex items-center justify-between pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-label-md text-tertiary">event_available</span>
+<span class="">Buá»i tiáº¿p theo: <strong class="text-on-surface">Tá»i Thá»© Hai 14/10</strong></span>
+</div>
+<span class="text-tertiary font-bold text-label-sm">ÄÃ£ ÄÃ³ng há»c phÃ­ Äá»£t 2</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons Layout -->
+<div class="flex flex-wrap items-center justify-between gap-space-xs pt-space-xs">
+<a class="px-space-md py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed-variant hover:bg-primary hover:text-on-primary font-label-lg text-label-lg font-bold transition-all flex items-center gap-1" data-path="messages" href="#"><span class="material-symbols-outlined text-title">chat</span><span class="">Nháº¯n tin vá»i ngÆ°á»i há»c</span></a>
+<button class="px-space-md py-space-xs rounded-full bg-surface-container text-on-surface hover:bg-surface-container-highest font-label-lg text-label-lg font-semibold transition-colors flex items-center gap-1"><span class="">Xem chi tiáº¿t lá»p</span><span class="material-symbols-outlined text-label-md">arrow_forward</span></button>
+</div>
+</article>
+<!-- CLASS CARD 2: ToÃ¡n 10 - NÃ¢ng Cao HÃ¬nh Há»c Tá»a Äá» (Online) -->
+<article class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+<div>
+<div class="flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">videocam</span>
+<span class="">Há»c Trá»±c Tuyáº¿n â¢ Google Meet</span>
+</span>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">schedule</span>
+<span class="">T4 - T7 (19:30 - 21:00)</span>
+</span>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+            MÃ£: LOP-10ON
+          </span>
+</div>
+<div class="mb-space-md">
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors tracking-tight">
+            ToÃ¡n 10 - NÃ¢ng Cao HÃ¬nh Há»c Tá»a Äá»
+          </h3>
+<div class="mt-space-sm flex items-center gap-space-md flex-wrap">
+<div class="flex items-center gap-space-xs">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="ChÃ¢n dung há»c sinh nam lá»p 10 trung há»c phá» thÃ´ng tÆ°Æ¡i táº¯n, Äeo kÃ­nh tri thá»©c, Ã¡nh máº¯t thÃ´ng minh, khÃ´ng gian tá»± há»c gia ÄÃ¬nh hiá»n Äáº¡i vá»i sÃ¡ch vá» bÃ i táº­p." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQs5o8Dv1egA0N2EdurhDvFYRXmy0V7OTAmSemrtEbzdSGUK6G7grqDuUc_vaxcJR2clLXXpBey3rwlCj41WGYM4aiUHD60XLNsoRS9MgEVha5BHAJkX_3qKUp2Ne6tPxGff_LUm6_cDNO-JO7tDBCatUMTP316l75jIvt2uIZ0Y-jKtUz1zxjF4Oe-77gQPtsQrXtw6isc8Z5gJ3QMI3KQR0AFPa7mY4IsUn2eF5AVLTI0EKJbp0Jvg"/>
+<div>
+<p class="font-label-lg text-label-lg font-bold text-on-surface leading-tight">Em Nguyá»n Tuáº¥n Khang</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Lá»p 10 ChuyÃªn LÃª Há»ng Phong</p>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-highest"></div>
+<div class="flex items-center gap-1 text-tertiary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-title">wifi</span>
+<span class="">PhÃ²ng há»c áº£o sáºµn sÃ ng</span>
+</div>
+</div>
+</div>
+<!-- Progress Bar & Next Session Info Box -->
+<div class="bg-surface-container-low rounded-2xl p-space-md mb-space-lg space-y-space-sm">
+<div class="flex items-center justify-between text-on-surface font-label-md text-label-md">
+<span class="flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-label-md text-primary">auto_graph</span>
+              Tiáº¿n Äá» khÃ³a há»c
+            </span>
+<span class="font-bold text-primary">08 / 24 buá»i (33%)</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-secondary transition-all duration-500" style="width: 33.3%;"></div>
+</div>
+<div class="flex items-center justify-between pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-label-md text-primary">event_upcoming</span>
+<span class="">Buá»i tiáº¿p theo: <strong class="text-on-surface">Tá»i Thá»© TÆ° 16/10</strong></span>
+</div>
+<span class="text-on-surface font-bold text-label-sm">ÄÃ£ chia sáº» 06 tÃ i liá»u</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons Layout -->
+<div class="flex flex-wrap items-center justify-between gap-space-xs pt-space-xs">
+<a class="px-space-md py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed-variant hover:bg-primary hover:text-on-primary font-label-lg text-label-lg font-bold transition-all flex items-center gap-1" data-path="messages" href="#"><span class="material-symbols-outlined text-title">chat</span><span class="">Nháº¯n tin vá»i ngÆ°á»i há»c</span></a>
+<button class="px-space-md py-space-xs rounded-full bg-surface-container text-on-surface hover:bg-surface-container-highest font-label-lg text-label-lg font-semibold transition-colors flex items-center gap-1"><span class="">Xem chi tiáº¿t lá»p</span><span class="material-symbols-outlined text-label-md">arrow_forward</span></button>
+</div>
+</article>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- KHá»I 4: Lá»P ÄÃ HOÃN THÃNH (18)                            -->
+<!-- ======================================================== -->
+<div class="scroll-mt-24 space-y-space-md" id="section-completed">
+<div class="bg-surface-container-lowest rounded-3xl p-space-xl shadow-sm border border-surface-container-high">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md pb-space-lg border-b border-surface-container-high">
+<div>
+<div class="flex items-center gap-space-xs">
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Lá»ch Sá»­ CÃ¡c Lá»p ÄÃ£ HoÃ n ThÃ nh (18 KhÃ³a)</h3>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-bold">18 lá»p</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">CÃ¡c há»c viÃªn ÄÃ£ Äáº¡t má»¥c tiÃªu Äáº§u ra hoáº·c hoÃ n táº¥t ká»³ thi chuyá»n cáº¥p thÃ nh cÃ´ng.</p>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-md py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md font-bold">
+          ÄÃ¡nh giÃ¡ trung bÃ¬nh: 4.98 â
+        </span>
+</div>
+</div>
+<div class="divide-y divide-surface-container-high mt-space-md">
+<!-- Row 1 -->
+<div class="py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">ToÃ¡n 9 Luyá»n Thi VÃ o 10 ChuyÃªn LÃª Há»ng Phong (2023 - 2024)</span>
+<span class="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-bold">Äáº­u NV1</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Há»c viÃªn: Em VÅ© HoÃ ng Long â¢ 48/48 buá»i hoÃ n thÃ nh â¢ Phá»¥ huynh ÄÃ¡nh giÃ¡ 5/5 sao: "Tháº§y dáº¡y cá»±c ká»³ tÃ¢m huyáº¿t vÃ  kiÃªn nháº«n."</p>
+</div>
+<button class="self-start sm:self-center px-space-md py-space-xs rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-bold transition-colors">
+          Xem bÃ¡o cÃ¡o tá»ng káº¿t
+        </button>
+</div>
+<!-- Row 2 -->
+<div class="py-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">ToÃ¡n 12 Cáº¥p Tá»c - Khá»i A1 (Ká»³ thi THPTQG 2024)</span>
+<span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold">ToÃ¡n 9.2Ä</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Há»c viÃªn: Em Phan Gia HÃ¢n â¢ 30/30 buá»i hoÃ n thÃ nh â¢ ÄÃ£ hoÃ n táº¥t Äá»i soÃ¡t há»c phÃ­ 100%.</p>
+</div>
+<button class="self-start sm:self-center px-space-md py-space-xs rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-bold transition-colors">
+          Xem bÃ¡o cÃ¡o tá»ng káº¿t
+        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- BOTTOM SECTION: PEDAGOGY TOOLS & TUTOR POLICIES BENTO    -->
+<!-- ======================================================== -->
+<div class="mt-space-xl grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Card 1: GiÃ¡o Ã¡n & NgÃ¢n hÃ ng Äá» -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-2xl bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-headline-sm">folder_open</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Kho Äá» Thi &amp; GiÃ¡o Ãn Sá»</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+            HÆ¡n 12.000 chuyÃªn Äá» Äá» thi há»c ká»³, tuyá»n sinh lá»p 10 vÃ  THPT Quá»c gia theo cáº¥u trÃºc má»i nháº¥t cá»§a Bá» GD&amp;ÄT ÄÃ£ sáºµn sÃ ng Äá» gá»­i cho há»c sinh.
+          </p>
+</div>
+<div class="pt-space-md">
+<a class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:underline font-bold" href="#">
+<span class="">Truy cáº­p thÆ° viá»n giÃ¡o Ã¡n</span>
+<span class="material-symbols-outlined text-label-md">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Card 2: Minh báº¡ch thanh toÃ¡n há»c phÃ­ -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-2xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-headline-sm">account_balance_wallet</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">VÃ­ Gia SÆ° &amp; Báº£o Äáº£m ThÃ¹ Lao</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+            Há»c phÃ­ ÄÆ°á»£c phá»¥ huynh kÃ½ quá»¹ an toÃ n trÃªn há» thá»ng. Ngay sau khi báº¡n ghi nháº­t kÃ½ vÃ  phá»¥ huynh báº¥m duyá»t, sá» dÆ° sáº½ chuyá»n vÃ o vÃ­ tá»©c thÃ¬.
+          </p>
+</div>
+<div class="pt-space-md">
+<a class="inline-flex items-center gap-1 font-label-lg text-label-lg text-secondary hover:underline font-bold" data-path="wallet" href="#">
+<span class="">Xem chi tiáº¿t sá» dÆ° &amp; sao kÃª</span>
+<span class="material-symbols-outlined text-label-md">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Card 3: TiÃªu chuáº©n gia sÆ° xuáº¥t sáº¯c -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-2xl bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-headline-sm">workspace_premium</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">ChÃ­nh SÃ¡ch Gia SÆ° Uy TÃ­n</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+            Duy trÃ¬ chuyÃªn cáº§n trÃªn 95% vÃ  tá»· lá» pháº£n há»i phá»¥ huynh dÆ°á»i 15 phÃºt Äá» nháº­n huy hiá»u "Gia SÆ° TiÃªu Biá»u" tÄng 3x lÆ°á»£t ghÃ©p lá»p.
+          </p>
+</div>
+<div class="pt-space-md">
+<a class="inline-flex items-center gap-1 font-label-lg text-label-lg text-tertiary hover:underline font-bold" href="#">
+<span class="">Xem tiÃªu chÃ­ huy hiá»u vÃ ng</span>
+<span class="material-symbols-outlined text-label-md">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- MODAL: GHI NHáº¬T KÃ BUá»I Há»C (SESSION LOG DIALOG)          -->
+<!-- ======================================================== -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-space-md bg-inverse-surface/40 backdrop-blur-sm hidden" id="log-session-modal">
+<div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl p-space-xl shadow-2xl relative">
+<!-- Modal Close Button -->
+<button class="absolute top-5 right-5 w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" onclick="toggleLogModal()">
+<span class="material-symbols-outlined text-title">close</span>
+</button>
+<div class="flex items-center gap-space-sm mb-space-md">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-headline-sm">edit_calendar</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Ghi Nháº­t KÃ½ Buá»i Há»c</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">XÃ¡c nháº­n buá»i dáº¡y Äá» cáº­p nháº­t tiáº¿n Äá» &amp; Äá»i soÃ¡t vÃ­</p>
+</div>
+</div>
+<form class="space-y-space-md" onsubmit="event.preventDefault(); alert('ÄÃ£ ghi nháº­t kÃ½ buá»i há»c thÃ nh cÃ´ng! Phá»¥ huynh sáº½ nháº­n thÃ´ng bÃ¡o trÃªn app.'); toggleLogModal();">
+<!-- Class Selector -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Chá»n lá»p há»c vá»«a diá»n ra</label>
+<select class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary/20">
+<option>ToÃ¡n 9 Ãn Thi Tuyá»n Sinh - Em Tráº§n HoÃ ng Nam (Buá»i 17/30)</option>
+<option>ToÃ¡n 10 NÃ¢ng Cao - Em Nguyá»n Tuáº¥n Khang (Buá»i 09/24)</option>
+<option>ToÃ¡n 8 CÄn Báº£n - Em LÃª Báº£o Ngá»c (Buá»i 13/20)</option>
+<option>ToÃ¡n 12 ChuyÃªn Äá» - Em Äá» Minh TrÃ­ (Buá»i 23/36)</option>
+</select>
+</div>
+<!-- Topics Learned -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">Ná»i dung ÄÃ£ giáº£ng dáº¡y hÃ´m nay</label>
+<input class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary/20" placeholder="VÃ­ dá»¥: Luyá»n Äá» ToÃ¡n Tuyá»n sinh Quáº­n 10 pháº§n HÃ¬nh há»c..." required="" type="text"/>
+</div>
+<!-- Student Attitude & Performance -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">ÄÃ¡nh giÃ¡ thÃ¡i Äá» &amp; má»©c Äá» tiáº¿p thu</label>
+<div class="grid grid-cols-3 gap-space-xs mb-space-sm">
+<label class="flex items-center justify-center gap-1 p-2 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container has-[:checked]:bg-tertiary-fixed has-[:checked]:text-on-tertiary-fixed-variant">
+<input checked="" class="hidden" name="attitude" type="radio" value="good"/>
+<span class="material-symbols-outlined text-label-md">sentiment_very_satisfied</span>
+<span class="font-label-sm text-label-sm font-bold">Ráº¥t tá»t</span>
+</label>
+<label class="flex items-center justify-center gap-1 p-2 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container has-[:checked]:bg-primary-fixed has-[:checked]:text-on-primary-fixed-variant">
+<input class="hidden" name="attitude" type="radio" value="normal"/>
+<span class="material-symbols-outlined text-label-md">sentiment_satisfied</span>
+<span class="font-label-sm text-label-sm font-bold">KhÃ¡</span>
+</label>
+<label class="flex items-center justify-center gap-1 p-2 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container has-[:checked]:bg-error-container has-[:checked]:text-on-error-container">
+<input class="hidden" name="attitude" type="radio" value="need_effort"/>
+<span class="material-symbols-outlined text-label-md">sentiment_dissatisfied</span>
+<span class="font-label-sm text-label-sm font-bold">Cáº§n cá» gáº¯ng</span>
+</label>
+</div>
+</div>
+<!-- Homework assigned -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-bold mb-1">BÃ i táº­p vá» nhÃ  giao em (náº¿u cÃ³)</label>
+<textarea class="w-full px-space-md py-space-sm rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary/20" placeholder="BÃ i táº­p trang 45 sÃ¡ch bá»i dÆ°á»¡ng nÃ¢ng cao, bÃ i 4 vÃ  bÃ i 5..." rows="2"></textarea>
+</div>
+<!-- Form Actions -->
+<div class="flex items-center justify-end gap-space-xs pt-space-xs">
+<button class="px-space-md py-space-sm rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high transition-colors" onclick="toggleLogModal()" type="button">
+            Há»§y bá»
+          </button>
+<button class="px-space-lg py-space-sm rounded-full bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-bold shadow-md transition-all flex items-center gap-1" type="submit">
+<span class="material-symbols-outlined text-title">check</span>
+<span class="">LÆ°u &amp; Gá»­i phá»¥ huynh</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_12px_rgba(79,70,229,0.03)]"><div class="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl"><div><div class="flex items-center gap-space-sm mb-space-sm"><div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-display text-title"><span class="material-symbols-outlined text-label-lg">school</span></div><span class="font-headline-sm text-title text-on-surface font-bold">TutorNearMe</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Há» sinh thÃ¡i káº¿t ná»i gia sÆ° vÃ  há»c viÃªn gáº§n báº¡n nháº¥t. Äá»ng hÃ nh cÃ¹ng giÃ¡o dá»¥c báº£n Äá»a vá»¯ng cháº¯c vÃ  nhÃ¢n vÄn.</p></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">DÃ nh cho Gia SÆ°</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="find-students" href="#">TÃ¬m lá»p dáº¡y má»i</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="classes" href="#">Quáº£n lÃ½ lá»p nháº­n</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="wallet" href="#">ChÃ­nh sÃ¡ch thÃ¹ lao &amp; VÃ­</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="guidelines" href="#">Quy chuáº©n gia sÆ° uy tÃ­n</a></li></ul></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">Há» Trá»£ &amp; An ToÃ n</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="support" href="#">Trung tÃ¢m trá»£ giÃºp 24/7</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="verification" href="#">XÃ¡c thá»±c há» sÆ¡ nÄng lá»±c</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="safety" href="#">ChÃ­nh sÃ¡ch an toÃ n giáº£ng dáº¡y</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="messages" href="#">LiÃªn há» tÆ° váº¥n viÃªn</a></li></ul></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">Äiá»u Khoáº£n &amp; PhÃ¡p LÃ½</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="terms" href="#">Äiá»u khoáº£n dá»ch vá»¥</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="privacy" href="#">ChÃ­nh sÃ¡ch quyá»n riÃªng tÆ°</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="refund" href="#">Quy Äá»nh giáº£i quyáº¿t tranh cháº¥p</a></li></ul></div></div><div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-sm"><p class="font-body-sm text-body-sm text-on-surface-variant">Â© 2025 TutorNearMe Platform. Báº£o lÆ°u má»i quyá»n.</p><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="inline-flex items-center gap-space-xs text-tertiary font-bold"><span class="material-symbols-outlined text-label-md">verified</span>Ná»n táº£ng ÄÃ£ kiá»m duyá»t Bá» GD&amp;ÄT</span></div></div></div></footer>
+</body></html>

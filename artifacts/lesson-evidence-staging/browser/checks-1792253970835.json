@@ -1,0 +1,178 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "at": "2026-10-17T16:19:30.835Z",
+  "checks": [
+    {
+      "label": "tutor: login screen loaded",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor: real browser login",
+      "result": "PASS"
+    },
+    {
+      "label": "Tutor UI: actual PNG upload → report submission → waiting, no self-settlement",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-completion-waiting: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-completion-waiting: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-completion-waiting: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-completion-waiting: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner: login screen loaded",
+      "result": "PASS"
+    },
+    {
+      "label": "learner: real browser login",
+      "result": "PASS"
+    },
+    {
+      "label": "Learner UI: private evidence → explicit assessment → confirmation → one settlement",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-completion-confirmed: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-completion-confirmed: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-completion-confirmed: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-completion-confirmed: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "Learner UI opposition locks escrow pending Admin review",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-dispute-locked: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-dispute-locked: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-dispute-locked: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-dispute-locked: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-earnings-wallet: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-earnings-wallet: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-earnings-wallet: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-earnings-wallet: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-confirmed-earnings: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-confirmed-earnings: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-confirmed-earnings: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor-confirmed-earnings: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-wallet: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-wallet: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-wallet: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "learner-wallet: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "admin: login screen loaded",
+      "result": "PASS"
+    },
+    {
+      "label": "admin: real browser login",
+      "result": "PASS"
+    },
+    {
+      "label": "Admin dispute screen loaded",
+      "result": "PASS"
+    },
+    {
+      "label": "Admin UI: actual full-refund decision posts once through cookie/CSRF API",
+      "result": "PASS"
+    },
+    {
+      "label": "admin-dispute-resolution: 1440px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "admin-dispute-resolution: 1024px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "admin-dispute-resolution: 390px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "admin-dispute-resolution: 320px no horizontal page overflow",
+      "result": "PASS"
+    },
+    {
+      "label": "Admin UI: actual paginated decisions, private evidence detail, no mocked finance data",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor: browser test logout HTTP 204",
+      "result": "PASS"
+    },
+    {
+      "label": "learner: browser test logout HTTP 204",
+      "result": "PASS"
+    },
+    {
+      "label": "admin: browser test logout HTTP 204",
+      "result": "PASS"
+    }
+  ]
+}

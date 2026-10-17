@@ -68,6 +68,17 @@ describe('registration boundary', () => {
 });
 
 describe('transactional provisioning', () => {
+  it.each(['23505', '23514', '40001', '40P01'])('maps Prisma 7 adapter SQLSTATE %s to a sanitized conflict', async code => {
+    const { service, prisma } = setup();
+    prisma.$transaction.mockRejectedValue({ code: 'P2010', meta: {
+      driverAdapterError: { cause: { originalCode: code, originalMessage: 'private SQL canary' } },
+    } });
+    const error = await service.register('learner', { displayName: 'Name' }, principal).catch(error => error);
+    expect(error).toBeInstanceOf(ConflictException);
+    expect(error.getResponse()).toMatchObject({ code: 'REGISTRATION_ACCOUNT_CONFLICT' });
+    expect(JSON.stringify(error.getResponse())).not.toContain('canary');
+  });
+
   it.each(['learner', 'tutor'] as const)('creates %s with defaults and no identity/status/password setters', async (role) => {
     const { service, tx, fetcher } = setup();
     expect(await service.register(role, { displayName: '  Display Name  ' }, principal)).toEqual({ user: { id: user.id, role }, identityVerificationRequired: true });

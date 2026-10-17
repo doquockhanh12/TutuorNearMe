@@ -22,16 +22,16 @@ test('approved 17 choices survive catalog merge and Admin deactivation/rename wi
   const renamed = disabled.map(row => row.id === 'sub-anh' ? { ...row, name: 'English', isActive: true } : row);
   assert.ok(!activeRegistrationSubjects({ subjects: reconcileSubjectCatalog(renamed, defaultSubjects) }).includes('Tiếng Anh'));
 });
-test('Admin time limit blocks new late ranges and preserves unchanged legacy range/duration', () => {
-  const s = state(); s.systemSettings = { ...s.systemSettings, maxStartHour: '20:00', sessionDurations: [90], defaultSessionDuration: 90 };
+test('No admin-wide operating hours or default duration constrain valid tutor availability', () => {
+  const s = state();
   const tutorId = s.profiles[0].id;
   s.availability = [{ id: 'legacy', tutorId, date: '2026-10-19', start: 1260, end: 1305 }];
   s.settings[tutorId] = { sessionMinutes: 45 }; s.lessons = [];
   assert.ok(saveConfiguredAvailability(s, tutorId, s.availability, 45).state);
-  assert.ok(saveConfiguredAvailability(s, tutorId, [{ ...s.availability[0], start: 1270, end: 1315 }], 45).error);
+  assert.ok(saveConfiguredAvailability(s, tutorId, [{ ...s.availability[0], start: 1270, end: 1315 }], 45).state);
   const valid = [{ id: 'new', tutorId, date: '2026-10-19', start: 1200, end: 1290 }];
   assert.ok(saveConfiguredAvailability(s, tutorId, valid, 90).state);
-  assert.ok(saveConfiguredAvailability({ ...s, settings: {} }, tutorId, valid, 45).error);
+  assert.ok(saveConfiguredAvailability({ ...s, settings: {} }, tutorId, valid, 45).state);
 });
 test('partial, unsupported, or empty uploaded cards do not issue a new badge', () => {
   for (const documents of [[card('front')], [card('front'), { ...card('back'), type: 'text/plain' }], [card('front'), { ...card('back'), dataUrl: 'data:image/png;base64,' }]]) {

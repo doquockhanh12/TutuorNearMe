@@ -3,13 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, ShieldAlert, Sparkles, AlertTriangle, Info, BookOpen } from 'lucide-react';
 import useDemoDomain from '../features/domain/DemoDomainContext.jsx';
 import useDemoAuth from '../features/auth/DemoAuthContext.jsx';
+import { isApiMode } from '../api/mode.js';
+import ApiPagination from './ApiPagination.jsx';
 
 export default function NotificationBell() {
-  const { notifications = [], markNotificationAsRead, markAllNotificationsAsRead } = useDemoDomain();
+  const { notifications = [], markNotificationAsRead, markAllNotificationsAsRead, loadNotifications } = useDemoDomain();
   const { user } = useDemoAuth();
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
+  useEffect(() => { if (isApiMode() && open) loadNotifications?.(); }, [open, loadNotifications]);
   const [position, setPosition] = useState({ left: 16, top: 80, width: 340 });
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -47,8 +50,9 @@ export default function NotificationBell() {
     return () => { window.removeEventListener('resize', placePanel); document.removeEventListener('keydown', keydown); };
   }, [open]);
 
-  const handleItemClick = (n) => {
-    markNotificationAsRead(n.id);
+  const handleItemClick = async (n) => {
+    const result = await markNotificationAsRead(n.id);
+    if (result?.ok === false) return;
     setOpen(false);
     if (n.link) {
       navigate(n.link);
@@ -164,7 +168,7 @@ export default function NotificationBell() {
                 }}
               >
                 <CheckCheck size={14} />
-                Đã đọc tất cả
+                {isApiMode() ? 'Đọc trang này' : 'Đã đọc tất cả'}
               </button>
             )}
           </div>
@@ -235,6 +239,7 @@ export default function NotificationBell() {
               ))
             )}
           </div>
+          <ApiPagination resource="notifications" label="Phân trang thông báo" />
         </div>
       )}
     </div>

@@ -1,0 +1,116 @@
+{
+  "localDate": "2026-10-14",
+  "status": "LOCAL_REMEDIATION_PASS_PRODUCTION_UNVERIFIED",
+  "localRun": "auth02-disposable-bbc06fe0",
+  "commands": [
+    {
+      "command": "npm test -- --pool=threads --maxWorkers=2",
+      "status": "PASS",
+      "exitCode": 0,
+      "passed": 983,
+      "skipped": 148,
+      "failed": 0,
+      "log": "unit-final.log"
+    },
+    {
+      "command": "AUTH02_TEST_NETWORK_SUBNET=172.16.254.80/28 node test/auth02-local.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "waves": [
+        109,
+        32,
+        24,
+        12,
+        2,
+        5
+      ],
+      "environmentGatedExecuted": 148,
+      "staticOverlapWithUnit": 31,
+      "separateE2E": 5,
+      "note": "Do not sum default and DB counts as unique tests.",
+      "log": "db-final.log"
+    },
+    {
+      "command": "npx tsc --noEmit --incremental false",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "typecheck-final.log"
+    },
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "errors": 0,
+      "existingWarnings": 10,
+      "log": "lint.log"
+    },
+    {
+      "command": "npm run openapi:export",
+      "status": "PASS",
+      "exitCode": 0,
+      "includesBuild": true,
+      "operations": 82,
+      "schemaComponents": 90,
+      "log": "openapi-build.log"
+    },
+    {
+      "command": "npx prisma generate --config prisma7.config.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "Observed generate completed before typecheck/build/DB execution; generated client exercised by tests."
+    },
+    {
+      "command": "npx prisma validate --config prisma7.config.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "prisma-validate.log"
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "diff-check.log"
+    }
+  ],
+  "migration": {
+    "version": "20261013170223",
+    "localVerbatimMigrationsApplied": 25,
+    "lateFailureRollback": "PASS",
+    "cloudAppliedByThisBatch": false
+  },
+  "restore": {
+    "status": "LOCAL_SUBSET_PASS",
+    "limits": "Table/RLS flags, five row counts, restricted runtime SELECT/role attributes; not full schema/content or Cloud recovery."
+  },
+  "endpointCoverage": {
+    "runtimeDB": 65,
+    "HTTPmockcontract": 5,
+    "boundaryonly": 11,
+    "none": 1,
+    "fullRecursiveJsonSchemaValidation": 0,
+    "note": "Real and mocked assertions are partial; boundary-only and unverified operations are not claimed PASS."
+  },
+  "cloud": {
+    "projectId": "pwvvbcmdgepxetczlbvg",
+    "checkedLocalDate": "2026-10-14",
+    "method": "Read-only Supabase MCP list_migrations, matched linked supabase/.temp/project-ref",
+    "migrationCount": 24,
+    "latestVersion": "20261012222944",
+    "latestName": "phase12_offerings_conversations_lessons",
+    "d07Version": "20261013170223",
+    "d07RecordedOnCloud": false,
+    "cloudWritesInThisBatch": false,
+    "schemaDriftBackupRecoveryAndDeployment": "UNVERIFIED"
+  },
+  "newRuntimeD07Cases": 12,
+  "newBuiltProductionBootstrapCases": 2,
+  "changedScopeConfirmedHighOrCriticalRemaining": 0,
+  "blockedPolicies": [
+    "entirely outside Tutor availability",
+    "confirmed cancellation/reschedule/refund/compensation/settlement",
+    "unapproved KYC/provider governance and financial integrations"
+  ],
+  "productionReadiness": false,
+  "frontendMobileAdminEdited": false,
+  "commitPushDeployPerformed": false
+}

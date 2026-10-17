@@ -1,6 +1,10 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER } from '@nestjs/core';
+import { ApiErrorFilter } from './common/api-error.filter.js';
+import { MessagingModule } from './messaging/messaging.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -17,6 +21,9 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { ClassesModule } from './classes/classes.module.js';
 import { LearnersModule } from './learners/learners.module.js';
 import { IdentityModule } from './identity/identity.module.js';
+import { AdminModule } from './admin/admin.module.js';
+import { SuperAdminModule } from './super-admin/super-admin.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 
 @Module({
   imports: [
@@ -33,12 +40,17 @@ import { IdentityModule } from './identity/identity.module.js';
     RequestsModule,
     LessonsModule,
     WalletModule,
+    PaymentsModule,
     NotificationsModule,
     ClassesModule,
     LearnersModule,
     IdentityModule,
+    MessagingModule,
+    ReviewsModule,
+    AdminModule,
+    SuperAdminModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
 export class AppModule {}

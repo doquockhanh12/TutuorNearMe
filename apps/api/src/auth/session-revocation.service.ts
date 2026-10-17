@@ -45,7 +45,7 @@ export async function assertSessionNotRevoked(
     `;
     const binding = rows[0];
     if (!binding || binding.auth_user_id !== identity.authUserId) {
-      throw new UnauthorizedException('Session is not admitted');
+      throw new UnauthorizedException({ code: 'AUTH_SESSION_INVALID', message: 'Session is not admitted' });
     }
     if (
       typeof binding.min_generation !== 'bigint' || binding.min_generation < 0n ||
@@ -54,18 +54,19 @@ export async function assertSessionNotRevoked(
         (typeof binding.admission_generation !== 'bigint' || binding.admission_generation < 0n)) ||
       binding.revoked_at === undefined
     ) {
-      throw new ServiceUnavailableException('Session registry unavailable');
+      throw new ServiceUnavailableException({ code: 'AUTH_REGISTRY_UNAVAILABLE', stage: 'registry_read', message: 'Session registry unavailable' });
     }
     if (
       binding.revoked_at !== null || binding.admission_generation === null ||
       binding.admission_generation < binding.min_generation ||
       binding.admission_generation > binding.generation
     ) {
-      throw new UnauthorizedException('Session has been revoked');
+      throw new UnauthorizedException({ code: 'AUTH_SESSION_INVALID', message: 'Session has been revoked' });
     }
   } catch (error) {
     if (error instanceof HttpException) throw error;
-    throw new ServiceUnavailableException('Session revocation verification unavailable');
+    throw new ServiceUnavailableException({ code: 'AUTH_REGISTRY_UNAVAILABLE', stage: 'registry_read',
+      message: 'Session revocation verification unavailable' }, { cause: error });
   }
 }
 
@@ -199,7 +200,8 @@ export class SessionRevocationService {
       });
     } catch (error) {
       if (error instanceof HttpException) throw error;
-      throw new ServiceUnavailableException('Session revocation unavailable');
+      throw new ServiceUnavailableException({ code: 'AUTH_LOCAL_REVOCATION_UNAVAILABLE', stage: 'local_revocation',
+        message: 'Session revocation unavailable' }, { cause: error });
     }
   }
 }

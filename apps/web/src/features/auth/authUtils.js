@@ -10,6 +10,7 @@ export function safeRedirect(value) {
 export function defaultDestination(role) {
   if (role === 'tutor') return '/tutor/dashboard';
   if (role === 'admin') return '/admin/dashboard';
+  if (role === 'super_admin') return '/super-admin';
   return LEARNER_HOME_PATH;
 }
 
@@ -20,7 +21,7 @@ export function authPath(path, redirect) {
 
 export function registrationPathFor(redirect) {
   const safe = safeRedirect(redirect);
-  return safe?.startsWith('/tutor/') ? '/tutor/register' : '/register';
+  return safe?.startsWith('/tutor/') ? '/register?role=tutor' : '/register';
 }
 
 export function identityKey(value) {

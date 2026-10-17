@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "label": "real restricted runtime role",
+      "result": "PASS"
+    },
+    {
+      "label": "all original ledger transaction rows unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "all original ledger entries unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "exactly 40 owned wallets preserved",
+      "result": "PASS"
+    },
+    {
+      "label": "other 38 wallet balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "no negative available balance",
+      "result": "PASS"
+    },
+    {
+      "label": "all account balances sum to zero",
+      "result": "PASS"
+    },
+    {
+      "label": "every posted transaction has balanced double entries",
+      "result": "PASS"
+    },
+    {
+      "label": "every change in the two test balances explained by sandbox operations",
+      "result": "PASS"
+    },
+    {
+      "label": "no leftover pending sandbox ledger posting",
+      "result": "PASS"
+    },
+    {
+      "label": "held/payout operational subledger matches ledger control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "sandbox posting keys unique",
+      "result": "PASS"
+    },
+    {
+      "label": "every sandbox ledger movement links to a namespaced operation",
+      "result": "PASS"
+    },
+    {
+      "label": "learner HTTP auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "185a5919-f0fe-4471-b13d-eb176a742728"
+    },
+    {
+      "label": "learner HTTP auth/login",
+      "result": "FAIL",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "requestId": "26a58def-cf60-4a68-8951-78c75339961d",
+      "code": "AUTH_UPSTREAM_TIMEOUT"
+    },
+    {
+      "label": "learner HTTP auth/logout",
+      "result": "FAIL",
+      "expectedStatus": 204,
+      "actualStatus": 401,
+      "requestId": "cb14dfbc-dfc9-4535-a5b2-2ca1a597596d",
+      "code": "UNAUTHENTICATED"
+    },
+    {
+      "label": "Postflight unresolved failure",
+      "result": "FAIL",
+      "code": "ERR_ASSERTION"
+    }
+  ]
+}

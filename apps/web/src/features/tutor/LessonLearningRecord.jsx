@@ -3,6 +3,7 @@ import { Video, FileText } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { canCompleteLesson } from '../domain/demoDomain.js';
+import { isApiMode } from '../../api/mode.js';
 import { linkedEscrow } from '../domain/commerce.js';
 
 export default function LessonLearningRecord({lesson}) {
@@ -41,6 +42,7 @@ export default function LessonLearningRecord({lesson}) {
   }
   function save(){const result=saveLessonLearningRecord(lesson.id,{progress,materials});if(result?.error)setError(result.error);else setMessage('Đã lưu tiến độ và tài liệu buổi học.');}
   function review(){const result=submitTutorReview({lessonId:lesson.id,tutorId:lesson.tutorId,learnerId:lesson.learnerId,studentAttitudeRating:Number(rating),punctualityRating:Number(rating),comment});if(result?.error)setError(result.error);else setMessage('Đã lưu đánh giá người học.');}
+  if (isApiMode()) return <section className="lesson-learning-record" aria-label="Thực hiện buổi dạy"><h3>Nội dung và tiến độ buổi học</h3><p>Ghi chú riêng tư được lưu bằng nút phía dưới. Tài liệu, đánh giá Tutor, hủy, đổi lịch và bồi thường chưa có API được duyệt.</p><Button disabled variant="secondary">Tài liệu và bài tập · Chưa hỗ trợ</Button></section>;
   return <section className="lesson-learning-record" aria-label="Thực hiện buổi dạy">
     <h3>Nội dung và tiến độ buổi học</h3>
     {['Online','online'].includes(lesson.format) || /online/i.test(lesson.place || '') ? <>

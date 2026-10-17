@@ -1,0 +1,80 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "checks": [
+    {
+      "role": "learner",
+      "label": "UI top-up → signed provider → confirmed ledger refresh",
+      "result": "PASS"
+    },
+    {
+      "role": "learner",
+      "label": "viewport 1440: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "learner",
+      "label": "viewport 1024: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "learner",
+      "label": "viewport 390: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "learner",
+      "label": "viewport 320: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "learner",
+      "label": "no browser JS/Wallet API errors",
+      "result": "PASS"
+    },
+    {
+      "role": "learner",
+      "label": "browser test session revoked",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "UI top-up → signed provider → confirmed ledger refresh",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "UI payout → reserve → signed provider → paid",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "viewport 1440: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "viewport 1024: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "viewport 390: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "viewport 320: horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "no browser JS/Wallet API errors",
+      "result": "PASS"
+    },
+    {
+      "role": "tutor",
+      "label": "browser test session revoked",
+      "result": "PASS"
+    }
+  ]
+}

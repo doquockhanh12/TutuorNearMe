@@ -1,5 +1,21 @@
 # Scheduling — API specification
 
+## Approved Scheduling target D-07 — 2026-10-13 (supersedes historical assumptions)
+
+- Each Tutor registers individual date/start/end **free sessions**, freely timed; one shared pool across all offerings, **no 45/90-minute duration restriction** and no auto-generated/split/merged slots.
+- Each offering independently fixes subject, grade, price and class duration. Direct request picks a **whole published free slot** of sufficient length. On Tutor Accept, lesson starts at slot start and lasts offering duration; warn before acceptance about consuming the **entire original** longer slot; no residual free slot appears.
+- Learner-created class fixes exact sessions and creator price. Tutor may apply if session falls within a free interval even though boundaries differ, e.g. 18:30–19:15 inside 18:00–20:00; warn at apply of future overwrite. Apply itself consumes nothing. On Learner Accept, invalidate **every overlapping original free slot**, create exact Learner-scheduled lesson, never auto-split remainder.
+- Both flows preserve original-slot audit, prevent conflict with **all confirmed Tutor lessons across offerings**, make multi-session Accept atomic, and enforce owner/KYC/idempotency/concurrency. No unapproved financial side effects.
+- **Unresolved:** whether Tutor may apply for sessions entirely outside Tutor availability; do not invent policy. This is a target contract pending code/tests, **not proof of implementation**. Source of truth: [D-07](../USER_APPROVED_RULES.md).
+
+## Phase 1–2 current contract
+
+GET/PATCH /lessons/:lessonId/notes are participating-Tutor private. POST /lessons/:lessonId/complete is user-approved scheduled→completed after DB ends_at, with receipt/locks and no financial action. Cancel/reschedule/refund/settlement stay BLOCKED. Older proposed shared-note/settlement gates below are historical, not the current implemented contract. [Current contract and exact verification](../PHASE12_IMPLEMENTATION_REPORT_2026-10-13.md). Source presence does not imply Cloud/live completion.
+
+## Implementation record — 2026-10-13
+
+Lesson list/detail and fixed-schedule acceptance are reused. **Tutor-private notes and nonfinancial completion are implemented in source.** Accepted-lesson cancel/reschedule/refund/settlement remain policy-blocked. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P0** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
 Phân biệt chọn lịch cố định khi tạo request với **hủy/đổi lịch ngoại lệ** sau xác nhận theo chính sách. Không cho thương lượng giá; đổi lịch chỉ chọn slot còn mở được server xác nhận, giữ snapshot giá.
@@ -12,8 +28,8 @@ Phân biệt chọn lịch cố định khi tạo request với **hủy/đổi l
 |---|---|---|
 | [LES-01](#les-01) | `GET /api/lessons` | Source implemented; live pending |
 | [LES-02](#les-02) | `GET /api/lessons/:lessonId` | Source implemented; live pending |
-| [LES-03](#les-03) | `PATCH /api/lessons/:lessonId/notes` | Đề xuất |
-| [LES-04](#les-04) | `POST /api/lessons/:lessonId/complete` | Đề xuất |
+| [LES-03](#les-03) | `PATCH /api/lessons/:lessonId/notes` | Implemented in source; private Tutor note |
+| [LES-04](#les-04) | `POST /api/lessons/:lessonId/complete` | Implemented in source; nonfinancial |
 | [SCH-01](#sch-01) | `POST /api/lessons/:lessonId/cancel` | Đề xuất |
 | [SCH-02](#sch-02) | `POST /api/lessons/:lessonId/reschedule` | Đề xuất |
 
@@ -63,8 +79,7 @@ Phân biệt chọn lịch cố định khi tạo request với **hủy/đổi l
 
 <a id="les-03"></a>
 ### LES-03 — `PATCH /api/lessons/:lessonId/notes`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED_IN_SOURCE` — participating-Tutor private notes, current source/OpenAPI. Legacy acceptance ideas below are historical; do not add shared publication.
 
 - [ ] **Chốt hợp đồng:** Cho sửa ghi chú thuộc buổi học của tutor; chốt ai được đọc.
 - [ ] **Đúng quyền:** tutor participant + CSRF.
@@ -84,18 +99,17 @@ Phân biệt chọn lịch cố định khi tạo request với **hủy/đổi l
 
 <a id="les-04"></a>
 ### LES-04 — `POST /api/lessons/:lessonId/complete`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED_IN_SOURCE` — Tutor-only scheduled→completed after DB ends_at; no escrow/settlement; live verification pending.
 
-- [ ] **Chốt hợp đồng:** Chỉ confirmed/upcoming -> completed; phải idempotent và không settle escrow hai lần.
+- [x] **Approved:** chỉ participating Tutor complete `scheduled -> completed` sau DB ends_at; idempotent, **không settlement**.
 - [ ] **Đúng quyền:** tutor participant + CSRF.
-- [ ] **Input:** lessonId, optional notes.
+- [ ] **Input:** lessonId; verify current DTO/operationId from implementation, do not infer optional notes from legacy draft.
 - [ ] **Output:** 200 completed lesson.
 - [ ] **Lỗi:** 403/404/409.
-- [ ] **Chứng minh:** transaction + review/payment side effects; thêm unit + HTTP test + E2E theo rủi ro.
+- [ ] **Chứng minh:** transaction, idempotency and **absence of financial side effects**; add focused unit/HTTP/DB tests as needed.
 
 - [ ] Kiểm tra chỉ Tutor participant được complete, trạng thái lesson hợp lệ, không ghi completed hai lần.
-- [ ] Settlement escrow phát sinh tối đa một lần và lỗi phải có recovery/outbox rõ ràng.
+- [x] **Không có settlement, escrow hay ledger side effect** khi complete, theo D-06.
 
 **Acceptance gate trước khi đổi sang DONE:**
 - [ ] Chốt DTO field/kiểu/nullable/range, query/filter/page và ví dụ JSON request/response.

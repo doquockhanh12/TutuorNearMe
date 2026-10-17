@@ -51,6 +51,17 @@ describe('CsrfService', () => {
     expect(service.verify(nonce, token, binding)).toBe(true);
   });
 
+  it('reuses an existing nonce without extending its signed expiry, preserving another tab token', () => {
+    const service = createService();
+    const binding = { kind: 'authenticated', sessionId: SESSION_A } as const;
+    const pair = service.issue(binding);
+    vi.advanceTimersByTime(30 * 60 * 1000);
+    expect(service.reuse(pair.nonce, binding)).toBe(pair.token);
+    vi.advanceTimersByTime(31 * 60 * 1000);
+    expect(service.reuse(pair.nonce, binding)).toBeUndefined();
+    expect(service.reuse('attacker', binding)).toBeUndefined();
+  });
+
   it('accepts a valid authenticated token', () => {
     const service = createService();
     const binding = {

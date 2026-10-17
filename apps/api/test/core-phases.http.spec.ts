@@ -108,7 +108,7 @@ describe('core phase identity HTTP gates', () => {
   const mutations = () => [
     route('createOffering', 'post', '/api/tutors/me/offerings', 'tutor', offeringBody, 201),
     route('createClass', 'post', '/api/classes', 'learner', classBody, 201),
-    route('apply', 'post', '/api/classes/' + OTHER_ID + '/applications', 'tutor', { coverNote: 'Interested' }, 201),
+    route('apply', 'post', '/api/classes/' + OTHER_ID + '/applications', 'tutor', { operationId: randomUUID(), coverNote: 'Interested' }, 201),
     route('acceptApplication', 'post', '/api/classes/' + OTHER_ID + '/applications/' + TUTOR_ID + '/accept', 'learner', {}, 200),
     route('createRequest', 'post', '/api/requests', 'learner', requestBody, 201),
     route('acceptRequest', 'post', '/api/requests/' + OTHER_ID + '/accept', 'tutor', {}, 200),

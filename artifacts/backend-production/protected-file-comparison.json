@@ -1,0 +1,27 @@
+{
+  "baselineFiles": 260,
+  "changedFiles": [
+    "apps/web/src/features/appeals/AppealEvidence.jsx",
+    "apps/web/src/features/appeals/AppealForm.jsx",
+    "apps/web/src/features/appeals/UserAppealsPage.jsx",
+    "apps/web/src/features/appeals/appeals.css",
+    "apps/web/src/features/auth/DemoAuthContext.jsx",
+    "apps/web/src/features/learner/LearnerAccountPanel.jsx",
+    "apps/web/src/features/learner/LearnerDashboard.jsx",
+    "apps/web/src/features/learner/LearnerSchedule.jsx",
+    "apps/web/src/features/learner/LearnerSearch.jsx",
+    "apps/web/src/features/learner/TutorProfilePage.jsx",
+    "apps/web/src/features/learner/TutorRequestForm.jsx",
+    "apps/web/src/features/learner/learner-stitch.css",
+    "apps/web/src/features/learner/profile.css",
+    "apps/web/src/features/scheduling/WeeklyTimeline.jsx",
+    "apps/web/src/features/scheduling/weekly-timeline.css",
+    "apps/web/tests/e2e/completion-learner-audit.spec.js",
+    "apps/web/tests/e2e/learner-completion-flows.spec.js",
+    "apps/web/tests/e2e/learner-completion-responsive.spec.js",
+    "apps/web/tests/e2e/learner-stitch-state.spec.js",
+    "apps/web/tests/e2e/master-core-journey.spec.js",
+    "apps/web/tests/e2e/timetable-regressions.spec.js"
+  ],
+  "note": "Shared workspace has external frontend changes. This backend batch did not edit/revert frontend/mobile. Differences are reported, not hidden."
+}

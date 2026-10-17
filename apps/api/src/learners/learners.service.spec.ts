@@ -47,7 +47,7 @@ function createHarness() {
   const createAddress = vi.fn(async () => ({ id: ADDRESS_ID }));
   const findProfile = vi.fn(async (args: { where: { id: string; role: string } }) =>
     args.where.id === record.id && args.where.role === record.role
-      ? { ...record }
+      ? { ...record, user_addresses: record.default_address_id ? [{id: record.default_address_id, label: null, address_line: "Synthetic"}] : [] }
       : null,
   );
 

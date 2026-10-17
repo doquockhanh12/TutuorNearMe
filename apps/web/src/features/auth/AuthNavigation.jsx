@@ -9,8 +9,9 @@ export function AuthLink({ to, children, ...props }) {
 }
 
 export function ProtectedRoute({ children, role }) {
-  const { user, authenticated } = useDemoAuth();
+  const { user, authenticated, loading } = useDemoAuth();
   const location = useLocation();
+  if (loading) return <p role="status">Đang khôi phục phiên đăng nhập…</p>;
   if (!authenticated) {
     const target = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={authPath('/login', target)} replace state={{ from: target }} />;

@@ -1,0 +1,422 @@
+{
+  "generatedAt": "2026-10-15T16:25:02.014Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/classes",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/conversations/237a9060-17d2-4e1c-8c58-13f035d090a3/messages",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    }
+  ],
+  "routes": [
+    {
+      "role": "learner",
+      "route": "/learner/dashboard",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Hồ sơ học viên & Quản lý tài khoản",
+      "actualUrl": "http://127.0.0.1:5173/learner/dashboard",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/search",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Tìm thấy 7 gia sư phù hợp",
+      "actualUrl": "http://127.0.0.1:5173/learner/search",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/map",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Bản đồ gia sư gần bạn",
+      "actualUrl": "http://127.0.0.1:5173/learner/map",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/tutors/a7e75210-df5f-462e-aa90-58476468d9d5",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Nguyễn Nhật Dương (giả lập 01)",
+      "actualUrl": "http://127.0.0.1:5173/tutors/a7e75210-df5f-462e-aa90-58476468d9d5",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/post-class",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Đăng tin tìm gia sư & Tạo lớp học mới",
+      "actualUrl": "http://127.0.0.1:5173/learner/post-class",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/my-classes",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Lớp học của tôi",
+      "actualUrl": "http://127.0.0.1:5173/learner/my-classes",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/classes/26c117e7-0c2e-4d22-803b-3fb9648f9060",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Toán học – Mầm non",
+      "actualUrl": "http://127.0.0.1:5173/learner/classes/26c117e7-0c2e-4d22-803b-3fb9648f9060",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/requests",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Yêu cầu học của tôi",
+      "actualUrl": "http://127.0.0.1:5173/requests",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Chi tiết yêu cầu học",
+      "actualUrl": "http://127.0.0.1:5173/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/requests/new?tutor=a7e75210-df5f-462e-aa90-58476468d9d5",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Nguyễn Nhật Dương (giả lập 01)",
+      "actualUrl": "http://127.0.0.1:5173/tutors/a7e75210-df5f-462e-aa90-58476468d9d5?tutor=a7e75210-df5f-462e-aa90-58476468d9d5#profile-request",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/schedule",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Thời khóa biểu tuần này",
+      "actualUrl": "http://127.0.0.1:5173/learner/schedule",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/wallet",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Ví của tôi",
+      "actualUrl": "http://127.0.0.1:5173/learner/wallet",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/messages",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Tin nhắn",
+      "actualUrl": "http://127.0.0.1:5173/messages",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/dashboard",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Bàn làm việc của bạn",
+      "actualUrl": "http://127.0.0.1:5173/tutor/dashboard",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/find-students",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Tìm lớp mới",
+      "actualUrl": "http://127.0.0.1:5173/tutor/find-students",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/classes",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Quản lý lớp dạy & Tiến độ",
+      "actualUrl": "http://127.0.0.1:5173/tutor/classes",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/classes/1e86c5f5-bad8-48ef-9fe8-9f868c7c3026",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Toán học",
+      "actualUrl": "http://127.0.0.1:5173/tutor/classes/1e86c5f5-bad8-48ef-9fe8-9f868c7c3026",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/profile",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Hồ sơ gia sư",
+      "actualUrl": "http://127.0.0.1:5173/tutor/profile",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/profile?view=preview",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Hồ sơ & lịch sử giảng dạy",
+      "actualUrl": "http://127.0.0.1:5173/tutor/profile?view=preview",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/requests",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Hộp thư yêu cầu học",
+      "actualUrl": "http://127.0.0.1:5173/tutor/requests",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Chi tiết yêu cầu",
+      "actualUrl": "http://127.0.0.1:5173/tutor/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/timetable",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Thời Khóa Biểu Giảng Dạy",
+      "actualUrl": "http://127.0.0.1:5173/tutor/timetable",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/wallet",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "heading": "Ví & Thu nhập",
+      "actualUrl": "http://127.0.0.1:5173/tutor/wallet",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/income",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "FAIL",
+      "errorMessages": []
+    }
+  ]
+}

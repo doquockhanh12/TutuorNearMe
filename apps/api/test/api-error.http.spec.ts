@@ -1,0 +1,77 @@
+import { BadRequestException, Controller, Get, ForbiddenException, Logger, Param, ServiceUnavailableException, type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ApiErrorFilter } from '../src/common/api-error.filter.js';
+
+@Controller('errors')
+class ErrorsController {
+  @Get('private') privateFailure() { throw new Error('secret-token-canary SELECT cccd FROM identity'); }
+  @Get('policy') policy() { throw new ForbiddenException({code:'IDENTITY_VERIFICATION_REQUIRED',message:'Identity verification is required'}); }
+  @Get('retry') retry() { throw Object.assign(new Error('private SQL statement'),{code:'P2010',meta:{code:'40001'}}); }
+  @Get('adapter/:code') adapter(@Param('code') code: string) { throw { code: 'P2010', meta: {
+    driverAdapterError: { cause: { originalCode: code, originalMessage: 'secret-canary SELECT private_table' } },
+  } }; }
+  @Get('password') password() { throw new BadRequestException({ code: 'INVALID_NEW_PASSWORD', message: 'New password does not meet the password requirements' }); }
+  @Get('cleanup') cleanup() { throw new ServiceUnavailableException({code:'AUTH_SESSION_CLEANUP_UNCONFIRMED',message:'private-value-canary'}); }
+  @Get('cleanup-state') cleanupState() { throw new ServiceUnavailableException({ code: 'AUTH_SESSION_CLEANUP_UNCONFIRMED',
+    passwordUpdate: 'not_started', operationErrorCode: 'AUTH_SESSION_VALIDATION_UNAVAILABLE',
+    sessionCleanup: { local: 'not_confirmed', upstream: 'confirmed' }, token: 'private-canary' },
+    { cause: new ServiceUnavailableException({ code: 'AUTH_SESSION_VALIDATION_UNAVAILABLE', stage: 'session_lookup' },
+      { cause: Object.assign(new Error('secret-canary SELECT private_table'), { code: 'XX000' }) }) }); }
+  @Get('revocation') revocation() { throw new ServiceUnavailableException({localRevocation:'committed',upstreamRevocation:{status:'not_confirmed',reason:'upstream_unavailable'},token:'secret-token-canary'}); }
+}
+describe('Safe unified API errors over HTTP',()=>{
+  let app:INestApplication;
+  beforeAll(async()=>{ const module=await Test.createTestingModule({controllers:[ErrorsController]}).compile();
+    app=module.createNestApplication();app.useGlobalFilters(new ApiErrorFilter());await app.init(); });
+  afterAll(async()=>{await app.close();});
+  it('never exposes raw SQL, stack or credentials on an unexpected failure',async()=>{
+    const result=await request(app.getHttpServer()).get('/errors/private').expect(500);
+    expect(result.body).toMatchObject({statusCode:500,code:'INTERNAL_ERROR',message:'Service temporarily unavailable'});
+    expect(JSON.stringify(result.body)).not.toMatch(/canary|cccd|SELECT|stack/);
+    expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);expect(result.headers['cache-control']).toBe('no-store');
+  });
+  it('retains policy codes and safe existing HTTP error fields',async()=>{
+    expect((await request(app.getHttpServer()).get('/errors/policy').expect(403)).body)
+      .toMatchObject({statusCode:403,error:'Forbidden',code:'IDENTITY_VERIFICATION_REQUIRED'});
+  });
+  it('treats malformed JSON as invalid input without exposing the supplied body',async()=>{
+    const result=await request(app.getHttpServer()).get('/errors/private').set('Content-Type','application/json').send('{"private":"canary"').expect(400);
+    expect(result.body.code).toBe('INVALID_INPUT');expect(JSON.stringify(result.body)).not.toContain('canary');
+  });
+  it('maps concurrency errors to a retry conflict without exposing SQL',async()=>{
+    const result=await request(app.getHttpServer()).get('/errors/retry').expect(409);
+    expect(result.body.code).toBe('CONFLICT');expect(JSON.stringify(result.body)).not.toContain('private');
+  });
+  it.each(['23505','23P01','40001','40P01'])('maps Prisma adapter SQLSTATE %s over HTTP without diagnostic details',async code=>{
+    const result=await request(app.getHttpServer()).get(`/errors/adapter/${code}`).expect(409);
+    expect(result.body).toMatchObject({statusCode:409,error:'Conflict',code:'CONFLICT'});
+    expect(Object.keys(result.body).sort()).toEqual(['statusCode','error','code','message','requestId'].sort());
+    expect(JSON.stringify(result.body)).not.toMatch(/secret|SELECT|driverAdapterError|P2010/);
+  });
+  it('returns a stable invalid-new-password envelope without classifying it as authentication failure',async()=>{
+    const result=await request(app.getHttpServer()).get('/errors/password').expect(400);
+    expect(result.body).toMatchObject({statusCode:400,error:'Bad Request',code:'INVALID_NEW_PASSWORD'});
+    expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+  it('reports uncertain Auth completion and confirmed local revocation without tokens',async()=>{
+    expect((await request(app.getHttpServer()).get('/errors/cleanup').expect(503)).body.message).toContain('may have completed');
+    const result=await request(app.getHttpServer()).get('/errors/revocation').expect(503);
+    expect(result.body).toMatchObject({localRevocation:'committed',upstreamRevocation:{status:'not_confirmed',reason:'upstream_unavailable'}});
+    expect(JSON.stringify(result.body)).not.toContain('canary');
+  });
+  it('exposes only allowlisted operation state and logs safe diagnostic codes with requestId', async () => {
+    const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    try {
+      const result = await request(app.getHttpServer()).get('/errors/cleanup-state').expect(503);
+      expect(result.body).toMatchObject({ passwordUpdate: 'not_started', operationErrorCode: 'AUTH_SESSION_VALIDATION_UNAVAILABLE',
+        sessionCleanup: { local: 'not_confirmed', upstream: 'confirmed' } });
+      const serialized = JSON.stringify(logged.mock.calls);
+      expect(serialized).toContain(result.body.requestId);
+      expect(serialized).toContain('XX000');
+      expect(serialized).toContain('session_lookup');
+      expect(serialized + JSON.stringify(result.body)).not.toMatch(/canary|SELECT|private_table|stack/);
+    } finally { logged.mockRestore(); }
+  });
+});

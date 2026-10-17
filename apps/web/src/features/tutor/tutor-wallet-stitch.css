@@ -1,0 +1,52 @@
+.tutor-stitch .tutor-wallet-stitch { display:grid; gap:24px; }
+.tutor-stitch .tutor-wallet-demo { display:flex; gap:8px; align-items:flex-start; margin:0; font-size:12px; line-height:1.6; color:var(--on-surface-variant); }
+.tutor-stitch .tutor-wallet-demo svg { flex-shrink:0; margin-top:2px; }
+.tutor-stitch .tutor-wallet-balances { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.tutor-stitch .tutor-wallet-balance { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:24px; border-radius:24px; background:#fff; gap:12px; }
+.tutor-stitch .tutor-wallet-balance--primary { background:linear-gradient(135deg,#3525cd,#6659ef); color:#fff; box-shadow:0 8px 24px #4f46e52a; }
+.tutor-stitch .tutor-wallet-balance > p { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; font-size:12px; font-weight:600; }
+.tutor-stitch .tutor-wallet-balance > p > span { padding:3px 8px; border-radius:99px; background:#ffffff29; font-size:10px; }
+.tutor-stitch .tutor-wallet-balance > p > .tutor-wallet-amber { background:#ffddb8; color:#684000; }
+.tutor-stitch .tutor-wallet-balance > strong { font-size:clamp(26px,2.4vw,36px); line-height:1.2; font-weight:800; letter-spacing:-1px; overflow-wrap:anywhere; }
+.tutor-stitch .tutor-wallet-balance--primary > strong { color:#fff; }
+.tutor-stitch .tutor-wallet-balance > small { line-height:1.6; font-size:12px; }
+.tutor-stitch .tutor-wallet-balance > .tutor-stitch-btn { margin-top:auto; font-size:12px; white-space:normal; }
+.tutor-stitch .tutor-wallet-card-note { display:flex; align-items:flex-start; gap:8px; padding:12px; width:100%; margin-top:auto; border-radius:12px; background:#f2f3ff; color:#464555; font-size:11px; line-height:1.6; }
+.tutor-stitch .tutor-wallet-card-note svg { flex-shrink:0; }
+.tutor-stitch .tutor-wallet-columns { display:grid; grid-template-columns:minmax(0,2.1fr) minmax(260px,1fr); gap:24px; align-items:start; }
+.tutor-stitch .tutor-wallet-main,.tutor-stitch .tutor-wallet-aside { display:grid; gap:24px; min-width:0; }
+.tutor-stitch .tutor-wallet-section-head { display:flex; align-items:start; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.tutor-stitch .tutor-wallet-section-head h2,.tutor-stitch .tutor-wallet-aside h2 { font-size:18px; line-height:1.5; margin:0; font-weight:700; }
+.tutor-stitch .tutor-wallet-section-head p { margin:4px 0 0; color:#464555; font-size:12px; line-height:1.6; }
+.tutor-stitch .tutor-wallet-section-head > span { display:flex; align-items:center; gap:6px; font-size:11px; color:#464555; }
+.tutor-stitch .tutor-wallet-section-head i { width:8px; height:8px; border-radius:50%; background:#4f46e5; }
+.tutor-stitch .tutor-wallet-chart > svg { display:block; width:100%; height:auto; margin-block:18px; }
+.tutor-stitch .tutor-wallet-filters { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0; }
+.tutor-stitch .tutor-wallet-filters button { border:0; padding:8px 12px; border-radius:99px; background:#f2f3ff; font:inherit; font-size:11px; color:#464555; cursor:pointer; }
+.tutor-stitch .tutor-wallet-filters button[aria-pressed=true] { background:#3525cd; color:#fff; }
+.tutor-stitch .tutor-wallet-ledger { margin:0; padding:0; list-style:none; }
+.tutor-stitch .tutor-wallet-ledger li { display:flex; align-items:center; gap:14px; padding:16px 0; border-bottom:1px solid #f2f3ff; }
+.tutor-stitch .tutor-wallet-tx-icon { flex-shrink:0; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; color:#005338; background:#d9fbed; }
+.tutor-stitch .tutor-wallet-tx-icon.is-outgoing { color:#ba1a1a; background:#ffdad6; }
+.tutor-stitch .tutor-wallet-ledger li > div { min-width:0; }
+.tutor-stitch .tutor-wallet-ledger strong { font-size:12px; }
+.tutor-stitch .tutor-wallet-ledger p { font-size:11px; color:#464555; margin:5px 0; overflow-wrap:anywhere; }
+.tutor-stitch .tutor-wallet-ledger small { font-size:10px; color:#464555; }
+.tutor-stitch .tutor-wallet-tx-amount { display:grid; text-align:right; margin-left:auto; flex-shrink:0; gap:6px; }
+.tutor-stitch .tutor-wallet-tx-amount strong { color:#005338; white-space:nowrap; }
+.tutor-stitch .tutor-wallet-tx-amount strong.is-outgoing { color:#ba1a1a; }
+.tutor-stitch .tutor-wallet-empty { padding:24px 0; font-size:13px; color:#464555; }
+.tutor-stitch .tutor-wallet-bank h2,.tutor-stitch .tutor-wallet-notice h2,.tutor-stitch .tutor-wallet-support h2 { display:flex; align-items:center; gap:8px; }
+.tutor-stitch .tutor-wallet-bank-card { display:grid; gap:20px; background:#131b2e; color:white; padding:20px; border-radius:20px; margin-top:18px; }
+.tutor-stitch .tutor-wallet-bank-card > span { display:flex; gap:8px; align-items:center; font-size:12px; }
+.tutor-stitch .tutor-wallet-bank-card strong { font-size:20px; letter-spacing:2px; }
+.tutor-stitch .tutor-wallet-bank-card small { font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
+.tutor-stitch .tutor-wallet-aside p { font-size:12px; color:#464555; line-height:1.8; }
+.tutor-stitch .tutor-wallet-aside .tutor-stitch-btn { width:100%; font-size:11px; white-space:normal; }
+.tutor-stitch .tutor-wallet-notice { padding:24px; border-radius:24px; background:#eaedff; }
+.tutor-stitch .tutor-wallet-support a { color:#3525cd; font-weight:700; font-size:12px; }
+.tutor-stitch .tutor-wallet-toast { border-radius:16px; padding:16px; background:#eaedff; color:#3525cd; font-size:13px; }
+.tutor-stitch.tutor-wallet-dialog { min-height:0; padding:24px; max-height:calc(100dvh - 32px); overflow:auto; }
+.tutor-stitch.tutor-wallet-dialog .tutor-wallet-demo { margin-bottom:16px; }
+@media(max-width:1024px) { .tutor-stitch .tutor-wallet-balances { gap:12px; } .tutor-stitch .tutor-wallet-balance { padding:18px; } .tutor-stitch .tutor-wallet-columns { grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr); } }
+@media(max-width:767px) { .tutor-stitch .tutor-wallet-balances,.tutor-stitch .tutor-wallet-columns { grid-template-columns:minmax(0,1fr); } .tutor-stitch .tutor-wallet-ledger li { flex-wrap:wrap; } .tutor-stitch .tutor-wallet-ledger li > div:not(.tutor-wallet-tx-amount) { flex:1; } .tutor-stitch .tutor-wallet-tx-amount { width:100%; padding-left:56px; text-align:left; } .tutor-stitch .tutor-wallet-balance > strong { font-size:32px; } }

@@ -59,7 +59,7 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
 
   function api(who: Actor, method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string, body?: Record<string, unknown>) {
     const req = request(app.getHttpServer())[method](`/api/${path}`).set('Authorization', `Bearer ${who.token}`);
-    return body === undefined ? req : req.send(method === 'post' && ['classes', 'tutors/me/offerings', 'requests', 'commercial-offers'].includes(path)
+    return body === undefined ? req : req.send(method === 'post' && (['classes', 'tutors/me/offerings', 'requests', 'commercial-offers'].includes(path) || /^classes\/[^/]+\/applications$/.test(path))
       ? { operationId: randomUUID(), ...body } : body);
   }
 
@@ -111,6 +111,8 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
   }, 60000);
 
   afterAll(async () => { if (app) await app.close(); if (admin) await admin.end(); if (backend) await backend.end(); });
+  // Persistent production buckets belong to the isolated case; never weaken admission limits.
+  beforeEach(async () => { await admin.query('DELETE FROM tnm_private.api_rate_limit_buckets'); });
 
   it('runs every current migration verbatim and connects Prisma as a role without bypass, ownership or membership', async () => {
     const dir = new URL('../../../supabase/migrations/', import.meta.url);
@@ -279,7 +281,8 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
     }).expect(200);
     expect(correction.body.identityCorrection.status).toBe('pending');
     await api(tutor, 'post', 'tutors/me/subjects', { subjectId }).expect(201);
-    await api(tutor, 'patch', `tutors/me/subjects/${subjectId}`, {}).expect(200);
+    const noOp = await api(tutor, 'patch', `tutors/me/subjects/${subjectId}`, {}).expect(400);
+    expect(noOp.body.code).toBe('EMPTY_TUTOR_SUBJECT_UPDATE');
     await api(tutor, 'delete', `tutors/me/subjects/${subjectId}`).expect(204);
     await api(learner, 'get', 'tutors/me/profile').expect(403);
     expect((await admin.query('SELECT identity_verification_status FROM public.users WHERE id=$1', [tutor.userId])).rows[0].identity_verification_status).toBe('verified');

@@ -76,6 +76,12 @@ export class CsrfService {
     };
   }
 
+  reuse(nonce: unknown, binding: CsrfBinding): string | undefined {
+    if (typeof nonce !== 'string' || nonce.length > 200) return undefined;
+    const token = this.sign(nonce, binding);
+    return this.verify(nonce, token, binding) ? token : undefined;
+  }
+
   verify(
     nonce: unknown,
     token: unknown,

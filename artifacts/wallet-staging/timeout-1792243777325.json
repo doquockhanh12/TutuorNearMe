@@ -1,0 +1,94 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "checks": [
+    {
+      "path": "auth/csrf",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "81fd4b45-ac25-4293-ac07-2a86b41541dd"
+    },
+    {
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "d229ce40-c965-424a-a2f8-c5176bf38c31"
+    },
+    {
+      "path": "wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "fb2ce07b-7781-49eb-a0e3-8875b0aedc4f"
+    },
+    {
+      "path": "payments/intents",
+      "expected": 201,
+      "actual": 201,
+      "result": "PASS",
+      "requestId": "8d1fca94-53e0-4b97-b16a-47463e66279c"
+    },
+    {
+      "path": "payments/7fde7aeb-d250-49eb-af7a-3fde5f6bc04c/process",
+      "expected": 503,
+      "actual": 503,
+      "result": "PASS",
+      "code": "SANDBOX_PROVIDER_DELIVERY_PENDING",
+      "requestId": "817214d8-590e-4c74-8b09-84762ccea65d"
+    },
+    {
+      "path": "payments/7fde7aeb-d250-49eb-af7a-3fde5f6bc04c",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "e86ba9d9-ea4f-4eed-90b8-288fe274c079"
+    },
+    {
+      "path": "wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "bb34ab3a-02bf-4ade-8c55-fa66406dfc15"
+    },
+    {
+      "path": "payments/7fde7aeb-d250-49eb-af7a-3fde5f6bc04c/process",
+      "expected": 201,
+      "actual": 201,
+      "result": "PASS",
+      "requestId": "4e0996e6-34e4-460f-9517-380383edf8cd"
+    },
+    {
+      "path": "wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "ee5adea2-148b-4c2c-8206-1fd1ca35ff42"
+    },
+    {
+      "label": "Provider continues after callback deadline; retry never credits twice",
+      "result": "PASS"
+    },
+    {
+      "path": "payments/7fde7aeb-d250-49eb-af7a-3fde5f6bc04c/refund-request",
+      "expected": 201,
+      "actual": 201,
+      "result": "PASS",
+      "requestId": "2bd6560d-d7d2-4469-9920-05e35a5ff399"
+    },
+    {
+      "path": "wallet/me",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS",
+      "requestId": "ae5f8dec-424e-4551-b109-2c2b55b31f45"
+    },
+    {
+      "path": "auth/logout",
+      "expected": 204,
+      "actual": 204,
+      "result": "PASS",
+      "requestId": "1043708b-4301-4881-af32-c2ece0ce79c9"
+    }
+  ]
+}

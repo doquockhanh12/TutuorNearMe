@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-10-15T11:40:40.998Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    }
+  ]
+}

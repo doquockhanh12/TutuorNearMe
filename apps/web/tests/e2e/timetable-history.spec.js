@@ -19,7 +19,7 @@ test('SCHED-005 approved cleanup keeps Thursday English and Friday IELTS across 
   delete setup.state.appliedDemoCleanups;
   await resetDemo(page, setup);
   await login(page, 'giabao', '/tutor/timetable');
-  await expect(page.getByRole('heading', { name: 'Lịch dạy học & Khiên An Toàn', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Thời Khóa Biểu Giảng Dạy', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Toán lớp 8 Phụ huynh bé An 2026-10-01/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Toán lớp 8 Phụ huynh bé An 2026-09-29/ })).toBeVisible();
   await page.getByRole('button', { name: /Tiếng Anh Nguyễn Minh Anh.*2026-10-01/ }).click();
@@ -33,14 +33,14 @@ test('SCHED-005 approved cleanup keeps Thursday English and Friday IELTS across 
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('approved-demo-cleanup.png'), fullPage: true });
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Lịch dạy học & Khiên An Toàn', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Thời Khóa Biểu Giảng Dạy', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Toán lớp 8 Phụ huynh bé An 2026-10-01/ })).toHaveCount(0);
 });
 
 test('SCHED-003 restoring the previous demo week cuts IELTS out of saved Friday availability', async ({ page }) => {
   await resetDemo(page, legacyWeek());
   await login(page, 'giabao', '/tutor/timetable');
-  await expect(page.getByRole('heading', { name: 'Lịch dạy học & Khiên An Toàn', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Thời Khóa Biểu Giảng Dạy', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 18:15–22:00', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 18:15–19:00', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lịch rảnh 2026-10-02 19:45–22:00', exact: true })).toBeVisible();

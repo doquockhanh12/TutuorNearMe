@@ -1,0 +1,248 @@
+{
+  "projectId": "16580336374153964739",
+  "checkedAt": "2026-10-14T20:50:14.106Z",
+  "screenList": [
+    {
+      "name": "projects/16580336374153964739/screens/d901efab68d249cd86aa3332621f7d04",
+      "title": "Ví của tôi & Quản lý chi tiêu học tập - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/05ffdabab6ba4f62a8f8cacdd1cbf67b",
+      "title": "Ví Thu Nhập & Đối Soát Học Phí Gia Sư - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/15e23f9d9d934840a6020749ee3ed12c",
+      "title": "Quản Lý Lớp Dạy Của Gia Sư - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/6ebc25e0cdac4175a62bf0813fb1f58a",
+      "title": "Lớp học của tôi - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/f0fd5c8a450341fcb056e4ec9fbf7282",
+      "title": "Thời khóa biểu học viên - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/3714783915157843455",
+      "title": "image.png"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/2ca5ed60fd774f3d9802c4d46d8188a6",
+      "title": "Thời Khóa Biểu & Quản Lý Lịch Rảnh Gia Sư - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/8a12a4e9b720439a9c85d5470f28cc6c",
+      "title": "Đăng Tin Tìm Gia Sư & Tạo Lớp Học Mới - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/4619cf7aa20d4b69b077929d3edd34e0",
+      "title": "Tìm Gia Sư & Bộ Lọc Bán Kính - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/916dff22ddae4114a73a7510b56c021a",
+      "title": "Chi Tiết Hồ Sơ Gia Sư - Video Giới Thiệu & Hình Thức Học - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/9f833054fc924adb9f639a7296c828d4",
+      "title": "Hộp Thư Tin Nhắn & Trao Đổi Lớp Học - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/d5488148dc874576bcd8bf19b3bf515c",
+      "title": "Chi Tiết Lớp Học - Toán 9 Ôn Thi Tuyển Sinh - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/866aed5ebb704a1f918d5404a1b5c4a6",
+      "title": "Tìm Lớp Mới Đang Tuyển Gia Sư - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/372889455248351157",
+      "title": "Chi Tiết Hồ Sơ Gia Sư - Video Giới Thiệu & Hình Thức Học - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/65a823f309d54d5399965afb09cd742f",
+      "title": "Tutor Dashboard & Quản Lý Hồ Sơ Cá Nhân - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/498c3f90e5dd43748e52aaa5ccfa9b8f",
+      "title": "Hộp Thư Tin Nhắn & Trao Đổi Lớp Học - Cổng Gia Sư TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/37e94e1222af44d68513e3aa79a7b6ad",
+      "title": "Tutor Dashboard - Tổng Quan Hoạt Động Gia Sư - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/66f84d22b0434ca38e7a303bdf3fa898",
+      "title": "Chi Tiết Lớp Học - Quản Lý & Chấm Bài Tập Về Nhà - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/dc8420dfd005491a9471799be58163a7",
+      "title": "Quản Lý Hồ Sơ Gia Sư & Danh Sách Lớp Dạy - TutorNearMe"
+    },
+    {
+      "name": "projects/16580336374153964739/screens/d7898bdd0a014566b861d50be60e484b",
+      "title": "Chi Tiết Hồ Sơ Gia Sư - Profile Gốc & Lịch Sử Lớp Học"
+    }
+  ],
+  "screens": [
+    {
+      "deviceType": "DESKTOP",
+      "height": "3758",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGI2MmZiNzE2ZTAwMjJkNTc1NjlkMTljMWNjEgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/6565683829207211866"
+      },
+      "name": "projects/16580336374153964739/screens/05ffdabab6ba4f62a8f8cacdd1cbf67b",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1VRTb2q6HCDteAdlsvHwJsLzWgco8SZl3aehqhqPL-1RZugshNB7X49w4Sxe92RZ1r5SBw1KBecDJ4MTRhh3C2bwMSrd1uGMoNHuqfLkpr0spZUH3khyqV55BitNby5fOT1n2QyUljmbm4kHdFE_eXLciqVyH6mQFIAiQIycotoryF0ffVIUUTpco1h_kyXQLYU8bl8XyW-FC6j6Y0FZyF0D5HJ6zbY47q8V2meZS28hF58gUGDfYxjQZlG",
+        "name": "projects/16580336374153964739/screens/05ffdabab6ba4f62a8f8cacdd1cbf67b/fileEntries/screenshot"
+      },
+      "title": "Ví Thu Nhập & Đối Soát Học Phí Gia Sư - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "5822",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGJlZTliN2MwNDQwN2UwMDQ0YzFhMjE3Y2QxEgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/screens/15e23f9d9d934840a6020749ee3ed12c/fileEntries/html"
+      },
+      "name": "projects/16580336374153964739/screens/15e23f9d9d934840a6020749ee3ed12c",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1VSVDWACX4a7lvH4gRme_55pP03BpecZo7BFPxiPsYjdyhIMqQQOgfLiUs_JJ-C4fIXc_huqcMmgUgDDY9FiIOvXOfcjPDKhT6XeU26yrouVmPsdUSl3_ErLsMq5TqNJdCqGqiVnIVnNh32XM-2X1-o8syi1Bxu6pSuS-GNEBaEdpEh6H8NkInNIkPSZP9qiVe2ITqq9W6af-Gw39bbJyMKa4anqBSKIcOK2xCRQnIKjsXy-ix3nUaieNp5",
+        "name": "projects/16580336374153964739/screens/15e23f9d9d934840a6020749ee3ed12c/fileEntries/screenshot"
+      },
+      "title": "Quản Lý Lớp Dạy Của Gia Sư - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "3896",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGJlZjQzNDlkOWMwMWE2MTQ0MjA2MmVjYzY1EgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/7277563143217047598"
+      },
+      "name": "projects/16580336374153964739/screens/2ca5ed60fd774f3d9802c4d46d8188a6",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1Ws3Btmz1T5_wvtLfaFV40OQYrYvVpsE80j2TSydn7C-tPOVlA2fwH3V1vimW3IVeklC008zkT7-N9DwmRrs3jR1kVSBGu1FvEa3Nho7iSwBCPtTTfIoOCPTZBIOPDCcqf7piqdTIDrJgk5E9ni8nZuuoc0nne5y4ShBylobsQbcXvXozmubA5tXsVr-ZhYycRcxPrfosOSk4QnRbVN1ADhCbgZkiyO_JnkcjTZYwpneHULZgiN6u1wWLtF",
+        "name": "projects/16580336374153964739/screens/2ca5ed60fd774f3d9802c4d46d8188a6/fileEntries/screenshot"
+      },
+      "title": "Thời Khóa Biểu & Quản Lý Lịch Rảnh Gia Sư - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "4978",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGI2OGQ2OTBiOTAwNGVhYjcwMDk4MTY4MGQ4EgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/screens/866aed5ebb704a1f918d5404a1b5c4a6/fileEntries/html"
+      },
+      "name": "projects/16580336374153964739/screens/866aed5ebb704a1f918d5404a1b5c4a6",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1XAqyxhQJkztUKYYN0XpfLRfp3-ohYGI3MtZwIYcLV1dVEWhwx5U3ju7zskQY5FgC9hzCmCapPWIbCQbKJX_VPdQqH3qWx8YGqDU9uASEMKBiW7jgdHhliAf6DQqfosw4UecAY0GYxXWMcThSa-8KYU3_4bt2KoI8A7ApHCxMNupBnjA8HDMlIrKaUDU0bwS6i2wLWOXyWsybH7dQdjiSdwJEkmObGdiZ6ru8dQyRiHzj9pR_iuh5f4gHM",
+        "name": "projects/16580336374153964739/screens/866aed5ebb704a1f918d5404a1b5c4a6/fileEntries/screenshot"
+      },
+      "title": "Tìm Lớp Mới Đang Tuyển Gia Sư - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "5700",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGExMGFmMjc3ZDQwMzMyYzBlZDg0MzFlN2QwEgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/9498777892986930478"
+      },
+      "name": "projects/16580336374153964739/screens/65a823f309d54d5399965afb09cd742f",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1Vc3qSHPQJjSdh4jMkYp0JwI0RlPQCCsEIBNww_JMexdI4OSmxnbHHxGD1hZD3gPUhk1yWK121OjxvOIT3ZhZB5I74XfnbrBrp30o1pUHbITz5o4IKifl1vHQkYEqWAF31JjkfiNvYgFoPFGVGFquuY-gSno9kPI-NAv8Bj8lsIDZ0e75PZzA8k-5RS0zoNk2Zf3X9qQy3M_h1JRQaJRppuXNyID7BFJAhQ3Pxx8PdTvCDdknU_2zyLssr1",
+        "name": "projects/16580336374153964739/files/9567493290194851221"
+      },
+      "title": "Tutor Dashboard & Quản Lý Hồ Sơ Cá Nhân - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "2248",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGM5MDJjYmU4YTIwMjJkNmI0NGYxMmY4YmRlEgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/17703975373666768860"
+      },
+      "name": "projects/16580336374153964739/screens/498c3f90e5dd43748e52aaa5ccfa9b8f",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1VKfM3aewY28eL54JpvfYkX1x8AVszx0TX77-3qIBuJiJMsr5qbt4VC_R-W9ZgYWyZwQ1i5K61OB4tS5JayYEIww2AKGR-LnDTfvO6kGdO6PMdNUuNsvLClE18U32kNCvUXbJqOMkbO-nx8LHbBdnN4laU-aBLn5b3jjX3MAAHCAukPTNQ3oA5L3BXgNyEHNmhIPCfu2gkhn2vQoh0Vn8lQlxp5Edpmm9jghbI4oHGnRmAp0BAEb_nR7scQ",
+        "name": "projects/16580336374153964739/files/3006620831606512195"
+      },
+      "title": "Hộp Thư Tin Nhắn & Trao Đổi Lớp Học - Cổng Gia Sư TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "4192",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGI2MmY5ZjI0MGUwMzMyYzBlZDg0MzFlN2QwEgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/16964462694120960857"
+      },
+      "name": "projects/16580336374153964739/screens/37e94e1222af44d68513e3aa79a7b6ad",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1VEjUDDTNJzUpoYMQXV9gBfG8xF8saRg1ORDuvyqH-B_Gul2Ygu7XdlGiJgjVvfv0-kEPrIl_50lkSSs6H5DBL5mfvHWx5D96x9fKZ0fO-VfMhO3xfY8Vy4wuvVXgfw_yPfYf9xPkxP1aTKMnWjYXx6ZWGsri6AX2tZBVr5biJvAJjGAJxUiBARdFJQBsTQmumJ0dk4alpy5HA6jqRFy3MrzWsmbWyvM4r5KA3_RE-xDTDdrcEt4_rlNyeF",
+        "name": "projects/16580336374153964739/screens/37e94e1222af44d68513e3aa79a7b6ad/fileEntries/screenshot"
+      },
+      "title": "Tutor Dashboard - Tổng Quan Hoạt Động Gia Sư - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "4472",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGNhNGI1ZWRiOTIwNzc5YTQzNGNlMDI1MWE1EgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/5145993414426588416"
+      },
+      "name": "projects/16580336374153964739/screens/66f84d22b0434ca38e7a303bdf3fa898",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1UemrgjnYpD7g1OKVOxlUjFy0vsAemdKHPD3oka2Vm0DGTzo76o3MXtp_8BogLN-WMONNV2rN8xim9j_ROToJv6aOBixsgOuXrie6AgOKZROBHZQ0XNmnGKQ8DdPsCgfnEa5PUFHzh--ZwCV0w-eHZGDI31eRv_0PMfIXxK7vraFsjUG2r77eDwM591LUOKTONspSGDw5n6ccc-SHwAU7agvruZxV4zFGrKMA0BS5qlSO9vY2qFduhCjmc",
+        "name": "projects/16580336374153964739/files/3303444547017990187"
+      },
+      "title": "Chi Tiết Lớp Học - Quản Lý & Chấm Bài Tập Về Nhà - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "5366",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGM4OTU5ZWI1NmUwNTc2MDI1YWQ0MWFhZTU3EgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/16538037360793282007"
+      },
+      "name": "projects/16580336374153964739/screens/dc8420dfd005491a9471799be58163a7",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1WjE0z79A1tk7TmNWPigNh8V6-PYczL1vwARe2jEkMpiOTOVb0E0TqvuovPDlTmci5Jh0PmRruS_kaO51JIpgDUFPuBwca25oQaIfxnniLSCvr-feSUUkssqUPP1mnzkcHu-dLfvra-8cuK34LGNveGVR8bsfLQNXlne1iuiru9WCIzms-LwmujoznkZrG57Rdtvy38gcO4jOZWtkWvDziNge08eArHdmxNyw-XSxyCWiBmqHzgCLjpQh0",
+        "name": "projects/16580336374153964739/files/13290082537777847095"
+      },
+      "title": "Quản Lý Hồ Sơ Gia Sư & Danh Sách Lớp Dạy - TutorNearMe",
+      "width": "2560"
+    },
+    {
+      "deviceType": "DESKTOP",
+      "height": "6732",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZGEwZDJhOTQwNTUwOTEwNGY3MGU2MGNlZjQzEgsSBxDTtIbPogwYAZIBJAoKcHJvamVjdF9pZBIWQhQxNjU4MDMzNjM3NDE1Mzk2NDczOQ&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/16580336374153964739/files/17287467217980104486"
+      },
+      "name": "projects/16580336374153964739/screens/d7898bdd0a014566b861d50be60e484b",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1Wc5uhBYRNXZC1000zSpssUhJDA-twHGasniUR0yVfAu4zQlUWKbYkUUQfPlPCBM9phIS00DY0tL-YCxe0LRsyQ0qKLF8XauvGVZX-3kuPTlabGsmGbNL_Jml6fjPlwMS8qD4QzApTWN_OAOLU-JgSBKtup24GzdLMAi5IT1PhDk481tK_a_nNQibZdHYRcR5YDc4y66MOVD0BP8pJCCPp2Ch-bYocngV348IkySHzrjr7dHFCD6XmuKN-k",
+        "name": "projects/16580336374153964739/files/18154670614333022980"
+      },
+      "title": "Chi Tiết Hồ Sơ Gia Sư - Profile Gốc & Lịch Sử Lớp Học",
+      "width": "2560"
+    }
+  ]
+}

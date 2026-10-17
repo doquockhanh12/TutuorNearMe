@@ -1,0 +1,95 @@
+{
+  "projectId": "16580336374153964739",
+  "scope": "Tutor frontend only",
+  "authority": "Current Stitch HTML and screenshots; user-pinned visuals override old DESIGN.md",
+  "tokens": {
+    "font": "Plus Jakarta Sans",
+    "primary": "#3525cd",
+    "primaryContainer": "#4f46e5",
+    "background": "#faf8ff",
+    "surface": "#faf8ff",
+    "surfaceLow": "#f2f3ff",
+    "surfaceContainer": "#eaedff",
+    "ink": "#131b2e",
+    "muted": "#464555",
+    "amber": "#fea619",
+    "green": "#005338",
+    "cardRadius": 32,
+    "heroRadius": 48,
+    "surfaceLowest": "#ffffff"
+  },
+  "viewports": [
+    1440,
+    1024,
+    390,
+    320
+  ],
+  "constraints": [
+    "Preserve dirty work and existing local demo state",
+    "No backend/Learner/Admin/Auth/mobile edits",
+    "No Stitch mutation, Cloud writes, commit, push or deployment",
+    "Do not invent KYC, bank, coordinates, homework grades or realtime integration"
+  ],
+  "screens": [
+    {
+      "id": "37e94e1222af44d68513e3aa79a7b6ad",
+      "name": "Dashboard",
+      "route": "/tutor/dashboard",
+      "file": "TutorDashboard.jsx"
+    },
+    {
+      "id": "dc8420dfd005491a9471799be58163a7",
+      "name": "Edit profile",
+      "route": "/tutor/profile",
+      "file": "TutorPages.jsx"
+    },
+    {
+      "id": "d7898bdd0a014566b861d50be60e484b",
+      "name": "Profile preview and history",
+      "route": "/tutor/profile?view=preview",
+      "file": "TutorPages.jsx"
+    },
+    {
+      "id": "65a823f309d54d5399965afb09cd742f",
+      "name": "Combined older dashboard/profile variant",
+      "route": "Superseded by dedicated dashboard and profile",
+      "file": "TutorDashboard.jsx + TutorPages.jsx"
+    },
+    {
+      "id": "866aed5ebb704a1f918d5404a1b5c4a6",
+      "name": "Search recruiting classes",
+      "route": "/tutor/find-students",
+      "file": "TutorClassSearch.jsx"
+    },
+    {
+      "id": "15e23f9d9d934840a6020749ee3ed12c",
+      "name": "Teaching classes",
+      "route": "/tutor/classes",
+      "file": "TutorClasses.jsx"
+    },
+    {
+      "id": "66f84d22b0434ca38e7a303bdf3fa898",
+      "name": "Class detail/homework",
+      "route": "/tutor/classes/:id",
+      "file": "TutorClassDetail.jsx"
+    },
+    {
+      "id": "2ca5ed60fd774f3d9802c4d46d8188a6",
+      "name": "Timetable/availability",
+      "route": "/tutor/timetable",
+      "file": "TutorTimetable.jsx"
+    },
+    {
+      "id": "05ffdabab6ba4f62a8f8cacdd1cbf67b",
+      "name": "Wallet",
+      "route": "/tutor/wallet",
+      "file": "TutorWallet.jsx"
+    },
+    {
+      "id": "498c3f90e5dd43748e52aaa5ccfa9b8f",
+      "name": "Messages",
+      "route": "/messages (Tutor branch)",
+      "file": "features/chat/MessagesPage.jsx"
+    }
+  ]
+}

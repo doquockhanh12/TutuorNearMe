@@ -1,0 +1,121 @@
+import { apiClient } from '../../api/client.js';
+import { tutorPages, calendarSlot, offeringView, tutorMutation, retryOperation } from '../../api/tutor.js';
+import { currentWeek, financeView } from '../../api/page.js';
+
+const feeNumber = value => {
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) ? amount : null;
+};
+const formatLabel = value => value === 'online' ? 'Online' : 'Tại nhà';
+
+export async function loadTutorDomain(user, options = {}) {
+  const path = options.path || '/tutor/dashboard', queries = options.queries || {};
+  const dashboard = path === '/tutor/dashboard', profilePage = path === '/tutor/profile';
+  const timeline = path === '/tutor/timetable', classes = path.startsWith('/tutor/classes');
+  const classTab = queries.view?.tab || 'all';
+  const marketplace = path === '/tutor/find-students';
+  const applicationTab = marketplace && new URLSearchParams(options.search).get('tab') === 'applications';
+  const income = financeView(path, options.search) === 'income';
+  const blank = { ok: true, data: [] };
+  const single = async endpoint => { const result = await apiClient(endpoint); return result.ok ? { ...result, data: [result.data] } : result; };
+  const availabilityWindow = options.availabilityWindow || (timeline && queries.lessons?.from && queries.lessons?.to
+    ? { from: queries.lessons.from, to: queries.lessons.to } : currentWeek());
+  const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+  const nextMonth = new Date(month); nextMonth.setMonth(nextMonth.getMonth() + 1);
+  const lessonParams = income ? { status: 'completed', from: month.toISOString(), to: new Date(nextMonth - 1).toISOString(), summary: 'income' }
+    : timeline ? availabilityWindow : classes && path !== '/tutor/classes' ? { relationshipId: path.split('/').at(-1), order: 'asc' }
+    : dashboard ? { from: new Date().toISOString(), order: 'asc', limit: 5, summary: 'income' } : {};
+  const results = await Promise.all([
+    profilePage || dashboard ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
+    /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classes && ['all','requests'].includes(classTab) ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
+    timeline || classes && !['requests','applied','created'].includes(classTab) || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
+    marketplace && !applicationTab ? tutorPages('/api/classes', queries.classes) : blank,
+    applicationTab || classes && ['all','applied'].includes(classTab) ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
+    timeline ? apiClient(`/api/tutors/me/availability?${new URLSearchParams({ from: availabilityWindow.from, to: availabilityWindow.to })}`) : { ok: true, data: { slots: [] } },
+    marketplace || profilePage ? apiClient('/api/catalog/disciplines') : blank,
+    marketplace || profilePage ? apiClient('/api/catalog/education-levels') : blank,
+  ]);
+  const [profileResult, requestResult, lessonResult, classResult, applicationResult, offeringsResult, slotsResult, disciplinesResult, levelsResult] = results;
+  const profile = profileResult.ok ? profileResult.data : null;
+  const tutorId = profile?.id || user.tutorId;
+  const subjects = disciplinesResult.ok ? disciplinesResult.data : [];
+  const educationLevels = levelsResult.ok ? levelsResult.data.filter(level => level.is_selectable) : [];
+  const subject = id => subjects.find(item => item.id === id)?.name || '';
+  const requests = (requestResult.ok ? requestResult.data : []).map(row => ({ ...row, tutorId: row.tutor_id,
+    learnerId: row.learner_id, learner: row.users?.display_name || 'Người học', subject: row.disciplines?.name || '',
+    area: '', mode: formatLabel(row.request_formats?.[0]?.format), sessionFee: feeNumber(row.fee_per_session_minor),
+    feePerSessionMinor: row.fee_per_session_minor, received: row.created_at,
+    proposals: (row.request_schedule_slots || []).map(slot => calendarSlot(slot, row.tutor_id)),
+    notes: row.goal || '', goal: row.goal || '', duration: row.request_schedule_slots?.[0] ? Math.round((new Date(row.request_schedule_slots[0].ends_at)-new Date(row.request_schedule_slots[0].starts_at))/60000) : null }));
+  const lessons = (lessonResult.ok ? lessonResult.data : []).map(row => ({ ...row, ...calendarSlot(row, row.tutor_id),
+    requestId: row.request_id, learnerId: row.learner_id, learner: row.users?.display_name || 'Người học',
+    subject: row.learning_title_snapshot || row.subjects?.name || row.disciplines?.name || 'Buổi học',
+    sessionFee: feeNumber(row.fee_per_session_minor), feePerSessionMinor: row.fee_per_session_minor,
+    status: row.status === 'scheduled' ? 'confirmed' : row.status, format: formatLabel(row.format),
+    place: row.format === 'online' ? 'Online' : typeof row.address_snapshot === 'string' ? row.address_snapshot : '',
+    meetingUrl: row.meeting_url, notes: '', notesRevision: null }));
+  const rawClasses = [...(classResult.ok ? classResult.data : []), ...(applicationResult.ok ? applicationResult.data.flatMap(row=>row.classPost ? [row.classPost] : []) : [])];
+  const classPosts = rawClasses.map(row => ({ ...row, subject: row.disciplines?.name || subject(row.discipline_id),
+    grade: (row.class_post_education_levels || []).map(level => level.education_levels.name).join(', '),
+    learningGoal: row.learning_goal, budgetMode: 'fixed', budgetAmount: feeNumber(row.feePerSessionMinor),
+    feePerSessionMinor: row.feePerSessionMinor, format: formatLabel(row.format), location: '',
+    moderationStatus: row.moderation_status, createdAt: row.created_at, scheduleDesc: (row.class_post_schedule_slots || []).map(slot => `${new Date(slot.starts_at).toLocaleString('vi-VN')}–${new Date(slot.ends_at).toLocaleTimeString('vi-VN')}`).join('; '),
+    slots: (row.class_post_schedule_slots || []).map(slot => calendarSlot(slot, tutorId)),
+    sessionMinutes: row.session_minutes }));
+  const proposals = (applicationResult.ok ? applicationResult.data : []).map(row => ({ ...row,
+    tutorId: user.id, classPostId: row.class_post_id, coverNote: row.cover_note,
+    proposedFee: feeNumber(row.proposed_fee_minor), submittedAt: row.submitted_at,
+    status: row.status === 'submitted' ? 'pending' : row.status }));
+  const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
+  return { tutorId, tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
+    tutorOfferings: (offeringsResult.ok ? offeringsResult.data : []).map(offeringView),
+    availabilityMeta: { ...availabilityWindow, revision: slotsResult.data?.availability_revision },
+    availability: (slotsResult.ok ? slotsResult.data.slots : []).filter(slot => slot.status === 'available').map(slot => calendarSlot(slot, tutorId)),
+    profiles: profile ? [{ id: tutorId, accountId: user.id, name: profile.users_tutor_profiles_user_idTousers?.display_name || user.fullName,
+      subjects: profile.tutor_subjects.map(item => item.subjects.name), levels: profile.tutor_levels.map(item => item.education_levels.name),
+      location: profile.user_addresses?.[0]?.address_line || profile.user_addresses?.address_line || '', intro: profile.bio || '',
+      university: profile.university || '', approach: profile.teaching_approach || '',
+      moderationStatus: profile.moderation_status, identityVerificationStatus: (user.identityStatus || user.kycStatus || user.identityVerificationStatus), verified: (user.identityStatus || user.kycStatus || user.identityVerificationStatus) === 'verified',
+      formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
+    settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
+    loadErrors: results.filter(result => !result.ok).map(result => ({ status: result.status, error: result.error })) };
+}
+
+export function createTutorActions({ user, refresh, getState }) {
+  const operation = retryOperation();
+  const mutate = async (path, payload = {}, method) => { const result = await tutorMutation(path, payload, method); if (result.ok) await refresh({ availabilityWindow: getState().availabilityMeta }); return result; };
+  return {
+    changeAvailabilityWindow: (from, to) => refresh({ availabilityWindow: { from, to } }),
+    decide: async (id, status) => {
+      const request = getState().requests.find(item => item.id === id);
+      if (status === 'accepted' && request?.availabilityWarnings?.length && !window.confirm('Chấp nhận sẽ vô hiệu hóa toàn bộ khung lịch rảnh gốc, kể cả phần dài hơn buổi học. Không tự tạo phần dư. Tiếp tục?')) return 'Chưa xác nhận thay đổi lịch rảnh.';
+      const result = await mutate(`requests/${id}/${status === 'accepted' ? 'accept' : 'reject'}`);
+      return result.ok ? '' : result.error;
+    },
+    saveAvailability: async ranges => {
+      const state = getState(); const meta = state.availabilityMeta;
+      if (meta?.revision === undefined) return 'Chưa tải được phiên bản lịch rảnh. Hãy tải lại trang.';
+      const slots = ranges.filter(range => range.tutorId === state.tutorId).map(range => {
+        const start = new Date(`${range.date}T00:00:00`); start.setMinutes(range.start);
+        const end = new Date(`${range.date}T00:00:00`); end.setMinutes(range.end);
+        return { startsAt: start.toISOString(), endsAt: end.toISOString() };
+      }).filter(slot => slot.startsAt >= meta.from && slot.endsAt <= meta.to && new Date(slot.startsAt) > new Date());
+      const result = await mutate('tutors/me/availability', { expectedRevision: meta.revision, from: meta.from, to: meta.to, slots }, 'PUT');
+      return result.ok ? '' : result.error;
+    },
+    saveTutorProfile: async draft => mutate('tutors/me/profile', { displayName: draft.name, bio: draft.bio,
+      educationLevelIds: getState().educationLevels.filter(level => draft.levels.includes(level.name)).map(level => level.id) }, 'PATCH'),
+    setSessionMinutes: async () => ({ error: 'Thời lượng thuộc từng gói môn dạy.' }),
+    submitProposal: async values => operation('apply', values, operationId => mutate(`classes/${values.classPostId}/applications`, { operationId, coverNote: values.coverNote })),
+    withdrawProposal: async id => {
+      const proposal = getState().proposals.find(item => item.id === id);
+      return proposal ? mutate(`classes/${proposal.classPostId}/applications/${id}/withdraw`) : { error: 'Không tìm thấy ứng tuyển.' };
+    },
+    loadLessonNotes: async id => apiClient(`/api/lessons/${id}/notes`),
+    saveLessonNotes: async (id, privateNote, expectedRevision) => {
+      if (expectedRevision === undefined || expectedRevision === null) return { error: 'Chưa tải phiên bản ghi chú. Đóng và mở lại buổi học.' };
+      return operation(`notes:${id}`, { privateNote, expectedRevision }, operationId => mutate(`lessons/${id}/notes`, { operationId, privateNote, expectedRevision }, 'PATCH'));
+    },
+    completeLesson: async (id,input) => operation(`complete:${id}`, input, operationId => mutate(`lessons/${id}/completion-submit`, { ...input,operationId })),
+  };
+}

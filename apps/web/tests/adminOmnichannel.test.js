@@ -12,6 +12,7 @@ import {
   recordAuditLog,
   moderateClassPost,
   processPayoutRequest,
+  requestWalletWithdrawal,
   triggerLessonSOS,
   createClassPost,
 } from '../src/features/domain/demoDomain.js';
@@ -19,6 +20,7 @@ import {
   selectAdminStats,
   selectAdminOverview,
   selectSosAlerts,
+  selectFinancialDisputes,
 } from '../src/features/domain/useAdminDomain.js';
 
 const now = new Date('2026-10-05T08:00:00+07:00');
@@ -141,12 +143,11 @@ test('ADM-OMNI-007: updateDomainSystemSettings applies configuration patches imm
 
   const next = updateDomainSystemSettings(state, {
     platformFeePercent: 12,
-    topRatedFeePercent: 8,
     autoSuspendThreshold: 4,
   });
 
   assert.equal(next.systemSettings.platformFeePercent, 12);
-  assert.equal(next.systemSettings.topRatedFeePercent, 8);
+  assert.equal('topRatedFeePercent' in next.systemSettings, false);
   assert.equal(next.systemSettings.autoSuspendThreshold, 4);
   assert.equal(state.systemSettings.platformFeePercent, 10, 'Original state should not mutate');
 });
@@ -179,13 +180,13 @@ test('ADM-OMNI-008: recordAuditLog captures administrative actions and timestamp
 
 test('ADM-OMNI-009: moderateClassPost approves class post and updates moderationStatus', () => {
   const state = createDemoState(now);
-  // Create a pending class post
+  // New class posts publish immediately without a mandatory Admin approval.
   const res = createClassPost(state, state.users.find(u => u.id === 'demo-learner'), {
     subject: 'Toán 12',
     budgetAmount: 300000,
   });
   let s = res.state;
-  assert.equal(s.classPosts.find(cp => cp.id === res.postId).moderationStatus, 'pending', 'New classes await actual Admin approval');
+  assert.equal(s.classPosts.find(cp => cp.id === res.postId).moderationStatus, 'approved', 'New classes must be visible immediately');
 
   const approvedState = moderateClassPost(s, res.postId, 'approved');
   const post = approvedState.classPosts.find((cp) => cp.id === res.postId);
@@ -203,47 +204,34 @@ test('ADM-OMNI-010: moderateClassPost rejects class post and reflects in state',
 });
 
 // ============================================================================
-// 4. ADMIN FINANCE (PAYOUT APPROVAL & REJECTION)
+// 4. ADMIN FINANCE (DISPUTE-ONLY POST-TRANSACTION OVERSIGHT)
 // ============================================================================
 
-test('ADM-OMNI-011: processPayoutRequest approves payout and updates record status', () => {
+test('ADM-OMNI-011: ordinary withdrawals complete without an Admin approval queue', () => {
   const state = createDemoState(now);
-  const pendingPayout = state.payoutRequests.find((p) => p.status === 'pending');
-  assert.ok(pendingPayout, 'Demo state should contain at least 1 pending payout request');
-
-  const approvedState = processPayoutRequest(state, pendingPayout.id, 'approved', 'Đã chuyển khoản Napas 24/7');
-  const updated = approvedState.payoutRequests.find((p) => p.id === pendingPayout.id);
-
-  assert.equal(updated.status, 'approved');
-  assert.equal(updated.adminNote, 'Đã chuyển khoản Napas 24/7');
-  assert.ok(updated.processedAt, 'Processed timestamp must be set');
+  const result = requestWalletWithdrawal(state, {
+    accountId: 'demo-learner', amount: 120000, ownerName: 'Người học',
+    bankName: 'ACB', accountNumber: '11223344', accountHolder: 'NGUYEN MINH ANH',
+  });
+  assert.equal(result.state.payoutRequests[0].status, 'completed');
+  assert.equal(result.state.payoutRequests[0].transferMode, 'demo_simulation');
+  assert.equal(selectAdminStats(result.state).pendingPayoutsCount, 0);
+  assert.equal(processPayoutRequest(result.state, result.payoutId, 'approved'), result.state,
+    'Admin cannot approve an already completed self-service withdrawal');
 });
 
-test('ADM-OMNI-012: processPayoutRequest rejects payout and restores tutor available balance', () => {
+test('ADM-OMNI-012: Admin financial queue counts only open disputes', () => {
   const state = createDemoState(now);
-  const pendingPayout = state.payoutRequests.find((p) => p.status === 'pending');
-  assert.ok(pendingPayout, 'Pending payout request must exist');
-
-  const tutorId = pendingPayout.tutorId;
-  const initialBalance = state.wallets[tutorId]?.availableBalance || 0;
-
-  const rejectedState = processPayoutRequest(state, pendingPayout.id, 'rejected', 'Sai tên chủ tài khoản ngân hàng');
-  const updated = rejectedState.payoutRequests.find((p) => p.id === pendingPayout.id);
-
-  assert.equal(updated.status, 'rejected');
-  assert.equal(updated.adminNote, 'Sai tên chủ tài khoản ngân hàng');
-
-  const updatedBalance = rejectedState.wallets[tutorId]?.availableBalance || 0;
-  assert.equal(
-    updatedBalance,
-    initialBalance + pendingPayout.amount,
-    'Rejected payout amount must be refunded back to tutor availableBalance'
-  );
-
-  const refundTx = (rejectedState.wallets[tutorId]?.ledger || []).find(
-    (tx) => tx.type === 'payout_rejected_refund' && tx.refId === pendingPayout.id
-  );
-  assert.ok(refundTx, 'Refund ledger transaction must be logged');
+  state.issues = [
+    { id: 'finance-1', category: 'fee_dispute', status: 'new' },
+    { id: 'finance-2', category: 'escrow_dispute', status: 'in_progress' },
+    { id: 'finance-3', category: 'payment_dispute', status: 'resolved' },
+    { id: 'other-1', category: 'attitude', status: 'new' },
+  ];
+  assert.equal(selectFinancialDisputes(state).length, 3);
+  assert.equal(selectFinancialDisputes(state, true).length, 2);
+  assert.equal(selectAdminOverview(state).openFinancialDisputesCount, 2);
+  assert.equal(selectAdminOverview(state).pendingPayoutsCount, 0);
 });
 
 // ============================================================================
@@ -260,7 +248,7 @@ test('ADM-OMNI-013: selectAdminStats and selectAdminOverview calculate escrow ba
     .reduce((sum, e) => sum + e.amount, 0);
 
   const expectedActiveClasses = state.classPosts.filter((c) => c.status === 'open').length;
-  const expectedPendingPayouts = state.payoutRequests.filter((p) => p.status === 'pending').length;
+  const expectedPendingPayouts = 0;
 
   assert.equal(stats.escrowBalance, expectedHeldEscrow);
   assert.equal(overview.escrowBalance, expectedHeldEscrow);

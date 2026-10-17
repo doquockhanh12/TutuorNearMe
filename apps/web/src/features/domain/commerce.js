@@ -13,7 +13,7 @@ export function selectTutorTier(state, tutorId) {
   const punctuality = profile?.punctualityRate;
   const tier = completedCount >= 30 && rating >= 4.9 && punctuality >= 99 ? 'top_rated'
     : completedCount >= 10 && rating >= 4.8 && punctuality >= 95 ? 'pro' : 'active';
-  return { tier, completedCount, rating, punctuality, feePercent: tier === 'top_rated' ? state.systemSettings?.topRatedFeePercent ?? 7 : state.systemSettings?.platformFeePercent ?? 10 };
+  return { tier, completedCount, rating, punctuality, feePercent: state.systemSettings?.platformFeePercent ?? 10 };
 }
 
 export function openDomainConversation(state, actor, tutorId, classPostId) {

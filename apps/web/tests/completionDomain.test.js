@@ -17,7 +17,7 @@ test('MASTER-L05 insufficient wallet leaves offer pending and all domain collect
 
 test('MASTER-A05 invalid settings cannot persist at domain boundary', () => {
   const state = createDemoState(now);
-  assert.deepEqual(updateDomainSystemSettings(state, { maxStartHour: 'not-a-time' }), state);
+  assert.deepEqual(updateDomainSystemSettings(state, { platformFeePercent: Number.NaN }), state);
   assert.deepEqual(updateDomainSystemSettings(state, { platformFeePercent: -5 }), state);
 });
 
@@ -53,10 +53,10 @@ test('MASTER-T08 completing linked paid lesson disburses once into tutor account
   assert.deepEqual(completeDomainLesson(next, 'quoc-bao', lesson.id), next);
 });
 
-test('MASTER-L09 learner class post requires moderation', () => {
+test('MASTER-L09 learner class post publishes directly without Admin approval', () => {
   const state = createDemoState(now);
   const result = createClassPost(state, learner, { subject: 'Tiếng Anh' });
-  assert.equal(result.state.classPosts[0].moderationStatus, 'pending');
+  assert.equal(result.state.classPosts[0].moderationStatus, 'approved');
 });
 
 test('MASTER-L10 choosing candidate awaits deposit and opens the same participants thread', () => {

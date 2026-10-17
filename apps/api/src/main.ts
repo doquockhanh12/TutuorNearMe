@@ -5,9 +5,10 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 
 import { AppModule } from './app.module.js';
+import { httpLogging } from './common/http-logging.middleware.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule,{rawBody:true});
   const config = app.get(ConfigService);
   const isProduction = config.get('NODE_ENV') === 'production';
   app.setGlobalPrefix('api');
@@ -16,15 +17,15 @@ async function bootstrap() {
     hsts: isProduction,
   }));
   app.use(cookieParser());
+  app.use(httpLogging);
 
-   if (!isProduction) {
     app.enableCors({
       origin: config.getOrThrow<string>('FRONTEND_URL'),
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-      allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+      allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization', 'Idempotency-Key'],
+      exposedHeaders: ['X-Request-Id'],
     });
-  }
 
   app.useGlobalPipes(
     new ValidationPipe({

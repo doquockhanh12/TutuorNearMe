@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-10-15T19:21:25.282Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 503
+    }
+  ],
+  "routes": []
+}

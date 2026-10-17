@@ -5,20 +5,22 @@ import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser } from '../common/read-api.js';
 import { AcceptClassDto, ApplyToClassDto, CreateClassDto, CreateClassOfferDto, CreateClassRequestDto, CreateOfferingDto } from './class-tuition.dto.js';
 import { ClassesService } from './classes.service.js';
+import { ClassCreationGuard } from './class-creation.guard.js';
 
 @Controller()
-@UseGuards(IdentityVerificationGuard)
 export class ClassesController {
   constructor(private readonly classes: ClassesService) {}
 
   private readonly createValidation = new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true });
 
   @Header('Cache-Control', 'private, no-store') @Post('tutors/me/offerings') @Roles('tutor')
+  @UseGuards(ClassCreationGuard)
   createOffering(@CurrentUser() user: AuthPrincipal, @Body() body: CreateOfferingDto) {
     return this.classes.createOffering(user.userId, body);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('classes') @Roles('learner', 'tutor')
+  @UseGuards(ClassCreationGuard)
   async createClass(@CurrentUser() user: AuthPrincipal, @Body() body: unknown) {
     if (user.role === 'tutor') {
       const input: CreateOfferingDto = await this.createValidation.transform(body, { type: 'body', metatype: CreateOfferingDto });
@@ -29,32 +31,38 @@ export class ClassesController {
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('classes/:classId/applications') @Roles('tutor')
+  @UseGuards(IdentityVerificationGuard)
   apply(@CurrentUser() user: AuthPrincipal, @Param('classId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() body: ApplyToClassDto) {
     return this.classes.apply(user.userId, id, body);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('classes/:classId/applications/:applicationId/accept') @Roles('learner') @HttpCode(200)
+  @UseGuards(IdentityVerificationGuard)
   acceptApplication(@CurrentUser() user: AuthPrincipal, @Param('classId', new ParseUUIDPipe({ version: 'all' })) id: string,
     @Param('applicationId', new ParseUUIDPipe({ version: 'all' })) applicationId: string, @Body() _body: AcceptClassDto) {
     return this.classes.acceptApplication(user.userId, id, applicationId);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('requests') @Roles('learner')
+  @UseGuards(IdentityVerificationGuard)
   createRequest(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassRequestDto) {
     return this.classes.createRequest(user.userId, body);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/accept') @Roles('tutor') @HttpCode(200)
+  @UseGuards(IdentityVerificationGuard)
   acceptRequest(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() _body: AcceptClassDto) {
     return this.classes.acceptRequest(user.userId, id);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('commercial-offers') @Roles('tutor')
+  @UseGuards(IdentityVerificationGuard)
   createOffer(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassOfferDto) {
     return this.classes.createOffer(user.userId, body);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('commercial-offers/:offerId/accept') @Roles('learner') @HttpCode(200)
+  @UseGuards(IdentityVerificationGuard)
   acceptOffer(@CurrentUser() user: AuthPrincipal, @Param('offerId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() _body: AcceptClassDto) {
     return this.classes.acceptOffer(user.userId, id);
   }

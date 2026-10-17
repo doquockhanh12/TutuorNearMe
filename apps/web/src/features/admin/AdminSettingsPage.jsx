@@ -1,212 +1,118 @@
 import { useState } from 'react';
-import { Settings, Save, Check, ShieldAlert, DollarSign, Clock, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, DollarSign, Save, ShieldAlert, ShieldCheck, UserRoundCheck, BookOpen } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 
-export default function AdminSettingsPage() {
+const cardStyle = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, padding: '1.5rem' };
+const hintStyle = { color: '#64748B', fontSize: '0.875rem', lineHeight: 1.6 };
+
+export default function AdminSettingsPage() { return isApiMode() ? <AdminApiWorkspace kind="settings" /> : <AdminSettingsPageDemo />; }
+function AdminSettingsPageDemo() {
   const { systemSettings = {}, updateSystemSettings, logAudit } = useDemoDomain();
-
-  const [form, setForm] = useState({
-    platformFeePercent: systemSettings.platformFeePercent ?? 10,
-    topRatedFeePercent: systemSettings.topRatedFeePercent ?? 7,
-    defaultSessionDuration: systemSettings.defaultSessionDuration ?? 45,
-    maxStartHour: systemSettings.maxStartHour ?? '22:00',
-    autoSuspendThreshold: systemSettings.autoSuspendThreshold ?? 3,
-  });
-
-  const [feedback, setFeedback] = useState(null);
+  const [fee, setFee] = useState(String(systemSettings.platformFeePercent ?? 10));
+  const [threshold, setThreshold] = useState(String(systemSettings.autoSuspendThreshold ?? 3));
+  const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setError(''); setFeedback(null);
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.maxStartHour)) {
-      setError('Giờ bắt đầu muộn nhất phải có định dạng HH:MM hợp lệ.'); return;
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setError('');
+    setFeedback('');
+    const platformFeePercent = Number(fee);
+    const autoSuspendThreshold = Number(threshold);
+    if (!fee.trim() || !Number.isFinite(platformFeePercent) || platformFeePercent < 0 || platformFeePercent > 50 ||
+      !threshold.trim() || !Number.isInteger(autoSuspendThreshold) || autoSuspendThreshold < 1 || autoSuspendThreshold > 10) {
+      setError('Phí nền tảng phải nằm trong khoảng 0–50%, số cảnh cáo phải là số nguyên từ 1 đến 10.');
+      return;
     }
-    const patch = {
-      platformFeePercent: Number(form.platformFeePercent),
-      topRatedFeePercent: Number(form.topRatedFeePercent),
-      defaultSessionDuration: Number(form.defaultSessionDuration),
-      maxStartHour: form.maxStartHour,
-      autoSuspendThreshold: Number(form.autoSuspendThreshold),
-    };
-    if (!Number.isFinite(patch.platformFeePercent) || patch.platformFeePercent < 0 || patch.platformFeePercent > 50 ||
-      !Number.isFinite(patch.topRatedFeePercent) || patch.topRatedFeePercent < 0 || patch.topRatedFeePercent > 50 ||
-      ![45, 90].includes(patch.defaultSessionDuration) || !Number.isInteger(patch.autoSuspendThreshold) || patch.autoSuspendThreshold < 1 || patch.autoSuspendThreshold > 10) {
-      setError('Kiểm tra tỷ lệ phí, thời lượng và ngưỡng cảnh cáo hợp lệ.'); return;
+    const result = updateSystemSettings({ platformFeePercent, autoSuspendThreshold });
+    if (result?.error) {
+      setError(result.error);
+      return;
     }
-    const result = updateSystemSettings(patch);
-    if (result?.error) { setError(result.error); return; }
-
     logAudit({
       actorId: 'demo-admin',
       actorName: 'Quản trị viên',
       role: 'admin',
       action: 'UPDATE_SYSTEM_SETTINGS',
       targetType: 'system_settings',
-      details: `Cập nhật phí sàn: ${form.platformFeePercent}%, phí Top-Rated: ${form.topRatedFeePercent}%, ngưỡng gậy: >${form.autoSuspendThreshold}`,
+      details: `Cập nhật phí nền tảng tiêu chuẩn: ${platformFeePercent}%; ngưỡng cảnh cáo: ${autoSuspendThreshold}.`,
     });
-
-    setFeedback('Đã lưu cấu hình tham số hệ thống và ghi nhận nhật ký Audit thành công!');
-    setTimeout(() => setFeedback(null), 4000);
+    setFeedback('Đã lưu cấu hình trong bản DEMO và ghi nhận nhật ký thao tác.');
   };
 
   return (
-    <AdminShell title="Cài đặt Hệ thống (A13)">
-      <div className="admin-page-container" style={{ maxWidth: '900px' }}>
+    <AdminShell title="Cài đặt hệ thống">
+      <div className="admin-page-container" style={{ maxWidth: 940 }}>
         <div className="admin-page-header">
           <div>
-            <h1 className="admin-page-title">Cài đặt Tham số Toàn sàn</h1>
+            <h1 className="admin-page-title">Cài đặt hệ thống</h1>
             <p className="admin-page-subtitle">
-              Cấu hình tỷ lệ thu phí nền tảng, thời lượng buổi học, khung giờ vận hành tối đa và ngưỡng tự động khóa tài khoản vi phạm.
+              Chỉ quản lý các tham số thực sự áp dụng cho TutorNearMe. Quy trình đăng lớp,
+              đăng ký tài khoản và địa chỉ cụ thể tuân theo quy tắc sản phẩm đã chốt.
             </p>
           </div>
         </div>
 
-        {feedback && (
-          <div className="admin-feedback-banner is-success" style={{ marginBottom: '1.25rem', padding: '0.85rem 1rem', borderRadius: '8px', background: '#ECFDF5', color: '#065F46', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
-            <Check size={18} />
-            <span>{feedback}</span>
-          </div>
-        )}
-
+        {feedback && <div className="admin-feedback-banner is-success" role="status" style={{ marginBottom: 16, padding: 14, borderRadius: 8, background: '#ECFDF5', color: '#065F46', display: 'flex', gap: 8, alignItems: 'center' }}><CheckCircle2 size={18} />{feedback}</div>}
         {error && <p className="admin-form-error" role="alert">{error}</p>}
-        <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {/* Card 1: Biểu phí & Ký quỹ */}
-          <div className="admin-card" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem', borderBottom: '1px solid #F1F5F9', paddingBottom: '0.75rem' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB' }}>
-                <DollarSign size={18} />
-              </div>
+
+        <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gap: '1.5rem' }}>
+          <section style={cardStyle} aria-labelledby="platform-fee-heading">
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 18 }}>
+              <DollarSign size={23} color="#2563EB" aria-hidden="true" />
               <div>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, color: '#0F172A' }}>Biểu phí Nền tảng & Ký quỹ Escrow</h2>
-                <small style={{ color: '#64748B' }}>Tỷ lệ hoa hồng trích từ thù lao gia sư khi buổi học hoàn tất thành công.</small>
+                <h2 id="platform-fee-heading" style={{ margin: 0, fontSize: '1.1rem' }}>Phí nền tảng tiêu chuẩn</h2>
+                <p style={{ ...hintStyle, margin: '6px 0 0' }}>Một mức phí nền tảng áp dụng chung; không có ưu đãi hay phân hạng phí cho gia sư.</p>
               </div>
             </div>
+            <label htmlFor="admin-platform-fee" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>Phí nền tảng (%)</label>
+            <input id="admin-platform-fee" type="number" min="0" max="50" step="0.1" required
+              value={fee} onChange={(event) => setFee(event.target.value)}
+              style={{ width: '100%', maxWidth: 280, padding: '0.7rem', borderRadius: 8, border: '1px solid #CBD5E1' }} />
+            <p style={{ ...hintStyle, marginBottom: 0 }}>Mức phí tiêu chuẩn hiện tại: {systemSettings.platformFeePercent ?? 10}%. Chỉ thay đổi biểu phí trong bản DEMO; chưa cập nhật cấu hình trên Cloud.</p>
+          </section>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+          <section style={cardStyle} aria-labelledby="account-safety-heading">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+              <ShieldAlert size={23} color="#B45309" aria-hidden="true" />
               <div>
-                <label htmlFor="admin-platform-fee" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                  Phí nền tảng tiêu chuẩn (%)
-                </label>
-                <input
-                  id="admin-platform-fee"
-                  type="number"
-                  min="0"
-                  max="50"
-                  value={form.platformFeePercent}
-                  onChange={(e) => setForm({ ...form, platformFeePercent: e.target.value })}
-                  style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.95rem' }}
-                />
-                <small style={{ color: '#64748B', display: 'block', marginTop: '0.3rem' }}>
-                  Áp dụng cho gia sư mới (Active) và thông thường (mặc định 10%).
-                </small>
-              </div>
-
-              <div>
-                <label htmlFor="admin-top-rated-fee" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                  Ưu đãi Gia sư Xuất sắc (Top-Rated Tutor) (%)
-                </label>
-                <input
-                  id="admin-top-rated-fee"
-                  type="number"
-                  min="0"
-                  max="50"
-                  value={form.topRatedFeePercent}
-                  onChange={(e) => setForm({ ...form, topRatedFeePercent: e.target.value })}
-                  style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.95rem' }}
-                />
-                <small style={{ color: '#64748B', display: 'block', marginTop: '0.3rem' }}>
-                  Ưu đãi giảm phí sàn cho gia sư xuất sắc có điểm đánh giá ≥ 4.9/5 (mặc định 7%).
-                </small>
+                <h2 id="account-safety-heading" style={{ margin: 0, fontSize: '1.1rem' }}>Cảnh cáo và an toàn tài khoản</h2>
+                <p style={{ ...hintStyle, margin: '6px 0 0' }}>Theo dõi vi phạm và xử lý sau đăng ký, không phải bước xét duyệt tài khoản mới.</p>
               </div>
             </div>
-          </div>
+            <label htmlFor="admin-warning-threshold" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>Ngưỡng cảnh cáo dẫn đến khóa tự động (DEMO)</label>
+            <input id="admin-warning-threshold" type="number" min="1" max="10" step="1" required
+              value={threshold} onChange={(event) => setThreshold(event.target.value)}
+              style={{ width: '100%', maxWidth: 280, padding: '0.7rem', borderRadius: 8, border: '1px solid #CBD5E1' }} />
+            <p style={{ ...hintStyle, marginBottom: 0 }}>Thông số này chỉ điều khiển cơ chế mô phỏng xử lý vi phạm trong DEMO; không áp dụng cho việc đăng ký hoặc đăng lớp mới.</p>
+          </section>
 
-          {/* Card 2: Lịch dạy & Thời lượng */}
-          <div className="admin-card" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem', borderBottom: '1px solid #F1F5F9', paddingBottom: '0.75rem' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706' }}>
-                <Clock size={18} />
-              </div>
-              <div>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, color: '#0F172A' }}>Thời lượng Buổi học & Giờ Vận hành</h2>
-                <small style={{ color: '#64748B' }}>Đảm bảo sức khỏe và an toàn sinh hoạt cho học viên và gia sư sinh viên.</small>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
-              <div>
-                <label htmlFor="admin-session-duration" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                  Thời lượng buổi học mặc định
-                </label>
-                <select
-                  id="admin-session-duration"
-                  value={form.defaultSessionDuration}
-                  onChange={(e) => setForm({ ...form, defaultSessionDuration: e.target.value })}
-                  style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.95rem', background: '#fff' }}
-                >
-                  <option value={45}>45 phút (Chuẩn 1 tiết học)</option>
-                  <option value={90}>90 phút (2 tiết đôi)</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="admin-max-start" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                  Giờ bắt đầu buổi học muộn nhất
-                </label>
-                <input
-                  id="admin-max-start"
-                  type="text"
-                  value={form.maxStartHour}
-                  onChange={(e) => setForm({ ...form, maxStartHour: e.target.value })}
-                  style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.95rem' }}
-                />
-                <small style={{ color: '#64748B', display: 'block', marginTop: '0.3rem' }}>
-                  Không cho phép mở lớp học sau 22:00 tối để phòng tránh rủi ro an toàn.
-                </small>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Kiểm soát rủi ro & Ngưỡng kỷ luật */}
-          <div className="admin-card" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem', borderBottom: '1px solid #F1F5F9', paddingBottom: '0.75rem' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626' }}>
-                <ShieldAlert size={18} />
-              </div>
-              <div>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, color: '#0F172A' }}>Ngưỡng Tự động Khóa Tài khoản (Auto-Suspend)</h2>
-                <small style={{ color: '#64748B' }}>Chế tài kỷ luật nghiêm khắc bảo vệ quyền lợi người học và uy tín sàn.</small>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="admin-warning-threshold" style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                Số lần cảnh cáo tối đa cho phép trước khi khóa tài khoản
-              </label>
-              <input
-                id="admin-warning-threshold"
-                type="number"
-                min="1"
-                max="10"
-                value={form.autoSuspendThreshold}
-                onChange={(e) => setForm({ ...form, autoSuspendThreshold: e.target.value })}
-                style={{ width: '100%', maxWidth: '300px', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.95rem' }}
-              />
-              <small style={{ color: '#DC2626', display: 'block', marginTop: '0.4rem', fontWeight: 600 }}>
-                ⚠️ Người dùng hoặc gia sư vượt quá {form.autoSuspendThreshold} lần bị cảnh cáo tranh chấp sẽ bị hệ thống tự động khóa tài khoản tức thì.
-              </small>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '0.5rem' }}>
-            <Button type="submit" variant="primary" icon={Save}>
-              Lưu cấu hình hệ thống
-            </Button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button type="submit" variant="primary" icon={Save}>Lưu cấu hình DEMO</Button>
           </div>
         </form>
+
+        <section style={{ ...cardStyle, marginTop: 24 }} aria-labelledby="product-rules-heading">
+          <h2 id="product-rules-heading" style={{ fontSize: '1.1rem', margin: '0 0 16px' }}>Quy tắc vận hành đã thống nhất</h2>
+          <div style={{ display: 'grid', gap: 16 }}>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <BookOpen color="#2563EB" size={21} aria-hidden="true" />
+              <div><strong>Đăng lớp trực tiếp</strong><p style={{ ...hintStyle, margin: '4px 0 0' }}>Học viên và gia sư tạo lớp/gói dạy trực tiếp, không cần Admin duyệt trước. Admin có thể ẩn hoặc khóa nội dung khi có báo cáo, vi phạm hay rủi ro an toàn.</p></div>
+            </div>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <UserRoundCheck color="#2563EB" size={21} aria-hidden="true" />
+              <div><strong>Đăng ký và sử dụng tài khoản ngay</strong><p style={{ ...hintStyle, margin: '4px 0 0' }}>Admin chỉ tiếp nhận sự cố đăng ký, xác minh CCCD, thay đổi họ tên cần đối chiếu và các trường hợp vi phạm. Xác minh danh tính là quy trình riêng, không phải phê duyệt đăng ký.</p></div>
+            </div>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <ShieldCheck color="#2563EB" size={21} aria-hidden="true" />
+              <div><strong>Địa chỉ cụ thể và lịch linh hoạt</strong><p style={{ ...hintStyle, margin: '4px 0 0' }}>Không có danh mục khu vực hoặc địa bàn do Admin quản lý, không đặt thời lượng buổi học hay giờ vận hành toàn sàn. Thời gian do các bên chọn theo lớp và lịch trống thực tế.</p></div>
+            </div>
+          </div>
+        </section>
       </div>
     </AdminShell>
   );

@@ -1,0 +1,300 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "createdAt": "2026-10-17T10:43:51.914Z",
+  "checks": [
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "29aceb89-58c6-4191-819a-3d3f4831780e",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/auth/csrf",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "56083797-8a4c-4284-a26f-d31fc29a2517",
+      "result": "PASS"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/auth/login",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "1da01d87-8d45-4a66-b610-5399e36582ff",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/auth/me",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "3d8b3cd4-8b4f-4655-adfe-38b1ca198cf0",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/users/me/profile",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "9fddc4b1-88a6-417d-b0ce-61e45521854c",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/dashboard",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "443ee9a9-a796-41be-8f88-5e0aee8231aa",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "35e2467e-1002-4a15-a0db-0bbf4cc8612c",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/tutors?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "84392af9-adf0-4530-a99b-430c11f64ef4",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/identity?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "f5fbd4ab-ebba-4bce-b1fa-a86a8beb1f0a",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/reports?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "000ed1c0-4b26-473f-b989-ce81f81181c3",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/finance",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "e4dfdb42-704b-48fa-9496-87e162ad27e1",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/finance/transactions?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "7302e98f-cef6-4acd-8b45-1498c5a932ee",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/finance/escrows?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "ae7b7382-6138-4235-b0e2-3ec97fbf5b28",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/finance/payouts?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "f67f4c39-399c-4c67-9d45-866ba156cfa1",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/classes?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "20237acb-9439-4400-a51d-8985ade0a2b7",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/reviews?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "54f7dc87-2058-4aed-9b31-38ed239bc7d1",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/appeals?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "97ce53e9-7db3-47f5-84f8-8c74d407fd82",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/audit?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "7e1fabbc-83ae-481b-a64b-1391e9daaea3",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users/fd76bc88-4ff2-4299-92f4-374585329566",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c8fc7db8-5f09-4982-9c35-d5f3931aa758",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users/fd76bc88-4ff2-4299-92f4-374585329566/history?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "9765e030-2a0d-450a-9cf9-1654042cc53b",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/tutors/f0b0d850-eb45-4b90-9f1f-2bdade211cff",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "6acc38ae-7b16-4b72-b0b3-16a3cfdb7510",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/tutors/f0b0d850-eb45-4b90-9f1f-2bdade211cff/history?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 503,
+      "code": "ADMIN_DATABASE_CAPABILITY_UNAVAILABLE",
+      "requestId": "8bb7b72d-d4bb-4892-9f94-007c81b5b955",
+      "result": "BLOCKED"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/identity/:id",
+      "result": "BLOCKED",
+      "code": "NO_CONFIRMED_TEST_TARGET"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/reports/:id",
+      "result": "BLOCKED",
+      "code": "NO_CONFIRMED_TEST_TARGET"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/finance/transactions/fb00a667-406a-4a52-9d66-11f91a0a4943",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "7eb8b4f6-d1d4-4868-bf7a-130e74d96c65",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/finance/transactions/fb00a667-406a-4a52-9d66-11f91a0a4943/entries?page=1&limit=2",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "1166b05a-ddf4-4992-b2d9-60111c8c4532",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/wallet/me",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "849670ef-ffdc-4516-a767-584eacfb1921",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/wallet/me/transactions?page=1&limit=2",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "ed25933d-1a42-4081-bec6-78b6ef5aab64",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/super-admin/admins?page=1&limit=2",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "2f5dbdcf-c96c-464a-a5e5-f4d4f118ba28",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users?role=super_admin",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "a9c548c0-e5c6-4884-93f0-22ca79602766",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users?limit=51",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "bbda22ad-bc4f-49d4-a47e-e43d4f51e5dc",
+      "result": "PASS"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/admin/users/not-a-uuid",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "19044105-1205-47f7-b814-3e3d8868ce7e",
+      "result": "PASS"
+    },
+    {
+      "method": "PATCH",
+      "endpoint": "/api/admin/users/00000000-0000-4000-8000-000000000000/status",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "72d93a93-7bb2-46ec-b328-6a75fc771fcf",
+      "result": "PASS"
+    },
+    {
+      "method": "PATCH",
+      "endpoint": "/api/admin/users/00000000-0000-4000-8000-000000000000/status",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "3b34d1f9-71eb-42ea-bec1-ba4315fc0281",
+      "result": "PASS"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/auth/logout",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "19ed56cf-5354-4de0-b080-6ecab08dba55",
+      "result": "PASS"
+    }
+  ],
+  "mutations": "None except login/logout; negative requests invalid or CSRF-denied"
+}

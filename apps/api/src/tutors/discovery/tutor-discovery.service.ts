@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { dateRange, pageResult, pagination } from '../../common/read-api.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import type { TutorDiscoveryQueryDto } from './tutor-discovery-query.dto.js';
+import { discoveryCategories, type TutorDiscoveryQueryDto } from './tutor-discovery-query.dto.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 const visibleTutor = {
   moderation_status: 'approved',
@@ -26,7 +27,14 @@ const listProfile = {
   tutor_offerings: {
     where: { status: 'active', disciplines: { is_active: true }, class_listing_prices: { isNot: null } },
     select: {
-      id: true, discipline_id: true, session_minutes: true,
+      id: true, title: true, description: true, discipline_id: true, session_minutes: true,
+      disciplines: { select: { name: true } },
+      tutor_offering_formats: { select: { format: true }, orderBy: { format: 'asc' } },
+      tutor_offering_education_levels: {
+        where: { education_levels: { is_active: true, is_selectable: true } },
+        select: { education_level_id: true, education_levels: { select: { name: true } } },
+        orderBy: { education_level_id: 'asc' },
+      },
       class_listing_prices: { select: { fee_per_session_minor: true, currency: true } },
     },
     orderBy: { id: 'asc' },
@@ -35,14 +43,15 @@ const listProfile = {
 } as const;
 const detailProfile = {
   ...listProfile, university: true, major: true, bio: true,
+  users_tutor_profiles_user_idTousers: { select: { id: true, display_name: true } },
   teaching_approach: true, session_minutes: true,
 } as const;
 
-function serializeProfile<T extends { tutor_offerings: Array<{ id: string; discipline_id: string; session_minutes: number | null; class_listing_prices: { fee_per_session_minor: bigint; currency: string } | null }> }>(profile: T) {
+function serializeProfile<T extends { tutor_offerings: Array<Prisma.tutor_offeringsGetPayload<{ select: typeof listProfile.tutor_offerings.select }>> }>(profile: T) {
   return {
     ...profile,
     tutor_offerings: profile.tutor_offerings.map((offering) => ({
-      id: offering.id, discipline_id: offering.discipline_id, session_minutes: offering.session_minutes,
+      ...offering,
       class_listing_prices: offering.class_listing_prices ? {
         fee_per_session_minor: offering.class_listing_prices.fee_per_session_minor.toString(),
         currency: offering.class_listing_prices.currency,
@@ -57,21 +66,106 @@ export class TutorDiscoveryService {
 
   async list(query: TutorDiscoveryQueryDto) {
     const q = query.q?.trim();
-    const rows = await this.prisma.tutor_profiles.findMany({
-      where: {
-        ...visibleTutor,
-        ...(dateRange(query) ? { created_at: dateRange(query) } : {}),
-        ...(q ? { AND: { users_tutor_profiles_user_idTousers: { display_name: { contains: q, mode: 'insensitive' } } } } : {}),
-        ...(query.subjectId ? { tutor_subjects: { some: { subject_id: query.subjectId, subjects: { is_active: true } } } } : {}),
-        ...(query.disciplineId ? { tutor_offerings: { some: { discipline_id: query.disciplineId, status: 'active', disciplines: { is_active: true } } } } : {}),
-        ...(query.educationLevelId ? { tutor_levels: { some: { education_level_id: query.educationLevelId, education_levels: { is_active: true } } } } : {}),
-        ...(query.format ? { tutor_formats: { some: { format: query.format } } } : {}),
+    const search = q?.replace(/[\\%_]/g, value => '\\' + value);
+    const range = dateRange(query);
+    const minFee = query.minFee === undefined ? undefined : BigInt(query.minFee);
+    const maxFee = query.maxFee === undefined ? undefined : BigInt(query.maxFee);
+    if ((minFee !== undefined && (minFee < 0n || minFee > 9223372036854775807n)) ||
+      (maxFee !== undefined && (maxFee < 0n || maxFee > 9223372036854775807n)) ||
+      (minFee !== undefined && maxFee !== undefined && minFee > maxFee)) {
+      throw new BadRequestException('Fee range must be ordered nonnegative bigint values');
+    }
+    const categories = query.category ? discoveryCategories[query.category] : [];
+    const offeringFilter: Prisma.tutor_offeringsWhereInput = {
+      status: 'active',
+      disciplines: {
+        is_active: true,
+        ...(query.subjectId ? { subjects: { some: { id: query.subjectId, is_active: true } } } : {}),
       },
-      select: listProfile,
-      orderBy: [{ created_at: query.order }, { id: query.order }],
-      ...pagination(query),
+      class_listing_prices: minFee !== undefined || maxFee !== undefined ? { is: {
+        fee_per_session_minor: { ...(minFee !== undefined ? { gte: minFee } : {}), ...(maxFee !== undefined ? { lte: maxFee } : {}) },
+      } } : { isNot: null },
+      ...(query.disciplineIds ? { discipline_id: {
+        ...(query.disciplineId ? { equals: query.disciplineId } : {}), ...(query.disciplineIds ? { in: query.disciplineIds } : {}),
+      } } : query.disciplineId ? { discipline_id: query.disciplineId } : {}),
+      ...(query.educationLevelId || query.educationLevelIds ? { tutor_offering_education_levels: { some: {
+        education_level_id: query.educationLevelIds ? { ...(query.educationLevelId ? { equals: query.educationLevelId } : {}),
+          in: query.educationLevelIds } : query.educationLevelId,
+        education_levels: { is_active: true, is_selectable: true },
+      } } } : {}),
+      ...(query.format ? { tutor_offering_formats: { some: { format: query.format } } } : {}),
+      AND: [
+        ...(categories.length ? [{ OR: categories.flatMap(keyword => [
+          { title: { contains: keyword, mode: 'insensitive' as const } },
+          { disciplines: { name: { contains: keyword, mode: 'insensitive' as const } } },
+        ]) }] : []),
+        ...(q ? [{ OR: [
+          { title: { contains: search, mode: 'insensitive' as const } },
+          { description: { contains: search, mode: 'insensitive' as const } },
+          { disciplines: { name: { contains: search, mode: 'insensitive' as const } } },
+          { tutor_profiles: { users_tutor_profiles_user_idTousers: { display_name: { contains: search, mode: 'insensitive' as const } } } },
+        ] }] : []),
+      ],
+    };
+    const requiresOffering = Boolean(q || query.subjectId || query.disciplineId || query.disciplineIds ||
+      query.educationLevelId || query.educationLevelIds || query.format || categories.length ||
+      minFee !== undefined || maxFee !== undefined || query.sort === 'price_asc');
+    const where: Prisma.tutor_profilesWhereInput = {
+      ...visibleTutor,
+      ...(range ? { created_at: range } : {}),
+      ...(query.subjectId ? { tutor_subjects: { some: { subject_id: query.subjectId, subjects: { is_active: true } } } } : {}),
+      ...(requiresOffering ? { tutor_offerings: { some: offeringFilter } } : {}),
+    };
+    const ranked = query.sort === 'price_asc' ? await this.priceOrderedIds(query, categories, minFee, maxFee) : undefined;
+    if (ranked && !ranked.length) return pageResult([], query);
+    const rows = await this.prisma.tutor_profiles.findMany({
+      where: { ...where, ...(ranked ? { id: { in: ranked.map(row => row.id) } } : {}) },
+      select: { ...listProfile, tutor_offerings: { ...listProfile.tutor_offerings, where: offeringFilter,
+        ...(ranked ? { orderBy: [{ class_listing_prices: { fee_per_session_minor: 'asc' as const } }, { id: 'asc' as const }] } : {}),
+      } },
+      orderBy: [{ created_at: query.sort === 'recent' ? 'desc' : query.order }, { id: query.sort === 'recent' ? 'desc' : query.order }],
+      ...(!ranked ? pagination(query) : {}),
     });
-    return pageResult(rows.map(serializeProfile), query);
+    // SQL already selected the page globally; restore that order after the public Prisma projection.
+    const byId = new Map(rows.map(row => [row.id, row]));
+    const ordered = ranked ? ranked.flatMap(row => { const profile = byId.get(row.id); return profile ? [profile] : []; }) : rows;
+    return pageResult(ordered.map(serializeProfile), query);
+  }
+
+  private priceOrderedIds(query: TutorDiscoveryQueryDto, categories: readonly string[], minFee?: bigint, maxFee?: bigint) {
+    const q = query.q?.trim();
+    const textMatch = (column: Prisma.Sql, value: string) => Prisma.sql`strpos(lower(${column}), lower(${value})) > 0`;
+    const filters = [Prisma.sql`o.status = 'active' AND d.is_active`,
+      ...(query.disciplineId ? [Prisma.sql`o.discipline_id = ${query.disciplineId}::uuid`] : []),
+      ...(query.disciplineIds ? [Prisma.sql`o.discipline_id IN (${Prisma.join(query.disciplineIds.map(id => Prisma.sql`${id}::uuid`))})`] : []),
+      ...(query.subjectId ? [Prisma.sql`EXISTS (SELECT 1 FROM public.subjects s JOIN public.tutor_subjects ts ON ts.subject_id=s.id
+        WHERE s.id=${query.subjectId}::uuid AND s.discipline_id=o.discipline_id AND s.is_active AND ts.tutor_id=t.id)`] : []),
+      ...(query.educationLevelId || query.educationLevelIds ? [Prisma.sql`EXISTS (
+        SELECT 1 FROM public.tutor_offering_education_levels ol JOIN public.education_levels el ON el.id=ol.education_level_id
+        WHERE ol.offering_id=o.id AND el.is_active AND el.is_selectable
+        ${query.educationLevelId ? Prisma.sql`AND el.id=${query.educationLevelId}::uuid` : Prisma.empty}
+        ${query.educationLevelIds ? Prisma.sql`AND el.id IN (${Prisma.join(query.educationLevelIds.map(id => Prisma.sql`${id}::uuid`))})` : Prisma.empty})`] : []),
+      ...(query.format ? [Prisma.sql`EXISTS (SELECT 1 FROM public.tutor_offering_formats f WHERE f.offering_id=o.id AND f.format=${query.format})`] : []),
+      ...(minFee !== undefined ? [Prisma.sql`p.fee_per_session_minor >= ${minFee}::bigint`] : []),
+      ...(maxFee !== undefined ? [Prisma.sql`p.fee_per_session_minor <= ${maxFee}::bigint`] : []),
+      ...(categories.length ? [Prisma.sql`(${Prisma.join(categories.map(keyword => Prisma.sql`(
+        ${textMatch(Prisma.sql`o.title`, keyword)} OR ${textMatch(Prisma.sql`d.name`, keyword)})`), ' OR ')})`] : []),
+      ...(q ? [Prisma.sql`(${textMatch(Prisma.sql`u.display_name`, q)} OR ${textMatch(Prisma.sql`o.title`, q)}
+        OR ${textMatch(Prisma.sql`COALESCE(o.description, '')`, q)} OR ${textMatch(Prisma.sql`d.name`, q)})`] : []),
+      ...(query.from ? [Prisma.sql`t.created_at >= ${new Date(query.from)}`] : []),
+      ...(query.to ? [Prisma.sql`t.created_at <= ${new Date(query.to)}`] : []),
+    ];
+    return this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT t.id FROM public.tutor_profiles t JOIN public.users u ON u.id=t.user_id
+      JOIN public.tutor_offerings o ON o.tutor_id=t.id
+      JOIN public.disciplines d ON d.id=o.discipline_id
+      JOIN public.class_listing_prices p ON p.tutor_offering_id=o.id
+      WHERE t.moderation_status='approved' AND u.role='tutor' AND u.status='active'
+        AND u.identity_verification_status='verified' AND ${Prisma.join(filters, ' AND ')}
+      GROUP BY t.id, t.created_at
+      ORDER BY min(p.fee_per_session_minor) ASC, t.created_at DESC, t.id DESC
+      LIMIT ${query.limit + 1} OFFSET ${(query.page - 1) * query.limit}
+    `);
   }
 
   async detail(tutorId: string) {

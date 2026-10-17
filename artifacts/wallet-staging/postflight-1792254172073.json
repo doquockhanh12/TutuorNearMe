@@ -1,0 +1,332 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "createdAt": "2026-10-17T16:22:39.174Z",
+  "checks": [
+    {
+      "label": "real restricted runtime role",
+      "result": "PASS"
+    },
+    {
+      "label": "all original ledger transaction rows unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "all original ledger entries unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "exactly 40 owned wallets preserved",
+      "result": "PASS"
+    },
+    {
+      "label": "other 38 wallet balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "no negative available balance",
+      "result": "PASS"
+    },
+    {
+      "label": "all account balances sum to zero",
+      "result": "PASS"
+    },
+    {
+      "label": "every posted transaction has balanced double entries",
+      "result": "PASS"
+    },
+    {
+      "label": "every change in the two test balances explained by sandbox operations",
+      "result": "PASS"
+    },
+    {
+      "label": "no leftover pending sandbox ledger posting",
+      "result": "PASS"
+    },
+    {
+      "label": "held/payout operational subledger matches ledger control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "sandbox posting keys unique",
+      "result": "PASS"
+    },
+    {
+      "label": "every sandbox ledger movement links to a namespaced operation",
+      "result": "PASS"
+    },
+    {
+      "label": "learner HTTP auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "d7c87fd3-6e2a-48b9-a3d3-37fa5e4c6da3"
+    },
+    {
+      "label": "learner HTTP auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "4a8085e9-c796-4b6e-9a62-deff936da17f"
+    },
+    {
+      "label": "learner HTTP wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "aec326e5-6859-4eb4-9901-3c029d459954"
+    },
+    {
+      "label": "learner HTTP wallet/me/transactions?limit=1&page=1&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "177c27e6-6392-461d-8290-2fff4525a460"
+    },
+    {
+      "label": "learner HTTP wallet/me/transactions?limit=1&page=2&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "90929157-2bb3-400c-b3ec-9cd1dd64efdd"
+    },
+    {
+      "label": "learner HTTP wallet/me/transactions?limit=20&order=desc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "bc78a0e7-5740-4931-9c5d-0fd3c0eba27d"
+    },
+    {
+      "label": "learner HTTP wallet/me/transactions?category=deposits&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "79503561-ca5d-4ddd-b356-25979d29eb83"
+    },
+    {
+      "label": "learner HTTP wallet/me/transactions?from=2100-01-01T00%3A00%3A00Z&to=2100-01-31T00%3A00%3A00Z&limit=1",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "b9a27370-15a8-4d04-9de3-b2f0dbcf34b3"
+    },
+    {
+      "label": "learner HTTP payments/intents?limit=1&status=succeeded",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "d2c997b0-7569-4438-bc4a-08fa9b01c67a"
+    },
+    {
+      "label": "learner HTTP wallet/me/escrows?limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c3990a02-249f-4c56-893d-2d530b18eead"
+    },
+    {
+      "label": "learner: filter/sort/pagination values verified against actual nonempty Staging history",
+      "result": "PASS"
+    },
+    {
+      "label": "learner HTTP lessons?q=lesson-evidence-v1%3Ar2%3Aadmin-refund-fixture&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c159cc23-b85c-44b8-a506-9563ba62dadc"
+    },
+    {
+      "label": "learner HTTP lessons/f6455636-9992-4634-8510-b6842306e933/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "526c7e97-e02e-4ef2-b162-cf2e1af68c1a"
+    },
+    {
+      "label": "learner cannot overwrite another participant evidence",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "0027a38f-2fe7-42eb-b14a-5d312afaffcd"
+    },
+    {
+      "label": "learner HTTP lessons/f6455636-9992-4634-8510-b6842306e933/notes",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "requestId": "4ab85af9-929d-4b4c-8c5e-ac4f796a6702",
+      "code": "FORBIDDEN"
+    },
+    {
+      "label": "learner HTTP auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "b20d0c6f-2e8c-46a5-87df-11b4041b0c93"
+    },
+    {
+      "label": "learner original cookie rejected after registry revocation",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "AUTH_SESSION_INVALID",
+      "requestId": "554ab6a4-d693-4451-99b0-88689d43d152"
+    },
+    {
+      "label": "tutor HTTP auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "b732522b-cdb8-462f-89f4-bd0c5b6aeaaa"
+    },
+    {
+      "label": "tutor HTTP auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "8e4dada9-8294-4c5e-a689-49e58da01037"
+    },
+    {
+      "label": "tutor HTTP wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "20a186cb-bd34-4102-83c4-2a61f540d606"
+    },
+    {
+      "label": "tutor HTTP wallet/me/transactions?limit=1&page=1&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "9574250b-f089-4d55-b653-528183888ddb"
+    },
+    {
+      "label": "tutor HTTP wallet/me/transactions?limit=1&page=2&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "bbeb3480-2a91-4e21-9fbd-b800ba654e76"
+    },
+    {
+      "label": "tutor HTTP wallet/me/transactions?limit=20&order=desc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "9472a21c-995d-4a8d-87bd-8f3a70d1c26d"
+    },
+    {
+      "label": "tutor HTTP wallet/me/transactions?category=deposits&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "a639d10e-5acd-4049-a928-c639129e2e65"
+    },
+    {
+      "label": "tutor HTTP wallet/me/transactions?from=2100-01-01T00%3A00%3A00Z&to=2100-01-31T00%3A00%3A00Z&limit=1",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "54224782-12a0-4b44-84a4-fb6454169486"
+    },
+    {
+      "label": "tutor HTTP payments/intents?limit=1&status=succeeded",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "8646b467-cc66-45a4-b7cb-bea0bb7406f4"
+    },
+    {
+      "label": "tutor HTTP payout-requests?status=paid&limit=2",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "b72faf9e-9ab7-43f7-8571-46f9f999a4dd"
+    },
+    {
+      "label": "tutor HTTP wallet/me/escrows?limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "a8a2ab70-1aa3-480b-b46b-635675efdbe2"
+    },
+    {
+      "label": "tutor: filter/sort/pagination values verified against actual nonempty Staging history",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor HTTP lessons?q=lesson-evidence-v1%3Ar2%3Aadmin-refund-fixture&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "416fe372-dde9-4c69-936c-235c5ca42046"
+    },
+    {
+      "label": "tutor HTTP lessons/f6455636-9992-4634-8510-b6842306e933/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "ade31654-bb45-4812-adfd-5e8f0ca9d5af"
+    },
+    {
+      "label": "tutor cannot overwrite another participant evidence",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "8d575040-cc06-4e03-a410-f036cb4e685a"
+    },
+    {
+      "label": "tutor HTTP auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "15877966-a84c-4727-b4e6-c1ef637b4d2b"
+    },
+    {
+      "label": "tutor original cookie rejected after registry revocation",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "AUTH_SESSION_INVALID",
+      "requestId": "d4ff7057-190d-4969-8385-98d7ac7625d6"
+    }
+  ],
+  "operations": 40,
+  "postedSandboxTransactions": 67,
+  "postedSandboxEntries": 134,
+  "balances": [
+    {
+      "role": "learner",
+      "available": "29340000"
+    },
+    {
+      "role": "tutor",
+      "available": "30490000"
+    }
+  ],
+  "controlAccounts": [
+    {
+      "type": "escrow_liability",
+      "balance": "0"
+    },
+    {
+      "type": "payment_clearing",
+      "balance": "-1199830000"
+    },
+    {
+      "type": "payout_pending",
+      "balance": "0"
+    }
+  ],
+  "operationCounts": {
+    "deposit:failed": 3,
+    "deposit:succeeded": 7,
+    "deposit:refunded": 5,
+    "escrow:refunded": 6,
+    "escrow:settled": 5,
+    "payout:paid": 6,
+    "payout:failed": 5,
+    "payout:cancelled": 3
+  }
+}

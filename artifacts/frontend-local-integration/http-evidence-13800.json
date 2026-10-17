@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-10-15T16:02:10.628Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner03@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "learner03@example.test",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "32b54a2b-e0f6-4bde-bd02-3dc5d99e9f28"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner04@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "POST /api/auth/logout",
+      "actor": "learner04@example.test",
+      "expected": 204,
+      "actual": 204,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "learner04@example.test",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "ff980d7c-81a6-4a7f-8ba4-265ff39b8016"
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "c4d1a572-7ee7-4bed-9b1e-2a7edcf900fe"
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "1e06802d-ff02-4eda-aeaf-145820fe75d9"
+    },
+    {
+      "endpoint": "POST /api/auth/refresh",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "92938fae-4fc4-4377-8312-6c7e01e7692f"
+    },
+    {
+      "endpoint": "GET /api/auth/csrf",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/refresh",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    }
+  ],
+  "routes": []
+}

@@ -1,0 +1,2756 @@
+{
+    "auditDate":  "2026-10-14",
+    "sourceInventory":  "docs/api/PRODUCTION_ENDPOINT_INVENTORY.md",
+    "openapi":  "docs/api/openapi.json",
+    "specSha256":  "7B25CF42FD8D431C479AF20FDD7E5531C4676ED9A7762A3A052D8B2EE8C9E9F6",
+    "inventorySha256":  "5FB511669A5AFF7C9CAC6C8A255DB82D23AE2E6894B1DA52582C90CB65834CEE",
+    "operationCount":  82,
+    "inventoryOperationCount":  82,
+    "schemaComponentCount":  90,
+    "remediationMigrationSha256":  "4A7A93E02B85F3EC3A48835BF1EE586E7449FEB69C767D7E61966B9823A946AC",
+    "focusedTestSha256":  "B17495DE06BCA8D070C5BB70C31CAF3580FA979E0B4C2EDB7213026B936B789E",
+    "sourceInventoryAndOpenapiRouteComparison":  "PASS: same 82 method/path pairs",
+    "executionEvidence":  {
+                              "status":  "PASS_LOCAL_RESTRICTED_DATABASE_AND_BUILT_BOOTSTRAP",
+                              "runId":  "auth02-disposable-bbc06fe0",
+                              "databaseLog":  "artifacts/backend-remediation/db-final.log",
+                              "unitLog":  "artifacts/backend-remediation/unit-final.log",
+                              "databaseTestWaves":  [
+                                                        109,
+                                                        32,
+                                                        24,
+                                                        12,
+                                                        2,
+                                                        5
+                                                    ],
+                              "databaseTestTotal":  184,
+                              "unitPassed":  983,
+                              "unitEnvironmentSkipped":  148,
+                              "environmentCasesExecutedInDatabaseHarness":  148,
+                              "databaseStaticOverlap":  31,
+                              "httpE2eCases":  5,
+                              "migrationRollbackGates":  "3 PASS",
+                              "localBackupRestore":  "PASS",
+                              "note":  "Execution passed for the inspected assertions only. Classification and per-operation limitations remain; no complete response-schema validation is inferred."
+                          },
+    "classificationDefinitions":  {
+                                      "runtimeDB":  "Real GoTrue JWT and HTTP through AppModule using restricted tnm_backend, with selected positive response assertions, credential/bodyless contracts or scoped collection assertions. This is partial contract evidence, not a complete response-schema validation.",
+                                      "HTTPmockcontract":  "Positive response fields are tested through HTTP with mocked database/provider adapters; any real database route exercise is separately marked.",
+                                      "boundaryonly":  "Status/error/input/auth/ownership boundaries or status-only success are tested. No substantive positive success response fields are asserted.",
+                                      "none":  "No HTTP operation test evidence found; controller/source/OpenAPI metadata do not imply runtime coverage."
+                                  },
+    "counts":  {
+                   "runtimeDB":  65,
+                   "HTTPmockcontract":  5,
+                   "boundaryonly":  11,
+                   "none":  1
+               },
+    "fullJsonResponseSchemaValidatedOperationCount":  0,
+    "limitations":  [
+                        "No captured HTTP response is validated recursively against the complete OpenAPI schema. Selected assertions and exact small response objects are distinguished per operation.",
+                        "Empty/filtered collections do not prove populated row response shapes. Conditional application-row assertions do not require a nonempty result.",
+                        "Database service-only tests are supporting evidence and are not promoted to HTTP response-contract coverage.",
+                        "Wholly outside Tutor availability policy remains unresolved/BLOCKED. No new policy is asserted.",
+                        "Cloud migrations/deployment, real external KYC/email/payment providers, browser navigation/deployed CORS and production load are unverified. Built-server local CORS preflight and redacted request logging passed."
+                    ],
+    "operations":  [
+                       {
+                           "method":  "GET",
+                           "path":  "/api",
+                           "operationId":  "AppController_getHello",
+                           "responseSchemaNames":  [
+                                                       "inline:string"
+                                                   ],
+                           "classification":  "none",
+                           "references":  [
+
+                                          ],
+                           "successResponseAssertionLevel":  "none",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  false,
+                           "limits":  "No HTTP test calls found; metadata and controller/unit source are not runtime endpoint proof.",
+                           "currentSourceEvidenceStatus":  "UNVERIFIED",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "text/html"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "string"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/health",
+                           "operationId":  "HealthController_check",
+                           "responseSchemaNames":  [
+                                                       "Health"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/bootstrap-remediation.integration.spec.ts:59"
+                                          ],
+                           "successResponseAssertionLevel":  "authentication_error_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Built production main.js returns 401 without credentials. Authenticated 200 health/database probe response schemas are unverified.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Health"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/health/db",
+                           "operationId":  "HealthController_checkDatabase",
+                           "responseSchemaNames":  [
+                                                       "DatabaseHealth"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/bootstrap-remediation.integration.spec.ts:59"
+                                          ],
+                           "successResponseAssertionLevel":  "authentication_error_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Built production main.js returns 401 without credentials. Authenticated 200 health/database probe response schemas are unverified.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/DatabaseHealth"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/catalog/disciplines",
+                           "operationId":  "CatalogController_getDisciplines",
+                           "responseSchemaNames":  [
+                                                       "Disciplines"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:397"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real restricted-role HTTP 200 is exercised; catalog item fields and full success schema are not asserted.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Disciplines"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/catalog/education-levels",
+                           "operationId":  "CatalogController_getEducationLevels",
+                           "responseSchemaNames":  [
+                                                       "EducationLevels"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:397"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real restricted-role HTTP 200 is exercised; catalog item fields and full success schema are not asserted.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/EducationLevels"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/catalog/skill-levels",
+                           "operationId":  "CatalogController_getSkillLevels",
+                           "responseSchemaNames":  [
+                                                       "SkillLevels"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:397"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real restricted-role HTTP 200 is exercised; catalog item fields and full success schema are not asserted.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/SkillLevels"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/auth/csrf",
+                           "operationId":  "AuthController_getAnonymousCsrf",
+                           "responseSchemaNames":  [
+                                                       "CsrfToken"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:199",
+                                              "apps/api/test/auth-local.integration.spec.ts:237",
+                                              "apps/api/test/backend-role.integration.spec.ts:470"
+                                          ],
+                           "successResponseAssertionLevel":  "credential_consumed",
+                           "assertedResponseFields":  [
+                                                          "csrfToken (used by successful CSRF-protected mutation)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/CsrfToken"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/auth/register/csrf",
+                           "operationId":  "AuthController_getRegistrationCsrf",
+                           "responseSchemaNames":  [
+                                                       "CsrfToken"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:168"
+                                          ],
+                           "successResponseAssertionLevel":  "credential_consumed",
+                           "assertedResponseFields":  [
+                                                          "csrfToken (used by successful registration)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/CsrfToken"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/auth/csrf/session",
+                           "operationId":  "AuthController_getSessionCsrf",
+                           "responseSchemaNames":  [
+                                                       "CsrfToken"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:316"
+                                          ],
+                           "successResponseAssertionLevel":  "credential_consumed",
+                           "assertedResponseFields":  [
+                                                          "csrfToken (used by successful authenticated mutation)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/CsrfToken"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/login",
+                           "operationId":  "AuthController_login",
+                           "responseSchemaNames":  [
+                                                       "AuthSession"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:236",
+                                              "apps/api/test/backend-role.integration.spec.ts:448",
+                                              "apps/api/test/auth-http.security.spec.ts:670"
+                                          ],
+                           "successResponseAssertionLevel":  "credential_and_selected_fields",
+                           "assertedResponseFields":  [
+                                                          "csrfToken (consumed)",
+                                                          "secure cookie flags; mocked user body"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real cookies/CSRF/provider flow is asserted; full JSON user/session schema is not validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/AuthSession"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/refresh",
+                           "operationId":  "AuthController_refresh",
+                           "responseSchemaNames":  [
+                                                       "AuthSession"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:236",
+                                              "apps/api/test/backend-role.integration.spec.ts:448",
+                                              "apps/api/test/auth-http.security.spec.ts:670"
+                                          ],
+                           "successResponseAssertionLevel":  "credential_and_selected_fields",
+                           "assertedResponseFields":  [
+                                                          "csrfToken (consumed)",
+                                                          "secure cookie flags; mocked user body"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real cookies/CSRF/provider flow is asserted; full JSON user/session schema is not validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/AuthSession"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/logout",
+                           "operationId":  "AuthController_logout",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:236",
+                                              "apps/api/test/auth-local.integration.spec.ts:269"
+                                          ],
+                           "successResponseAssertionLevel":  "bodyless_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Provider session removal and revocation are asserted. A 204 has no declared response body.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/logout-all",
+                           "operationId":  "AuthController_logoutAll",
+                           "responseSchemaNames":  [
+                                                       "LogoutAll"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:292",
+                                              "apps/api/test/auth-registry.http.spec.ts:200"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "generation",
+                                                          "upstreamRevocation.status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/LogoutAll"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/auth/me",
+                           "operationId":  "AuthController_getMe",
+                           "responseSchemaNames":  [
+                                                       "AuthUser"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:168",
+                                              "apps/api/test/auth-http.security.spec.ts:105"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "user (matches registration user)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/AuthUser"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/password/forgot",
+                           "operationId":  "AuthLifecycleController_forgot",
+                           "responseSchemaNames":  [
+                                                       "ForgotAccepted"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/auth-lifecycle.http.spec.ts:24"
+                                          ],
+                           "successResponseAssertionLevel":  "status_and_equal_responses",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  false,
+                           "limits":  "202/account-enumeration-neutral responses and CSRF/input boundaries are tested with mocked upstream. Declared message field/value/type and real email delivery are not validated.",
+                           "currentSourceEvidenceStatus":  "PASS_MOCK_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "202",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/ForgotAccepted"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/password/reset",
+                           "operationId":  "AuthLifecycleController_reset",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:158",
+                                              "apps/api/test/auth-local.integration.spec.ts:193",
+                                              "apps/api/test/auth-local.integration.spec.ts:214"
+                                          ],
+                           "successResponseAssertionLevel":  "bodyless_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real GoTrue one-time token/password/email effects are tested; bodyless 204 contract. External delivery is not tested.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/email/verify",
+                           "operationId":  "AuthLifecycleController_verify",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:158",
+                                              "apps/api/test/auth-local.integration.spec.ts:193",
+                                              "apps/api/test/auth-local.integration.spec.ts:214"
+                                          ],
+                           "successResponseAssertionLevel":  "bodyless_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real GoTrue one-time token/password/email effects are tested; bodyless 204 contract. External delivery is not tested.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/password/change",
+                           "operationId":  "AuthLifecycleController_change",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/auth-local.integration.spec.ts:158",
+                                              "apps/api/test/auth-local.integration.spec.ts:193",
+                                              "apps/api/test/auth-local.integration.spec.ts:214"
+                                          ],
+                           "successResponseAssertionLevel":  "bodyless_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real GoTrue one-time token/password/email effects are tested; bodyless 204 contract. External delivery is not tested.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/users/me/profile",
+                           "operationId":  "UsersController_getProfile",
+                           "responseSchemaNames":  [
+                                                       "UserProfile"
+                                                   ],
+                           "classification":  "HTTPmockcontract",
+                           "references":  [
+                                              "apps/api/test/profiles-read.spec.ts:52",
+                                              "apps/api/test/backend-role.integration.spec.ts:264"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "private-field exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Positive response fields are asserted against mocked DB rows; real restricted-role route only asserts 200.",
+                           "currentSourceEvidenceStatus":  "PASS_MOCK_HTTP_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/UserProfile"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/register/learner",
+                           "operationId":  "ProvisioningController_registerLearner",
+                           "responseSchemaNames":  [
+                                                       "Registration"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:135",
+                                              "apps/api/test/backend-role.integration.spec.ts:189",
+                                              "apps/api/test/auth-local.integration.spec.ts:177"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "user.id",
+                                                          "user.role"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real account/profile creation and replay are asserted; identityVerificationRequired and all response schema constraints are not directly validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Registration"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/auth/register/tutor",
+                           "operationId":  "ProvisioningController_registerTutor",
+                           "responseSchemaNames":  [
+                                                       "Registration"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:135",
+                                              "apps/api/test/backend-role.integration.spec.ts:189",
+                                              "apps/api/test/auth-local.integration.spec.ts:177"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "user.id",
+                                                          "user.role"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real account/profile creation and replay are asserted; identityVerificationRequired and all response schema constraints are not directly validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Registration"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/me/profile",
+                           "operationId":  "TutorsController_getProfile",
+                           "responseSchemaNames":  [
+                                                       "TutorProfile"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:394",
+                                              "apps/api/test/backend-role.integration.spec.ts:374",
+                                              "apps/api/test/profiles-read.spec.ts:111"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "base_address_id",
+                                                          "user_addresses (null or owned object)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/TutorProfile"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/tutors/me/profile",
+                           "operationId":  "TutorsController_updateOwnProfile",
+                           "responseSchemaNames":  [
+                                                       "TutorProfileUpdate"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:276",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:394"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "identityCorrection.status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Profile mutation/owned address are confirmed via subsequent GET; PATCH\u0027s entire required response shape is not validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/TutorProfileUpdate"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/me/availability",
+                           "operationId":  "TutorsController_getOwnAvailability",
+                           "responseSchemaNames":  [
+                                                       "TutorAvailability"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:74",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:156",
+                                              "apps/api/test/tutor-setup.integration.spec.ts:101"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "availability_revision (consumed)",
+                                                          "slots.id",
+                                                          "slots.starts_at",
+                                                          "slots.ends_at",
+                                                          "slots.status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "HTTP tests assert selected fields; additional exact arbitrary-duration checks use real service/DB calls rather than HTTP.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/TutorAvailability"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PUT",
+                           "path":  "/api/tutors/me/availability",
+                           "operationId":  "TutorsController_updateOwnAvailability",
+                           "responseSchemaNames":  [
+                                                       "TutorAvailability"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:74",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:156",
+                                              "apps/api/test/tutor-setup.integration.spec.ts:101"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "availability_revision (consumed)",
+                                                          "slots.id",
+                                                          "slots.starts_at",
+                                                          "slots.ends_at",
+                                                          "slots.status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "HTTP tests assert selected fields; additional exact arbitrary-duration checks use real service/DB calls rather than HTTP.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/TutorAvailability"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/tutors/me/subjects",
+                           "operationId":  "TutorsController_createOwnSubject",
+                           "responseSchemaNames":  [
+                                                       "SubjectCreated"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:189",
+                                              "apps/api/test/backend-role.integration.spec.ts:276",
+                                              "apps/api/test/profiles-phase2.http.spec.ts:37"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Actual 201/ownership setup is exercised; subjectId/subjectName/createdAt HTTP response fields are not asserted.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/SubjectCreated"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/tutors/me/subjects/{subjectId}",
+                           "operationId":  "TutorsController_patchOwnSubject",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:276",
+                                              "apps/api/test/tutor-setup.integration.spec.ts:138"
+                                          ],
+                           "successResponseAssertionLevel":  "error_fields_only",
+                           "assertedResponseFields":  [
+                                                          "code (EMPTY_TUTOR_SUBJECT_UPDATE)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "No success contract is advertised; the empty/no-op PATCH returns a documented 400. Database owner rejection is separately tested.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+
+                                                          ]
+                       },
+                       {
+                           "method":  "DELETE",
+                           "path":  "/api/tutors/me/subjects/{subjectId}",
+                           "operationId":  "TutorsController_deleteOwnSubject",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:276"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Actual bodyless 204 is exercised, but a subsequent HTTP/database subject-removal outcome is not asserted in this case.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors",
+                           "operationId":  "TutorDiscoveryController_list",
+                           "responseSchemaNames":  [
+                                                       "TutorDiscovery"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:215",
+                                              "apps/api/test/discovery-phase2.http.spec.ts:92"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].id (list)",
+                                                          "tutor_offerings[].class_listing_prices (detail)",
+                                                          "private-field exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/TutorDiscovery"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/{tutorId}",
+                           "operationId":  "TutorDiscoveryController_detail",
+                           "responseSchemaNames":  [
+                                                       "TutorDetail"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:215",
+                                              "apps/api/test/discovery-phase2.http.spec.ts:92"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].id (list)",
+                                                          "tutor_offerings[].class_listing_prices (detail)",
+                                                          "private-field exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/TutorDetail"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/{tutorId}/availability",
+                           "operationId":  "TutorDiscoveryController_availability",
+                           "responseSchemaNames":  [
+                                                       "DiscoveryAvailability"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:291",
+                                              "apps/api/test/discovery-phase2.http.spec.ts:122"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "slots[].id (published and invalidated exclusion)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Populated slot exact field allowlist is tested with mocked DB; real DB verifies IDs/invalidation visibility.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/DiscoveryAvailability"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/requests",
+                           "operationId":  "RequestsController_list",
+                           "responseSchemaNames":  [
+                                                       "Requests"
+                                                   ],
+                           "classification":  "HTTPmockcontract",
+                           "references":  [
+                                              "apps/api/test/participant-reads.spec.ts:87",
+                                              "apps/api/test/backend-role.integration.spec.ts:397"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data",
+                                                          "meta",
+                                                          "fee_per_session_minor (mocked populated rows)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real DB route only checks 200; full populated list/warning schema has no real HTTP DB assertion.",
+                           "currentSourceEvidenceStatus":  "PASS_MOCK_HTTP_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Requests"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/requests",
+                           "operationId":  "ClassesController_createRequest",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:156",
+                                              "apps/api/test/backend-role.integration.spec.ts:291"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "feePerSessionMinor"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "DB provenance/effective hours/grades are separately asserted; entire mutation response schema is not validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/requests/{requestId}",
+                           "operationId":  "RequestsController_detail",
+                           "responseSchemaNames":  [
+                                                       "Request"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:156",
+                                              "apps/api/test/backend-role.integration.spec.ts:291"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "fee_per_session_minor",
+                                                          "availabilityWarnings[].slotId/startsAt/endsAt/code/message"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Request"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/lessons/{lessonId}/complete",
+                           "operationId":  "LessonsController_complete",
+                           "responseSchemaNames":  [
+                                                       "LessonCompleted"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:293"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "status",
+                                                          "feePerSessionMinor"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "DB time, replay, rollback and unchanged money tables are asserted; completedAt/currency/full schema are not validated as one response.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/LessonCompleted"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/lessons/{lessonId}/notes",
+                           "operationId":  "LessonsController_notes",
+                           "responseSchemaNames":  [
+                                                       "PrivateNotes"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:250",
+                                              "apps/api/test/phase12-security.integration.spec.ts:388"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "privateNote",
+                                                          "revision"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PrivateNotes"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/lessons/{lessonId}/notes",
+                           "operationId":  "LessonsController_updateNotes",
+                           "responseSchemaNames":  [
+                                                       "PrivateNoteUpdated"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:250",
+                                              "apps/api/test/phase12-security.integration.spec.ts:272"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "revision",
+                                                          "privateNote exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PrivateNoteUpdated"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/lessons",
+                           "operationId":  "LessonsController_list",
+                           "responseSchemaNames":  [
+                                                       "Lessons"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:291",
+                                              "apps/api/test/participant-reads.spec.ts:87"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].fee_per_session_minor",
+                                                          "data length"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Lessons"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/lessons/{lessonId}",
+                           "operationId":  "LessonsController_detail",
+                           "responseSchemaNames":  [
+                                                       "Lesson"
+                                                   ],
+                           "classification":  "HTTPmockcontract",
+                           "references":  [
+                                              "apps/api/test/participant-reads.spec.ts:40",
+                                              "apps/api/test/phase12-security.integration.spec.ts:250",
+                                              "apps/api/test/backend-role.integration.spec.ts:291"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "fee_per_session_minor/created_at (mocked)",
+                                                          "privateNote/lesson_learning_records exclusion (real)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real DB HTTP detail tests check access and private-note exclusion, not the populated complete lesson/grade response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_MOCK_HTTP_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Lesson"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/wallet/me",
+                           "operationId":  "WalletController_getWallet",
+                           "responseSchemaNames":  [
+                                                       "Wallet"
+                                                   ],
+                           "classification":  "HTTPmockcontract",
+                           "references":  [
+                                              "apps/api/test/wallet-notifications-read.spec.ts:24",
+                                              "apps/api/test/backend-role.integration.spec.ts:397"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data",
+                                                          "exact balance/amount decimal strings",
+                                                          "meta (transactions)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real DB endpoints only assert 200; populated balance/ledger projection is checked with mocked rows.",
+                           "currentSourceEvidenceStatus":  "PASS_MOCK_HTTP_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Wallet"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/wallet/me/transactions",
+                           "operationId":  "WalletController_getTransactions",
+                           "responseSchemaNames":  [
+                                                       "WalletTransactions"
+                                                   ],
+                           "classification":  "HTTPmockcontract",
+                           "references":  [
+                                              "apps/api/test/wallet-notifications-read.spec.ts:24",
+                                              "apps/api/test/backend-role.integration.spec.ts:397"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data",
+                                                          "exact balance/amount decimal strings",
+                                                          "meta (transactions)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real DB endpoints only assert 200; populated balance/ledger projection is checked with mocked rows.",
+                           "currentSourceEvidenceStatus":  "PASS_MOCK_HTTP_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/WalletTransactions"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/notifications",
+                           "operationId":  "NotificationsController_list",
+                           "responseSchemaNames":  [
+                                                       "Notifications"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:341",
+                                              "apps/api/test/wallet-notifications-read.spec.ts:73"
+                                          ],
+                           "successResponseAssertionLevel":  "filtered_or_empty_page_only",
+                           "assertedResponseFields":  [
+                                                          "data (read notification excluded)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Populated row allowlist and full pagination shape are exercised with mocked DB; real HTTP checks filtering.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Notifications"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/notifications/{id}/read",
+                           "operationId":  "NotificationsController_markRead",
+                           "responseSchemaNames":  [
+                                                       "ReadNotification"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:341"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "read_at",
+                                                          "replay response equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/ReadNotification"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/tutors/me/offerings",
+                           "operationId":  "ClassesController_createOffering",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:86",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:363"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id (UUID)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Creation price, levels and formats are verified through subsequent real HTTP detail/DB queries; POST\u0027s complete response schema is not validated directly.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/me/offerings",
+                           "operationId":  "ClassManagementController_ownOfferings",
+                           "responseSchemaNames":  [
+                                                       "Offerings"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:244"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].feePerSessionMinor"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Offerings"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/classes",
+                           "operationId":  "ClassesController_createClass",
+                           "responseSchemaNames":  [
+                                                       "CreatedClass"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:215",
+                                              "apps/api/test/backend-role.integration.spec.ts:320",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:267"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "feePerSessionMinor"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Both role variants have DB effects; full oneOf response schema, every required field and all formats are not jointly validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/CreatedClass"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/classes",
+                           "operationId":  "ClassesReadController_list",
+                           "responseSchemaNames":  [
+                                                       "Classes"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:350"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].id"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Classes"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/classes/{classId}/applications",
+                           "operationId":  "ClassesController_apply",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:267",
+                                              "apps/api/test/backend-role.integration.spec.ts:350"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "feePerSessionMinor",
+                                                          "availabilityWarnings"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/classes/{classId}/applications",
+                           "operationId":  "ClassManagementController_applications",
+                           "responseSchemaNames":  [
+                                                       "Applications"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:207"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].id",
+                                                          "foreign Tutor empty data"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Applications"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/classes/{classId}/applications/{applicationId}/accept",
+                           "operationId":  "ClassesController_acceptApplication",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:350",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:267"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "status",
+                                                          "feePerSessionMinor"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/requests/{requestId}/accept",
+                           "operationId":  "ClassesController_acceptRequest",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:156",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:201"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Atomic DB price/time/grade/availability outcomes are asserted; mutation response\u0027s entire fee/status/currency shape is not validated directly.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/commercial-offers",
+                           "operationId":  "ClassesController_createOffer",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:374",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:213"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "feePerSessionMinor",
+                                                          "status (accept)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/commercial-offers/{offerId}/accept",
+                           "operationId":  "ClassesController_acceptOffer",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:374",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:213"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "feePerSessionMinor",
+                                                          "status (accept)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/classes/{classId}",
+                           "operationId":  "ClassesReadController_detail",
+                           "responseSchemaNames":  [
+                                                       "Class"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:267",
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:193",
+                                              "apps/api/test/backend-role.integration.spec.ts:320"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "title",
+                                                          "feePerSessionMinor",
+                                                          "availabilityWarnings",
+                                                          "private-field exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Class"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "DELETE",
+                           "path":  "/api/classes/{classId}",
+                           "operationId":  "LearnerClassCancellationController_cancel",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:320",
+                                              "apps/api/test/learner-lifecycle.http.spec.ts:1"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Actual 200 and role/ownership/physical-delete denial are exercised; the id/status response body is not asserted.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/classes/{classId}",
+                           "operationId":  "ClassManagementController_edit",
+                           "responseSchemaNames":  [
+                                                       "EditedClass"
+                                                   ],
+                           "classification":  "boundaryonly",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:193",
+                                              "apps/api/test/learner-lifecycle.http.spec.ts:79"
+                                          ],
+                           "successResponseAssertionLevel":  "status_only",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "A subsequent real GET confirms title and immutable price, but PATCH\u0027s declared id/title/learning_goal/status/moderation_status response is not asserted.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_BOUNDARIES_ONLY",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/EditedClass"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/me/applications",
+                           "operationId":  "ClassManagementController_ownApplications",
+                           "responseSchemaNames":  [
+                                                       "Applications"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:394"
+                                          ],
+                           "successResponseAssertionLevel":  "page_shape_and_conditional_row_fields",
+                           "assertedResponseFields":  [
+                                                          "data (array)",
+                                                          "meta.page/limit/hasMore",
+                                                          "conditional data[].id/tutor_id/proposed_fee_minor/currency"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Rows are validated when present; this test does not require a nonempty response or validate every application field.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Applications"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/classes/{classId}/applications/{applicationId}/reject",
+                           "operationId":  "ClassManagementController_rejectApplication",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:207"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/classes/{classId}/applications/{applicationId}/withdraw",
+                           "operationId":  "ClassManagementController_withdrawApplication",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:207"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/requests/{requestId}/cancel",
+                           "operationId":  "ClassManagementController_cancelRequest",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:228"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/requests/{requestId}/reject",
+                           "operationId":  "ClassManagementController_rejectRequest",
+                           "responseSchemaNames":  [
+                                                       "PricedMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:228"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/PricedMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/tutors/me/offerings/{offeringId}/archive",
+                           "operationId":  "ClassManagementController_archive",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:363",
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:244"
+                                          ],
+                           "successResponseAssertionLevel":  "exact_small_response",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Exact state body is asserted; no general OpenAPI schema validator is run.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/me/offerings/{offeringId}",
+                           "operationId":  "OfferingsController_detail",
+                           "responseSchemaNames":  [
+                                                       "Offering"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:363"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "status",
+                                                          "feePerSessionMinor",
+                                                          "currency",
+                                                          "title",
+                                                          "description",
+                                                          "session_minutes",
+                                                          "tutor_offering_formats",
+                                                          "tutor_offering_education_levels.education_levels.name"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Offering"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/tutors/me/offerings/{offeringId}",
+                           "operationId":  "OfferingsController_patch",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:363"
+                                          ],
+                           "successResponseAssertionLevel":  "exact_small_response",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Draft edits/replay eligibility/foreign ownership and immutable creator price are tested; no general OpenAPI schema validator is run.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/tutors/me/offerings/{offeringId}/publish",
+                           "operationId":  "OfferingsController_publish",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/d07-remediation.integration.spec.ts:363"
+                                          ],
+                           "successResponseAssertionLevel":  "exact_small_response",
+                           "assertedResponseFields":  [
+                                                          "id",
+                                                          "status"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Draft edits/replay eligibility/foreign ownership and immutable creator price are tested; no general OpenAPI schema validator is run.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/learners/me/profile",
+                           "operationId":  "LearnersController_getOwnProfile",
+                           "responseSchemaNames":  [
+                                                       "LearnerProfile"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:264",
+                                              "apps/api/test/learners-profile.http.spec.ts:73"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "user_addresses (foreign Learner empty array)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/LearnerProfile"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PATCH",
+                           "path":  "/api/learners/me/profile",
+                           "operationId":  "LearnersController_updateOwnProfile",
+                           "responseSchemaNames":  [
+                                                       "LearnerProfile"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:264"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "display_name",
+                                                          "user_addresses"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/LearnerProfile"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/users/me/saved-tutors",
+                           "operationId":  "SavedTutorsController_list",
+                           "responseSchemaNames":  [
+                                                       "SavedTutors"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:149"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data",
+                                                          "private-field exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/SavedTutors"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "PUT",
+                           "path":  "/api/users/me/saved-tutors/{tutorId}",
+                           "operationId":  "SavedTutorsController_save",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:149"
+                                          ],
+                           "successResponseAssertionLevel":  "bodyless_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real saved-set uniqueness/scoping and bodyless 204 are tested; no populated profile schema is involved.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "DELETE",
+                           "path":  "/api/users/me/saved-tutors/{tutorId}",
+                           "operationId":  "SavedTutorsController_remove",
+                           "responseSchemaNames":  [
+
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:149"
+                                          ],
+                           "successResponseAssertionLevel":  "bodyless_204",
+                           "assertedResponseFields":  [
+
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real saved-set uniqueness/scoping and bodyless 204 are tested; no populated profile schema is involved.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "204",
+                                                                  "mediaTypes":  [
+
+                                                                                 ],
+                                                                  "schemaReferences":  [
+
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/identity/verification/start",
+                           "operationId":  "IdentityController_startVerification",
+                           "responseSchemaNames":  [
+                                                       "IdentityStart"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:448",
+                                              "apps/api/test/backend-role.integration.spec.ts:497"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields_and_key_allowlist",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "verifiedAt",
+                                                          "session",
+                                                          "verificationId",
+                                                          "provider",
+                                                          "currentStep",
+                                                          "resumed",
+                                                          "expiresAt (key presence)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Synthetic local provider workflow is exercised; real KYC evidence/provider/deployment is unverified.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/IdentityStart"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/identity/verification/status",
+                           "operationId":  "IdentityController_getVerificationStatus",
+                           "responseSchemaNames":  [
+                                                       "IdentityStatus"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/backend-role.integration.spec.ts:448",
+                                              "apps/api/test/backend-role.integration.spec.ts:497"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields_and_key_allowlist",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "verifiedAt",
+                                                          "session",
+                                                          "verificationId",
+                                                          "provider",
+                                                          "currentStep",
+                                                          "resumed",
+                                                          "expiresAt (key presence)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Synthetic local provider workflow is exercised; real KYC evidence/provider/deployment is unverified.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/IdentityStatus"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/conversations",
+                           "operationId":  "MessagingController_start",
+                           "responseSchemaNames":  [
+                                                       "ConversationStarted"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:152"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "id (UUID)",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Participant-pair DB uniqueness/ownership is asserted; kind/class_post_id response fields are not directly validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/ConversationStarted"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/conversations",
+                           "operationId":  "MessagingController_list",
+                           "responseSchemaNames":  [
+                                                       "Conversations"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:276"
+                                          ],
+                           "successResponseAssertionLevel":  "filtered_or_empty_page_only",
+                           "assertedResponseFields":  [
+                                                          "data (departed participant conversation excluded)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "No populated positive conversation-row response schema assertion.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Conversations"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/conversations/{id}/invitations",
+                           "operationId":  "MessagingController_invite",
+                           "responseSchemaNames":  [
+                                                       "InvitationCreated"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:187",
+                                              "apps/api/test/d07-remediation.integration.spec.ts:213"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "messageId",
+                                                          "offerId",
+                                                          "feePerSessionMinor",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/InvitationCreated"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/conversations/{id}/messages",
+                           "operationId":  "MessagingController_messages",
+                           "responseSchemaNames":  [
+                                                       "Messages"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:276",
+                                              "apps/api/test/phase12-security.integration.spec.ts:187"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "data[].type/body",
+                                                          "data[].invitation.fee_per_session_minor",
+                                                          "private-field exclusion"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Messages"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/conversations/{id}/messages",
+                           "operationId":  "MessagingController_send",
+                           "responseSchemaNames":  [
+                                                       "Message"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:276"
+                                          ],
+                           "successResponseAssertionLevel":  "replay_equality_and_followup_fields",
+                           "assertedResponseFields":  [
+                                                          "replay response equality",
+                                                          "message body via subsequent GET"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Actual INSERT/receipt/rollback is asserted; the complete POST response fields are not schema-validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Message"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/commercial-offers/{id}/reject",
+                           "operationId":  "InvitationLifecycleController_reject",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:224"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/commercial-offers/{id}/cancel",
+                           "operationId":  "InvitationLifecycleController_cancel",
+                           "responseSchemaNames":  [
+                                                       "StateMutation"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/phase12-security.integration.spec.ts:224"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Selected assertions do not validate the entire OpenAPI response schema.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/StateMutation"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/me/reviews",
+                           "operationId":  "ReviewsController_own",
+                           "responseSchemaNames":  [
+                                                       "Reviews"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:314"
+                                          ],
+                           "successResponseAssertionLevel":  "empty_page_only",
+                           "assertedResponseFields":  [
+                                                          "data (empty pending-review exclusion)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Only empty public/own results are asserted against real DB. No published populated review response schema validation.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Reviews"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "GET",
+                           "path":  "/api/tutors/{tutorId}/reviews",
+                           "operationId":  "ReviewsController_list",
+                           "responseSchemaNames":  [
+                                                       "Reviews"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:314"
+                                          ],
+                           "successResponseAssertionLevel":  "empty_page_only",
+                           "assertedResponseFields":  [
+                                                          "data (empty pending-review exclusion)"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Only empty public/own results are asserted against real DB. No published populated review response schema validation.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "200",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/Reviews"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       },
+                       {
+                           "method":  "POST",
+                           "path":  "/api/lessons/{lessonId}/review",
+                           "operationId":  "ReviewsController_create",
+                           "responseSchemaNames":  [
+                                                       "CreatedReview"
+                                                   ],
+                           "classification":  "runtimeDB",
+                           "references":  [
+                                              "apps/api/test/production-lifecycle.integration.spec.ts:314"
+                                          ],
+                           "successResponseAssertionLevel":  "selected_fields",
+                           "assertedResponseFields":  [
+                                                          "moderation_status",
+                                                          "replay equality"
+                                                      ],
+                           "realHttpRestrictedDatabaseExercised":  true,
+                           "limits":  "Real lesson ownership, replay and pending moderation are asserted; id/lesson_id/rating/comment/created_at are not fully schema-validated.",
+                           "currentSourceEvidenceStatus":  "PASS_LOCAL_SELECTED_ASSERTIONS",
+                           "fullJsonResponseSchemaValidated":  false,
+                           "documentedSuccessResponses":  [
+                                                              {
+                                                                  "status":  "201",
+                                                                  "mediaTypes":  [
+                                                                                     "application/json"
+                                                                                 ],
+                                                                  "schemaReferences":  [
+                                                                                           "#/components/schemas/CreatedReview"
+                                                                                       ]
+                                                              }
+                                                          ]
+                       }
+                   ],
+    "builtBootstrapEvidence":  {
+                                   "reference":  "apps/api/test/bootstrap-remediation.integration.spec.ts:43",
+                                   "status":  "PASS_LOCAL",
+                                   "assertions":  [
+                                                      "Configured-origin CORS preflight permits Bearer/CSRF/Idempotency headers and PUT with credentials",
+                                                      "Foreign-origin preflight receives no wildcard or foreign-origin grant",
+                                                      "Unauthenticated health probes return 401",
+                                                      "Safe error body uses server-generated request ID",
+                                                      "Bounded stdout correlates request ID without raw secret URL/token/client request ID"
+                                                  ],
+                                   "limits":  "No browser session, deployed origin, Cloud health/database success probe or deployment acceptance is implied."
+                               }
+}

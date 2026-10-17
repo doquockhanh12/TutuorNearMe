@@ -63,7 +63,9 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
     const card = page.locator('.tutor-find__class').filter({ hasText: goal });
     await expect(card).toBeVisible();
     await card.getByRole('button', { name: 'Ứng tuyển nhận lớp', exact: true }).click();
-    await page.getByLabel('Học phí đề xuất của bạn (VNĐ / buổi học) *').fill(String(profile.price));
+    await expect(page.getByRole('dialog')).toContainText('Học phí cố định của lớp');
+    await expect(page.getByRole('dialog').locator('.tutor-find__price')).toContainText(`${profile.price.toLocaleString('vi-VN')}đ / buổi`);
+    await expect(page.getByRole('dialog').getByRole('spinbutton')).toHaveCount(0);
     await page.getByLabel('Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *').fill(`Kiểm thử ứng tuyển: ${profile.intro}`);
     await page.getByRole('button', { name: 'Gửi hồ sơ ứng tuyển', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -138,8 +140,7 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
 
   await test.step('Tutor completes those same Lesson IDs and receives only their linked allocation', async () => {
     await page.goto('/learner/schedule');
-    await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-    for (const lesson of booked) await expect(page.locator('.lesson-card').filter({ hasText: shortDate(lesson.date) }).filter({ hasText: `${timeLabel(lesson.start)} – ${timeLabel(lesson.end)}` }).filter({ hasText: lesson.subject })).toBeVisible();
+    for (const lesson of booked) await expect(page.locator('.stitch-upcoming').filter({ hasText: lesson.subject }).filter({ hasText: `${timeLabel(lesson.start)}–${timeLabel(lesson.end)}` })).toBeVisible();
     await logout(page); await login(page, tutor.username, '/tutor/timetable');
     for (const lesson of booked) {
       const blockName = `${lesson.subject} ${learner.fullName} ${lesson.date} ${timeLabel(lesson.start)}–${timeLabel(lesson.end)}`;
@@ -167,10 +168,10 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
     // Canonical demo bank details; no real banking action is performed.
     const bank = seed.wallets[tutor.id].bankAccount;
     await page.getByLabel('Ngân hàng nhận tiền:').selectOption(bank.bankName);
-    await page.getByLabel('Số tài khoản ngân hàng:').fill(bank.accountNumber);
-    await page.getByLabel('Tên chủ tài khoản (Viết hoa không dấu):').fill(bank.accountHolder);
-    await page.getByLabel('Số tiền muốn rút (VNĐ):').fill('100000');
-    await page.getByRole('button', { name: 'Xác nhận rút tiền', exact: true }).click();
+    await page.getByLabel('Số tài khoản ngân hàng *:', { exact: true }).fill(bank.accountNumber);
+    await page.getByLabel('Tên chủ tài khoản (in hoa không dấu) *:', { exact: true }).fill(bank.accountHolder);
+    await page.getByLabel('Số tiền muốn rút (VNĐ) *:', { exact: true }).fill('100000');
+    await page.getByRole('button', { name: 'Xác nhận rút tiền demo', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const pending = await readState(page);
     const payout = pending.payoutRequests.find(item => !seed.payoutRequests.some(prior => prior.id === item.id));
@@ -190,14 +191,15 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
 
   await test.step('Learner sees the completed shared lessons after role switch and reload', async () => {
     await logout(page); await login(page, learner.username, '/learner/schedule');
-    await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-    await page.getByRole('button', { name: 'Đã hoàn thành', exact: true }).click();
+    await expect(page.locator('.stitch-schedule-metrics strong').nth(2)).toHaveText(String(seed.lessons.filter(l => l.learnerId === learner.id && l.status === 'completed').length + booked.length));
     for (const lesson of booked) {
-      const card = page.locator('.lesson-card').filter({ hasText: shortDate(lesson.date) }).filter({ hasText: `${timeLabel(lesson.start)} – ${timeLabel(lesson.end)}` }).filter({ hasText: lesson.subject });
-      await expect(card).toBeVisible();
-      await card.getByRole('button', { name: 'Chi tiết & Hủy lịch', exact: true }).click();
-      await expect(page.getByRole('dialog')).toContainText('Đánh giá & Gia hạn khóa học');
+      const block = page.locator('.weekly-timeline').getByRole('button', { name: new RegExp(`${lesson.subject}.*Hoàn tất.*${lesson.date}.*${timeLabel(lesson.start)}–${timeLabel(lesson.end)}`) });
+      await expect(block).toBeVisible();
+      await block.click();
+      const dialog = page.getByRole('dialog', { name: lesson.subject, exact: true });
+      await expect(dialog).toContainText('Đánh giá & Gia hạn khóa học');
       await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
     }
     await page.reload();
     const finalState = await readState(page);

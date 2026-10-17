@@ -1,6 +1,6 @@
 # Database V3 ↔ API — đối chiếu Prisma 7 source
 
-> Prisma mapping snapshot: 10/10/2026; Core API Phase 1/2 SQL behavior updated 12/10/2026. **Không** phải toàn bộ DB CHECK constraints/SQL RLS. Nhiều model được Prisma introspect có comments yêu cầu xử lý migration/check thủ công. See [Core API Phase 1/2 report](CORE_API_PHASE12_REPORT.md). The Phase 1/2 migration is local-only and was applied only to synthetic local Docker; cloud is not applied or verified.
+> Prisma mapping snapshot: 10/10/2026; Core API Phase 1/2 SQL behavior updated 12/10/2026. **Không** phải toàn bộ DB CHECK constraints/SQL RLS. Nhiều model được Prisma introspect có comments yêu cầu xử lý migration/check thủ công. See [Core API Phase 1/2 report](CORE_API_PHASE12_REPORT.md). The Phase 1/2 migration is local-only and was applied only to synthetic local Docker; Cloud state must be rechecked live; migration presence alone is not deployment verification.
 
 | API module | Model Prisma liên quan | Vai trò |
 |---|---|---|
@@ -32,21 +32,21 @@
 
 - `class_listing_prices` là nguồn học phí lớp chuẩn: một chủ Learner class hoặc Tutor offering, học phí dương VND và bất biến. `tutor_offerings.fee_minor`, giá hồ sơ/môn là legacy, không định nghĩa học phí. Request và Lesson lưu snapshot riêng.
 - `tutoring_requests.fee_per_session_minor`, `lessons.fee_per_session_minor` là snapshot cho giao dịch; không đọc lại giá hiện tại để thay dữ liệu cũ.
-- `tutor_availability_slots` có timestamps, `session_minutes_snapshot`, `status`; `request_schedule_slots` có `starts_at`/`ends_at`; `confirmed_schedule_slots` và `lessons` phải nhất quán qua transaction.
+- `tutor_availability_slots` có timestamps, legacy `session_minutes_snapshot`, `status`. **D-07 target:** mỗi slot tự chọn duration, tất cả offerings dùng chung slot pool; không ép snapshot duration khớp profile/offering. Khi Accept, invalidate toàn bộ original slot và giữ history; `request_schedule_slots` có `starts_at`/`ends_at`; `confirmed_schedule_slots` và `lessons` phải nhất quán qua transaction.
 - Currency mặc định `VND`, các cột amount `BigInt` cần serialization và arithmetic chính xác.
 
 ## Core API Phase 1/2 migration boundary
 
 `supabase/migrations/20261011220316_core_api_v1_provisioning_profiles.sql` adds backend-only insert/update grants with strict RLS, replaces broad Auth-row reads in profile validation with a private boolean contact-proof function, and adds forced-RLS `core_api_mutation_receipts` with backend select/insert only. These are SQL-only internal tables/functions; no Prisma model or generated client change was made. Receipt identity is actor + UUIDv4 operation ID; canonical payload hash and business write commit in one transaction. Same-key/same-payload retries replay; different kind or payload returns 409.
 
-The migration has been applied and exercised only in synthetic local Docker. Runtime-role checks confirmed it cannot use admin privileges, forge verified status, or select Auth rows. It has not been applied to cloud or production.
+The migration has been applied and exercised only in synthetic local Docker. Runtime-role checks confirmed it cannot use admin privileges, forge verified status, or select Auth rows. Cloud migration state may have changed since the report; verify current migrations rather than assuming unapplied.
 
 ## Rủi ro bắt buộc đối chiếu
 
 - [ ] SQL migrations/CHECK constraints, RLS policies, triggers, indexes, partial uniqueness từ Supabase V3, không chỉ `schema.prisma`.
 - [ ] `public_users` onboarding role/status và identity verification có CHECK constraint phù hợp trạng thái đăng ký dở hay không.
 - [ ] `auth_users` do Supabase quản lý, không trực tiếp sửa schema Auth bằng Prisma migration.
-- [x] Học phí lấy từ `class_listing_prices`; lớp Learner là authority nếu flow đồng thời tham chiếu một Tutor offering. Session duration và state machines giữ constraints V3 hiện hành; không dùng giá môn/hồ sơ.
+- [x] Học phí lấy từ `class_listing_prices`; lớp Learner là authority nếu flow đồng thời tham chiếu một Tutor offering. Session duration/availability constraints V3 phải được rà soát để khớp D-07 trước khi triển khai; không dùng giá môn/hồ sơ.
 - [x] Core API acceptance rechecks current role/status/identity, locks participants in sorted user-ID order, then Tutor/class/relation rows; schedule checks and writes stay in one transaction. Existing overlap constraints/triggers remain authoritative. Production DB concurrency remains unverified.
 - [ ] RLS test theo role, không dựa vào mỗi Guard. Prisma backend dùng DB pool/service credentials phải kiểm ownership chính xác.
 - [ ] Tài liệu này **chỉ mapping**, không tự thay đổi DB V3.

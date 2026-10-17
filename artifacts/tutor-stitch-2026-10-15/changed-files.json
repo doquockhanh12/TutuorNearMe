@@ -1,0 +1,146 @@
+{
+  "capturedAt": "2026-10-15T08:17:07.513Z",
+  "note": "Files touched by this Tutor task; git diff also contains pre-existing work. TutorOnboarding.jsx was already dirty and was not changed by this implementation batch.",
+  "files": [
+    {
+      "file": "apps/web/src/features/tutor/TutorDashboard.jsx",
+      "sha256": "ad0d110fe99e4479827947ec0faf15dabe8d4bafbc1db0947d2a111befde23fb"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorPages.jsx",
+      "sha256": "b75ad79e7328f01ce8258ac750fead4c588bf9859902a50717e8259da70dfbc5"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorHeader.jsx",
+      "sha256": "ec9965654659df903b36a1d36afd86d5c8d01150c97efe816373f59958ecc0bb"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorSidebar.jsx",
+      "sha256": "d5d5ef8b1620e43c20af934069041b4def8fff4ea04de6f4a1cd477a36a55160"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorTierSummary.jsx",
+      "sha256": "1420a786a464fcc327e17aee60307ce495cfbe4e215a807f6ec9777cc15aa890"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "sha256": "167886cd7e944bbdc4437c580cd89fa45fe4d9566438164a7552a4a1180e6324"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorClasses.jsx",
+      "sha256": "96d3ec219ca50de6f6da8ce1c07be72042a55e52a733537e37fc9b5600f122b1"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "sha256": "a175880170b7fef6de2ed06a5fbf7cc206682e7499d1963091560de60fdb6dff"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorTimetable.jsx",
+      "sha256": "7e90c66563519d6930a436c03f54f43405fdcd06ea68708f449fc9a183aa3fa9"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorWallet.jsx",
+      "sha256": "8d8e0c1dcf5e55e2b97cc59995ca77a7b2b46e159f50a36cb40cef85592215ff"
+    },
+    {
+      "file": "apps/web/src/features/tutor/TutorFooter.jsx",
+      "sha256": "430cf37a23b1ad836d0be0d8b5c9e38a62caf995daae1e6049890a63bf14b6c0"
+    },
+    {
+      "file": "apps/web/src/features/tutor/tutor-stitch.css",
+      "sha256": "1d574d96a6d42533d8552b7029b027273aedd42f460042a6e4a2322f5a0d670e"
+    },
+    {
+      "file": "apps/web/src/features/tutor/tutor-profile-stitch.css",
+      "sha256": "5c201b75f9c46be87bfe7247d011923db103e96068f8e401448d04b91dae7282"
+    },
+    {
+      "file": "apps/web/src/features/tutor/tutor-classes-stitch.css",
+      "sha256": "71c5de2a46cd2105c301e8c943c8fd7c5663ddec77f1607cb6cee0e936feeacf"
+    },
+    {
+      "file": "apps/web/src/features/tutor/tutor-messages-stitch.css",
+      "sha256": "238672bd0aa16afbb54a6b0845dc5598c7530bb4374009dcfdc975aee016e2cc"
+    },
+    {
+      "file": "apps/web/src/features/tutor/tutor-wallet-stitch.css",
+      "sha256": "ccdc62fc7424c91c09948d5f348d4cbcc14359dad3d1fee0f3c37d49849e4576"
+    },
+    {
+      "file": "apps/web/src/features/tutor/tutor-fonts.css",
+      "sha256": "10a2354b49af1d104b3cda9c5c3e495500d762fec2b259c201a41e901a069bfc"
+    },
+    {
+      "file": "apps/web/src/features/tutor/class-search.css",
+      "sha256": "5c0f29492d7efcd5c182cdd0858431192f3401953cbeef540814a564f0b75a24"
+    },
+    {
+      "file": "apps/web/src/features/tutor/timetable.css",
+      "sha256": "1e954c8c169ba145057683b230c5b30445c8ed22e75132b885ac2b4e87377634"
+    },
+    {
+      "file": "apps/web/src/features/tutor/DESIGN.md",
+      "sha256": "9a6886fc85196d4b34bef65150d17ac03ff4db7a550518d75b5d16e42a1386a3"
+    },
+    {
+      "file": "apps/web/src/features/tutor/.impeccable/design.json",
+      "sha256": "164a6d130c29469a5da34de25b3f7f4bbf78f12d7c817bb864a5b085a5ce00fe"
+    },
+    {
+      "file": "apps/web/src/features/tutor/fonts/jakarta-0.ttf",
+      "sha256": "076831b98043f50f829b6c91db3be4a844641f1c95bccff5c886ed87c661a852"
+    },
+    {
+      "file": "apps/web/src/features/tutor/fonts/jakarta-1.ttf",
+      "sha256": "50357df108c5d297ec4ece76aeddf49561f3794f67af077cfc2c711b7a75b439"
+    },
+    {
+      "file": "apps/web/src/features/tutor/fonts/jakarta-2.ttf",
+      "sha256": "32971ad7976930539a11c79ce91ce84092df7f25c5be716b594601842f10a7ae"
+    },
+    {
+      "file": "apps/web/src/features/tutor/fonts/jakarta-3.ttf",
+      "sha256": "d9e0ddb4a15a0054ad84b4ded3b4b9f354a0b7df426e21a1363d6933728da9d5"
+    },
+    {
+      "file": "apps/web/src/features/tutor/fonts/OFL.txt",
+      "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+    },
+    {
+      "file": "apps/web/src/App.jsx",
+      "sha256": "ff889c1dcf7efaf68a19c1e4066619a69401625f33b24688701db6185c43edc1"
+    },
+    {
+      "file": "apps/web/src/features/chat/MessagesPage.jsx",
+      "sha256": "d519b19f17fa5e65df218e389ea17125a38c023dd0a1f4b5548b8ea351d5580a"
+    },
+    {
+      "file": "apps/web/src/features/chat/FloatingChatWidget.jsx",
+      "sha256": "403ec463cfcab9e99af97b8ce7318e8eb1031b8de9f3023f0b9a25a4ac9c4510"
+    },
+    {
+      "file": "apps/web/tests/e2e/tutor-stitch-2026.spec.js",
+      "sha256": "bc8382ab225c3a9abd93ab2e9dbf19a470fe95f645ecfc7de1ebb87d2581616b"
+    },
+    {
+      "file": "apps/web/tests/e2e/tutor-stitch-search-classes.spec.js",
+      "sha256": "08d963b3813101fbbb2e8ee16f4f9fb494087fc5b9ef9516cd3165f2b9d7cc7a"
+    },
+    {
+      "file": "apps/web/tests/e2e/timetable-regressions.spec.js",
+      "sha256": "da6c11d099bc8a3e6af58854819b1e47fd3fe2c14e62448b0ca6f29f9177d801"
+    },
+    {
+      "file": "apps/web/tests/e2e/timetable-history.spec.js",
+      "sha256": "02783a6e9fd6ba64a38b139bfbeda383b499c41216aa91c3864e7452dce18b16"
+    },
+    {
+      "file": "apps/web/tests/e2e/completion-tutor-audit.spec.js",
+      "sha256": "6ca9fcee67b0533ad011e927ef0b78fc9e79855baf4e5f74fa5970a3d86ca0ab"
+    },
+    {
+      "file": "apps/web/tests/e2e/floating-chat-layout.spec.js",
+      "sha256": "9cc4f5d8dfbbaec9af49401e60a7c7e51afa393abba8f315f8bb5a64ea58f6b8"
+    }
+  ]
+}

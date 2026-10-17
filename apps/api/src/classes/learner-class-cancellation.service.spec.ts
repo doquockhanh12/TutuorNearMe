@@ -13,8 +13,9 @@ function harness() {
     status: 'open',
     selected_application_id: null as string | null,
   };
+  const actor = { role: 'learner', status: 'active', identity_verification_status: 'verified' };
   const tx = {
-    $queryRaw: vi.fn(async (_sql: TemplateStringsArray, ..._values: unknown[]): Promise<typeof listing[]> => [{ ...listing }]),
+    $queryRaw: vi.fn(async (sql: TemplateStringsArray, ..._values: unknown[]) => sql.join('').includes('public.users') ? [{ ...actor }] : [{ ...listing }]),
     class_applications: {
       findFirst: vi.fn(async (): Promise<{ id: string } | null> => null),
       updateMany: vi.fn(async () => ({ count: 2 })),
@@ -34,7 +35,7 @@ function harness() {
     ),
   };
   const service = new LearnerClassCancellationService(db as unknown as PrismaService);
-  return { service, listing, tx, db };
+  return { service, listing, actor, tx, db };
 }
 
 describe('Learner class listing cancellation', () => {
@@ -58,7 +59,7 @@ describe('Learner class listing cancellation', () => {
   });
 
   it('returns 404 when the class is missing or owned by someone else', async () => {
-    h.tx.$queryRaw.mockResolvedValueOnce([]);
+    h.tx.$queryRaw.mockResolvedValueOnce([h.actor]).mockResolvedValueOnce([]);
     await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).rejects.toMatchObject({ status: 404 });
     h.listing.learner_id = OTHER_ID;
     await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).rejects.toMatchObject({ status: 404 });
@@ -108,5 +109,16 @@ describe('Learner class listing cancellation', () => {
   it('fails closed on an unexpected database error', async () => {
     h.tx.class_posts.update.mockRejectedValueOnce(new Error('connection lost'));
     await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).rejects.toMatchObject({ status: 503 });
+  });
+  it.each(['23505', '23P01', '40001', '40P01'])('maps Prisma 7 adapter SQLSTATE %s to a safe conflict', async originalCode => {
+    h.tx.class_posts.update.mockRejectedValueOnce({ code: 'P2010', meta: { driverAdapterError: { cause: { originalCode } } } });
+    await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it.each([{ status: 'suspended' }, { role: 'tutor' }, { identity_verification_status: 'rejected' }])('rechecks authority under user lock before touching listing %j', async change => {
+    Object.assign(h.actor, change);
+    await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).rejects.toMatchObject({ status: 403 });
+    expect(h.tx.class_posts.update).not.toHaveBeenCalled();
+    expect(h.tx.$queryRaw).toHaveBeenCalledTimes(1);
   });
 });

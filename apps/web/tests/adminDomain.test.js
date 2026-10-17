@@ -634,11 +634,11 @@ test('ADM-HOOK-005 selectAdminTutors computes lesson counts, earnings, and displ
   assert.equal(approved.completedLessonsCount, 2);
   assert.equal(approved.activeLessonsCount, 1);
   assert.equal(approved.totalEarnings, 440000);
-  assert.equal(approved.displayStatus, 'Đã duyệt');
+  assert.equal(approved.displayStatus, 'Đã đối chiếu');
   assert.equal(approved.statusTone, 'success');
   assert.equal(approved.hasDocuments, true);
 
-  assert.equal(pending.displayStatus, 'Chờ duyệt');
+  assert.equal(pending.displayStatus, 'Chờ đối chiếu giấy tờ');
   assert.equal(pending.statusTone, 'warning');
   assert.equal(pending.hasDocuments, false);
 
@@ -872,4 +872,3 @@ test('ADM-HOOK-019 selectAdminOverview and selectAdminStats exclude dismissed is
   assert.equal(target.isDismissed, true);
   assert.equal(target.isOpen, false);
 });
-

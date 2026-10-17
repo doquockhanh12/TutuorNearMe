@@ -4,6 +4,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { isEmail } from 'class-validator';
+import { databaseErrorCode } from '../../common/database-error.js';
 import { assertSessionNotRevoked } from '../session-revocation.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 
@@ -100,8 +101,7 @@ export class ProvisioningService {
       }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 });
     } catch (error) {
       if (error instanceof HttpException) throw error;
-      const failure = error as { code?: string; meta?: { code?: string } };
-      const code = failure.meta?.code ?? failure.code;
+      const code = databaseErrorCode(error);
       if (['23505', '23514', 'P2002', 'P2034', '40001', '40P01'].includes(code ?? '')) {
         throw new ConflictException({ code: 'REGISTRATION_ACCOUNT_CONFLICT', message: 'Account changed; retry registration' });
       }

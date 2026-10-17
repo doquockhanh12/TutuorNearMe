@@ -5,6 +5,7 @@ import {
   IsArray,
   IsISO8601,
   IsString,
+  MaxLength,
   Matches,
   ValidateNested,
 } from 'class-validator';
@@ -28,6 +29,7 @@ export class TutorAvailabilitySlotDto {
 
 export class UpdateTutorAvailabilityDto {
   @IsString()
+  @MaxLength(19)
   @Matches(NON_NEGATIVE_REVISION, {
     message: 'expectedRevision must be a non-negative integer string',
   })

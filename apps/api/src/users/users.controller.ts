@@ -5,7 +5,7 @@ import { CurrentUser, NoQueryDto } from '../common/read-api.js';
 import { UsersService } from './users.service.js';
 
 @Controller('users')
-@Roles('learner', 'tutor', 'admin')
+@Roles('learner', 'tutor', 'admin', 'super_admin')
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 

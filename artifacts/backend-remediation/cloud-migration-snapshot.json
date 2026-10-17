@@ -1,0 +1,12 @@
+{
+  "projectId": "pwvvbcmdgepxetczlbvg",
+  "checkedLocalDate": "2026-10-14",
+  "method": "Read-only Supabase MCP list_migrations, matched linked supabase/.temp/project-ref",
+  "migrationCount": 24,
+  "latestVersion": "20261012222944",
+  "latestName": "phase12_offerings_conversations_lessons",
+  "d07Version": "20261013170223",
+  "d07RecordedOnCloud": false,
+  "cloudWritesInThisBatch": false,
+  "schemaDriftBackupRecoveryAndDeployment": "UNVERIFIED"
+}

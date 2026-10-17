@@ -1,0 +1,548 @@
+{
+  "generatedAt": "2026-10-16T14:34:15.252Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/requests",
+      "actor": "browser-cookie",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "3bef6724-7820-4916-b9f2-f03c7d4d75cb"
+    },
+    {
+      "endpoint": "GET /api/tutors?role=admin",
+      "actor": "learner01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "4f492378-9367-48ae-ac1c-503621d5eee9"
+    },
+    {
+      "endpoint": "GET /api/tutors?sort=rating",
+      "actor": "learner01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "059a80b4-5c78-414d-b72f-f2ddca1d7140"
+    },
+    {
+      "endpoint": "GET /api/tutors?limit=51",
+      "actor": "learner01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "fbd58c18-e19d-4cc2-a813-04237e80eb6a"
+    },
+    {
+      "endpoint": "GET /api/tutors?disciplineIds=bad",
+      "actor": "learner01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "ecdee509-6ee4-4c6b-9b98-825de79eb6b0"
+    },
+    {
+      "endpoint": "GET /api/tutors?maxFee=-1",
+      "actor": "learner01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "e179aa9b-3624-4e70-bb81-f676b1db1648"
+    },
+    {
+      "endpoint": "GET /api/tutors?minFee=200000&maxFee=1",
+      "actor": "learner01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "b160d9aa-dd25-4a0a-ad81-d8d8ba5c4ffa"
+    },
+    {
+      "endpoint": "GET /api/classes?role=admin",
+      "actor": "tutor01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "9d51a995-5dcc-4986-b6eb-57c9abcb6a44"
+    },
+    {
+      "endpoint": "GET /api/classes?sort=drop",
+      "actor": "tutor01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "81fa55fd-ea06-4e2e-b579-aaf52a3cbb6e"
+    },
+    {
+      "endpoint": "GET /api/classes?limit=51",
+      "actor": "tutor01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "7444a6a9-7c3a-4649-96e7-599f70166106"
+    },
+    {
+      "endpoint": "GET /api/classes?educationLevelIds=bad",
+      "actor": "tutor01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "d36a121c-6214-4bc6-94c3-b59f691a719b"
+    },
+    {
+      "endpoint": "GET /api/classes?format=hybrid",
+      "actor": "tutor01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "08a26677-843a-4ad4-b7ed-3fec945e82bc"
+    },
+    {
+      "endpoint": "GET /api/tutors?sort=price_asc&limit=1&page=1",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors?sort=price_asc&limit=1&page=2",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors?sort=price_asc&limit=1&minFee=100000&maxFee=100000",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/classes?sort=price_desc&limit=1",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/classes?sort=price_desc&limit=1&maxFee=235000&disciplineIds=bac96c81-f04d-46ad-aaa6-4f179c25d39e",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/requests?limit=1&page=1",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/requests?limit=1&page=2",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/classes/08b0359f-2052-4c14-b995-890c1cf9d195",
+      "actor": "learner01@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "7d2777c6-5981-4ed6-900b-2af558576125"
+    },
+    {
+      "endpoint": "PATCH /api/classes/08b0359f-2052-4c14-b995-890c1cf9d195",
+      "actor": "learner01@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "4d47743e-2198-4d74-9d83-1cd269e8062d"
+    },
+    {
+      "endpoint": "GET /api/conversations/87110f60-058a-41d5-8d36-3614933368a4/messages",
+      "actor": "learner01@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "c813c57d-b30c-4149-92b9-8f8fb9a1a33d"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/offerings?status=approved",
+      "actor": "tutor01@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "ee9c89ab-ae2f-40b0-8cb0-9426e4e09d01"
+    },
+    {
+      "endpoint": "GET /api/lessons?summary=income",
+      "actor": "learner01@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "b7dec054-a9b8-4a08-a761-69705866cb5b"
+    },
+    {
+      "endpoint": "GET /api/wallet/me/transactions?summary=income&category=refunds&limit=1",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor06@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/lessons?summary=income&status=completed&limit=1",
+      "actor": "tutor06@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/classes",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/conversations/237a9060-17d2-4e1c-8c58-13f035d090a3/messages",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    }
+  ],
+  "routes": [
+    {
+      "role": "learner",
+      "route": "/learner/dashboard",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_dashboard-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_dashboard-390.png"
+      ],
+      "heading": "Hồ sơ học viên & Quản lý tài khoản",
+      "actualUrl": "http://127.0.0.1:5173/learner/dashboard",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/search",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_search-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_search-390.png"
+      ],
+      "heading": "Tìm thấy 7 gia sư phù hợp trong trang hiện tại",
+      "actualUrl": "http://127.0.0.1:5173/learner/search",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/map",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_map-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_map-390.png"
+      ],
+      "heading": "Bản đồ gia sư gần bạn",
+      "actualUrl": "http://127.0.0.1:5173/learner/map",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/tutors/a7e75210-df5f-462e-aa90-58476468d9d5",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_tutors_a7e75210-df5f-462e-aa90-58476468d9d5-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_tutors_a7e75210-df5f-462e-aa90-58476468d9d5-390.png"
+      ],
+      "heading": "Nguyễn Nhật Dương (giả lập 01)",
+      "actualUrl": "http://127.0.0.1:5173/tutors/a7e75210-df5f-462e-aa90-58476468d9d5",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/post-class",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_post-class-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_post-class-390.png"
+      ],
+      "heading": "Đăng tin tìm gia sư & Tạo lớp học mới",
+      "actualUrl": "http://127.0.0.1:5173/learner/post-class",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/my-classes",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_my-classes-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_my-classes-390.png"
+      ],
+      "heading": "Lớp học của tôi",
+      "actualUrl": "http://127.0.0.1:5173/learner/my-classes",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/classes/13edcb04-b9c1-48c5-a150-202748960db5",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_classes_13edcb04-b9c1-48c5-a150-202748960db5-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_classes_13edcb04-b9c1-48c5-a150-202748960db5-390.png"
+      ],
+      "heading": "Toán học – Mầm non",
+      "actualUrl": "http://127.0.0.1:5173/learner/classes/13edcb04-b9c1-48c5-a150-202748960db5",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/requests",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_requests-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_requests-390.png"
+      ],
+      "heading": "Yêu cầu học của tôi",
+      "actualUrl": "http://127.0.0.1:5173/requests",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_requests_00e2d492-54a2-42b2-b9fc-f0b3d16b6534-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_requests_00e2d492-54a2-42b2-b9fc-f0b3d16b6534-390.png"
+      ],
+      "heading": "Chi tiết yêu cầu học",
+      "actualUrl": "http://127.0.0.1:5173/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/requests/new?tutor=a7e75210-df5f-462e-aa90-58476468d9d5",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_requests_new_tutor=a7e75210-df5f-462e-aa90-58476468d9d5-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_requests_new_tutor=a7e75210-df5f-462e-aa90-58476468d9d5-390.png"
+      ],
+      "heading": "Nguyễn Nhật Dương (giả lập 01)",
+      "actualUrl": "http://127.0.0.1:5173/tutors/a7e75210-df5f-462e-aa90-58476468d9d5?tutor=a7e75210-df5f-462e-aa90-58476468d9d5#profile-request",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/schedule",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_schedule-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_schedule-390.png"
+      ],
+      "heading": "Thời khóa biểu tuần này",
+      "actualUrl": "http://127.0.0.1:5173/learner/schedule",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/learner/wallet",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_wallet-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_learner_wallet-390.png"
+      ],
+      "heading": "Ví của tôi",
+      "actualUrl": "http://127.0.0.1:5173/learner/wallet",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "learner",
+      "route": "/messages",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "errorMessages": [],
+      "screenshots": [
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_messages-1440.png",
+        "D:\\IE106_tutor_near_me\\artifacts\\frontend-local-integration\\routes\\/learner-_messages-390.png"
+      ],
+      "heading": "Tin nhắn",
+      "actualUrl": "http://127.0.0.1:5173/messages",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    }
+  ]
+}

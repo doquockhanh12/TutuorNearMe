@@ -11,6 +11,8 @@ import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
@@ -23,7 +25,8 @@ import {
 
 const USER_TABS = ['Tất cả', 'Học viên/Phụ huynh', 'Gia sư', 'Đang hoạt động', 'Đang bị khóa'];
 
-export default function AdminUsersPage() {
+export default function AdminUsersPage() { return isApiMode() ? <AdminApiWorkspace kind="users" /> : <AdminUsersPageDemo />; }
+function AdminUsersPageDemo() {
   const { users, toggleSuspendUser, setUserSuspension } = useAdminUsers();
 
   const [activeTab, setActiveTab] = useState('Tất cả');
@@ -89,7 +92,7 @@ export default function AdminUsersPage() {
         <div>
           <span className="eyebrow">TÀI KHOẢN & PHÂN QUYỀN</span>
           <h1>Quản lý Người dùng</h1>
-          <p>Danh sách học viên, phụ huynh và gia sư trên hệ sinh thái TutorNearMe.</p>
+          <p>Người dùng đăng ký hợp lệ được sử dụng tài khoản ngay, không cần Admin duyệt. Admin chỉ xử lý sự cố đăng ký, chứng thực CCCD, yêu cầu thay đổi họ tên và các trường hợp vi phạm.</p>
         </div>
       </div>
 

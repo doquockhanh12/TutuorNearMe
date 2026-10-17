@@ -1,0 +1,50 @@
+{
+  "browser": "Chrome extension, local demo account",
+  "scope": "Read-only inspection plus reversible local UI controls; no real payout, uploads, external message or acceptance submitted",
+  "routes": [
+    "dashboard",
+    "profile",
+    "profile-preview",
+    "search",
+    "classes",
+    "class-detail",
+    "timetable",
+    "wallet",
+    "requests",
+    "request-detail",
+    "messages",
+    "income",
+    "map"
+  ],
+  "checks": [
+    "Dashboard today/tomorrow, notifications, links and demo status",
+    "Search subject filter and reset",
+    "Classes stacked sections and actual lesson detail modal",
+    "Edit profile form labels, preview video/competency/achievement/review/history sections",
+    "Request search reproduced legacy undefined-field crash, fixed and rechecked empty state",
+    "Request detail action visibility",
+    "Availability independent start/end; invalid ending rejected; cancel without saving",
+    "Wallet transaction filter, real demo ledger display, payout modal cancel",
+    "Income chart and history table",
+    "Messages desktop/mobile conversation and navigation",
+    "320px classic scrollbar overflow reproduced: 320px content vs305px client; after scopedfix305/305",
+    "Mobile drawer Escape, Messages and Logout entry",
+    "Map explicitly labels simulated coordinates; no real radius filtering"
+  ],
+  "screenshots": [
+    "browser/classes-1440.jpg",
+    "browser/dashboard-1440.jpg",
+    "browser/messages-320.jpg",
+    "browser/messages-390.jpg",
+    "browser/profile-preview-1440.jpg",
+    "browser/search-1440.jpg",
+    "browser/timetable-1440.jpg",
+    "browser/wallet-1440.jpg"
+  ],
+  "transientToolErrors": [
+    "Chrome CDP detached/timeouts; restored after user re-enabled extension",
+    "Built-in browser approval review could not execute due temporary usage limit; no bypass; subsequently Chrome session restored",
+    "Full-page CDP screenshot timed out; viewport JPEG and automated PNG captures succeeded"
+  ],
+  "viewportRestored": true
+}

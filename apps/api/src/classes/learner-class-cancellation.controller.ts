@@ -6,7 +6,9 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
+import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser } from '../common/read-api.js';
@@ -15,6 +17,7 @@ import { LearnerClassCancellationService } from './learner-class-cancellation.se
 /** Learner-owned listing cancellation; not confirmed-lesson cancellation. */
 @Controller('classes')
 @Roles('learner')
+@UseGuards(IdentityVerificationGuard)
 export class LearnerClassCancellationController {
   constructor(private readonly cancellation: LearnerClassCancellationService) {}
 

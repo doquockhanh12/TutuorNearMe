@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="vi" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>TutorNearMe - Cổng Gia Sư</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary-fixed-dim":"#ffb95f","surface-dim":"#d2d9f4","error-container":"#ffdad6","primary-fixed-dim":"#c3c0ff","outline":"#777587","tertiary-fixed":"#6ffbbe","surface-container":"#eaedff","on-primary-fixed":"#0f0069","on-tertiary-container":"#67f4b7","surface-tint":"#4d44e3","surface-container-high":"#e2e7ff","on-error":"#ffffff","secondary-fixed":"#ffddb8","on-tertiary":"#ffffff","on-surface":"#131b2e","on-secondary-fixed":"#2a1700","primary":"#3525cd","primary-fixed":"#e2dfff","on-secondary-container":"#684000","on-tertiary-fixed-variant":"#005236","on-error-container":"#93000a","tertiary-fixed-dim":"#4edea3","inverse-surface":"#283044","background":"#faf8ff","tertiary":"#005338","on-background":"#131b2e","on-primary":"#ffffff","surface-container-lowest":"#ffffff","secondary-container":"#fea619","on-primary-fixed-variant":"#3323cc","primary-container":"#4f46e5","surface-container-highest":"#dae2fd","surface":"#faf8ff","on-tertiary-fixed":"#002113","secondary":"#855300","inverse-on-surface":"#eef0ff","inverse-primary":"#c3c0ff","on-secondary-fixed-variant":"#653e00","on-secondary":"#ffffff","surface-bright":"#faf8ff","tertiary-container":"#006e4b","surface-variant":"#dae2fd","surface-container-low":"#f2f3ff","error":"#ba1a1a","outline-variant":"#c7c4d8","on-surface-variant":"#464555","on-primary-container":"#dad7ff"},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},"spacing":{"space-lg":"1.5rem","space-md":"1rem","margin":"2rem","space-xl":"2.5rem","gutter":"1.5rem","gutter-mobile":"1rem","margin-mobile":"1rem","space-sm":"0.5rem","space-xs":"0.25rem"},"fontFamily":{"headline-lg-mobile":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"title":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"display-mobile":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"]},"fontSize":{"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.015em","fontWeight":"700"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title":["18px",{"lineHeight":"26px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"display-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"800"}],"display":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"800"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.015em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-8">
+      <!-- Logo TutorNearMe -->
+      <a href="#" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
+        </div>
+        <span class="text-xl font-bold text-slate-900 tracking-tight">TutorNearMe</span>
+      </a>
+      <!-- Navigation Menu -->
+      <nav class="flex items-center gap-1 text-sm font-medium">
+        <a href="#" class="px-3 py-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition">Bàn làm việc</a>
+        <a href="#" class="px-3 py-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition">Tìm lớp mới</a>
+        <a href="#" class="px-3 py-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition">Lớp dạy</a>
+        <a href="#" class="px-3 py-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition">Thời khóa biểu</a>
+        <a href="#" class="px-3 py-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition">Ví thu nhập</a>
+        <a href="#" class="px-3 py-2 text-indigo-600 font-semibold bg-indigo-50 rounded-lg">Tin nhắn</a>
+      </nav>
+    </div>
+    <!-- Actions Right -->
+    <div class="flex items-center gap-4">
+      <button class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-full hover:bg-slate-50 transition" type="button">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+        Chuyển sang Học viên
+      </button>
+      <button class="relative p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition" aria-label="Thông báo" type="button">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+      </button>
+      <div class="w-9 h-9 rounded-full bg-slate-200 overflow-hidden ring-2 ring-slate-100">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=120&amp;h=120&amp;q=80" alt="Avatar Gia sư" class="w-full h-full object-cover">
+      </div>
+    </div>
+  </div>
+</header><main class="w-full bg-surface min-h-[calc(100vh-180px)]"><div class="flex flex-col w-full">
+<div class="w-full px-4 lg:px-6 py-4 max-w-[1720px] mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-120px)] min-h-[780px]">
+<!-- CỘT 1: DANH SÁCH HỘP THƯ (CONVERSATION LIST - 3.5 cols) -->
+<section class="lg:col-span-4 xl:col-span-3 flex flex-col bg-surface-container-lowest rounded-3xl shadow-sm overflow-hidden border-0">
+<!-- Header danh sách chat -->
+<div class="p-5 pb-3">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Đoạn chat</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold shadow-sm">8 mới</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-all" title="Lọc tin nhắn" type="button">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</button>
+<button class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center hover:opacity-95 shadow-sm transition-all" title="Tạo cuộc hội thoại mới" type="button">
+<span class="material-symbols-outlined text-[20px]">edit_square</span>
+</button>
+</div>
+</div>
+<!-- Thanh tìm kiếm -->
+<div class="relative w-full mb-3">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[19px]">search</span>
+<input class="w-full pl-10 pr-4 py-2.5 rounded-full bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tìm học viên, phụ huynh hoặc mã lớp..." type="text">
+</div>
+<!-- Bộ lọc tab nhanh -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar text-nowrap">
+<button class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm" type="button">Tất cả</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-all" type="button">Chưa đọc (3)</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-all" type="button">Lớp đang dạy</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-all" type="button">Lớp mới apply</button>
+</div>
+</div>
+<!-- Danh sách các cuộc hội thoại -->
+<div class="flex-1 overflow-y-auto px-3 space-y-1.5 py-1">
+<!-- Item 1: Active Chat - Chị Mai Anh -->
+<div class="p-3 rounded-2xl bg-primary-fixed/30 hover:bg-primary-fixed/40 transition-all cursor-pointer relative flex gap-3">
+<div class="relative shrink-0">
+<img class="w-12 h-12 rounded-full object-cover shadow-sm" data-alt="Chân dung phụ huynh học sinh nữ trung niên Việt Nam, tóc búi gọn gàng, phong thái hòa nhã thân thiện, chụp chân dung studio ánh sáng dịu tự nhiên, chất lượng sắc nét phong cách giáo dục hiện đại." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDedlfQ9XgZNZ5p_c5ZHXbrfsoeNa0FCS1MGxXhnCqE2B20jDluPcnHe2InWotEnkrAyJ5I6Er_9OlAim8Uv5yjWiegnoiAjgI8iM9aDn9oMHdcbn_e1ci2zOkrhxzX6v0vOQDI65h3D4hWquqlQGcegEC5RFCZHRI_a8FLU8CDm_CXngSEV_6GCFx5fPhaijsWA3QOvo7ffKyXRUzx7_SGakFuOQmaPeVQun7nT3PhEsRu_oBMrRKhjg">
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-0.5">
+<p class="font-label-lg text-label-lg text-on-surface font-bold truncate">Chị Mai Anh (Mẹ em Nam)</p>
+<span class="font-label-sm text-label-sm text-primary font-bold">16:55</span>
+</div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-md bg-primary-container/10 text-primary font-label-sm text-label-sm font-semibold truncate">Toán 9 · LOP-9010</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface truncate font-medium">Em vừa nộp bài hình học không gian rồi ạ...</p>
+</div>
+</div>
+<!-- Item 2: Học viên Đỗ Minh Trí -->
+<div class="p-3 rounded-2xl hover:bg-surface-container-low transition-all cursor-pointer flex gap-3">
+<div class="relative shrink-0">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Chân dung học sinh nam cấp 3 Việt Nam đeo kính cận tri thức, mặc đồng phục trường học, biểu cảm chăm chỉ hiếu học, ánh sáng tự nhiên phòng học, tone màu trang nhã." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdQiyM8QQvXH-g58Z1mI3TJsmqECzp8uQTMoQgxp1bS4GiBXp_O0S5X0WfX29BXTdf6IV-hXfiymA4wt68s3iS6bAnNIOc4ZC_PBln84mnfsaqVZ7dzBM_0ed8zxA8PxHjmhzdGzIUj4683yPlRm1k_7yi7lm2SiB0KF76Kh1juN2jrTxb1432VJcWsZEqsMkD59Mgv9dpAU6Tike_LIhP3dGMUjBcdiKPxcOnr-HGetlB1cnBKkw2yA">
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-outline-variant ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-0.5">
+<p class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Em Đỗ Minh Trí</p>
+<span class="font-label-sm text-label-sm text-outline">15:20</span>
+</div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm truncate">Toán 12 ĐGNL</span>
+</div>
+<div class="flex items-center justify-between gap-2">
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Thầy cho em hỏi câu 45 đề hôm qua...</p>
+<span class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm shrink-0 font-bold">1</span>
+</div>
+</div>
+</div>
+<!-- Item 3: Phụ huynh Bác Minh Trí -->
+<div class="p-3 rounded-2xl hover:bg-surface-container-low transition-all cursor-pointer flex gap-3">
+<div class="relative shrink-0">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Chân dung người bố phụ huynh Việt Nam khoảng 48 tuổi, phong cách lịch sự chỉn chu, nụ cười chân thành tin cậy, chụp ngoại cảnh tự nhiên ấm áp, màu sắc hài hòa cao cấp." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKhtSXqMCZIB__rUj4bXq9qOlHvG7l_FsHuSBuldEcBOUs-s6Cwu2hYml0tUzY4htm74QF9_hZ2r3hXgNGGx-Y_arc24VHQFp0iXCCJr0HeCk99qPSbIvDK8P1Lu1z1jeuxccXJLN4RoJ-XI8VSh9NupHJXJxGN1CqU6ZqR3OmifSW89tMmbFNVtHKGysJgIT6Oz5ZEktHPnlBFfOX7XHen18alFqdDW2wLrp9QNyYaShNGWo43xatDg">
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-0.5">
+<p class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Bác Minh Trí (PH em Hà)</p>
+<span class="font-label-sm text-label-sm text-outline">Hôm qua</span>
+</div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm truncate">Toán 9 Chuyên (Mới)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Chào cô, gia đình đồng ý lịch học tối T3-T5...</p>
+</div>
+</div>
+<!-- Item 4: Học viên Nguyễn Tuấn Khang -->
+<div class="p-3 rounded-2xl hover:bg-surface-container-low transition-all cursor-pointer flex gap-3">
+<div class="relative shrink-0">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Học sinh nam trung học Việt Nam vui tươi năng động, đang học tập tại góc bàn học hiện đại, có laptop và tài liệu toán học, ánh sáng dịu sáng sủa, chân thực." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCy4uKA-jyf98g7hPGV4bQLG3hbleSSAX_zvzaB3BllIxEhTVtYopXKJ4wwUVeNI43YPZnmb2TA_VXazSV-6BZX5BlFh0SXB50omsvP2a4-bSGffF7KqfisjD2TW_tEoRUzAoW3P1JEVeJPp1PEFbqb_I1s9CaKOpo0uEhMntn0pNGUmfyUH2F8BOqajsSxnXcb6k21FddYQv2VW442c3CDn3WeDTHDW5tX9HmqCphoBhtTuGpallVvUw">
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-0.5">
+<p class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Nguyễn Tuấn Khang</p>
+<span class="font-label-sm text-label-sm text-outline">2 ngày</span>
+</div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm truncate">Toán 10 Hình Tọa Độ</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Dạ em đã tải tài liệu đề cương về rồi...</p>
+</div>
+</div>
+<!-- Item 5: Ban Hỗ Trợ & Điều Phối TutorNearMe -->
+<div class="p-3 rounded-2xl hover:bg-surface-container-low transition-all cursor-pointer flex gap-3">
+<div class="relative shrink-0 w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-0.5">
+<p class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Ban Điều Phối TutorNearMe</p>
+<span class="font-label-sm text-label-sm text-outline">3 ngày</span>
+</div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-md bg-tertiary-container/10 text-tertiary font-label-sm text-label-sm font-semibold truncate">Bảo chứng Escrow</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Học phí đợt 2 lớp LOP-9010 đã được bảo chứng...</p>
+</div>
+</div>
+</div>
+<!-- Footer Profile Gia sư hiện tại -->
+<div class="p-4 bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative">
+<img alt="Cô Nguyễn Thùy Linh" class="w-10 h-10 rounded-full object-cover ring-2 ring-surface-container-lowest" src="https://lh3.googleusercontent.com/aida/AEtjO1XKohJq6gK94iKNQ-vJNiySrHySgk_nSI7HQHCOEj6lbD1kQ9LbbD3tT_eDM9YnHJBYbVVulUzA38y6svrKPRcoNtfrFTh4CgmBfm5scyuMUQqR1vXEtgnf5YMcFbdT9QHbhtXATdkMCNOOUxbYAy2_xPu0KzS-dRUbWVu_8OSdt5eJHbKjKtUwci6K-QX6hNeLWjLZVzmEWA1oAEsXWXUcjRfSUZrh-cQGPXT94B9ndMKu9GUP6_cWbBfEqV2NriohTGB86_Zv6Mo">
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg text-on-surface font-bold truncate">Cô Thùy Linh</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Gia sư Toán Chuyên Sư Phạm</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</section>
+<!-- CỘT 2: KHUNG CHAT CHÍNH (ACTIVE CHAT WINDOW - 5 cols) -->
+<section class="lg:col-span-8 xl:col-span-6 flex flex-col bg-surface-container-lowest rounded-3xl shadow-sm overflow-hidden relative border-0">
+<!-- Header Active Chat -->
+<div class="p-4 px-6 bg-surface-container-lowest flex items-center justify-between shadow-[0_1px_6px_rgba(79,70,229,0.04)] z-10">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="relative">
+<img class="w-11 h-11 rounded-full object-cover shadow-sm" data-alt="Chân dung phụ huynh học sinh nữ trung niên Việt Nam, gương mặt trí thức, mỉm cười nhẹ nhõm, ánh sáng tự nhiên trong nhà, độ phân giải cao phong cách tối giản." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAViN9En4xV82PZ4vA_HEKC_moimV1-J_Uuf3jffreEB_mAjONKKYewPYE-ksIz-uJqkpp4kQSxymRSHyBm_l90wybzj43aGEJhGc55_zGjnHvIfAPDDyP1ISTaewKnZ6BSHXQAdJFFwT6MYMsOKsbHldnZT5fJRvbYEkBFP7N5odulhYBrIMFp-zBmhw28V4YWI0ABcbAVG5bNZLT3llI9wxpEqldY4bqWOUSPglAF3YN6Oo302uBiuw">
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h2 class="font-title text-title text-on-surface font-bold truncate">Chị Mai Anh (Phụ huynh em Nam)</h2>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold hidden sm:inline-block">Phụ huynh chính</span>
+</div>
+<p class="font-body-sm text-body-sm text-primary font-medium truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">school</span>
+                Lớp: Toán 9 Ôn Tuyển Sinh Vào 10 (LOP-9010)
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-all" title="Gọi trao đổi nhanh" type="button">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</button>
+<button class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container hover:bg-primary-fixed text-primary font-label-md text-label-md transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">videocam</span>
+<span class="">Phòng học trực tuyến</span>
+</button>
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all" title="Ghim ghi chú học tập" type="button">
+<span class="material-symbols-outlined text-[20px]">push_pin</span>
+</button>
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all" title="Tùy chọn khác" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Pinned Action Banner: Buổi học tiếp theo -->
+<div class="px-5 py-2.5 bg-primary-fixed/40 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">event_upcoming</span>
+</div>
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-bold truncate">Buổi học tiếp theo: Tối Thứ Hai (18:30 - 20:00)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Tại nhà học viên · 142 Tô Hiến Thành, Quận 10</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-sm hover:bg-primary hover:text-on-primary transition-all" type="button">
+              Xem giáo án
+            </button>
+<button class="px-3 py-1 rounded-full bg-transparent text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm transition-all" type="button">
+              Dời lịch dạy / Báo bận
+            </button>
+</div>
+</div>
+<!-- Message Body Stream -->
+<div class="flex-1 overflow-y-auto p-6 space-y-5 bg-background">
+<div class="flex justify-center">
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">Hôm nay, 18 Tháng 11</span>
+</div>
+<!-- Tin nhắn từ Phụ huynh -->
+<div class="flex items-start gap-3 max-w-[85%]">
+<img class="w-8 h-8 rounded-full object-cover shrink-0 mt-1" data-alt="Avatar phụ huynh nữ Việt Nam thanh nhã, ảnh nhỏ góc cạnh mềm mại." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCP6uuHwGjXvoo_RzUvt1jROGc6EctxT38OAnqEATa1OIeaAYPkg3MA1EpE0HdOYxeOIGzJOwTXUvH6LZ6I_PsJE-9sLlstNM6FqVQwpASiQ7Osr7rQ6bKe9GCN7jd_Lhuf_gLCz0iKhwrAL-W4gf-3KqrhmxfY6LIiQaJsb7gSz2MQYVRWZMdGdSlawgG1pbV4MSOe5jtoMYVQMgXV7jCNJmMQpy7oy8C8Mxjm3oKvS6CaOAN2v8rVKA">
+<div class="space-y-2">
+<div class="p-4 rounded-3xl rounded-tl-sm bg-surface-container-lowest text-on-surface shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+                  Chào cô Linh, chiều nay cháu Nam đã làm xong phiếu bài tập hình học không gian cô gửi tuần trước rồi nhé. Cháu có vẽ lại các hình chóp tứ giác đều theo đúng phương pháp cô chỉ.
+                </p>
+</div>
+<!-- Tệp đính kèm bài làm PDF -->
+<div class="p-3.5 rounded-2xl bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-between gap-4 max-w-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">picture_as_pdf</span>
+</div>
+<div class="min-w-0">
+<p class="font-label-md text-label-md font-bold text-on-surface truncate">Bai_lam_Hinh_Hoc_TranHoangNam.pdf</p>
+<p class="font-body-sm text-body-sm text-outline">3.4 MB · Học viên nộp</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant" title="Xem trước file" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-primary" title="Tải xuống" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline pl-2">16:42</span>
+</div>
+</div>
+<!-- Tin nhắn từ Gia sư (Cô Linh - Align Right) -->
+<div class="flex flex-col items-end max-w-[85%] ml-auto space-y-1">
+<div class="p-4 rounded-3xl rounded-tr-sm bg-primary text-on-primary shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+                Dạ vâng chị, em vừa chấm sơ qua bài nộp của Nam. Bài 3 em Nam vẽ thêm đường phụ và chứng minh góc vuông rất tốt! Chỉ cần lưu ý cách trình bày định lý tiếp tuyến để đi thi không bị trừ 0.25 điểm trình bày ạ. Tối nay em sẽ hướng dẫn chi tiết thêm phần này cho con.
+              </p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm pr-1">
+<span class="">16:48</span>
+<span class="material-symbols-outlined text-[15px] text-tertiary-container" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+</div>
+<!-- Card Hệ Thống: Xác nhận lịch học buổi 17 -->
+<div class="max-w-md mx-auto w-full p-4 rounded-2xl bg-surface-container-high/60 shadow-sm text-center">
+<div class="flex items-center justify-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment_turned_in</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Xác nhận buổi học #17/30</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+              Thời gian: 18:30 - 20:00 tối nay · Nội dung: Bất đẳng thức &amp; Dựng hình phụ
+            </p>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-label-sm font-bold">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+              Đã kích hoạt điểm danh tự động qua GPS TutorNearMe
+            </div>
+</div>
+<!-- Tin nhắn phụ huynh phản hồi tiếp -->
+<div class="flex items-start gap-3 max-w-[85%]">
+<img class="w-8 h-8 rounded-full object-cover shrink-0 mt-1" data-alt="Avatar phụ huynh nữ Việt Nam thanh nhã, ảnh nhỏ góc cạnh mềm mại." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-xI_AYIWse7IiFDrBAsdDI3fs2ob1srEy-6QdRiuy-9aRCvu6-cMQwrcV42bbr1UVd1MfNBJAj5hhHcA0Lx9T8GUEsQidUK_BZ6M3r_wDubUA0-6beDQPvsRq9-PKnb8LoVy0QcP-JntKiJKOMUVIsTlJOD9-IA3u4PlVjSzYuNh11_bjONNuYPtrPsCmnIMnpylrs0xarlWa6dh7F7HwPqxT8YR9Zg2ITD3jC6Jf6V83Lr1wXNVelA">
+<div class="space-y-1">
+<div class="p-4 rounded-3xl rounded-tl-sm bg-surface-container-lowest text-on-surface shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+                  Tốt quá cô ạ, tối nay cô qua đúng 18h30 nhé, gia đình đã chuẩn bị sẵn bàn học cho hai cô trò rồi. Cảm ơn cô giáo nhiều!
+                </p>
+</div>
+<span class="font-label-sm text-label-sm text-outline pl-2">Đã xem 16:58</span>
+</div>
+</div>
+</div>
+<!-- Toolbar Nhập tin nhắn -->
+<div class="p-4 bg-surface-container-lowest shadow-[0_-1px_6px_rgba(79,70,229,0.04)]">
+<!-- Công cụ đính kèm nhanh của gia sư -->
+<div class="flex items-center gap-1 mb-2 px-1">
+<button class="h-7 px-2.5 rounded-full bg-surface-container hover:bg-primary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1 transition-all" title="Gửi tài liệu giáo án" type="button">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+<span class="">Giáo án</span>
+</button>
+<button class="h-7 px-2.5 rounded-full bg-surface-container hover:bg-primary-fixed text-primary font-label-sm text-label-sm flex items-center gap-1 transition-all" title="Giao phiếu bài tập mới" type="button">
+<span class="material-symbols-outlined text-[16px]">assignment</span>
+<span class="">Phiếu bài tập</span>
+</button>
+<button class="h-7 px-2.5 rounded-full bg-secondary-fixed/50 hover:bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-1 font-bold transition-all" title="Công cụ ký hiệu toán học Sigma" type="button">
+<span class="text-xs font-serif font-bold">∑</span>
+<span class="">Ký hiệu toán</span>
+</button>
+<button class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all" title="Đính kèm hình ảnh" type="button">
+<span class="material-symbols-outlined text-[18px]">image</span>
+</button>
+<button class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all" title="Ghi âm giọng nói" type="button">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+</div>
+<!-- Khung gõ tin nhắn -->
+<div class="flex items-center gap-2">
+<div class="flex-1 relative">
+<input class="w-full pl-4 pr-10 py-3 rounded-2xl bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Nhập tin nhắn cho phụ huynh Chị Mai Anh (Nhấn Enter để gửi)..." type="text">
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+</button>
+</div>
+<button class="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-md hover:bg-primary-container hover:shadow-lg transition-all shrink-0" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</section>
+<!-- CỘT 3: THÔNG TIN HỌC VIÊN & QUẢN TRỊ LỚP HỌC (LEARNER & CLASS INFO - 3.5 cols) -->
+<section class="lg:col-span-12 xl:col-span-3 flex flex-col bg-surface-container-lowest rounded-3xl shadow-sm overflow-y-auto border-0 p-5 space-y-5">
+<!-- Card Học viên & Phụ huynh -->
+<div class="p-4 rounded-2xl bg-surface-container-low flex flex-col items-center text-center relative">
+<img class="w-16 h-16 rounded-full object-cover shadow-sm mb-2" data-alt="Chân dung học sinh nam lớp 9 Việt Nam, khuôn mặt sáng dạ thông minh, mặc áo sơ mi trắng học sinh, hình ảnh sắc nét phong cách giáo dục hiện đại." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqktFdlf7ochV38sVpn-PTcW_2vSlxwfu-SxrmUEOG240pT76sWyS05eXogECYr4XPLX_72pEVPYPUZM4INWJYf7J9U_yzvJqsX10OktKhk7yo5qeZK3Tu7y3Bt9XjtIyNMwKfLb5plrKP-Y-hYq47MeyH4rjT0DiYHJ1hqTTirHQIZ1vN3gSnXvAXcK5iibxEJp3ttaBOPv2Ey9mfu65JR3oB7mXpC_I57cu3Ip7fW7mLhkweyHFfOQ">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Em Trần Hoàng Nam</h3>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold mb-3">Lớp 9A2 · THCS Nguyễn Du</span>
+<!-- Bảng thông số phụ huynh & địa chỉ -->
+<div class="w-full space-y-2 pt-2 text-left font-body-sm text-body-sm">
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-lowest">
+<span class="text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-outline">person</span>
+                Phụ huynh:
+              </span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Chị Mai Anh</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-lowest">
+<span class="text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-outline">call</span>
+                Liên hệ:
+              </span>
+<div class="flex items-center gap-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface">0982 ••• 889</span>
+<button class="text-primary hover:opacity-80" title="Sao chép số" type="button">
+<span class="material-symbols-outlined text-[15px]">content_copy</span>
+</button>
+</div>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest">
+<div class="flex items-center gap-1.5 text-on-surface-variant mb-0.5">
+<span class="material-symbols-outlined text-[17px] text-outline">home_pin</span>
+<span class="">Địa chỉ học tại nhà:</span>
+</div>
+<p class="font-label-sm text-label-sm font-medium text-on-surface pl-5">142 Tô Hiến Thành, P.15, Q.10 (Cách bạn 2.1 km)</p>
+</div>
+<div class="flex items-center justify-between p-2 rounded-xl bg-secondary-fixed/30 text-on-secondary-fixed">
+<span class="flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[17px]">payments</span>
+                Thù lao buổi:
+              </span>
+<span class="font-label-md text-label-md font-bold text-secondary">220.000 đ / buổi</span>
+</div>
+</div>
+</div>
+<!-- Tiến độ khóa học & Escrow Protection -->
+<div class="p-4 rounded-2xl bg-surface-container-low space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Tiến độ lớp học</span>
+<span class="font-label-sm text-label-sm font-bold text-primary">16 / 30 buổi</span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full transition-all duration-500" style="width: 53%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="">Đã hoàn thành: 53%</span>
+<span class="">Còn lại: 14 buổi</span>
+</div>
+<div class="p-2.5 rounded-xl bg-tertiary-container/10 flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">verified</span>
+<div class="min-w-0">
+<p class="font-label-sm text-label-sm font-bold text-tertiary">Bảo chứng học phí Escrow</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Đã ký quỹ đợt 2 thành công. An tâm giảng dạy.</p>
+</div>
+</div>
+</div>
+<!-- Cụm Phím tắt nghiệp vụ dành cho Gia Sư -->
+<div class="space-y-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold px-1">Nghiệp vụ dạy học</span>
+<button class="w-full p-2.5 rounded-xl bg-surface-container hover:bg-primary-fixed text-primary font-label-md text-label-md font-semibold flex items-center justify-between transition-all" type="button">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[19px]">upload_file</span>
+              Gửi giáo án &amp; Bài tập mới
+            </span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button class="w-full p-2.5 rounded-xl bg-surface-container hover:bg-primary-fixed text-primary font-label-md text-label-md font-semibold flex items-center justify-between transition-all" type="button">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[19px]">rate_review</span>
+              Ghi nhận xét &amp; Nhật ký buổi
+            </span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button class="w-full p-2.5 rounded-xl bg-surface-container hover:bg-primary-fixed text-primary font-label-md text-label-md font-semibold flex items-center justify-between transition-all" type="button">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[19px]">edit_calendar</span>
+              Tạo đề xuất đổi lịch học
+            </span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Kho tài liệu đã chia sẻ trong lớp -->
+<div class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Tài liệu đã chia sẻ (8)</span>
+<button class="font-label-sm text-label-sm text-primary font-bold hover:underline" type="button">Xem hết</button>
+</div>
+<div class="space-y-1.5">
+<div class="p-2 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center gap-2.5 transition-all cursor-pointer">
+<span class="material-symbols-outlined text-error text-[20px]">picture_as_pdf</span>
+<div class="min-w-0 flex-1">
+<p class="font-label-sm text-label-sm font-semibold text-on-surface truncate">De_thi_Thu_Vao_10_Chuyen.pdf</p>
+<p class="font-body-sm text-body-sm text-outline">2.8 MB · 12 Th11</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-outline">download</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center gap-2.5 transition-all cursor-pointer">
+<span class="material-symbols-outlined text-error text-[20px]">picture_as_pdf</span>
+<div class="min-w-0 flex-1">
+<p class="font-label-sm text-label-sm font-semibold text-on-surface truncate">Phieu_Bat_dang_thuc_T4.pdf</p>
+<p class="font-body-sm text-body-sm text-outline">1.2 MB · 08 Th11</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-outline">download</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center gap-2.5 transition-all cursor-pointer">
+<span class="material-symbols-outlined text-secondary text-[20px]">image</span>
+<div class="min-w-0 flex-1">
+<p class="font-label-sm text-label-sm font-semibold text-on-surface truncate">Anh_bang_giai_toan_b16.jpg</p>
+<p class="font-body-sm text-body-sm text-outline">950 KB · Hôm qua</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-outline">download</span>
+</div>
+</div>
+</div>
+<!-- Cài đặt & Khiếu nại bảo vệ quyền lợi gia sư -->
+<div class="pt-2 border-0 space-y-2">
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
+<span class="font-body-sm text-body-sm text-on-surface font-medium flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-outline">notifications_active</span>
+              Thông báo lớp này
+            </span>
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox">
+</div>
+<button class="w-full py-2 px-3 rounded-xl text-error hover:bg-error-container/30 font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">report_problem</span>
+<span class="">Báo cáo sự cố / Khiếu nại tới Admin</span>
+</button>
+</div>
+<!-- Mini Brand Watermark Info -->
+<div class="pt-1 flex items-center justify-center gap-2 opacity-60">
+<img alt="TutorNearMe" class="h-4 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbmCLWFjqTM249CoG5FpYm98POxq6yx9BAEDuTNvFR5DZt9_jHFVfsLJsRAQgCMW0Ivm-IO7TDqfskmQyH_lRlaQXWxpTFJ40VkLyeR2SN3TfUf8B4twUnmKGKOLAAGVD-gaY1dtapjDmEjVoTnFQ-hGifjy7CjurOG3iW2P-YeMK88H_Fw5-8uF_vxbB1axcCIt47Wdm6rg7ZlclXGZIzy2cLk6E4gmh0xxxXy2m7vOz3sdw-AtEV_dqRZudLjSBIY-Q">
+<span class="font-label-sm text-label-sm text-outline">Hệ thống bảo vệ quyền lợi gia sư</span>
+</div>
+</section>
+</div>
+</div>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_12px_rgba(79,70,229,0.03)] py-space-xl"><div class="w-full px-margin flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><span class="font-headline-sm text-headline-sm font-bold text-primary">TutorNearMe</span><span class="font-body-sm text-body-sm text-outline-variant">|</span><span class="font-body-sm text-body-sm text-on-surface-variant">© 2024 TutorNearMe EdTech. Hệ sinh thái kết nối học tập chuẩn sư phạm.</span></div><div class="flex items-center gap-space-lg"><a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Quy chuẩn kiểm duyệt</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Chính sách thù lao</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Trung tâm trợ giúp gia sư</a></div></div></footer>
+
+</body></html>

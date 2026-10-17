@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-10-15T11:41:17.967Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "2ac4f37a-5d0d-4c69-94bd-f59a4e3d4618"
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "a1226b7e-87fc-471a-8de9-ed451fa7004c"
+    },
+    {
+      "endpoint": "POST /api/auth/refresh",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "91fa492d-a38c-4c2e-a164-8e819f045098"
+    }
+  ]
+}

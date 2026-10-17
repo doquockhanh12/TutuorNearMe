@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isApiMode } from '../../api/mode.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 
 export default function TutorVerification() {
@@ -15,6 +16,7 @@ export default function TutorVerification() {
     setDocuments(current=>[...current.filter(d=>d.side!==side),{side,name:file.name,type:file.type,dataUrl}]);
   }
   function submit(){const result=saveTutorVerificationDocuments(documents);if(result?.error)setError(result.error);else setMessage('Đã gửi hồ sơ demo, chờ Admin xét duyệt.');}
+  if (isApiMode()) return <section className="flow-form tutor-verification" aria-label="Xác minh danh tính"><h2>Danh tính & phê duyệt hồ sơ</h2><p>Danh tính: {profile?.identityVerificationStatus || 'Chưa có thông tin'}. Hồ sơ Tutor: {profile?.moderationStatus || 'Chưa có thông tin'}.</p><p>Nhà cung cấp CCCD/NFC/liveness chưa được kết nối. Không tải tài liệu thật hoặc tự cấp xác minh.</p><button className="button button--primary" disabled>Xác minh · Chưa kết nối nhà cung cấp</button></section>;
   return <section className="flow-form tutor-verification" aria-label="Xác minh thẻ sinh viên">
     <h2>Thẻ sinh viên & tích xanh</h2><p>Hai mặt thẻ được lưu trong trình duyệt này để Admin xét duyệt demo. Không phải dịch vụ xác minh danh tính thật.</p>
     <div className="tutor-verification__images">{[['front','trước'],['back','sau']].map(([side,label])=>{

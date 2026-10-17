@@ -14,7 +14,6 @@ import {
   GraduationCap,
   Landmark,
   BookOpen,
-  MapPin,
   Settings,
   ClipboardList,
 } from 'lucide-react';
@@ -24,14 +23,23 @@ import SidebarItem from '../../components/SidebarItem.jsx';
 import NotificationBell from '../../components/NotificationBell.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { useAdminOverview } from '../domain/useAdminDomain.js';
+import { isApiMode } from '../../api/mode.js';
 
 export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
   const { logout } = useDemoAuth();
   const navigate = useNavigate();
+  const [loggingOut,setLoggingOut]=useState(false),[logoutError,setLogoutError]=useState('');
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login', { replace: true });
+  const handleLogout = async () => {
+    if(loggingOut)return;setLoggingOut(true);setLogoutError('');
+    try{
+      const result=await logout();
+      if(result?.ok===false&&result.status!==401&&result.data?.localRevocation!=='committed'){
+        setLogoutError(`Chưa thể hoàn tất đăng xuất. Vui lòng thử lại.${result.requestId?` Mã yêu cầu: ${result.requestId}`:''}`);return;
+      }
+      navigate('/login', { replace: true });
+    }catch{setLogoutError('Chưa thể hoàn tất đăng xuất. Vui lòng thử lại.');}
+    finally{setLoggingOut(false);}
   };
 
   return (
@@ -54,6 +62,7 @@ export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
       </div>
 
       <div className="admin-topbar__actions">
+        {logoutError&&<p role="alert">{logoutError}</p>}
         <NotificationBell />
         <span className="admin-topbar__user">
           <Avatar initials="AD" name="Quản trị viên" tone="slate" size="sm" />
@@ -65,6 +74,7 @@ export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
           aria-label="Đăng xuất"
           title="Đăng xuất"
           onClick={handleLogout}
+          disabled={loggingOut}
         >
           <LogOut size={20} />
         </button>
@@ -80,14 +90,14 @@ export function AdminSidebar({ open, onClose }) {
   const navigation = [
     { label: 'Tổng quan', icon: LayoutDashboard, to: '/admin/dashboard' },
     { label: 'Gia sư', icon: ShieldCheck, to: '/admin/tutors', badge: overview?.pendingTutorsCount || undefined },
+    { label: 'Danh tính', icon: ShieldCheck, to: '/admin/identity' },
     { label: 'Người dùng', icon: Users, to: '/admin/users' },
     { label: 'Đánh giá', icon: MessageSquareWarning, to: '/admin/reviews', badge: overview?.pendingReviewsCount || undefined },
     { label: 'Báo cáo & sự cố', icon: FileWarning, to: '/admin/issues', badge: overview?.openIssuesCount || undefined },
     { label: 'Kháng cáo', icon: Scale, to: '/admin/appeals' },
-    { label: 'Lớp học', icon: GraduationCap, to: '/admin/classes', badge: overview?.pendingClassesCount || undefined },
-    { label: 'Tài chính Escrow', icon: Landmark, to: '/admin/finance', badge: overview?.pendingPayoutsCount || undefined },
+    { label: 'Lớp học', icon: GraduationCap, to: '/admin/classes', badge: overview?.hiddenClassPostsCount || undefined },
+    { label: 'Tài chính Escrow', icon: Landmark, to: '/admin/finance', badge: overview?.openFinancialDisputesCount || undefined },
     { label: 'Môn học', icon: BookOpen, to: '/admin/subjects' },
-    { label: 'Khu vực', icon: MapPin, to: '/admin/locations' },
     { label: 'Cài đặt', icon: Settings, to: '/admin/settings' },
     { label: 'Nhật ký', icon: ClipboardList, to: '/admin/logs' },
   ];
@@ -118,7 +128,7 @@ export function AdminSidebar({ open, onClose }) {
       </nav>
       <div className="admin-sidebar__footer">
         <span className="admin-sidebar__environment">
-          <span /> Bản demo frontend
+          <span /> {isApiMode()?'Kết nối API':'Bản demo frontend'}
         </span>
         <small>TutorNearMe · Admin workspace</small>
       </div>

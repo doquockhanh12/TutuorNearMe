@@ -25,8 +25,14 @@ describe('Identity session service (database adapter mocked)', () => {
     await expect(f.service.startVerification(owner, operation)).rejects.toMatchObject({ status: 404 });
     expect(f.tx.$executeRaw).not.toHaveBeenCalled();
   });
+  it.each([{ role: 'admin', status: 'active' }, { role: 'learner', status: 'suspended' },
+    { role: 'tutor', status: 'deactivated' }])('rechecks account eligibility after acquiring the owner lock: %j', async account => {
+    const f = fixture([[{ id: owner, ...account }]]);
+    await expect(f.service.startVerification(owner, operation)).rejects.toMatchObject({ status: 403 });
+    expect(f.tx.$executeRaw).not.toHaveBeenCalled();
+  });
   it('creates metadata only, binds the operation, and locks the authenticated account first', async () => {
-    const f = fixture([[{ id: owner }], [], [], [session]]);
+    const f = fixture([[{ id: owner, role: 'learner', status: 'active' }], [], [], [session]]);
     expect(await f.service.startVerification(owner, operation)).toEqual({ verificationId: session.id,
       provider: 'regula', status: 'in_progress', currentStep: 'front', expiresAt: session.expires_at, resumed: false });
     const [parts, boundOwner] = f.tx.$queryRaw.mock.calls[0];
@@ -36,23 +42,23 @@ describe('Identity session service (database adapter mocked)', () => {
     expect(f.tx.$queryRaw.mock.calls[3][0].join('')).toContain("clock_timestamp() + interval '24 hours'");
   });
   it('records new operation aliases when resuming an existing session', async () => {
-    const f = fixture([[{ id: owner }], [], [session]]);
+    const f = fixture([[{ id: owner, role: 'learner', status: 'active' }], [], [session]]);
     expect(await f.service.startVerification(owner, operation)).toMatchObject({ verificationId: session.id, resumed: true });
     expect(f.tx.$queryRaw).toHaveBeenCalledTimes(3);
     expect(f.tx.$executeRaw.mock.calls[1].slice(1)).toEqual([owner, operation, session.id]);
   });
   it('retries the same operation without inserting or extending the session', async () => {
-    const f = fixture([[{ id: owner }], [session]]);
+    const f = fixture([[{ id: owner, role: 'learner', status: 'active' }], [session]]);
     expect(await f.service.startVerification(owner, operation)).toMatchObject({ expiresAt: session.expires_at, resumed: true });
     expect(f.tx.$executeRaw).toHaveBeenCalledOnce();
   });
   it.each(['expired', 'cancelled', 'submitted'])('rejects replay against a %s session', async status => {
-    const f = fixture([[{ id: owner }], [{ ...session, status }]]);
+    const f = fixture([[{ id: owner, role: 'learner', status: 'active' }], [{ ...session, status }]]);
     await expect(f.service.startVerification(owner, operation)).rejects.toMatchObject({ response: { code: 'KYC_OPERATION_CLOSED' } });
     expect(f.tx.$queryRaw).toHaveBeenCalledTimes(2);
   });
   it('blocks a new operation while review is pending', async () => {
-    const f = fixture([[{ id: owner }], [], [{ ...session, status: 'submitted' }]]);
+    const f = fixture([[{ id: owner, role: 'learner', status: 'active' }], [], [{ ...session, status: 'submitted' }]]);
     await expect(f.service.startVerification(owner, operation)).rejects.toMatchObject({ response: { code: 'KYC_REVIEW_PENDING' } });
   });
   it('status remains owner scoped and exposes no internal challenge or document data', async () => {

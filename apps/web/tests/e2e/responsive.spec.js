@@ -5,11 +5,12 @@ test('UI-QA-001 mobile Tutor request text retains readable width beside status',
   await resetDemo(page);
   await page.setViewportSize({ width: 390, height: 900 });
   await login(page, 'giabao', '/tutor/requests');
-  const title = page.getByText('Tiếng Anh · Nguyễn Minh Anh', { exact: true });
+  const request = page.getByRole('link', { name: 'Xem yêu cầu Tiếng Anh của Nguyễn Minh Anh', exact: true });
+  const title = request.getByText('Tiếng Anh', { exact: true });
   await expect(title).toBeVisible();
-  const bounds = await title.boundingBox();
+  const bounds = await title.locator('..').boundingBox();
   expect(bounds.width, 'status must not compress the subject/learner column to a few characters').toBeGreaterThanOrEqual(150);
-  await expect(page.locator('.flow-row').first().getByText('Đã nhận', { exact: true })).toBeVisible();
+  await expect(request.getByText('Đã nhận', { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('mobile-request-rows.png'), fullPage: true });
 });
 
@@ -32,7 +33,9 @@ for (const width of [1440, 1024, 390]) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `page overflow: ${route} at ${width}` }).toBeLessThanOrEqual(1);
       await page.screenshot({ path: testInfo.outputPath(route.replace(/[^a-z0-9]+/gi, '-') + '.png'), fullPage: true });
     };
-    for (const route of ['/', '/learner', '/tutor', '/login', '/register', '/tutor/register']) await check(route);
+    for (const route of ['/', '/learner', '/tutor', '/login', '/register']) await check(route);
+    await check('/tutor/register', '/register');
+    await expect(page).toHaveURL(/\/register\?role=tutor$/);
     await page.goto('/login');
     await page.getByRole('button', { name: 'Tiếp tục với số điện thoại' }).click();
     const phone = page.getByRole('dialog');

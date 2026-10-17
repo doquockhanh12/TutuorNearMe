@@ -21,6 +21,7 @@ import {
   disburseEscrowLesson,
   refundEscrowLesson,
   requestTutorPayout,
+  requestWalletWithdrawal,
   processPayoutRequest,
   createClassPost,
   updateClassPostStatus,
@@ -45,7 +46,7 @@ test('OMNI-001: Initial state contains all omnichannel collections with non-empt
   assert.ok(Array.isArray(state.locations) && state.locations.length >= 8, 'locations must have >= 8 items');
   assert.ok(state.systemSettings && typeof state.systemSettings === 'object', 'systemSettings must be an object');
   assert.equal(state.systemSettings.platformFeePercent, 10);
-  assert.equal(state.systemSettings.topRatedFeePercent, 7);
+  assert.equal('topRatedFeePercent' in state.systemSettings, false);
   assert.ok(Array.isArray(state.auditLogs) && state.auditLogs.length > 0, 'auditLogs must have items');
   assert.ok(Array.isArray(state.notifications) && state.notifications.length > 0, 'notifications must have items');
   assert.ok(state.wallets && typeof state.wallets === 'object', 'wallets must be keyed object');
@@ -188,41 +189,37 @@ test('OMNI-007: Escrow hold, disburse, and refund lifecycle', () => {
   assert.equal(refundRecord.refundReason, 'Gia sư vắng mặt');
 });
 
-test('OMNI-008: Tutor payout request and admin processing', () => {
-  const state = createDemoState(now);
+test('OMNI-008: Learner and tutor withdraw available funds directly without Admin approval', () => {
+  const initial = createDemoState(now);
   const tutorId = 'demo-tutor';
-  const tutorInitial = state.wallets[tutorId].availableBalance;
-
-  // Request payout 500,000
-  const reqRes = requestTutorPayout(state, {
-    tutorId,
-    tutorName: 'Trần Gia Bảo',
-    amount: 500000,
-    bankName: 'MBBank',
-    accountNumber: '999988887777',
-    accountHolder: 'TRAN GIA BAO',
+  const beforeTutor = initial.wallets[tutorId].availableBalance;
+  const first = requestTutorPayout(initial, {
+    tutorId, tutorName: 'Trần Gia Bảo', amount: 500000,
+    bankName: 'MBBank', accountNumber: '999988887777', accountHolder: 'TRAN GIA BAO',
   });
-  assert.ok(reqRes.payoutId);
-  const pendingState = reqRes.state;
-  assert.equal(pendingState.wallets[tutorId].availableBalance, tutorInitial - 500000);
+  assert.ok(first.payoutId);
+  assert.equal(first.state.wallets[tutorId].availableBalance, beforeTutor - 500000);
+  assert.equal(first.state.payoutRequests[0].status, 'completed');
+  assert.equal(first.state.payoutRequests[0].transferMode, 'demo_simulation');
+  assert.equal(first.state.wallets[tutorId].ledger[0].type, 'wallet_withdrawal');
+  assert.equal(first.state.wallets[tutorId].ledger[0].status, 'completed');
+  assert.equal(processPayoutRequest(first.state, first.payoutId, 'rejected'), first.state,
+    'Admin must not reverse a normal completed self-service withdrawal');
 
-  // Admin approves
-  const approvedState = processPayoutRequest(pendingState, reqRes.payoutId, 'approved', 'Đã chuyển khoản');
-  const reqApp = approvedState.payoutRequests.find((p) => p.id === reqRes.payoutId);
-  assert.equal(reqApp.status, 'approved');
-
-  // Admin rejects another payout -> restores funds to tutor wallet
-  const reqRes2 = requestTutorPayout(approvedState, {
-    tutorId,
-    amount: 200000,
-    bankName: 'ACB',
-    accountNumber: '112233',
-    accountHolder: 'TRAN GIA BAO',
+  const learnerId = 'demo-learner';
+  const escrowBefore = first.state.wallets[learnerId].escrowBalance;
+  const beforeLearner = first.state.wallets[learnerId].availableBalance;
+  const second = requestWalletWithdrawal(first.state, {
+    accountId: learnerId, ownerName: 'Người học', amount: 100000,
+    bankName: 'ACB', accountNumber: '112233', accountHolder: 'NGUYEN MINH ANH',
   });
-  const rejectedState = processPayoutRequest(reqRes2.state, reqRes2.payoutId, 'rejected', 'Sai số tài khoản');
-  const reqRej = rejectedState.payoutRequests.find((p) => p.id === reqRes2.payoutId);
-  assert.equal(reqRej.status, 'rejected');
-  assert.equal(rejectedState.wallets[tutorId].availableBalance, approvedState.wallets[tutorId].availableBalance);
+  assert.ok(second.payoutId);
+  assert.equal(second.state.wallets[learnerId].availableBalance, beforeLearner - 100000);
+  assert.equal(second.state.wallets[learnerId].escrowBalance, escrowBefore);
+  assert.equal(requestWalletWithdrawal(second.state, {
+    accountId: learnerId, amount: beforeLearner, bankName: 'ACB',
+    accountNumber: '112233', accountHolder: 'NGUYEN MINH ANH',
+  }).error.includes('Số dư khả dụng'), true);
 });
 
 test('OMNI-009: Marketplace class posting, bidding, and proposal selection', () => {

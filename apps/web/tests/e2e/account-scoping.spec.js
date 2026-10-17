@@ -31,6 +31,7 @@ test('BUG-011 newly registered tutor owns profile schedule and no canonical tuto
   await expect(page.locator('.weekly-timeline-block.lesson')).toHaveCount(0);
   await page.getByRole('button', { name: 'Thêm lịch rảnh Thứ 2', exact: true }).click();
   await page.getByLabel('Giờ bắt đầu theo định dạng 24 giờ').fill('08:00');
+  await page.getByLabel('Giờ kết thúc theo định dạng 24 giờ').fill('09:30');
   await page.getByRole('button', { name: 'Thêm vào lịch nháp' }).click();
   await page.getByRole('button', { name: 'Lưu lịch', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu lịch rảnh' })).toBeVisible();

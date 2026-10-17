@@ -57,11 +57,12 @@ describe('owned tutor profile updates', () => {
 });
 
 describe('tutor profile evidence and schedule protection', () => {
-  it('blocks changing duration while available slot snapshots depend on it', async () => {
+  it('changes legacy profile duration without reading or mutating published availability', async () => {
     const h = harness();
     h.tx.tutor_availability_slots.findFirst.mockResolvedValue({ id: 'slot' });
-    await expect(h.service.updateOwnProfile('user', { sessionMinutes: 90 })).rejects.toMatchObject({ status: 409 });
-    expect(h.tx.tutor_profiles.update).not.toHaveBeenCalled();
+    await h.service.updateOwnProfile('user', { sessionMinutes: 90 });
+    expect(h.tx.tutor_profiles.update).toHaveBeenCalledWith({ where: { id: 'tutor' }, data: { session_minutes: 90 } });
+    expect(h.tx.tutor_availability_slots.findFirst).not.toHaveBeenCalled();
     expect(h.tx.public_users.update).not.toHaveBeenCalled();
   });
   it('routes recognized DOB before verified through correction, with no direct identity write', async () => {

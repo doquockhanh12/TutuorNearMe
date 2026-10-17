@@ -1,8 +1,12 @@
 # Requests — API specification
 
+## Implementation record — 2026-10-13
+
+Pending owner cancel and recipient reject now exist. Accepted lesson changes remain policy-blocked. Fixed fee/schedule snapshots and verified transactional acceptance are preserved. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P0** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
-Đặt lịch theo buổi học đã niêm yết, **giá cố định do người tạo lớp đặt và lịch cố định**. Không counter-offer/deal/negotiation. Commercial invitation chỉ dùng giá lớp đã có, không chọn giá độc lập. Xem [Class Tuition](CLASS_TUITION.md) cho contract source mới nhất; server chụp fee snapshot trong transaction.
+Đặt lịch theo buổi học đã niêm yết, **giá cố định do người tạo lớp đặt và lịch cố định**. **D-07:** Tutor-created request chọn nguyên slot đủ dài của Tutor, Accept tạo lesson từ đầu slot theo duration offering và invalidate toàn bộ slot gốc. Learner-created lớp giữ lịch và giá Learner; Tutor có thể apply khi buổi Learner nằm trong slot rảnh với ranh giới khác; chỉ khi Learner Accept mới invalidate các slot chồng lấn. Không tự tách slot dư. Xem [approved D-07](../USER_APPROVED_RULES.md). Không counter-offer/deal/negotiation. Commercial invitation chỉ dùng giá lớp đã có, không chọn giá độc lập. Xem [Class Tuition](CLASS_TUITION.md) cho contract source mới nhất; server chụp fee snapshot trong transaction.
 
 > **Đọc đúng trạng thái:** “Có source” ≠ “đã kiểm thử live” ≠ “production ready”. Contract của API **đề xuất** cần review DTO/DB/test trước khi giao agent code.
 
@@ -13,9 +17,9 @@
 | [REQ-01](#req-01) | `POST /api/requests` | Source implemented; unit/HTTP PASS; DB/live pending |
 | [REQ-02](#req-02) | `GET /api/requests` | Source implemented; live pending |
 | [REQ-03](#req-03) | `GET /api/requests/:requestId` | Source implemented; live pending |
-| [REQ-04](#req-04) | `POST /api/requests/:requestId/cancel` | Đề xuất |
+| [REQ-04](#req-04) | `POST /api/requests/:requestId/cancel` | Implemented in source; pending-only |
 | [REQ-05](#req-05) | `POST /api/requests/:requestId/accept` | Source implemented; unit/HTTP PASS; DB/live pending |
-| [REQ-06](#req-06) | `POST /api/requests/:requestId/reject` | Đề xuất |
+| [REQ-06](#req-06) | `POST /api/requests/:requestId/reject` | Implemented in source; pending-only |
 
 ## Chi tiết từng API
 
@@ -31,7 +35,7 @@
 - [ ] **Lỗi:** 400/403/404/409.
 - [ ] **Chứng minh:** DB transaction, race prevention, input server validation; thêm unit + HTTP test + E2E theo rủi ro.
 
-**Nguồn học phí:** `class_listing_prices`, theo người tạo lớp. Không dùng `tutor_offerings.fee_minor`, giá môn/hồ sơ hoặc bảng giá nền tảng. Giờ là slot còn mở; backend xác minh Tutor, offering và thời lượng lớp rồi snapshot giá.
+**Nguồn học phí:** `class_listing_prices` do creator thiết lập. Không dùng `tutor_offerings.fee_minor`, giá môn/hồ sơ hoặc bảng giá nền tảng. Giờ booking Tutor-created phải bắt đầu đầu slot đã chọn; thời lượng lấy từ offering và toàn bộ slot gốc bị invalidated khi Accept; backend snapshot lịch/giá trong transaction.
 - [ ] Phần tiền trong request được snapshot một lần (`fee_per_session_minor`); không nhận `customPrice`/`counterOffer`.
 - [ ] Chặn slot quá khứ, trùng, lệch múi giờ, slot bị booked, tutor chưa verified/approved.
 - [ ] `POST` có idempotency key hoặc chính sách retry chống request trùng.
@@ -89,8 +93,7 @@
 
 <a id="req-04"></a>
 ### REQ-04 — `POST /api/requests/:requestId/cancel`
-**Trạng thái:** `PROPOSED` (chưa tồn tại trong Controller)
-**Trách nhiệm:** Thiết kế gợi ý cần được duyệt trước khi triển khai.
+**Trạng thái:** `IMPLEMENTED_IN_SOURCE` (pending-only); test DB/HTTP/ownership cần kiểm lại. Các acceptance gate bên dưới là việc xác minh bổ sung, không phải route chưa tồn tại.
 
 - [ ] **Chốt hợp đồng:** Chỉ cancel pending theo behavior UI; transaction kiểm tra chuyển trạng thái.
 - [ ] **Đúng quyền:** learner owner + CSRF.

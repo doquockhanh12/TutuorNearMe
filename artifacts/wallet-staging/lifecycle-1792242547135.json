@@ -1,0 +1,277 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "createdAt": "2026-10-17T13:09:07.135Z",
+  "checks": [
+    {
+      "label": "learner auth/csrf: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "60ed7e8d-9f3e-499b-be18-c6318a2b495e"
+    },
+    {
+      "label": "learner auth/login: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "50ca607e-d1cd-46b7-8b79-204ee9c75ef4"
+    },
+    {
+      "label": "tutor auth/csrf: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "9a23e085-d075-4767-b1dd-2bd2a359f994"
+    },
+    {
+      "label": "tutor auth/login: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c5482664-038b-47cb-b63c-8201da2cf6b7"
+    },
+    {
+      "label": "learner wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "4538afee-2d81-4ec8-ac1b-b52eaa22d0d0"
+    },
+    {
+      "label": "tutor wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "36829e52-16e0-40be-8a6c-cf3966444681"
+    },
+    {
+      "label": "learner wallet/me/escrows: 400",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "08f3fbee-cf1d-4223-80cc-6719a8d96089"
+    },
+    {
+      "label": "learner wallet/me/escrows: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "a72aa785-8c0a-4dd7-bfe7-c7c0b5e29ee6"
+    },
+    {
+      "label": "learner wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "3d37ae54-fac3-46ca-b175-c11660f04715"
+    },
+    {
+      "label": "tutor wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c9acfdf9-4975-492d-a06f-6ffb7c77994c"
+    },
+    {
+      "label": "C: fee snapshot and held/incoming exact",
+      "result": "PASS"
+    },
+    {
+      "label": "learner lessons/0c7a6128-3b60-4285-af9b-3386ded800e7/complete: 403",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "b4f41adc-7e06-40b8-995b-afe656ef424b"
+    },
+    {
+      "label": "tutor lessons/0c7a6128-3b60-4285-af9b-3386ded800e7/complete: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "facd57b5-b809-4a54-813e-6ce928bd47ec"
+    },
+    {
+      "label": "tutor lessons/0c7a6128-3b60-4285-af9b-3386ded800e7/complete: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "7574d4bd-6549-4369-bf79-1143a19e9ddf"
+    },
+    {
+      "label": "tutor wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "727c0673-569a-40c2-aae4-523357e00f48"
+    },
+    {
+      "label": "C: lesson completion alone never credits Tutor",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor wallet/me/escrows/c1dd638f-59c9-4a9b-acf4-2b06bd045796/settle: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "652a20bf-6837-4cdc-94ed-c58b956b042e"
+    },
+    {
+      "label": "tutor wallet/me/escrows/c1dd638f-59c9-4a9b-acf4-2b06bd045796/settle: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "d742e4db-9a04-4d15-a2d5-ed858ea3ab97"
+    },
+    {
+      "label": "tutor wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "36b18199-de1d-4c1b-a7f1-5684a2ad1532"
+    },
+    {
+      "label": "learner wallet/me: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "bd159497-58b2-4515-98a7-9e00d2054e15"
+    },
+    {
+      "label": "C: concurrent settlement credits exactly once, held cleared",
+      "result": "PASS"
+    },
+    {
+      "label": "learner payments/c1dd638f-59c9-4a9b-acf4-2b06bd045796/refund-request: 409",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "bded0c8b-9127-4b01-97dd-fa30302302e6"
+    },
+    {
+      "label": "tutor wallet/me/escrows/c1dd638f-59c9-4a9b-acf4-2b06bd045796/settle: 409",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "26cb73d5-9c53-407a-a7fb-1352a7e11c42"
+    },
+    {
+      "label": "learner payments/intents: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "0603c0f3-b17b-4732-930a-38f97232e53c"
+    },
+    {
+      "label": "learner payments/3da4028c-9294-40ba-ae6d-36daa618cb6a/process: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "98c1a695-a73d-484a-8a57-5ad0bed12238"
+    },
+    {
+      "label": "learner payments/3da4028c-9294-40ba-ae6d-36daa618cb6a/process: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "e5c6c02b-4e59-4abc-abb3-65c078f6a5e9"
+    },
+    {
+      "label": "Frontend provider-processing endpoint uses signed loopback delivery",
+      "result": "PASS"
+    },
+    {
+      "label": "provider payments/webhooks/provider: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "85fac78d-08df-4870-a706-54fb4243b55a"
+    },
+    {
+      "label": "provider payments/webhooks/provider: 409",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "cdafccb8-936a-45a5-8580-539329f1cf56"
+    },
+    {
+      "label": "learner payments/3da4028c-9294-40ba-ae6d-36daa618cb6a/refund-request: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "bfd96da0-d016-4f82-a8af-2b5283b03bf6"
+    },
+    {
+      "label": "learner payments/intents: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "6542cbfd-d8f3-4fe6-939a-f083d5a9757d"
+    },
+    {
+      "label": "learner payments/intents: 201",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "706bc52c-0866-4b52-b399-9789d1579963"
+    },
+    {
+      "label": "provider payments/webhooks/provider: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "7a281818-1578-4fcb-a0cc-d99c744bbb63"
+    },
+    {
+      "label": "F: retry after client deadline preserves operation identity",
+      "result": "PASS"
+    },
+    {
+      "label": "learner wallet/me/transactions?category=escrows&from=2026-10-01T00%3A00%3A00Z&to=2026-10-31T23%3A59%3A59Z&limit=20&order=asc: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "8cac0f50-269b-4834-b3f5-18ed9e54187d"
+    },
+    {
+      "label": "tutor payout-requests?page=1&limit=2&status=paid: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "b9f72a98-52ca-40c5-821c-77f583a76c0a"
+    },
+    {
+      "label": "tutor wallet/me/transactions?category=earnings&summary=income&currency=VND: 200",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "ee0c1a56-8cb9-4aff-986f-1c7b602d38a9"
+    },
+    {
+      "label": "Final: all posted ledger balanced and all account balances sum to zero",
+      "result": "PASS"
+    },
+    {
+      "label": "Security: restricted backend has no raw ledger INSERT; anon/authenticated no sandbox table grant",
+      "result": "PASS"
+    },
+    {
+      "label": "learner auth/logout: 204",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "c39f549e-b524-4d3d-bc64-55dc15211331"
+    },
+    {
+      "label": "tutor auth/logout: 204",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "f5e54a57-f662-48de-9e51-53c994b02699"
+    }
+  ]
+}

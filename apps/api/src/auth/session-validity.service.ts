@@ -29,6 +29,9 @@ export class SessionValidityService {
     const mode = config.get<string>('AUTH_SESSION_REGISTRY_MODE') ?? 'staged';
     if (!['staged', 'enforced'].includes(mode)) throw new Error('Invalid AUTH_SESSION_REGISTRY_MODE');
     this.registryEnforced = mode === 'enforced';
+    if (config.get<string>('NODE_ENV') === 'production' && !this.registryEnforced) {
+      throw new Error('Production requires enforced session registry');
+    }
     if (this.registryEnforced && config.get<string>('AUTH_SESSION_ADMISSION_READY') !== 'true') {
       throw new Error('Registry enforcement requires verified trusted admission deployment');
     }
@@ -57,17 +60,18 @@ export class SessionValidityService {
         SELECT auth_user_id, not_after
         FROM public.auth02_session_lookup(${identity.sessionId}::uuid)
       `;
-    } catch {
-      throw new ServiceUnavailableException('Session validation unavailable');
+    } catch (error) {
+      throw new ServiceUnavailableException({ code: 'AUTH_SESSION_VALIDATION_UNAVAILABLE',
+        stage: 'session_lookup', message: 'Session validation unavailable' }, { cause: error });
     }
 
     const session = sessions[0];
-    if (!session) throw new UnauthorizedException('Session is no longer active');
+    if (!session) throw new UnauthorizedException({ code: 'AUTH_SESSION_INVALID', message: 'Session is no longer active' });
     if (session.auth_user_id !== identity.authUserId) {
-      throw new UnauthorizedException('Invalid session ownership');
+      throw new UnauthorizedException({ code: 'AUTH_SESSION_INVALID', message: 'Invalid session ownership' });
     }
     if (session.not_after !== null && session.not_after.getTime() <= Date.now()) {
-      throw new UnauthorizedException('Session has expired');
+      throw new UnauthorizedException({ code: 'AUTH_SESSION_INVALID', message: 'Session has expired' });
     }
   }
 }

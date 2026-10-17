@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -19,10 +19,13 @@ export class IdentityService {
     if (!isUUID(operationId, '4')) throw new BadRequestException('operationId must be a UUID v4');
     const result = await this.prisma.$transaction(async (tx) => {
       // Account lock serializes starts and future evidence ingestion for one owner.
-      const owners = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM public.users WHERE id = ${userId}::uuid FOR UPDATE
+      const owners = await tx.$queryRaw<{ id: string; role: string; status: string }[]>`
+        SELECT id, role, status FROM public.users WHERE id = ${userId}::uuid FOR UPDATE
       `;
       if (!owners.length) throw new NotFoundException('Account not found');
+      if (owners[0].status !== 'active' || !['learner', 'tutor'].includes(owners[0].role)) {
+        throw new ForbiddenException('Account is not eligible for identity verification');
+      }
       const account = await tx.public_users.findUnique({
         where: { id: userId },
         select: { identity_verification_status: true, identity_verified_at: true },

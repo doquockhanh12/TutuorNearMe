@@ -1,0 +1,781 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "createdAt": "2026-10-17T16:10:05.992Z",
+  "checks": [
+    {
+      "label": "provider GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "f5e8bd53-2a17-4890-b787-ec8e0209289a"
+    },
+    {
+      "label": "learner GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "1f615156-a2e6-4a7e-b1c6-b8b2b73853a0"
+    },
+    {
+      "label": "learner POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "4489bd48-4810-4728-b44b-825b3f2c35ce"
+    },
+    {
+      "label": "tutor GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "1997bd4d-13cc-4063-8f69-23d546c0cc4a"
+    },
+    {
+      "label": "tutor POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "e4f896a5-5f1c-4e16-9e3e-e7b4db122303"
+    },
+    {
+      "label": "A: all posted transactions balanced",
+      "result": "PASS"
+    },
+    {
+      "label": "A: no negative available wallet",
+      "result": "PASS"
+    },
+    {
+      "label": "A: other 38 balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "fa82c6f4-7c2e-482d-8703-8f4330ea8427"
+    },
+    {
+      "label": "A: learner HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "feb51d23-f262-44d0-90b0-efc05f587e5a"
+    },
+    {
+      "label": "A: tutor HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "A: escrow/payout subledger equals control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me/transactions?page=1&limit=1&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "f6caa5d6-b3c5-4627-9bf6-29de95ecc131"
+    },
+    {
+      "label": "learner GET wallet/me/transactions?page=2&limit=1&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "1fa07fa5-ac12-40b9-96c2-914950970f34"
+    },
+    {
+      "label": "learner: stable history pagination",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me/transactions/9937ef31-4517-46db-a12e-58e276f9e7de",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "7fcb842c-4aa0-473f-ac69-63fa8d368a55"
+    },
+    {
+      "label": "tutor GET wallet/me/transactions/9937ef31-4517-46db-a12e-58e276f9e7de",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "6c6f98ad-51c8-4e2e-9c15-97bd1624290f"
+    },
+    {
+      "label": "tutor GET wallet/me/transactions?page=1&limit=1&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "08f4c5d4-ba7d-4cdb-b304-3e92613c8097"
+    },
+    {
+      "label": "tutor GET wallet/me/transactions?page=2&limit=1&order=asc",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "9c1d89da-741c-4f56-8777-fe777a50518e"
+    },
+    {
+      "label": "tutor: stable history pagination",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me/transactions/2dbce1ca-9a7e-43f1-b699-52dc99d6f973",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "02f5c4db-01e5-44fd-baf4-70024dcc7bed"
+    },
+    {
+      "label": "learner GET wallet/me/transactions/2dbce1ca-9a7e-43f1-b699-52dc99d6f973",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "7b2df001-b8bb-40db-8987-6c7f68bd823d"
+    },
+    {
+      "label": "learner POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "fce7c4cf-e273-44db-96ad-fa41a21832b1"
+    },
+    {
+      "label": "tutor POST payments/c632a3e0-00b7-43ce-8afd-9d7b5a813a04/refund-request",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "2bbbe06f-c4e4-496f-8893-80578ff61846"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "5127a306-eaff-4864-a0ea-8c041ff1bd45"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "14c02ac5-ca29-40fc-bb53-55e1c272f0c3"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "86b3e3b6-c5e3-42f5-996e-04c002f27434"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "8e6f5831-c0b7-4286-a376-d3ee6b95d00f"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "8523c153-0b90-4633-8c40-cc8e8de24570"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "b02fcdc8-4803-4a9a-9641-456e22c93d42"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "a54c211b-61b1-4885-a570-c6d7bdbd0605"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "11dc7b30-c2f9-4e89-a034-5b98efc7f700"
+    },
+    {
+      "label": "learner GET wallet/me/transactions?limit=51",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "4daac8ee-e2ea-4e3b-b6c9-276297a001c7"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "60e65639-d81b-443c-b9ab-41eb543d6207"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "f199dd82-95e4-4726-91d1-ca6d44beb67b"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "6b56711e-02d8-43d8-b205-d74366c02357"
+    },
+    {
+      "label": "tutor GET payments/65b2e023-31de-4ace-8518-73850f69643a",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "958cdbbe-1ce5-4bbc-b382-19f381fd5adf"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "CONFLICT",
+      "requestId": "7aff496e-0ae3-45ca-8cbd-947dc73fe179"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "INVALID_PROVIDER_SIGNATURE",
+      "requestId": "ddbabf8a-d65a-493b-bfe7-6a9142635711"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "INVALID_PROVIDER_SIGNATURE",
+      "requestId": "b63fff15-bb91-4352-a4eb-3411e0d6cbd8"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_FINANCIAL_INPUT",
+      "requestId": "0b5956a1-4d5c-4352-8b5a-70f16cfafea3"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "7765eeef-8c69-4e0b-b5ab-c5e685e29bc7"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "f9e22d76-9781-4914-85c0-8d7fb859de60"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "66cff7f1-0f1e-4ec7-bf10-19138358323c"
+    },
+    {
+      "label": "B: duplicate intent/webhook credits exactly once",
+      "result": "PASS"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "2c93ddfd-9626-4bc7-86a8-5af308b67609"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "55764a0d-134b-42bf-9da9-e18923e832ad"
+    },
+    {
+      "label": "learner GET payments/65b2e023-31de-4ace-8518-73850f69643a",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "385658e8-f6bc-4ad2-8567-2fdaaacb1239"
+    },
+    {
+      "label": "learner POST payments/intents",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "82aad8a1-0e21-43cf-a980-d6d7b3739fea"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "1dccbef1-c9f8-4c4e-b750-9522a9569a76"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "dee528f9-19d5-4584-b6f7-6bba5cd58352"
+    },
+    {
+      "label": "B: failed payment does not credit wallet",
+      "result": "PASS"
+    },
+    {
+      "label": "B: all posted transactions balanced",
+      "result": "PASS"
+    },
+    {
+      "label": "B: no negative available wallet",
+      "result": "PASS"
+    },
+    {
+      "label": "B: other 38 balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "6e095b38-1f34-4a02-ab44-e5266934e93e"
+    },
+    {
+      "label": "B: learner HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "a2636365-156e-4811-a3f0-d42a6497bfbb"
+    },
+    {
+      "label": "B: tutor HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "B: escrow/payout subledger equals control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c5bd92e3-7f31-4a52-9ff3-244cc21b874e"
+    },
+    {
+      "label": "tutor POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "9b8155e9-7ad6-43b4-b4ab-abd70354ca1b"
+    },
+    {
+      "label": "tutor POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "2afa7884-7a54-4462-956c-e00a2f95a293"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "320184c8-cd9c-4f89-8ab7-289bbd9eb722"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "2511143a-2bf8-406b-b2e9-60a9e8122e49"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "f3fa2927-82ef-4ad5-bfb7-0be08ae0f781"
+    },
+    {
+      "label": "E: failed payout returns reserved funds once",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "558abcd6-4c39-4c24-8702-96392dc4f4d7"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "307edbad-99d6-45cf-9362-a14eec632a52"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "f360def1-0ecf-44a3-8a9c-607bb04a493f"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "4d2514a2-6f6b-4c26-a473-168048a3acf9"
+    },
+    {
+      "label": "tutor POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "d0c6f506-088d-4900-86f3-a779d293e386"
+    },
+    {
+      "label": "tutor POST payout-requests/b7b06fb0-917e-47cb-aecf-ee3ae1bddc2e/cancel",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "a3fa5989-0ecf-49bc-b0b0-69b5bf964348"
+    },
+    {
+      "label": "tutor POST payout-requests/b5523940-4180-43eb-8ded-6465fcaae1f4/cancel",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "e48ac24e-17bf-455a-888e-ff1cd6c76cc2"
+    },
+    {
+      "label": "tutor POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "INSUFFICIENT_CONFIRMED_EARNINGS",
+      "requestId": "6cb5ad26-1ccd-48c6-9fda-c878fea243ea"
+    },
+    {
+      "label": "tutor GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "3686b79f-9b3a-4077-9897-7dfec3211943"
+    },
+    {
+      "label": "F: concurrent withdrawals cannot double-spend",
+      "result": "PASS"
+    },
+    {
+      "label": "provider POST payments/webhooks/provider",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "c5b7b28b-6d91-4420-99a4-676b8aa5697d"
+    },
+    {
+      "label": "E/F: all posted transactions balanced",
+      "result": "PASS"
+    },
+    {
+      "label": "E/F: no negative available wallet",
+      "result": "PASS"
+    },
+    {
+      "label": "E/F: other 38 balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "8bc765b7-6645-4dbf-b098-9d68f5c4dcf9"
+    },
+    {
+      "label": "E/F: learner HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "e92fd1a1-7d82-495f-8a5b-e2f535d0c360"
+    },
+    {
+      "label": "E/F: tutor HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "E/F: escrow/payout subledger equals control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "learner POST payments/65b2e023-31de-4ace-8518-73850f69643a/refund-request",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "e4d728f6-43c3-45e1-a747-a30551ff914e"
+    },
+    {
+      "label": "learner POST payments/65b2e023-31de-4ace-8518-73850f69643a/refund-request",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "bbadac78-6d25-47d7-95ad-4040d311c085"
+    },
+    {
+      "label": "learner POST payments/65b2e023-31de-4ace-8518-73850f69643a/refund-request",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "918c1ff0-df2a-461c-80ca-99ab41708464"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "f9706ffb-8926-4048-9877-777684ab18a8"
+    },
+    {
+      "label": "D: top-up refund once with idempotent replay",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET lessons?status=scheduled&page=1&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "39f8f9f7-0014-494d-b2ce-73db191556c4"
+    },
+    {
+      "label": "learner POST wallet/me/escrows",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "c9138c6b-3112-4cbb-b689-603d0cbce72a"
+    },
+    {
+      "label": "tutor POST wallet/me/escrows/bda786bb-128e-4a87-8ca0-4b4d7897c5e0/settle",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "LEARNER_CONFIRMATION_REQUIRED",
+      "requestId": "387b7d17-29d9-4328-8687-a078ad17906e"
+    },
+    {
+      "label": "learner POST payments/bda786bb-128e-4a87-8ca0-4b4d7897c5e0/refund-request",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201,
+      "requestId": "a090597a-bd5c-4e5d-b8b4-142915589c0f"
+    },
+    {
+      "label": "learner POST payments/bda786bb-128e-4a87-8ca0-4b4d7897c5e0/refund-request",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "db093411-7737-443a-b4bf-67b362088639"
+    },
+    {
+      "label": "C/D: all posted transactions balanced",
+      "result": "PASS"
+    },
+    {
+      "label": "C/D: no negative available wallet",
+      "result": "PASS"
+    },
+    {
+      "label": "C/D: other 38 balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "a4c40816-1a1a-4101-97a6-32c6cd3f7d61"
+    },
+    {
+      "label": "C/D: learner HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "461faa37-fc05-4f4b-b0b8-aa43e27d47a6"
+    },
+    {
+      "label": "C/D: tutor HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "C/D: escrow/payout subledger equals control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "F: database failure rolls back posting and operation atomically",
+      "result": "PASS"
+    },
+    {
+      "label": "Security: private operational RLS blocks cross-account reads",
+      "result": "PASS"
+    },
+    {
+      "label": "Final: all posted transactions balanced",
+      "result": "PASS"
+    },
+    {
+      "label": "Final: no negative available wallet",
+      "result": "PASS"
+    },
+    {
+      "label": "Final: other 38 balances unchanged",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "d2aadc63-8624-4934-9464-47b969ed8783"
+    },
+    {
+      "label": "Final: learner HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "requestId": "5bc0dad7-b414-495c-816f-c272cd2bca73"
+    },
+    {
+      "label": "Final: tutor HTTP balance equals posted DB ledger",
+      "result": "PASS"
+    },
+    {
+      "label": "Final: escrow/payout subledger equals control accounts",
+      "result": "PASS"
+    },
+    {
+      "label": "learner POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "f5f4997b-b75a-47c4-afed-94761fb3dbdb"
+    },
+    {
+      "label": "learner GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "0708990c-3220-4721-9ea6-fba208efd344"
+    },
+    {
+      "label": "tutor POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204,
+      "requestId": "611dd79d-2fab-4019-99fe-a664a3727aa9"
+    },
+    {
+      "label": "tutor GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "d3ce2614-1ebf-4d3e-be2b-db6461126d39"
+    }
+  ],
+  "objects": {
+    "deposit": {
+      "id": "65b2e023-31de-4ace-8518-73850f69643a",
+      "kind": "deposit",
+      "status": "pending",
+      "sandbox": true,
+      "currency": "VND",
+      "lessonId": null,
+      "namespace": "wallet-staging-v1",
+      "amountMinor": "100000"
+    },
+    "payout": {
+      "id": "bec989ca-5ce2-4ef3-9859-6fadab8f229e",
+      "kind": "payout",
+      "status": "pending",
+      "sandbox": true,
+      "currency": "VND",
+      "lessonId": null,
+      "namespace": "wallet-staging-v1",
+      "amountMinor": "100000"
+    },
+    "escrow": {
+      "id": "bda786bb-128e-4a87-8ca0-4b4d7897c5e0",
+      "kind": "escrow",
+      "status": "held",
+      "sandbox": true,
+      "currency": "VND",
+      "lessonId": "af61f70b-e6ba-4536-9caa-6b58052ee655",
+      "namespace": "wallet-staging-v1",
+      "amountMinor": "195000"
+    }
+  },
+  "warning": "SANDBOX TEST MONEY; real bank acceptance not tested"
+}

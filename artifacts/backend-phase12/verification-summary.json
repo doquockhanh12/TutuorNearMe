@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-13",
+  "status": "IMPLEMENTED_AND_VERIFIED_LOCAL_ONLY",
+  "localRun": "auth02-disposable-72b47de8",
+  "checks": [
+    {
+      "command": "npx tsc --noEmit --incremental false",
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "typecheck-final.log"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "status": "PASS",
+      "warnings": 10,
+      "errors": 0,
+      "log": "lint-final.log"
+    },
+    {
+      "command": "npm run openapi:export",
+      "exitCode": 0,
+      "status": "PASS",
+      "includesBuild": true,
+      "operations": 82,
+      "schemas": 90,
+      "log": "openapi-export-final.log"
+    },
+    {
+      "command": "npm test -- --pool=threads --maxWorkers=2",
+      "exitCode": 0,
+      "status": "PASS",
+      "passed": 924,
+      "skipped": 129,
+      "log": "unit-http-final.log",
+      "note": "Default environment-gated cases run in DB harness."
+    },
+    {
+      "command": "AUTH02_TEST_NETWORK_SUBNET=172.16.254.16/28 node test/auth02-local.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "waves": [
+        104,
+        32,
+        24,
+        5
+      ],
+      "log": "db-final.log",
+      "environmentGatedCasesExecuted": 129,
+      "staticCasesOverlappingDefaultSuite": 31,
+      "newOfferingCases": 10,
+      "newIndependentSecurityCases": 14,
+      "note": "Not additive unique-test totals; assertions include anon/authenticated note denial."
+    },
+    {
+      "command": "npx prisma generate --config prisma7.config.ts",
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "prisma-generate.log"
+    },
+    {
+      "command": "npx prisma validate --config prisma7.config.ts",
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "prisma-validate.log"
+    },
+    {
+      "command": "npm audit --json",
+      "exitCode": 0,
+      "status": "PASS",
+      "vulnerabilities": 0,
+      "log": "npm-audit.json"
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "diff-check.log"
+    }
+  ],
+  "migration": {
+    "path": "supabase/migrations/20261012222944_phase12_offerings_conversations_lessons.sql",
+    "local": "APPLIED_TO_DISPOSABLE_DB",
+    "lateFailureRollback": "PASS",
+    "cloud": "NOT_APPLIED_BY_THIS_BATCH"
+  },
+  "restore": {
+    "status": "LOCAL_SUBSET_PASS",
+    "verified": [
+      "table inventory",
+      "RLS enabled/forced flags",
+      "row counts for five tables",
+      "restricted runtime SELECT and NOSUPERUSER/NOBYPASSRLS"
+    ],
+    "unverified": [
+      "full policy/grant/FK/index definition equivalence",
+      "full content equivalence",
+      "Cloud backup/recovery"
+    ]
+  },
+  "privacy": {
+    "anon": "SQLSTATE_42501_AND_NO_COLUMN_SELECT",
+    "authenticated": "SQLSTATE_42501_AND_NO_COLUMN_SELECT",
+    "serviceRole": "EXISTING_TRUSTED_SERVER_ACCESS_RETAINED",
+    "otherApplicationUsers": "OWNER_RLS_AND_API_DENIAL_TESTED"
+  },
+  "cloudSnapshot": {
+    "project": "pwvvbcmdgepxetczlbvg",
+    "readOnly": true,
+    "migrationCount": 23,
+    "latest": "20261012161615_production_auth_learner_tutor_lifecycle",
+    "fullDriftAndRecovery": "UNVERIFIED"
+  },
+  "confirmedCriticalHighInChangedScope": 0,
+  "blocked": [
+    "confirmed-lesson cancellation/reschedule",
+    "refund/compensation/settlement",
+    "provider financial integrations",
+    "unapproved KYC/governance policies",
+    "area/radius filtering",
+    "shared rich notes/attachments/realtime/push/email delivery"
+  ],
+  "productionReady": false,
+  "commitPushDeployPerformed": false
+}

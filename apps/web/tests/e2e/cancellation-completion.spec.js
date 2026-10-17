@@ -97,8 +97,15 @@ test('MASTER-NOSHOW actual negotiated paid offer resolves across Tutor and Learn
   const resolved=await runtime(page);expect(resolved.lessons.find(l=>l.id===lesson.id).status).toBe('cancelled');
   await page.goto('/tutor/wallet');await expect(page.locator('main')).toContainText(/vắng mặt/i);
   await logout(page);await login(page,'minhanh','/learner/schedule');
-  await page.getByRole('button',{name:'Đã hủy',exact:true}).click();
-  await expect(page.locator('main')).toContainText(lesson.subject);
+  const cancelledLesson = page.locator('.weekly-timeline').getByRole('button', { name: new RegExp(`${lesson.subject}.*Đã hủy`) }).first();
+  await expect(cancelledLesson).toBeVisible();
+  await cancelledLesson.click();
+  const learnerDialog = page.getByRole('dialog', { name: lesson.subject, exact: true });
+  await expect(learnerDialog).toContainText(lesson.subject);
+  await expect(learnerDialog).toContainText('Đã hủy');
+  await expect(learnerDialog.getByRole('button', { name: /phòng học/i })).toBeDisabled();
+  await expect(learnerDialog.getByLabel('Nộp bài tập', { exact: true })).toBeDisabled();
+  await expect(learnerDialog.getByRole('button', { name: /hoàn tiền/i })).toHaveCount(0);
   await page.reload();const final=await runtime(page);
   expect(final.wallets['demo-tutor'].availableBalance).toBe(paid.wallets['demo-tutor'].availableBalance+lesson.sessionFee);
   expect(final.escrowTransactions.find(e=>e.id===lesson.escrowId).settlements.filter(s=>s.lessonId===lesson.id)).toHaveLength(1);

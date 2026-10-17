@@ -23,6 +23,8 @@ import Button from '../../components/Button.jsx';
 import SearchInput from '../../components/SearchInput.jsx';
 import StatItem from '../../components/StatItem.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import { formatAdminDate } from './AdminTutorsPage.jsx';
 import {
   useAdminOverview,
@@ -53,11 +55,11 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
     <section className="admin-section admin-approvals" aria-labelledby="approvals-title">
       <div className="admin-section__heading">
         <div>
-          <span className="eyebrow">KIỂM DUYỆT HỒ SƠ</span>
-          <h2 id="approvals-title">Gia sư chờ duyệt</h2>
+          <span className="eyebrow">CHỨNG THỰC DANH TÍNH</span>
+          <h2 id="approvals-title">Giấy tờ gia sư cần đối chiếu</h2>
         </div>
         <div className="admin-section__heading-right">
-          <span className="admin-section__count">{pendingCount} hồ sơ cần xử lý</span>
+          <span className="admin-section__count">{pendingCount} bộ giấy tờ cần xử lý</span>
           <Link to="/admin/tutors" className="admin-link-more">
             Xem tất cả <ArrowRight size={14} />
           </Link>
@@ -72,15 +74,15 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
           value={filter}
           onChange={(event) => onFilter(event.target.value)}
         >
-          <option value="pending">Chờ duyệt</option>
+          <option value="pending">Chờ đối chiếu</option>
           <option value="all">Tất cả</option>
-          <option value="approved">Đã duyệt</option>
-          <option value="rejected">Từ chối</option>
+          <option value="approved">Đã đối chiếu</option>
+          <option value="rejected">Cần bổ sung</option>
           <option value="suspended">Tạm khóa</option>
         </select>
       </div>
 
-      <div className="admin-table-scroll" tabIndex="0" role="region" aria-label="Bảng hồ sơ gia sư chờ duyệt">
+      <div className="admin-table-scroll" tabIndex="0" role="region" aria-label="Bảng giấy tờ gia sư cần đối chiếu">
         <table className="admin-table admin-table--approvals">
           <thead>
             <tr>
@@ -127,16 +129,16 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
                         <button
                           type="button"
                           onClick={() => onApprove(item.id)}
-                          aria-label={`Duyệt hồ sơ ${item.name}`}
-                          title="Duyệt"
+                          aria-label={`Xác nhận giấy tờ ${item.name}`}
+                          title="Xác nhận giấy tờ"
                         >
                           <Check size={17} />
                         </button>
                         <button
                           type="button"
                           onClick={() => onReject(item.id, 'Thông tin xác thực chưa đầy đủ')}
-                          aria-label={`Từ chối hồ sơ ${item.name}`}
-                          title="Từ chối"
+                          aria-label={`Yêu cầu bổ sung giấy tờ ${item.name}`}
+                          title="Cần bổ sung giấy tờ"
                         >
                           <X size={17} />
                         </button>
@@ -160,7 +162,7 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
       </div>
 
       <p className="admin-section__footnote">
-        Thao tác duyệt cập nhật tức thì vào danh sách gia sư công khai trên toàn hệ thống.
+        Chỉ xác minh hồ sơ giấy tờ; việc tạo và sử dụng tài khoản không cần Admin phê duyệt trước.
       </p>
     </section>
   );
@@ -284,7 +286,8 @@ function IssueSection({ issues }) {
   );
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard() { return isApiMode() ? <AdminApiWorkspace kind="dashboard" /> : <AdminDashboardDemo />; }
+function AdminDashboardDemo() {
   const overview = useAdminOverview();
   const { tutors, approveTutor, rejectTutor } = useAdminTutors();
   const { reviews, approveReview, hideReview } = useAdminReviews();
@@ -338,7 +341,7 @@ export default function AdminDashboard() {
         <StatItem
           label="Gia sư trên hệ thống"
           value={overview?.stats?.totalTutors ?? 0}
-          note={`${overview?.pendingTutorsCount ?? 0} hồ sơ chờ duyệt`}
+          note={`${overview?.pendingTutorsCount ?? 0} bộ giấy tờ cần đối chiếu`}
           tone={overview?.pendingTutorsCount > 0 ? 'warning' : 'neutral'}
         />
         <StatItem
@@ -362,13 +365,13 @@ export default function AdminDashboard() {
         <StatItem
           label="Số dư Ký quỹ Escrow"
           value={`${(overview?.escrowBalance ?? overview?.stats?.escrowBalance ?? 0).toLocaleString('vi-VN')} đ`}
-          note={`${overview?.pendingPayoutsCount ?? overview?.stats?.pendingPayoutsCount ?? 0} lệnh rút chờ duyệt`}
+          note={`${overview?.openFinancialDisputesCount ?? overview?.stats?.openFinancialDisputesCount ?? 0} tranh chấp tiền cần xử lý`}
           icon={Landmark}
         />
         <StatItem
           label="Tin đăng tìm gia sư"
           value={overview?.activeClassPostsCount ?? overview?.stats?.activeClassPostsCount ?? 0}
-          note={`${overview?.pendingClassesCount ?? overview?.stats?.pendingClassesCount ?? 0} tin chờ duyệt`}
+          note={`${overview?.hiddenClassPostsCount ?? overview?.stats?.hiddenClassPostsCount ?? 0} tin bị Admin ẩn`}
           icon={GraduationCap}
         />
         <StatItem label="Doanh thu phí sàn" value={`${(overview?.stats?.platformRevenue || 0).toLocaleString('vi-VN')} đ`} note="Từ các khoản ký quỹ đã quyết toán" tone="neutral" />

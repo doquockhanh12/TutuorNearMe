@@ -13,9 +13,9 @@ test('session choices preserve saved start, use tutor duration and omit incomple
   assert.equal(bookableSessions([range(1090, 1180)], 45).length, 2);
 });
 
-test('session choices never bridge unavailable gaps or offer starts after 22:00', () => {
+test('session choices never bridge unavailable gaps; starts after 22:00 are allowed when they fit', () => {
   assert.deepEqual(bookableSessions([range(1080, 1120), range(1130, 1170)], 45), []);
-  assert.deepEqual(bookableSessions([range(1320, 1440)], 45), [{ date, start: 1320, end: 1365 }]);
+  assert.deepEqual(bookableSessions([range(1320, 1440)], 45), [{ date, start: 1320, end: 1365 }, { date, start: 1365, end: 1410 }]);
 });
 
 test('Learner request selection accepts the selected 45 or 90 minute duration inside bookable ranges', () => {

@@ -1,0 +1,113 @@
+import { BadRequestException,ConflictException,Injectable,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PaymentsService } from '../payments/payments.service.js';
+import { withMutationReceipt } from '../common/mutation-receipt.js';
+import { dateRange,pageResult } from '../common/read-api.js';
+import { DisputesQueryDto } from './completion.dto.js';
+import { evidenceImage } from './evidence-image.js';
+type EvidenceRow={id:string;lesson_id:string;object_path:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
+@Injectable()
+export class CompletionService {
+ private readonly bucket='lesson-evidence-private';
+ constructor(private readonly prisma:PrismaService,private readonly payments:PaymentsService,private readonly config:ConfigService){}
+ private bind(tx:Prisma.TransactionClient,actor:AuthPrincipal){return tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;}
+ async command<T extends {operationId:string}>(actor:AuthPrincipal,id:string,action:string,input:T){
+  this.payments.assertEnabled();
+  return this.payments.run(()=>this.prisma.$transaction(async tx=>{
+   await this.bind(tx,actor);
+   const authorize=async()=>{const [r]=await tx.$queryRaw<Array<{allowed:boolean}>>`SELECT tnm_private.lesson_workflow_access(${actor.userId}::uuid,${id}::uuid) AS allowed`;if(!r?.allowed)throw new NotFoundException('Lesson not found');};
+   return withMutationReceipt(tx,{userId:actor.userId,kind:'lesson.workflow',input:{...input,lessonId:id,action}},authorize,async()=>{
+    const [r]=await tx.$queryRaw<Array<{data:{lessonId:string;status:string|null;evidenceId:string|null;evidenceStatus:string|null;disputeId:string|null}}>>`
+     SELECT tnm_private.lesson_workflow(${actor.userId}::uuid,${id}::uuid,${action},${JSON.stringify(input)}::jsonb) AS data`;
+    return r.data;
+   });
+  },{maxWait:5000,timeout:15000}));
+ }
+ async completion(actor:AuthPrincipal,id:string){
+  this.payments.assertEnabled();
+  return this.payments.run(()=>this.prisma.$transaction(async tx=>{
+   await this.bind(tx,actor);
+   const [access]=await tx.$queryRaw<Array<{allowed:boolean}>>`SELECT tnm_private.lesson_workflow_access(${actor.userId}::uuid,${id}::uuid) AS allowed`;
+   if(!access?.allowed)throw new NotFoundException('Lesson not found');
+   const [c]=await tx.$queryRaw<Array<{status:string;report:string;submitted_at:Date}>>`SELECT status,report,submitted_at FROM tnm_private.lesson_completions WHERE lesson_id=${id}::uuid`;
+   const evidence=await tx.$queryRaw<Array<{id:string;status:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null;purpose:string}>>`
+    SELECT id,status,sha256,size_bytes,mime_type,uploaded_at,purpose FROM tnm_private.lesson_evidence WHERE lesson_id=${id}::uuid ORDER BY created_at,id LIMIT 20`;
+   const [assessment]=await tx.$queryRaw<Array<{decision:string;assessment:string;rating:number|null;created_at:Date}>>`
+    SELECT decision,assessment,rating,created_at FROM tnm_private.lesson_completion_assessments WHERE lesson_id=${id}::uuid`;
+   const [dispute]=await tx.$queryRaw<Array<{id:string;status:string;reason:string;created_at:Date}>>`
+    SELECT id,status,reason,created_at FROM tnm_private.lesson_disputes WHERE lesson_id=${id}::uuid`;
+   const decisions=dispute?await tx.$queryRaw<Array<{outcome:string;reason:string;created_at:Date}>>`SELECT outcome,reason,created_at FROM tnm_private.lesson_dispute_decisions WHERE dispute_id=${dispute.id}::uuid`:[];
+   const [escrowRow]=await tx.$queryRaw<Array<{data:{id:string;status:string;amount_minor:string}|null}>>`SELECT tnm_private.lesson_completion_escrow(${actor.userId}::uuid,${id}::uuid) AS data`;
+   const escrow=escrowRow?.data;
+   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,escrow:escrow??null};
+  }));
+ }
+ private async evidence(actor:AuthPrincipal,id:string,evidenceId:string){
+  return this.payments.run(()=>this.prisma.$transaction(async tx=>{
+   await this.bind(tx,actor);const [row]=await tx.$queryRaw<EvidenceRow[]>`SELECT id,lesson_id,object_path,status,owner_user_id,sha256,size_bytes,mime_type,uploaded_at FROM tnm_private.lesson_evidence WHERE id=${evidenceId}::uuid AND lesson_id=${id}::uuid`;
+   if(!row)throw new NotFoundException('Evidence not found');return row;
+  }));
+ }
+ private async storage(path:string,init:RequestInit){
+  this.payments.assertEnabled();const key=this.config.get<string>('SUPABASE_SERVICE_ROLE_KEY');
+  if(!key)throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNAVAILABLE',message:'Private evidence storage is unavailable'});
+  const headers=new Headers(init.headers);headers.set('apikey',key);headers.set('Authorization',`Bearer ${key}`);
+  let response:Response;
+  try{response=await fetch(`${this.config.getOrThrow<string>('SUPABASE_URL')}/storage/v1/${path}`,{...init,
+    headers,signal:AbortSignal.timeout(10000)});}catch{throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNCONFIRMED',message:'Evidence storage outcome is not confirmed; retry the same evidence'});}
+  return response;
+ }
+ async upload(actor:AuthPrincipal,id:string,evidenceId:string,file?:{buffer:Buffer;mimetype:string}){
+  if(!file)throw new BadRequestException('Image file required');
+  const row=await this.evidence(actor,id,evidenceId);
+  if(row.owner_user_id!==actor.userId)throw new NotFoundException('Evidence not found');
+  const image=evidenceImage(file.buffer);
+  if(file.mimetype!=='image/png')throw new BadRequestException({code:'INVALID_EVIDENCE_IMAGE',message:'PNG content type required'});
+  if(row.status==='ready'){
+   if(row.sha256!==image.sha256)throw new ConflictException({code:'EVIDENCE_IMMUTABLE',message:'Evidence object cannot be replaced'});
+   return this.command(actor,id,'record',{operationId:evidenceId,evidenceId,sha256:image.sha256,size:image.size});
+  }
+  const response=await this.storage(`object/${this.bucket}/${row.object_path}`,{method:'POST',headers:{'Content-Type':'image/png','x-upsert':'false'},body:new Uint8Array(image.buffer)});
+  if(!response.ok){
+   // Storage may have committed before a timeout; immutable bytes must match before retrying DB finalization.
+   const previous=await this.storage(`object/authenticated/${this.bucket}/${row.object_path}`,{method:'GET'});
+   if(!previous.ok)throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNCONFIRMED',message:'Upload could not be confirmed'});
+   const existing=evidenceImage(Buffer.from(await previous.arrayBuffer()));
+   if(existing.sha256!==image.sha256)throw new ConflictException({code:'EVIDENCE_IMMUTABLE',message:'Evidence object cannot be replaced'});
+  }
+  return this.command(actor,id,'record',{operationId:evidenceId,evidenceId,sha256:image.sha256,size:image.size});
+ }
+ async signedEvidence(actor:AuthPrincipal,id:string,evidenceId:string){
+  this.payments.assertEnabled();
+  const row=await this.payments.run(()=>this.prisma.$transaction(async tx=>{
+   await this.bind(tx,actor);const [r]=await tx.$queryRaw<Array<{data:{object_path:string}}>>`
+    SELECT tnm_private.lesson_evidence_access(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid) AS data`;return r.data;
+  }));
+  const response=await this.storage(`object/sign/${this.bucket}/${row.object_path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:60})});
+  if(!response.ok)throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNAVAILABLE',message:'Evidence access is unavailable'});
+  const result:unknown=await response.json();
+  if(!result||typeof result!=='object'||!('signedURL' in result)||typeof result.signedURL!=='string'||!result.signedURL.startsWith('/object/sign/'))throw new ServiceUnavailableException('Invalid evidence storage response');
+  return {id:evidenceId,url:`${this.config.getOrThrow<string>('SUPABASE_URL')}/storage/v1${result.signedURL}`,expiresIn:60};
+ }
+ async disputes(actor:AuthPrincipal,q:DisputesQueryDto){
+  const range=dateRange(q);
+  this.payments.assertEnabled();return this.payments.run(()=>this.prisma.$transaction(async tx=>{
+   await this.bind(tx,actor);
+   const rows=await tx.$queryRaw<Array<{id:string;lesson_id:string;status:string;reason:string;created_at:Date}>>`
+    SELECT id,lesson_id,status,reason,created_at FROM tnm_private.lesson_disputes WHERE (${q.status??null}::text IS NULL OR status=${q.status??null})
+    AND (${range?.gte??null}::timestamptz IS NULL OR created_at>=${range?.gte??null}::timestamptz)
+    AND (${range?.lte??null}::timestamptz IS NULL OR created_at<=${range?.lte??null}::timestamptz)
+    ORDER BY CASE WHEN ${q.order}='asc' THEN created_at END ASC,CASE WHEN ${q.order}='desc' THEN created_at END DESC,
+     CASE WHEN ${q.order}='asc' THEN id END ASC,CASE WHEN ${q.order}='desc' THEN id END DESC
+    LIMIT ${q.limit+1} OFFSET ${(q.page-1)*q.limit}`;
+   return pageResult(rows,q);
+  }));
+ }
+ async dispute(actor:AuthPrincipal,id:string){
+  const lesson=await this.prisma.$transaction(async tx=>{await this.bind(tx,actor);const [r]=await tx.$queryRaw<Array<{lesson_id:string}>>`SELECT lesson_id FROM tnm_private.lesson_disputes WHERE id=${id}::uuid`;if(!r)throw new NotFoundException('Dispute not found');return r.lesson_id;});
+  return this.completion(actor,lesson);
+ }
+}

@@ -15,7 +15,7 @@ test('Discovery sorts actual tutor cards and preserves profile targets without f
 
 test('Tutor class radius is explicitly unavailable without approved distance data', async ({ page }) => {
   await resetDemo(page); await login(page, 'giabao', '/tutor/find-students');
-  await expect(page.getByText('Chưa có dữ liệu khoảng cách cho tin lớp trong bản demo.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Lọc bán kính chưa khả dụng: chưa có dữ liệu tọa độ được xác minh.', { exact: true })).toBeVisible();
 });
 
 for (const width of [1440,1024,390]) {

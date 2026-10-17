@@ -1,0 +1,60 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { mapTutor, mapSlot, mapLesson, mapRequest, classPayload, displayMoneyNumber, createLearnerActions, loadLearnerDomain } from '../src/api/learner.js';
+
+describe('Learner API adapters', () => {
+  it('uses offering-owned fees, duration, discipline and levels rather than tutor profile price', () => {
+    const tutor = mapTutor({ id:'t', price:1, session_minutes:45, users_tutor_profiles_user_idTousers:{display_name:'Gia Sư Test'}, tutor_offerings:[{id:'math',discipline_id:'d',session_minutes:60,disciplines:{name:'Toán'},class_listing_prices:{fee_per_session_minor:'150000'},tutor_offering_formats:[{format:'online'}],tutor_offering_education_levels:[{education_levels:{name:'Lớp 8'}}]}] });
+    assert.equal(tutor.price,150000); assert.equal(tutor.offerings[0].sessionMinutes,60); assert.deepEqual(tutor.subjects,['Toán']); assert.deepEqual(tutor.levels,['Lớp 8']); assert.equal(tutor.image,null); assert.equal(tutor.rating,undefined);
+  });
+  it('keeps the full shared availability slot id and boundaries', () => {
+    const slot=mapSlot({id:'slot',starts_at:'2026-11-01T11:00:00Z',ends_at:'2026-11-01T13:00:00Z'});
+    assert.equal(slot.id,'slot'); assert.equal(slot.end-slot.start,120); assert.equal(slot.startsAt,'2026-11-01T11:00:00.000Z');
+  });
+  it('preserves elapsed duration for a slot crossing midnight', () => {
+    const slot=mapSlot({id:'night',starts_at:'2026-11-01T23:30:00+07:00',ends_at:'2026-11-02T01:00:00+07:00'});
+    assert.equal(slot.end-slot.start,90);
+  });
+  it('keeps immutable lesson fee and exposes no private tutor notes', () => {
+    const lesson=mapLesson({id:'l',starts_at:'2026-11-01T11:00:00Z',ends_at:'2026-11-01T12:00:00Z',fee_per_session_minor:'150000',status:'scheduled',tutor_notes:'private'});
+    assert.equal(lesson.status,'confirmed'); assert.equal(lesson.sessionFee,150000); assert.equal(lesson.notes,undefined);
+  });
+  it('preserves decimal strings that cannot be safely represented as JS numbers', () => {
+    assert.equal(displayMoneyNumber('9007199254740993'),null); assert.equal(displayMoneyNumber('30000000'),30000000);
+    assert.equal(mapRequest({fee_per_session_minor:'9007199254740993'}).feePerSessionMinor,'9007199254740993');
+  });
+  it('class creation resolves catalog IDs and requires explicit scheduled slots', () => {
+    const state={subjects:[{id:'d',name:'Toán'}],educationLevels:[{id:'e',name:'Lớp 8',is_selectable:true}]};
+    const input={operationId:'operation',subject:'Toán',grade:'Lớp 8',format:'online',budgetAmount:150000,learningGoal:'Ôn tập',proposals:[{date:'2026-11-01',start:1110,end:1155}]};
+    const payload=classPayload(input,state); assert.equal(payload.feePerSessionMinor,'150000'); assert.deepEqual(payload.educationLevelIds,['e']); assert.equal(payload.sessionMinutes,45); assert.equal(new Date(payload.slots[0].endsAt)-new Date(payload.slots[0].startsAt),45*60000);
+    assert.throws(()=>classPayload({...input,proposals:[]},state),/ít nhất/); assert.throws(()=>classPayload({...input,subject:'Invented'},state),/danh mục/);
+    assert.throws(()=>classPayload({...input,format:'offline'},state),/địa chỉ/);
+  });
+  it('initial learner load does not fan out per-class applications or duplicate shared wallet reads', async () => {
+    const originalFetch=globalThis.fetch, paths=[];
+    globalThis.fetch=async path => {
+      paths.push(path);
+      const route=path.split('?')[0];
+      const data=route==='/api/catalog/disciplines' || route==='/api/catalog/education-levels' ? []
+        : route==='/api/learners/me/profile' ? {id:'u',display_name:'Test'}
+        : {data:route==='/api/classes' ? Array.from({length:15},(_,i)=>({id:`class-${i}`,feePerSessionMinor:'150000'})) : [],meta:{hasMore:false}};
+      return new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json'}});
+    };
+    try {
+      const state=await loadLearnerDomain({id:'u',role:'learner'},{path:'/learner/my-classes'});
+      assert.equal(state.classPosts.length,15); assert.deepEqual(state.proposals,[]);
+      assert.equal(Object.hasOwn(state,'wallets'),false);
+      assert.equal(paths.some(path=>path.includes('/applications') || path.includes('/wallet')),false);
+      assert.equal(paths.length,1);
+    } finally { globalThis.fetch=originalFetch; }
+  });
+  it('lazy application mutations refuse a class outside the current account state', async () => {
+    const actions=createLearnerActions({user:{id:'u'},getState:()=>({classPosts:[{id:'foreign',learnerId:'other'}],proposals:[]}),refresh:async()=>{}});
+    assert.equal((await actions.selectProposal('application','foreign')).ok,false);
+    assert.equal((await actions.rejectProposal('application','missing')).ok,false);
+  });
+  it('does not invent a slot id or send a request without a real offering', async () => {
+    const actions=createLearnerActions({user:{id:'u'},getState:()=>({profiles:[]}),refresh:async()=>{}});
+    const result=await actions.createRequest({tutorId:'t',offeringId:null,proposals:[]}); assert.equal(result.ok,false); assert.match(result.error,/công bố/);
+  });
+});

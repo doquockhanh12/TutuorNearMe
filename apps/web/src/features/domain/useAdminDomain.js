@@ -30,9 +30,9 @@ export const TUTOR_MODERATION_STATUS = {
 };
 
 export const tutorModerationLabels = {
-  pending: 'Chờ duyệt',
-  approved: 'Đã duyệt',
-  rejected: 'Đã từ chối',
+  pending: 'Chờ đối chiếu giấy tờ',
+  approved: 'Đã đối chiếu',
+  rejected: 'Giấy tờ không đạt',
   suspended: 'Tạm khóa',
 };
 
@@ -200,6 +200,18 @@ export function selectEscrowFinancials(state = {}) {
   }, { held: 0, revenue: 0 });
 }
 
+const FINANCIAL_DISPUTE_CATEGORIES = new Set([
+  'fee_dispute', 'tranh_chap_phi', 'payment_dispute', 'escrow_dispute',
+  'financial_dispute', 'withdrawal_dispute', 'deposit_dispute',
+  'payment', 'finance', 'refund_dispute', 'wallet_dispute',
+]);
+export function selectFinancialDisputes(state = {}, openOnly = false) {
+  return (state.issues || []).filter(issue =>
+    FINANCIAL_DISPUTE_CATEGORIES.has(issue.category) &&
+    (!openOnly || !['resolved', 'dismissed', 'rejected'].includes(issue.status))
+  );
+}
+
 export function selectAdminStats(state = {}) {
   const profiles = state.profiles || [];
   const users = state.users || [];
@@ -234,17 +246,17 @@ export function selectAdminStats(state = {}) {
   const activeUsersCount = users.filter((u) => u.status !== 'suspended').length;
   const suspendedUsersCount = users.filter((u) => u.status === 'suspended').length;
 
-  const pendingClassesCount = classPosts.filter(
-    (c) => c.moderationStatus === 'pending'
-  ).length;
+  // Posts are published immediately; count only posts hidden in post-publication moderation.
+  const hiddenClassPostsCount = classPosts.filter(c => c.moderationStatus === 'rejected').length;
+  const pendingClassesCount = 0;
 
   const activeClassPostsCount = classPosts.filter(
     (c) => c.status === 'open'
   ).length;
 
-  const pendingPayoutsCount = payoutRequests.filter(
-    (p) => p.status === 'pending'
-  ).length;
+  // Self-service deposits/withdrawals are not Admin-approval tasks.
+  const pendingPayoutsCount = 0;
+  const openFinancialDisputesCount = selectFinancialDisputes(state, true).length;
 
   const financials = selectEscrowFinancials(state);
   const escrowBalance = financials.held;
@@ -266,9 +278,11 @@ export function selectAdminStats(state = {}) {
     activeUsers: activeUsersCount,
     suspendedUsers: suspendedUsersCount,
     pendingClassesCount,
-    pendingClassPostsCount: pendingClassesCount,
+    pendingClassPostsCount: 0,
+    hiddenClassPostsCount,
     activeClassPostsCount,
     pendingPayoutsCount,
+    openFinancialDisputesCount,
     escrowBalance,
     platformRevenue: financials.revenue,
     openAppeals: (state.appeals || []).filter(a => ['pending', 'in_review'].includes(a.status)).length,
@@ -381,9 +395,11 @@ export function selectAdminOverview(state = {}) {
     pendingTutorsCount: stats.pendingTutors,
     pendingReviewsCount: stats.pendingReviews,
     openIssuesCount: stats.openIssues,
-    pendingClassesCount: stats.pendingClassesCount,
+    pendingClassesCount: 0,
+    hiddenClassPostsCount: stats.hiddenClassPostsCount,
     activeClassPostsCount: stats.activeClassPostsCount,
-    pendingPayoutsCount: stats.pendingPayoutsCount,
+    pendingPayoutsCount: 0,
+    openFinancialDisputesCount: stats.openFinancialDisputesCount,
     escrowBalance: stats.escrowBalance,
     hasSosAlert: stats.hasSosAlert,
     activeSosAlert,
@@ -703,6 +719,7 @@ export function selectAdminIssues(state = {}) {
 
 export function useAdminOverview() {
   const domain = useDemoDomain();
+  if(domain.apiMode)return domain.adminOverview||{stats:{}};
   return selectAdminOverview(domain);
 }
 

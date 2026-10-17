@@ -117,7 +117,7 @@ for(const width of [1440,1024,390])test(`TUTOR-QA all connected Tutor screens an
     }
     if(path==='wallet'){
       await page.getByRole('button',{name:'Rút tiền về STK Ngân hàng',exact:true}).click();
-      const dialog=page.getByRole('dialog');await expect(dialog.getByLabel('Số tài khoản ngân hàng:')).toBeVisible();
+      const dialog=page.getByRole('dialog');await expect(dialog.getByLabel('Số tài khoản ngân hàng *:', { exact: true })).toBeVisible();
       const bounds=await dialog.boundingBox();expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
       const heading=await dialog.getByRole('heading',{level:2}).boundingBox();const close=await dialog.getByRole('button',{name:'Đóng cửa sổ'}).boundingBox();
       expect(heading.x+heading.width,'Modal title must not extend under close target').toBeLessThanOrEqual(close.x);

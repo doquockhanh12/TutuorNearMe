@@ -32,6 +32,7 @@ export default function WeeklyTimeline({
   const [expanded, setExpanded] = useState(null);
   const [drag, setDrag] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const columns = useRef([]);
   const previewRef = useRef(null);
@@ -190,9 +191,18 @@ export default function WeeklyTimeline({
       role="region"
       tabIndex={0}
       aria-label={`${label}, cuộn ngang và dọc để xem đầy đủ`}
+      onScroll={(e) => {
+        const scrolled = e.currentTarget.scrollTop > 2;
+        if (scrolled !== isScrolled) {
+          setIsScrolled(scrolled);
+        }
+      }}
     >
       <div
-        className="weekly-timeline"
+        className={
+          'weekly-timeline' +
+          (isScrolled ? ' is-scrolled' : '')
+        }
         style={{
           '--timeline-height': `${total}px`,
           '--timeline-columns': `74px ${dayWidths.map((width) => `${width}px`).join(' ')}`,
@@ -274,6 +284,9 @@ export default function WeeklyTimeline({
                     'weekly-timeline-axis-main' +
                     (hour === 0
                       ? ' is-first'
+                      : '') +
+                    (expanded === hour
+                      ? ' is-expanded'
                       : '')
                   }
                 >

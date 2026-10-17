@@ -1,0 +1,301 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "at": "2026-10-17T15:41:07.563Z",
+  "checks": [
+    {
+      "label": "anonymous GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "784e5219-8362-4d67-ad33-6905f12aaa6f"
+    },
+    {
+      "label": "learner GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "Fixture/top-up/old self-settlement gives zero eligible earnings",
+      "result": "PASS"
+    },
+    {
+      "label": "tutor POST payout-requests",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "INSUFFICIENT_CONFIRMED_EARNINGS",
+      "requestId": "44af3403-ee04-420b-870f-1af5db6d3ccd"
+    },
+    {
+      "label": "learner GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "3ab9d408-d965-4480-9161-9238228b4990"
+    },
+    {
+      "label": "tutor GET admin/finance/disputes",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "48f47894-0c23-4a0d-9c41-5b4610a1708e"
+    },
+    {
+      "label": "learner POST wallet/me/escrows",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "learner POST wallet/me/escrows",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "learner POST wallet/me/escrows",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "tutor POST wallet/me/escrows/0864b3d6-4793-413c-ba9a-a2d12a8a7346/settle",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "LEARNER_CONFIRMATION_REQUIRED",
+      "requestId": "d4a78a85-541e-4a9e-b39a-3cddd2af9804"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/complete",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "e547c04d-ad33-4487-ba2e-e0eae90c398f"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion-submit",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "743c7fe8-ac4f-4722-8b9e-da9e9f26e448"
+    },
+    {
+      "label": "tutor POST lessons/99812307-88f6-413d-8d46-f3655ec8fc7a/evidence/upload-intent",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "a6c312fc-f2a8-4983-bc7d-def2fa19dd7d"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/upload-intent",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda/content",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_EVIDENCE_IMAGE",
+      "requestId": "a4d182a3-0d59-42dc-9f7d-456ee9d67dc2"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda/content",
+      "result": "PASS",
+      "expectedStatus": 413,
+      "actualStatus": 413,
+      "code": "PAYLOAD_TOO_LARGE",
+      "requestId": "a6012e24-0f97-4bd5-9946-6cbfd681f881"
+    },
+    {
+      "label": "learner GET lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "d9ba5c16-18bf-4c09-90a9-9ecd03fa8f18"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda/content",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "learner GET lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda",
+      "result": "PASS",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "code": "NOT_FOUND",
+      "requestId": "2423a17f-3878-489b-989b-fe3d268bdd10"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion-submit",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "6a78f1ef-0cae-4d5c-b5cc-ae28a72c8028"
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion-submit",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion-submit",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner GET lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST wallet/me/escrows/0864b3d6-4793-413c-ba9a-a2d12a8a7346/settle",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "LEARNER_CONFIRMATION_REQUIRED",
+      "requestId": "99e0132c-c9f5-44ae-913c-3ba5d2a987d4"
+    },
+    {
+      "label": "learner GET lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda",
+      "result": "FAIL",
+      "expectedStatus": 200,
+      "actualStatus": 500,
+      "code": "INTERNAL_ERROR",
+      "requestId": "49a66440-dfa6-4553-b749-f91e6dd1fb70"
+    },
+    {
+      "label": "Unresolved workflow failure",
+      "result": "FAIL",
+      "code": "ERR_ASSERTION"
+    },
+    {
+      "label": "learner POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "tutor POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    }
+  ],
+  "objects": {
+    "initialEarnings": {
+      "source": "confirmed_settlement_ledger",
+      "sandbox": true,
+      "currency": "VND",
+      "disputedMinor": "0",
+      "paidEarningsMinor": "0",
+      "payoutPendingMinor": "0",
+      "settledEarningsMinor": "0",
+      "unattributedBalanceMinor": "30040000",
+      "awaitingConfirmationMinor": "0",
+      "withdrawableEarningsMinor": "0"
+    },
+    "lessons": [
+      {
+        "id": "1a238644-952f-4ad8-b2eb-4754e609cbd0",
+        "status": "scheduled",
+        "fee": "140000",
+        "goal": "lesson-evidence-v1:admin-refund-fixture"
+      },
+      {
+        "id": "d9a43322-e07a-4ccc-9883-623cfdf4e73b",
+        "status": "scheduled",
+        "fee": "140000",
+        "goal": "lesson-evidence-v1:admin-release-fixture"
+      },
+      {
+        "id": "124cf5f4-6ebb-4fac-a44c-935ebc6d0c81",
+        "status": "scheduled",
+        "fee": "140000",
+        "goal": "lesson-evidence-v1:approval-fixture"
+      },
+      {
+        "id": "32fe45f5-3567-44f9-ae24-2eb23bf8c146",
+        "status": "scheduled",
+        "fee": "140000",
+        "goal": "lesson-evidence-v1:rollback-fixture"
+      }
+    ],
+    "1a238644-952f-4ad8-b2eb-4754e609cbd0": {
+      "id": "271a3f8d-650e-46c0-8e2b-0991e0f87850",
+      "kind": "escrow",
+      "status": "held",
+      "sandbox": true,
+      "currency": "VND",
+      "lessonId": "1a238644-952f-4ad8-b2eb-4754e609cbd0",
+      "namespace": "wallet-staging-v1",
+      "amountMinor": "140000"
+    },
+    "d9a43322-e07a-4ccc-9883-623cfdf4e73b": {
+      "id": "3b7e0e2b-9ee1-4283-bf43-dcd0272a3d09",
+      "kind": "escrow",
+      "status": "held",
+      "sandbox": true,
+      "currency": "VND",
+      "lessonId": "d9a43322-e07a-4ccc-9883-623cfdf4e73b",
+      "namespace": "wallet-staging-v1",
+      "amountMinor": "140000"
+    },
+    "124cf5f4-6ebb-4fac-a44c-935ebc6d0c81": {
+      "id": "0864b3d6-4793-413c-ba9a-a2d12a8a7346",
+      "kind": "escrow",
+      "status": "held",
+      "sandbox": true,
+      "currency": "VND",
+      "lessonId": "124cf5f4-6ebb-4fac-a44c-935ebc6d0c81",
+      "namespace": "wallet-staging-v1",
+      "amountMinor": "140000"
+    }
+  }
+}

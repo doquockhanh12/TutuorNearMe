@@ -50,25 +50,19 @@ test('UI-COMP-S02 mobile chat launcher does not obstruct footer navigation', asy
 });
 
 for (const height of [844, 900]) {
-  test(`UI-COMP-S02 chat launcher leaves Tutor wallet explanation readable at 390x${height}`, async ({ page }, testInfo) => {
+  test(`UI-COMP-S02 Tutor wallet content stays unobstructed and mobile menu provides chat at 390x${height}`, async ({ page }, testInfo) => {
     await resetDemo(page);
     await page.setViewportSize({ width: 390, height });
     await login(page, 'giabao', '/tutor/wallet');
     await page.evaluate(() => document.fonts.ready);
-    const explanation = page.getByText(/^Bao gồm thù lao các buổi dạy đã hoàn tất/);
-    const launcher = page.getByRole('button', { name: 'Mở cửa sổ trò chuyện' });
+    const explanation = page.getByText(/^Thực nhận \d+% sau phí sàn \d+%\.$/);
+    const launcher = page.locator('.tutor-chat-widget .floating-chat-fab');
     await expect(explanation).toBeVisible();
-    await expect.poll(async () => {
-      const text = await explanation.boundingBox(); const button = await launcher.boundingBox();
-      return text.x < button.x + button.width && text.x + text.width > button.x
-        && text.y < button.y + button.height && text.y + text.height > button.y;
-    }, { message: 'Chat launcher must not cover the visible wallet explanation' }).toBe(false);
-    const feeBadge = page.getByText('Thù lao đã ghi nhận sau phí nền tảng TutorNearMe', { exact: true });
-    await expect.poll(async () => {
-      const badge = await feeBadge.boundingBox(); const button = await launcher.boundingBox();
-      return badge.x < button.x + button.width && badge.x + badge.width > button.x
-        && badge.y < button.y + button.height && badge.y + badge.height > button.y;
-    }, { message: 'Chat launcher must leave the entire fee explanation badge unobscured' }).toBe(false);
+    await expect(launcher).toBeHidden();
     await page.screenshot({ path: testInfo.outputPath('wallet-launcher.png') });
+    await page.getByRole('button', { name: 'Mở menu', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Điều hướng gia sư' }).getByRole('link', { name: 'Tin nhắn', exact: true }).click();
+    await expect(page).toHaveURL(/\/messages$/);
+    await expect(page.getByLabel('Tìm kiếm cuộc trò chuyện')).toBeVisible();
   });
 }

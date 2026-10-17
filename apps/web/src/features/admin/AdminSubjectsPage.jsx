@@ -3,13 +3,16 @@ import { Plus, Search, Check, X, Edit2, Layers, BookOpen } from 'lucide-react';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { formatRecordCount } from './AdminTutorsPage.jsx';
 
 const TABS = ['Tất cả', 'Đang áp dụng', 'Tạm dừng'];
 
-export default function AdminSubjectsPage() {
+export default function AdminSubjectsPage() { return isApiMode() ? <AdminApiWorkspace kind="subjects" /> : <AdminSubjectsPageDemo />; }
+function AdminSubjectsPageDemo() {
   const { subjects = [], addSubject, updateSubject, toggleSubjectStatus } = useDemoDomain();
 
   const [activeTab, setActiveTab] = useState('Tất cả');

@@ -1,0 +1,11 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "at": "2026-10-17T16:00:40.909Z",
+  "checks": [
+    {
+      "label": "Browser workflow unresolved failure",
+      "result": "FAIL",
+      "reason": "TimeoutError"
+    }
+  ]
+}

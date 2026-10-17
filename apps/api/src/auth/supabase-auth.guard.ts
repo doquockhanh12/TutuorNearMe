@@ -193,7 +193,8 @@ export class SupabaseAuthGuard implements CanActivate {
     if (
       user.role !== 'learner' &&
       user.role !== 'tutor' &&
-      user.role !== 'admin'
+      user.role !== 'admin' &&
+      user.role !== 'super_admin'
     ) {
       throw new ForbiddenException(
         'Invalid account role',
@@ -207,6 +208,12 @@ export class SupabaseAuthGuard implements CanActivate {
      * CsrfGuard and RolesGuard run after this
      * guard and rely on request.auth.
      */
+    // An isolated Super Admin may manage Admin accounts, not platform operations.
+    if (user.role === 'super_admin') {
+      const allowed = /^\/api\/(?:auth(?:\/|$)|super-admin(?:\/|$)|users\/me\/profile(?:\/|$))/.test(request.originalUrl?.split('?')[0] || request.path || '');
+      if (!allowed) throw new ForbiddenException('Super Admin access is restricted');
+    }
+
     request.auth = {
       userId: user.id,
       authUserId: verified.authUserId,

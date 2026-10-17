@@ -7,6 +7,8 @@ import { appealLabels, appealTones, appealReasons, selectAppeals, issueReporterI
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AppealEvidence from '../appeals/AppealEvidence.jsx';
 import '../appeals/appeals.css';
@@ -19,7 +21,8 @@ function PartyEvidence({ title, account, submissions }) {
   </section>;
 }
 
-export default function AdminAppealsPage() {
+export default function AdminAppealsPage() { return isApiMode() ? <AdminApiWorkspace kind="appeals" /> : <AdminAppealsPageDemo />; }
+function AdminAppealsPageDemo() {
   const { user } = useDemoAuth(); const domain = useDemoDomain();
   const [filter, setFilter] = useState('all'); const [search, setSearch] = useState(''); const [selectedId, setSelectedId] = useState(null);
   const [decision, setDecision] = useState('in_review'); const [note, setNote] = useState(''); const [error, setError] = useState(''); const [feedback, setFeedback] = useState('');

@@ -1,0 +1,849 @@
+﻿<!DOCTYPE html><html lang="vi" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>TutorNearMe - Tutor Portal</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-bright": "#faf8ff", "secondary": "#855300", "tertiary-fixed": "#6ffbbe", "on-primary-fixed": "#0f0069", "on-tertiary-fixed-variant": "#005236", "on-primary-fixed-variant": "#3323cc", "inverse-on-surface": "#eef0ff", "tertiary": "#005338", "on-tertiary-fixed": "#002113", "on-surface": "#131b2e", "surface-container-high": "#e2e7ff", "on-surface-variant": "#464555", "inverse-primary": "#c3c0ff", "background": "#faf8ff", "outline": "#777587", "secondary-fixed": "#ffddb8", "on-secondary-container": "#684000", "surface-container-low": "#f2f3ff", "primary-fixed-dim": "#c3c0ff", "on-tertiary": "#ffffff", "surface-tint": "#4d44e3", "inverse-surface": "#283044", "on-secondary-fixed-variant": "#653e00", "tertiary-fixed-dim": "#4edea3", "on-error-container": "#93000a", "on-tertiary-container": "#67f4b7", "outline-variant": "#c7c4d8", "on-secondary-fixed": "#2a1700", "primary": "#3525cd", "surface-container-highest": "#dae2fd", "surface-variant": "#dae2fd", "secondary-container": "#fea619", "surface-container-lowest": "#ffffff", "error": "#ba1a1a", "on-background": "#131b2e", "on-primary": "#ffffff", "on-secondary": "#ffffff", "primary-container": "#4f46e5", "on-primary-container": "#dad7ff", "tertiary-container": "#006e4b", "primary-fixed": "#e2dfff", "secondary-fixed-dim": "#ffb95f", "error-container": "#ffdad6", "surface-container": "#eaedff", "surface-dim": "#d2d9f4", "surface": "#faf8ff", "on-error": "#ffffff" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "gutter-mobile": "1rem", "space-xs": "0.25rem", "margin": "2rem", "gutter": "1.5rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-mobile": "1rem", "space-sm": "0.5rem" }, "fontFamily": { "headline-sm": ["Plus Jakarta Sans"], "display-mobile": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "title": ["Plus Jakarta Sans"] }, "fontSize": { "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "display-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "display": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "title": ["18px", { "lineHeight": "26px", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(79,70,229,0.06)]"><div class="h-20 w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm group" data-path="find-students" href="#"><div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-display text-headline-sm shadow-[0_4px_12px_rgba(79,70,229,0.2)]"><span class="material-symbols-outlined text-headline-sm">school</span></div><div class="flex flex-col"><span class="font-headline-sm text-title text-on-surface tracking-tight group-hover:text-primary transition-colors">TutorNearMe</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Cá»ng Gia SÆ°</span></div></a><nav class="hidden lg:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-primary font-bold shadow-[0_2px_8px_rgba(79,70,229,0.08)]"><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="dashboard" href="#">BÃ n lÃ m viá»c</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="find-students" href="#">TÃ¬m lá»p má»i</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="classes" href="#">Lá»p dáº¡y</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="timetable" href="#">Thá»i khÃ³a biá»u</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="wallet" href="#">VÃ­ thu nháº­p</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="messages" href="#">Tin nháº¯n</a></nav></div><div class="flex items-center gap-space-md"><button class="hidden sm:inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface-variant hover:bg-primary-container hover:text-on-primary transition-all font-label-sm text-label-sm shadow-[0_2px_8px_rgba(0,0,0,0.04)]" type="button"><span class="material-symbols-outlined text-label-md">swap_horiz</span><span class="">Chuyá»n sang Há»c viÃªn</span></button><button aria-label="ThÃ´ng bÃ¡o" class="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-headline-sm">notifications</span><span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="relative flex items-center"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20" src="https://lh3.googleusercontent.com/aida/AEtjO1Vxn11zZLEylVYdYkz79r16q_WqSgKA3jrhe9wmbvCi9xy5IOsn-paPOe6Au8pQaOIfirHSd2NGnA7ejTB6cO32O7qKhIRZd3XCpz0R5wd9D6XFnF0o3fwvmvvNd70sgyAkvN2Y799UTZbbwGz4j1wfI8yagUzk8qqmUiC2DDWlJWHUz2_icfd2UjsfIyWSctoY0CGyOQyWRyiwceQL3dOOZ2Vuql5xiWIc-lKKSOSMf1cJtXUn3EKVUmPUk7V795b6a5XwBgnFCd8"><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></div></div></div></div></header><main class="w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Subtle decorative ambient glows (scoped) -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-24 left-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute top-96 right-10 w-80 h-80 bg-secondary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="max-w-[1280px] w-full mx-auto px-margin-mobile lg:px-margin py-space-md">
+<!-- Breadcrumb Bar -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md mb-space-sm">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-sm">home</span>
+          Trang chá»§
+        </a>
+<span class="material-symbols-outlined text-xs text-outline-variant">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">BÃ n lÃ m viá»c</a>
+<span class="material-symbols-outlined text-xs text-outline-variant">chevron_right</span>
+<span class="text-primary font-bold">Quáº£n lÃ½ há» sÆ¡ gia sÆ°</span>
+</nav>
+<!-- Page Header Banner / Toolbar -->
+<section class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm mb-space-lg flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Há» SÆ¡ Giáº£ng Dáº¡y &amp; ThÃ´ng Tin ChuyÃªn MÃ´n</h1>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold shadow-sm">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+              Há» sÆ¡ xáº¿p háº¡ng A+ (ÄÃ£ kiá»m duyá»t)
+            </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            HoÃ n thiá»n há» sÆ¡ giÃºp gia tÄng 85% tá»· lá» nháº­n lá»p vÃ  tiáº¿p cáº­n há»c viÃªn bÃ¡n kÃ­nh xung quanh.
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm w-full xl:w-auto">
+<button class="flex-1 xl:flex-none inline-flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-low text-primary font-label-lg text-label-lg hover:bg-surface-container transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-lg">visibility</span>
+<span class="">Xem cÃ´ng khai há»c sinh nhÃ¬n tháº¥y</span>
+</button>
+<button class="flex-1 xl:flex-none inline-flex items-center justify-center gap-space-xs px-space-lg py-space-sm rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:opacity-90 shadow-[0_4px_16px_rgba(79,70,229,0.25)] transition-all" id="save-all-btn" type="button">
+<span class="material-symbols-outlined text-lg">save</span>
+<span class="">LÆ°u táº¥t cáº£ thay Äá»i</span>
+</button>
+</div>
+</section>
+<!-- Main 2-Column Responsive Workspace Grid (3:2 / 7:5 ratio) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- ================= LEFT COLUMN (7 COLS) ================= -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- 1. THÃNG TIN CÃ NHÃN & Há» SÆ  SÆ¯ PHáº M -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">badge</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface">ThÃ´ng tin cÃ¡ nhÃ¢n &amp; Há» sÆ¡ sÆ° pháº¡m</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hiá»n thá» trá»±c tiáº¿p trÃªn tháº» tÃ¬m kiáº¿m gia sÆ°</p>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">
+                Äá» Äáº§y Äá»§: 98%
+              </span>
+</div>
+<!-- Avatar & Change Photo -->
+<div class="flex flex-col sm:flex-row items-center sm:items-start gap-space-lg p-space-md bg-surface-container-low rounded-DEFAULT mb-space-md">
+<div class="relative group">
+<img alt="Nguyá»n ThÃ¹y Linh" class="w-24 h-24 rounded-full object-cover shadow-md" src="https://lh3.googleusercontent.com/aida/AEtjO1Vxn11zZLEylVYdYkz79r16q_WqSgKA3jrhe9wmbvCi9xy5IOsn-paPOe6Au8pQaOIfirHSd2NGnA7ejTB6cO32O7qKhIRZd3XCpz0R5wd9D6XFnF0o3fwvmvvNd70sgyAkvN2Y799UTZbbwGz4j1wfI8yagUzk8qqmUiC2DDWlJWHUz2_icfd2UjsfIyWSctoY0CGyOQyWRyiwceQL3dOOZ2Vuql5xiWIc-lKKSOSMf1cJtXUn3EKVUmPUk7V795b6a5XwBgnFCd8">
+<button aria-label="Thay áº£nh Äáº¡i diá»n" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg hover:scale-105 transition-transform" type="button">
+<span class="material-symbols-outlined text-sm">photo_camera</span>
+</button>
+</div>
+<div class="flex-1 text-center sm:text-left space-y-1">
+<div class="flex items-center justify-center sm:justify-start gap-2">
+<span class="font-title text-title text-on-surface">CÃ´ Nguyá»n ThÃ¹y Linh</span>
+<span class="material-symbols-outlined text-tertiary text-lg" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">áº¢nh chÃ¢n dung sÆ° pháº¡m chuáº©n ná»n táº£ng, ná»n sÃ¡ng, trang phá»¥c lá»ch sá»±.</p>
+<div class="pt-2">
+<button class="inline-flex items-center gap-1 px-space-md py-1 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm hover:bg-surface-container transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-sm">upload</span>
+                    Thay áº£nh Äáº¡i diá»n má»i
+                  </button>
+</div>
+</div>
+</div>
+<!-- Profile Form Fields -->
+<form class="space-y-space-md" onsubmit="event.preventDefault();">
+<div class="space-y-space-md"><div><label class="block font-label-md text-label-md text-on-surface mb-1">Kinh nghiá»m giáº£ng dáº¡y</label><input class="w-full px-space-md py-2.5 rounded-DEFAULT bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40" type="text" value="4+ nÄm kinh nghiá»m"></div><div class="space-y-space-md"><div class="p-space-md rounded-DEFAULT bg-surface-container-low/50 border border-surface-container space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-base">phone_iphone</span><span class="font-label-md text-label-md font-bold text-on-surface">Danh sÃ¡ch Sá» Äiá»n thoáº¡i liÃªn há»</span></div><button class="inline-flex items-center gap-1 text-primary hover:text-primary-container font-label-sm text-label-sm font-semibold transition-colors" type="button"><span class="material-symbols-outlined text-sm">add_circle</span>+ ThÃªm sá» Äiá»n thoáº¡i má»i</button></div><div class="space-y-2.5"><div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2.5 rounded-DEFAULT bg-surface-container-lowest shadow-sm border border-transparent"><div class="flex items-center gap-2.5 flex-1"><span class="material-symbols-outlined text-outline-variant text-base">call</span><div class="flex flex-wrap items-center gap-2"><span class="font-body-md text-body-md font-semibold text-on-surface">0912 345 678</span><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[11px] font-bold">ChÃ­nh / Máº·c Äá»nh</span><span class="inline-flex items-center gap-1 text-[11px] font-bold text-tertiary bg-tertiary-fixed px-2 py-0.5 rounded-full"><span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">verified</span>ÄÃ£ xÃ¡c thá»±c</span></div></div><div class="flex items-center justify-end gap-1"><button class="px-2.5 py-1 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container font-label-sm text-label-sm transition-colors" title="Thay Äá»i sá» Äiá»n thoáº¡i" type="button"><span class="material-symbols-outlined text-base">edit</span></button></div></div><div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2.5 rounded-DEFAULT bg-surface-container-lowest shadow-sm border border-secondary-container/30"><div class="flex items-center gap-2.5 flex-1"><span class="material-symbols-outlined text-secondary text-base">call</span><div class="flex flex-wrap items-center gap-2"><span class="font-body-md text-body-md font-semibold text-on-surface">0988 765 432</span><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-bold">Phá»¥ / Dá»± phÃ²ng</span><span class="inline-flex items-center gap-1 text-[11px] font-bold text-secondary bg-secondary-fixed px-2 py-0.5 rounded-full"><span class="material-symbols-outlined text-xs">pending</span>ChÆ°a xÃ¡c thá»±c</span></div></div><div class="flex items-center justify-end gap-2"><button class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm hover:opacity-90 shadow-sm transition-all" type="button"><span class="material-symbols-outlined text-xs">sms</span>XÃ¡c thá»±c SÄT (Gá»­i OTP)</button><button aria-label="XÃ³a sá» phá»¥" class="p-1 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-base">delete</span></button></div></div></div></div><div class="p-space-md rounded-DEFAULT bg-surface-container-low/50 border border-surface-container space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-base">mail</span><span class="font-label-md text-label-md font-bold text-on-surface">Danh sÃ¡ch Email / Gmail liÃªn há»</span></div><button class="inline-flex items-center gap-1 text-primary hover:text-primary-container font-label-sm text-label-sm font-semibold transition-colors" type="button"><span class="material-symbols-outlined text-sm">add_circle</span>+ ThÃªm Gmail / Email dá»± phÃ²ng</button></div><div class="space-y-2.5"><div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2.5 rounded-DEFAULT bg-surface-container-lowest shadow-sm border border-transparent"><div class="flex items-center gap-2.5 flex-1"><span class="material-symbols-outlined text-outline-variant text-base">alternate_email</span><div class="flex flex-wrap items-center gap-2"><span class="font-body-md text-body-md font-semibold text-on-surface">nguyenthuylinh.edu@gmail.com</span><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[11px] font-bold">ChÃ­nh</span><span class="inline-flex items-center gap-1 text-[11px] font-bold text-tertiary bg-tertiary-fixed px-2 py-0.5 rounded-full"><span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">verified</span>ÄÃ£ xÃ¡c thá»±c</span></div></div><div class="flex items-center justify-end gap-1"><button class="px-2.5 py-1 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container font-label-sm text-label-sm transition-colors" title="Thay Äá»i email chÃ­nh" type="button"><span class="material-symbols-outlined text-base">edit</span></button></div></div><div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2.5 rounded-DEFAULT bg-surface-container-lowest shadow-sm border border-secondary-container/30"><div class="flex items-center gap-2.5 flex-1"><span class="material-symbols-outlined text-secondary text-base">mark_email_unread</span><div class="flex flex-wrap items-center gap-2"><span class="font-body-md text-body-md font-semibold text-on-surface">linh.nguyen9x.backup@gmail.com</span><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-bold">Dá»± phÃ²ng</span><span class="inline-flex items-center gap-1 text-[11px] font-bold text-secondary bg-secondary-fixed px-2 py-0.5 rounded-full"><span class="material-symbols-outlined text-xs">pending</span>ChÆ°a xÃ¡c thá»±c</span></div></div><div class="flex items-center justify-end gap-2"><button class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm hover:opacity-90 shadow-sm transition-all" type="button"><span class="material-symbols-outlined text-xs">send</span>XÃ¡c thá»±c Email (Gá»­i mÃ£)</button><button aria-label="XÃ³a email phá»¥" class="p-1 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-base">delete</span></button></div></div></div></div></div></div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Chá»©c danh &amp; TrÃ¬nh Äá» chuyÃªn mÃ´n</label>
+<div class="relative">
+<span class="absolute left-3 top-3 material-symbols-outlined text-primary text-lg">school</span>
+<input class="w-full pl-10 pr-space-md py-2.5 rounded-DEFAULT bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40" type="text" value="Cá»­ nhÃ¢n SÆ° pháº¡m ToÃ¡n - ÄH SÆ° Pháº¡m TP.HCM">
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Giá»i thiá»u báº£n thÃ¢n &amp; PhÆ°Æ¡ng phÃ¡p giáº£ng dáº¡y</label>
+<textarea class="w-full p-space-md rounded-DEFAULT bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40" rows="4">KÃ­nh chÃ o quÃ½ phá»¥ huynh vÃ  cÃ¡c em há»c sinh. TÃ´i tá»t nghiá»p loáº¡i Giá»i khoa SÆ° pháº¡m ToÃ¡n há»c - ÄH SÆ° pháº¡m TP.HCM. PhÆ°Æ¡ng phÃ¡p tiáº¿p cáº­n trá»±c quan hÃ³a tÆ° duy logic, khÃ´ng há»c váº¹t cÃ´ng thá»©c. Äáº·c biá»t cÃ³ lá» trÃ¬nh bÃ¡m sÃ¡t Äá» thi tuyá»n sinh lá»p 10 chuyÃªn vÃ  ká»³ thi THPT Quá»c Gia vá»i ngÃ¢n hÃ ng bÃ i táº­p Äá»c quyá»n, giÃºp há»c sinh tá»« máº¥t gá»c Äáº¿n nÃ¢ng cao Äiá»m sá» vá»¯ng vÃ ng.</textarea>
+</div>
+<div class="flex items-center justify-end pt-space-xs">
+<button class="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:opacity-95 shadow-md transition-all" type="submit">
+<span class="material-symbols-outlined text-lg">check</span>
+                  LÆ°u thay Äá»i há» sÆ¡
+                </button>
+</div>
+</form>
+</div>
+<!-- 2. DANH SÃCH Lá»P GIáº¢NG Dáº Y & Há»C PHÃ MONG MUá»N -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm mb-space-md border-b border-surface-container">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">auto_stories</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface">Danh SÃ¡ch Lá»p Giáº£ng Dáº¡y &amp; Há»c PhÃ­ Mong Muá»n</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quáº£n lÃ½ cÃ¡c mÃ´n há»c, cáº¥p Äá» nháº­n dáº¡y vÃ  má»©c há»c phÃ­ chi tiáº¿t</p>
+</div>
+</div>
+<button class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 shadow-sm transition-all" id="open-create-class-modal-btn" type="button">
+<span class="material-symbols-outlined text-lg">add_circle</span>
+<span class="">+ Táº¡o lá»p há»c má»i</span>
+</button>
+</div>
+<!-- List of teaching classes -->
+<div class="space-y-space-sm">
+<!-- Class Item 1 -->
+<div class="p-space-md rounded-DEFAULT bg-surface-container-low/70 border border-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm hover:border-primary/30 transition-colors">
+<div class="space-y-1.5 flex-1">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-title text-title font-bold text-on-surface">ToÃ¡n lá»p 8</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">MÃ´n Há»c Thuáº­t</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Cáº¥p 2 (Lá»p 8)</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-md text-body-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1 font-semibold text-secondary">
+<span class="material-symbols-outlined text-base">payments</span>
+150.000 Ä / buá»i
+</span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-base">schedule</span>
+Thá»i lÆ°á»£ng: 60 phÃºt
+</span>
+</div>
+</div>
+<div class="flex items-center gap-1 self-end sm:self-center">
+<button aria-label="Chá»nh sá»­a lá»p há»c" class="p-2 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+<button aria-label="XÃ³a lá»p há»c" class="p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+<!-- Class Item 2 -->
+<div class="p-space-md rounded-DEFAULT bg-surface-container-low/70 border border-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm hover:border-primary/30 transition-colors">
+<div class="space-y-1.5 flex-1">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-title text-title font-bold text-on-surface">ToÃ¡n 9 - Ãn thi vÃ o 10 chuyÃªn</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">MÃ´n Há»c Thuáº­t</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Cáº¥p 2 (Lá»p 9 ChuyÃªn)</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-md text-body-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1 font-semibold text-secondary">
+<span class="material-symbols-outlined text-base">payments</span>
+220.000 Ä / buá»i
+</span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-base">schedule</span>
+Thá»i lÆ°á»£ng: 90 phÃºt
+</span>
+</div>
+</div>
+<div class="flex items-center gap-1 self-end sm:self-center">
+<button aria-label="Chá»nh sá»­a lá»p há»c" class="p-2 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+<button aria-label="XÃ³a lá»p há»c" class="p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+<!-- Class Item 3 -->
+<div class="p-space-md rounded-DEFAULT bg-surface-container-low/70 border border-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm hover:border-primary/30 transition-colors">
+<div class="space-y-1.5 flex-1">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-title text-title font-bold text-on-surface">Váº­t lÃ½ 10 - Ãn thi THPT</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">MÃ´n Há»c Thuáº­t</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Cáº¥p 3 (Lá»p 10)</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-md text-body-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1 font-semibold text-secondary">
+<span class="material-symbols-outlined text-base">payments</span>
+200.000 Ä / buá»i
+</span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-base">schedule</span>
+Thá»i lÆ°á»£ng: 90 phÃºt
+</span>
+</div>
+</div>
+<div class="flex items-center gap-1 self-end sm:self-center">
+<button aria-label="Chá»nh sá»­a lá»p há»c" class="p-2 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+<button aria-label="XÃ³a lá»p há»c" class="p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. VIDEO GIá»I THIá»U Báº¢N THÃN -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-xs mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">smart_display</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface">Video Giá»i Thiá»u Báº£n ThÃ¢n</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Video ngáº¯n 1 - 2 phÃºt giÃºp phá»¥ huynh tin tÆ°á»ng gáº¥p 3 láº§n</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                Video ÄÃ£ ÄÆ°á»£c duyá»t ná»i dung
+              </span>
+</div>
+<!-- Video Thumbnail Mockup with Play Overlay -->
+<div class="relative w-full h-64 sm:h-72 rounded-DEFAULT overflow-hidden bg-surface-container shadow-inner mb-space-md group">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A warm and modern classroom setting showing female Vietnamese math tutor Nguyen Thuy Linh smiling confidently in front of a clean white chalkboard with colorful geometry diagrams, bright soft morning lighting, educational aesthetic, high resolution pedagogy photograph with purple and indigo soft tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATCOgnY_nE4E6_JQtRTnmmPq0sAzK6Ht5UeFIsQLUGOf6jd7EZo8AdhNdqDkCii-LwuP68FJ66bFiCleMxw0UDo2XRjma9jyy_RRXLy_pxEcZlx7t5Yy13Il6iJVHgj4I6eP7wWXr7ez6ZMFinZWYqGXyls103Nkl4HLxBRtQMsUxnwdSo93kHE-OLuCqjiY8O9O2BOxBqW2GjvHVEpNka_WZvZJXfRRxVoAdhOboxoytSbCzQPusX9A">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent flex flex-col justify-between p-space-md">
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white font-label-sm text-label-sm flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+                    HD 1080p â¢ 01:45
+                  </span>
+<span class="px-space-sm py-0.5 rounded-full bg-primary/80 backdrop-blur-md text-white font-label-sm text-label-sm">
+                    Clip demo dáº¡y thá»±c táº¿
+                  </span>
+</div>
+<div class="self-center">
+<button aria-label="PhÃ¡t video giá»i thiá»u" class="w-16 h-16 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<div class="text-white">
+<p class="font-title text-title font-bold drop-shadow">Giá»i thiá»u phÆ°Æ¡ng phÃ¡p giáº£i nhanh ToÃ¡n 9 &amp; 12 - CÃ´ ThÃ¹y Linh</p>
+<p class="font-body-sm text-body-sm opacity-90 drop-shadow">ÄÃ£ cÃ³ 1.420 lÆ°á»£t phá»¥ huynh &amp; há»c sinh theo dÃµi</p>
+</div>
+</div>
+</div>
+<!-- Video Link Input -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface">LiÃªn káº¿t video (YouTube / Google Drive / TikTok Edu)</label>
+<div class="flex flex-col sm:flex-row items-center gap-space-xs">
+<div class="relative flex-1 w-full">
+<span class="absolute left-3 top-3 material-symbols-outlined text-outline-variant text-lg">link</span>
+<input class="w-full pl-10 pr-space-md py-2.5 rounded-DEFAULT bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40" type="text" value="https://youtu.be/tutornearme-linh-intro-math2025">
+</div>
+<button class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-space-lg py-2.5 rounded-full bg-surface-container-high text-primary font-label-md text-label-md hover:bg-primary-container hover:text-on-primary transition-all whitespace-nowrap shadow-sm" type="button">
+<span class="material-symbols-outlined text-sm">sync</span>
+                  Cáº­p nháº­t Video má»i
+                </button>
+</div>
+</div>
+</div>
+<!-- 4. Äá»A CHá» Dáº Y Há»C (ÄÃ LÆ¯á»¢C Bá» THANH TRÆ¯á»¢T BÃN KÃNH) -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm">
+<div class="flex items-center gap-space-sm mb-space-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">near_me</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface">Äá»a Chá» Dáº¡y Há»c</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">XÃ¡c Äá»nh vá» trÃ­ xuáº¥t phÃ¡t Äá» nháº­n thÃ´ng bÃ¡o cÃ³ lá»p há»c gáº§n báº¡n nháº¥t</p>
+</div>
+</div>
+<!-- Address Input -->
+<div class="mb-space-md">
+<label class="block font-label-md text-label-md text-on-surface mb-1">Äá»a chá» xuáº¥t phÃ¡t nháº­n lá»p dáº¡y kÃ¨m</label>
+<div class="flex flex-col sm:flex-row gap-space-xs">
+<div class="relative flex-1">
+<span class="absolute left-3 top-3 material-symbols-outlined text-secondary text-lg">pin_drop</span>
+<input class="w-full pl-10 pr-space-md py-2.5 rounded-DEFAULT bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40" type="text" value="134 Nguyá»n Tri PhÆ°Æ¡ng, PhÆ°á»ng 9, Quáº­n 5, TP.HCM">
+</div>
+<button class="inline-flex items-center justify-center gap-1 px-space-lg py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:opacity-90 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-sm">save_as</span>
+                  LÆ°u Äá»a chá»
+                </button>
+</div>
+</div>
+<!-- Interactive Map Preview Component -->
+<div class="relative rounded-DEFAULT overflow-hidden shadow-sm">
+<div class="w-full h-56 bg-cover bg-center rounded-DEFAULT" data-location="District 5, Ho Chi Minh City, Vietnam" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVq4h08-DzXSTWiRv5rKXZIyAT4NhmzP_C-FqMlw3CnDbxd5eCQZGoeucqJkNBXKmqc11IrYXyPELunSkVGQkAukyA3h7ExvZBKZV8VOeC4Z7fG7h2L6hmYUVvEAXu8NNkWGSEn3lNZ-q_BKj1U6h7--cZpKwDlVuI6JlDhLAKCngqzpvItbfGfyYMtr0prWR99h-b6VhZn3Cvi-_1iBj-s3xkfR9I6Zw-7jMP7pKDfrMrlvq9h7Yggg')"></div>
+<!-- Map Floating Overlay Badge -->
+<div class="absolute bottom-3 left-3 right-3 bg-surface-container-lowest/95 backdrop-blur-md p-space-sm rounded-DEFAULT flex flex-wrap items-center justify-between gap-2 shadow-md">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-tertiary animate-pulse"></span>
+<p class="font-body-sm text-body-sm text-on-surface">
+<strong>VÃ¹ng phá»§ sÃ³ng:</strong> Quáº­n 5, Quáº­n 10, Quáº­n 1, Quáº­n 3 &amp; lÃ¢n cáº­n.
+                  </p>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">~ 28 lá»p má»i Äang tuyá»n</span>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= RIGHT COLUMN (5 COLS) ================= -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- 1. Äá»NH DANH PHÃP LÃ & Báº°NG Cáº¤P (BIá»U TÆ¯á»¢NG KHÃA Báº¢O Máº¬T) -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm relative overflow-hidden">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">verified_user</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface flex items-center gap-1.5">
+                    Äá»nh Danh PhÃ¡p LÃ½ &amp; Báº±ng Cáº¥p
+                    <span class="material-symbols-outlined text-base text-secondary">lock</span>
+</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">TÃ i liá»u ÄÃ£ ÄÆ°á»£c xÃ¡c thá»±c chÃ­nh phá»§</p>
+</div>
+</div>
+</div>
+<!-- Trust & Safety Banner Notice -->
+<div class="p-space-md rounded-DEFAULT bg-surface-container-low mb-space-md flex gap-space-sm items-start">
+<span class="material-symbols-outlined text-primary text-xl mt-0.5">security</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Dá»¯ liá»u dÆ°á»i ÄÃ¢y ÄÃ£ ÄÆ°á»£c Äá»i chiáº¿u <strong>CCCD gáº¯n chip</strong> vÃ  tháº©m Äá»nh vÄn báº±ng bá»i <em>TutorNearMe Trust &amp; Safety</em>. Äá» cáº­p nháº­t má»i, vui lÃ²ng gá»­i ÄÆ¡n khÃ¡ng cÃ¡o tá»i Admin.
+              </p>
+</div>
+<!-- Verified Item List -->
+<div class="space-y-space-sm mb-space-md">
+<!-- Item 1: Name -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-base">lock</span>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Há» vÃ  tÃªn theo CCCD</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">NGUYá»N THÃY LINH</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-bold bg-tertiary-fixed px-2 py-0.5 rounded-full">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">check</span>
+                  Khá»p 100%
+                </span>
+</div>
+<!-- Item 2: Citizen ID -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-base">lock</span>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Sá» tháº» CCCD gáº¯n chip</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface font-mono">0791 â¢â¢â¢â¢ 9928</span>
+</div>
+</div>
+<span class="text-tertiary material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<!-- Item 3: CCCD Front -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base">contact_page</span>
+<span class="font-body-md text-body-md text-on-surface">Máº·t trÆ°á»c CCCD</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">ÄÃ£ xÃ¡c minh AI &amp; Kiá»m duyá»t (04/2024)</span>
+</div>
+<!-- Item 4: CCCD Back & Chip -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base">credit_card</span>
+<span class="font-body-md text-body-md text-on-surface">Máº·t sau CCCD &amp; Chip</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">ÄÃ£ xÃ¡c minh há»£p lá» (04/2024)</span>
+</div>
+<!-- Item 5: Degree -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base">history_edu</span>
+<span class="font-body-md text-body-md text-on-surface">Báº±ng Cá»­ nhÃ¢n SÆ° pháº¡m ToÃ¡n</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">ÄÃ£ tháº©m Äá»nh vÄn báº±ng gá»c</span>
+</div>
+<!-- Item 6: IELTS -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base">workspace_premium</span>
+<span class="font-body-md text-body-md text-on-surface">Chá»©ng chá» IELTS Academic 7.5</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">ÄÃ£ tra cá»©u IDP / BC</span>
+</div>
+</div>
+<!-- Footer Appeal Link -->
+<div class="text-center pt-space-xs">
+<a class="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline" href="#khieu-nai-section">
+<span class="">Cáº§n thay Äá»i CCCD hoáº·c bá» sung báº±ng cáº¥p má»i?</span>
+<span class="material-symbols-outlined text-sm">arrow_downward</span>
+</a>
+</div>
+</div>
+<!-- 2. TÃI KHOáº¢N NHáº¬N THU NHáº¬P -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">account_balance_wallet</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface">TÃ i Khoáº£n Nháº­n Thu Nháº­p</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Giáº£i ngÃ¢n thÃ¹ lao giáº£ng dáº¡y tá»± Äá»ng</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                Äang kÃ­ch hoáº¡t
+              </span>
+</div>
+<!-- Banking Card UI (Gradient Deep Blue / Indigo) -->
+<div class="relative w-full rounded-2xl bg-gradient-to-tr from-primary to-primary-container text-on-primary p-space-lg shadow-lg overflow-hidden mb-space-sm">
+<div class="absolute -right-10 -bottom-10 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start justify-between mb-6">
+<div>
+<span class="font-label-sm text-label-sm tracking-widest uppercase opacity-80 block">NGÃN HÃNG THÆ¯Æ NG Máº I Cá» PHáº¦N NGOáº I THÆ¯Æ NG</span>
+<span class="font-headline-sm text-headline-sm font-extrabold tracking-wide">VIETCOMBANK</span>
+</div>
+<span class="material-symbols-outlined text-3xl opacity-80">contactless</span>
+</div>
+<div class="mb-4">
+<span class="font-label-sm text-label-sm opacity-75 block mb-1">Sá» tÃ i khoáº£n thanh toÃ¡n</span>
+<span class="font-title text-title tracking-widest font-mono font-bold">0071 â¢â¢â¢â¢ â¢â¢â¢â¢ 6829</span>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-white/15">
+<div>
+<span class="font-label-sm text-label-sm opacity-70 block text-[10px]">CHá»¦ TÃI KHOáº¢N</span>
+<span class="font-label-md text-label-md font-bold tracking-wider">NGUYEN THUY LINH</span>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm opacity-70 block text-[10px]">Lá»CH CHI TRáº¢</span>
+<span class="font-label-sm text-label-sm font-bold bg-white/20 px-2 py-0.5 rounded-full">Thá»© 6 hÃ ng tuáº§n</span>
+</div>
+</div>
+</div>
+<!-- Action button for bank -->
+<div class="flex items-center justify-between pt-space-xs">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Thanh toÃ¡n tá»± Äá»ng 0% phÃ­ sÃ n</span>
+<button class="inline-flex items-center gap-1 px-space-md py-1.5 rounded-full bg-surface-container text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-sm">edit</span>
+                Äá»i STK khÃ¡c
+              </button>
+</div>
+</div>
+<!-- 3. TRUNG TÃM KHIáº¾U Náº I & KHÃNG CÃO -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm" id="khieu-nai-section">
+<div class="flex items-center gap-space-sm mb-space-sm">
+<div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">report_problem</span>
+</div>
+<div>
+<h2 class="font-title text-title text-on-surface">Trung TÃ¢m Khiáº¿u Náº¡i &amp; KhÃ¡ng CÃ¡o</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Xá»­ lÃ½ sá»± cá» vá»i Ban Quáº£n Trá» TutorNearMe</p>
+</div>
+</div>
+<!-- Admin Guarantee Box -->
+<div class="p-space-md rounded-DEFAULT bg-surface-container-low mb-space-md flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-2xl">support_agent</span>
+<p class="font-body-sm text-body-sm text-on-surface">
+                Ban Quáº£n Trá» cam káº¿t can thiá»p xá»­ lÃ½ minh báº¡ch &amp; báº£o vá» quyá»n lá»£i gia sÆ° trong vÃ²ng <strong>2 - 4 giá»</strong> lÃ m viá»c.
+              </p>
+</div>
+<!-- Dispute Form -->
+<form class="space-y-space-md" onsubmit="event.preventDefault();">
+
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">MÃ£ lá»p hoáº·c chi tiáº¿t sá»± viá»c</label>
+<textarea class="w-full p-space-md rounded-DEFAULT bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="Nháº­p mÃ£ lá»p (vÃ­ dá»¥ #LOP-8823) vÃ  tÃ³m táº¯t má»c thá»i gian, ná»i dung trao Äá»i vá»i phá»¥ huynh..." rows="3"></textarea>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-xs pt-space-xs">
+<button class="inline-flex items-center justify-center gap-1 px-space-md py-2 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-base">attach_file</span>
+<span class="">ÄÃ­nh kÃ¨m áº£nh minh chá»©ng</span>
+</button>
+<button class="inline-flex items-center justify-center gap-1 px-space-lg py-2.5 rounded-full bg-error text-on-error font-label-lg text-label-lg hover:opacity-90 shadow-[0_4px_12px_rgba(186,26,26,0.25)] transition-all" id="submit-appeal-btn" type="submit">
+<span class="material-symbols-outlined text-base">send</span>
+<span class="">Gá»­i khiáº¿u náº¡i tá»i Admin</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<!-- Quick Platform Assurance Footer Strip -->
+<div class="mt-space-xl p-space-md rounded-lg bg-surface-container-lowest shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-base">check_circle</span>
+</div>
+<span class="font-body-sm text-body-sm">
+            Há» sÆ¡ cá»§a báº¡n ÄÆ°á»£c mÃ£ hÃ³a an toÃ n SSL 256-bit vÃ  tuÃ¢n thá»§ Nghá» Äá»nh 13/2023/NÄ-CP vá» báº£o vá» dá»¯ liá»u cÃ¡ nhÃ¢n.
+          </span>
+</div>
+<div class="flex items-center gap-space-md text-xs font-semibold">
+<a class="text-primary hover:underline" href="#">Quy cháº¿ gia sÆ° uy tÃ­n</a>
+<span class="">â¢</span>
+<a class="text-primary hover:underline" href="#">Biá»u phÃ­ ná»n táº£ng</a>
+<span class="">â¢</span>
+<a class="text-primary hover:underline" href="#">Hotline Há» Trá»£ 1900 8899</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= MODAL: Táº O Lá»P Há»C Má»I ================= -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity" id="create-class-modal">
+<div class="relative w-full max-w-2xl bg-surface-container-lowest rounded-2xl shadow-2xl border border-surface-container overflow-hidden max-h-[92vh] flex flex-col">
+<!-- Header Modal -->
+<div class="px-6 py-5 border-b border-surface-container flex items-center justify-between bg-surface-container-low/40">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">add_box</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-title text-on-surface font-bold">Táº¡o Lá»p Giáº£ng Dáº¡y Má»i</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">ThÃªm mÃ´n há»c vÃ  thiáº¿t láº­p biá»u phÃ­ cá»¥ thá»</p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" id="close-modal-x-btn" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<!-- Body Modal (Scrollable) -->
+<div class="p-6 space-y-5 overflow-y-auto flex-1">
+<!-- 1. TÃªn lá»p há»c -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">TÃªn lá»p há»c</label>
+<input class="w-full px-4 py-2.5 rounded-DEFAULT bg-surface-container-low text-on-surface font-body-md text-body-md border border-transparent focus:border-primary/30 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all" id="modal-class-name" placeholder="VD: ToÃ¡n lá»p 8 nÃ¢ng cao, Guitar Äá»m hÃ¡t cÆ¡ báº£n..." type="text">
+</div>
+<!-- 2. NhÃ³m mÃ´n há»c -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">NhÃ³m mÃ´n há»c</label>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<label class="subject-group-card flex items-center gap-3 p-3.5 rounded-DEFAULT border-2 border-primary bg-primary-fixed/30 cursor-pointer transition-all">
+<input checked="" class="accent-primary w-4 h-4" name="subject_group" type="radio" value="academic">
+<div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface block">MÃ´n Há»c Thuáº­t / Phá» ThÃ´ng</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ToÃ¡n, LÃ½, HÃ³a, VÄn, Anh, Sinh...</span>
+</div>
+</label>
+<label class="subject-group-card flex items-center gap-3 p-3.5 rounded-DEFAULT border-2 border-surface-container bg-surface-container-low/50 hover:bg-surface-container-low cursor-pointer transition-all">
+<input class="accent-primary w-4 h-4" name="subject_group" type="radio" value="arts">
+<div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface block">MÃ´n NÄng Khiáº¿u / Nghá» Thuáº­t</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Guitar, Piano, Váº½, Thanh nháº¡c...</span>
+</div>
+</label>
+</div>
+</div>
+<!-- 3. Cáº¥p Äá» há»c (Há»c thuáº­t) -->
+<div class="space-y-2.5" id="academic-levels-section">
+<label class="block font-label-md text-label-md text-on-surface font-semibold">Cáº¥p Äá» há»c &amp; Khá»i lá»p</label>
+<!-- PhÃ­m chá»n nhanh thÃ´ng minh -->
+<div class="flex flex-wrap items-center gap-2 pb-1">
+<span class="text-xs text-on-surface-variant font-medium">Chá»n nhanh:</span>
+<button class="px-3 py-1 rounded-full text-xs font-semibold bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary transition-all" id="quick-cap1" type="button">
+            Cáº¥p 1 (Lá»p 1 â 5)
+          </button>
+<button class="px-3 py-1 rounded-full text-xs font-semibold bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary transition-all" id="quick-cap2" type="button">
+            Cáº¥p 2 (Lá»p 6 â 9)
+          </button>
+<button class="px-3 py-1 rounded-full text-xs font-semibold bg-surface-container text-on-surface hover:bg-primary-container hover:text-on-primary transition-all" id="quick-cap3" type="button">
+            Cáº¥p 3 (Lá»p 10 â 12)
+          </button>
+<button class="px-2.5 py-1 rounded-full text-xs text-outline hover:text-error hover:bg-surface-container transition-all" id="quick-clear" type="button">
+            XÃ³a chá»n
+          </button>
+</div>
+<!-- Tá»«ng lá»p láº» 1 -> 12 -->
+<div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="1">
+<span class="">Lá»p 1</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="2">
+<span class="">Lá»p 2</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="3">
+<span class="">Lá»p 3</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="4">
+<span class="">Lá»p 4</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="5">
+<span class="">Lá»p 5</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="6">
+<span class="">Lá»p 6</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="7">
+<span class="">Lá»p 7</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="8">
+<span class="">Lá»p 8</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="9">
+<span class="">Lá»p 9</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="10">
+<span class="">Lá»p 10</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="11">
+<span class="">Lá»p 11</span>
+</label>
+<label class="grade-pill flex items-center justify-center p-2 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="12">
+<span class="">Lá»p 12</span>
+</label>
+</div>
+<!-- Cáº¥p báº­c nÃ¢ng cao -->
+<div class="flex flex-wrap items-center gap-2 pt-1">
+<label class="grade-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="dai_hoc">
+<span class="material-symbols-outlined text-sm">school</span>
+<span class="">Báº­c Äáº¡i há»c</span>
+</label>
+<label class="grade-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold cursor-pointer border border-transparent select-none">
+<input class="hidden grade-checkbox" type="checkbox" value="di_lam">
+<span class="material-symbols-outlined text-sm">work</span>
+<span class="">NgÆ°á»i Äi lÃ m</span>
+</label>
+</div>
+</div>
+<!-- 3b. Cáº¥p Äá» há»c (NÄng khiáº¿u) - Máº·c Äá»nh áº©n -->
+<div class="hidden space-y-2.5" id="arts-levels-section">
+<label class="block font-label-md text-label-md text-on-surface font-semibold">Cáº¥p Äá» há»c nÄng khiáº¿u</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+<label class="art-level-card flex flex-col p-3 rounded-DEFAULT border-2 border-surface-container bg-surface-container-low cursor-pointer hover:border-primary/40 transition-all">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">SÆ¡ cáº¥p</span>
+<input checked="" class="accent-primary" name="art_level" type="radio" value="basic">
+</div>
+<span class="text-xs text-on-surface-variant">CÆ¡ báº£n, lÃ m quen ná»n táº£ng</span>
+</label>
+<label class="art-level-card flex flex-col p-3 rounded-DEFAULT border-2 border-surface-container bg-surface-container-low cursor-pointer hover:border-primary/40 transition-all">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">Trung cáº¥p</span>
+<input class="accent-primary" name="art_level" type="radio" value="intermediate">
+</div>
+<span class="text-xs text-on-surface-variant">NÃ¢ng cao ká»¹ thuáº­t, tá»± luyá»n táº­p</span>
+</label>
+<label class="art-level-card flex flex-col p-3 rounded-DEFAULT border-2 border-surface-container bg-surface-container-low cursor-pointer hover:border-primary/40 transition-all">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">Cao cáº¥p</span>
+<input class="accent-primary" name="art_level" type="radio" value="advanced">
+</div>
+<span class="text-xs text-on-surface-variant">ChuyÃªn sÃ¢u / Luyá»n thi / Biá»u diá»n</span>
+</label>
+</div>
+</div>
+<!-- 4. Há»c phÃ­ & Thá»i lÆ°á»£ng -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">Há»c phÃ­ mong muá»n (VNÄ / buá»i)</label>
+<div class="relative">
+<span class="absolute left-3.5 top-3 material-symbols-outlined text-secondary text-lg">payments</span>
+<input class="w-full pl-10 pr-4 py-2.5 rounded-DEFAULT bg-surface-container-low text-on-surface font-title text-title font-bold border border-transparent focus:border-primary/30 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all" placeholder="VD: 200.000" type="text" value="200.000">
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">Thá»i lÆ°á»£ng má»i buá»i</label>
+<div class="relative">
+<span class="absolute left-3.5 top-3 material-symbols-outlined text-primary text-lg">schedule</span>
+<select class="w-full pl-10 pr-10 py-2.5 rounded-DEFAULT bg-surface-container-low text-on-surface font-body-md text-body-md appearance-none border border-transparent focus:border-primary/30 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all">
+<option value="60">60 phÃºt (1 giá»)</option>
+<option selected="" value="90">90 phÃºt (1.5 giá»)</option>
+<option value="120">120 phÃºt (2 giá»)</option>
+</select>
+<span class="absolute right-3 top-3 material-symbols-outlined pointer-events-none text-outline">arrow_drop_down</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Modal Actions -->
+<div class="px-6 py-4 border-t border-surface-container bg-surface-container-low/40 flex items-center justify-end gap-3">
+<button class="px-5 py-2.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" id="cancel-modal-btn" type="button">
+        Há»§y
+      </button>
+<button class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/95 shadow-md hover:shadow-lg transition-all" id="save-class-btn" type="button">
+<span class="material-symbols-outlined text-base">check</span>
+<span class="">LÆ°u &amp; ThÃªm vÃ o há» sÆ¡</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Toast feedback micro-interaction for primary CTA
+  const saveBtn = document.getElementById('save-all-btn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const origText = saveBtn.innerHTML;
+      saveBtn.innerHTML = '<span class="material-symbols-outlined text-lg animate-spin">progress_activity</span> Äang Äá»ng bá»...';
+      setTimeout(() => {
+        saveBtn.innerHTML = '<span class="material-symbols-outlined text-lg">check_circle</span> ÄÃ£ lÆ°u thÃ nh cÃ´ng!';
+        saveBtn.classList.remove('bg-primary-container');
+        saveBtn.classList.add('bg-tertiary-container');
+        setTimeout(() => {
+          saveBtn.innerHTML = origText;
+          saveBtn.classList.add('bg-primary-container');
+          saveBtn.classList.remove('bg-tertiary-container');
+        }, 2500);
+      }, 700);
+    });
+  }
+
+  const appealBtn = document.getElementById('submit-appeal-btn');
+  if (appealBtn) {
+    appealBtn.addEventListener('click', () => {
+      alert('ÄÃ£ gá»­i yÃªu cáº§u khiáº¿u náº¡i tá»i Ban Quáº£n Trá» TutorNearMe. MÃ£ tiáº¿p nháº­n: #TN-AP-' + Math.floor(100000 + Math.random() * 900000));
+    });
+  }
+
+  // Modal Dialog Handlers
+  const modal = document.getElementById('create-class-modal');
+  const openModalBtn = document.getElementById('open-create-class-modal-btn');
+  const closeModalXBtn = document.getElementById('close-modal-x-btn');
+  const cancelModalBtn = document.getElementById('cancel-modal-btn');
+  const saveClassBtn = document.getElementById('save-class-btn');
+
+  function openModal() {
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeModal() {
+    if (modal) modal.classList.add('hidden');
+  }
+
+  if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+  if (closeModalXBtn) closeModalXBtn.addEventListener('click', closeModal);
+  if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+
+  // Close when clicking modal backdrop
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  // Subject Group Switcher (Academic vs Arts)
+  const groupRadios = document.querySelectorAll('input[name="subject_group"]');
+  const academicSection = document.getElementById('academic-levels-section');
+  const artsSection = document.getElementById('arts-levels-section');
+  const groupCards = document.querySelectorAll('.subject-group-card');
+
+  groupRadios.forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      groupCards.forEach(card => {
+        card.classList.remove('border-primary', 'bg-primary-fixed/30');
+        card.classList.add('border-surface-container', 'bg-surface-container-low/50');
+      });
+      const selectedParent = e.target.closest('.subject-group-card');
+      if (selectedParent) {
+        selectedParent.classList.add('border-primary', 'bg-primary-fixed/30');
+        selectedParent.classList.remove('border-surface-container', 'bg-surface-container-low/50');
+      }
+
+      if (e.target.value === 'academic') {
+        academicSection.classList.remove('hidden');
+        artsSection.classList.add('hidden');
+      } else {
+        academicSection.classList.add('hidden');
+        artsSection.classList.remove('hidden');
+      }
+    });
+  });
+
+  // Grade Checkbox Toggle styling
+  const gradePills = document.querySelectorAll('.grade-pill');
+  function updatePillStyle(pill, isChecked) {
+    if (isChecked) {
+      pill.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+      pill.classList.remove('bg-surface-container-low', 'text-on-surface', 'border-transparent');
+    } else {
+      pill.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+      pill.classList.add('bg-surface-container-low', 'text-on-surface', 'border-transparent');
+    }
+  }
+
+  gradePills.forEach(pill => {
+    const cb = pill.querySelector('.grade-checkbox');
+    if (cb) {
+      cb.addEventListener('change', () => {
+        updatePillStyle(pill, cb.checked);
+      });
+    }
+  });
+
+  // Quick Select Buttons
+  function setGrades(grades, shouldCheck) {
+    gradePills.forEach(pill => {
+      const cb = pill.querySelector('.grade-checkbox');
+      if (cb && grades.includes(cb.value)) {
+        cb.checked = shouldCheck;
+        updatePillStyle(pill, shouldCheck);
+      }
+    });
+  }
+
+  const quickCap1 = document.getElementById('quick-cap1');
+  if (quickCap1) quickCap1.addEventListener('click', () => setGrades(['1', '2', '3', '4', '5'], true));
+
+  const quickCap2 = document.getElementById('quick-cap2');
+  if (quickCap2) quickCap2.addEventListener('click', () => setGrades(['6', '7', '8', '9'], true));
+
+  const quickCap3 = document.getElementById('quick-cap3');
+  if (quickCap3) quickCap3.addEventListener('click', () => setGrades(['10', '11', '12'], true));
+
+  const quickClear = document.getElementById('quick-clear');
+  if (quickClear) quickClear.addEventListener('click', () => {
+    gradePills.forEach(pill => {
+      const cb = pill.querySelector('.grade-checkbox');
+      if (cb) {
+        cb.checked = false;
+        updatePillStyle(pill, false);
+      }
+    });
+  });
+
+  // Save class button inside modal
+  if (saveClassBtn) {
+    saveClassBtn.addEventListener('click', () => {
+      closeModal();
+      alert('ÄÃ£ thÃªm lá»p giáº£ng dáº¡y má»i vÃ o há» sÆ¡ thÃ nh cÃ´ng!');
+    });
+  }
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_12px_rgba(79,70,229,0.03)]"><div class="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl"><div><div class="flex items-center gap-space-sm mb-space-sm"><div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-display text-title"><span class="material-symbols-outlined text-label-lg">school</span></div><span class="font-headline-sm text-title text-on-surface font-bold">TutorNearMe</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Há» sinh thÃ¡i káº¿t ná»i gia sÆ° vÃ  há»c viÃªn gáº§n báº¡n nháº¥t. Äá»ng hÃ nh cÃ¹ng giÃ¡o dá»¥c báº£n Äá»a vá»¯ng cháº¯c vÃ  nhÃ¢n vÄn.</p></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">DÃ nh cho Gia SÆ°</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="find-students" href="#">TÃ¬m lá»p dáº¡y má»i</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="classes" href="#">Quáº£n lÃ½ lá»p nháº­n</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="wallet" href="#">ChÃ­nh sÃ¡ch thÃ¹ lao &amp; VÃ­</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="guidelines" href="#">Quy chuáº©n gia sÆ° uy tÃ­n</a></li></ul></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">Há» Trá»£ &amp; An ToÃ n</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="support" href="#">Trung tÃ¢m trá»£ giÃºp 24/7</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="verification" href="#">XÃ¡c thá»±c há» sÆ¡ nÄng lá»±c</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="safety" href="#">ChÃ­nh sÃ¡ch an toÃ n giáº£ng dáº¡y</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="messages" href="#">LiÃªn há» tÆ° váº¥n viÃªn</a></li></ul></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">Äiá»u Khoáº£n &amp; PhÃ¡p LÃ½</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="terms" href="#">Äiá»u khoáº£n dá»ch vá»¥</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="privacy" href="#">ChÃ­nh sÃ¡ch quyá»n riÃªng tÆ°</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="refund" href="#">Quy Äá»nh giáº£i quyáº¿t tranh cháº¥p</a></li></ul></div></div><div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-sm"><p class="font-body-sm text-body-sm text-on-surface-variant">Â© 2025 TutorNearMe Platform. Báº£o lÆ°u má»i quyá»n.</p><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="inline-flex items-center gap-space-xs text-tertiary font-bold"><span class="material-symbols-outlined text-label-md">verified</span>Ná»n táº£ng ÄÃ£ kiá»m duyá»t Bá» GD&amp;ÄT</span></div></div></div></footer>
+
+
+</body></html>

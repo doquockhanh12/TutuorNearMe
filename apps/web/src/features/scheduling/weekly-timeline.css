@@ -38,6 +38,11 @@
   place-items: center;
   color: var(--text-muted);
   font-weight: 800;
+  background: linear-gradient(to bottom, var(--surface-white) 56px, transparent 56px);
+}
+
+.weekly-timeline.is-scrolled .weekly-timeline-corner {
+  background: var(--surface-white);
 }
 
 .weekly-timeline-day-head {
@@ -117,11 +122,6 @@
   font-size: var(--text-caption);
 }
 
-.weekly-timeline-axis-main.is-first {
-  transform: none;
-  top: 6px;
-}
-
 .weekly-timeline-axis-main button {
   width: 24px;
   height: 24px;
@@ -146,6 +146,7 @@
 
   color: var(--text-muted);
   font-size: 11px;
+  line-height: 1;
 }
 
 .weekly-timeline-end {

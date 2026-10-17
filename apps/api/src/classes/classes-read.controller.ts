@@ -3,6 +3,7 @@ import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
 import { ClassesReadService } from './classes-read.service.js';
+import { ClassSearchQueryDto } from './dto/class-search-query.dto.js';
 
 @Controller('classes')
 @Roles('learner', 'tutor')
@@ -11,7 +12,7 @@ export class ClassesReadController {
 
   @Get()
   @Header('Cache-Control', 'private, no-store')
-  list(@CurrentUser() user: AuthPrincipal, @Query() query: PageQueryDto) {
+  list(@CurrentUser() user: AuthPrincipal, @Query() query: ClassSearchQueryDto) {
     return this.classes.list(user, query);
   }
 

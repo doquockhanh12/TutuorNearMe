@@ -29,6 +29,7 @@ function setup() {
   const users = { findByAuthUserId: vi.fn().mockResolvedValue({ id: 'user-id', role: 'learner', status: 'active' }) };
   const cookies = {
     issueCsrf: vi.fn().mockReturnValue('csrf-token'),
+    bootstrapCsrf: vi.fn().mockReturnValue('csrf-token'),
     readAuthCookie: vi.fn().mockImplementation((_cookies, type: string) => type === 'refresh' ? 'refresh-cookie' : 'access-cookie'),
     establishSession: vi.fn().mockReturnValue('csrf-token'),
     clearSession: vi.fn(),
@@ -61,15 +62,27 @@ describe('AuthController', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('does not issue cookies for a session rejected by registry validation', async () => {
-    const { controller, validity, cookies, response } = setup();
+    const { controller, validity, cookies, response, sessions } = setup();
     validity.assertSession.mockRejectedValue(new UnauthorizedException());
     await expect(controller.login({ email: 'hello@example.com', password: 'password' }, response)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(cookies.establishSession).not.toHaveBeenCalled();
+    expect(sessions.revokeSessionWithOutcome).toHaveBeenCalledWith('access');
   });
 
   it('clears refresh cookies when rotated credentials resolve to a revoked session', async () => {
     const { controller, validity, cookies, response, request } = setup();
     validity.assertSession.mockRejectedValue(new UnauthorizedException());
+    await expect(controller.refresh(request(), response)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(cookies.establishSession).not.toHaveBeenCalled();
+    expect(cookies.clearSession).toHaveBeenCalledOnce();
+  });
+
+  it('rejects revocation committed while refresh is loading the account', async () => {
+    const { controller, validity, users, cookies, response, request } = setup();
+    users.findByAuthUserId.mockImplementation(async () => {
+      validity.assertSession.mockRejectedValue(new UnauthorizedException('Session revoked during account lookup'));
+      return { id: 'user-id', role: 'learner', status: 'active' };
+    });
     await expect(controller.refresh(request(), response)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(cookies.establishSession).not.toHaveBeenCalled();
     expect(cookies.clearSession).toHaveBeenCalledOnce();
@@ -153,6 +166,23 @@ describe('AuthController', () => {
     expect(result).toEqual({ user: { id: 'user-id', role: 'learner' }, csrfToken: 'csrf-token' });
     expect(JSON.stringify(result)).not.toContain('refresh');
   });
+  it.each(['learner', 'tutor', 'admin', 'super_admin'])('establishes only an admitted active %s session', async role => {
+    const f = setup(); f.users.findByAuthUserId.mockResolvedValue({ id: 'user-id', role, status: 'active' });
+    await expect(f.controller.login({ email: 'owner@example.test', password: 'password' }, f.response))
+      .resolves.toMatchObject({ user: { role } });
+    expect(f.validity.assertSession).toHaveBeenCalledTimes(2);
+  });
+  it('clears cookies and attempts local denial when provider cleanup after admission failure cannot be confirmed', async () => {
+    const f = setup(); const primary = new ServiceUnavailableException({ code: 'AUTH_SESSION_VALIDATION_UNAVAILABLE' });
+    f.validity.assertSession.mockRejectedValue(primary);
+    f.sessions.revokeSessionWithOutcome.mockResolvedValue({ status: 'not_confirmed' });
+    const error = await f.controller.login({ email: 'owner@example.test', password: 'password' }, f.response).catch(error => error);
+    expect(error.getResponse()).toMatchObject({ code: 'AUTH_LOGIN_CLEANUP_UNCONFIRMED' });
+    expect(error.cause.errors).toContain(primary);
+    expect(f.revocations.revokeSession).toHaveBeenCalledOnce();
+    expect(f.cookies.establishSession).not.toHaveBeenCalled();
+    expect(f.cookies.clearSession).toHaveBeenCalled();
+  });
 
   it('refuses login for suspended users without issuing cookies', async () => {
     const { controller, users, cookies, response } = setup();
@@ -210,12 +240,12 @@ describe('AuthController', () => {
   it('issues anonymous and session-bound CSRF tokens separately', () => {
     const { controller, cookies, response, request } = setup();
     controller.getAnonymousCsrf(response);
-    expect(cookies.issueCsrf).toHaveBeenCalledWith(response, { kind: 'anonymous' });
+    expect(cookies.bootstrapCsrf).toHaveBeenCalledWith(response, { kind: 'anonymous' }, undefined);
     const user = { userId: 'u', authUserId: verified.authUserId,
       sessionId: verified.sessionId, role: 'learner' as const, expiresAt: verified.expiresAt };
     controller.getSessionCsrf(request(user), response);
-    expect(cookies.issueCsrf).toHaveBeenCalledWith(response, {
+    expect(cookies.bootstrapCsrf).toHaveBeenCalledWith(response, {
       kind: 'authenticated', sessionId: verified.sessionId,
-    });
+    }, {});
   });
 });

@@ -1,3 +1,4 @@
+import { isApiMode } from '../../api/mode.js';
 import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -12,6 +13,7 @@ import {
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import Avatar from '../../components/Avatar.jsx';
+import ApiPagination from '../../components/ApiPagination.jsx';
 import CustomOfferCard from './CustomOfferCard.jsx';
 import './chat.css';
 
@@ -43,7 +45,8 @@ export default function FloatingChatWidget() {
   const respondOffer = domain?.respondOffer;
 
   const [isOpen, setIsOpen] = useState(false);
-  const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || 'thread-001');
+  const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || (isApiMode() ? '' : 'thread-001'));
+  const [sendError, setSendError] = useState('');
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef(null);
   const launcherRef = useRef(null);
@@ -94,6 +97,13 @@ export default function FloatingChatWidget() {
 
   const activeThread = chatThreads.find((th) => th.id === activeThreadId) || chatThreads[0];
 
+  useEffect(() => {
+    if (isApiMode() && isOpen) domain?.loadConversations?.();
+    return () => { if (isApiMode() && isOpen) domain?.closeChat?.(); };
+  }, [isOpen, domain?.loadConversations, domain?.closeChat]);
+  useEffect(() => {
+    if (isApiMode() && isOpen && activeThread?.id) domain?.openChat?.(activeThread.id);
+  }, [isOpen, activeThread?.id, domain?.openChat]);
   const otherName = activeThread?.kind === 'support' ? 'Hỗ trợ TutorNearMe' : isLearner
     ? activeThread?.tutorName || 'Chưa có hội thoại'
     : activeThread?.learnerName || 'Chưa có hội thoại';
@@ -111,21 +121,23 @@ export default function FloatingChatWidget() {
   // Route changes must not change the number/order of hooks.
   if (location.pathname === '/messages' || !user || (!isLearner && !isTutor)) return null;
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!inputText.trim() || !activeThread?.id || !sendMessage) return;
-    sendMessage(activeThread.id, inputText.trim());
+    const result = await sendMessage(activeThread.id, inputText.trim());
+    if (result?.error) { setSendError(result.error); return; }
+    setSendError('');
     setInputText('');
   };
 
   const handleOpenFullChat = () => {
     setIsOpen(false);
-    navigate('/messages');
+    navigate(activeThread?.id ? `/messages?thread=${encodeURIComponent(activeThread.id)}` : '/messages');
   };
 
   return (
-    <aside className="floating-chat-container" style={{ bottom: launcherBottom, visibility: !isOpen && launcherHidden ? 'hidden' : undefined }} aria-label="Widget nhắn tin nhanh">
-      {/* Floating Popup Window */}
+    <aside className={`floating-chat-container ${isTutor ? 'tutor-chat-widget' : ''}`} style={{ bottom: launcherBottom, visibility: !isOpen && launcherHidden ? 'hidden' : undefined }} aria-label="Widget nhắn tin nhanh">
+      {sendError && <p role="alert">{sendError}</p>}{/* Floating Popup Window */}
       {isOpen && (
         <div className="floating-chat-window" role="dialog" aria-label="Hộp thoại nhắn tin">
           {/* Header */}
@@ -134,7 +146,7 @@ export default function FloatingChatWidget() {
               <Avatar initials={otherInitials} name={otherName} size="sm" tone={isLearner ? 'blue' : 'green'} />
               <div>
                 <h4>{otherName}</h4>
-                <p>{isLearner ? 'Hội thoại demo · Chưa có realtime' : 'Trực tuyến · Ký quỹ an toàn'}</p>
+                <p>{isApiMode() ? 'Tin nhắn lưu trên máy chủ · Chưa có realtime' : isLearner ? 'Hội thoại demo · Chưa có realtime' : 'Trực tuyến · Ký quỹ an toàn'}</p>
               </div>
             </div>
 
@@ -197,6 +209,7 @@ export default function FloatingChatWidget() {
             <div ref={messagesEndRef} />
           </div>
 
+          {isApiMode() && <ApiPagination resource="messages" label="Tin nhắn trong hội thoại" />}
           {/* Footer Input */}
           <div className="floating-chat-footer">
             <form className="floating-input-form" onSubmit={handleSendMessage}>
@@ -222,7 +235,7 @@ export default function FloatingChatWidget() {
         className="floating-chat-fab"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Mở cửa sổ trò chuyện"
-        title="Trò chuyện & Thỏa thuận học phí"
+        title={isTutor ? 'Trao đổi lớp học' : 'Trò chuyện & Thỏa thuận học phí'}
       >
         {isOpen ? <X size={26} /> : <MessageSquare size={26} />}
         {!isOpen && totalUnread > 0 && (

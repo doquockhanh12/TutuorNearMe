@@ -1,0 +1,158 @@
+import { apiClient } from './client.js';
+import { apiPage, currentWeek } from './page.js';
+
+export async function learnerRead(path) {
+  const result = await apiClient(`/api${path}`);
+  if (!result.ok) throw Object.assign(new Error(result.error || 'Không tải được dữ liệu máy chủ.'), { status: result.status, code: result.data?.code });
+  return result.data;
+}
+
+export async function learnerPage(path, params = {}) {
+  const result = await apiPage(`/api${path}`, params);
+  if (!result.ok) throw Object.assign(new Error(result.error), { status: result.status });
+  return result;
+}
+export async function learnerPages(path, params = {}) { return (await learnerPage(path, params)).data; }
+
+export const displayMoneyNumber = value => /^-?\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+export const formatName = value => value === 'online' ? 'Trực tuyến' : value === 'in_person' ? 'Tại nhà' : value;
+export function mapSlot(row) {
+  const start = new Date(row.starts_at || row.startsAt), end = new Date(row.ends_at || row.endsAt);
+  return { id: row.id, date: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`,
+    start: start.getHours() * 60 + start.getMinutes(), end: start.getHours() * 60 + start.getMinutes() + (end.getTime() - start.getTime()) / 60000, startsAt: start.toISOString(), endsAt: end.toISOString() };
+}
+export function mapTutor(row) {
+  const offerings = (row.tutor_offerings || []).map(item => ({ id: item.id, title: item.title, description: item.description,
+    disciplineId: item.discipline_id, subject: item.disciplines?.name, sessionMinutes: item.session_minutes,
+    feePerSessionMinor: item.class_listing_prices?.fee_per_session_minor ?? item.feePerSessionMinor,
+    formats: (item.tutor_offering_formats || []).map(value => formatName(value.format)),
+    levels: (item.tutor_offering_education_levels || []).map(value => value.education_levels.name) }));
+  const name = row.users_tutor_profiles_user_idTousers?.display_name || row.name || '';
+  const prices = offerings.map(item => displayMoneyNumber(item.feePerSessionMinor)).filter(item => item !== null);
+  return { id: row.id, accountId: row.users_tutor_profiles_user_idTousers?.id, name, initials: name.split(' ').slice(-2).map(word => word[0]).join(''),
+    subjects: [...new Set(offerings.map(item => item.subject).filter(Boolean))], levels: [...new Set(offerings.flatMap(item => item.levels))],
+    formats: [...new Set(offerings.flatMap(item => item.formats))], price: prices.length ? Math.min(...prices) : null,
+    offerings, intro: row.bio || '', university: row.university || '', major: row.major || '', experience: row.experience_months,
+    teachingApproach: row.teaching_approach || '', availability: [], areas: [], location: '', image: null,
+    moderationStatus: 'approved', apiRecord: true };
+}
+export function mapRequest(row) {
+  const proposals = (row.request_schedule_slots || []).map(mapSlot);
+  return { id: row.id, tutorId: row.tutor_id, learnerId: row.learner_id, offeringId: row.offering_id, sourceType: row.source_type,
+    subject: row.disciplines?.name || '', subjects: (row.request_subjects || []).map(item => item.subjects.name),
+    levels: (row.request_levels || []).map(item => item.education_levels.name),
+    tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name,
+    learnerName: row.users?.display_name, goal: row.goal || '', status: row.status, proposals,
+    formats: (row.request_formats || []).map(item => formatName(item.format)),
+    format: (row.request_formats || []).map(item => formatName(item.format)).join(', '),
+    schedule: proposals.map(item => `${item.date} ${String(Math.floor(item.start / 60)).padStart(2, '0')}:${String(item.start % 60).padStart(2, '0')}`).join(' · '),
+    feePerSessionMinor: row.fee_per_session_minor, sessionFee: displayMoneyNumber(row.fee_per_session_minor), completed: Boolean(row.completed), apiRecord: true };
+}
+export function mapLesson(row) {
+  return { ...mapSlot(row), tutorId: row.tutor_id, learnerId: row.learner_id, requestId: row.request_id,
+    subject: row.subjects?.name || row.disciplines?.name || row.learning_title_snapshot || '',
+    tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name,
+    learnerName: row.users?.display_name, status: row.status === 'scheduled' ? 'confirmed' : row.status,
+    sessionFee: displayMoneyNumber(row.fee_per_session_minor), feePerSessionMinor: row.fee_per_session_minor,
+    format: row.format === 'in_person' ? 'offline' : row.format, meeting: row.meeting_url, materials: [], submissions: [], apiRecord: true };
+}
+export function mapClass(row, user, subjects = []) {
+  return { id: row.id, requestId: row.request_id || null, learnerId: user.id, subject: row.disciplines?.name || subjects.find(item => item.id === row.discipline_id)?.name || row.title,
+    title: row.title, grade: (row.class_post_education_levels || []).map(item => item.education_levels.name).join(', '),
+    format: row.format === 'in_person' ? 'offline' : row.format, learningGoal: row.learning_goal,
+    budgetMode: 'fixed', budgetAmount: displayMoneyNumber(row.feePerSessionMinor), feePerSessionMinor: row.feePerSessionMinor,
+    proposals: (row.class_post_schedule_slots || []).map(mapSlot),
+    scheduleDesc: (row.class_post_schedule_slots || []).map(item => new Date(item.starts_at).toLocaleString('vi-VN')).join(' · '),
+    moderationStatus: row.moderation_status, status: row.status, apiRecord: true };
+}
+export function mapApplication(row) {
+  return { id: row.id, classPostId: row.class_post_id, tutorId: row.tutor_id, status: row.status === 'submitted' ? 'pending' : row.status,
+    proposedFee: displayMoneyNumber(row.proposed_fee_minor), feePerSessionMinor: row.proposed_fee_minor, coverNote: row.cover_note,
+    tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name || '', tutorUniversity: row.tutor_profiles?.university || '', apiRecord: true };
+}
+
+export async function loadLearnerDomain(user, { path = '/learner/dashboard', queries = {} } = {}) {
+  const state = { profiles: [], classPosts: [], requests: [], lessons: [], proposals: [], listMeta: {} };
+  const catalog = /search|map|post-class|^\/tutors\//.test(path);
+  if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
+  if (/dashboard|post-class|^\/tutors\//.test(path)) state.learnerProfile = await learnerRead('/learners/me/profile');
+  const list = async (key, endpoint, mapper, defaults = {}) => {
+    const result = await learnerPage(endpoint, { ...defaults, ...queries[key] });
+    state[key] = result.data.map(mapper); state.listMeta[key] = result.meta;
+  };
+  if (/^\/learner\/(search|map)$/.test(path)) {
+    await list('profiles', '/tutors', mapTutor, queries.tutors);
+    state.listMeta.tutors = state.listMeta.profiles;
+    const saved = state.profiles.length ? await learnerPage('/users/me/saved-tutors', { tutorIds: state.profiles.map(row=>row.id).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
+    state.savedByAccount = { [user.id]: saved.data.map(row => row.tutor_id) }; state.listMeta.saved = saved.meta;
+  }
+  if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-tutors', { tutorIds: path.split('/').at(-1) }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.tutor_id) }; }
+  if (path === '/learner/my-classes') await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), queries.classes);
+  if (path.startsWith('/learner/classes/')) {
+    const row = await learnerRead(`/classes/${encodeURIComponent(path.split('/').at(-1))}`);
+    state.classPosts = [mapClass(row, user)];
+    if (row.request_id) { state.requests = [mapRequest(await learnerRead(`/requests/${row.request_id}`))]; await list('lessons', '/lessons', mapLesson, { requestId: row.request_id }); }
+  }
+  if (path === '/requests') await list('requests', '/requests', mapRequest);
+  else if (/^\/requests\/(?!new$)/.test(path)) state.requests = [mapRequest(await learnerRead(path))];
+  if (path === '/learner/schedule') await list('lessons', '/lessons', mapLesson, currentWeek());
+  if (state.listMeta.classPosts) state.listMeta.classes = state.listMeta.classPosts;
+  return state;
+}
+
+const toApiFormat = value => ['online', 'Trực tuyến'].includes(value) ? 'online' : 'in_person';
+export function classPayload(input, state) {
+  const discipline = state.subjects.find(row => row.name === input.subject);
+  const level = (state.educationLevels || []).find(row => row.name === input.grade && row.is_selectable !== false);
+  if (!discipline || !level) throw new Error('Chọn môn và cấp học hợp lệ trong danh mục máy chủ.');
+  if (!input.proposals?.length) throw new Error('API yêu cầu ít nhất một buổi học có ngày giờ cụ thể.');
+  const slots = input.proposals.map(row => { const start = new Date(`${row.date}T00:00:00`); start.setMinutes(row.start); return { startsAt: start.toISOString(), endsAt: new Date(start.getTime() + (row.end - row.start) * 60000).toISOString() }; });
+  const minutes = input.proposals[0].end - input.proposals[0].start;
+  if (input.proposals.some(row => row.end - row.start !== minutes)) throw new Error('Các buổi trong cùng lớp cần cùng thời lượng.');
+  const addressId = state.learnerProfile?.default_address_id;
+  if (toApiFormat(input.format) === 'in_person' && !addressId) throw new Error('Lưu địa chỉ trong hồ sơ trước khi đăng lớp trực tiếp.');
+  return { operationId: input.operationId, disciplineId: discipline.id, educationLevelIds: [level.id], title: `${input.subject} – ${input.grade}`,
+    learningGoal: input.learningGoal, feePerSessionMinor: String(input.budgetAmount), sessionMinutes: minutes,
+    format: toApiFormat(input.format), ...(addressId && toApiFormat(input.format) === 'in_person' ? { addressId } : {}), slots };
+}
+
+export function createLearnerActions({ user, getState, refresh }) {
+  const mutate = async (path, body, method = 'POST') => {
+    const result = await apiClient(`/api${path}`, { method, body });
+    if (!result.ok) return result;
+    await refresh(); return { ...result.data, ok: true };
+  };
+  const guarded = action => async (...args) => { try { return await action(...args); } catch (error) { return { ok: false, error: error.message }; } };
+  return {
+    postClass: guarded(async input => { const result = await mutate('/classes', classPayload(input, getState())); return result.error ? result : { ...result, postId: result.id }; }),
+    createRequest: guarded(async input => {
+      const state = getState();
+      if (!input.offeringId) throw new Error('Chọn một lớp do gia sư công bố.');
+      const availabilitySlotIds = input.proposals.map(row => row.id);
+      if (!availabilitySlotIds.length || availabilitySlotIds.some(id => !id)) throw new Error('Chọn nguyên khung giờ còn khả dụng từ máy chủ.');
+      const format = toApiFormat(input.formats[0]);
+      const addressId = state.learnerProfile?.default_address_id;
+      if (format === 'in_person' && !addressId) throw new Error('Cập nhật địa chỉ trong hồ sơ trước khi gửi yêu cầu trực tiếp.');
+      return mutate('/requests', { operationId: input.operationId, offeringId: input.offeringId, availabilitySlotIds, format, goal: input.goal, ...(format === 'in_person' ? { addressId } : {}) });
+    }),
+    selectProposal: guarded(async (id, classId) => {
+      const state = getState(), selectedClassId = classId || state.proposals.find(item => item.id === id)?.classPostId;
+      if (!state.classPosts.some(row => row.id === selectedClassId && row.learnerId === user.id)) throw new Error('Không tìm thấy lớp thuộc tài khoản.');
+      return mutate(`/classes/${selectedClassId}/applications/${id}/accept`, {});
+    }),
+    rejectProposal: guarded(async (id, classId) => {
+      const state = getState(), selectedClassId = classId || state.proposals.find(item => item.id === id)?.classPostId;
+      if (!state.classPosts.some(row => row.id === selectedClassId && row.learnerId === user.id)) throw new Error('Không tìm thấy lớp thuộc tài khoản.');
+      return mutate(`/classes/${selectedClassId}/applications/${id}/reject`, {});
+    }),
+    cancelRequest: guarded(id => mutate(`/requests/${id}/cancel`, {})),
+    cancelClass: guarded(id => mutate(`/classes/${id}`, undefined, 'DELETE')),
+    editClass: guarded((id, input) => mutate(`/classes/${id}`, input, 'PATCH')),
+    setSaved: guarded(async update => {
+      const previous = getState().savedByAccount[user.id] || [], next = typeof update === 'function' ? update(previous) : update;
+      for (const id of new Set([...previous, ...next])) { if (previous.includes(id) === next.includes(id)) continue; const result = await apiClient(`/api/users/me/saved-tutors/${id}`, { method: next.includes(id) ? 'PUT' : 'DELETE', body: {} }); if (!result.ok) return result; }
+      await refresh(); return { ok: true };
+    }),
+    submitLearnerReview: guarded((id, input) => mutate(`/lessons/${id}/review`, { operationId: input.operationId, rating: input.rating, ...(input.comment?.trim() ? { comment: input.comment.trim() } : {}) })),
+  };
+}

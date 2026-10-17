@@ -61,7 +61,7 @@ test('UI-COMP-A06 Admin rejected class is no longer discoverable on Tutor board'
   await expect(post).toContainText('Đã từ chối');
   await logout(page);
   await login(page, 'giabao', '/tutor/find-students');
-  await expect(page.getByRole('heading', { name: 'Tìm học viên & Nhận lớp mới', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tìm lớp mới', exact: true })).toBeVisible();
   await expect(page.locator('.tutor-find__class').filter({ hasText: 'Nguyễn Minh Anh' })).toHaveCount(0);
 });
 
@@ -76,7 +76,9 @@ test('UI-COMP-A07 Catalog status change creates a corresponding visible Audit en
 
 test('UI-COMP-A08 inactive Admin subject is unavailable for new Learner search selections', async ({ page }) => {
   await login(page, 'minhanh', '/learner/search');
+  await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: 'Toán', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
   await logout(page);
   await login(page, 'admin', '/admin/subjects');
   const row = page.locator('tbody tr').filter({ has: page.getByText('Toán', { exact: true }) });
@@ -84,6 +86,7 @@ test('UI-COMP-A08 inactive Admin subject is unavailable for new Learner search s
   await expect(row).toContainText('Tạm dừng');
   await logout(page);
   await login(page, 'minhanh', '/learner/search');
+  await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
   await expect(page.locator('.search-checkbox-group').first()).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Toán', exact: true })).toHaveCount(0);
 });

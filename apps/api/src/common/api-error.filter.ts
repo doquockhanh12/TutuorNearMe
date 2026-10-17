@@ -1,0 +1,66 @@
+import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { STATUS_CODES } from 'node:http';
+import type { Response } from 'express';
+import { databaseErrorCode } from './database-error.js';
+import { isUUID } from 'class-validator';
+
+const codes: Record<number, string> = {400:'INVALID_INPUT',401:'UNAUTHENTICATED',403:'FORBIDDEN',404:'NOT_FOUND',
+  409:'CONFLICT',413:'PAYLOAD_TOO_LARGE',429:'RATE_LIMITED',500:'INTERNAL_ERROR',502:'UPSTREAM_UNAVAILABLE',503:'SERVICE_UNAVAILABLE'};
+
+// Only classifications are logged, never provider messages, SQL, stack traces or credentials.
+function diagnostics(error: unknown, depth = 0): Array<{ code?: string; stage?: string }> {
+  if (!error || typeof error !== 'object' || depth > 4) return [];
+  const body = error instanceof HttpException ? error.getResponse() : undefined;
+  const detail = body && typeof body === 'object' ? body : {};
+  const candidate = 'code' in detail ? detail.code : databaseErrorCode(error);
+  const code = typeof candidate === 'string' && /^[A-Z0-9_]{2,64}$/.test(candidate) ? candidate : undefined;
+  const stage = 'stage' in detail && typeof detail.stage === 'string' && /^[a-z_]{2,40}$/.test(detail.stage) ? detail.stage : undefined;
+  const nested = error instanceof AggregateError ? error.errors : 'cause' in error ? [error.cause] : [];
+  return [{ code, stage }, ...nested.slice(0, 3).flatMap(cause => diagnostics(cause, depth + 1))];
+}
+
+@Catch()
+export class ApiErrorFilter implements ExceptionFilter {
+  private readonly logger = new Logger('ApiError');
+  catch(exception: unknown, host: ArgumentsHost) {
+    const response = host.switchToHttp().getResponse<Response>();
+    const raw = exception && typeof exception === 'object' ? exception : {};
+    const dbCode=databaseErrorCode(exception);
+    const conflict = typeof dbCode === 'string' && ['23505','23P01','40001','40P01','P2002','P2034'].includes(dbCode);
+    const parserStatus = 'type' in raw && raw.type==='entity.parse.failed' ? 400 : 'type' in raw && raw.type==='entity.too.large' ? 413 : undefined;
+    const status = exception instanceof HttpException ? exception.getStatus() : parserStatus ?? (conflict ? 409 : 500);
+    const value = exception instanceof HttpException ? exception.getResponse() : undefined;
+    const payload = value && typeof value === 'object' ? value : {};
+    let message = status >= 500 ? 'Service temporarily unavailable' : conflict ? 'Resource changed; reload before retrying' : typeof value === 'string' ? value
+      : 'message' in payload && (typeof payload.message === 'string'
+        || Array.isArray(payload.message) && payload.message.every(item=>typeof item==='string')) ? payload.message : 'Request failed';
+    const code = 'code' in payload && typeof payload.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(payload.code)
+      ? payload.code : codes[status] ?? 'REQUEST_FAILED';
+    if(code==='AUTH_SESSION_CLEANUP_UNCONFIRMED') message='Authentication operation may have completed; temporary session revocation was not confirmed';
+    const localRevocation = 'localRevocation' in payload && ['committed','not_enabled'].includes(String(payload.localRevocation)) ? payload.localRevocation : undefined;
+    const upstream = 'upstreamRevocation' in payload && payload.upstreamRevocation && typeof payload.upstreamRevocation === 'object' ? payload.upstreamRevocation : {};
+    const upstreamRevocation = 'status' in upstream && upstream.status==='not_confirmed' && 'reason' in upstream
+      && typeof upstream.reason==='string' && ['upstream_unavailable','credentials_rejected','missing_credentials','bounded_revocation_unsupported'].includes(upstream.reason)
+      ? {status:'not_confirmed',reason:upstream.reason} : undefined;
+    const passwordUpdate = 'passwordUpdate' in payload && ['not_started','rejected','confirmed','unknown'].includes(String(payload.passwordUpdate))
+      ? payload.passwordUpdate : undefined;
+    const cleanup = 'sessionCleanup' in payload && payload.sessionCleanup && typeof payload.sessionCleanup === 'object' ? payload.sessionCleanup : {};
+    const sessionCleanup = 'local' in cleanup && ['confirmed','not_enabled','not_confirmed'].includes(String(cleanup.local))
+      && 'upstream' in cleanup && ['confirmed','not_confirmed'].includes(String(cleanup.upstream))
+      ? { local: cleanup.local, upstream: cleanup.upstream } : undefined;
+    const operationErrorCode = 'operationErrorCode' in payload && typeof payload.operationErrorCode === 'string'
+      && /^[A-Z][A-Z0-9_]{0,63}$/.test(payload.operationErrorCode) ? payload.operationErrorCode : undefined;
+    response.setHeader('Cache-Control','no-store');
+    const headerId = response.getHeader('X-Request-Id');
+    const requestId = typeof headerId === 'string' && isUUID(headerId, '4') ? headerId : randomUUID();
+    response.setHeader('X-Request-Id', requestId);
+    if (status >= 500) this.logger.error(JSON.stringify({ requestId, statusCode: status, code,
+      diagnostics: diagnostics(exception), passwordUpdate, sessionCleanup,
+      upstreamStatus: 'upstreamStatus' in payload && Number.isInteger(payload.upstreamStatus) ? payload.upstreamStatus : undefined }));
+    response.status(status).json({statusCode:status, error:STATUS_CODES[status] ?? 'Request failed', message, code, requestId,
+      ...(localRevocation ? {localRevocation} : {}),...(upstreamRevocation ? {upstreamRevocation} : {}),
+      ...(passwordUpdate ? {passwordUpdate} : {}), ...(sessionCleanup ? {sessionCleanup} : {}),
+      ...(operationErrorCode ? {operationErrorCode} : {})});
+  }
+}

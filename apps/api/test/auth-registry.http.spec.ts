@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { ConflictException, ServiceUnavailableException } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,6 +74,31 @@ describe('AUTH-02 admitted Web/Mobile HTTP security (database adapter mocked)', 
     expect(cookies).toContain('tnm_refresh_dev=;');
     expect(cookies).not.toContain('new-refresh-test-token');
     expect(harness.prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('refresh cannot issue credentials when revocation commits during account lookup', async () => {
+    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
+    harness.users.findByAuthUserId.mockImplementation(async () => {
+      harness.prisma.$queryRaw.mockResolvedValue([{ ...record, revoked_at: new Date(0) }]);
+      return { id: 'user-id', role: 'learner', status: 'active' };
+    });
+    const response = await request(harness.app.getHttpServer()).post('/api/auth/refresh')
+      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
+      .set('Cookie', `${csrf.headers['set-cookie'][0].split(';')[0]}; tnm_refresh_dev=valid-refresh`).send({});
+    expect(response.status).toBe(401);
+    expect(String(response.headers['set-cookie'])).not.toContain('new-refresh-test-token');
+  });
+
+  it.each([409,503])('preserves refresh cookies on retryable upstream/JWKS failure %s without authorizing', async status => {
+    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
+    if (status === 409) harness.sessions.refreshSession.mockRejectedValue(new ConflictException('Authentication request conflicted; retry'));
+    else harness.verifier.verifyAccessToken.mockRejectedValue(new ServiceUnavailableException('Authentication verification unavailable'));
+    const response = await request(harness.app.getHttpServer()).post('/api/auth/refresh')
+      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
+      .set('Cookie', `${csrf.headers['set-cookie'][0].split(';')[0]}; tnm_refresh_dev=valid-refresh`).send({});
+    expect(response.status).toBe(status);
+    expect(response.headers['set-cookie']).toBeUndefined();
+    expect(harness.users.findByAuthUserId).not.toHaveBeenCalled();
   });
 
   it('login cannot auto-enroll an unknown returned JWT', async () => {

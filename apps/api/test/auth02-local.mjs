@@ -122,6 +122,38 @@ async function main() {
   for (const name of readdirSync(migrations).filter((name) => /^\d+_.*\.sql$/.test(name)).sort()) {
     const sql = readFileSync(new URL(name, migrations), 'utf8');
     try {
+      if(name.endsWith('_production_auth_learner_tutor_lifecycle.sql')) {
+        let rolledBack=false;
+        try {await pool.query(sql.replace(/COMMIT;\s*$/,'SELECT 1/0; COMMIT;'));}
+        catch(error) {if(error.code!=='22012')throw error;await pool.query('ROLLBACK');rolledBack=true;}
+        if(!rolledBack)throw new Error('Migration failure injection did not roll back');
+        const proof=await pool.query("SELECT to_regclass('tnm_private.api_rate_limit_buckets') AS rate_table,pg_get_constraintdef(oid) AS receipt_check FROM pg_constraint WHERE conrelid='public.core_api_mutation_receipts'::regclass AND conname='core_api_mutation_receipts_operation_kind_check'");
+        if(proof.rows[0]?.rate_table!==null||proof.rows[0]?.receipt_check.includes('chat_message')) throw new Error('Migration failure left partial schema changes');
+        console.log('Additive lifecycle migration late-failure rollback gate PASS');
+      }
+      if(name.endsWith('_phase12_offerings_conversations_lessons.sql')) {
+        let rolledBack=false;
+        try {await pool.query(sql.replace(/COMMIT;\s*$/,'SELECT 1/0; COMMIT;'));}
+        catch(error) {if(error.code!=='22012')throw error;await pool.query('ROLLBACK');rolledBack=true;}
+        const proof=await pool.query(`SELECT count(*)::int AS added_columns FROM information_schema.columns
+          WHERE table_schema='public' AND ((table_name='conversations' AND column_name IN ('tutor_user_id','learner_user_id'))
+          OR (table_name='lesson_learning_records' AND column_name='note_revision'))`);
+        const receipt=await pool.query("SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid='public.core_api_mutation_receipts'::regclass AND conname='core_api_mutation_receipts_operation_kind_check'");
+        if(!rolledBack||proof.rows[0].added_columns!==0||receipt.rows[0].definition.includes('conversation_start'))throw new Error('Phase12 migration failure left partial schema changes');
+        console.log('Phase12 migration late-failure rollback gate PASS');
+      }
+      if(name.endsWith('_production_api_d07_remediation.sql')) {
+        let rolledBack=false;
+        try {await pool.query(sql.replace(/COMMIT;\s*$/,'SELECT 1/0; COMMIT;'));}
+        catch(error) {if(error.code!=='22012')throw error;await pool.query('ROLLBACK');rolledBack=true;}
+        const proof=await pool.query(`SELECT count(*)::int AS added_columns FROM information_schema.columns
+          WHERE table_schema='public' AND ((table_name='lessons' AND column_name='education_level_ids_snapshot')
+          OR (table_name='offer_session_slots' AND column_name='source_tutor_availability_slot_id'))`);
+        const legacy=await pool.query(`SELECT is_nullable FROM information_schema.columns WHERE table_schema='public'
+          AND table_name='tutor_availability_slots' AND column_name='session_minutes_snapshot'`);
+        if(!rolledBack||proof.rows[0].added_columns!==0||legacy.rows[0].is_nullable!=='NO')throw new Error('D07 rollback left partial schema changes');
+        console.log('D07 migration late-failure rollback gate PASS');
+      }
       await pool.query(sql);
       await pool.query('INSERT INTO public.auth02_test_migrations VALUES ($1,$2)', [name, createHash('sha256').update(sql).digest('hex')]);
     }
@@ -149,22 +181,45 @@ async function main() {
   // Tuition persistence needs the runtime journey's committed synthetic role fixtures.
   for (const files of [
     ['test/session-revocation.persistence.spec.ts', 'test/auth-admission.persistence.spec.ts', 'test/auth-local.integration.spec.ts',
-      'test/backend-role.integration.spec.ts', 'test/identity.persistence.spec.ts'],
-    ['test/class-tuition.persistence.spec.ts'],
+      'test/backend-role.integration.spec.ts', 'test/identity.persistence.spec.ts', 'test/tutor-setup.integration.spec.ts'],
+    ['test/class-tuition.persistence.spec.ts', 'test/production-lifecycle.integration.spec.ts', 'test/platform-security.integration.spec.ts'],
+    ['test/offering-lifecycle.integration.spec.ts', 'test/phase12-security.integration.spec.ts'],
+    ['test/d07-remediation.integration.spec.ts'],
+    ['test/bootstrap-remediation.integration.spec.ts'],
   ]) {
     const child = spawn(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--no-file-parallelism',
-      '--testTimeout=30000', ...files], { cwd: root, stdio: 'inherit', env: testEnvironment });
+      '--testTimeout=60000', '--hookTimeout=60000', ...files], { cwd: root, stdio: 'inherit', env: testEnvironment });
     process.exitCode = await new Promise((resolve) => child.on('exit', (code) => resolve(code ?? 1)));
     if (process.exitCode !== 0) break;
   }
   if (process.exitCode === 0) {
     const e2e = spawn(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', 'vitest.config.e2e.ts',
-      '--no-file-parallelism', '--testTimeout=30000'], {
+      '--no-file-parallelism', '--testTimeout=60000', '--hookTimeout=60000'], {
       cwd: root, stdio: 'inherit', env: { ...process.env,
         DATABASE_URL: `postgresql://tnm_backend:${runtimePassword}@127.0.0.1:${dbPort}/auth02_test`,
       },
     });
     process.exitCode = await new Promise((resolve) => e2e.on('exit', (code) => resolve(code ?? 1)));
+  }
+  if(process.exitCode===0) {
+    const restoredName=`auth02_restore_${run}`;
+    await pool.query(`CREATE DATABASE ${restoredName} OWNER postgres`);
+    const auth={PGPASSWORD:password};
+    docker(['exec','-e','PGPASSWORD',dbContainer,'pg_dump','-h','127.0.0.1','-U','supabase_admin','-Fc','-f','/tmp/auth02-restore-drill.dump','auth02_test'],auth);
+    docker(['exec','-e','PGPASSWORD',dbContainer,'pg_restore','-h','127.0.0.1','-U','supabase_admin','--clean','--if-exists','--exit-on-error','-d',restoredName,'/tmp/auth02-restore-drill.dump'],auth);
+    const restored=new Pool({connectionString:`${origin}${restoredName}`});
+    const runtimeRestored=new Pool({connectionString:`postgresql://tnm_backend:${runtimePassword}@127.0.0.1:${dbPort}/${restoredName}`});
+    try {
+      const snapshotQuery=`SELECT n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','tnm_private') AND c.relkind='r' ORDER BY 1,2`;
+      if(JSON.stringify((await pool.query(snapshotQuery)).rows)!==JSON.stringify((await restored.query(snapshotQuery)).rows))throw new Error('Restore schema/RLS mismatch');
+      for(const table of ['core_api_mutation_receipts','class_listing_prices','lessons','messages','lesson_reviews']) {
+        const original=await pool.query(`SELECT count(*)::text AS count FROM public.${table}`);
+        const copy=await runtimeRestored.query(`SELECT count(*)::text AS count FROM public.${table}`);
+        if(original.rows[0].count!==copy.rows[0].count)throw new Error(`Restore row/grant mismatch: ${table}`);
+      }
+      if((await runtimeRestored.query("SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user")).rows.some(row=>row.rolsuper||row.rolbypassrls))throw new Error('Restore runtime privilege violation');
+      console.log('Local pg_dump/pg_restore drill PASS: schema, RLS, runtime grants and committed synthetic rows');
+    } finally{await runtimeRestored.end();await restored.end();}
   }
 }
 

@@ -187,7 +187,7 @@ export class TutorsService {
       });
     }
 
-    if (!/^(0|[1-9]\d*)$/.test(input.expectedRevision)) {
+    if (!/^(0|[1-9]\d{0,18})$/.test(input.expectedRevision) || BigInt(input.expectedRevision) > 9223372036854775807n) {
       throw new BadRequestException({ code: 'INVALID_AVAILABILITY_REVISION' });
     }
     const expectedRevision = BigInt(input.expectedRevision);
@@ -240,7 +240,6 @@ export class TutorsService {
           where: { user_id: userId },
           select: {
             id: true,
-            session_minutes: true,
             availability_revision: true,
           },
         });
@@ -252,22 +251,6 @@ export class TutorsService {
             code: 'AVAILABILITY_REVISION_CONFLICT',
             message: 'Availability changed; reload and retry',
           });
-        }
-
-        for (const slot of requested) {
-          const durationMs =
-            slot.ends_at.getTime() -
-            slot.starts_at.getTime();
-
-          if (
-            durationMs !== tutor.session_minutes * 60000
-          ) {
-            throw new BadRequestException({
-              code: 'INVALID_SLOT_DURATION',
-              message:
-                'Slot duration must match tutor session duration',
-            });
-          }
         }
 
         const existing = await tx.tutor_availability_slots.findMany({
@@ -362,6 +345,14 @@ export class TutorsService {
           });
         }
 
+        // Waiting for participant locks may consume the remaining slot lead time.
+        if (requested.some((slot) => slot.starts_at.getTime() <= Date.now())) {
+          throw new ConflictException({
+            code: 'AVAILABILITY_SLOT_EXPIRED',
+            message: 'A submitted slot has started; reload before retrying',
+          });
+        }
+
         // Preserve history: cancel old available slots;
         // never delete confirmed/invalidated history.
         if (existing.length > 0) {
@@ -381,8 +372,6 @@ export class TutorsService {
               tutor_id: tutor.id,
               starts_at: slot.starts_at,
               ends_at: slot.ends_at,
-              session_minutes_snapshot:
-                tutor.session_minutes,
               status: 'available',
             })),
           });
@@ -443,6 +432,7 @@ export class TutorsService {
       ...(input.major !== undefined ? { major: input.major } : {}),
       ...(input.teachingApproach !== undefined ? { teaching_approach: input.teachingApproach } : {}),
       ...(input.sessionMinutes !== undefined ? { session_minutes: input.sessionMinutes } : {}),
+      ...(input.experienceMonths !== undefined ? { experience_months: input.experienceMonths } : {}),
     };
     const addressLine = input.addressLine?.trim();
 
@@ -487,6 +477,8 @@ export class TutorsService {
       input.addressLine === undefined &&
       input.requestedLegalName === undefined &&
       input.displayName === undefined &&
+      input.formats === undefined &&
+      input.educationLevelIds === undefined &&
       Object.keys(profileData).length === 0
     ) {
       throw new BadRequestException({
@@ -517,19 +509,20 @@ export class TutorsService {
       async (tx) => {
         const tutorId = await this.lockOwnTutor(tx, userId);
         const tutor = await tx.tutor_profiles.findUniqueOrThrow({
-          where: { id: tutorId }, select: { id: true, session_minutes: true },
+          where: { id: tutorId }, select: { id: true },
         });
-        if (input.sessionMinutes !== undefined && input.sessionMinutes !== tutor.session_minutes) {
-          const availability = await tx.tutor_availability_slots.findFirst({
-            where: { tutor_id: tutor.id, status: 'available', session_minutes_snapshot: { not: input.sessionMinutes } },
-            select: { id: true },
-          });
-          if (availability) throw new ConflictException({
-            code: 'SESSION_DURATION_HAS_AVAILABILITY',
-            message: 'Remove available slots before changing session duration',
-          });
+        if (input.educationLevelIds !== undefined) {
+          for (const levelId of [...input.educationLevelIds].sort()) {
+            const rows = await tx.$queryRaw<Array<{ id: string }>>`
+              SELECT id FROM public.education_levels
+              WHERE id = ${levelId}::uuid AND is_active
+            `;
+            if (!rows[0]) throw new BadRequestException({
+              code: 'EDUCATION_LEVEL_NOT_AVAILABLE',
+              message: 'Education level does not exist or is inactive',
+            });
+          }
         }
-
         const user = await tx.public_users.findUniqueOrThrow({
           where: { id: userId },
           select: {
@@ -712,6 +705,18 @@ export class TutorsService {
         if (Object.keys(profileData).length) {
           await tx.tutor_profiles.update({ where: { id: tutor.id }, data: profileData });
         }
+        if (input.formats !== undefined) {
+          await tx.tutor_formats.deleteMany({ where: { tutor_id: tutor.id } });
+          for (const format of input.formats) await tx.$executeRaw`
+            INSERT INTO public.tutor_formats (tutor_id, format) VALUES (${tutor.id}::uuid, ${format})
+          `;
+        }
+        if (input.educationLevelIds !== undefined) {
+          await tx.tutor_levels.deleteMany({ where: { tutor_id: tutor.id } });
+          for (const levelId of input.educationLevelIds) await tx.$executeRaw`
+            INSERT INTO public.tutor_levels (tutor_id, education_level_id) VALUES (${tutor.id}::uuid, ${levelId}::uuid)
+          `;
+        }
         if (displayName !== undefined) {
           await tx.public_users.update({ where: { id: userId }, data: { display_name: displayName }, select: { id: true } });
         }
@@ -719,6 +724,8 @@ export class TutorsService {
         return {
           ...(displayName !== undefined ? { displayName } : {}),
           ...profileData,
+          ...(input.formats !== undefined ? { formats: input.formats } : {}),
+          ...(input.educationLevelIds !== undefined ? { educationLevelIds: input.educationLevelIds } : {}),
           dateOfBirth: effectiveDob,
           address,
           identityCorrection,
@@ -810,7 +817,10 @@ export class TutorsService {
       select: { subject_id: true, subjects: { select: { name: true } } },
     });
     if (!subject) throw new NotFoundException('Subject is not registered by this tutor');
-    return { subjectId, subjectName: subject.subjects.name };
+    throw new BadRequestException({
+      code: 'EMPTY_TUTOR_SUBJECT_UPDATE',
+      message: 'Tutor subject registrations have no editable fields; configure fee and duration on an offering',
+    });
   }
 
   async deleteOwnSubject(

@@ -11,6 +11,7 @@ import type {
   AuthenticatedRequest,
 } from './supabase-auth.guard.js';
 import { CsrfService } from './csrf.service.js';
+import { PROVIDER_WEBHOOK_KEY } from '../payments/sandbox-provider.js';
 import type {
   CsrfBinding,
 } from './csrf.service.js';
@@ -68,6 +69,8 @@ export class CsrfGuard implements CanActivate {
       .getRequest<AuthenticatedRequest>();
 
     const method = request.method.toUpperCase();
+    // Only this decorated provider route uses a raw-body signature guard instead of cookie CSRF.
+    if(method==='POST'&&Reflect.getMetadata(PROVIDER_WEBHOOK_KEY,context.getHandler())===true)return true;
 
     // Safe HTTP methods do not require CSRF tokens.
     // Controllers must not mutate state through GET.

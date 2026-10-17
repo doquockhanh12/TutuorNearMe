@@ -13,6 +13,8 @@ import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
 import {
@@ -45,12 +47,13 @@ export function formatAdminDate(dateStr, fallback = 'Chưa xác định') {
   return dateStr;
 }
 
-const TABS = ['Tất cả', 'Chờ duyệt', 'Đã duyệt', 'Đã từ chối', 'Tạm khóa'];
+const TABS = ['Tất cả', 'Chờ đối chiếu', 'Đã xác minh', 'Cần bổ sung', 'Tạm khóa'];
 
-export default function AdminTutorsPage() {
+export default function AdminTutorsPage() { return isApiMode() ? <AdminApiWorkspace kind="tutors" /> : <AdminTutorsPageDemo />; }
+function AdminTutorsPageDemo() {
   const { tutors, approveTutor, rejectTutor, setTutorSuspension } = useAdminTutors();
 
-  const [activeTab, setActiveTab] = useState('Chờ duyệt');
+  const [activeTab, setActiveTab] = useState('Chờ đối chiếu');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTutorId, setSelectedTutorId] = useState(null);
   const [rejecting, setRejecting] = useState(false);
@@ -68,9 +71,9 @@ export default function AdminTutorsPage() {
   const filteredTutors = useMemo(() => {
     return tutors.filter((t) => {
       // Tab filter
-      if (activeTab === 'Chờ duyệt' && t.moderationStatus !== 'pending') return false;
-      if (activeTab === 'Đã duyệt' && t.moderationStatus !== 'approved') return false;
-      if (activeTab === 'Đã từ chối' && t.moderationStatus !== 'rejected') return false;
+      if (activeTab === 'Chờ đối chiếu' && t.moderationStatus !== 'pending') return false;
+      if (activeTab === 'Đã xác minh' && t.moderationStatus !== 'approved') return false;
+      if (activeTab === 'Cần bổ sung' && t.moderationStatus !== 'rejected') return false;
       if (activeTab === 'Tạm khóa' && t.moderationStatus !== 'suspended') return false;
 
       // Search query filter
@@ -104,7 +107,7 @@ export default function AdminTutorsPage() {
     const target = tutors.find((t) => t.id === id);
     setFeedback({
       type: 'success',
-      message: `Đã phê duyệt hồ sơ của gia sư ${target?.name || ''} thành công!`,
+      message: `Đã xác nhận giấy tờ của gia sư ${target?.name || ''} thành công!`,
     });
   };
 
@@ -126,7 +129,7 @@ export default function AdminTutorsPage() {
     const target = tutors.find((t) => t.id === id);
     setFeedback({
       type: 'danger',
-      message: `Đã từ chối hồ sơ của gia sư ${target?.name || ''}.`,
+      message: `Đã yêu cầu bổ sung giấy tờ của gia sư ${target?.name || ''}.`,
     });
   };
 
@@ -151,9 +154,9 @@ export default function AdminTutorsPage() {
     <AdminShell title="Quản lý gia sư">
       <div className="admin-page-head">
         <div>
-          <span className="eyebrow">DANH SÁCH & PHÊ DUYỆT</span>
+          <span className="eyebrow">DANH SÁCH & CHỨNG THỰC</span>
           <h1>Quản lý Gia sư</h1>
-          <p>Duyệt hồ sơ mới đăng ký, quản lý tài liệu chứng chỉ và kiểm soát trạng thái hoạt động.</p>
+          <p>Tài khoản gia sư được sử dụng sau khi đăng ký hợp lệ. Admin chỉ đối chiếu CCCD/giấy tờ, xử lý sai sót danh tính hoặc vi phạm và hỗ trợ người dùng gặp lỗi.</p>
         </div>
       </div>
 
@@ -262,8 +265,8 @@ export default function AdminTutorsPage() {
                             <button
                               type="button"
                               onClick={() => handleApprove(tutor.id)}
-                              aria-label={`Duyệt hồ sơ ${tutor.name}`}
-                              title="Duyệt hồ sơ"
+                              aria-label={`Đối chiếu giấy tờ ${tutor.name}`}
+                              title="Đối chiếu giấy tờ"
                             >
                               <Check size={17} />
                             </button>
@@ -274,7 +277,7 @@ export default function AdminTutorsPage() {
                                 setRejecting(true);
                               }}
                               aria-label={`Từ chối hồ sơ ${tutor.name}`}
-                              title="Từ chối hồ sơ"
+                              title="Giấy tờ cần bổ sung"
                             >
                               <X size={17} />
                             </button>
@@ -343,14 +346,14 @@ export default function AdminTutorsPage() {
                     size="sm"
                     onClick={() => handleApprove(selectedTutor.id)}
                   >
-                    <Check size={16} /> Phê duyệt hồ sơ
+                    <Check size={16} /> Xác nhận giấy tờ
                   </Button>
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={handleStartReject}
                   >
-                    <X size={16} /> Từ chối duyệt
+                    <X size={16} /> Yêu cầu bổ sung
                   </Button>
                 </>
               )}
@@ -392,7 +395,7 @@ export default function AdminTutorsPage() {
           <div className="admin-drawer-detail">
             {rejecting && (
               <div className="admin-reject-box" role="alert">
-                <h4>Từ chối hồ sơ gia sư</h4>
+                <h4>Giấy tờ danh tính cần bổ sung</h4>
                 <p>Vui lòng ghi rõ lý do để gửi phản hồi cho sinh viên gia sư:</p>
                 <textarea
                   className="admin-textarea"
@@ -401,7 +404,7 @@ export default function AdminTutorsPage() {
                     setRejectionReason(e.target.value);
                     if (rejectError) setRejectError('');
                   }}
-                  placeholder="Ví dụ: Ảnh thẻ sinh viên bị mờ, chứng chỉ chưa hợp lệ..."
+                  placeholder="Ví dụ: Ảnh CCCD / giấy tờ bị mờ, chứng chỉ chưa hợp lệ..."
                   rows={3}
                 />
                 {rejectError && <p className="admin-form-error">{rejectError}</p>}
@@ -448,8 +451,8 @@ export default function AdminTutorsPage() {
                   <dd>{selectedTutor.levels?.join(', ') || 'Chưa cung cấp'}</dd>
                 </div>
                 <div>
-                  <dt>Khu vực dạy</dt>
-                  <dd>{selectedTutor.areas?.join(', ') || selectedTutor.location || 'Chưa cung cấp'}</dd>
+                  <dt>Địa chỉ giảng dạy</dt>
+                  <dd>{selectedTutor.location || 'Chưa cung cấp'}</dd>
                 </div>
                 <div>
                   <dt>Thời lượng chuẩn</dt>
@@ -473,7 +476,7 @@ export default function AdminTutorsPage() {
 
             <div className="admin-detail-group">
               <h3 className="admin-detail-group__title">
-                <FileCheck2 size={16} /> Tài liệu minh chứng & Thẻ sinh viên
+                <FileCheck2 size={16} /> Tài liệu minh chứng & CCCD / giấy tờ
               </h3>
               <div className="admin-verification-docs">
                 {!(selectedTutor.verificationDocuments || []).length && <p>Chưa có tài liệu người dùng tải lên. Không có bằng chứng để xác minh tự động.</p>}
@@ -484,8 +487,8 @@ export default function AdminTutorsPage() {
                     </div>
                     <div className="admin-doc-item__info">
                       <strong>{doc.name || doc.title || 'Tài liệu người dùng cung cấp'}</strong>
-                      <small>{doc.side === 'front' ? 'Mặt trước thẻ sinh viên' : doc.side === 'back' ? 'Mặt sau thẻ sinh viên' : 'Tài liệu minh chứng'}</small>
-                      {doc.dataUrl?.startsWith('data:image/') && <a href={doc.dataUrl} target="_blank" rel="noreferrer"><img className="admin-document-preview" src={doc.dataUrl} alt={doc.side === 'back' ? 'Mặt sau thẻ sinh viên' : 'Mặt trước thẻ sinh viên'} /></a>}
+                      <small>{doc.side === 'front' ? 'Mặt trước CCCD / giấy tờ' : doc.side === 'back' ? 'Mặt sau CCCD / giấy tờ' : 'Tài liệu minh chứng'}</small>
+                      {doc.dataUrl?.startsWith('data:image/') && <a href={doc.dataUrl} target="_blank" rel="noreferrer"><img className="admin-document-preview" src={doc.dataUrl} alt={doc.side === 'back' ? 'Mặt sau CCCD / giấy tờ' : 'Mặt trước CCCD / giấy tờ'} /></a>}
                     </div>
                     <Badge tone={doc.verified === true ? 'success' : 'warning'} dot>{doc.verified === true ? 'Đã kiểm tra' : 'Cần đối chiếu'}</Badge>
                   </div>

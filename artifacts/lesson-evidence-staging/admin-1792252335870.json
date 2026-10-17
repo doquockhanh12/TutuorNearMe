@@ -1,0 +1,135 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "at": "2026-10-17T15:52:15.869Z",
+  "checks": [
+    {
+      "label": "anonymous GET admin/finance/disputes",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "da72b383-20e5-47b5-8019-3cb3e909a4b9"
+    },
+    {
+      "label": "learner GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET auth/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET users/me/profile",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "3408d004-4190-4fb9-9549-628a3fbaf8cf"
+    },
+    {
+      "label": "admin GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "560f70b0-49f7-4ecd-8ec1-b7273cde9211"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?limit=51",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "9adbfd58-5095-46c1-8380-b394a7e11479"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?status=settled",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "7b393d10-a50a-4b24-9bec-ec8714ab549e"
+    },
+    {
+      "label": "learner GET lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion-review",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "Unresolved Admin HTTP failure",
+      "result": "FAIL",
+      "code": "TypeError"
+    },
+    {
+      "label": "learner POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "tutor POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "admin POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    }
+  ]
+}

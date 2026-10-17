@@ -1,0 +1,79 @@
+{
+  "date": "2026-10-13",
+  "scope": "Auth/Learner/Tutor backend; no frontend/mobile writes",
+  "productionReady": false,
+  "checks": {
+    "typecheck": "PASS",
+    "lint": {
+      "status": "PASS",
+      "errors": 0,
+      "existingTestWarnings": 10
+    },
+    "build": "PASS",
+    "openapi": {
+      "status": "PASS",
+      "operations": 72,
+      "schemas": 79,
+      "contractTests": 2
+    },
+    "unitHttp": {
+      "status": "PASS",
+      "passed": 879,
+      "defaultEnvGatedSkipped": 105,
+      "passedFiles": 54,
+      "skippedFiles": 5
+    },
+    "supabaseLocal": {
+      "status": "PASS",
+      "run": "auth02-disposable-dad645e0",
+      "postgres": "17.11.0.002",
+      "gotrue": "v2.197.0",
+      "waves": [
+        104,
+        32,
+        5
+      ],
+      "countsOverlapUnit": true,
+      "lateMigrationRollback": "PASS",
+      "pgDumpRestore": "PASS",
+      "restoreVerifiedSubset": [
+        "table names",
+        "RLS enabled/forced flags",
+        "row counts in five tables",
+        "runtime SELECT",
+        "NOSUPERUSER/NOBYPASSRLS"
+      ],
+      "restoreNotVerified": [
+        "full policy/grant definitions",
+        "constraints/FK/index equivalence",
+        "row contents",
+        "Cloud backup/PITR/restore"
+      ]
+    },
+    "prismaValidate": "PASS",
+    "npmAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "cloud": {
+    "projectRef": "pwvvbcmdgepxetczlbvg",
+    "status": "NOT_APPLIED",
+    "historyEnd": "20261011164730",
+    "blockingGates": [
+      "Cloud backup/restore/PITR evidence",
+      "Complete schema drift comparison",
+      "Production Auth/SMTP/callback/config readiness"
+    ],
+    "unapplied": [
+      "20261011220316_core_api_v1_provisioning_profiles",
+      "20261012161615_production_auth_learner_tutor_lifecycle"
+    ]
+  },
+  "sourceMigrationSha256": "3beb36c81931178386452e7f6e9845352293efdb0babee5ff70b557f6cbfd09e",
+  "warning": "Unit/static cases overlap harness counts; not all harness cases are real DB/provider checks. See production report for blocked policies."
+}

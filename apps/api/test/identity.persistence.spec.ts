@@ -38,7 +38,7 @@ describe.skipIf(!url)('Identity PostgreSQL integration (isolated local database)
     pool = new Pool({ connectionString: url, connectionTimeoutMillis: 5000 });
     const { rows } = await pool.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
     if (rows.length) throw new Error('Refusing to modify a database with existing public tables');
-    await pool.query(`CREATE TABLE public.users (id uuid PRIMARY KEY, identity_verification_status text NOT NULL DEFAULT 'unverified', identity_verified_at timestamptz)`);
+    await pool.query(`CREATE TABLE public.users (id uuid PRIMARY KEY, role text NOT NULL DEFAULT 'learner', status text NOT NULL DEFAULT 'active', identity_verification_status text NOT NULL DEFAULT 'unverified', identity_verified_at timestamptz)`);
     await pool.query(sql);
     prisma = new PrismaService(new ConfigService({ DATABASE_URL: url }));
     await prisma.$connect(); service = new IdentityService(prisma);

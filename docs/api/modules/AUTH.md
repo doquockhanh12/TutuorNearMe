@@ -1,5 +1,9 @@
 # Auth — API specification
 
+## Implementation record — 2026-10-13
+
+Forgot/reset/change password and email token verification now have source routes. Registration remains Supabase Auth signup followed by authenticated application provisioning. Actual local provider tests exist; SMTP/browser/Cloud remain unverified. Account deactivation stays blocked. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P0** · Trạng thái: **Core API Phase 1 đã implement; cloud/live chưa xác nhận** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md) và [báo cáo Core API Phase 1/2](../CORE_API_PHASE12_REPORT.md).
 
 Login/refresh/logout và đăng ký learner/tutor hiện có trong Core API Phase 1. Phụ huynh và người học cùng role `learner`, không tạo role `parent`. Đăng ký tutor chỉ tạo/repair hồ sơ tối thiểu; tutor có thể hoàn tất setup thông thường khi chưa verified, còn đúng các thao tác được đánh dấu KYC mới yêu cầu identity status `verified`.

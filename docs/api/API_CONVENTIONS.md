@@ -1,5 +1,13 @@
 # API conventions & contract gate
 
+## Phase 1–2 current contract
+
+New creation/note/completion mutations use UUIDv4 operationId and actor/path/payload receipts. Private note content is excluded from receipt responses and generic lesson projection. Notes require expectedRevision; completion uses DB time and never moves money. [Current contract and exact verification](PHASE12_IMPLEMENTATION_REPORT_2026-10-13.md). Source presence does not imply Cloud/live completion.
+
+## Implementation record — 2026-10-13
+
+Current errors retain statusCode/error/message and add code/requestId; unknown server errors are sanitized. UUIDv4 operationId creation receipts include actor and resource path. Existing successful response envelopes are preserved. Cookie writes require allowed Origin and CSRF. OpenAPI is versioned as current source, not a deployed release. See [current production report](PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > **PROPOSED** conventions for future routes; existing NestJS routes may currently return their own shapes. Do not silently break existing consumers.
 
 ## HTTP, URL và response
@@ -8,7 +16,7 @@
 - [ ] Sử dụng `GET` read-only; `POST` tạo/state transition; `PATCH` partial update; `PUT` thay thế tài nguyên xác định; `DELETE` idempotent removal.
 - [ ] `201` create; `200` data; `202` async KYC/refund; `204` no body. Chọn nhất quán theo endpoint.
 - [ ] Thống nhất success envelope (`{data, meta}` hay raw object) và error shape trên toàn app **trước khi xây API mới**.
-- [ ] Ví dụ **đề xuất** error JSON: `{ "error": { "code": "SLOT_UNAVAILABLE", "message": "...", "requestId": "...", "details": [] } }`. Không đưa SQL/stack/secret vào lỗi.
+- [x] Runtime error body hiện hành flat `{statusCode,error,message,code,requestId}`; đối chiếu schema/test, không sử dụng envelope lồng nhau của tài liệu cũ. Không đưa SQL/stack/secret vào lỗi.
 - [ ] Pagination: giới hạn `limit` (VD <=50), cursor ổn định, filter/sort allowlisted, thứ tự deterministic.
 - [ ] JSON body only cho nghiệp vụ; upload CCCD/file qua signed URLs ngắn hạn + private storage, không base64 trong JSON.
 
@@ -16,7 +24,7 @@
 
 - [ ] Mỗi endpoint ghi chính xác field required/optional, type, enum, giới hạn chiều dài, validators (`class-validator`) và unknown-field rejection.
 - [ ] UUID theo Prisma, timestamp ISO 8601 kèm offset/UTC; hiển thị timezone qua `public_users.timezone` mặc định Asia/Ho_Chi_Minh.
-- [ ] Các slot giờ niêm yết từ server (start/end UTC) và format lịch; không chấp nhận giá/lịch tự chọn ngoài danh mục.
+- [x] **D-07:** Direct Tutor offering chọn nguyên slot rảnh chung đủ dài, lesson bắt đầu đầu slot theo duration offering; Learner-created class đặt thời gian riêng, Tutor apply không cần khớp chính xác biên slot; xác nhận mới invalidate toàn bộ slot ảnh hưởng, không tự chia dư. Xem `USER_APPROVED_RULES.md`.
 - [ ] `*_minor` là BigInt/đơn vị tiền nhỏ nhất trong DB; serialized JSON phải dùng **decimal string** khi vượt phạm vi JS Number; không dùng float tính tiền. Chốt currency code.
 - [x] Price snapshot dùng `class_listing_prices`: người tạo lớp đặt giá lúc tạo lớp; applicant không chọn giá. Request/Lesson giữ snapshot bất biến; `tutor_offerings.fee_minor` và giá môn/hồ sơ không còn là price authority. Xem [Class Tuition](modules/CLASS_TUITION.md).
 - [ ] `role` và `userId` nhận từ verified `request.auth`, không nhận từ body/query.

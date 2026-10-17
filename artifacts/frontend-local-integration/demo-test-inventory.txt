@@ -1,0 +1,223 @@
+Listing tests:
+  account-scoping.spec.js:6:1 › BUG-011 private saved tutors and requests are scoped by account ID
+  account-scoping.spec.js:21:1 › BUG-011 newly registered tutor owns profile schedule and no canonical tutor lessons
+  admin-completion-flows.spec.js:5:1 › APPEAL-MASTER two parties submit independent evidence and Admin sees both
+  admin-completion-flows.spec.js:35:3 › APPEAL-MASTER confirmed refund verdict applies once to the linked escrow
+  admin-completion-flows.spec.js:35:3 › APPEAL-MASTER confirmed disburse verdict applies once to the linked escrow
+  admin-completion-flows.spec.js:35:3 › APPEAL-MASTER confirmed split verdict applies once to the linked escrow
+  admin-completion-flows.spec.js:67:1 › ADMIN-MASTER account locking requires a reason and records the decision
+  admin-completion-flows.spec.js:81:1 › ADMIN-MASTER approval preview uses uploaded student card images without inventing verified documents
+  admin-completion-flows.spec.js:100:1 › ADMIN-MASTER dashboard counts each SOS incident once and derives outstanding funds
+  admin-completion-flows.spec.js:116:3 › APPEAL-MASTER unsuspend requires confirmation and changes only the linked entity
+  admin-completion-flows.spec.js:116:3 › APPEAL-MASTER reduce_warning requires confirmation and changes only the linked entity
+  admin-completion-flows.spec.js:116:3 › APPEAL-MASTER hide_review requires confirmation and changes only the linked entity
+  admin-flow.spec.js:9:3 › Admin Subsystem Flow (E2E) › ADM-E2E-001: Admin Header conforms strictly to R1 (no RoleSwitcher, red LogOut button)
+  admin-flow.spec.js:25:3 › Admin Subsystem Flow (E2E) › ADM-E2E-002: Navigation links across all 5 admin routes with active state
+  admin-flow.spec.js:56:3 › Admin Subsystem Flow (E2E) › ADM-E2E-003: Tutor operational drawer opens, shows verification documents, and closes
+  admin-flow.spec.js:76:3 › Admin Subsystem Flow (E2E) › ADM-E2E-004: Admin Logout button navigates back to /login
+  admin-flow.spec.js:86:3 › Admin Subsystem Flow (E2E) › ADM-E2E-005: Suspended account login is rejected at auth boundary
+  admin-improvements.spec.js:18:1 › Report history opens both accounts and exposes recorded reports and warning reasons
+  admin-improvements.spec.js:32:1 › User evidence-backed appeal persists through admin review and returns to the same user
+  admin-improvements.spec.js:60:1 › Suspended account can authenticate only into appeals without entering product routes
+  admin-improvements.spec.js:71:1 › ADM-REG-001 drawer traps keyboard focus and restores its trigger
+  admin-improvements.spec.js:86:1 › ADM-REG-002 desktop comparison preserves readable party cards in the narrow drawer
+  admin-improvements.spec.js:98:1 › ADM-REG-003 mobile dashboard stays within the viewport without clipping header actions
+  admin-improvements.spec.js:108:1 › ADM-REG-004 visible dashboard metrics match shared records
+  admin-improvements.spec.js:115:1 › ADM-REG-005 mobile table action buttons stay inside their cell
+  admin-improvements.spec.js:127:3 › Admin connected screens and full drawers remain readable at 1440px
+  admin-improvements.spec.js:127:3 › Admin connected screens and full drawers remain readable at 1024px
+  admin-improvements.spec.js:127:3 › Admin connected screens and full drawers remain readable at 390px
+  admin-improvements.spec.js:127:3 › Admin connected screens and full drawers remain readable at 360px
+  admin-improvements.spec.js:178:1 › Learner appeal entry preserves learner navigation and does not expose another account history
+  admin-improvements.spec.js:189:1 › Appeal submission supports uploaded evidence without pretending a file name is proof
+  admin-improvements.spec.js:204:3 › User appeal responsive form and persisted evidence at 1440px
+  admin-improvements.spec.js:204:3 › User appeal responsive form and persisted evidence at 1024px
+  admin-improvements.spec.js:204:3 › User appeal responsive form and persisted evidence at 390px
+  admin-journey-qa.spec.js:10:3 › New Admin User Journey & UX Polish QA › ADM-QA-001: New Admin visits Dashboard, inspects metrics and quick actions across viewports
+  admin-journey-qa.spec.js:36:3 › New Admin User Journey & UX Polish QA › ADM-QA-002: New Admin operates /admin/tutors with instant search, tabs, drawer & feedback banner
+  admin-journey-qa.spec.js:77:3 › New Admin User Journey & UX Polish QA › ADM-QA-003: New Admin operates /admin/users, checks 7 columns, drawer & suspend feedback
+  admin-journey-qa.spec.js:129:3 › New Admin User Journey & UX Polish QA › ADM-QA-004: New Admin operates /admin/reviews, checks 7 columns & approval/hide actions
+  admin-journey-qa.spec.js:153:3 › New Admin User Journey & UX Polish QA › ADM-QA-005: New Admin operates /admin/issues, checks 2-party trust metrics, dispute warnings & dismissal
+  admin-polish-completion.spec.js:3:1 › UI-COMP-A13 mobile appeal empty state is readable without scrolling a blank table
+  admin-polish-completion.spec.js:13:1 › MASTER Admin notification opens a private actionable message
+  admin-polish-completion.spec.js:20:1 › UI-COMP-A14 warning feedback uses saved suspension threshold
+  admin-polish-completion.spec.js:34:3 › UI-COMP-S01 admin mobile notification panel stays inside viewport
+  admin-polish-completion.spec.js:34:3 › UI-COMP-S01 giabao mobile notification panel stays inside viewport
+  admin-polish-completion.spec.js:34:3 › UI-COMP-S01 minhanh mobile notification panel stays inside viewport
+  auth-regressions.spec.js:6:1 › AUTH-001 protected navigation keeps redirect through shared login and registration
+  auth-regressions.spec.js:26:5 › AUTH-002 /register google prefill only available payload hides quick registration
+  auth-regressions.spec.js:26:5 › AUTH-002 /register facebook prefill only available payload hides quick registration
+  auth-regressions.spec.js:26:5 › AUTH-002 /tutor/register google prefill only available payload hides quick registration
+  auth-regressions.spec.js:26:5 › AUTH-002 /tutor/register facebook prefill only available payload hides quick registration
+  auth-regressions.spec.js:46:1 › AUTH-003 unified registration includes tutor in role selector and redirects old tutor register
+  auth-regressions.spec.js:55:1 › AUTH-004 phone validation invalid OTP success and ESC close
+  cancellation-completion.spec.js:30:53 › CANCEL-COMP-01 actual Tutor cancellation 26h settles only the owned lesson and warning policy
+  cancellation-completion.spec.js:30:53 › CANCEL-COMP-02 actual Tutor cancellation 5h settles only the owned lesson and warning policy
+  cancellation-completion.spec.js:51:38 › MASTER-NOSHOW confirmed lesson action, modal bounds and persisted compensation at 1440px
+  cancellation-completion.spec.js:51:38 › MASTER-NOSHOW confirmed lesson action, modal bounds and persisted compensation at 1024px
+  cancellation-completion.spec.js:51:38 › MASTER-NOSHOW confirmed lesson action, modal bounds and persisted compensation at 390px
+  cancellation-completion.spec.js:74:1 › MASTER-NOSHOW actual negotiated paid offer resolves across Tutor and Learner without completing Income
+  completion-admin-audit.spec.js:7:3 › UI-COMP-A01 Finance search filters Lệnh rút tiền ngân hàng
+  completion-admin-audit.spec.js:7:3 › UI-COMP-A01 Finance search filters Két Ký quỹ Escrow
+  completion-admin-audit.spec.js:7:3 › UI-COMP-A01 Finance search filters Sổ cái Dòng tiền
+  completion-admin-audit.spec.js:16:1 › UI-COMP-A02 Finance platform revenue is derived without invented fixed money
+  completion-admin-audit.spec.js:30:3 › UI-COMP-A03 /admin/subjects form control is connected to its visible label
+  completion-admin-audit.spec.js:30:3 › UI-COMP-A03 /admin/locations form control is connected to its visible label
+  completion-admin-audit.spec.js:30:3 › UI-COMP-A03 /admin/settings form control is connected to its visible label
+  completion-admin-audit.spec.js:37:1 › UI-COMP-A04 Settings renders a readable rating rule rather than raw markup
+  completion-admin-audit.spec.js:44:1 › UI-COMP-A05 Settings rejects invalid operational time instead of persisting it
+  completion-admin-audit.spec.js:54:1 › UI-COMP-A06 Admin rejected class is no longer discoverable on Tutor board
+  completion-admin-audit.spec.js:68:1 › UI-COMP-A07 Catalog status change creates a corresponding visible Audit entry
+  completion-admin-audit.spec.js:77:1 › UI-COMP-A08 inactive Admin subject is unavailable for new Learner search selections
+  completion-admin-audit.spec.js:94:1 › Admin current catalog editing and valid settings persist across reload
+  completion-admin-audit.spec.js:116:1 › UI-COMP-A11 Admin payout approval button is clickable and updates the same payout
+  completion-admin-audit.spec.js:135:1 › UI-COMP-A09 saved warning threshold controls the following account suspension decision
+  completion-admin-audit.spec.js:148:1 › UI-COMP-A10 Admin icon-enabled actions display the requested Lucide icon
+  completion-admin-audit.spec.js:156:3 › Admin completion connected screens have no page overflow or runtime errors at 1440px
+  completion-admin-audit.spec.js:156:3 › Admin completion connected screens have no page overflow or runtime errors at 1024px
+  completion-admin-audit.spec.js:156:3 › Admin completion connected screens have no page overflow or runtime errors at 390px
+  completion-learner-audit.spec.js:15:1 › UI-COMP-L01 floating chat opens Messages without hook-order crash
+  completion-learner-audit.spec.js:25:1 › UI-COMP-L02 secondary learner cannot see another account class posts
+  completion-learner-audit.spec.js:34:1 › UI-COMP-L02 secondary learner cannot see another account conversation
+  completion-learner-audit.spec.js:40:1 › UI-COMP-L02 unauthenticated visitor cannot read private seeded chat
+  completion-learner-audit.spec.js:48:1 › UI-COMP-L02 learner schedule only shows owned lesson IDs, not unowned history
+  completion-learner-audit.spec.js:55:1 › UI-COMP-L03 completed lesson cannot be cancelled by learner
+  completion-learner-audit.spec.js:63:1 › UI-COMP-L04 refund without linked escrow never consumes unrelated class escrow
+  completion-learner-audit.spec.js:75:1 › UI-COMP-L05 insufficient balance cannot mark offer deposit successful
+  completion-learner-audit.spec.js:86:1 › UI-COMP-L06 paid offer produces linked shared lessons visible to Tutor
+  completion-learner-audit.spec.js:102:1 › UI-COMP-L07 lesson modal supports keyboard Escape and focus return
+  completion-learner-audit.spec.js:112:1 › UI-COMP-L08 proposal profile agrees with canonical public tutor university
+  completion-learner-audit.spec.js:120:1 › UI-COMP-L09 newly submitted class awaits Admin moderation
+  completion-learner-audit.spec.js:131:1 › UI-COMP-L10 selected candidate provides a deposit next step before claiming matched class
+  completion-learner-audit.spec.js:144:1 › UI-COMP-L11 mobile thread selection opens a readable conversation and composer
+  completion-learner-audit.spec.js:151:1 › UI-COMP-L12 mobile post-class Next control stays entirely inside form
+  completion-learner-audit.spec.js:160:1 › UI-COMP-L13 background chat cannot overlap and intercept a lesson dialog
+  completion-learner-audit.spec.js:173:1 › UI-COMP-L14 mobile tutor profile CTA remains fully inside its card
+  completion-learner-audit.spec.js:184:1 › UI-COMP-L15 learner profile full name is non-editable, shortcut bar is removed, and contact change requires OTP verification
+  completion-tutor-audit.spec.js:8:1 › UI-COMP-T01 Tutor Wallet resolves the canonical account balance
+  completion-tutor-audit.spec.js:29:1 › UI-COMP-T02 payout dialog receives keyboard focus
+  completion-tutor-audit.spec.js:34:1 › UI-COMP-T02 Escape closes payout dialog and returns focus
+  completion-tutor-audit.spec.js:41:1 › UI-COMP-T03 payout bank account input has an associated visible label
+  completion-tutor-audit.spec.js:46:1 › UI-COMP-T04 accidental click does not activate the three-second SOS action
+  completion-tutor-audit.spec.js:53:1 › UI-COMP-T05 SOS explicitly discloses local simulation instead of claiming real SMS or GPS delivery
+  completion-tutor-audit.spec.js:65:1 › UI-COMP-T06 another Tutor cannot see canonical Tutor private applications
+  completion-tutor-audit.spec.js:75:1 › UI-COMP-T07 another Tutor cannot read canonical Tutor private notifications
+  completion-tutor-audit.spec.js:87:1 › UI-COMP-T08 completing a funded Lesson disburses its linked escrow exactly once
+  completion-tutor-audit.spec.js:107:1 › UI-COMP-T09 Tutor navigation preserves a direct route to the approved Income screen
+  completion-tutor-audit.spec.js:115:1 › AUDIT core direct request remains shared through Tutor acceptance and Learner confirmation
+  config-completion.spec.js:4:34 › Tutor registration redirect and profile subject configuration at 1440px
+  config-completion.spec.js:4:34 › Tutor registration redirect and profile subject configuration at 390px
+  config-completion.spec.js:16:1 › Admin review moderation records actor and target in persisted audit log
+  config-completion.spec.js:28:1 › Canonical Tutor proposal does not claim Top-Rated with unknown punctuality
+  discovery-completion.spec.js:4:1 › Discovery sorts actual tutor cards and preserves profile targets without fabricated maps
+  discovery-completion.spec.js:16:1 › Tutor class radius is explicitly unavailable without approved distance data
+  discovery-completion.spec.js:22:3 › Discovery profile targets fit 1440px while geography remains blocked
+  discovery-completion.spec.js:22:3 › Discovery profile targets fit 1024px while geography remains blocked
+  discovery-completion.spec.js:22:3 › Discovery profile targets fit 390px while geography remains blocked
+  domain-regressions.spec.js:7:1 › BUG-001 learner-created request appears for the canonical tutor and decision returns to learner
+  domain-regressions.spec.js:31:1 › BUG-002 learner cannot complete an accepted request
+  domain-regressions.spec.js:38:1 › BUG-013 missing legacy request areas do not imply an online lesson
+  domain-regressions.spec.js:45:1 › BUG-003 learner filters use canonical states with separate completed lesson presentation
+  domain-regressions.spec.js:56:1 › BUG-004 learner request badges expose distinct semantic tones
+  domain-regressions.spec.js:68:3 › BUG-005 tutor rejected decision feedback uses correct semantics
+  domain-regressions.spec.js:68:3 › BUG-005 tutor accepted decision feedback uses correct semantics
+  domain-regressions.spec.js:75:1 › BUG-006 tutor identity stays consistent across header dashboard profile and public profile
+  domain-regressions.spec.js:87:1 › BUG-007 tutor geography and public profile agree without rewriting request origins
+  domain-regressions.spec.js:95:1 › BUG-008 functional tutor fees use session units and keep existing amounts
+  domain-regressions.spec.js:107:1 › BUG-003 tutor sees learner cancellation as cancelled rather than rejected
+  domain-regressions.spec.js:130:1 › BUG-009 dashboard pending total matches the same tutor inbox after decision
+  domain-regressions.spec.js:144:1 › BUG-010 learner cannot select past-week or ended-today sessions
+  domain-regressions.spec.js:156:1 › BUG-012 tutor edits propagate to learner profile search and saved dashboard
+  domain-regressions.spec.js:190:1 › BUG-014 pending lesson has notes but no Complete action
+  domain-regressions.spec.js:200:3 › BUG-014 eligible N.M.A lesson completes saves notes and becomes muted
+  domain-regressions.spec.js:200:3 › BUG-014 eligible P.K lesson completes saves notes and becomes muted
+  floating-chat-layout.spec.js:3:1 › UI-COMP-S02 mobile chat launcher does not cover the post-class primary action
+  floating-chat-layout.spec.js:20:1 › UI-COMP-S02 mobile chat launcher avoids controls while scrolling the form
+  floating-chat-layout.spec.js:37:1 › UI-COMP-S02 mobile chat launcher does not obstruct footer navigation
+  floating-chat-layout.spec.js:53:3 › UI-COMP-S02 Tutor wallet content stays unobstructed and mobile menu provides chat at 390x844
+  floating-chat-layout.spec.js:53:3 › UI-COMP-S02 Tutor wallet content stays unobstructed and mobile menu provides chat at 390x900
+  income.spec.js:5:1 › INCOME-COMP-003 Tutor sidebar Income shows derived October summary, six-month values and exact eligible details
+  income.spec.js:56:1 › Clicking a chart point switches the lesson table to that month and the same Lesson exists in timetable history
+  income.spec.js:81:1 › Income chart point supports keyboard month selection
+  income.spec.js:93:1 › Income route preserves auth redirect
+  income.spec.js:101:1 › Income empty state has zero values with normal chart tones for an account without Lessons
+  income.spec.js:114:1 › Income tied extrema receive their semantic state
+  income.spec.js:126:1 › INCOME-001 accepting and completing a Request uses its snapshot fee in both Income and Dashboard
+  learner-completion-flows.spec.js:9:1 › Learner lesson downloads real attached content and can submit homework
+  learner-completion-flows.spec.js:23:1 › Learner completed lesson supports review and a four-session renewal with concrete dates
+  learner-completion-flows.spec.js:36:1 › Learner reschedules an owned future lesson while preserving linked lesson identity
+  learner-completion-flows.spec.js:55:1 › UI-COMP-L16 cancellation preview uses the actual lesson time and linked deposit
+  learner-completion-flows.spec.js:73:1 › UI-COMP-L18 concrete offer form remains scrollable and payable across roles
+  learner-completion-flows.spec.js:94:1 › Learner discovery blocks geography and filters by level without fabricated map data
+  learner-completion-flows.spec.js:105:1 › Learner post supports Mầm non and stores user-selected concrete session proposals
+  learner-completion-flows.spec.js:117:1 › UI-COMP-L17 fixed-fee class does not persist hidden negotiation budgets
+  learner-completion-flows.spec.js:131:1 › Learner incident refund records selected reason and only settles the linked lesson allocation
+  learner-completion-responsive.spec.js:5:40 › Learner completion real browser connected routes and modal 1440px
+  learner-completion-responsive.spec.js:5:40 › Learner completion real browser connected routes and modal 1024px
+  learner-completion-responsive.spec.js:5:40 › Learner completion real browser connected routes and modal 390px
+  learner-stitch-state.spec.js:7:3 › Persisted Learner calendar preserves snapshots and independent overlapping hit targets at 1440px
+  learner-stitch-state.spec.js:7:3 › Persisted Learner calendar preserves snapshots and independent overlapping hit targets at 1024px
+  learner-stitch-state.spec.js:7:3 › Persisted Learner calendar preserves snapshots and independent overlapping hit targets at 390px
+  learner-stitch-state.spec.js:7:3 › Persisted Learner calendar preserves snapshots and independent overlapping hit targets at 320px
+  learner-stitch.spec.js:5:1 › Stitch search filters, empty state, keyboard dialog and blocked geography
+  learner-stitch.spec.js:28:1 › Fixed-fee post confirmation persists an owned class and preserves form errors
+  learner-stitch.spec.js:48:1 › Learner wallet deposits are explicit local demo actions
+  learner-stitch.spec.js:60:1 › Applicant profile links resolve the canonical Tutor account to its public profile
+  learner-stitch.spec.js:78:3 › Stitch learner screens fit 1440px with reference captures
+  learner-stitch.spec.js:78:3 › Stitch learner screens fit 1024px with reference captures
+  learner-stitch.spec.js:78:3 › Stitch learner screens fit 390px with reference captures
+  learner-stitch.spec.js:78:3 › Stitch learner screens fit 320px with reference captures
+  learner-stitch.spec.js:104:1 › Stitch does not style public, Auth or other role pages
+  learner-tutor-interface.spec.js:16:1 › Learner and Tutor screens avoid page overflow at mobile width
+  learner-tutor-interface.spec.js:52:1 › Learner weekly calendar does not offer past dates as selectable sessions
+  learner-wallet-completion.spec.js:5:1 › UI-COMP-L15 wallet modal traps focus and restores trigger after Escape
+  learner-wallet-completion.spec.js:14:1 › Learner manual demo demonstration credits chosen amount only after explicit confirmation without banking request
+  learner-wallet-completion.spec.js:33:1 › Learner deposit demo rejects invalid amount and cancellation prevents a deposit
+  learner-wallet-completion.spec.js:45:40 › Learner manual demo modal remains readable and usable at 1440px
+  learner-wallet-completion.spec.js:45:40 › Learner manual demo modal remains readable and usable at 1024px
+  learner-wallet-completion.spec.js:45:40 › Learner manual demo modal remains readable and usable at 390px
+  master-core-journey.spec.js:10:1 › MASTER-CORE UI post → moderation → application → private offer → deposit → lessons → settlement → payout
+  responsive.spec.js:4:1 › UI-QA-001 mobile Tutor request text retains readable width beside status
+  responsive.spec.js:17:3 › UI-QA all connected screens at 1440px without overflow or browser errors
+  responsive.spec.js:17:3 › UI-QA all connected screens at 1024px without overflow or browser errors
+  responsive.spec.js:17:3 › UI-QA all connected screens at 390px without overflow or browser errors
+  timetable-history.spec.js:17:1 › SCHED-005 approved cleanup keeps Thursday English and Friday IELTS across reload
+  timetable-history.spec.js:40:1 › SCHED-003 restoring the previous demo week cuts IELTS out of saved Friday availability
+  timetable-history.spec.js:53:3 › SCHED-004 persisted overlapping lessons remain separately readable and clickable at 1440px
+  timetable-history.spec.js:53:3 › SCHED-004 persisted overlapping lessons remain separately readable and clickable at 1024px
+  timetable-history.spec.js:53:3 › SCHED-004 persisted overlapping lessons remain separately readable and clickable at 390px
+  timetable-history.spec.js:92:1 › INCOME-002 completed legacy Lesson explains its fee and accounting month without appearing in the wrong month
+  timetable-regressions.spec.js:7:1 › SCHED-001 explicit start/end slots cancel and persist independently of profile duration
+  timetable-regressions.spec.js:33:1 › SCHED-002 conflict with a booked lesson is rejected while retaining the draft dialog
+  timetable-regressions.spec.js:45:1 › SCHED-004 expanding 06:00 slot renders 06:00, collapse button, and 06:05 without overlap matching 07:00 layout
+  tutor-class-report.spec.js:5:1 › TUTOR-SAFETY suspicious class report persists once and reaches Admin with its reason
+  tutor-class-report.spec.js:42:3 › TUTOR-SAFETY report dialog is usable at 1440px
+  tutor-class-report.spec.js:42:3 › TUTOR-SAFETY report dialog is usable at 1024px
+  tutor-class-report.spec.js:42:3 › TUTOR-SAFETY report dialog is usable at 390px
+  tutor-completion-flows.spec.js:6:1 › TUTOR-FLOW tier and profile catalog read runtime data without invented punctuality
+  tutor-completion-flows.spec.js:16:1 › TUTOR-FLOW Help opens a private canonical Admin support conversation
+  tutor-completion-flows.spec.js:23:1 › TUTOR-FLOW Wallet fee labels follow the same earned tier as bidding
+  tutor-completion-flows.spec.js:33:1 › TUTOR-FLOW share trip opens a functional local demo view and stays within mobile bounds
+  tutor-completion-flows.spec.js:47:1 › TUTOR-FLOW onboarding checklist and two student card images persist
+  tutor-completion-flows.spec.js:61:1 › TUTOR-FLOW pending application can be withdrawn and remains withdrawn on reload
+  tutor-completion-flows.spec.js:71:1 › TUTOR-FLOW lesson progress, material and learner review persist through the shared domain
+  tutor-completion-flows.spec.js:95:36 › TUTOR-QA all connected Tutor screens and dialogs remain usable at 1440px
+  tutor-completion-flows.spec.js:95:36 › TUTOR-QA all connected Tutor screens and dialogs remain usable at 1024px
+  tutor-completion-flows.spec.js:95:36 › TUTOR-QA all connected Tutor screens and dialogs remain usable at 390px
+  tutor-stitch-2026.spec.js:19:3 › STITCH Tutor route matrix, readable content and screenshots at 1440px
+  tutor-stitch-2026.spec.js:19:3 › STITCH Tutor route matrix, readable content and screenshots at 1024px
+  tutor-stitch-2026.spec.js:19:3 › STITCH Tutor route matrix, readable content and screenshots at 390px
+  tutor-stitch-2026.spec.js:19:3 › STITCH Tutor route matrix, readable content and screenshots at 320px
+  tutor-stitch-2026.spec.js:49:1 › STITCH profile preview exposes only own lesson history and keeps private content hidden
+  tutor-stitch-2026.spec.js:63:1 › STITCH request search tolerates incomplete legacy records without a blank page
+  tutor-stitch-2026.spec.js:76:1 › STITCH Tutor fits 305px usable width with classic scrollbar and can log out from mobile menu
+  tutor-stitch-2026.spec.js:92:1 › STITCH Tutor messages search, unread empty state, mobile navigation and keyboard dialog
+  tutor-stitch-search-classes.spec.js:8:1 › TUTOR-STITCH search filters, fixed tuition application, escape and withdrawal persist
+  tutor-stitch-search-classes.spec.js:73:1 › TUTOR-STITCH legacy non-fixed tuition is explicit and cannot create a counter-offer
+  tutor-stitch-search-classes.spec.js:88:3 › TUTOR-STITCH search, teaching classes, lesson journal and report fit 1440px
+  tutor-stitch-search-classes.spec.js:88:3 › TUTOR-STITCH search, teaching classes, lesson journal and report fit 1024px
+  tutor-stitch-search-classes.spec.js:88:3 › TUTOR-STITCH search, teaching classes, lesson journal and report fit 390px
+  tutor-stitch-search-classes.spec.js:88:3 › TUTOR-STITCH search, teaching classes, lesson journal and report fit 320px
+  tutor-stitch-search-classes.spec.js:209:1 › TUTOR-STITCH advanced filters retain OR within a group and AND across groups
+  tutor-stitch-search-classes.spec.js:232:1 › TUTOR-STITCH lesson detail exposes actual submissions and protects other Tutor records
+Total: 221 tests in 30 files

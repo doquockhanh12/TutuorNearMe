@@ -40,11 +40,12 @@
 .learner-stitch .brand__mark { background: #3525cd; color: #fff; border-radius: 50%; }
 .learner-stitch .brand__word { font-size: 1.1rem; color: #3525cd; letter-spacing: -.03em; }
 .learner-stitch .stitch-header { position: sticky; top: 0; z-index: 45; background: #fffffff5; border-bottom: 1px solid #e2e7ff; box-shadow: 0 4px 20px -12px #3525cd22; }
-.learner-stitch .stitch-header-inner { min-height: 80px; display: flex; align-items: center; gap: 22px; }
-.learner-stitch .stitch-navigation { display: flex; align-items: center; gap: 2px; padding: 4px; background: #f2f3ff; border-radius: 999px; margin-right: auto; }
-.learner-stitch .stitch-navigation a { font-size: .78rem; font-weight: 600; white-space: nowrap; padding: 11px 14px; border-radius: 999px; }
-.learner-stitch .stitch-navigation a:hover, .learner-stitch .stitch-navigation a.active { background: #e2dfff; color: #3323cc; }
-.learner-stitch .stitch-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.learner-stitch .stitch-header-inner { min-height: 80px; display: flex; align-items: center; gap: 20px; }
+.learner-stitch .stitch-navigation { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #f2f3ff; border-radius: 999px; margin: 0; }
+.learner-stitch .stitch-navigation a { flex: 1; text-align: center; font-size: .88rem; font-weight: 700; white-space: nowrap; padding: 10px 14px; border-radius: 999px; color: #464555; transition: all 180ms ease; display: flex; align-items: center; justify-content: center; }
+.learner-stitch .stitch-navigation a:hover { background: #e2dfff; color: #3323cc; }
+.learner-stitch .stitch-navigation a.active { background: #3525cd; color: #fff; box-shadow: 0 2px 8px rgba(53, 37, 205, 0.25); }
+.learner-stitch .stitch-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-shrink: 0; }
 .learner-stitch .stitch-post-link { display: flex; align-items: center; gap: 5px; background: #fea619; color: #2a1700; border-radius: 999px; padding: 10px 14px; white-space: nowrap; font-weight: 700; font-size: .75rem; }
 .learner-stitch .learner-account { display: flex; padding: 2px; }
 .learner-stitch .stitch-menu-button { display: inline-flex; min-width: 44px; min-height: 44px; }
@@ -53,23 +54,23 @@
 .learner-stitch .stitch-skip-link { position: fixed; top: -100px; left: 16px; z-index: 120; padding: 12px; background: #3525cd; color: #fff; border-radius: 12px; }
 .learner-stitch .stitch-skip-link:focus { top: 12px; }
 .learner-stitch .stitch-search-main { padding-block: 32px 48px; }
-.learner-stitch .stitch-search-bar { display: grid; grid-template-columns: minmax(180px,2.4fr) 1fr 1.3fr 1.3fr auto; gap: 12px; align-items: stretch; padding: 16px; border-radius: 24px; background: #fff; box-shadow: 0 12px 36px -16px #3525cd25; }
+.learner-stitch .stitch-search-bar { display: grid; grid-template-columns: minmax(170px,1.8fr) minmax(140px,1.3fr) minmax(90px,0.9fr) minmax(120px,1.1fr) minmax(130px,1.2fr) auto; gap: 12px; align-items: stretch; padding: 16px; border-radius: 24px; background: #fff; box-shadow: 0 12px 36px -16px #3525cd25; }
 .learner-stitch .stitch-search-bar > label { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 8px 12px; background: #f2f3ff; border-radius: 16px; color: #464555; font-size: .72rem; font-weight: 700; gap: 4px; }
 .learner-stitch .stitch-search-bar select { padding: 0; width: 100%; min-height: 28px; border: 0; background: transparent; font-size: .82rem; font-weight: 600; }
 .learner-stitch .stitch-search-bar .search-input { padding: 0; min-height: 28px; border: 0; background: transparent; gap: 8px; }
 .learner-stitch .stitch-search-bar .search-input input { min-height: 28px; padding: 0; border: 0; background: transparent; border-radius: 0; font-size: .88rem; }
+.learner-stitch .stitch-search-bar input.stitch-price-input { min-height: 28px; padding: 0; border: 0; background: transparent; border-radius: 0; font-size: .88rem; font-weight: 600; color: #131b2e; width: 100%; outline: none; }
+.learner-stitch .stitch-search-bar input.stitch-price-input::placeholder { color: #656176; font-weight: 400; }
 .learner-stitch .stitch-search-bar .button { border-radius: 16px; padding: 12px; }
 .learner-stitch .stitch-search-bar .button span { display: none; }
 .learner-stitch .stitch-demo-notice { font-size: .8rem; color: #464555; margin: 16px 0 24px; }
-.learner-stitch .stitch-search-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; scroll-margin-top: 100px; }
+.learner-stitch .stitch-search-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; scroll-margin-top: 100px; margin-bottom: 24px; }
 .learner-stitch .stitch-search-summary h1 { margin: 0; font-size: 1.1rem; font-weight: 800; }
 .learner-stitch .stitch-search-summary h1 span { color: #3525cd; }
 .learner-stitch .stitch-search-sort { display: flex; gap: 10px; align-items: center; font-size: .78rem; }
 .learner-stitch .stitch-search-sort select { padding: 10px; min-height: 44px; background: #fff; font-size: .8rem; }
-.learner-stitch .stitch-subject-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; }
-.learner-stitch .stitch-subject-tags button { display: flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 10px 16px; min-height: 44px; color: #3323cc; background: #eaedff; font-size: .8rem; font-weight: 700; cursor: pointer; }
-.learner-stitch .stitch-subject-tags button[aria-pressed=true] { background: #3525cd; color: #fff; }
-.learner-stitch .stitch-subject-tags .stitch-clear-filters { background: transparent; color: #464555; }
+.learner-stitch .stitch-clear-filters-btn { display: inline-flex; align-items: center; gap: 6px; color: #464555; font-size: .78rem; font-weight: 600; padding: 8px 12px; border-radius: 999px; }
+.learner-stitch .stitch-clear-filters-btn:hover { color: #131b2e; background: #f2f3ff; }
 .learner-stitch .tutor-results-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .learner-stitch .tutor-card, .learner-stitch .tutor-card--featured { grid-column: auto; display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid #e2e7ff; border-radius: 24px; background: #fff; box-shadow: 0 4px 20px -14px #3525cd30; }
 .learner-stitch .tutor-card__top { display: flex; align-items: flex-start; gap: 12px; }

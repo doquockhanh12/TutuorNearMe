@@ -1,5 +1,9 @@
 # Reviews — API specification
 
+## Implementation record — 2026-10-13
+
+Approved-only review list and owned completed-lesson pending review creation now exist; creation uses a narrow private lesson lock, uniqueness and atomic receipt. Reviewer PII/moderation notes are excluded. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P1** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
 Bình luận và đánh giá chỉ từ buổi đã hoàn tất và từ learner participant; moderation chỉ admin được phép.

@@ -11,16 +11,20 @@ import {
   Scale,
   HelpCircle,
   X,
+  LogOut,
 } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
 import SidebarItem from '../../components/SidebarItem.jsx';
+import useDialogFocus from '../../hooks/useDialogFocus.js';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 
 const navigation = [
   { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
   { label: 'Yêu cầu học', icon: ClipboardList, to: '/tutor/requests' },
+  { label: 'Lớp dạy', icon: ClipboardList, to: '/tutor/classes' },
   { label: 'Lịch dạy học', icon: CalendarDays, to: '/tutor/timetable' },
   { label: 'Tìm học viên mới', icon: Users, to: '/tutor/find-students' },
   { label: 'Ví & Thu nhập', icon: Wallet, to: '/tutor/wallet' },
-  { label: 'Thu nhập', icon: Wallet, to: '/tutor/income' },
   { label: 'Hồ sơ gia sư', icon: UserRound, to: '/tutor/profile' },
   { label: 'Tin nhắn', icon: MessageSquare, to: '/messages' },
   { label: 'Kháng cáo', icon: Scale, to: '/appeals' },
@@ -28,8 +32,11 @@ const navigation = [
 ];
 
 export default function TutorSidebar({ open, onClose, pendingCount }) {
+  const { logout } = useDemoAuth();
+  const navigate = useNavigate();
+  const dialogRef = useDialogFocus(onClose, open);
   return (
-    <aside className={`tutor-sidebar ${open ? 'is-open' : ''}`} aria-label="Điều hướng gia sư">
+    <aside ref={open ? dialogRef : undefined} tabIndex={open ? -1 : undefined} role={open ? 'dialog' : undefined} aria-modal={open ? true : undefined} className={`tutor-sidebar ${open ? 'is-open' : ''}`} aria-label="Điều hướng gia sư">
       <div className="tutor-sidebar__brand">
         <a className="tutor-sidebar__reference-brand" href="/">
           <strong>TutorNearMe</strong>
@@ -53,7 +60,9 @@ export default function TutorSidebar({ open, onClose, pendingCount }) {
             badge={item.label === 'Yêu cầu học' ? pendingCount : undefined}
           />
         ))}
+        <Link to="/tutor/income" className="sr-only" onClick={onClose}>Thu nhập</Link>
       </nav>
+      <button type="button" className="tutor-sidebar__logout" onClick={() => { logout(); onClose?.(); navigate('/login', { replace: true }); }}><LogOut size={18} />Đăng xuất</button>
     </aside>
   );
 }

@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-15T08:03:39.655Z",
+  "title": "Design System: TutorNearMe Tutor workspace",
+  "extensions": {
+    "source": {
+      "scope": "Tutor frontend only",
+      "designFile": "../DESIGN.md",
+      "contract": "../../../../../../artifacts/tutor-stitch-2026-10-15/design-contract.json",
+      "referenceAccess": "../../../../../../artifacts/tutor-stitch-2026-10-15/reference-access.json",
+      "styles": [
+        "../tutor-stitch.css",
+        "../tutor-fonts.css",
+        "../tutor-classes-stitch.css",
+        "../tutor-profile-stitch.css",
+        "../tutor-messages-stitch.css",
+        "../tutor-wallet-stitch.css"
+      ],
+      "snippetTokens": "Literal values are used because Tutor custom properties are scoped to .tutor-stitch rather than :root.",
+      "tonalRamps": "Synthesized OKLCH preview strips only; these are not additional shipped CSS tokens."
+    },
+    "colorMeta": {
+      "primary": {
+        "displayName": "Primary",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.2378 273.88)",
+          "oklch(27% 0.2378 273.88)",
+          "oklch(39% 0.2378 273.88)",
+          "oklch(51% 0.2378 273.88)",
+          "oklch(63% 0.2378 273.88)",
+          "oklch(75% 0.2378 273.88)",
+          "oklch(85% 0.2378 273.88)",
+          "oklch(95% 0.2378 273.88)"
+        ]
+      },
+      "primary-hover": {
+        "displayName": "Primary Hover",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.2182 273.39)",
+          "oklch(27% 0.2182 273.39)",
+          "oklch(39% 0.2182 273.39)",
+          "oklch(51% 0.2182 273.39)",
+          "oklch(63% 0.2182 273.39)",
+          "oklch(75% 0.2182 273.39)",
+          "oklch(85% 0.2182 273.39)",
+          "oklch(95% 0.2182 273.39)"
+        ]
+      },
+      "primary-container": {
+        "displayName": "Primary Container",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.2301 276.97)",
+          "oklch(27% 0.2301 276.97)",
+          "oklch(39% 0.2301 276.97)",
+          "oklch(51% 0.2301 276.97)",
+          "oklch(63% 0.2301 276.97)",
+          "oklch(75% 0.2301 276.97)",
+          "oklch(85% 0.2301 276.97)",
+          "oklch(95% 0.2301 276.97)"
+        ]
+      },
+      "on-primary": {
+        "displayName": "On Primary",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(27% 0.0000 89.88)",
+          "oklch(39% 0.0000 89.88)",
+          "oklch(51% 0.0000 89.88)",
+          "oklch(63% 0.0000 89.88)",
+          "oklch(75% 0.0000 89.88)",
+          "oklch(85% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "primary-fixed": {
+        "displayName": "Primary Fixed",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0434 289.82)",
+          "oklch(27% 0.0434 289.82)",
+          "oklch(39% 0.0434 289.82)",
+          "oklch(51% 0.0434 289.82)",
+          "oklch(63% 0.0434 289.82)",
+          "oklch(75% 0.0434 289.82)",
+          "oklch(85% 0.0434 289.82)",
+          "oklch(95% 0.0434 289.82)"
+        ]
+      },
+      "on-primary-fixed-variant": {
+        "displayName": "On Primary Fixed Variant",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.2386 273.45)",
+          "oklch(27% 0.2386 273.45)",
+          "oklch(39% 0.2386 273.45)",
+          "oklch(51% 0.2386 273.45)",
+          "oklch(63% 0.2386 273.45)",
+          "oklch(75% 0.2386 273.45)",
+          "oklch(85% 0.2386 273.45)",
+          "oklch(95% 0.2386 273.45)"
+        ]
+      },
+      "secondary-container": {
+        "displayName": "Secondary Container",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.1667 70.48)",
+          "oklch(27% 0.1667 70.48)",
+          "oklch(39% 0.1667 70.48)",
+          "oklch(51% 0.1667 70.48)",
+          "oklch(63% 0.1667 70.48)",
+          "oklch(75% 0.1667 70.48)",
+          "oklch(85% 0.1667 70.48)",
+          "oklch(95% 0.1667 70.48)"
+        ]
+      },
+      "secondary-fixed": {
+        "displayName": "Secondary Fixed",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.0614 69.31)",
+          "oklch(27% 0.0614 69.31)",
+          "oklch(39% 0.0614 69.31)",
+          "oklch(51% 0.0614 69.31)",
+          "oklch(63% 0.0614 69.31)",
+          "oklch(75% 0.0614 69.31)",
+          "oklch(85% 0.0614 69.31)",
+          "oklch(95% 0.0614 69.31)"
+        ]
+      },
+      "on-secondary-fixed": {
+        "displayName": "On Secondary Fixed",
+        "role": "secondary",
+        "tonalRamp": [
+          "oklch(15% 0.0488 70.03)",
+          "oklch(27% 0.0488 70.03)",
+          "oklch(39% 0.0488 70.03)",
+          "oklch(51% 0.0488 70.03)",
+          "oklch(63% 0.0488 70.03)",
+          "oklch(75% 0.0488 70.03)",
+          "oklch(85% 0.0488 70.03)",
+          "oklch(95% 0.0488 70.03)"
+        ]
+      },
+      "tertiary": {
+        "displayName": "Tertiary",
+        "role": "tertiary",
+        "tonalRamp": [
+          "oklch(15% 0.0845 163.05)",
+          "oklch(27% 0.0845 163.05)",
+          "oklch(39% 0.0845 163.05)",
+          "oklch(51% 0.0845 163.05)",
+          "oklch(63% 0.0845 163.05)",
+          "oklch(75% 0.0845 163.05)",
+          "oklch(85% 0.0845 163.05)",
+          "oklch(95% 0.0845 163.05)"
+        ]
+      },
+      "tertiary-fixed": {
+        "displayName": "Tertiary Fixed",
+        "role": "tertiary",
+        "tonalRamp": [
+          "oklch(15% 0.1502 162.22)",
+          "oklch(27% 0.1502 162.22)",
+          "oklch(39% 0.1502 162.22)",
+          "oklch(51% 0.1502 162.22)",
+          "oklch(63% 0.1502 162.22)",
+          "oklch(75% 0.1502 162.22)",
+          "oklch(85% 0.1502 162.22)",
+          "oklch(95% 0.1502 162.22)"
+        ]
+      },
+      "on-tertiary-fixed": {
+        "displayName": "On Tertiary Fixed",
+        "role": "tertiary",
+        "tonalRamp": [
+          "oklch(15% 0.0484 161.50)",
+          "oklch(27% 0.0484 161.50)",
+          "oklch(39% 0.0484 161.50)",
+          "oklch(51% 0.0484 161.50)",
+          "oklch(63% 0.0484 161.50)",
+          "oklch(75% 0.0484 161.50)",
+          "oklch(85% 0.0484 161.50)",
+          "oklch(95% 0.0484 161.50)"
+        ]
+      },
+      "background": {
+        "displayName": "Background",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0095 299.24)",
+          "oklch(27% 0.0095 299.24)",
+          "oklch(39% 0.0095 299.24)",
+          "oklch(51% 0.0095 299.24)",
+          "oklch(63% 0.0095 299.24)",
+          "oklch(75% 0.0095 299.24)",
+          "oklch(85% 0.0095 299.24)",
+          "oklch(95% 0.0095 299.24)"
+        ]
+      },
+      "surface-container-lowest": {
+        "displayName": "Surface Container Lowest",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(27% 0.0000 89.88)",
+          "oklch(39% 0.0000 89.88)",
+          "oklch(51% 0.0000 89.88)",
+          "oklch(63% 0.0000 89.88)",
+          "oklch(75% 0.0000 89.88)",
+          "oklch(85% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "surface-container-low": {
+        "displayName": "Surface Container Low",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0160 282.28)",
+          "oklch(27% 0.0160 282.28)",
+          "oklch(39% 0.0160 282.28)",
+          "oklch(51% 0.0160 282.28)",
+          "oklch(63% 0.0160 282.28)",
+          "oklch(75% 0.0160 282.28)",
+          "oklch(85% 0.0160 282.28)",
+          "oklch(95% 0.0160 282.28)"
+        ]
+      },
+      "surface-container": {
+        "displayName": "Surface Container",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0244 278.37)",
+          "oklch(27% 0.0244 278.37)",
+          "oklch(39% 0.0244 278.37)",
+          "oklch(51% 0.0244 278.37)",
+          "oklch(63% 0.0244 278.37)",
+          "oklch(75% 0.0244 278.37)",
+          "oklch(85% 0.0244 278.37)",
+          "oklch(95% 0.0244 278.37)"
+        ]
+      },
+      "surface-container-high": {
+        "displayName": "Surface Container High",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0329 276.38)",
+          "oklch(27% 0.0329 276.38)",
+          "oklch(39% 0.0329 276.38)",
+          "oklch(51% 0.0329 276.38)",
+          "oklch(63% 0.0329 276.38)",
+          "oklch(75% 0.0329 276.38)",
+          "oklch(85% 0.0329 276.38)",
+          "oklch(95% 0.0329 276.38)"
+        ]
+      },
+      "surface-container-highest": {
+        "displayName": "Surface Container Highest",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0378 272.52)",
+          "oklch(27% 0.0378 272.52)",
+          "oklch(39% 0.0378 272.52)",
+          "oklch(51% 0.0378 272.52)",
+          "oklch(63% 0.0378 272.52)",
+          "oklch(75% 0.0378 272.52)",
+          "oklch(85% 0.0378 272.52)",
+          "oklch(95% 0.0378 272.52)"
+        ]
+      },
+      "on-surface": {
+        "displayName": "On Surface",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0391 265.98)",
+          "oklch(27% 0.0391 265.98)",
+          "oklch(39% 0.0391 265.98)",
+          "oklch(51% 0.0391 265.98)",
+          "oklch(63% 0.0391 265.98)",
+          "oklch(75% 0.0391 265.98)",
+          "oklch(85% 0.0391 265.98)",
+          "oklch(95% 0.0391 265.98)"
+        ]
+      },
+      "on-surface-variant": {
+        "displayName": "On Surface Variant",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0268 287.98)",
+          "oklch(27% 0.0268 287.98)",
+          "oklch(39% 0.0268 287.98)",
+          "oklch(51% 0.0268 287.98)",
+          "oklch(63% 0.0268 287.98)",
+          "oklch(75% 0.0268 287.98)",
+          "oklch(85% 0.0268 287.98)",
+          "oklch(95% 0.0268 287.98)"
+        ]
+      },
+      "error-container": {
+        "displayName": "Error Container",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.0418 25.23)",
+          "oklch(27% 0.0418 25.23)",
+          "oklch(39% 0.0418 25.23)",
+          "oklch(51% 0.0418 25.23)",
+          "oklch(63% 0.0418 25.23)",
+          "oklch(75% 0.0418 25.23)",
+          "oklch(85% 0.0418 25.23)",
+          "oklch(95% 0.0418 25.23)"
+        ]
+      },
+      "on-error-container": {
+        "displayName": "On Error Container",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.1702 27.38)",
+          "oklch(27% 0.1702 27.38)",
+          "oklch(39% 0.1702 27.38)",
+          "oklch(51% 0.1702 27.38)",
+          "oklch(63% 0.1702 27.38)",
+          "oklch(75% 0.1702 27.38)",
+          "oklch(85% 0.1702 27.38)",
+          "oklch(95% 0.1702 27.38)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Page Heading",
+        "purpose": "Shared responsive page heading."
+      },
+      "title": {
+        "displayName": "Card Title",
+        "purpose": "Shared standard panel heading."
+      },
+      "body": {
+        "displayName": "Shared Family",
+        "purpose": "Body size varies by component; no universal size is asserted."
+      },
+      "label": {
+        "displayName": "Button Label",
+        "purpose": "Shared button text; navigation has its own compact scale."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sm",
+        "value": "0 1px 3px rgba(19, 27, 46, 0.05)",
+        "purpose": "Quiet outlined controls."
+      },
+      {
+        "name": "md",
+        "value": "0 4px 20px -2px rgba(79, 70, 229, 0.08)",
+        "purpose": "Standard cards and widgets."
+      },
+      {
+        "name": "lg",
+        "value": "0 10px 28px -4px rgba(79, 70, 229, 0.12)",
+        "purpose": "Large search surfaces and KPI hover."
+      },
+      {
+        "name": "xl",
+        "value": "0 20px 36px -8px rgba(79, 70, 229, 0.16)",
+        "purpose": "Drawer and search-card hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "180ms ease",
+        "purpose": "Shared controls and nested content."
+      },
+      {
+        "name": "kpi",
+        "value": "200ms ease",
+        "purpose": "KPI transform and shadow."
+      },
+      {
+        "name": "search-card",
+        "value": "220ms ease",
+        "purpose": "Search-card hover."
+      },
+      {
+        "name": "progress",
+        "value": "600ms ease",
+        "purpose": "Progress width."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce)",
+        "purpose": "Disable scoped animations and transitions; use automatic scroll behavior."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "desktop-grid",
+        "value": "1024px"
+      },
+      {
+        "name": "header-menu",
+        "value": "1100px"
+      }
+    ],
+    "focus": {
+      "outline": "3px solid #4f46e5",
+      "outlineOffset": "3px",
+      "fieldRing": "0 0 0 3px rgba(79, 70, 229, 0.15)"
+    },
+    "notCanonized": [
+      "Existing eyebrow/kicker treatments are not reusable system rules.",
+      "Pre-existing root DESIGN.md blue/Nunito guidance remains untouched.",
+      "Missing PRODUCT.md is not recreated."
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main Tutor action, with the shared keyboard focus and disabled state.",
+      "html": "<button class=\"ds-btn-primary\">Save changes</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.65rem 1.25rem;border:1px solid transparent;border-radius:9999px;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:.875rem;font-weight:700;background:#3525cd;color:#ffffff;cursor:pointer;text-decoration:none;transition:all 180ms ease;box-shadow:0 4px 14px rgba(53,37,205,.25);}.ds-btn-primary:hover{background:#2c1eb5;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}.ds-btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}@media(prefers-reduced-motion:reduce){.ds-btn-primary{transition:none}}.ds-btn-primary:hover{box-shadow:0 6px 18px rgba(53,37,205,.32)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action on a lavender pill.",
+      "html": "<button class=\"ds-btn-secondary\">View all</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.65rem 1.25rem;border:1px solid transparent;border-radius:9999px;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:.875rem;font-weight:700;background:#e2e7ff;color:#3525cd;cursor:pointer;text-decoration:none;transition:all 180ms ease;}.ds-btn-secondary:hover{background:#dae2fd;transform:translateY(-1px)}.ds-btn-secondary:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}.ds-btn-secondary:disabled{opacity:.6;cursor:not-allowed;transform:none}@media(prefers-reduced-motion:reduce){.ds-btn-secondary{transition:none}}"
+    },
+    {
+      "name": "White Button",
+      "kind": "button",
+      "refersTo": "button-white",
+      "description": "Quiet outlined action on a white pill.",
+      "html": "<button class=\"ds-btn-white\">View profile</button>",
+      "css": ".ds-btn-white{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.65rem 1.25rem;border:1px solid transparent;border-radius:9999px;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:.875rem;font-weight:700;background:#ffffff;color:#3525cd;cursor:pointer;text-decoration:none;transition:all 180ms ease;border-color:#c7c4d8;box-shadow:0 1px 3px rgba(19,27,46,.05);}.ds-btn-white:hover{background:#f2f3ff;transform:translateY(-1px)}.ds-btn-white:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}.ds-btn-white:disabled{opacity:.6;cursor:not-allowed;transform:none}@media(prefers-reduced-motion:reduce){.ds-btn-white{transition:none}}"
+    },
+    {
+      "name": "Tutor Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Shared lavender field and its observed focus treatment.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-tutor-name\">Name</label><input class=\"ds-field\" id=\"ds-tutor-name\" placeholder=\"Tutor name\">",
+      "css": ".ds-field-label{display:block;margin-bottom:.35rem;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:.85rem;font-weight:700;color:#131b2e}.ds-field{width:100%;padding:.75rem 1rem;border-radius:16px;background:#f2f3ff;border:1px solid #e2e7ff;color:#131b2e;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:.875rem;transition:all 180ms ease}.ds-field:focus{background:#fff;border-color:#3525cd;box-shadow:0 0 0 3px rgba(79,70,229,.15)}.ds-field:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-field{transition:none}}"
+    },
+    {
+      "name": "Tutor Navigation",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Final compact desktop text pills with active, hover and focus treatments.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Tutor navigation\"><a href=\"#dashboard\" aria-current=\"page\">Dashboard</a><a href=\"#classes\">Classes</a></nav>",
+      "css": ".ds-nav{display:flex;gap:.2rem;padding:.25rem .35rem}.ds-nav a{padding:8px 10px;border-radius:9999px;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:12px;font-weight:600;text-decoration:none;color:#464555;transition:all 180ms ease}.ds-nav a:hover{background:#eaedff;color:#131b2e}.ds-nav a[aria-current=page]{background:#f2f3ff;color:#3525cd}.ds-nav a:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-nav a{transition:none}}"
+    },
+    {
+      "name": "Primary Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-primary",
+      "description": "Non-interactive status information; no hover action is implied.",
+      "html": "<span class=\"ds-badge\">Teaching</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .65rem;border-radius:9999px;font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:.75rem;font-weight:700;background:#e2dfff;color:#3323cc}"
+    },
+    {
+      "name": "Tutor Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White operational panel with lavender border and medium diffuse shadow.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-card-title\">Upcoming lessons</h2><p class=\"ds-card-description\">Review your teaching schedule.</p></section>",
+      "css": ".ds-card{padding:1.5rem;border-radius:32px;background:#fff;border:1px solid rgba(226,231,255,.7);box-shadow:0 4px 20px -2px rgba(79,70,229,.08);font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#131b2e}.ds-card-title{font-size:1.15rem;font-weight:700;margin:0}.ds-card-description{font-size:.8rem;color:#464555;margin:0}@media(max-width:640px){.ds-card{padding:1.15rem;border-radius:20px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Organic Modern Tutor workspace",
+    "overview": "The Tutor workspace uses a pale lavender canvas, white rounded surfaces and concentrated indigo actions. Plus Jakarta Sans gives headings, controls and dense teaching information one consistent voice; amber and green distinguish supporting status information.\n\nThis is a scoped record of the implemented React, JavaScript, CSS and Vite browser demo. It applies to Tutor pages and the Tutor branch of messages. The separate Learner, Admin and Auth surfaces keep their own systems.",
+    "keyCharacteristics": [
+      "Lavender tonal layering with indigo actions.",
+      "Rounded panels and pill controls.",
+      "Compact operational content with responsive column changes.",
+      "Visible keyboard focus and reduced-motion support."
+    ],
+    "rules": [
+      {
+        "name": "The Scoped World Rule",
+        "body": "Apply this palette and type stack within the Tutor workspace; keep other role shells independent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shared Voice Rule",
+        "body": "Use the shipped Plus Jakarta Sans stack for Tutor headings, body copy and controls.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Layer Rule",
+        "body": "Separate panels through lavender tone, fine borders and diffuse shadows; keep hover lifts small.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reuse the scoped Tutor tokens and shipped components before adding another variant.",
+      "Do retain keyboard focus, disabled-state feedback and reduced-motion behavior.",
+      "Do adapt dense desktop columns to the existing narrow-screen stacks and message navigation.",
+      "Do preserve clear local-demo labels on wallet, profile and messaging capabilities."
+    ],
+    "donts": [
+      "Don't apply this scoped system to Learner, Admin or Auth without a separate approved change.",
+      "Don't infer live billing, KYC, bank, grading, coordinates or realtime behavior from a styled demo.",
+      "Don't treat a reference download or this design record as proof of pixel-perfect parity or production readiness."
+    ]
+  }
+}

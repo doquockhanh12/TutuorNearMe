@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -24,9 +25,12 @@ import {
 } from 'lucide-react';
 
 import Avatar from '../../components/Avatar.jsx';
+import ApiPagination from '../../components/ApiPagination.jsx';
 import Brand from '../../components/Brand.jsx';
 
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { isApiMode } from '../../api/mode.js';
+import { learnerRead, learnerPage, mapTutor } from '../../api/learner.js';
 
 import ProfileCalendar from './ProfileCalendar.jsx';
 import ProfileChoices from './ProfileChoices.jsx';
@@ -52,7 +56,32 @@ export default function TutorProfilePage() {
   const domain = useDemoDomain();
   const tutors = domain.profiles || [];
   const reviews = domain.reviews || [];
+  const [liveTutor, setLiveTutor] = useState(null);
+  const [detailError, setDetailError] = useState('');
+  const [liveReviews, setLiveReviews] = useState([]);
+  const [reviewsPage, setReviewsPage] = useState(1);
+  const [reviewsMeta, setReviewsMeta] = useState(null);
+  const [reviewsError, setReviewsError] = useState('');
+  const [detailLoading, setDetailLoading] = useState(isApiMode());
+  useEffect(() => {
+    if (!isApiMode()) return;
+    let active = true;
+    setLiveTutor(null); setLiveReviews([]); setReviewsPage(1); setReviewsMeta(null); setReviewsError(''); setDetailError(''); setDetailLoading(true);
+    learnerRead(`/tutors/${encodeURIComponent(id)}`).then(row => { if (active) setLiveTutor(mapTutor(row)); })
+      .catch(error => { if (active) setDetailError(error.status === 403 ? 'Cần xác minh danh tính trước khi xem hồ sơ chi tiết và lịch rảnh.' : error.message); })
+      .finally(() => { if (active) setDetailLoading(false); });
+    return () => { active = false; };
+  }, [id]);
 
+  useEffect(() => {
+    if (!isApiMode() || liveTutor?.id !== id) return;
+    let active = true;
+    setLiveReviews([]); setReviewsError('');
+    learnerPage(`/tutors/${encodeURIComponent(id)}/reviews`, { page: reviewsPage, limit: 20 }).then(result => {
+      if (active) { setLiveReviews(result.data.map(record => ({ ...record, tutorId: id, moderationStatus: 'approved', visibility: 'public', date: record.created_at }))); setReviewsMeta(result.meta); }
+    }).catch(error => { if (active) setReviewsError(error.message); });
+    return () => { active = false; };
+  }, [id, liveTutor?.id, reviewsPage]);
   const { hash } =
     useLocation();
 
@@ -75,8 +104,7 @@ export default function TutorProfilePage() {
     }
   }, [id, hash]);
 
-  const rawTutor =
-    tutors.find(
+  const rawTutor = isApiMode() ? liveTutor : tutors.find(
       (item) =>
         item.id === id
     );
@@ -107,17 +135,17 @@ export default function TutorProfilePage() {
           <ProfileContent
             key={id}
             tutor={tutor}
-            reviews={reviews}
+            reviews={isApiMode() ? liveReviews : reviews}
+            reviewsMeta={reviewsMeta} reviewsError={reviewsError} onReviewPage={setReviewsPage}
           />
         ) : (
           <section className="learner-empty">
             <h1>
-              Không tìm thấy gia sư
+              {detailLoading ? 'Đang tải hồ sơ gia sư' : detailError ? 'Chưa thể xem hồ sơ' : 'Không tìm thấy gia sư'}
             </h1>
 
             <p>
-              Hồ sơ này không có trong
-              dữ liệu minh họa.
+              {detailError || (isApiMode() ? 'Máy chủ chưa trả về hồ sơ này.' : 'Hồ sơ này không có trong dữ liệu minh họa.')}
             </p>
 
             <Link
@@ -150,10 +178,15 @@ export default function TutorProfilePage() {
 }
 
 function ProfileContent({
-  tutor,
-  reviews: propReviews,
+  tutor: incomingTutor,
+  reviews: propReviews, reviewsMeta, reviewsError, onReviewPage,
 }) {
   const domain = useDemoDomain();
+  const [offeringId, setOfferingId] = useState(incomingTutor.offerings?.[0]?.id || '');
+  const selectedOffering = incomingTutor.offerings?.find(item => item.id === offeringId);
+  const tutor = isApiMode() && selectedOffering ? { ...incomingTutor, selectedOffering,
+    subjects: [selectedOffering.subject], levels: selectedOffering.levels, formats: selectedOffering.formats,
+    price: Number(selectedOffering.feePerSessionMinor), sessionMinutes: selectedOffering.sessionMinutes } : incomingTutor;
   const reviews = propReviews || domain.reviews || [];
 
   const visibleReviews = useMemo(() => {
@@ -191,7 +224,7 @@ function ProfileContent({
     selection,
     setSelection,
   ] = useState(() => ({
-    subjects: [
+    subjects: isApiMode() && selectedOffering ? [selectedOffering.subject] : [
       ...new Set(
         params
           .getAll('subject')
@@ -203,9 +236,9 @@ function ProfileContent({
       ),
     ],
 
-    levels: [],
+    levels: isApiMode() ? selectedOffering?.levels || [] : [],
     proposals: [],
-    formats: [],
+    formats: isApiMode() ? selectedOffering?.formats.slice(0, 1) || [] : [],
     areas: [],
   }));
 
@@ -217,7 +250,7 @@ function ProfileContent({
       (current) => ({
         ...current,
 
-        [key]:
+        [key]: isApiMode() && key === 'formats' ? (current.formats.includes(value) ? [] : [value]) :
           current[
             key
           ].includes(value)
@@ -248,10 +281,11 @@ function ProfileContent({
     );
 
   const {
-    sessionMinutes,
+    sessionMinutes: profileSessionMinutes,
   } = usePublicTutorSchedule(
     tutor
   );
+  const sessionMinutes = selectedOffering?.sessionMinutes || profileSessionMinutes;
 
   const profile = tutor;
 
@@ -270,8 +304,7 @@ function ProfileContent({
 
   const locationInvalid =
     Boolean(
-      validationErrors.formats ||
-        validationErrors.areas
+      validationErrors.formats
     );
 
   return (
@@ -280,9 +313,9 @@ function ProfileContent({
       <ShieldAlert size={23} aria-hidden="true" />
       <div>
         <strong>Xác minh danh tính trước khi kết nối</strong>
-        <p>Hồ sơ chi tiết, lịch rảnh và gửi yêu cầu trên hệ thống thật cần trạng thái xác minh từ máy chủ. Trang này chỉ là môi trường DEMO; thông tin trong trình duyệt không chứng minh danh tính.</p>
+        <p>Hồ sơ chi tiết, lịch rảnh và gửi yêu cầu trên hệ thống thật cần trạng thái xác minh từ máy chủ. {isApiMode() ? 'Quyền truy cập được máy chủ kiểm tra. Trạng thái KYC của môi trường local là test fixture, không chứng minh provider CCCD hoạt động.' : 'Trang này chỉ là môi trường DEMO; thông tin trong trình duyệt không chứng minh danh tính.'}</p>
       </div>
-      <span>DEMO</span>
+      <span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span>
     </section>
     <div className="tutor-profile-layout">
       <div className="tutor-profile-main">
@@ -332,7 +365,7 @@ function ProfileContent({
 
                 {' · '}
                 {ratingSummary.reviewCount}{' '}
-                đánh giá
+                {isApiMode() ? 'đánh giá trong trang' : 'đánh giá'}
               </span>
             ) : (
               <span className="profile-rating">Chưa có đánh giá</span>
@@ -341,7 +374,7 @@ function ProfileContent({
 
           <div className="profile-identity__action">
             <strong>
-              {new Intl.NumberFormat(
+              {isApiMode() ? selectedOffering?.feePerSessionMinor ? BigInt(selectedOffering.feePerSessionMinor).toLocaleString('vi-VN') : 'Chưa có học phí công bố' : new Intl.NumberFormat(
                 'vi-VN'
               ).format(
                 tutor.price
@@ -449,9 +482,15 @@ function ProfileContent({
             lựa chọn tự thêm vào form gửi
             yêu cầu.
           </p>
+          {isApiMode() && <label>Lớp học gia sư công bố<select aria-label="Lớp học gia sư công bố" value={offeringId} onChange={event => {
+            const offering = incomingTutor.offerings.find(item => item.id === event.target.value);
+            setOfferingId(event.target.value);
+            setSelection(current => ({ ...current, subjects: offering ? [offering.subject] : [], levels: offering?.levels || [], formats: offering?.formats.slice(0, 1) || [], proposals: [] }));
+          }}>{incomingTutor.offerings.map(item => <option key={item.id} value={item.id}>{item.title} · {item.sessionMinutes} phút · {BigInt(item.feePerSessionMinor).toLocaleString('vi-VN')} đ</option>)}</select></label>}
 
           <ProfileChoices
             title="Môn học"
+            disabled={isApiMode()}
             options={
               tutor.subjects
             }
@@ -470,6 +509,7 @@ function ProfileContent({
 
           <ProfileChoices
             title="Cấp độ *"
+            disabled={isApiMode()}
             options={
               profile.levels
             }
@@ -534,7 +574,7 @@ function ProfileContent({
             <MapPin
               size={21}
             />
-            Khu vực & hình thức dạy
+            Hình thức dạy
           </h2>
 
           <ProfileChoices
@@ -555,23 +595,11 @@ function ProfileContent({
             }
           />
 
-          <ProfileChoices
-            title="Khu vực học"
-            options={
-              profile.areas
-            }
-            selected={
-              selection.areas
-            }
-            onToggle={(
-              value
-            ) =>
-              toggleChoice(
-                'areas',
-                value
-              )
-            }
-          />
+          <div className="profile-distance-note">
+            <MapPin size={16} aria-hidden="true" />
+            <span>{isApiMode() ? 'API chưa cung cấp tọa độ hoặc khoảng cách' : 'Cách vị trí của bạn 15km'}</span>
+            <span className="profile-hidden-location" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>{profile.location || profile.areas?.join(', ')}</span>
+          </div>
 
           <p>
             Có thể chọn nhiều phương án
@@ -580,25 +608,6 @@ function ProfileContent({
             hồi.
           </p>
         </section>
-      </div>
-
-      <aside className="tutor-profile-aside">
-        <TutorRequestForm
-          tutor={tutor}
-          sessionMinutes={sessionMinutes}
-          selection={
-            selection
-          }
-          onToggle={
-            toggleChoice
-          }
-          onRemoveRange={
-            removeRange
-          }
-          onValidationErrors={
-            setValidationErrors
-          }
-        />
 
         <section className="profile-reviews" id="profile-reviews">
           <h2>
@@ -606,9 +615,11 @@ function ProfileContent({
           </h2>
 
           <p className="profile-reviews__note">
-            Nhận xét minh họa cho giao diện.
+            {isApiMode() ? 'Nhận xét đã được duyệt trong trang hiện tại do API trả về.' : 'Nhận xét minh họa cho giao diện.'}
           </p>
 
+          {isApiMode() && reviewsError && <p role="alert">{reviewsError}</p>}
+          {isApiMode() && <ApiPagination meta={reviewsMeta} onPageChange={onReviewPage} label="Đánh giá gia sư" />}
           {visibleReviews.length === 0 ? (
             <p className="profile-reviews__note" style={{ fontStyle: 'italic', marginTop: 'var(--space-2)' }}>
               Chưa có đánh giá nào cho gia sư này.
@@ -655,6 +666,25 @@ function ProfileContent({
             })
           )}
         </section>
+      </div>
+
+      <aside className="tutor-profile-aside">
+        <TutorRequestForm
+          tutor={tutor}
+          sessionMinutes={sessionMinutes}
+          selection={
+            selection
+          }
+          onToggle={
+            toggleChoice
+          }
+          onRemoveRange={
+            removeRange
+          }
+          onValidationErrors={
+            setValidationErrors
+          }
+        />
       </aside>
     </div>
     </>

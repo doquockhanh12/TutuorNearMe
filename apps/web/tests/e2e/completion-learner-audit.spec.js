@@ -48,24 +48,22 @@ test('UI-COMP-L02 unauthenticated visitor cannot read private seeded chat', asyn
 test('UI-COMP-L02 learner schedule only shows owned lesson IDs, not unowned history', async ({page}) => {
   await setup(page);
   await page.goto('/learner/schedule');
-  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
   const ownedCount=seed().lessons.filter(l=>l.learnerId==='demo-learner').length;
-  await expect(page.locator('.lesson-card')).toHaveCount(ownedCount);
+  await expect(page.locator('.stitch-schedule-metrics strong').nth(2)).toHaveText(String(ownedCount));
 });
 
 test('UI-COMP-L03 completed lesson cannot be cancelled by learner', async ({page}) => {
   await setup(page); await page.goto('/learner/schedule');
-  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
-  await page.getByRole('button', {name:/Đã hoàn thành/}).click();
-  await page.getByRole('button', {name:'Chi tiết & Hủy lịch'}).first().click();
+  await page.getByRole('button', {name:'Tuần trước'}).click();
+  await page.locator('.weekly-timeline-block.lesson').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', {name:'Hủy buổi học này'})).toHaveCount(0);
 });
 
 test('UI-COMP-L04 refund without linked escrow never consumes unrelated class escrow', async ({page}) => {
   await setup(page); await page.goto('/learner/schedule');
-  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
-  await page.getByRole('button', {name:'Chi tiết & Hủy lịch'}).first().click();
+  await page.getByRole('button', {name:'Tuần trước'}).click();
+  await page.locator('.weekly-timeline-block.lesson').first().click();
   const before=await stateOf(page);
   await page.getByLabel('Lý do yêu cầu hoàn tiền').selectOption('Gia sư vắng mặt');
   await page.getByRole('button', {name:'Yêu cầu Hoàn tiền 100% vì Sự cố'}).click();
@@ -103,8 +101,8 @@ test('UI-COMP-L06 paid offer produces linked shared lessons visible to Tutor', a
 
 test('UI-COMP-L07 lesson modal supports keyboard Escape and focus return', async ({page}) => {
   await setup(page);await page.goto('/learner/schedule');
-  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
-  const trigger=page.getByRole('button',{name:'Chi tiết & Hủy lịch'}).first();
+  await page.getByRole('button', {name:'Tuần trước'}).click();
+  const trigger=page.locator('.weekly-timeline-block-content').first();
   await trigger.click();await expect(page.getByRole('dialog')).toBeVisible();
   await expect.poll(()=>page.getByRole('dialog').evaluate(el=>el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -162,8 +160,8 @@ test('UI-COMP-L12 mobile post-class Next control stays entirely inside form', as
 test('UI-COMP-L13 background chat cannot overlap and intercept a lesson dialog', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await setup(page);await page.goto('/learner/schedule');
-  await page.getByRole('button', {name:'Danh sách',exact:true}).click();
-  await page.getByRole('button',{name:'Chi tiết & Hủy lịch'}).first().click();
+  await page.getByRole('button', {name:'Tuần trước'}).click();
+  await page.locator('.weekly-timeline-block.lesson').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   const intercepts=await page.locator('button[aria-label="Mở cửa sổ trò chuyện"]').evaluate(button=>{
     const r=button.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
@@ -181,4 +179,24 @@ test('UI-COMP-L14 mobile tutor profile CTA remains fully inside its card', async
   const card=page.locator('#tutor-card-mai-anh');
   const cardBox=await card.boundingBox();const linkBox=await card.getByRole('link',{name:'Xem hồ sơ'}).boundingBox();
   expect(linkBox.x+linkBox.width,'Profile CTA must not clip inside narrow split-list').toBeLessThanOrEqual(cardBox.x+cardBox.width);
+});
+
+test('UI-COMP-L15 learner profile full name is non-editable, shortcut bar is removed, and contact change requires OTP verification', async ({page}) => {
+  await setup(page);await page.goto('/learner/dashboard');
+  await expect(page.locator('.learner-dashboard-shortcuts')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  const nameInput = page.getByLabel('Họ và tên');
+  await expect(nameInput).toBeDisabled();
+  await page.getByLabel('Email *').fill('minhanh.new@example.com');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByText('minhanh.new@example.com')).toBeVisible();
+  await page.locator('#verify-otp-input').fill('000000');
+  await page.getByRole('button', { name: 'Xác thực & Lưu thay đổi' }).click();
+  await expect(page.getByRole('alert')).toContainText('Mã xác thực OTP chưa đúng');
+  await page.locator('#verify-otp-input').fill('123456');
+  await page.getByRole('button', { name: 'Xác thực & Lưu thay đổi' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('Đã xác thực và cập nhật thông tin liên hệ thành công!');
+  await expect(page.getByText('minhanh.new@example.com')).toBeVisible();
 });

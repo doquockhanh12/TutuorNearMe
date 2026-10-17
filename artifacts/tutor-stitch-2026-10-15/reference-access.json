@@ -1,0 +1,222 @@
+[
+  {
+    "id": "05ffdabab6ba4f62a8f8cacdd1cbf67b",
+    "title": "Ví Thu Nhập & Đối Soát Học Phí Gia Sư - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/05ffdabab6ba4f62a8f8cacdd1cbf67b.html",
+        "bytes": 42894,
+        "sha256": "542956fcf21009278d3d13ca34464df95d341aaff824f0fbdae9f2bef5200e44"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/05ffdabab6ba4f62a8f8cacdd1cbf67b.png",
+        "bytes": 92309,
+        "sha256": "bad6e1469cc8441ed11a0b6a39cb9f1164d98929908b36f465fc173c46e2735e"
+      }
+    ]
+  },
+  {
+    "id": "15e23f9d9d934840a6020749ee3ed12c",
+    "title": "Quản Lý Lớp Dạy Của Gia Sư - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/15e23f9d9d934840a6020749ee3ed12c.html",
+        "bytes": 64759,
+        "sha256": "a5cac417c13f3418f148554e5c1b75ce927967fb5114d05e440974842a01ccfe"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/15e23f9d9d934840a6020749ee3ed12c.png",
+        "bytes": 68094,
+        "sha256": "f0df1c166e651e96883bebb9669c7d148c5fa061dda80943c924d38362b72cae"
+      }
+    ]
+  },
+  {
+    "id": "2ca5ed60fd774f3d9802c4d46d8188a6",
+    "title": "Thời Khóa Biểu & Quản Lý Lịch Rảnh Gia Sư - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/2ca5ed60fd774f3d9802c4d46d8188a6.html",
+        "bytes": 72900,
+        "sha256": "d5d2d6b670c0682aa7d9ac7e473d41d4b157028916c464c9d5b46c877f82e660"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/2ca5ed60fd774f3d9802c4d46d8188a6.png",
+        "bytes": 77930,
+        "sha256": "72fa624618cc82c5e8777ccf28028e73ceae891f3d2643b5bd239ad3eea6e2ab"
+      }
+    ]
+  },
+  {
+    "id": "866aed5ebb704a1f918d5404a1b5c4a6",
+    "title": "Tìm Lớp Mới Đang Tuyển Gia Sư - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/866aed5ebb704a1f918d5404a1b5c4a6.html",
+        "bytes": 55572,
+        "sha256": "27dce5da87c2dae0a6bd36d41ae1bbc94cac9fc56f71518337bb1b9eb7dd4d1d"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/866aed5ebb704a1f918d5404a1b5c4a6.png",
+        "bytes": 70047,
+        "sha256": "09ae4b08698867573b40062d592f19915612e350cba0f0ddd24aaa9bcdf80d93"
+      }
+    ]
+  },
+  {
+    "id": "65a823f309d54d5399965afb09cd742f",
+    "title": "Tutor Dashboard & Quản Lý Hồ Sơ Cá Nhân - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/65a823f309d54d5399965afb09cd742f.html",
+        "bytes": 52215,
+        "sha256": "3700b18b2f4dc8c795817c87ba3e7508579a6f151b5aff5d596926f1e89296e3"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/65a823f309d54d5399965afb09cd742f.png",
+        "bytes": 38311,
+        "sha256": "81f7517b5d26e7e828b36db14bafcf79f9de0fef9f90ce35ee05e8df25000fda"
+      }
+    ]
+  },
+  {
+    "id": "498c3f90e5dd43748e52aaa5ccfa9b8f",
+    "title": "Hộp Thư Tin Nhắn & Trao Đổi Lớp Học - Cổng Gia Sư TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/498c3f90e5dd43748e52aaa5ccfa9b8f.html",
+        "bytes": 42011,
+        "sha256": "d897e85d7e3b5cee0030b6dae6fd7733756e6a43c80996232fcf3f91f71d626c"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/498c3f90e5dd43748e52aaa5ccfa9b8f.png",
+        "bytes": 70536,
+        "sha256": "1a8c077182962a2d9cd9927371481f3c9f1c5d04e5be6690e8703c0c8cae931c"
+      }
+    ]
+  },
+  {
+    "id": "37e94e1222af44d68513e3aa79a7b6ad",
+    "title": "Tutor Dashboard - Tổng Quan Hoạt Động Gia Sư - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/37e94e1222af44d68513e3aa79a7b6ad.html",
+        "bytes": 48152,
+        "sha256": "ce56cc192d2227b68f0b0988c8d1af52ff96afcde0c8bb2147e024326ea7117d"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/37e94e1222af44d68513e3aa79a7b6ad.png",
+        "bytes": 93978,
+        "sha256": "ceeb0b779761704f457082e5b4f6d074d69f6a9c0da6ad2f34d871d56a18a307"
+      }
+    ]
+  },
+  {
+    "id": "66f84d22b0434ca38e7a303bdf3fa898",
+    "title": "Chi Tiết Lớp Học - Quản Lý & Chấm Bài Tập Về Nhà - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/66f84d22b0434ca38e7a303bdf3fa898.html",
+        "bytes": 61698,
+        "sha256": "af706e788887a0f37e336a2caa8787731f75c998ab0a21953e3595a7b4bffaf7"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/66f84d22b0434ca38e7a303bdf3fa898.png",
+        "bytes": 49783,
+        "sha256": "f031f7df99d1f9425f90252c7d2a004c6371780d040964d0d5bc152e5e07c8d4"
+      }
+    ]
+  },
+  {
+    "id": "dc8420dfd005491a9471799be58163a7",
+    "title": "Quản Lý Hồ Sơ Gia Sư & Danh Sách Lớp Dạy - TutorNearMe",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/dc8420dfd005491a9471799be58163a7.html",
+        "bytes": 71563,
+        "sha256": "1afbc71ecc555b3f2a215e38fc02c51af1f88ee567c5cfea6b15e85f022edcf8"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/dc8420dfd005491a9471799be58163a7.png",
+        "bytes": 36959,
+        "sha256": "97a7040dc5c4e68a28edcb9dcd6e116c5fc3dfe4701f8ea014a5071c51ac6284"
+      }
+    ]
+  },
+  {
+    "id": "d7898bdd0a014566b861d50be60e484b",
+    "title": "Chi Tiết Hồ Sơ Gia Sư - Profile Gốc & Lịch Sử Lớp Học",
+    "files": [
+      {
+        "kind": "html",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/d7898bdd0a014566b861d50be60e484b.html",
+        "bytes": 52825,
+        "sha256": "a92800fbdbe4ddc55b64a4c954f82ceb5eaef1eb0d81fad27c8d798414d48b63"
+      },
+      {
+        "kind": "screenshot",
+        "status": "PASS",
+        "httpStatus": 200,
+        "file": "references/d7898bdd0a014566b861d50be60e484b.png",
+        "bytes": 29710,
+        "sha256": "46cbbc1c3e2b4a5fd9176187a46d0926a9322530fb4d8a50c493e4d3fb6a8624"
+      }
+    ]
+  }
+]

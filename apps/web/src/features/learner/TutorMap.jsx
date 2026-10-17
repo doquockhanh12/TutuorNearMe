@@ -1,7 +1,7 @@
 import { mapTutors } from '../../data/tutorMap.js';
 
 export default function TutorMap({ compact = false, first, second, selectedId, onSelect, showPricePills = false, tutors = mapTutors }) {
-  return <svg className={`tutor-map ${compact ? 'tutor-map--compact' : ''}`} viewBox="0 0 600 440" role={compact ? 'img' : undefined} aria-label="Bản đồ minh họa khu vực gia sư">
+  return <svg className={`tutor-map ${compact ? 'tutor-map--compact' : ''}`} viewBox="0 0 600 440" role={compact ? 'img' : undefined} aria-label="Bản đồ minh họa các địa điểm gia sư">
     <rect width="600" height="440" className="tutor-map__ground" />
     <path d="M320 -20 C250 90 400 160 345 245 S365 360 320 460" className="tutor-map__river" />
     <path d="M-20 105 L620 235 M-20 345 L620 95 M90 -20 L180 460 M460 -20 L430 460 M-20 245 L620 365" className="tutor-map__roads" />

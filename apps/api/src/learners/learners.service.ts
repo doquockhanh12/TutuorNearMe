@@ -28,11 +28,16 @@ export class LearnersService {
         user_addresses: {
           where: { user_id: userId },
           select: { id: true, label: true, address_line: true },
-          orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+          orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+          take: 20,
         },
       },
     });
     if (!user) throw new NotFoundException('Learner profile not found');
+    if (user.default_address_id && !user.user_addresses?.some(row => row.id === user.default_address_id)) {
+      const current = await this.prisma.user_addresses.findFirst({ where: { id: user.default_address_id, user_id: userId }, select: { id: true, label: true, address_line: true } });
+      if (current) user.user_addresses = [current, ...(user.user_addresses || []).slice(0, 19)];
+    }
     return user;
   }
 

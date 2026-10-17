@@ -1,432 +1,182 @@
-import { useState, useMemo } from 'react';
-import { Landmark, ShieldCheck, Check, X, ArrowDownRight, ArrowUpRight, DollarSign, Clock, Search, Wallet } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Landmark, Search, ShieldCheck, Wallet } from 'lucide-react';
 import Badge from '../../components/Badge.jsx';
-import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
-import AdminSlideOver from './AdminSlideOver.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { selectEscrowFinancials, selectFinancialDisputes, issueCategoryLabels } from '../domain/useAdminDomain.js';
 import { formatRecordCount } from './AdminTutorsPage.jsx';
-import { selectEscrowFinancials } from '../domain/useAdminDomain.js';
 
-const TABS = ['Lệnh rút tiền ngân hàng', 'Két Ký quỹ Escrow', 'Sổ cái Dòng tiền'];
+const TABS = ['Tranh chấp tiền', 'Ký quỹ Escrow', 'Nạp / rút tự phục vụ', 'Sổ cái dòng tiền'];
+const card = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, padding: '1.25rem' };
+const cell = { padding: '0.85rem 0.95rem', verticalAlign: 'top' };
+const money = value => Number(value || 0).toLocaleString('vi-VN') + ' đ';
+const dateText = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('vi-VN') : 'Chưa rõ';
+const financialStatus = status => status === 'resolved' ? 'Đã giải quyết'
+  : status === 'dismissed' || status === 'rejected' ? 'Đã đóng'
+    : status === 'in_progress' ? 'Đang xác minh' : 'Mới tiếp nhận';
+const getOwnerName = (domain, accountId) =>
+  domain.users?.find(u => u.id === accountId)?.fullName || accountId || 'Chưa rõ tài khoản';
 
-export default function AdminFinancePage() {
-  const {
-    payoutRequests = [],
-    escrowTransactions = [],
-    wallets = {},
-    processPayout,
-    logAudit,
-  } = useDemoDomain();
+export default function AdminFinancePage() { return isApiMode() ? <AdminApiWorkspace kind="finance" /> : <AdminFinancePageDemo />; }
+function AdminFinancePageDemo() {
+  const domain = useDemoDomain();
+  const { escrowTransactions = [], wallets = {}, payoutRequests = [] } = domain;
+  const [activeTab, setActiveTab] = useState('Tranh chấp tiền');
+  const [search, setSearch] = useState('');
 
-  const [activeTab, setActiveTab] = useState('Lệnh rút tiền ngân hàng');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [rejectingPayout, setRejectingPayout] = useState(null);
-  const [rejectReason, setRejectReason] = useState('');
-  const [feedback, setFeedback] = useState(null);
-
-  // Financial KPIs
   const financials = useMemo(() => selectEscrowFinancials({ escrowTransactions }), [escrowTransactions]);
-  const totalEscrowHeld = financials.held;
-  const totalDisbursedPlatformEarnings = financials.revenue;
-
-  const pendingPayoutsCount = useMemo(() => {
-    return payoutRequests.filter((p) => p.status === 'pending').length;
-  }, [payoutRequests]);
-
-  const handleApprovePayout = (payout) => {
-    processPayout(payout.id, 'approved', 'Đã phê duyệt chuyển trong bản demo; không gửi lệnh ngân hàng thật.');
-    logAudit({
-      actorId: 'demo-admin',
-      actorName: 'Quản trị viên',
-      role: 'admin',
-      action: 'APPROVE_PAYOUT',
-      targetType: 'payout_request',
-      targetId: payout.id,
-      details: `Duyệt lệnh rút ${payout.amount.toLocaleString('vi-VN')} đ cho gia sư ${payout.tutorName} về STK ${payout.accountNumber} (${payout.bankName})`,
-    });
-    setFeedback({
-      type: 'success',
-      message: `Đã phê duyệt lệnh rút ${payout.amount.toLocaleString('vi-VN')} đ cho gia sư ${payout.tutorName}!`,
-    });
-    setTimeout(() => setFeedback(null), 3500);
-  };
-
-  const handleRejectPayoutSubmit = (e) => {
-    e.preventDefault();
-    if (!rejectingPayout) return;
-    const reason = rejectReason.trim() || 'Thông tin số tài khoản hoặc ngân hàng thụ hưởng không chính xác.';
-    processPayout(rejectingPayout.id, 'rejected', reason);
-    logAudit({
-      actorId: 'demo-admin',
-      actorName: 'Quản trị viên',
-      role: 'admin',
-      action: 'REJECT_PAYOUT',
-      targetType: 'payout_request',
-      targetId: rejectingPayout.id,
-      details: `Từ chối lệnh rút tiền ${rejectingPayout.amount.toLocaleString('vi-VN')} đ của gia sư ${rejectingPayout.tutorName}. Lý do: ${reason}`,
-    });
-    setFeedback({
-      type: 'info',
-      message: `Đã từ chối lệnh rút tiền và hoàn trả ${rejectingPayout.amount.toLocaleString('vi-VN')} đ về số dư khả dụng của gia sư.`,
-    });
-    setRejectingPayout(null);
-    setRejectReason('');
-    setTimeout(() => setFeedback(null), 4000);
-  };
-
-  // Aggregate all ledger entries for Tab 3
-  const allLedgerEntries = useMemo(() => {
-    const list = [];
-    Object.entries(wallets).forEach(([accId, w]) => {
-      (w.ledger || []).forEach((item) => {
-        list.push({ ...item, accountId: accId });
-      });
-    });
-    return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  }, [wallets]);
-
-  const matchesSearch = item => !searchQuery.trim() || Object.values(item)
+  const disputes = useMemo(() => selectFinancialDisputes(domain), [domain.issues]);
+  const openDisputes = disputes.filter(issue => !['resolved', 'dismissed', 'rejected'].includes(issue.status));
+  const ledger = useMemo(() => Object.entries(wallets).flatMap(([accountId, wallet]) =>
+    (wallet.ledger || []).map(tx => ({ ...tx, accountId })))
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))), [wallets]);
+  const transfers = useMemo(() => {
+    const entries = ledger.filter(tx => tx.type?.startsWith('deposit_') ||
+      tx.type === 'wallet_withdrawal' || tx.type === 'payout_hold');
+    const coveredPayouts = new Set(entries.map(tx => tx.refId).filter(Boolean));
+    const olderRecords = payoutRequests.filter(p => !coveredPayouts.has(p.id))
+      .map(p => ({ id: p.id, refId: p.id, type: 'wallet_withdrawal',
+        amount: -Number(p.amount || 0), accountId: p.accountId || p.tutorId,
+        status: p.status, createdAt: p.processedAt || p.requestedAt,
+        description: 'Lịch sử rút DEMO cũ; không chứng minh việc chuyển tiền ngân hàng.' }));
+    return [...entries, ...olderRecords].sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  }, [ledger, payoutRequests]);
+  const matchesSearch = row => !search.trim() || Object.values(row)
     .filter(value => typeof value === 'string' || typeof value === 'number')
-    .join(' ').toLocaleLowerCase('vi-VN').includes(searchQuery.trim().toLocaleLowerCase('vi-VN'));
-  const visiblePayouts = payoutRequests.filter(matchesSearch);
-  const visibleEscrow = escrowTransactions.filter(matchesSearch);
-  const visibleLedger = allLedgerEntries.filter(matchesSearch);
+    .join(' ').toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi'));
+  const shownDisputes = disputes.filter(matchesSearch);
+  const shownEscrow = escrowTransactions.filter(matchesSearch);
+  const shownTransfers = transfers.filter(matchesSearch);
+  const shownLedger = ledger.filter(matchesSearch);
 
-  return (
-    <AdminShell title="Quản trị Dòng tiền Ký quỹ & Rút tiền">
-      <div className="admin-page-container">
-        <div className="admin-page-header">
-          <div>
-            <h1 className="admin-page-title">Quản trị Tài chính, Ký quỹ Escrow & Phê duyệt Rút tiền</h1>
-            <p className="admin-page-subtitle">
-              Giám sát ký quỹ và phê duyệt rút tiền trong bản demo. Không có bảo hiểm tiền cọc hoặc chuyển khoản ngân hàng thật.
-            </p>
-          </div>
+  return <AdminShell title="Tài chính & tranh chấp Escrow">
+    <div className="admin-page-container">
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Tài chính & tranh chấp Escrow</h1>
+          <p className="admin-page-subtitle">
+            Người dùng chủ động nạp và rút số dư khả dụng, không cần Admin phê duyệt từng giao dịch.
+            Admin chỉ can thiệp với tranh chấp, khiếu nại hoặc nghi vấn tài chính cần xác minh.
+          </p>
         </div>
-
-        {feedback && (
-          <div className={`admin-feedback-banner ${feedback.type === 'success' ? 'is-success' : 'is-info'}`} style={{ marginBottom: '1.25rem', padding: '0.85rem 1rem', borderRadius: '8px', background: feedback.type === 'success' ? '#ECFDF5' : '#EFF6FF', color: feedback.type === 'success' ? '#065F46' : '#1E40AF', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
-            <Check size={18} />
-            <span>{feedback.message}</span>
-          </div>
-        )}
-
-        {/* 3 KPI Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-          <div className="admin-stat-card" style={{ background: '#fff', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '10px', background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706' }}>
-              <ShieldCheck size={26} />
-            </div>
-            <div>
-              <small style={{ color: '#64748B', fontWeight: 600 }}>Tiền cọc đang giữ trong Két Escrow</small>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0F172A' }}>
-                {totalEscrowHeld.toLocaleString('vi-VN')} đ
-              </div>
-            </div>
-          </div>
-
-          <div className="admin-stat-card" style={{ background: '#fff', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '10px', background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10B981' }}>
-              <DollarSign size={26} />
-            </div>
-            <div>
-              <small style={{ color: '#64748B', fontWeight: 600 }}>Doanh thu phí sàn tích lũy</small>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0F172A' }}>
-                {totalDisbursedPlatformEarnings.toLocaleString('vi-VN')} đ
-              </div>
-            </div>
-          </div>
-
-          <div className="admin-stat-card" style={{ background: '#fff', borderRadius: '12px', padding: '1.25rem', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '10px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB' }}>
-              <Landmark size={26} />
-            </div>
-            <div>
-              <small style={{ color: '#64748B', fontWeight: 600 }}>Lệnh rút tiền chờ duyệt</small>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0F172A' }}>
-                {pendingPayoutsCount} lệnh
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="admin-controls-card" style={{ background: '#fff', borderRadius: '12px', padding: '1rem', marginBottom: '1.25rem', border: '1px solid #E2E8F0', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <div className="admin-tabs" style={{ display: 'flex', gap: '0.5rem' }}>
-            {TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={`admin-tab-btn ${activeTab === tab ? 'is-active' : ''}`}
-                onClick={() => setActiveTab(tab)}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: '9999px',
-                  border: activeTab === tab ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                  background: activeTab === tab ? '#2563EB' : '#F8FAFC',
-                  color: activeTab === tab ? '#FFF' : '#475569',
-                  fontWeight: 600,
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                }}
-              >
-                {tab}
-                {tab === 'Lệnh rút tiền ngân hàng' && pendingPayoutsCount > 0 && (
-                  <span style={{ marginLeft: '6px', background: activeTab === tab ? '#FFF' : '#EF4444', color: activeTab === tab ? '#2563EB' : '#FFF', padding: '2px 6px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 700 }}>
-                    {pendingPayoutsCount}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <div className="admin-search-wrap" style={{ position: 'relative', minWidth: '280px' }}>
-            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
-            <input
-              type="text"
-              placeholder="Tìm kiếm tài khoản, mã lệnh..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.5rem 0.75rem 0.5rem 2.25rem',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '0.875rem',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* TAB 1: PAYOUT REQUESTS */}
-        {activeTab === 'Lệnh rút tiền ngân hàng' && (
-          <div>
-            <div style={{ marginBottom: '0.75rem', fontSize: '0.875rem', color: '#64748B', fontWeight: 600 }}>
-              {formatRecordCount(visiblePayouts.length, payoutRequests.length)}
-            </div>
-            <div className="admin-table-container" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflowX: 'auto' }}>
-              <table className="admin-table admin-table--finance-payouts" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-                <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontWeight: 700 }}>
-                    <th style={{ padding: '0.875rem 1rem' }}>Gia sư</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Ngân hàng thụ hưởng</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Số tài khoản & Chủ TK</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Số tiền rút</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Thời gian yêu cầu</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Trạng thái</th>
-                    <th style={{ padding: '0.875rem 1rem', textAlign: 'right' }}>Hành động</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visiblePayouts.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} style={{ padding: '3rem 1rem', textAlign: 'center', color: '#94A3B8' }}>
-                        <Landmark size={36} style={{ margin: '0 auto 0.5rem auto', opacity: 0.5 }} />
-                        <p>Không có lệnh rút tiền nào.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    visiblePayouts.map((p) => (
-                      <tr key={p.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                        <td style={{ padding: '0.875rem 1rem', fontWeight: 600, color: '#0F172A' }}>
-                          {p.tutorName}
-                        </td>
-                        <td style={{ padding: '0.875rem 1rem', color: '#334155' }}>
-                          <strong>{p.bankName}</strong>
-                        </td>
-                        <td style={{ padding: '0.875rem 1rem', color: '#334155' }}>
-                          <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{p.accountNumber}</span>
-                          <small style={{ display: 'block', color: '#64748B' }}>{p.accountHolder}</small>
-                        </td>
-                        <td style={{ padding: '0.875rem 1rem', fontWeight: 800, color: '#0F172A' }}>
-                          {p.amount?.toLocaleString('vi-VN')} đ
-                        </td>
-                        <td style={{ padding: '0.875rem 1rem', color: '#64748B' }}>
-                          {new Date(p.requestedAt).toLocaleString('vi-VN')}
-                        </td>
-                        <td style={{ padding: '0.875rem 1rem' }}>
-                          <Badge tone={p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : 'warning'}>
-                            {p.status === 'approved' ? 'Đã duyệt chuyển' : p.status === 'rejected' ? 'Đã từ chối' : 'Chờ phê duyệt'}
-                          </Badge>
-                        </td>
-                        <td style={{ padding: '0.875rem 1rem', textAlign: 'right' }}>
-                          {p.status === 'pending' ? (
-                            <div className="admin-finance-actions">
-                              <Button
-                                size="sm"
-                                variant="primary"
-                                icon={Check}
-                                onClick={() => handleApprovePayout(p)}
-                              >
-                                Duyệt chuyển
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="danger"
-                                icon={X}
-                                onClick={() => setRejectingPayout(p)}
-                              >
-                                Từ chối
-                              </Button>
-                            </div>
-                          ) : (
-                            <small style={{ color: '#64748B' }}>{p.adminNote || 'Đã đối soát'}</small>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: ESCROW TRANSACTIONS */}
-        {activeTab === 'Két Ký quỹ Escrow' && (
-          <div>
-            <div style={{ marginBottom: '0.75rem', fontSize: '0.875rem', color: '#64748B', fontWeight: 600 }}>
-              {formatRecordCount(visibleEscrow.length, escrowTransactions.length)}
-            </div>
-            <div className="admin-table-container" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflowX: 'auto' }}>
-              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-                <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontWeight: 700 }}>
-                    <th style={{ padding: '0.875rem 1rem' }}>Mã Escrow</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Môn học & Nội dung</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Học viên đặt cọc</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Gia sư thụ hưởng</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Số tiền cọc</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Trạng thái két</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Thời gian giữ cọc</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {!visibleEscrow.length && <tr><td colSpan={7} className="admin-table__empty">Không có giao dịch ký quỹ phù hợp.</td></tr>}
-                  {visibleEscrow.map((e) => (
-                    <tr key={e.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '0.875rem 1rem', fontFamily: 'monospace', fontWeight: 600, color: '#2563EB' }}>
-                        {e.id}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', fontWeight: 600, color: '#0F172A' }}>
-                        {e.subject || 'Lớp học kèm'}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', color: '#334155' }}>
-                        {e.learnerId}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', color: '#334155' }}>
-                        {e.tutorId}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', fontWeight: 800, color: '#0F172A' }}>
-                          {e.amount?.toLocaleString('vi-VN')} đ
-                          {e.status === 'held' && e.settlements?.length > 0 && <small style={{ display: 'block' }}>Còn giữ: {Math.max(0, e.amount - e.settlements.reduce((sum, s) => sum + s.amount, 0)).toLocaleString('vi-VN')} đ</small>}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem' }}>
-                        <Badge tone={e.status === 'held' ? 'warning' : e.status === 'disbursed' ? 'success' : 'neutral'}>
-                          {e.status === 'held' ? 'Đang tạm giữ' : e.status === 'disbursed' ? 'Đã giải ngân' : e.status === 'partially_refunded' ? 'Đã hoàn cọc một phần' : 'Đã hoàn cọc'}
-                        </Badge>
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', color: '#64748B' }}>
-                        {new Date(e.heldAt).toLocaleString('vi-VN')}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: LEDGER */}
-        {activeTab === 'Sổ cái Dòng tiền' && (
-          <div>
-            <div style={{ marginBottom: '0.75rem', fontSize: '0.875rem', color: '#64748B', fontWeight: 600 }}>
-              {formatRecordCount(visibleLedger.length, allLedgerEntries.length)}
-            </div>
-            <div className="admin-table-container" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflowX: 'auto' }}>
-              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-                <thead>
-                  <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontWeight: 700 }}>
-                    <th style={{ padding: '0.875rem 1rem' }}>Thời gian</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Tài khoản Ví</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Loại giao dịch</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Biến động số dư</th>
-                    <th style={{ padding: '0.875rem 1rem' }}>Mô tả giao dịch</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {!visibleLedger.length && <tr><td colSpan={6} className="admin-table__empty">Không có dòng tiền phù hợp.</td></tr>}
-                  {visibleLedger.map((l) => (
-                    <tr key={l.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                      <td style={{ padding: '0.875rem 1rem', color: '#64748B', whiteSpace: 'nowrap' }}>
-                        {new Date(l.createdAt).toLocaleString('vi-VN')}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', fontWeight: 600, color: '#0F172A' }}>
-                        {l.accountId}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem' }}>
-                        <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', background: '#F1F5F9', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
-                          {l.type}
-                        </span>
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', fontWeight: 800, color: l.amount > 0 ? '#10B981' : '#EF4444' }}>
-                        {l.amount > 0 ? `+${l.amount.toLocaleString('vi-VN')} đ` : `${l.amount.toLocaleString('vi-VN')} đ`}
-                      </td>
-                      <td style={{ padding: '0.875rem 1rem', color: '#334155' }}>
-                        {l.description}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Modal/SlideOver for Rejecting Payout */}
-        <AdminSlideOver
-          open={Boolean(rejectingPayout)}
-          onClose={() => setRejectingPayout(null)}
-          title="Từ chối Lệnh Rút tiền"
-        >
-          {rejectingPayout && (
-            <form onSubmit={handleRejectPayoutSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ padding: '1rem', background: '#FEF2F2', borderRadius: '8px', border: '1px solid #FEE2E2', color: '#991B1B' }}>
-                <p style={{ margin: 0, fontWeight: 600 }}>
-                  Bạn đang từ chối lệnh rút {rejectingPayout.amount.toLocaleString('vi-VN')} đ của gia sư {rejectingPayout.tutorName}.
-                </p>
-                <small style={{ display: 'block', marginTop: '0.35rem' }}>
-                  Hệ thống sẽ tự động hoàn trả số tiền này về Số dư khả dụng trong ví của gia sư.
-                </small>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                  Lý do từ chối (Gia sư sẽ nhận được thông báo) *
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="Ví dụ: Tên chủ tài khoản không trùng khớp với họ tên hồ sơ gia sư..."
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.9rem' }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
-                <Button type="button" variant="secondary" onClick={() => setRejectingPayout(null)}>
-                  Hủy bỏ
-                </Button>
-                <Button type="submit" variant="danger">
-                  Xác nhận Từ chối & Hoàn tiền
-                </Button>
-              </div>
-            </form>
-          )}
-        </AdminSlideOver>
       </div>
-    </AdminShell>
-  );
+      <div style={{ ...card, background: '#EFF6FF', marginBottom: 18, display: 'flex', gap: 12 }}>
+        <ShieldCheck size={23} color="#1D4ED8" aria-hidden="true"/>
+        <div>
+          <strong style={{ color: '#1E3A8A' }}>Phân quyền tài chính</strong>
+          <p style={{ margin: '6px 0 0', color: '#334155', lineHeight: 1.6 }}>
+            Nạp/rút tiền từ ví là thao tác tự phục vụ. Tiền đang giữ trong Escrow không được rút;
+            hoàn ký quỹ và giải ngân vẫn theo quy tắc của từng buổi học.
+            Bản DEMO chỉ điều chỉnh số dư giả lập, không thực hiện giao dịch ngân hàng thật.
+          </p>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(205px, 1fr))', gap: 14, marginBottom: 20 }}>
+        <section style={card}><span style={{ display: 'flex', gap: 7, color: '#64748B', alignItems: 'center' }}><Landmark size={18}/> Escrow đang giữ</span>
+          <strong style={{ fontSize: '1.5rem', display: 'block', marginTop: 8 }}>{money(financials.held)}</strong></section>
+        <section style={card}><span style={{ display: 'flex', gap: 7, color: '#64748B', alignItems: 'center' }}><Wallet size={18}/> Phí nền tảng đã ghi nhận</span>
+          <strong style={{ fontSize: '1.5rem', display: 'block', marginTop: 8 }}>{money(financials.revenue)}</strong></section>
+        <section style={card}><span style={{ display: 'flex', gap: 7, color: '#64748B', alignItems: 'center' }}><AlertTriangle size={18}/> Tranh chấp tiền cần xử lý</span>
+          <strong style={{ fontSize: '1.5rem', display: 'block', marginTop: 8 }}>{openDisputes.length} vụ việc</strong></section>
+      </div>
+
+      <div style={{ ...card, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, justifyContent: 'space-between', marginBottom: 18 }}>
+        <div className="admin-tabs" role="tablist" aria-label="Các mục tài chính">
+          {TABS.map(tab => <button type="button" key={tab} role="tab" aria-selected={activeTab === tab}
+            className={'admin-tab-btn ' + (activeTab === tab ? 'is-active' : '')}
+            onClick={() => setActiveTab(tab)} style={{ marginRight: 6, marginBottom: 5 }}>
+            {tab}{tab === 'Tranh chấp tiền' && openDisputes.length > 0 ? ' (' + openDisputes.length + ')' : ''}
+          </button>)}
+        </div>
+        <div style={{ position: 'relative', minWidth: 245 }}>
+          <Search size={16} style={{ position: 'absolute', top: 12, left: 12, color: '#64748B' }}/>
+          <input type="search" aria-label="Tìm kiếm dữ liệu tài chính" value={search}
+            placeholder="Mã giao dịch, tài khoản, mô tả..."
+            onChange={event => setSearch(event.target.value)}
+            style={{ width: '100%', padding: '0.65rem 0.65rem 0.65rem 2.3rem', borderRadius: 8, border: '1px solid #CBD5E1' }}/>
+        </div>
+      </div>
+
+      {activeTab === 'Tranh chấp tiền' && <section>
+        <p style={{ color: '#475569', lineHeight: 1.6 }}>
+          Chỉ những hồ sơ tranh chấp học phí, tiền cọc, hoàn tiền hoặc nạp/rút cần đối chiếu mới được chuyển cho Admin.
+          Thao tác kết luận và lưu bằng chứng được thực hiện tại <Link to="/admin/issues">Báo cáo & sự cố</Link>.
+        </p>
+        <p style={{ color: '#64748B' }}>{formatRecordCount(shownDisputes.length, disputes.length)}</p>
+        <div style={{ ...card, overflowX: 'auto', padding: 0 }}>
+          <table className="admin-table" style={{ width: '100%', minWidth: 650 }}>
+            <thead><tr><th style={cell}>Mã vụ việc</th><th style={cell}>Loại tranh chấp</th><th style={cell}>Mô tả</th>
+              <th style={cell}>Trạng thái</th><th style={cell}>Xử lý</th></tr></thead>
+            <tbody>{shownDisputes.map(issue => <tr key={issue.id}>
+              <td style={cell}><strong>{issue.id}</strong><div style={{ color: '#64748B' }}>{dateText(issue.createdAt)}</div></td>
+              <td style={cell}>{issueCategoryLabels[issue.category] || 'Tranh chấp tài chính'}</td>
+              <td style={cell}>{issue.description || issue.title || 'Cần đối chiếu giao dịch'}</td>
+              <td style={cell}><Badge tone={issue.status === 'resolved' ? 'success' : ['dismissed', 'rejected'].includes(issue.status) ? 'neutral' : 'warning'}>{financialStatus(issue.status)}</Badge></td>
+              <td style={cell}><Link to={'/admin/issues?issue=' + encodeURIComponent(issue.id)}>
+                {['resolved', 'dismissed', 'rejected'].includes(issue.status) ? 'Xem kết quả' : 'Xem & xử lý tranh chấp'}</Link></td>
+            </tr>)}{!shownDisputes.length && <tr><td colSpan={5} style={{ ...cell, padding: 30, textAlign: 'center', color: '#64748B' }}>
+              Không có tranh chấp tiền phù hợp.</td></tr>}</tbody>
+          </table>
+        </div>
+      </section>}
+
+      {activeTab === 'Ký quỹ Escrow' && <section>
+        <p style={{ color: '#64748B' }}>{formatRecordCount(shownEscrow.length, escrowTransactions.length)}</p>
+        <div style={{ ...card, overflowX: 'auto', padding: 0 }}><table className="admin-table" style={{ width: '100%', minWidth: 720 }}>
+          <thead><tr><th style={cell}>Mã Escrow</th><th style={cell}>Lớp / môn</th><th style={cell}>Học viên</th>
+            <th style={cell}>Gia sư</th><th style={cell}>Số tiền</th><th style={cell}>Trạng thái</th><th style={cell}>Thời gian</th></tr></thead>
+          <tbody>{shownEscrow.map(e => <tr key={e.id}>
+            <td style={cell}><strong>{e.id}</strong></td><td style={cell}>{e.subject || 'Buổi học'}</td>
+            <td style={cell}>{getOwnerName(domain, e.learnerId)}</td><td style={cell}>{getOwnerName(domain, e.tutorId)}</td>
+            <td style={cell}>{money(e.amount)}</td><td style={cell}><Badge tone={e.status === 'held' ? 'warning' : 'success'}>{
+              e.status === 'held' ? 'Đang giữ' : e.status === 'disbursed' ? 'Đã giải ngân' :
+              e.status === 'partially_refunded' ? 'Hoàn một phần' : 'Đã hoàn'
+            }</Badge></td><td style={cell}>{dateText(e.heldAt)}</td>
+          </tr>)}{!shownEscrow.length && <tr><td colSpan={7} style={{ ...cell, padding: 30, textAlign: 'center' }}>Chưa có giao dịch Escrow phù hợp.</td></tr>}</tbody>
+        </table></div>
+      </section>}
+
+      {activeTab === 'Nạp / rút tự phục vụ' && <section>
+        <p style={{ color: '#475569' }}>Nhật ký đọc-only: Admin không duyệt, từ chối hoặc tạo giao dịch nạp/rút thay người dùng.</p>
+        <p style={{ color: '#64748B' }}>{formatRecordCount(shownTransfers.length, transfers.length)}</p>
+        <div style={{ ...card, overflowX: 'auto', padding: 0 }}><table className="admin-table" style={{ width: '100%', minWidth: 670 }}>
+          <thead><tr><th style={cell}>Thời gian</th><th style={cell}>Người dùng</th>
+            <th style={cell}>Thao tác</th><th style={cell}>Số tiền</th><th style={cell}>Trạng thái</th><th style={cell}>Mã giao dịch</th></tr></thead>
+          <tbody>{shownTransfers.map(tx => <tr key={tx.id}>
+            <td style={cell}>{dateText(tx.createdAt)}</td><td style={cell}>{getOwnerName(domain, tx.accountId)}</td>
+            <td style={cell}>{tx.type.startsWith('deposit_')
+              ? <span><ArrowDownLeft size={15} style={{ display: 'inline' }}/> Nạp</span>
+              : <span><ArrowUpRight size={15} style={{ display: 'inline' }}/> Rút</span>}</td>
+            <td style={cell}><strong>{money(tx.amount)}</strong></td><td style={cell}>
+              <Badge tone={tx.status === 'completed' ? 'success' : 'neutral'}>
+                {tx.status === 'completed' ? 'Đã ghi nhận (DEMO)' : 'Dữ liệu DEMO cũ'}</Badge></td>
+            <td style={cell}><code>{tx.id}</code></td>
+          </tr>)}{!shownTransfers.length && <tr><td colSpan={6} style={{ ...cell, padding: 30, textAlign: 'center' }}>Không có giao dịch nạp/rút phù hợp.</td></tr>}</tbody>
+        </table></div>
+      </section>}
+
+      {activeTab === 'Sổ cái dòng tiền' && <section>
+        <p style={{ color: '#64748B' }}>{formatRecordCount(shownLedger.length, ledger.length)}</p>
+        <div style={{ ...card, overflowX: 'auto', padding: 0 }}><table className="admin-table" style={{ width: '100%', minWidth: 660 }}>
+          <thead><tr><th style={cell}>Thời gian</th><th style={cell}>Tài khoản</th>
+            <th style={cell}>Loại giao dịch</th><th style={cell}>Biến động</th><th style={cell}>Diễn giải</th></tr></thead>
+          <tbody>{shownLedger.map(tx => <tr key={tx.id}>
+            <td style={cell}>{dateText(tx.createdAt)}</td><td style={cell}>{getOwnerName(domain, tx.accountId)}</td>
+            <td style={cell}><code>{tx.type}</code></td><td style={cell}><strong>{money(tx.amount)}</strong></td>
+            <td style={cell}>{tx.description || 'Không có diễn giải'}</td>
+          </tr>)}{!shownLedger.length && <tr><td colSpan={5} style={{ ...cell, padding: 30, textAlign: 'center' }}>Sổ cái không có giao dịch phù hợp.</td></tr>}</tbody>
+        </table></div>
+      </section>}
+
+      <p style={{ marginTop: 20, color: '#64748B', fontSize: '0.85rem', lineHeight: 1.6 }}>
+        Tài chính DEMO là dữ liệu trình duyệt. Chuyển tiền thật cần cổng thanh toán, đối soát ngân hàng,
+        bảo vệ giao dịch trùng lặp và xác thực chủ tài khoản tại backend trước khi đưa vào sử dụng.
+      </p>
+    </div>
+  </AdminShell>;
 }

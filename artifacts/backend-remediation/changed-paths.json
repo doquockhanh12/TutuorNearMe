@@ -1,0 +1,194 @@
+{
+  "note": "Focused remediation ownership manifest, not complete Git status or a claim that every line was newly authored. Prior dirty work preserved; generated tracked build cache retained.",
+  "evidenceDirectory": "artifacts/backend-remediation/",
+  "files": [
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.service.ts",
+      "sha256": "1a0994087198f25bf45b55acbaee58320840ce6c96afcf77c959ef24a4545c2a"
+    },
+    {
+      "path": "apps/api/src/auth/auth-session.service.ts",
+      "sha256": "a3e54aa8afc045647b88fd61bde2579c1320136284faa165d6757a0874497efd"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "sha256": "118d0d34136703fa29f9a0ef60bec99e9e4e8ba2ff680d0d067f73784960c9a5"
+    },
+    {
+      "path": "apps/api/src/auth/supabase-jwt.verifier.ts",
+      "sha256": "7433a91a2bc73a4f0c486c89f45f396bcac7661bacf58b938b1becef09bfd698"
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.service.spec.ts",
+      "sha256": "243f2f247ac5723a26f06d2003d467af956e6b42028702c7a9e5f0df975b0635"
+    },
+    {
+      "path": "apps/api/src/auth/auth-session.service.spec.ts",
+      "sha256": "01f99a33e998a646bf434d09a0f2b221546795fc45ecbe0a731cc7a730ea2ddc"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.spec.ts",
+      "sha256": "33618b339e2630b05acf37d12e8117109f526526c058016efc422a919b2c2673"
+    },
+    {
+      "path": "apps/api/test/supabase-jwt.verifier.spec.ts",
+      "sha256": "551bd2ffafb0f0dede85d6d58eb4ed75d6a3848391eb18657192c82e60c2536d"
+    },
+    {
+      "path": "apps/api/test/api-error.http.spec.ts",
+      "sha256": "c65281180895398644d1d6d4c13570f72dad2e6509fb80d8b0b4117793177cfb"
+    },
+    {
+      "path": "apps/api/test/auth-registry.http.spec.ts",
+      "sha256": "157493598f86bfc3f789a47792f44af5128b6c6a9b65fae5241d6b8302de7082"
+    },
+    {
+      "path": "apps/api/test/auth-local.integration.spec.ts",
+      "sha256": "d22e58dedcdd03ad6576221db6cbfd883b267c86fd4286791f04b9f86fe031e6"
+    },
+    {
+      "path": "apps/api/src/tutors/tutors.service.ts",
+      "sha256": "d8a1d3fd0b70c7735f2d6ee66d7209cfae0ca9c143e9cf2d6b65c016fd8bc609"
+    },
+    {
+      "path": "apps/api/src/tutors/dto/update-tutor-profile.dto.ts",
+      "sha256": "285ddf3e303577e41e9bfecb496460ba4a4ed36a92a3a13ad2adfbd004110234"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-profile-update.spec.ts",
+      "sha256": "01d5abda45193348da4b5b74983cb9c040e3ba50ffa6129d9f21cae2821f7509"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-profile-read.spec.ts",
+      "sha256": "1e05be83f8d61fec0a2ba85b47c1bfffbb3672d2613f56a66e4664b3e62f0c90"
+    },
+    {
+      "path": "apps/api/test/profiles-phase2-availability.spec.ts",
+      "sha256": "390f1b4f7825c576cf16b6aecdb274dcfd76b3ea115aa95ed119b2ab9379880e"
+    },
+    {
+      "path": "apps/api/test/tutor-setup.integration.spec.ts",
+      "sha256": "8a4257b928145f5bcfd61e2235427110912d3a02eee313d83d14c0ec101d1143"
+    },
+    {
+      "path": "apps/api/src/classes/class-tuition.dto.ts",
+      "sha256": "8e62abef95f7f4e8292460b1bd149a48f3a6cfc9ad7755797b0cf96806457aad"
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/tutor-discovery.service.ts",
+      "sha256": "137a559dcad5ad3fda13bbf3890671cefc76c725ca049b0f5e9f419d235cf751"
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/tutor-discovery.service.spec.ts",
+      "sha256": "ec344d77b5e595f260c12bcae61d13650986a2c8c92630befe8f500fb94e150c"
+    },
+    {
+      "path": "apps/api/test/discovery-phase2.http.spec.ts",
+      "sha256": "b70b773a7ba09a745d50f0b13ff0e56232a9c1be5769304953a8ca6be87f459d"
+    },
+    {
+      "path": "apps/api/test/offering-validation.spec.ts",
+      "sha256": "4f40e9a9a2ac1b2caf63b0a80bb064e38b1272903caadbc656ee558aaaa0cae9"
+    },
+    {
+      "path": "apps/api/src/classes/classes.service.ts",
+      "sha256": "b82acf8875ddaef7348c7abad94b9379e99c1240f5cdb13c974cd73f474facc0"
+    },
+    {
+      "path": "apps/api/src/classes/classes.service.spec.ts",
+      "sha256": "1aba6ee2db309c5cfa81327b05d1c7f225f8b405be11c42c26c44cae0470589d"
+    },
+    {
+      "path": "apps/api/src/classes/classes-read.service.ts",
+      "sha256": "f2a392a87c10b9faf97cf8bd8ab334a38ea94d7bcbe4c26ab77a62aaab19f603"
+    },
+    {
+      "path": "apps/api/src/classes/learner-class-cancellation.service.ts",
+      "sha256": "15fa012bb064c01a67dda7997d12308a24464e6d577bbc353846ba08d1d6e3be"
+    },
+    {
+      "path": "apps/api/src/classes/learner-class-cancellation.service.spec.ts",
+      "sha256": "1c82d3674a2dabf0ec92860f93fceabb37b11c8405354ff8045cadad7fcda3e8"
+    },
+    {
+      "path": "apps/api/src/lessons/lessons.service.ts",
+      "sha256": "0e5cc9f7df70cd153b0b31a0dae3bd782548f621ef63f28b1bf3fa7c7cf5c958"
+    },
+    {
+      "path": "apps/api/src/requests/requests.service.ts",
+      "sha256": "0031c09bb974b839917dffbfe55c7c562b8cf6e6348c3e294e3fa454a74111e7"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "sha256": "75b3b4e8c27542e340f3e6d5d57b1bf479af1ff1e0571ff597f18fc9813aeff9"
+    },
+    {
+      "path": "apps/api/src/common/api-error.filter.ts",
+      "sha256": "46129294ff3c478f4f58b34426817aad1b9f8dc805d141c2f9cc12b7c45507ea"
+    },
+    {
+      "path": "apps/api/src/common/http-logging.middleware.ts",
+      "sha256": "93e8eb4ef3d775e2ee494993120a1b743f9f4acdfc1e3637af903e5c3938a611"
+    },
+    {
+      "path": "apps/api/src/common/http-logging.middleware.spec.ts",
+      "sha256": "190788948feb11b5af1d71fa2f1943b277fe79d6511cce5e7a2b77c82e6a3358"
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "sha256": "64f42233dba070c1b1a6cdf6e8931593645dd6dcbb42ba6e213bf753e2589b90"
+    },
+    {
+      "path": "supabase/migrations/20261013170223_production_api_d07_remediation.sql",
+      "sha256": "4a7a93e02b85f3ec3a48835bf1ee586e7449feb69c767d7e61966b9823a946ac"
+    },
+    {
+      "path": "apps/api/test/auth02-local.mjs",
+      "sha256": "8410766c9659f997ef2cd2e0caf19d861935aea116a0a9c1254ef2ff4a232de7"
+    },
+    {
+      "path": "apps/api/test/backend-role.integration.spec.ts",
+      "sha256": "b465001e4b024a063f6d1999c05ef18026b191f2ba34656aa761db394e3cecec"
+    },
+    {
+      "path": "apps/api/test/participant-reads.spec.ts",
+      "sha256": "5e6f0d0e55243d0ebdc0ec9dc640cbab7a700310b89e370fa3a505e81fde43e9"
+    },
+    {
+      "path": "apps/api/test/export-openapi.mjs",
+      "sha256": "57312be9b6d64486a14eacf74b323c1fbb659bdf5de0264643a4d75cc347e645"
+    },
+    {
+      "path": "apps/api/test/openapi-responses.mjs",
+      "sha256": "0037d0be5d8e6b0b6f65164d563a5336a7fb936fd9699e0a5042c24800dfafe7"
+    },
+    {
+      "path": "apps/api/test/openapi.spec.ts",
+      "sha256": "cc428d8588941a53bb9fec4d732cf8243c80d9a6af1546854150b865ee673937"
+    },
+    {
+      "path": "apps/api/test/d07-remediation.integration.spec.ts",
+      "sha256": "b17495de06bca8d070c5bb70c31caf3580fa979e0b4c2edb7213026b936b789e"
+    },
+    {
+      "path": "apps/api/test/bootstrap-remediation.integration.spec.ts",
+      "sha256": "7adb23b1d57ebed9be3b668f89274aab78df0f1ac1cf4f1cc275da480597dea6"
+    },
+    {
+      "path": "docs/api/PRODUCTION_API_REMEDIATION_2026-10-14.md",
+      "sha256": "97bfbd447e1f60d3942577a10ff267edd5b54f4bba26f4cb070ccdfc57326c22"
+    },
+    {
+      "path": "docs/api/PRODUCTION_ENDPOINT_INVENTORY.md",
+      "sha256": "5fb511669a5aff7c9cac6c8a255db82d23ae2e6894b1da52582c90cb65834cee"
+    },
+    {
+      "path": "docs/api/openapi.json",
+      "sha256": "7b25cf42fd8d431c479af20fdd7e5531c4676ed9a7762a3a052d8b2ee8c9e9f6"
+    },
+    {
+      "path": "apps/api/tsconfig.build.tsbuildinfo",
+      "sha256": "c4ae4cf18ddf092bbb85ea5fe9bc50b05393031415a9762f9b3eb3c08d31c54d"
+    }
+  ]
+}

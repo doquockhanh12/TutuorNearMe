@@ -1,5 +1,9 @@
 # Users — API specification
 
+## Implementation record — 2026-10-13
+
+Owned Learner saved-tutor GET/PUT/DELETE now exist; setup/discovery eligibility remains separate from KYC-gated relationship writes. Generic shared profile update is not invented. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P1** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
 Người học/Phụ huynh là cùng một actor `learner`. Không xây quan hệ giám hộ hoặc tài khoản parent riêng theo quyết định mới. `legal_name` và `date_of_birth` đã xác thực CCCD không chỉnh qua profile API.

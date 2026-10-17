@@ -1,5 +1,5 @@
 import { demoReferenceData } from './demoReferenceData.js';
-// Mock content transcribed from reference/figma/tutor/Dashboard.png.
+// Legacy demo dashboard fixture; not an authoritative backend or UI contract.
 const tutor = demoReferenceData.tutorProfiles.find((t) => t.accountId === 'demo-tutor');
 export const dashboardProfile = { name: tutor.name, initials: tutor.initials, city: tutor.location, subjects: tutor.subjects.join(', '), area: tutor.location, fee: new Intl.NumberFormat('vi-VN').format(tutor.price)+'đ/buổi', rating: tutor.rating, reviewCount: tutor.reviews, completion: 85 };
 export const dashboardRequests = demoReferenceData.requests.filter((r) => r.id.startsWith('ref-'));

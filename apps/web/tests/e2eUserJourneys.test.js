@@ -80,7 +80,7 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   assert.equal(prop1.platformFee, 30000, 'Standard 10% platform fee = 30k');
   assert.equal(prop1.netPayout, 270000, 'Tutor 1 net payout = 270k');
 
-  // --- Step 4: Tutor 2 (tutor-thu-trang - Top-Rated 7% fee) submits competitive Proposal ---
+  // --- Step 4: Tutor 2 submits a proposal at the same standard platform fee ---
   const tutor2 = {
     id: 'tutor-thu-trang',
     role: 'tutor',
@@ -98,14 +98,14 @@ test('E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual 
   const prop2Result = submitTutorProposal(state, tutor2, {
     classPostId: postResult.postId,
     proposedFee: 280000,
-    coverNote: 'Em là gia sư Top-Rated đạt giải Nhì Toán quốc gia.',
+    coverNote: 'Em là gia sư có kinh nghiệm luyện thi.',
   });
   assert.ok(prop2Result.proposalId, 'Proposal 2 created');
   state = prop2Result.state;
   const prop2 = state.proposals.find((p) => p.id === prop2Result.proposalId);
   assert.equal(prop2.proposedFee, 280000);
-  assert.equal(prop2.platformFee, 19600, 'Top-Rated 7% fee = 19.6k');
-  assert.equal(prop2.netPayout, 260400, 'Tutor 2 net payout = 260.4k');
+  assert.equal(prop2.platformFee, 28000, 'All tutors pay the standard 10% fee');
+  assert.equal(prop2.netPayout, 252000, 'Tutor 2 net payout = 252k');
 
   // Assert post now has proposalCount = 2
   const updatedPost = state.classPosts.find((cp) => cp.id === postResult.postId);
@@ -249,12 +249,13 @@ test('E2E-J2: Multi-Account Journey 2 – Tutor Safety Shield Tracking, Lesson C
   });
   assert.ok(payoutRes.payoutId, 'Payout request created');
   state = payoutRes.state;
-  assert.equal(state.wallets[tutorId].availableBalance, finalTutorBalance - 250000, 'Tutor balance deducted on withdrawal hold');
+  assert.equal(state.wallets[tutorId].availableBalance, finalTutorBalance - 250000, 'Available balance reduced directly by self-service withdrawal');
 
-  // --- Step 5: Admin approves Payout Request ---
+  // --- Step 5: Self-service withdrawal is already completed; Admin cannot approve it again ---
   state = processPayoutRequest(state, payoutRes.payoutId, 'approved', 'Đã chuyển khoản qua Napas 247');
   const approvedPayout = state.payoutRequests.find((p) => p.id === payoutRes.payoutId);
-  assert.equal(approvedPayout.status, 'approved');
+  assert.equal(approvedPayout.status, 'completed');
+  assert.equal(approvedPayout.transferMode, 'demo_simulation');
 
   // Strict invariant BUG-010 check
   assert.equal(state.requests.length, 9, 'Requests count strictly unchanged');

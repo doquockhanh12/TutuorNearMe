@@ -1,3 +1,5 @@
+import { isApiMode } from '../../api/mode.js';
+import { LiveDomainProvider, useLiveDomain } from './LiveDomainContext.jsx';
 import { saveConfiguredAvailability, sessionDurationAllowed } from './configuration.js';
 import { createContext, useContext, useEffect, useState } from 'react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
@@ -32,8 +34,7 @@ import {
   holdEscrowDeposit,
   disburseEscrowLesson,
   refundEscrowLesson,
-  requestTutorPayout,
-  processPayoutRequest,
+  requestWalletWithdrawal,
   createClassPost,
   updateClassPostStatus,
   moderateClassPost,
@@ -50,12 +51,16 @@ import {
 } from './demoDomain.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
+import { adaptApiIncome } from '../../api/income.js';
 import { submitAppeal, reviewAppeal, submitAppealEvidence as addAppealEvidence } from './appeals.js';
 import { acceptDomainOffer, openDomainConversation, openDomainSupport, threadHasUser, profileForTutor, linkedEscrow, settleEscrow, selectTutorTier } from './commerce.js';
 import { saveVerificationDocuments, saveLearningRecord, submitLessonReview, withdrawDomainProposal, renewDomainLesson, submitHomework, rescheduleDomainLesson, reportSuspiciousClass as reportClass } from './learning.js';
 
 const Context = createContext(null);
 export function DemoDomainProvider({ children }) {
+  return isApiMode() ? <LiveDomainProvider>{children}</LiveDomainProvider> : <PrototypeDomainProvider>{children}</PrototypeDomainProvider>;
+}
+function PrototypeDomainProvider({ children }) {
   const { user, updateProfile } = useDemoAuth();
   const [state, setState] = useState(() => restoreDemoState(localStorage));
   const [anonymousSaved, setAnonymousSaved] = useState([]);
@@ -125,7 +130,7 @@ export function DemoDomainProvider({ children }) {
   const saveLessonNotes = (id, notes) => setState((current) => ({ ...current, lessons: current.lessons.map((l) => l.id === id && l.tutorId === tutorId ? { ...l, notes } : l) }));
 
   // Admin Domain Actions
-  const approveTutorAction = (targetTutorId) => adminMutation('APPROVE_TUTOR', targetTutorId, 'Phê duyệt hồ sơ; cấp tích xanh khi có đủ hai mặt thẻ đã tải lên.', current => approveTutor(current, targetTutorId));
+  const approveTutorAction = (targetTutorId) => adminMutation('APPROVE_TUTOR', targetTutorId, 'Đối chiếu bộ giấy tờ danh tính người dùng đã tải lên, không phải phê duyệt đăng ký tài khoản.', current => approveTutor(current, targetTutorId));
   const rejectTutorAction = (targetTutorId, reason) => adminMutation('REJECT_TUTOR', targetTutorId, reason, current => rejectTutor(current, targetTutorId, reason));
   const setTutorSuspensionAction = (targetTutorId, isSuspended, reason) => setState((current) => user?.role === 'admin' ? recordAuditLog(setTutorSuspension(current, targetTutorId, isSuspended, reason), { actorId: user.id, actorName: user.fullName, action: isSuspended ? 'SUSPEND_TUTOR' : 'UNSUSPEND_TUTOR', targetId: targetTutorId, details: reason }) : current);
   const toggleSuspendTutor = (targetTutorId) => setState((current) => {
@@ -178,7 +183,14 @@ export function DemoDomainProvider({ children }) {
   const markNotificationAsRead = (id) => setState((current) => markNotificationRead(current, id));
   const markAllNotificationsAsRead = (recipientId) => setState((current) => markAllNotificationsRead(current, recipientId));
 
-  const depositFunds = (accountId, amount, method) => setState((current) => depositToWallet(current, accountId, amount, method));
+  const depositFunds = (accountId, amount, method = 'demo') => {
+    if (!user?.id || user.appealOnly || user.status === 'suspended' || accountId !== user.id ||
+        !['learner', 'tutor'].includes(user.role) || !Number.isSafeInteger(Number(amount)) || Number(amount) <= 0) {
+      return { error: 'Chỉ chủ ví đang hoạt động mới được nạp số tiền nguyên VNĐ hợp lệ.' };
+    }
+    setState(current => depositToWallet(current, user.id, amount, method));
+    return { ok: true };
+  };
   const holdEscrow = (params) => {
     const res = holdEscrowDeposit(state, params);
     if (res.state) setState(res.state);
@@ -195,12 +207,21 @@ export function DemoDomainProvider({ children }) {
     if (next === state) return { error: 'Ký quỹ đã được xử lý.' };
     setState({ ...next, lessons: next.lessons.map(l => l.id === lessonId ? { ...l, status: 'cancelled', cancelReason: reason } : l) }); return { ok: true };
   };
-  const requestPayout = (params) => {
-    const res = requestTutorPayout(state, params);
-    if (res.state) setState(res.state);
-    return res;
+  const requestPayout = (params = {}) => {
+    if (!user?.id || user.appealOnly || user.status === 'suspended' ||
+        !['learner', 'tutor'].includes(user.role) ||
+        (params.accountId && params.accountId !== user.id) ||
+        (params.tutorId && params.tutorId !== user.id)) {
+      return { error: 'Bạn chỉ được rút tiền từ ví của chính mình.' };
+    }
+    const result = requestWalletWithdrawal(state, {
+      ...params,
+      accountId: user.id,
+      ownerName: user.fullName || 'Người dùng',
+    });
+    if (result.state) setState(result.state);
+    return result;
   };
-  const processPayout = (payoutId, decision, note) => adminMutation('PROCESS_PAYOUT', payoutId, note || decision, current => processPayoutRequest(current, payoutId, decision, note));
 
   const postClass = (postData) => {
     const res = createClassPost(state, user, postData);
@@ -300,7 +321,6 @@ export function DemoDomainProvider({ children }) {
         disburseEscrow,
         refundEscrow,
         requestPayout,
-        processPayout,
         postClass,
         setClassPostStatus,
         moderateClass,
@@ -330,14 +350,14 @@ export function DemoDomainProvider({ children }) {
     </Context.Provider>
   );
 }
-export default function useDemoDomain() { const value = useContext(Context); if (!value) throw new Error('DemoDomainProvider missing'); return value; }
+export default function useDemoDomain() { if (isApiMode()) return useLiveDomain(); const value = useContext(Context); if (!value) throw new Error('DemoDomainProvider missing'); return value; }
 export function useTutorIncome(referenceDate = new Date()) {
-  const { lessons, tutorId } = useDemoDomain();
-  return selectTutorIncome(lessons, tutorId, referenceDate);
+  const { lessons, tutorId, incomeSummary } = useDemoDomain();
+  return isApiMode() ? adaptApiIncome(incomeSummary, lessons) : selectTutorIncome(lessons, tutorId, referenceDate);
 }
 export function useLearnerRequests() {
   const state = useDemoDomain(); const { user } = useDemoAuth();
-  return [state.requests.filter((r) => r.learnerId === user?.id).map((r) => ({ ...r, completed: requestIsCompleted(state, r) })), state.updateLearnerRequests];
+  return [state.requests.filter((r) => r.learnerId === user?.id).map((r) => ({ ...r, completed: isApiMode() ? r.completed : requestIsCompleted(state, r) })), state.updateLearnerRequests];
 }
 export function useSavedTutors() { const state = useDemoDomain(); const { user } = useDemoAuth(); return [user?.role === 'learner' ? state.savedByAccount[user.id] || [] : state.anonymousSaved, state.setSaved]; }
 export function useTutorProfile() {

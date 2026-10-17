@@ -11,6 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AuthModule } from '../src/auth/auth.module.js';
 import { SessionRevocationService } from '../src/auth/session-revocation.service.js';
 import { SessionValidityService } from '../src/auth/session-validity.service.js';
+import { ProvisioningModule } from '../src/auth/provisioning/provisioning.module.js';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
@@ -76,7 +77,7 @@ describe.runIf(enabled)('AUTH-02 real GoTrue + PostgreSQL + Nest integration (di
       FRONTEND_URL: origin, APP_ORIGIN: origin, CSRF_HMAC_KEY: randomBytes(32).toString('base64url'),
     });
     const module = await Test.createTestingModule({
-      imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), PrismaModule, AuthModule],
+      imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), PrismaModule, AuthModule, ProvisioningModule],
     }).overrideProvider(ConfigService).useValue(config).compile();
     app = module.createNestApplication();
     // Simulate a lost response only AFTER the real logout-all transaction has returned.
@@ -96,6 +97,10 @@ describe.runIf(enabled)('AUTH-02 real GoTrue + PostgreSQL + Nest integration (di
   }, 30000);
 
   beforeEach(async () => {
+    expect((await admin.query('SELECT run_id FROM public.auth02_test_environment')).rows)
+      .toEqual([{ run_id: process.env.AUTH02_TEST_RUN_ID }]);
+    // Persistent admission buckets are shared across app instances; isolate independent test cases only.
+    await admin.query('DELETE FROM tnm_private.api_rate_limit_buckets');
     email = `auth02-${randomUUID()}@example.test`;
     password = randomBytes(20).toString('hex');
     const response = await auth('admin/users', { email, password, email_confirm: true }, process.env.AUTH02_TEST_ADMIN_TOKEN);
@@ -128,6 +133,104 @@ describe.runIf(enabled)('AUTH-02 real GoTrue + PostgreSQL + Nest integration (di
     expect(identity(refreshed)).toEqual(id);
     expect((await admin.query('SELECT * FROM public.app_session_bindings WHERE session_id = $1', [id.sessionId])).rows).toEqual(first.rows);
     expect((await me(refreshed)).status).toBe(200);
+  });
+
+  it.each(['learner', 'tutor'])('real Supabase signup followed by %s app provisioning creates only that minimal profile', async role => {
+    const signup = await auth('signup', { email: `signup-${randomUUID()}@example.test`, password: randomBytes(20).toString('hex') });
+    expect(signup.status).toBe(200);
+    const session = await signup.json();
+    expect(typeof session.access_token).toBe('string');
+    const created = await request(app.getHttpServer()).post(`/api/auth/register/${role}`)
+      .set('Authorization', `Bearer ${session.access_token}`).send({ displayName: 'Real signup integration' });
+    expect(created.status).toBe(200); expect(created.body.user.role).toBe(role);
+    const account = await admin.query('SELECT role, status, identity_verification_status FROM public.users WHERE auth_user_id=$1', [session.user.id]);
+    expect(account.rows).toEqual([{ role, status: 'active', identity_verification_status: 'unverified' }]);
+    if (role === 'tutor') {
+      const tutor = await admin.query('SELECT moderation_status FROM public.tutor_profiles WHERE user_id=$1', [created.body.user.id]);
+      expect(tutor.rows).toEqual([{ moderation_status: 'pending' }]);
+    }
+    expect((await request(app.getHttpServer()).post(`/api/auth/register/${role}`)
+      .set('Authorization', `Bearer ${session.access_token}`).send({ displayName: 'Injected', role: 'admin', verified: true })).status).toBe(400);
+    expect((await request(app.getHttpServer()).post(`/api/auth/register/${role === 'learner' ? 'tutor' : 'learner'}`)
+      .set('Authorization', `Bearer ${session.access_token}`).send({ displayName: 'Role escalation' })).status).toBe(409);
+  });
+
+  it('changes the password through real reauthentication, rejects wrong password, and closes all temporary/older sessions', async () => {
+    const old = await login();
+    const next = randomBytes(20).toString('hex');
+    const endpoint = () => request(app.getHttpServer()).post('/api/auth/password/change')
+      .set('Authorization', `Bearer ${old.access_token}`);
+    expect((await endpoint().send({ currentPassword: 'wrong-password', newPassword: next })).status).toBe(401);
+    expect((await me(old)).status).toBe(200);
+    for (const newPassword of ['x', password]) {
+      expect((await endpoint().send({ currentPassword: password, newPassword })).status).toBe(400);
+      expect((await me(old)).status).toBe(200);
+    }
+    expect((await endpoint().send({ currentPassword: password, newPassword: next })).status).toBe(204);
+    expect((await auth('token?grant_type=password', { email, password })).status).toBe(400);
+    expect((await me(old)).status).toBe(401);
+    expect((await admin.query('SELECT id FROM auth.sessions WHERE user_id=$1', [ownerId])).rowCount).toBe(0);
+    password = next;
+    expect((await me(await login())).status).toBe(200);
+  });
+
+  it('concurrent app provisioning creates one account and one minimal role profile', async () => {
+    const signup = await auth('signup', { email: `duplicate-${randomUUID()}@example.test`, password: randomBytes(20).toString('hex') });
+    expect(signup.status).toBe(200);
+    const session = await signup.json();
+    const results = await Promise.all(Array.from({ length: 4 }, () => request(app.getHttpServer())
+      .post('/api/auth/register/learner').set('Authorization', `Bearer ${session.access_token}`)
+      .send({ displayName: 'Concurrent provisioning' })));
+    expect(results.map(result => result.status)).toEqual([200,200,200,200]);
+    expect(new Set(results.map(result => result.body.user.id)).size).toBe(1);
+    const account = await admin.query('SELECT id, role, identity_verification_status FROM public.users WHERE auth_user_id=$1', [session.user.id]);
+    expect(account.rowCount).toBe(1);
+    expect(account.rows[0]).toMatchObject({ role: 'learner', identity_verification_status: 'unverified' });
+    expect((await admin.query('SELECT user_id FROM public.learner_profiles WHERE user_id=$1', [account.rows[0].id])).rowCount).toBe(1);
+    expect((await admin.query('SELECT id FROM public.tutor_profiles WHERE user_id=$1', [account.rows[0].id])).rowCount).toBe(0);
+  });
+
+  it('consumes a real provider recovery token exactly once, updates password, and revokes recovery and older sessions', async () => {
+    const old = await login();
+    const generated = await auth('admin/generate_link', { type: 'recovery', email }, process.env.AUTH02_TEST_ADMIN_TOKEN);
+    expect(generated.status).toBe(200);
+    const capability = await generated.json();
+    expect(typeof capability.hashed_token).toBe('string');
+    const bootstrap = await request(app.getHttpServer()).get('/api/auth/csrf');
+    const headers: unknown = bootstrap.headers['set-cookie'];
+    if (!Array.isArray(headers) || typeof headers[0] !== 'string') throw new Error('Missing CSRF cookie');
+    const next = randomBytes(20).toString('hex');
+    const reset = () => request(app.getHttpServer()).post('/api/auth/password/reset').set('Origin', origin)
+      .set('Cookie', headers[0].split(';')[0]).set('X-CSRF-Token', bootstrap.body.csrfToken)
+      .send({ tokenHash: capability.hashed_token, newPassword: next });
+    expect((await reset()).status).toBe(204);
+    expect((await reset()).status).toBe(401);
+    expect((await me(old)).status).toBe(401);
+    expect((await admin.query('SELECT id FROM auth.sessions WHERE user_id=$1', [ownerId])).rowCount).toBe(0);
+    password = next;
+    expect((await me(await login())).status).toBe(200);
+  });
+
+  it('verifies a real provider-generated email token without establishing an API session or granting role', async () => {
+    const signupEmail = `email-verify-${randomUUID()}@example.test`;
+    const signupPassword = randomBytes(20).toString('hex');
+    const generated = await auth('admin/generate_link', { type: 'signup', email: signupEmail, password: signupPassword },
+      process.env.AUTH02_TEST_ADMIN_TOKEN);
+    expect(generated.status).toBe(200);
+    const capability = await generated.json();
+    const bootstrap = await request(app.getHttpServer()).get('/api/auth/csrf');
+    const headers: unknown = bootstrap.headers['set-cookie'];
+    if (!Array.isArray(headers) || typeof headers[0] !== 'string') throw new Error('Missing CSRF cookie');
+    const verify = () => request(app.getHttpServer()).post('/api/auth/email/verify').set('Origin', origin)
+      .set('Cookie', headers[0].split(';')[0]).set('X-CSRF-Token', bootstrap.body.csrfToken)
+      .send({ tokenHash: capability.hashed_token });
+    expect((await verify()).status).toBe(204);
+    expect((await verify()).status).toBe(401);
+    const providerUser = await auth(`admin/users/${capability.id}`, undefined, process.env.AUTH02_TEST_ADMIN_TOKEN);
+    const verifiedUser = await providerUser.json();
+    expect(verifiedUser.email_confirmed_at).not.toBeNull();
+    expect((await admin.query('SELECT id FROM auth.sessions WHERE user_id=$1', [capability.id])).rowCount).toBe(0);
+    expect((await admin.query('SELECT role FROM public.users WHERE auth_user_id=$1', [capability.id])).rows).toEqual([]);
   });
 
   it('Web login/refresh/logout preserves secure cookies and CSRF and physically removes only that upstream session', async () => {
@@ -325,7 +428,11 @@ describe.runIf(enabled)('AUTH-02 real GoTrue + PostgreSQL + Nest integration (di
       expect((await me(tokens)).status).toBe(200);
       await revocations.revokeSession(id);
       expect((await me(tokens)).status).toBe(401);
-    } finally { await admin.query('GRANT SELECT (id,user_id,not_after) ON auth.sessions TO tnm_backend'); }
+    } finally {
+      // The complete production migrations grant accessor EXECUTE, never direct Auth reads.
+      // Preserve that baseline rather than granting permissions that did not exist before this test.
+      await admin.query('REVOKE SELECT (id,user_id,not_after) ON auth.sessions FROM tnm_backend');
+    }
   });
 
   it('AUTH-LOOKUP-001 accessor permission failure denies API and revocation with 503', async () => {

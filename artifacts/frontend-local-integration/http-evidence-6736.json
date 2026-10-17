@@ -1,0 +1,1181 @@
+{
+  "generatedAt": "2026-10-15T16:13:34.469Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/profile",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner02@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner02@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner03@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner03@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner04@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner04@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner05@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner05@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner06@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner06@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner07@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner07@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "703f3656-2a46-4892-825d-4c65e4d8b634"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner08@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner08@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner09@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner09@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner10@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner10@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner11@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner11@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner12@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner12@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner13@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner13@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner14@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner14@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner15@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner15@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner16@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner16@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner17@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner17@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner18@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner18@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "179a43e1-489c-4eb3-acf4-97b66b3db18a"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner19@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner19@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "ed6c1df7-d3f0-4150-b2c8-713d24375996"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner20@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "learner20@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor02@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor02@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor03@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor03@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor04@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor04@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor05@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor05@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor06@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor06@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor08@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor08@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor09@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor09@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor10@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor10@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor11@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor11@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor12@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor12@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor13@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor13@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor14@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor14@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor15@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor15@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor16@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor16@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor17@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor17@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor18@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor18@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "37acebb6-658b-4f0e-9704-c8f0c11f995b"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor19@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor19@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "0cf4546f-21cd-4bd9-91c8-9b4ada49ddcb"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor20@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "tutor20@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "0f219dac-b741-41d0-9edf-18b3687e3824"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner08@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/tutors",
+      "actor": "learner08@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors/a7e75210-df5f-462e-aa90-58476468d9d5",
+      "actor": "learner08@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED",
+      "requestId": "cd9c8a6e-f786-4841-8c5f-3e8e5c81ebad"
+    },
+    {
+      "endpoint": "GET /api/tutors/a7e75210-df5f-462e-aa90-58476468d9d5/availability?from=2026-10-15T16:12:37.342Z&to=2026-10-16T16:12:37.343Z",
+      "actor": "learner08@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED",
+      "requestId": "ae0bc287-6fb9-40fd-aecd-2831fc52c77a"
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "learner08@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "185d1dc5-f554-4a29-baae-e63fbcca4271"
+    },
+    {
+      "endpoint": "POST /api/identity/verification/start",
+      "actor": "learner08@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "3fb52da0-7c4b-4e2c-aae0-9287ce31acbb"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor08@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings/4057bee6-df59-40b1-82ff-aed842e29ff6/publish",
+      "actor": "tutor08@example.test",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT",
+      "requestId": "d7769557-28a0-4c6c-8e22-d4019be56b3a"
+    },
+    {
+      "endpoint": "POST /api/classes/08b0359f-2052-4c14-b995-890c1cf9d195/applications",
+      "actor": "tutor08@example.test",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT",
+      "requestId": "de6db2eb-7c32-4e9b-8054-1a5ad1b78ff0"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor13@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings/204200cd-f2eb-4d1c-a574-a1d6558644d3/publish",
+      "actor": "tutor13@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED",
+      "requestId": "e897b2b3-6f03-4961-a6ef-ae240fe3a9d6"
+    },
+    {
+      "endpoint": "POST /api/classes/08b0359f-2052-4c14-b995-890c1cf9d195/applications",
+      "actor": "tutor13@example.test",
+      "expected": 403,
+      "actual": 403,
+      "code": "IDENTITY_VERIFICATION_REQUIRED",
+      "requestId": "af2540a8-5590-42bb-97e7-073663232b95"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner02@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor02@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "actor": "learner02@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "50277893-2cbf-4154-a7d4-a4a9609ac538"
+    },
+    {
+      "endpoint": "POST /api/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534/accept",
+      "actor": "tutor02@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "659161db-9f07-493a-8cf2-6a3876a3d8b3"
+    },
+    {
+      "endpoint": "GET /api/wallet/me?userId=9c256213-910c-4c61-a443-cea5d47bedc4",
+      "actor": "learner02@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "52b357f8-4392-4ed6-8f4e-0d49e44b622a"
+    },
+    {
+      "endpoint": "POST /api/wallet/deposit",
+      "actor": "learner02@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "722d24ef-5a08-4dac-aae3-293d75c7db27"
+    },
+    {
+      "endpoint": "POST /api/payments/webhook",
+      "actor": "learner02@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "b98e6fe9-6f61-498b-b729-33dae64e4342"
+    },
+    {
+      "endpoint": "POST /api/wallet/payout",
+      "actor": "tutor02@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "f066a25f-5de5-4f2e-8401-c5715ed53dd2"
+    },
+    {
+      "endpoint": "GET /api/lessons/1e86c5f5-bad8-48ef-9fe8-9f868c7c3026/notes",
+      "actor": "tutor02@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "1677397d-c4e7-4c4b-8849-55b7a7069533"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner01@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner02@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-06T18:00:00.000Z&to=2027-08-06T20:01:00.000Z",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "actor": "learner01@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "tutor01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "POST /api/requests/ff021be1-f9d3-4eaf-b996-eaadf9ce3bea/accept",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "actor": "learner01@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-06T19:00:00.000Z&to=2027-08-06T20:01:00.000Z",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-07T18:00:00.000Z&to=2027-08-07T20:01:00.000Z",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "actor": "learner01@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "actor": "learner02@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests/6c2dc605-fd1b-487c-a4bb-05e61294fbed/accept",
+      "actor": "tutor01@example.test",
+      "expected": [
+        200,
+        409
+      ],
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests/352548a4-6eae-4775-9253-5fd741f642c1/accept",
+      "actor": "tutor01@example.test",
+      "expected": [
+        200,
+        409
+      ],
+      "actual": 409,
+      "code": "CONFLICT",
+      "requestId": "5a1b01a4-e05b-4051-8fff-8579c3075413"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2027-08-08T18:00:00.000Z&to=2027-08-08T23:01:00.000Z",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "actor": "learner01@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests",
+      "actor": "learner01@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests/c3e36ad3-d4e0-4fe7-913f-9bb6610928e1/accept",
+      "actor": "tutor01@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/requests/3ff39e92-3cba-4a36-a006-ecf45ace53a1/accept",
+      "actor": "tutor01@example.test",
+      "expected": 409,
+      "actual": 409,
+      "code": "CONFLICT",
+      "requestId": "e94c3ccd-672b-4878-8689-a948f90836d4"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner03@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "learner03@example.test",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "12665a48-8aae-4b35-8a68-93aa60dfb151"
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner04@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "POST /api/auth/logout",
+      "actor": "learner04@example.test",
+      "expected": 204,
+      "actual": 204,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/users/me/profile",
+      "actor": "learner04@example.test",
+      "expected": 401,
+      "actual": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "af615adf-4750-4d8d-b881-4d8caaf85bd6"
+    },
+    {
+      "endpoint": "POST /api/auth/login",
+      "actor": "learner01@example.test",
+      "transport": "browser-cookie",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "0704baca-3fb3-4f3a-b08a-99ae086356bf"
+    },
+    {
+      "endpoint": "GET /api/auth/csrf/session",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/learners/me/profile",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "16a1aced-a759-41ae-ac57-51bee2981ef2"
+    },
+    {
+      "endpoint": "POST /api/auth/refresh",
+      "actor": "browser-cookie",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "e42e4b38-2c4c-434c-9357-d5672bc34ec2"
+    },
+    {
+      "endpoint": "GET /api/auth/csrf",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/auth/refresh",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/wallet/me",
+      "actor": "browser-cookie",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    }
+  ],
+  "routes": [
+    {
+      "role": "tutor",
+      "route": "/tutor/dashboard",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/find-students",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/classes",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/classes/1c0ee4d9-3f35-4b7c-9186-8e39b14317b2",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/profile",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/profile?view=preview",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/requests",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/requests/00e2d492-54a2-42b2-b9fc-f0b3d16b6534",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/timetable",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/wallet",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/tutor/income",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    },
+    {
+      "role": "tutor",
+      "route": "/messages",
+      "widths": [
+        1440,
+        390
+      ],
+      "status": "PASS",
+      "javascriptErrors": 0,
+      "unexpectedHttpErrors": 0
+    }
+  ]
+}

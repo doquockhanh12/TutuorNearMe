@@ -1,10 +1,18 @@
 # Tutors — API specification
 
+## Phase 1–2 current contract
+
+Explicit draft setup before KYC; publication and commerce require verified identity and independent approval. Discovery matches discipline/education/format on one offering and returns canonical class fee plus content/catalog names. [Current contract and exact verification](../PHASE12_IMPLEMENTATION_REPORT_2026-10-13.md). Source presence does not imply Cloud/live completion.
+
+## Implementation record — 2026-10-13
+
+Own profile currently includes legacy session-duration coupling that **must be removed** for D-07. Professional fields otherwise validate formats, active education-level IDs and bounded experience without modifying KYC/approval. Availability retains revision and booking invariants. Owned applications/offerings reads and offering archive are implemented. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P0** · Trạng thái: discovery/detail/availability implemented in Core API Phase 2; cloud/live pending · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md) and [Core API Phase 1/2 report](../CORE_API_PHASE12_REPORT.md).
 
 Người tạo từng lớp (Learner hoặc Tutor) đặt học phí cố định theo buổi; đăng ký môn dạy và hồ sơ Tutor không định nghĩa giá. Người ứng tuyển chấp nhận đúng giá lớp, không thương lượng. Giá đã công bố không được sửa; muốn giá khác phải tạo lớp khác. Xem [Class Tuition](CLASS_TUITION.md) cho source API và migration hiện hành.
 
-> **Đọc đúng trạng thái:** Core API Phase 2 was verified against synthetic local Docker data. Cloud migration is not applied and production is not verified. Historical evidence remains in [read-only contract audit](../READ_ONLY_API_CONTRACTS.md).
+> **Đọc đúng trạng thái:** Core API Phase 2 was verified against synthetic local Docker data. Cloud migration state must be checked live; production deployment and end-to-end behavior are not verified. Historical evidence remains in [read-only contract audit](../READ_ONLY_API_CONTRACTS.md).
 
 ## Danh sách endpoint
 
@@ -43,7 +51,7 @@ Returns the allowlisted public Tutor details for an active, verified, approved t
 ### TUT-03 — `GET /api/tutors/:tutorId/availability`
 **Trạng thái:** `IMPLEMENTED` — authenticated learner with exact verified identity status.
 
-Returns currently bookable availability for an active, verified, approved Tutor, without lesson IDs or learner personal data. Visibility uses the same verified-learner gate as tutor details. Cloud/live behavior remains unverified.
+Returns **one shared Tutor-level availability pool for all offerings**, without lesson IDs or learner personal data. Confirming any booking invalidates the entire affected original slot; no automatic residual slots. D-07 target is not yet fully implemented. Visibility uses the same verified-learner gate as tutor details. Cloud/live behavior remains unverified.
 
 ---
 
@@ -72,9 +80,9 @@ Returns currently bookable availability for an active, verified, approved Tutor,
 ### TUT-05 — `PATCH /api/tutors/me/profile`
 **Trạng thái:** `IMPLEMENTED` — Tutor-owned profile update; allowlisted `UpdateTutorProfileDto` only.
 
-- **Fields:** `displayName`, `bio`, `university`, `major`, `teachingApproach`, and `sessionMinutes` (45 or 90); private address editing uses `addressLine`; identity correction fields are `dateOfBirth`, `requestedLegalName`, and `correctionReason`. The route does not accept area or fee fields, nor client-set verification/moderation state.
+- **Fields:** `displayName`, `bio`, `university`, `major`, `teachingApproach`, ; legacy `sessionMinutes` in profile must not constrain per-slot duration. Private address editing uses `addressLine`; identity correction fields are `dateOfBirth`, `requestedLegalName`, and `correctionReason`. The route does not accept area or fee fields, nor client-set verification/moderation state.
 - **Identity correction:** DOB changes that touch recognized/verified evidence use the correction workflow, require document evidence and a reason, and do not directly overwrite verified legal identity.
-- **Duration guard:** changing `sessionMinutes` returns `409 SESSION_DURATION_HAS_AVAILABILITY` when existing available slots have an incompatible duration. It cannot invalidate saved slots silently.
+- **Legacy source requiring remediation:** profile-level `sessionMinutes` and `SESSION_DURATION_HAS_AVAILABILITY` currently couple unrelated durations. D-07 requires arbitrary per-slot Tutor-entered start/end independent of offering duration. Preserve history, remove this coupling via targeted code/tests.
 - Requires the authenticated Tutor principal and existing write CSRF/origin protections. Cloud/live behavior remains unverified.
 
 ---
@@ -84,7 +92,7 @@ Returns currently bookable availability for an active, verified, approved Tutor,
 **Trạng thái:** `IMPLEMENTED` — revision-checked replacement of saved availability slots.
 
 - **Input:** `{ expectedRevision, from, to, slots: [{ startsAt, endsAt }] }`; datetimes require explicit timezone, range is at most 31 days, and at most 200 slots are accepted.
-- **Validation:** slots must be future, within the replacement window, non-overlapping, and exactly match the Tutor's configured session duration. Confirmed lessons, pending requests, active applications, and range-boundary conflicts block unsafe replacement.
+- **Validation:** slots must be future, within the replacement window, non-overlapping, and do not overlap confirmed lessons. **D-07 target removes the requirement that each slot equal Tutor profile or offering session duration.** Pending requests, active applications and boundary conflicts still need safe handling.
 - **Concurrency/history:** stale `expectedRevision` returns `409 AVAILABILITY_REVISION_CONFLICT`; old available slots are cancelled and retained as history, while confirmed/invalidated records are not deleted. Success returns the new `availability_revision` and slots.
 - Requires the authenticated Tutor principal and existing write CSRF/origin protections. Cloud/live behavior remains unverified.
 

@@ -1,0 +1,639 @@
+<!DOCTYPE html><html lang="vi" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>TutorNearMe - Cổng Gia Sư</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-container":"#684000","primary-container":"#4f46e5","secondary":"#855300","surface-dim":"#d2d9f4","error":"#ba1a1a","background":"#faf8ff","on-primary-fixed":"#0f0069","tertiary":"#005338","primary-fixed-dim":"#c3c0ff","surface-variant":"#dae2fd","on-error-container":"#93000a","inverse-on-surface":"#eef0ff","on-secondary-fixed":"#2a1700","on-background":"#131b2e","tertiary-fixed-dim":"#4edea3","on-secondary":"#ffffff","primary-fixed":"#e2dfff","surface-container-highest":"#dae2fd","on-surface":"#131b2e","on-tertiary":"#ffffff","outline-variant":"#c7c4d8","error-container":"#ffdad6","secondary-container":"#fea619","surface":"#faf8ff","secondary-fixed":"#ffddb8","tertiary-container":"#006e4b","on-error":"#ffffff","surface-bright":"#faf8ff","on-surface-variant":"#464555","primary":"#3525cd","on-secondary-fixed-variant":"#653e00","on-primary-fixed-variant":"#3323cc","surface-container":"#eaedff","on-tertiary-fixed-variant":"#005236","surface-tint":"#4d44e3","surface-container-high":"#e2e7ff","on-tertiary-fixed":"#002113","on-primary-container":"#dad7ff","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#ffb95f","inverse-primary":"#c3c0ff","outline":"#777587","on-primary":"#ffffff","surface-container-low":"#f2f3ff","tertiary-fixed":"#6ffbbe","on-tertiary-container":"#67f4b7","inverse-surface":"#283044"},borderRadius:{DEFAULT:"1rem",lg:"2rem",xl:"3rem",full:"9999px"},spacing:{"space-lg":"1.5rem","gutter-mobile":"1rem",margin:"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin-mobile":"1rem",gutter:"1.5rem","space-md":"1rem","space-xl":"2.5rem"},fontFamily:{"headline-lg":["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"display-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],title:["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"]},fontSize:{"headline-lg":["36px",{lineHeight:"44px",letterSpacing:"-0.015em",fontWeight:"700"}],display:["48px",{lineHeight:"56px",letterSpacing:"-0.02em",fontWeight:"800"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"display-mobile":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"800"}],"body-lg":["16px",{lineHeight:"26px",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],title:["18px",{lineHeight:"26px",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"700"}],"body-md":["14px",{lineHeight:"22px",fontWeight:"400"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"headline-lg-mobile":["26px",{lineHeight:"34px",letterSpacing:"-0.015em",fontWeight:"700"}],"headline-sm":["20px",{lineHeight:"28px",fontWeight:"600"}]}}}}</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 w-full px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-gutter"><a class="flex items-center gap-space-sm" data-path="ban-lam-viec" href="#"><div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shadow-[0_4px_20px_-2px_rgba(79,70,229,0.25)]"><span class="material-symbols-outlined text-[22px]">school</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">TutorNearMe</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Cổng Gia Sư</span></div></a><nav class="hidden xl:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-full" data-active-classes="bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-full"><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="ban-lam-viec" href="#">Bàn làm việc</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="tim-lop-moi" href="#">Tìm lớp mới</a><a aria-current="page" class="px-space-md py-space-sm transition-all bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-full" data-path="lop-day" href="#">Lớp dạy</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="thoi-khoa-bieu" href="#">Thời khóa biểu</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="vi-thu-nhap" href="#">Ví thu nhập</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="tin-nhan" href="#">Tin nhắn</a></nav></div><div class="flex items-center gap-space-md"><a class="hidden sm:inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full font-label-md text-label-md text-secondary bg-secondary-fixed hover:bg-secondary-container hover:text-on-secondary-container transition-all shadow-[0_2px_8px_rgba(133,83,0,0.1)]" data-path="chuyen-hoc-vien" href="#"><span class="material-symbols-outlined text-[16px]">sync_alt</span><span class="">Chuyển sang Học viên</span></a><a class="relative w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="thong-bao" href="#"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></a><a class="flex items-center gap-space-sm pl-space-xs py-space-xs pr-space-md rounded-full bg-surface-container-low hover:bg-surface-container-high transition-colors" data-path="ho-so-gia-su" href="#"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface">Thầy Tuấn</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-0.5"><span class="material-symbols-outlined text-[12px]">verified</span>Đã xác thực</span></div></a></div></div></header><main class="w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Breadcrumb & Status Ribbon -->
+<div class="w-full px-margin py-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm">
+<nav class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">school</span> Lớp dạy
+        </a>
+<span class="text-outline-variant font-bold">/</span>
+<a class="hover:text-primary transition-colors" href="#">Lớp đang giảng dạy</a>
+<span class="text-outline-variant font-bold">/</span>
+<span class="font-label-md text-label-md text-primary">Chi tiết lớp LOP-9010</span>
+</nav>
+<div class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shadow-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-semibold">Đang giảng dạy</span>
+<span class="text-tertiary/40">•</span>
+<span class="">Buổi tiếp theo: Tối Thứ Hai 18:30 - 20:00</span>
+</div>
+</div>
+<!-- Class Header & Action Buttons -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pt-space-xs pb-space-md">
+<div class="space-y-1">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+            Toán 9 Nâng Cao &amp; Ôn Thi Tuyển Sinh Vào 10
+          </h1>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-primary tracking-wider uppercase font-bold">
+            Mã: LOP-9010
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-space-sm">
+<span class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[18px]">verified</span> Gia sư: Thầy Hoàng Tuấn (Chuyên Sư Phạm)
+          </span>
+<span class="text-outline-variant">•</span>
+<span class="">Bắt đầu từ 01/09/2024</span>
+<span class="text-outline-variant">•</span>
+<span class="text-tertiary font-medium">Bảo chứng cam kết đầu ra</span>
+</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md hover:brightness-110 active:scale-95 transition-all shadow-[0_4px_16px_rgba(79,70,229,0.2)]" id="btn-message">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span class="">Nhắn tin với học viên / PH</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-highest active:scale-95 transition-all" id="btn-reschedule">
+<span class="material-symbols-outlined text-[18px]">event_repeat</span>
+<span class="">Tạo đề xuất dời lịch</span>
+</button>
+<button class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-all" id="btn-report" title="Báo cáo vấn đề">
+<span class="material-symbols-outlined text-[18px]">flag</span>
+</button>
+</div>
+</div>
+<!-- Progress & Key Performance Indicators Bar -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md pt-space-xs">
+<!-- KPI 1: Progress -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between pb-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Tiến độ khóa học</span>
+<span class="font-title text-title text-primary font-bold">16 / 30 buổi</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-3 overflow-hidden relative">
+<div class="bg-primary-container h-3 rounded-full transition-all duration-700" style="width: 53.3%;"></div>
+</div>
+<div class="flex items-center justify-between pt-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<span class="">Đã học 16 buổi</span>
+<span class="font-label-sm text-label-sm text-primary">53% (Đợt 2/3)</span>
+<span class="">Còn lại 14 buổi</span>
+</div>
+</div>
+<!-- KPI 2: Escrow Trust Status -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Bảo chứng Escrow</span>
+<span class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg text-tertiary flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span> Đã bảo chứng đợt 2
+          </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant pt-0.5">Tiền lưu ký 100% an toàn tại ví nền tảng</p>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary-container pt-1">Tự động giải ngân sau buổi 20</span>
+</div>
+<!-- KPI 3: Hourly Fee & Format -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Thù lao gia sư</span>
+<span class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">payments</span>
+</span>
+</div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold text-secondary">220.000 đ</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ buổi (90 phút)</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 pt-1">
+<span class="material-symbols-outlined text-[14px] text-primary">swap_calls</span> Tại nhà &amp; Online linh hoạt
+        </span>
+</div>
+<!-- KPI 4: Attendance -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Chuyên cần &amp; Kỷ luật</span>
+<span class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold text-tertiary">100%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">16/16 buổi đúng giờ</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 pt-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check</span> Không có lịch hủy đột xuất
+        </span>
+</div>
+</div>
+</div>
+<!-- Main 2-Column Content Layout (8 / 4 Grid) -->
+<div class="w-full px-margin py-space-md">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- LEFT COLUMN: 8 of 12 (Instructional Management) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- SECTION 1: Online Class Link (Meet / Zoom Config) -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] relative overflow-hidden">
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">video_camera_front</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Phòng Học Trực Tuyến</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dành cho các buổi học qua mạng và ôn luyện cấp tốc</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-primary">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> Google Meet Đồng bộ
+            </span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary text-[24px]">link</span>
+<div class="truncate">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">Đường dẫn phòng học cố định:</span>
+<span class="font-title text-title text-primary font-semibold select-all truncate block" id="meet-url-text">https://meet.google.com/abc-xyz-tutor</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container shadow-sm transition-all" id="btn-copy-meet">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span class="" id="copy-text">Sao chép link</span>
+</button>
+<a class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container shadow-sm transition-all" href="https://meet.google.com/abc-xyz-tutor" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-[16px]">call_made</span>
+<span class="">Vào phòng học ngay</span>
+</a>
+</div>
+</div>
+<!-- Edit Link Expandable Section -->
+<div class="mt-space-sm pt-space-xs flex items-center justify-between flex-wrap gap-space-sm">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">schedule_send</span>
+<span class="">Hệ thống tự động SMS &amp; gửi thông báo App cho phụ huynh 30 phút trước giờ học.</span>
+</div>
+<button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1" id="toggle-edit-link">
+<span class="material-symbols-outlined text-[14px]">edit</span> Chỉnh sửa / Thêm link Meet mới
+            </button>
+</div>
+<div class="hidden mt-space-md p-space-md rounded-2xl bg-surface-container-high transition-all" id="edit-link-drawer">
+<label class="font-label-md text-label-md text-on-surface block mb-1">Cập nhật liên kết Google Meet / Zoom mới:</label>
+<div class="flex gap-space-sm">
+<input class="flex-1 px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="new-meet-input" placeholder="Nhập liên kết học trực tuyến..." type="url" value="https://meet.google.com/abc-xyz-tutor">
+<button class="px-space-md py-space-xs rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:brightness-110" id="save-meet-btn">
+                Lưu đường dẫn
+              </button>
+</div>
+</div>
+</div>
+<!-- SECTION 2: Assignment Management -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] space-y-space-md" id="assignments-grading-module"><div class="flex flex-wrap items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="w-10 h-10 rounded-2xl bg-secondary-fixed flex items-center justify-center text-secondary"><span class="material-symbols-outlined text-[22px]">assignment</span></div><div><h2 class="font-headline-sm text-headline-sm text-on-surface">Quản Lý &amp; Chấm Bài Tập Về Nhà</h2><p class="font-body-sm text-body-sm text-on-surface-variant">Giao đề bài, theo dõi học viên nộp bài, tải bài làm và chấm điểm trực tiếp</p></div></div><button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container shadow-[0_4px_16px_rgba(79,70,229,0.2)] active:scale-95 transition-all" id="btn-create-assignment"><span class="material-symbols-outlined text-[18px]">add_circle</span><span class="">Giao bài tập mới</span></button></div><div class="hidden p-space-md rounded-2xl bg-surface-container-low border border-primary/20 space-y-space-md" id="assignment-form"><h3 class="font-title text-title text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[20px]">post_add</span> Tạo nhiệm vụ &amp; Bài tập mới</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-space-md"><div class="space-y-1"><label class="font-label-sm text-label-sm text-on-surface-variant">Tiêu đề bài tập</label><input class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface text-body-md focus:ring-2 focus:ring-primary outline-none" placeholder="VD: Luyện đề Toán hình học 9 - Đường tròn..." type="text"></div><div class="space-y-1"><label class="font-label-sm text-label-sm text-on-surface-variant">Hạn nộp bài</label><input class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface text-body-md focus:ring-2 focus:ring-primary outline-none" type="datetime-local"></div></div><div class="space-y-1"><label class="font-label-sm text-label-sm text-on-surface-variant">Hướng dẫn yêu cầu làm bài</label><textarea class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface text-body-md focus:ring-2 focus:ring-primary outline-none" placeholder="Ghi chú các dạng toán cần vẽ hình chi tiết, ghi rõ từng bước suy luận..." rows="2"></textarea></div><div class="flex items-center justify-between"><button class="inline-flex items-center gap-1 text-on-surface-variant hover:text-primary font-body-sm text-body-sm"><span class="material-symbols-outlined text-[18px]">attach_file</span> Đính kèm file đề bài (PDF/Word/Ảnh)</button><div class="flex items-center gap-space-xs"><button class="px-space-md py-space-xs rounded-full bg-surface-container text-on-surface font-label-md text-label-md" id="cancel-assignment-btn">Hủy</button><button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md">Giao cho học viên</button></div></div></div><div class="space-y-space-md"><div class="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm"><div class="p-space-md bg-surface-container-low border-b border-outline-variant/30 flex flex-col md:flex-row md:items-center justify-between gap-space-md"><div class="space-y-1"><div class="flex flex-wrap items-center gap-space-xs"><span class="px-space-xs py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Đã nộp 1/1</span><h3 class="font-title text-title text-on-surface font-bold">Chuyên đề Bất đẳng thức &amp; Cực trị hình học 9</h3></div><p class="font-body-sm text-body-sm text-on-surface-variant flex items-center flex-wrap gap-space-sm"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">alarm</span> Hạn nộp: 20:00 Chủ Nhật (Hôm qua)</span><span class="text-outline-variant">•</span><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">description</span> De_BĐT_ChuyenToan.pdf (1.2 MB)</span></p></div><div class="flex items-center gap-space-xs shrink-0"><button class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[16px]">visibility</span><span class="">Xem đề bài</span></button><button class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[16px]">download</span><span class="">Tải đề</span></button></div></div><div class="p-space-md space-y-space-md bg-surface-container-lowest"><div class="flex items-center justify-between border-b border-outline-variant/30 pb-space-xs"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px] text-tertiary">task_alt</span><span class="font-label-md text-label-md text-on-surface font-semibold">Bài làm của học viên nộp</span></div><span class="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Đã nộp bài (Học viên: Em Trần Hoàng Nam - 19:42 Chủ Nhật)</span></div><div class="p-space-md rounded-2xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="w-12 h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[28px]">picture_as_pdf</span></div><div><h4 class="font-title text-title text-on-surface font-semibold">Bai_lam_Hinh_Hoc_TranHoangNam.pdf</h4><div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant flex-wrap"><span class="">Dung lượng: 3.4 MB</span><span class="">•</span><span class="text-tertiary font-medium">Nộp lúc 19:42 Chủ Nhật (Đúng hạn)</span></div></div></div><div class="flex items-center gap-space-xs shrink-0"><button class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[16px]">download</span> Tải xuống để chấm</button><button class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-all"><span class="material-symbols-outlined text-[16px]">open_in_new</span> Xem trước</button></div></div><div class="p-space-md rounded-2xl bg-surface-container-low space-y-space-md"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-md items-start"><div class="md:col-span-1 space-y-1"><label class="font-label-sm text-label-sm text-on-surface-variant block font-medium">Điểm số (Thang điểm 10)</label><div class="flex items-center bg-surface-container-lowest rounded-xl px-space-md py-space-xs shadow-inner focus-within:ring-2 focus-within:ring-primary"><input class="w-16 font-headline-md text-headline-md font-bold text-primary bg-transparent outline-none" id="grade-input" max="10" min="0" step="0.5" type="number" value="9.0"><span class="font-title text-title text-on-surface-variant font-medium">/ 10</span></div><span class="font-label-sm text-label-sm text-tertiary font-semibold block pt-0.5">Xếp loại: Xuất sắc</span></div><div class="md:col-span-3 space-y-1"><label class="font-label-sm text-label-sm text-on-surface-variant block font-medium">Nhận xét &amp; Hướng dẫn sửa bài của gia sư</label><textarea class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-primary outline-none shadow-inner leading-relaxed" id="grade-feedback" rows="3">Em vẽ đường phụ bài 4 rất thông minh, hướng đi tối ưu. Lưu ý bổ sung lập luận chặt chẽ ở định lý tiếp tuyến tạo với dây cung để giám khảo chấm thi vào 10 chuyên không bị trừ 0.25 điểm trình bày.</textarea></div></div><div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs"><div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" id="notify-parent-check" type="checkbox"><label class="cursor-pointer" for="notify-parent-check">Gửi kết quả điểm &amp; nhận xét qua Zalo phụ huynh</label></div><button class="inline-flex items-center gap-space-xs px-space-lg py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container shadow-[0_4px_16px_rgba(79,70,229,0.25)] transition-all" id="save-grade-btn"><span class="material-symbols-outlined text-[18px]">verified</span><span class="">Lưu kết quả</span></button></div></div></div></div><div class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md border border-outline-variant/30"><div class="space-y-1"><div class="flex flex-wrap items-center gap-space-xs"><span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">Đang làm</span><h3 class="font-title text-title text-on-surface font-semibold">Đề thi thử Tuyển sinh vào 10 chuyên Lê Hồng Phong (Đề số 4)</h3></div><p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-sm"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">event</span> Hạn nộp: Thứ Sáu tới (18:00)</span><span class="text-outline-variant">•</span><span class="">Thời gian làm bài: 120 phút</span></p></div><div class="flex items-center gap-space-xs shrink-0"><button class="inline-flex items-center gap-1 px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-highest transition-colors"><span class="material-symbols-outlined text-[16px]">visibility</span><span class="">Xem đề bài</span></button></div></div></div></div>
+<!-- SECTION 3: Grading & Student Submission Evaluation -->
+<!-- SECTION 4: Session Logs & Lesson Evaluation -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] space-y-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-2xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">history_edu</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Nhật Ký &amp; Đánh Giá Từng Buổi Học</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sổ theo dõi học vụ chi tiết qua từng buổi giảng dạy</p>
+</div>
+</div>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container text-primary font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-all" id="btn-add-session-log">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="">Ghi nhận xét buổi học mới</span>
+</button>
+</div>
+<!-- Add Session Modal / Form Container (Collapsible) -->
+<div class="hidden p-space-md rounded-2xl bg-surface-container-low space-y-space-md" id="session-log-form">
+<h4 class="font-title text-title text-on-surface">Ghi nhật ký buổi học số 17</h4>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Ngày học</label>
+<input class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface text-body-md outline-none" type="date" value="2024-10-17">
+</div>
+<div class="space-y-1 md:col-span-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Nội dung bài học đã giảng</label>
+<input class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface text-body-md outline-none" placeholder="VD: Luyện giải hệ phương trình chứa căn bậc hai..." type="text">
+</div>
+</div>
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Nhận xét mức độ tiếp thu và bài tập giao về nhà</label>
+<textarea class="w-full px-space-md py-space-xs rounded-xl bg-surface-container-lowest text-on-surface text-body-md outline-none" placeholder="Ghi chú đánh giá độ hiểu bài, mức tập trung, phần cần ôn thêm..." rows="2"></textarea>
+</div>
+<div class="flex justify-end gap-space-xs">
+<button class="px-space-md py-space-xs rounded-full bg-surface-container text-on-surface font-label-md text-label-md" id="cancel-session-btn">Đóng</button>
+<button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md">Lưu vào sổ nhật ký</button>
+</div>
+</div>
+<!-- List of Past Sessions -->
+<div class="space-y-space-md relative before:absolute before:top-4 before:bottom-4 before:left-5 before:w-0.5 before:bg-surface-container">
+<!-- Log Entry 1: Session 16 -->
+<div class="relative pl-12">
+<div class="absolute left-3 top-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary ring-4 ring-surface-container-lowest">
+<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors space-y-space-xs">
+<div class="flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-title text-title text-on-surface font-bold">Buổi 16</span>
+<span class="text-on-surface-variant text-body-sm">(14/10/2024 • 18:30 - 20:00)</span>
+<span class="px-space-xs py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Dạy tại nhà</span>
+</div>
+<div class="flex items-center gap-1 text-secondary-container">
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Tập trung: 5/5</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface">
+<strong class="text-primary font-semibold">Chủ đề:</strong> Bất đẳng thức Cauchy-Schwarz &amp; Kỹ thuật chọn điểm rơi trong cực trị đại số.
+                </p>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest font-body-sm text-body-sm text-on-surface-variant border-l-2 border-primary">
+<strong>Nhận xét của gia sư:</strong> Nam nắm bài rất nhanh, tự độc lập biến đổi và giải tốt 3 bài toán nâng cao đề thi năm 2023. Kỹ năng tư duy logic tốt. Đã giao thêm 5 bài luyện tập tự giải.
+                </div>
+</div>
+</div>
+<!-- Log Entry 2: Session 15 -->
+<div class="relative pl-12">
+<div class="absolute left-3 top-1 w-5 h-5 rounded-full bg-surface-variant flex items-center justify-center ring-4 ring-surface-container-lowest">
+<span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors space-y-space-xs">
+<div class="flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-title text-title text-on-surface font-bold">Buổi 15</span>
+<span class="text-on-surface-variant text-body-sm">(10/10/2024 • 18:30 - 20:00)</span>
+<span class="px-space-xs py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">Học qua Google Meet</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Tập trung: 4.5/5</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface">
+<strong class="text-primary font-semibold">Chủ đề:</strong> Hình học không gian &amp; Thiết diện hình chóp đều, nón, trụ.
+                </p>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest font-body-sm text-body-sm text-on-surface-variant border-l-2 border-outline-variant">
+<strong>Nhận xét của gia sư:</strong> Nắm chắc công thức diện tích xung quanh và thể tích. Tuy nhiên cần rèn luyện thêm kỹ năng vẽ phối cảnh và tưởng tượng không gian 3 chiều để tránh nhầm cạnh khuất.
+                </div>
+</div>
+</div>
+<!-- Log Entry 3: Session 14 -->
+<div class="relative pl-12">
+<div class="absolute left-3 top-1 w-5 h-5 rounded-full bg-surface-variant flex items-center justify-center ring-4 ring-surface-container-lowest">
+<span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors space-y-space-xs">
+<div class="flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-title text-title text-on-surface font-bold">Buổi 14</span>
+<span class="text-on-surface-variant text-body-sm">(07/10/2024 • 18:30 - 20:00)</span>
+<span class="px-space-xs py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Dạy tại nhà</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Tập trung: 5/5</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface">
+<strong class="text-primary font-semibold">Chủ đề:</strong> Luyện đề thi giữa kỳ I - Chuyên đề căn thức bậc ba và biến đổi đại số.
+                </p>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest font-body-sm text-body-sm text-on-surface-variant border-l-2 border-outline-variant">
+<strong>Nhận xét của gia sư:</strong> Làm bài kiểm tra 45 phút đạt 9.5 điểm. Tốc độ tính nhẩm rất tốt. Đạt yêu cầu mục tiêu giai đoạn 1.
+                </div>
+</div>
+</div>
+</div>
+<div class="text-center pt-space-xs">
+<button class="inline-flex items-center gap-1 text-primary hover:underline font-label-md text-label-md">
+<span class="">Xem đầy đủ lịch sử 16 buổi trước</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: 4 of 12 (Student Profile & Quick Schedules) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- CARD: Student Profile & Contact -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] space-y-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Thông tin học viên</span>
+<span class="px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+              Đang học chăm chỉ
+            </span>
+</div>
+<div class="flex items-center gap-space-md">
+<img class="w-16 h-16 rounded-2xl object-cover shadow-sm ring-2 ring-primary-fixed" data-alt="A portrait of a cheerful 15-year-old Vietnamese male secondary student wearing a neat white school uniform shirt in a bright modern home study room, soft natural morning sunlight, clean scholastic aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbP3zI7Srg4i-RSI-a5ZyekLWmzh4FIidIB-KvKAq-pHYNwKbwuTX5gctLi31k9Dp8Vub91dF36x8lQnxtHCavik7oVmlt16MHPMSgYI_4iVWtPJqI6-eRuC9PxuJEO-HmmJADpJJ3gbFyjTanUONbnD3qCTDjjh8sI1wx_-rNlrAl_npC363cym8ID5UIj-qyou3nzMwrvdyXrYcrqPcw04kTRwstZF5-sWjHpIZDPXtB2LpjM4J11g">
+<div class="space-y-0.5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Trần Hoàng Nam</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Lớp 9A2 • THCS Nguyễn Du, Quận 10</p>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">military_tech</span>
+<span class="">Học sinh giỏi cấp Quận môn Toán</span>
+</div>
+</div>
+</div>
+<!-- Target Academic Goal Highlight -->
+<div class="p-space-md rounded-2xl bg-secondary-fixed/30 space-y-1">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">target</span> Mục tiêu kỳ thi vào 10:
+            </span>
+<p class="font-body-md text-body-md text-on-surface font-semibold">
+              Chuyên Toán - THPT Chuyên Lê Hồng Phong &amp; Phổ Thông Năng Khiếu (Mục tiêu: ≥ 8.5 Điểm Chuyên)
+            </p>
+</div>
+<!-- Contact Details -->
+<div class="space-y-space-sm font-body-sm text-body-sm text-on-surface pt-space-xs">
+<div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">family_restroom</span>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Số điện thoại: 0982 345 889</span>
+<span class="font-semibold text-on-surface">Chị Mai Anh (Mẹ)</span>
+<div class="text-on-surface-variant">Số điện thoại: 0982 345 889</div>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-low"><span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">location_on</span><div><span class="font-label-sm text-label-sm text-on-surface-variant block">Địa chỉ học:</span><span class="font-semibold text-on-surface">142 Tô Hiến Thành, Phường 15, Quận 10, TP.HCM</span><div class="text-tertiary flex items-center gap-1 pt-0.5 font-medium"><span class="material-symbols-outlined text-[14px]">near_me</span> Cách vị trí gia sư 2.1 km (~7 phút xe máy)</div></div></div>
+</div>
+<!-- Location Mini View with data-location -->
+
+</div>
+<!-- CARD: Weekly Schedule & Teaching Timetable -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] space-y-space-md">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Lịch Dạy Cố Định</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">2 buổi / tuần</span>
+</div>
+<div class="space-y-space-sm">
+<!-- Session 1 slot -->
+<div class="p-space-md rounded-2xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex flex-col items-center justify-center font-bold">
+<span class="text-[10px] uppercase">Thứ</span>
+<span class="text-title leading-none">2</span>
+</div>
+<div>
+<h4 class="font-title text-title text-on-surface font-semibold">18:30 - 20:00</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">home</span> Tại nhà học viên (Quận 10)
+                  </p>
+</div>
+</div>
+<span class="px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+                Tiếp theo
+              </span>
+</div>
+<!-- Session 2 slot -->
+<div class="p-space-md rounded-2xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container text-on-surface font-bold flex flex-col items-center justify-center">
+<span class="text-[10px] uppercase">Thứ</span>
+<span class="text-title leading-none">5</span>
+</div>
+<div>
+<h4 class="font-title text-title text-on-surface font-semibold">18:30 - 20:00</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">videocam</span> Online Google Meet
+                  </p>
+</div>
+</div>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Định kỳ
+              </span>
+</div>
+</div>
+<!-- Schedule Notes -->
+<div class="p-space-sm rounded-xl bg-surface-container text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">info</span>
+<span class="">Gia sư có thể thỏa thuận đổi sang học Online khi thời tiết mưa lớn hoặc kẹt xe.</span>
+</div>
+</div>
+<!-- CARD: Quick Management Actions & Support -->
+<div class="p-space-lg rounded-3xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(79,70,229,0.06)] space-y-space-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface pb-space-xs">Tác Vụ &amp; Trợ Giúp Nhanh</h3>
+<button class="w-full flex items-center justify-between p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container text-left transition-all" id="btn-request-delay">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">edit_calendar</span>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block">Đổi lịch dạy / Báo bận</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Gửi đề xuất bù buổi trước 6 tiếng</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container text-left transition-all" id="btn-export-report">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">summarize</span>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block">Tổng kết báo cáo học tập tháng</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Xuất file PDF đẹp gửi phụ huynh</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">download</span>
+</button>
+<button class="w-full flex items-center justify-between p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container text-left transition-all" id="btn-support-help">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[22px]">support_agent</span>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block">Hỗ trợ từ Quản trị TutorNearMe</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hotline giải quyết khiếu nại &amp; Escrow</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">headset_mic</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Modal: Send Message To Parent & Student -->
+<div class="fixed inset-0 z-50 hidden items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4" id="modal-chat">
+<div class="w-full max-w-lg rounded-3xl bg-surface-container-lowest p-space-lg shadow-[0_24px_48px_-12px_rgba(15,23,42,0.2)] space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Nhắn Tin Cho Phụ Huynh &amp; Nam</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant" id="close-modal-chat">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="space-y-space-sm">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Chọn người nhận:</label>
+<div class="flex gap-space-sm">
+<label class="flex items-center gap-1.5 p-space-xs px-space-md rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-semibold cursor-pointer">
+<input checked="" class="accent-primary" name="recipient" type="radio"> Chị Mai Anh (Mẹ)
+          </label>
+<label class="flex items-center gap-1.5 p-space-xs px-space-md rounded-full bg-surface-container text-on-surface text-label-md cursor-pointer">
+<input class="accent-primary" name="recipient" type="radio"> Em Hoàng Nam
+          </label>
+</div>
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Nội dung tin nhắn nhanh:</label>
+<textarea class="w-full p-space-md rounded-2xl bg-surface-container-low text-on-surface text-body-md focus:ring-2 focus:ring-primary outline-none" id="chat-text" placeholder="Chào chị Mai Anh, em gửi link bài tập bổ sung cho Nam nhé..." rows="3"></textarea>
+</div>
+</div>
+<div class="flex justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-space-sm rounded-full bg-surface-container text-on-surface font-label-md text-label-md" id="dismiss-chat">Đóng</button>
+<button class="px-space-lg py-space-sm rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container shadow-sm flex items-center gap-1" id="send-chat-btn">
+<span class="material-symbols-outlined text-[16px]">send</span> Gửi tin nhắn ngay
+        </button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Floating Container -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-space-sm px-space-lg py-space-md rounded-2xl bg-on-background text-inverse-on-surface shadow-2xl transition-all" id="toast-notify">
+<span class="material-symbols-outlined text-tertiary-fixed text-[24px]">task_alt</span>
+<span class="font-label-md text-label-md" id="toast-message">Thao tác thành công!</span>
+</div>
+<script>
+    // Copy Google Meet link interaction
+    const copyMeetBtn = document.getElementById('btn-copy-meet');
+    const meetUrlText = document.getElementById('meet-url-text');
+    const copyTextLabel = document.getElementById('copy-text');
+    const toast = document.getElementById('toast-notify');
+    const toastMsg = document.getElementById('toast-message');
+
+    function showToast(msg) {
+      if (!toast) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    if (copyMeetBtn) {
+      copyMeetBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(meetUrlText.textContent.trim()).then(() => {
+          copyTextLabel.textContent = 'Đã chép!';
+          showToast('Đã sao chép link Google Meet vào bộ nhớ tạm!');
+          setTimeout(() => {
+            copyTextLabel.textContent = 'Sao chép link';
+          }, 2000);
+        });
+      });
+    }
+
+    // Toggle Edit Meet link drawer
+    const toggleEditLink = document.getElementById('toggle-edit-link');
+    const editLinkDrawer = document.getElementById('edit-link-drawer');
+    const saveMeetBtn = document.getElementById('save-meet-btn');
+    const newMeetInput = document.getElementById('new-meet-input');
+
+    if (toggleEditLink && editLinkDrawer) {
+      toggleEditLink.addEventListener('click', () => {
+        editLinkDrawer.classList.toggle('hidden');
+      });
+    }
+
+    if (saveMeetBtn && newMeetInput && meetUrlText) {
+      saveMeetBtn.addEventListener('click', () => {
+        const val = newMeetInput.value.trim();
+        if (val) {
+          meetUrlText.textContent = val;
+          editLinkDrawer.classList.add('hidden');
+          showToast('Đã cập nhật link phòng học mới thành công!');
+        }
+      });
+    }
+
+    // Toggle Assignment Creation Form
+    const btnCreateAssignment = document.getElementById('btn-create-assignment');
+    const assignmentForm = document.getElementById('assignment-form');
+    const cancelAssignmentBtn = document.getElementById('cancel-assignment-btn');
+
+    if (btnCreateAssignment && assignmentForm) {
+      btnCreateAssignment.addEventListener('click', () => {
+        assignmentForm.classList.toggle('hidden');
+        if (!assignmentForm.classList.contains('hidden')) {
+          assignmentForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    if (cancelAssignmentBtn && assignmentForm) {
+      cancelAssignmentBtn.addEventListener('click', () => {
+        assignmentForm.classList.add('hidden');
+      });
+    }
+
+    // Save Grade Action
+    const saveGradeBtn = document.getElementById('save-grade-btn');
+    if (saveGradeBtn) {
+      saveGradeBtn.addEventListener('click', () => {
+        saveGradeBtn.disabled = true;
+        saveGradeBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Đang gửi...';
+        setTimeout(() => {
+          saveGradeBtn.disabled = false;
+          saveGradeBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span> Đã lưu &amp; gửi xong';
+          showToast('Đã lưu điểm 9.0/10 và gửi nhận xét đến học viên!');
+        }, 1000);
+      });
+    }
+
+    // Toggle Session Log Form
+    const btnAddSessionLog = document.getElementById('btn-add-session-log');
+    const sessionLogForm = document.getElementById('session-log-form');
+    const cancelSessionBtn = document.getElementById('cancel-session-btn');
+
+    if (btnAddSessionLog && sessionLogForm) {
+      btnAddSessionLog.addEventListener('click', () => {
+        sessionLogForm.classList.toggle('hidden');
+      });
+    }
+    if (cancelSessionBtn && sessionLogForm) {
+      cancelSessionBtn.addEventListener('click', () => {
+        sessionLogForm.classList.add('hidden');
+      });
+    }
+
+    // Chat Modal Interactions
+    const btnMessage = document.getElementById('btn-message');
+    const modalChat = document.getElementById('modal-chat');
+    const closeModalChat = document.getElementById('close-modal-chat');
+    const dismissChat = document.getElementById('dismiss-chat');
+    const sendChatBtn = document.getElementById('send-chat-btn');
+
+    function openChat() {
+      if (modalChat) {
+        modalChat.classList.remove('hidden');
+        modalChat.classList.add('flex');
+      }
+    }
+
+    function closeChat() {
+      if (modalChat) {
+        modalChat.classList.add('hidden');
+        modalChat.classList.remove('flex');
+      }
+    }
+
+    if (btnMessage) btnMessage.addEventListener('click', openChat);
+    if (closeModalChat) closeModalChat.addEventListener('click', closeChat);
+    if (dismissChat) dismissChat.addEventListener('click', closeChat);
+    if (sendChatBtn) {
+      sendChatBtn.addEventListener('click', () => {
+        closeChat();
+        showToast('Tin nhắn đã được gửi thành công đến phụ huynh!');
+      });
+    }
+
+    // Quick action toasts
+    const btnReschedule = document.getElementById('btn-reschedule');
+    const btnRequestDelay = document.getElementById('btn-request-delay');
+    const btnExportReport = document.getElementById('btn-export-report');
+    const btnSupportHelp = document.getElementById('btn-support-help');
+    const btnReport = document.getElementById('btn-report');
+
+    if (btnReschedule) btnReschedule.addEventListener('click', () => showToast('Đã mở form đề xuất dời lịch dạy!'));
+    if (btnRequestDelay) btnRequestDelay.addEventListener('click', () => showToast('Vui lòng chọn ngày muốn dạy bù trong tuần!'));
+    if (btnExportReport) btnExportReport.addEventListener('click', () => showToast('Đang tạo báo cáo học tập tháng 10 PDF...'));
+    if (btnSupportHelp) btnSupportHelp.addEventListener('click', () => showToast('Đang kết nối nhân viên tư vấn TutorNearMe...'));
+    if (btnReport) btnReport.addEventListener('click', () => showToast('Đã mở hộp thoại phản ánh chất lượng & tranh chấp!'));
+  </script>
+</div></main><footer class="w-full bg-surface-container-low py-space-xl shadow-[0_-1px_8px_rgba(0,0,0,0.02)]"><div class="w-full px-margin"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl pb-space-xl"><div class="lg:col-span-2 space-y-space-md"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container"><span class="material-symbols-outlined text-[20px]">school</span></div><span class="font-headline-sm text-headline-sm text-primary tracking-tight">TutorNearMe</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-md">Nền tảng kết nối gia sư và học viên gần nhất tại Việt Nam. Xây dựng môi trường giáo dục an toàn, minh bạch và trao quyền tri thức đến mọi nhà.</p><div class="flex items-center gap-space-sm pt-space-xs"><span class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px]">verified_user</span>Bảo chứng chất lượng sư phạm</span></div></div><div class="space-y-space-md"><h4 class="font-title text-title text-on-surface">Dành cho Gia sư</h4><ul class="space-y-space-sm font-body-md text-body-md"><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="tim-lop-moi" href="#">Tìm lớp mới quanh đây</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="vi-thu-nhap" href="#">Chính sách thù lao &amp; Ví</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="lop-day" href="#">Quy chế giảng dạy</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="ho-so-gia-su" href="#">Xác thực hồ sơ</a></li></ul></div><div class="space-y-space-md"><h4 class="font-title text-title text-on-surface">Khám phá môn học</h4><ul class="space-y-space-sm font-body-md text-body-md"><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="tim-lop-moi" href="#">Toán &amp; Khoa học Tự nhiên</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="tim-lop-moi" href="#">Tiếng Anh &amp; IELTS</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="tim-lop-moi" href="#">Luyện thi Chuyên &amp; Đại học</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="tim-lop-moi" href="#">Nghệ thuật &amp; Kỹ năng mềm</a></li></ul></div><div class="space-y-space-md"><h4 class="font-title text-title text-on-surface">Hỗ trợ &amp; Pháp lý</h4><ul class="space-y-space-sm font-body-md text-body-md"><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="trung-tam-tro-giup" href="#">Trung tâm trợ giúp</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="dieu-khoan-dich-vu" href="#">Điều khoản dịch vụ</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="chinh-sach-bao-mat" href="#">Chính sách bảo mật</a></li><li class="leading-relaxed"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="lien-he" href="#">Liên hệ Ban quản trị</a></li></ul></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-on-surface-variant"><p class="">© 2025 TutorNearMe Platform. Bản quyền thuộc về Công ty Giáo dục TutorNearMe.</p><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-tertiary">location_on</span>Hệ sinh thái Gia sư Toàn quốc</span><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary">lock</span>Bảo mật thanh toán 100%</span></div></div></div></footer>
+
+
+
+
+</body></html>

@@ -12,14 +12,14 @@
 | accepted/rejected/cancelled | accept/reject lại | `409` hoặc idempotent return | **Quyết định trước khi code** |
 
 - [x] Giá và lịch đã xác định trước khi tạo request, không có bước đàm phán.
-- [ ] Chốt request khi nhiều slots: all-or-nothing / partial accept. **Không code phần này khi chưa chốt.**
+- [x] D-07: Accept **toàn bộ** buổi trong request một cách atomic, không partial accept; failure rollback tất cả.
 - [ ] Chặn giao dịch accept race giữa hai request trùng availability bằng DB transaction/constraints.
 
 ## Lesson — `lessons.status`
 
 | From | Event | To đề xuất | Quy tắc |
 |---|---|---|---|
-| scheduled | complete | completed | tutor participant, session đủ điều kiện, settle một lần |
+| scheduled | complete | completed | chỉ Tutor tham gia, sau DB ends_at, idempotent; **không tạo settlement/escrow/ledger** |
 | scheduled | cancel | cancelled | actor & cutoff/policy, refund theo ledger |
 | scheduled | reschedule exception | scheduled (new slot) | slot cố định còn trống, giá không thay đổi, audit history |
 | completed/cancelled | repeat event | denied/idempotent | không đổi tiền/lịch ngoài policy |
@@ -55,3 +55,6 @@
 - [ ] Appeal pending → in_review → accepted/rejected; một quyết định có reason/audit và action xác định.
 - [ ] Review moderation, tài khoản bị tạm khóa phải có actor, reason, timestamp.
 - [ ] Policy không có trạng thái `counter_offer`/`negotiation` nào.
+## Confirmed booking and Tutor free-slot invalidation — D-07
+
+Tutor sở hữu **một lịch rảnh chung** cho mọi offering, mỗi slot có thời gian tự chọn; không có giới hạn 45/90 phút. Lớp Tutor tạo: Learner chọn nguyên slot đủ dài, Tutor Accept tạo lesson bắt đầu đầu slot với duration offering, invalidates toàn bộ slot. Lớp Learner tạo: Learner cố định giờ/giá, Tutor apply không cần khớp ranh giới giờ, chỉ Learner Accept mới invalidates các slot rảnh bị chồng lấn. Không tự tạo slot dư. Không overwrite confirmed lessons. All-or-nothing, transaction, idempotency, audit history. Xem [D-07](USER_APPROVED_RULES.md).

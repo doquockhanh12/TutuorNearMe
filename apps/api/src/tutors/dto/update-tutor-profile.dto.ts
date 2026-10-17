@@ -1,16 +1,42 @@
 
 import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
   IsISO8601,
   IsIn,
   IsInt,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
+  Max,
+  Min,
   MinLength,
   ValidateIf,
 } from 'class-validator';
 
 export class UpdateTutorProfileDto {
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(2)
+  @ArrayUnique()
+  @IsIn(['online', 'in_person'], { each: true })
+  formats?: Array<'online' | 'in_person'>;
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ArrayUnique((value: unknown) => typeof value === 'string' ? value.toLowerCase() : value)
+  @IsUUID('all', { each: true })
+  educationLevelIds?: string[];
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  experienceMonths?: number;
+
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @MinLength(2)
@@ -40,6 +66,7 @@ export class UpdateTutorProfileDto {
   @ValidateIf((_object, value) => value !== undefined)
   @IsInt()
   @IsIn([45, 90])
+  // Legacy profile metadata; offering and availability durations are independent.
   sessionMinutes?: number;
 
   @ValidateIf((_object, value) => value !== undefined)

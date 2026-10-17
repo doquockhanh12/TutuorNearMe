@@ -25,20 +25,32 @@ const assertNoWrites = (h: ReturnType<typeof harness>) => {
   expect(h.tx.tutor_availability_slots.createMany).not.toHaveBeenCalled();
 };
 describe('phase 2 owned availability mutation', () => {
-  it('accepts adjacent slots and snapshots the current duration without KYC', async () => {
+  it('publishes independently supplied adjacent intervals without merging or profile duration', async () => {
     const h = harness();
-    const result = await h.service.updateOwnAvailability('owner', input([slot, { startsAt: slot.endsAt, endsAt: '2035-01-01T11:30:00Z' }]));
+    const submitted = [slot, { startsAt: slot.endsAt, endsAt: '2035-01-01T12:22:30Z' }];
+    const result = await h.service.updateOwnAvailability('owner', input(submitted));
     expect(result.availability_revision).toBe('3');
-    expect(h.tx.tutor_availability_slots.createMany).toHaveBeenCalledWith({ data: expect.arrayContaining([expect.objectContaining({ tutor_id: 'tutor', session_minutes_snapshot: 45 })]) });
+    expect(h.tx.tutor_availability_slots.createMany).toHaveBeenCalledExactlyOnceWith({ data: submitted.map(row => ({
+      tutor_id: 'tutor', starts_at: new Date(row.startsAt), ends_at: new Date(row.endsAt), status: 'available',
+    })) });
     expect(h.tx.$queryRaw.mock.calls[0][0].join('')).toContain('FOR UPDATE');
+  });
+  it.each([1, 60000, 30 * 60000, 120 * 60000, 600 * 60000])('accepts any positive slot duration: %i milliseconds', async duration => {
+    const h = harness(); const startsAt = new Date(from).getTime();
+    const requested = { startsAt: from, endsAt: new Date(startsAt + duration).toISOString() };
+    await h.service.updateOwnAvailability('owner', input([requested]));
+    expect(h.tx.tutor_availability_slots.createMany).toHaveBeenCalledExactlyOnceWith({ data: [{
+      tutor_id: 'tutor', starts_at: new Date(requested.startsAt), ends_at: new Date(requested.endsAt), status: 'available',
+    }] });
   });
   it.each([
     [slot, slot],
-    [{ startsAt: from, endsAt: '2035-01-01T00:30:00Z' }],
+    [{ startsAt: slot.startsAt, endsAt: slot.startsAt }],
+    [{ startsAt: slot.endsAt, endsAt: slot.startsAt }],
     [{ startsAt: '2034-12-31T23:30:00Z', endsAt: '2035-01-01T00:15:00Z' }],
     [{ startsAt: '2035-01-01T23:30:00Z', endsAt: '2035-01-02T00:15:00Z' }],
     [{ startsAt: 'invalid', endsAt: slot.endsAt }],
-  ])('rejects invalid, overlapping or wrong-duration slots %j', async (...slots) => {
+  ])('rejects invalid, overlapping or nonpositive intervals %j', async (...slots) => {
     const h = harness(); await expect(h.service.updateOwnAvailability('owner', input(slots))).rejects.toMatchObject({ status: 400 }); assertNoWrites(h);
   });
   it('rejects stale revision and malformed revision', async () => {

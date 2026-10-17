@@ -2,10 +2,13 @@ import { useState, useMemo } from 'react';
 import { Search, ClipboardList, Shield, User, Clock, FileText } from 'lucide-react';
 import Badge from '../../components/Badge.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { formatRecordCount } from './AdminTutorsPage.jsx';
 
-export default function AdminLogsPage() {
+export default function AdminLogsPage() { return isApiMode() ? <AdminApiWorkspace kind="logs" /> : <AdminLogsPageDemo />; }
+function AdminLogsPageDemo() {
   const { auditLogs = [] } = useDemoDomain();
 
   const [searchQuery, setSearchQuery] = useState('');

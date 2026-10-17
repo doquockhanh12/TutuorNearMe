@@ -1,0 +1,68 @@
+.tutor-messages-stitch.messages-page-wrapper { background: var(--background); height: 100dvh; max-height: none; }
+.tutor-messages-stitch .messages-container { display: grid; grid-template-columns: 280px minmax(0,1fr) 280px; gap: 20px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; min-height: 0; height: auto; }
+.tutor-messages-stitch .chat-threads-sidebar { width: auto; min-width: 0; border: 0; border-radius: 24px; background: white; overflow: hidden; }
+.tutor-messages-stitch .chat-threads-header { padding: 20px 16px 12px; border: 0; }
+.tutor-messages-stitch .chat-threads-search { background: var(--surface-container-low); border: 0; border-radius: 999px; }
+.tutor-messages-stitch .chat-threads-search input { min-width: 0; width: 100%; font-size: 12px; }
+.tutor-messages-stitch .chat-threads-header__title { font-size: 18px; }
+.tutor-chat-filters { display: flex; gap: 8px; padding: 0 16px 12px; }
+.tutor-chat-filters button { border: 0; border-radius: 999px; background: var(--surface-container-low); color: var(--on-surface-variant); padding: 8px 12px; font-size: 12px; }
+.tutor-chat-filters button[aria-pressed=true] { color: white; background: var(--primary-container); }
+.tutor-messages-stitch .chat-thread-item { border-radius: 16px; margin: 4px 8px; width: calc(100% - 16px); padding: 12px; }
+.tutor-messages-stitch .chat-thread-item.active { background: var(--surface-container-low); border-color: transparent; }
+.tutor-messages-stitch .chat-thread-item__name { font-size: 13px; }
+.tutor-messages-stitch .chat-thread-item__snippet { font-size: 12px; }
+.tutor-messages-stitch .chat-conversation-area { border-radius: 24px; background: var(--surface-container-low); min-width: 0; }
+.tutor-messages-stitch .chat-conversation-header { padding: 16px; gap: 8px; border: 0; }
+.tutor-messages-stitch .chat-conversation-header__info h3 { font-size: 16px; }
+.tutor-messages-stitch .chat-conversation-header__actions .btn-send-offer-action { font-size: 11px; padding: 8px 10px; }
+.tutor-messages-stitch .chat-safety-warning-banner { border: 0; padding: 10px 16px; font-size: 11px; color: var(--on-surface-variant); background: var(--surface-container); }
+.tutor-messages-stitch .chat-quick-actions-bar { padding: 8px 16px; justify-content: flex-start; background: white; border: 0; }
+.tutor-messages-stitch .chat-quick-actions-bar a { padding: 6px 10px; color: var(--primary); font-size: 11px; background: var(--surface-container-low); border-radius: 999px; text-decoration: none; }
+.tutor-messages-stitch .chat-mobile-back { display: none; }
+.tutor-messages-stitch .custom-offer-card { background: white; border-color: var(--surface-container-high); border-radius: 20px; box-shadow: none; }
+.tutor-messages-stitch .custom-offer-card__header { background: var(--surface-container); }
+.tutor-messages-stitch .btn-send-offer-action { background: var(--surface-container); color: var(--primary); border-radius: 12px; }
+.tutor-messages-stitch .chat-messages-stream { padding: 20px 16px; }
+.tutor-messages-stitch .chat-bubble-row { min-width: 0; }
+.tutor-messages-stitch .chat-bubble { border-radius: 18px; padding: 14px 16px; max-width: 85%; font-size: 13px; background: white; overflow-wrap: anywhere; }
+.tutor-messages-stitch .chat-bubble-row.mine .chat-bubble { background: var(--primary); color: white; }
+.tutor-messages-stitch .chat-bubble-row.mine .chat-bubble__time { color: #e2dfff; }
+.tutor-messages-stitch .chat-input-area { background: white; border: 0; padding: 14px 16px; }
+.tutor-messages-stitch .chat-input-form { min-width: 0; padding: 4px; background: var(--surface-container-low); border: 0; border-radius: 999px; }
+.tutor-messages-stitch .chat-input-form input { min-width: 0; width: 100%; background: transparent; font-size: 12px; }
+.tutor-messages-stitch .chat-send-btn { border-radius: 999px; background: var(--primary); min-height: 40px; }
+.tutor-chat-context { min-height: 0; overflow-y: auto; padding: 20px; border-radius: 24px; background: white; font-size: 12px; }
+.tutor-chat-context__person { text-align: center; padding: 16px; background: var(--surface-container-low); border-radius: 20px; }
+.tutor-chat-context__person .avatar { margin: 0 auto; }
+.tutor-chat-context h2 { font-size: 18px; margin: 12px 0 4px; }
+.tutor-chat-context h3 { font-size: 13px; margin: 16px 0 10px; }
+.tutor-chat-context p { color: var(--on-surface-variant); line-height: 1.7; }
+.tutor-chat-context section { padding: 12px; background: var(--surface-container-low); border-radius: 16px; margin-top: 14px; }
+.tutor-chat-context dl { margin: 0; }
+.tutor-chat-context dl div { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.tutor-chat-context dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.tutor-chat-context > a { display: flex; justify-content: space-between; padding: 12px; margin: 8px 0; color: var(--primary); background: var(--surface-container-low); border-radius: 999px; text-decoration: none; }
+.tutor-chat-demo-note { font-size: 13px; color: var(--on-surface-variant); padding: 12px 24px; margin: 0; }
+.tutor-messages-stitch .custom-offer-modal-overlay { color: var(--on-surface); }
+@media(max-width: 1100px) { .tutor-messages-stitch .messages-container { grid-template-columns: 260px minmax(0,1fr); gap: 16px; } .tutor-chat-context { display: none; } }
+@media(max-width: 768px) {
+  .tutor-messages-stitch .messages-container { display: flex; padding: 12px; }
+  .tutor-messages-stitch .chat-threads-sidebar { width: 100%; }
+  .tutor-messages-stitch .chat-threads-sidebar.mobile-hidden { display: none; }
+  .tutor-messages-stitch .chat-conversation-area { display: none; }
+  .tutor-messages-stitch .chat-conversation-area.mobile-active { display: flex; width: 100%; }
+  .tutor-messages-stitch .chat-conversation-header__actions { display: flex; }
+  .tutor-messages-stitch .chat-conversation-header__actions span { display: none; }
+  .tutor-messages-stitch .chat-conversation-header__user { min-width: 0; gap: 8px; }
+  .tutor-messages-stitch .chat-conversation-header__info h3 { font-size: 14px; }
+  .tutor-messages-stitch .chat-mobile-back { display: inline-flex; flex-shrink: 0; }
+  .tutor-messages-stitch .chat-conversation-header { padding: 12px; }
+  .tutor-messages-stitch .chat-bubble { max-width: 92%; }
+}
+@media(max-width: 360px) {
+  .tutor-messages-stitch .chat-conversation-header { flex-wrap: nowrap; gap: 4px; padding: 10px 8px; }
+  .tutor-messages-stitch .chat-conversation-header__user .avatar { width: 32px; height: 32px; min-width: 32px; }
+  .tutor-messages-stitch .chat-conversation-header__info h3 { font-size: 12px; }
+  .tutor-messages-stitch .chat-conversation-header__info p { font-size: 10px; }
+}

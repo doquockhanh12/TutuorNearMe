@@ -19,7 +19,7 @@ describe('creator-owned tuition HTTP boundary', () => {
   const acceptOffer = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'accepted', feePerSessionMinor: '220000' });
   const subject = vi.fn().mockResolvedValue({ subjectId: OTHER_ID });
   const post = (path: string, body: object) => request(app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').send(
-    ['/api/classes', '/api/tutors/me/offerings', '/api/requests', '/api/commercial-offers'].includes(path)
+    (['/api/classes', '/api/tutors/me/offerings', '/api/requests', '/api/commercial-offers'].includes(path) || /^\/api\/classes\/[^/]+\/applications$/.test(path))
       ? { operationId: randomUUID(), ...body } : body,
   );
   const classBody = { disciplineId: OTHER_ID, title: 'Class', learningGoal: 'Learn', sessionMinutes: 45,

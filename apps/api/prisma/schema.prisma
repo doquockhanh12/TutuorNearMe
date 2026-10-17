@@ -1011,6 +1011,10 @@ model conversation_participants {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 /// This model contains an index with non-default null sort order and requires additional setup for migrations. Visit https://pris.ly/d/default-index-null-ordering for more info.
 model conversations {
+  tutor_user_id             String?                   @db.Uuid
+  learner_user_id           String?                   @db.Uuid
+  tutor_pair_user           public_users?             @relation("conversation_tutor_pair", fields: [tutor_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  learner_pair_user         public_users?             @relation("conversation_learner_pair", fields: [learner_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   kind                      String                      @default("tutoring") @db.VarChar(20)
   class_post_id             String?                     @db.Uuid
@@ -1332,6 +1336,7 @@ model lesson_cancellations {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model lesson_learning_records {
+  note_revision         BigInt        @default(0)
   lesson_id             String        @id @db.Uuid
   progress_summary      String?
   tutor_notes           String?
@@ -1424,6 +1429,7 @@ model lessons {
   learner_id                                                                  String                    @db.Uuid
   subject_id                                                                  String?                   @db.Uuid
   education_level_id                                                          String?                   @db.Uuid
+  education_level_ids_snapshot                                                String[]                  @default([]) @db.Uuid
   starts_at                                                                   DateTime                  @db.Timestamptz(6)
   ends_at                                                                     DateTime                  @db.Timestamptz(6)
   format                                                                      String                    @db.VarChar(20)
@@ -1521,6 +1527,8 @@ model offer_session_slots {
   starts_at              DateTime                 @db.Timestamptz(6)
   ends_at                DateTime                 @db.Timestamptz(6)
   created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  source_tutor_availability_slot_id String? @db.Uuid
+  tutor_availability_slots tutor_availability_slots? @relation(fields: [source_tutor_availability_slot_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   commercial_offers      commercial_offers        @relation(fields: [offer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   request_schedule_slots request_schedule_slots[]
 
@@ -1814,11 +1822,12 @@ model tutor_availability_slots {
   status                    String                     @default("available") @db.VarChar(20)
   created_at                DateTime                   @default(now()) @db.Timestamptz(6)
   updated_at                DateTime                   @default(now()) @db.Timestamptz(6)
-  session_minutes_snapshot  Int                        @db.SmallInt
+  session_minutes_snapshot  Int?                       @db.SmallInt
   invalidated_at            DateTime?                  @db.Timestamptz(6)
   invalidated_reason        String?                    @db.VarChar(40)
   invalidated_by_request_id String?                    @db.Uuid
   confirmed_schedule_slots  confirmed_schedule_slots[]
+  offer_session_slots       offer_session_slots[]
   request_schedule_slots    request_schedule_slots[]
   tutoring_requests         tutoring_requests?         @relation(fields: [invalidated_by_request_id], references: [id], onUpdate: NoAction)
   tutor_profiles            tutor_profiles             @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -2109,6 +2118,8 @@ model user_addresses {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model public_users {
+  tutor_pair_conversations   conversations[] @relation("conversation_tutor_pair")
+  learner_pair_conversations conversations[] @relation("conversation_learner_pair")
   id                                                                 String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   auth_user_id                                                       String                         @unique @db.Uuid
   username                                                           String?                        @db.VarChar(50)

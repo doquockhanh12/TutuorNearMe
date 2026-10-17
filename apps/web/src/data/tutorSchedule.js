@@ -1,8 +1,9 @@
 import { demoReferenceData } from './demoReferenceData.js';
 export const CANONICAL_TUTOR_ID = 'quoc-bao';
-export const START_MINUTES = 360;
+export const START_MINUTES = 0;
 export const END_MINUTES = 1440;
-export const MAX_START = 1320;
+// Legacy exported constant: no admin-wide latest start; a session must simply fit in its selected day.
+export const MAX_START = END_MINUTES;
 export const timetableDays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
 export const normalizeSessionMinutes = (value) => Number(value) === 90 ? 90 : 45;
 export const timeLabel = (minute) => String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0');
@@ -14,7 +15,7 @@ export function weekDates(offset = 0, now = new Date()) {
 }
 export const shortDate = (date) => new Date(date + 'T12:00:00').toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
 export const proposalLabel = (range) => shortDate(range.date) + ' · ' + timeLabel(range.start) + '–' + timeLabel(range.end);
-export const latestAllowedStart = (duration) => Math.min(MAX_START, END_MINUTES - duration);
+export const latestAllowedStart = (duration) => END_MINUTES - duration;
 export const snapMinute = (minute, step = 5) => Math.round(minute / step) * step;
 const sameDay = (a, b) => a.date === b.date && (!a.tutorId || !b.tutorId || a.tutorId === b.tutorId);
 export const overlaps = (a, b) => sameDay(a, b) && a.start < b.end && a.end > b.start;
@@ -48,10 +49,10 @@ export function getBookableRanges(availability, lessons, tutorId) {
   return mergeAdjacentRanges(subtractLessons(ranges, lessons)).map(({ id, tutorId: owner, date, start, end }) => ({ id, tutorId: owner, date, start, end }));
 }
 export function isValidAvailability(candidate, availability = [], lessons = [], excludeId) {
-  return validRange(candidate) && candidate.start <= MAX_START && !availability.some((range) => (!excludeId || range.id !== excludeId) && overlaps(range, candidate)) && !lessons.some((lesson) => lesson.status !== 'cancelled' && overlaps(lesson, candidate));
+  return validRange(candidate) && !availability.some((range) => (!excludeId || range.id !== excludeId) && overlaps(range, candidate)) && !lessons.some((lesson) => lesson.status !== 'cancelled' && overlaps(lesson, candidate));
 }
 export function isValidProposal(proposal, bookableRanges, sessionMinutes, selected = []) {
-  return validRange(proposal) && proposal.start <= MAX_START && proposal.end === proposal.start + sessionMinutes && mergeAdjacentRanges(bookableRanges).some((range) => containsRange(range, proposal)) && !selected.some((range) => overlaps(range, proposal));
+  return validRange(proposal) && proposal.end === proposal.start + sessionMinutes && mergeAdjacentRanges(bookableRanges).some((range) => containsRange(range, proposal)) && !selected.some((range) => overlaps(range, proposal));
 }
 export function isFutureSession(proposal, now = new Date()) {
   if (!validRange(proposal)) return false;
@@ -60,7 +61,7 @@ export function isFutureSession(proposal, now = new Date()) {
   return start.getTime() >= now.getTime();
 }
 export function firstFreeStart(date, duration, availability, lessons, preferred = 480, tutorId = CANONICAL_TUTOR_ID) {
-  const starts = [...new Set([preferred, ...Array.from({ length: 169 }, (_, i) => 480 + i * 5), ...Array.from({ length: 24 }, (_, i) => START_MINUTES + i * 5)])];
+  const starts = [...new Set([preferred, ...Array.from({ length: 288 }, (_, i) => i * 5)])];
   return starts.find((start) => start <= latestAllowedStart(duration) && isValidAvailability({ tutorId, date, start, end: start + duration }, availability, lessons)) ?? null;
 }
 export function rangesOverlapPeriod(ranges, date, start, end) { return ranges.some((range) => overlaps(range, { date, start, end })); }
@@ -111,7 +112,7 @@ export function acceptanceResult(state, id) {
   if (!request) return { error: 'Không tìm thấy yêu cầu.' };
   if (request.status !== 'pending') return { error: 'Yêu cầu này đã được xử lý.' };
   const lessons = proposedLessons(request);
-  if (!lessons.length || lessons.some((lesson) => !validRange(lesson) || lesson.start > MAX_START)) return { error: 'Yêu cầu chưa có khung giờ cụ thể hợp lệ để thêm vào lịch.' };
+  if (!lessons.length || lessons.some((lesson) => !validRange(lesson))) return { error: 'Yêu cầu chưa có khung giờ cụ thể hợp lệ để thêm vào lịch.' };
   if (lessons.some((next, index) => state.lessons.some((existing) => existing.status !== 'cancelled' && overlaps(existing, next)) || lessons.slice(0, index).some((other) => overlaps(other, next)))) return { error: 'Khung giờ đề xuất trùng một buổi dạy hiện có. Yêu cầu vẫn đang chờ.' };
   return { state: { ...state, requests: state.requests.map((item) => item.id === id ? { ...item, status: 'accepted' } : item), lessons: [...state.lessons, ...lessons], availability: subtractLessons(state.availability, lessons) } };
 }

@@ -32,6 +32,8 @@ describe('SessionValidityService restricted authoritative session access', () =>
   });
 
   it('rejects unknown modes and premature enforcement at startup', () => {
+    expect(() => setup({ NODE_ENV: 'production' })).toThrow('Production requires enforced session registry');
+    expect(() => setup({ NODE_ENV: 'production', AUTH_SESSION_REGISTRY_MODE: 'staged' })).toThrow();
     expect(() => setup({ AUTH_SESSION_REGISTRY_MODE: 'typo' })).toThrow();
     expect(() => setup({ AUTH_SESSION_REGISTRY_MODE: 'enforced' })).toThrow();
     expect(() => setup({ AUTH_SESSION_REGISTRY_MODE: 'enforced', AUTH_SESSION_ADMISSION_READY: 'false' })).toThrow();

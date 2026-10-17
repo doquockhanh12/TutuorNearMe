@@ -1,6 +1,16 @@
 # Quyết định còn mở trước khi giao Codex / AI Agent triển khai
 
+## Implementation record — 2026-10-13
+
+The latest Phase 1–2 task authorizes offering drafts/per-offering catalog, conversation initiation, fixed invitations and Tutor-private notes. The user separately confirmed participating-Tutor scheduled→completed after DB ends_at with no financial side effects; see [approved D-06](USER_APPROVED_RULES.md#d-06-phase-12-instruction-and-completion-confirmation--2026-10-13). These are implemented in source; actual verification is recorded in the [Phase 1–2 report](PHASE12_IMPLEMENTATION_REPORT_2026-10-13.md). Account deactivation obligations/retention, shared-note publication, accepted-lesson cancellation/rescheduling/refund/settlement and provider/Cloud/browser gates remain open. The older production report is dated evidence, not current deployment proof.
+
 > **Đã chốt** nằm ở [USER_APPROVED_RULES](USER_APPROVED_RULES.md). Chỉ các câu hỏi bên dưới còn mở; không để agent tự suy ra.
+
+## Scheduling đã chốt 13/10/2026
+
+**Không còn pending:** một lịch rảnh Tutor chung; từng slot dài tùy chỉnh; thời lượng và giá riêng theo offering; Tutor-created lấy đầu slot; Learner-created giữ giờ Learner và không bắt buộc trùng ranh giới slot; toàn bộ slot bị ảnh hưởng không còn khả dụng chỉ khi Confirm/Accept; phần dư không tự chia; không ghi đè confirmed lessons; nhiều buổi atomic. Xem [D-07](USER_APPROVED_RULES.md).
+
+**Còn pending:** Có cho Tutor apply lớp do Learner tạo khi toàn bộ buổi học nằm ngoài mọi slot rảnh của Tutor không? Chưa có quyết định rõ; không tự khóa hoặc cho phép bằng suy diễn.
 
 ## P0 — open policy or deployment gates
 
@@ -37,4 +47,4 @@
 | D-01 | Learner=Parent | Same role/flow | 2026-10-10 | User | ALL |
 | D-02 | Giá/lịch | Fixed/no bargaining | 2026-10-10 | User | TUT/REQ/SCH/PAY/MSG |
 | D-03 | CCCD | Historical registration-onboarding timing; current endpoint KYC/discovery matrix is in D-05; provider stages, governance, and reviewer workflow remain open | 2026-10-10 / 2026-10-12 implementation | User / implementation record | AUTH/KYC/TUTORS |
-| _TBD_ | _Topic_ | _Decision_ | _Date_ | _Reviewer_ | _Affected modules_ |
+| D-07 | Scheduling | Shared Tutor slots, creator-owned schedule, invalidation on confirmation, no automatic residual slots | 2026-10-13 | User | Tutor/Requests/Classes/Lessons |

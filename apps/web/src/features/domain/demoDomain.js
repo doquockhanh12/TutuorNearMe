@@ -75,12 +75,7 @@ export const defaultLocations = [
 ];
 
 export const defaultSystemSettings = {
-  sessionDurations: [45, 90],
-  defaultSessionDuration: 45,
-  maxStartHour: '22:00',
-  operatingHours: { start: '06:00', end: '24:00' },
   platformFeePercent: 10,
-  topRatedFeePercent: 7,
   autoSuspendThreshold: 3,
 };
 
@@ -115,7 +110,7 @@ export const defaultAuditLogs = [
     action: 'UPDATE_SETTINGS',
     targetType: 'system_settings',
     targetId: 'fee_configuration',
-    details: 'Cập nhật phí sàn 10% và ưu đãi Top-Rated Tutor 7%',
+    details: 'Cập nhật phí nền tảng tiêu chuẩn 10%',
     createdAt: '2026-10-03T10:00:00+07:00'
   }
 ];
@@ -442,9 +437,10 @@ export const defaultPayoutRequests = [
     accountNumber: '1012345678',
     accountHolder: 'TRAN GIA BAO',
     amount: 500000,
-    status: 'pending',
+    status: 'completed',
+    transferMode: 'demo_simulation',
     requestedAt: '2026-10-04T16:00:00+07:00',
-    processedAt: null,
+    processedAt: '2026-10-04T16:00:00+07:00',
     adminNote: '',
   }
 ];
@@ -555,18 +551,35 @@ function reconcileLessonSeed(state) {
     availability: subtractLessons(state.availability || [], lessons),
     subjects: reconcileSubjectCatalog(state.subjects || structuredClone(defaultSubjects), defaultSubjects),
     locations: state.locations || structuredClone(defaultLocations),
-    systemSettings: state.systemSettings || structuredClone(defaultSystemSettings),
+    systemSettings: {
+      platformFeePercent: state.systemSettings?.platformFeePercent ?? defaultSystemSettings.platformFeePercent,
+      autoSuspendThreshold: state.systemSettings?.autoSuspendThreshold ?? defaultSystemSettings.autoSuspendThreshold,
+    },
     auditLogs: state.auditLogs || structuredClone(defaultAuditLogs),
     notifications: state.notifications || structuredClone(defaultNotifications),
-    wallets: state.wallets || structuredClone(defaultWallets),
+    wallets: Object.fromEntries(Object.entries(state.wallets || structuredClone(defaultWallets))
+      .map(([id, wallet]) => [id, { ...wallet, ledger: (wallet.ledger || []).map(tx =>
+        tx.type === 'payout_hold' && tx.status === 'pending'
+          ? { ...tx, type: 'wallet_withdrawal', status: 'completed',
+            description: 'Ghi nhận lệnh rút DEMO cũ theo cơ chế tự phục vụ; không chuyển khoản thật.' }
+          : tx) }])),
     escrowTransactions: state.escrowTransactions || structuredClone(defaultEscrowTransactions),
-    classPosts: state.classPosts || structuredClone(defaultClassPosts),
+    // Previously saved DEMO posts waiting for obsolete pre-moderation become visible immediately.
+    // Preserve Admin-hidden ('rejected') posts and explicit closed statuses.
+    classPosts: (state.classPosts || structuredClone(defaultClassPosts)).map(post => (
+      post.moderationStatus === 'pending' ? { ...post, moderationStatus: 'approved' } : post
+    )),
     proposals: state.proposals || structuredClone(defaultProposals),
     chatThreads: state.chatThreads || structuredClone(defaultChatThreads),
     messages: state.messages || structuredClone(defaultMessages),
     safetyLogs: state.safetyLogs || structuredClone(defaultSafetyLogs),
     twoWayReviews: state.twoWayReviews || structuredClone(defaultTwoWayReviews),
-    payoutRequests: state.payoutRequests || structuredClone(defaultPayoutRequests),
+    // Old pending DEMO records were blocked only by the obsolete Admin-approval UI.
+    // They already debited available balance at creation. Migrate status only, never debit twice.
+    payoutRequests: (state.payoutRequests || structuredClone(defaultPayoutRequests)).map(p => p.status === 'pending'
+      ? { ...p, status: 'completed', transferMode: 'demo_simulation', processedAt: p.processedAt || p.requestedAt,
+        adminNote: 'Chuyển đổi luồng rút DEMO tự phục vụ; không có chuyển khoản ngân hàng thật.' }
+      : p),
   });
 }
 export function restoreDemoState(storage, now = new Date()) {
@@ -1015,16 +1028,13 @@ export function toggleDomainLocationStatus(state, locationId) {
 // System Settings & Audit Logs
 export function updateDomainSystemSettings(state, patch) {
   if (!state || !patch) return state;
-  const settings = { ...state.systemSettings, ...patch };
-  if (!/^(?:[01]\d|2[0-2]):[0-5]\d$/.test(settings.maxStartHour || '')
-    || ![settings.platformFeePercent, settings.topRatedFeePercent].every(v => Number.isFinite(v) && v >= 0 && v <= 100)
-    || !Number.isInteger(settings.autoSuspendThreshold) || settings.autoSuspendThreshold < 1 || settings.autoSuspendThreshold > 10
-    || !settings.sessionDurations?.length || settings.sessionDurations.some(v => ![45, 90].includes(v))
-    || !settings.sessionDurations.includes(settings.defaultSessionDuration)) return state;
-  return {
-    ...state,
-    systemSettings: { ...(state.systemSettings || {}), ...patch },
+  const settings = {
+    platformFeePercent: patch.platformFeePercent ?? state.systemSettings?.platformFeePercent ?? 10,
+    autoSuspendThreshold: patch.autoSuspendThreshold ?? state.systemSettings?.autoSuspendThreshold ?? 3,
   };
+  if (!Number.isFinite(settings.platformFeePercent) || settings.platformFeePercent < 0 || settings.platformFeePercent > 50
+    || !Number.isInteger(settings.autoSuspendThreshold) || settings.autoSuspendThreshold < 1 || settings.autoSuspendThreshold > 10) return state;
+  return { ...state, systemSettings: settings };
 }
 
 export function recordAuditLog(state, logData) {
@@ -1083,7 +1093,7 @@ export function markAllNotificationsRead(state, recipientId) {
 
 // Wallets & Escrow
 export function depositToWallet(state, accountId, amount, paymentMethod = 'vietqr') {
-  if (!state || !accountId || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return state;
+  if (!state || !accountId || !Number.isSafeInteger(Number(amount)) || Number(amount) <= 0) return state;
   const currentWallets = state.wallets || {};
   const currentWallet = currentWallets[accountId] || { accountId, availableBalance: 0, escrowBalance: 0, ledger: [] };
   const tx = {
@@ -1172,95 +1182,90 @@ export function refundEscrowLesson(state, escrowId, refundAmount, reason) {
   return settleEscrow(state, escrowId, { refundRatio: amount / escrow.amount, reason });
 }
 
-export function requestTutorPayout(state, { tutorId, tutorName, amount, bankName, accountNumber, accountHolder }) {
-  if (!state || !tutorId || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return { error: 'Số tiền rút không hợp lệ.' };
-  const currentWallets = state.wallets || {};
-  const tutorWallet = currentWallets[tutorId] || { accountId: tutorId, availableBalance: 0, escrowBalance: 0, ledger: [] };
-  if ((tutorWallet.availableBalance || 0) < amount) {
-    return { error: 'Số dư khả dụng không đủ để tạo lệnh rút tiền.' };
+// Self-service DEMO withdrawal. The record never represents a bank transfer.
+// It may use ONLY availableBalance; held escrow is never withdrawable.
+export function requestWalletWithdrawal(state, { accountId, ownerName, amount, bankName, accountNumber, accountHolder } = {}) {
+  const value = Number(amount);
+  if (!state || !accountId || !Number.isSafeInteger(value) || value <= 0) {
+    return { error: 'Số tiền rút phải là số nguyên VNĐ lớn hơn 0.' };
+  }
+  if (!String(bankName || '').trim() || !/^\d{6,20}$/.test(String(accountNumber || '').trim()) ||
+      !String(accountHolder || '').trim()) {
+    return { error: 'Vui lòng nhập đủ tên ngân hàng, số tài khoản 6–20 chữ số và tên chủ tài khoản.' };
+  }
+  const wallets = state.wallets || {};
+  const wallet = wallets[accountId] || { accountId, availableBalance: 0, escrowBalance: 0, ledger: [] };
+  if (value > (wallet.availableBalance || 0)) {
+    return { error: 'Số dư khả dụng không đủ; tiền đang ký quỹ không thể rút.' };
   }
   const nowIso = new Date().toISOString();
-  const payoutId = `payout-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const payoutId = `payout-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const tx = {
-    id: `tx-wth-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    type: 'payout_hold',
-    amount: -Number(amount),
-    description: `Tạo lệnh rút tiền về STK ${accountNumber} (${bankName})`,
+    id: `tx-withdraw-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    type: 'wallet_withdrawal',
+    amount: -value,
+    description: `Rút ví DEMO về STK ••••${String(accountNumber).slice(-4)} (${bankName}) — không chuyển tiền thật`,
     refId: payoutId,
-    status: 'pending',
+    status: 'completed',
     createdAt: nowIso,
   };
-  const updatedTutorWallet = {
-    ...tutorWallet,
-    availableBalance: tutorWallet.availableBalance - Number(amount),
-    ledger: [tx, ...(tutorWallet.ledger || [])],
-  };
-  const newPayoutRequest = {
+  const request = {
     id: payoutId,
-    tutorId,
-    tutorName: tutorName || 'Gia sư',
-    bankName,
-    accountNumber,
-    accountHolder,
-    amount: Number(amount),
-    status: 'pending',
+    accountId,
+    tutorId: accountId, // Legacy history compatibility only; permits learner accounts too.
+    tutorName: ownerName || 'Người dùng',
+    bankName: String(bankName).trim(),
+    accountNumber: String(accountNumber).trim(),
+    accountHolder: String(accountHolder).trim(),
+    amount: value,
+    status: 'completed',
+    transferMode: 'demo_simulation',
     requestedAt: nowIso,
-    processedAt: null,
+    processedAt: nowIso,
     adminNote: '',
   };
   return {
+    payoutId,
     state: {
       ...state,
       wallets: {
-        ...currentWallets,
-        [tutorId]: updatedTutorWallet,
+        ...wallets,
+        [accountId]: { ...wallet, availableBalance: wallet.availableBalance - value,
+          bankAccount: { bankName: request.bankName, accountNumber: request.accountNumber, accountHolder: request.accountHolder },
+          ledger: [tx, ...(wallet.ledger || [])] },
       },
-      payoutRequests: [newPayoutRequest, ...(state.payoutRequests || [])],
+      payoutRequests: [request, ...(state.payoutRequests || [])],
     },
-    payoutId,
   };
 }
 
+export function requestTutorPayout(state, { tutorId, tutorName, ...values }) {
+  return requestWalletWithdrawal(state, { accountId: tutorId, ownerName: tutorName, ...values });
+}
+
+// Compatibility with legacy pending *DEMO* records only. Not called by the UI;
+// no new payout is created with pending status or Admin approval.
 export function processPayoutRequest(state, payoutId, decision, adminNote = '') {
-  if (!state?.payoutRequests || !payoutId) return state;
-  const target = state.payoutRequests.find((p) => p.id === payoutId && p.status === 'pending');
+  if (!state?.payoutRequests || !payoutId || !['approved', 'rejected'].includes(decision)) return state;
+  const target = state.payoutRequests.find(p => p.id === payoutId && p.status === 'pending');
   if (!target) return state;
+  const accountId = target.accountId || target.tutorId;
   const nowIso = new Date().toISOString();
-  const isApproved = decision === 'approved';
-
-  let nextWallets = state.wallets || {};
-  if (!isApproved) {
-    const tutorWallet = nextWallets[target.tutorId] || { accountId: target.tutorId, availableBalance: 0, escrowBalance: 0, ledger: [] };
-    const txRestore = {
-      id: `tx-wth-res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      type: 'payout_rejected_refund',
-      amount: target.amount,
-      description: `Hoàn tiền lệnh rút bị từ chối: ${adminNote || 'Thông tin STK không khớp'}`,
-      refId: payoutId,
-      status: 'completed',
-      createdAt: nowIso,
-    };
-    nextWallets = {
-      ...nextWallets,
-      [target.tutorId]: {
-        ...tutorWallet,
-        availableBalance: (tutorWallet.availableBalance || 0) + target.amount,
-        ledger: [txRestore, ...(tutorWallet.ledger || [])],
-      },
-    };
+  let wallets = state.wallets || {};
+  if (decision === 'rejected') {
+    const wallet = wallets[accountId] || { accountId, availableBalance: 0, escrowBalance: 0, ledger: [] };
+    wallets = { ...wallets, [accountId]: {
+      ...wallet, availableBalance: (wallet.availableBalance || 0) + target.amount,
+      ledger: [{ id: `tx-return-${Date.now()}`, type: 'payout_rejected_refund', amount: target.amount,
+        description: `Hoàn khoản giữ từ lệnh rút DEMO cũ: ${adminNote}`, refId: payoutId,
+        status: 'completed', createdAt: nowIso }, ...(wallet.ledger || [])],
+    } };
   }
-
-  const updatedRequest = {
-    ...target,
-    status: isApproved ? 'approved' : 'rejected',
-    processedAt: nowIso,
-    adminNote: adminNote.trim(),
-  };
-
   return {
-    ...state,
-    wallets: nextWallets,
-    payoutRequests: state.payoutRequests.map((p) => (p.id === payoutId ? updatedRequest : p)),
+    ...state, wallets,
+    payoutRequests: state.payoutRequests.map(p => p.id === payoutId
+      ? { ...p, status: decision, transferMode: 'demo_simulation', processedAt: nowIso, adminNote: adminNote.trim() }
+      : p),
   };
 }
 
@@ -1287,7 +1292,8 @@ export function createClassPost(state, learnerUser, postData) {
     learningGoal: postData.learningGoal || '',
     proposals: structuredClone(postData.proposals || []),
     status: 'open',
-    moderationStatus: 'pending',
+    // No pre-publication Admin approval: new classes are visible immediately.
+    moderationStatus: 'approved',
     trialMinutes: postData.trialLessonRequested ? 45 : null,
     createdAt: nowIso,
     proposalCount: 0,
@@ -1322,7 +1328,7 @@ export function submitTutorProposal(state, tutorUser, proposalData) {
   const profile = profileForTutor(state, tutorUser.id);
   if (tutorUser.role !== 'tutor' || !profile) return { error: 'Đăng nhập gia sư có hồ sơ hợp lệ.' };
   const post = (state.classPosts || []).find((cp) => cp.id === proposalData.classPostId);
-  if (!post || post.status !== 'open' || post.moderationStatus !== 'approved') return { error: 'Lớp học chưa được duyệt, đã đóng hoặc không tìm thấy.' };
+  if (!post || post.status !== 'open' || post.moderationStatus === 'rejected') return { error: 'Lớp đã bị ẩn, đã đóng hoặc không tìm thấy.' };
   const existingProp = (state.proposals || []).find((p) => p.classPostId === post.id && accountForTutor(state, p.tutorId) === tutorUser.id && p.status !== 'withdrawn');
   if (existingProp) return { error: 'Bạn đã nộp đơn ứng tuyển cho lớp học này rồi.' };
 
@@ -1369,7 +1375,7 @@ export function submitTutorProposal(state, tutorUser, proposalData) {
 
 export function selectTutorProposal(state, learnerId, proposalId) {
   const proposal = state.proposals.find(p => p.id === proposalId && p.status === 'pending');
-  const post = state.classPosts.find(p => p.id === proposal?.classPostId && p.learnerId === learnerId && p.status === 'open' && p.moderationStatus === 'approved');
+  const post = state.classPosts.find(p => p.id === proposal?.classPostId && p.learnerId === learnerId && p.status === 'open' && p.moderationStatus !== 'rejected');
   if (!post) return { error: 'Only the owner of an approved open class may choose a candidate.' };
   const user = state.users.find(u => u.id === learnerId) || { id: learnerId, fullName: post.learnerName, role: 'learner' };
   const conversation = openDomainConversation(state, { ...user, role: 'learner' }, proposal.tutorId, post.id);
@@ -1580,5 +1586,3 @@ export function submitTutorReviewOfLearner(state, { lessonId, tutorId, learnerId
     twoWayReviews: [newReview, ...(state.twoWayReviews || [])],
   };
 }
-
-

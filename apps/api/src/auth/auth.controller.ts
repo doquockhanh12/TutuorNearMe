@@ -45,9 +45,10 @@ export class AuthController {
   @Get('csrf')
   getAnonymousCsrf(
     @Res({ passthrough: true }) response: Response,
+    @Req() request?: AuthenticatedRequest,
   ) {
     return {
-      csrfToken: this.cookies.issueCsrf(response, { kind: 'anonymous' }),
+      csrfToken: this.cookies.bootstrapCsrf(response, { kind: 'anonymous' }, request?.cookies),
     };
   }
 
@@ -59,9 +60,9 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     if (!request.provisioningAuth) throw new UnauthorizedException();
-    return { csrfToken: this.cookies.issueCsrf(response, {
+    return { csrfToken: this.cookies.bootstrapCsrf(response, {
       kind: 'authenticated', sessionId: request.provisioningAuth.sessionId,
-    }) };
+    }, request.cookies) };
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
@@ -72,10 +73,10 @@ export class AuthController {
   ) {
     if (!request.auth) throw new UnauthorizedException();
     return {
-      csrfToken: this.cookies.issueCsrf(response, {
+      csrfToken: this.cookies.bootstrapCsrf(response, {
         kind: 'authenticated',
         sessionId: request.auth.sessionId,
-      }),
+      }, request.cookies),
     };
   }
 
@@ -91,7 +92,27 @@ export class AuthController {
       input.email,
       input.password,
     );
-    return this.establishSession(tokens, response);
+    try {
+      return await this.establishSession(tokens, response);
+    } catch (error) {
+      // A password grant created this new session, unlike a refresh of an existing device.
+      this.cookies.clearSession(response);
+      try {
+        if ((await this.sessions.revokeSessionWithOutcome(tokens.accessToken)).status !== 'confirmed') {
+          throw new ServiceUnavailableException('Session cleanup not confirmed');
+        }
+      } catch (cleanupError) {
+        // If the provider cannot confirm logout, deny the admitted session locally too.
+        try {
+          const identity = await this.verifier.verifyAccessToken(tokens.accessToken);
+          if (this.validity.registryEnforced) await this.revocations.revokeSession(identity);
+        } catch { /* Report incomplete cleanup without hiding the original admission error. */ }
+        throw new ServiceUnavailableException({ code: 'AUTH_LOGIN_CLEANUP_UNCONFIRMED',
+          stage: 'login_cleanup', message: 'Login could not be completed safely' },
+          { cause: new AggregateError([error, cleanupError], 'Login cleanup incomplete') });
+      }
+      throw error;
+    }
   }
 
   @Public()
@@ -213,19 +234,27 @@ export class AuthController {
     let user;
     try {
       user = await this.users.findByAuthUserId(verified.authUserId);
-    } catch {
-      throw new ServiceUnavailableException('Account verification unavailable');
+    } catch (error) {
+      throw new ServiceUnavailableException({ code: 'AUTH_ACCOUNT_LOOKUP_UNAVAILABLE',
+        stage: 'account_lookup', message: 'Account verification unavailable' }, { cause: error });
     }
 
-    if (!user) throw new UnauthorizedException('Account not found');
+    if (!user) throw new UnauthorizedException({ code: 'AUTH_ACCOUNT_NOT_PROVISIONED', message: 'Account unavailable' });
     if (user.status !== 'active') {
-      throw new ForbiddenException('Account is not active');
+      throw new ForbiddenException({ code: 'AUTH_ACCOUNT_UNAVAILABLE', message: 'Account is not active' });
     }
-    if (!['learner', 'tutor', 'admin'].includes(user.role)) {
+    if (!['learner', 'tutor', 'admin', 'super_admin'].includes(user.role)) {
       throw new ForbiddenException('Invalid account role');
     }
 
-    const csrfToken = this.cookies.establishSession(response, tokens, verified);
-    return { user: { id: user.id, role: user.role }, csrfToken };
+    await this.validity.assertSession(verified);
+    try {
+      const csrfToken = this.cookies.establishSession(response, tokens, verified);
+      return { user: { id: user.id, role: user.role }, csrfToken };
+    } catch (error) {
+      this.cookies.clearSession(response);
+      throw new ServiceUnavailableException({ code: 'AUTH_COOKIE_ESTABLISHMENT_FAILED',
+        stage: 'cookie_establishment', message: 'Session cookies unavailable' }, { cause: error });
+    }
   }
 }

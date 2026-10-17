@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { shortDate, timeLabel } from '../../data/tutorSchedule.js';
 import { canCompleteLesson } from '../domain/demoDomain.js';
+import { isApiMode } from '../../api/mode.js';
+import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import LessonLearningRecord from './LessonLearningRecord.jsx';
 
 const statuses = { confirmed: 'Đã xác nhận', upcoming: 'Sắp diễn ra', pending: 'Chờ xác nhận', completed: 'Hoàn tất', cancelled: 'Đã hủy' };
@@ -13,15 +16,31 @@ export default function LessonDetailModal({ lesson, onClose, onSaveNotes, onComp
   const ref = useDialogFocus(onClose);
   const [notes, setNotes] = useState(lesson.notes || '');
   const [message, setMessage] = useState('');
-  const saveNotes = () => {
-    onSaveNotes(lesson.id, notes);
-    setMessage('Đã lưu ghi chú.');
+  const { loadLessonNotes } = useTutorWorkspace();
+  const [revision, setRevision] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!isApiMode()) return;
+    let current = true;
+    loadLessonNotes(lesson.id).then(result => { if (!current) return; if (!result.ok) setError(result.error); else { setNotes(result.data.privateNote); setRevision(result.data.revision); } });
+    return () => { current = false; };
+  }, [lesson.id]);
+  const completable = isApiMode() ? lesson.status === 'confirmed' && new Date(lesson.endsAt) <= new Date() : canCompleteLesson(lesson);
+  const saveNotes = async () => {
+    setBusy(true); setError('');
+    const result = await onSaveNotes(lesson.id, notes, revision);
+    setBusy(false);
+    if (result?.error) { setError(result.error); return false; }
+    if (result?.data?.revision) setRevision(result.data.revision);
+    setMessage('Đã lưu ghi chú riêng tư.'); return true;
   };
-  const complete = () => {
-    if (!canCompleteLesson(lesson)) return;
-    onSaveNotes(lesson.id, notes);
-    onComplete(lesson.id);
-    setMessage('Đã đánh dấu hoàn tất và lưu ghi chú.');
+  const complete = async () => {
+    if (!completable || busy) return;
+    if (notes !== (lesson.notes || '') && !await saveNotes()) return;
+    setBusy(true); const result = await onComplete(lesson.id); setBusy(false);
+    if (result?.error) { setError(result.error); return; }
+    setMessage('Đã đánh dấu hoàn tất. Không tạo thanh toán hoặc quyết toán.');
   };
 
   return createPortal(<div className="lesson-detail-overlay">
@@ -35,13 +54,14 @@ export default function LessonDetailModal({ lesson, onClose, onSaveNotes, onComp
         <div><dt>Học phí</dt><dd>{Number.isFinite(lesson.sessionFee) ? `${new Intl.NumberFormat('vi-VN').format(lesson.sessionFee)}đ / buổi` : 'Chưa có học phí của buổi học'}</dd></div>
         <div><dt>Trạng thái</dt><dd>{lesson.status === 'completed' && <Check size={16} aria-hidden="true"/>}{statuses[lesson.status] || lesson.status}</dd></div>
       </dl>
-      {lesson.status === 'completed' && <p className="lesson-detail-feedback">{Number.isFinite(lesson.sessionFee)
+      {!isApiMode() && lesson.status === 'completed' && <p className="lesson-detail-feedback">{Number.isFinite(lesson.sessionFee)
         ? `Buổi học này được tính vào thu nhập tháng ${lesson.date.slice(5, 7)}/${lesson.date.slice(0, 4)} theo ngày học.`
         : 'Buổi học chưa được tính vào thu nhập vì chưa có học phí. Không lấy mức phí hiện tại của hồ sơ thay thế.'}</p>}
       <label className="lesson-detail-notes" htmlFor="lesson-notes">Ghi chú cho lớp học<textarea id="lesson-notes" rows={4} value={notes} onChange={(event) => { setNotes(event.target.value); setMessage(''); }} placeholder="Nội dung đã học, bài tập hoặc lưu ý cho buổi sau…"/></label>
       {message && <p className="lesson-detail-feedback" role="status">{message}</p>}
-      <LessonLearningRecord lesson={lesson}/>
-      <footer><Button variant="secondary" onClick={saveNotes} disabled={notes === (lesson.notes || '')}>Lưu ghi chú</Button>{canCompleteLesson(lesson) && <Button onClick={complete}><Check size={17}/>Đánh dấu hoàn tất</Button>}</footer>
+      {error && <p role="alert">{error}</p>}
+      <LessonLearningRecord lesson={lesson}/>{isApiMode()&&<LessonCompletionPanel lessonId={lesson.id} role="tutor"/>}
+      <footer><Button variant="secondary" onClick={saveNotes} disabled={busy || isApiMode() && revision === null || notes === (lesson.notes || '')}>Lưu ghi chú</Button>{!isApiMode() && completable && <Button onClick={complete} disabled={busy}><Check size={17}/>Đánh dấu hoàn tất</Button>}</footer>
     </section>
   </div>, document.body);
 }

@@ -1,5 +1,13 @@
 # Messaging — API specification
 
+## Phase 1–2 current contract
+
+Conversation start, fixed invitation create, safe transcript invitation metadata and pending reject/cancel now exist. Server creates custom_offer and fixed commercial offer atomically, closing the old source-message dependency. Existing text API/acceptance are retained; no negotiation, attachments or realtime provider. [Current contract and exact verification](../PHASE12_IMPLEMENTATION_REPORT_2026-10-13.md). Source presence does not imply Cloud/live completion.
+
+## Implementation record — 2026-10-13
+
+Existing tutoring participant conversations support list/transcript/idempotent text send. Existing custom-offer transcript entries remain visible. New conversation/invitation initiation, attachments/realtime/retention are unresolved; negotiation is not implemented. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P2** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
 Chat phục vụ trao đổi hỗ trợ học tập/nhắc lịch, **không mang ý nghĩa thương lượng lại giờ và học phí**; access theo participant. Email/SMS/realtime đòi dịch vụ riêng.

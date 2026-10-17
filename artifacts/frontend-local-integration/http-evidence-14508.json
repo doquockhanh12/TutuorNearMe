@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-10-15T16:09:35.920Z",
+  "environment": "TutorNearMe-Persistent-Test",
+  "calls": [
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "learner07@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "LOCAL AUTH /token?grant_type=password",
+      "actor": "tutor06@example.test",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings",
+      "actor": "tutor07@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings",
+      "actor": "tutor07@example.test",
+      "expected": 201,
+      "actual": 201,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/offerings/acc02bcc-d81d-46cb-a5f1-ad02b3b8823c",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors/me/offerings/acc02bcc-d81d-46cb-a5f1-ad02b3b8823c",
+      "actor": "tutor06@example.test",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND",
+      "requestId": "f9facf4f-3f73-4f8e-b245-a42ae4cd2782"
+    },
+    {
+      "endpoint": "GET /api/tutors/me/offerings/acc02bcc-d81d-46cb-a5f1-ad02b3b8823c",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PATCH /api/tutors/me/offerings/acc02bcc-d81d-46cb-a5f1-ad02b3b8823c",
+      "actor": "tutor07@example.test",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "8da16088-44fd-4d18-853c-b9fe30e0ef51"
+    },
+    {
+      "endpoint": "POST /api/tutors/me/offerings/acc02bcc-d81d-46cb-a5f1-ad02b3b8823c/publish",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "GET /api/tutors/me/availability?from=2026-10-15T16:12:00.000Z&to=2026-10-15T16:28:00.000Z",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "PUT /api/tutors/me/availability",
+      "actor": "tutor07@example.test",
+      "expected": 200,
+      "actual": 200,
+      "code": null,
+      "requestId": null
+    },
+    {
+      "endpoint": "POST /api/conversations",
+      "actor": "learner07@example.test",
+      "expected": 201,
+      "actual": 403,
+      "code": "FORBIDDEN",
+      "requestId": "1a5e4f46-c537-40c1-b7c7-7602d7a0b111"
+    }
+  ],
+  "routes": []
+}

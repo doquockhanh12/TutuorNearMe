@@ -78,15 +78,15 @@ const FAQ_SECTIONS = [
   {
     id: 'wallet',
     title: '💳 Ví điện tử, Quét VietQR Napas & Rút tiền Thù lao',
-    description: 'Quy trình nạp cọc nhanh chóng và rút tiền về tài khoản ngân hàng chính chủ.',
+    description: 'Người dùng chủ động nạp/rút số dư ví khả dụng; Admin chỉ xử lý tranh chấp tiền.',
     items: [
       {
         q: 'Làm thế nào để nạp tiền vào ví qua VietQR?',
-        a: 'Vào Ví của tôi, chọn Nạp tiền VietQR và số tiền. QR và đồng hồ đếm ngược mô phỏng nạp tiền vào dữ liệu demo. Không chuyển tiền thật, không quét bằng app ngân hàng thật.'
+        a: 'Vào Ví của tôi, chọn Nạp tiền DEMO và số tiền. Số dư mô phỏng được cộng trực tiếp, không cần Admin duyệt. Chưa kết nối VietQR hay ngân hàng thật.'
       },
       {
-        q: 'Gia sư rút tiền về ngân hàng mất bao lâu?',
-        a: 'Hoàn tất buổi học có ký quỹ liên kết sẽ giải ngân demo một lần, trừ phí sàn theo danh hiệu/cấu hình. Lệnh rút cần Admin xét duyệt và chỉ thay đổi số dư demo; không chuyển khoản ngân hàng thật.'
+        q: 'Tôi có phải chờ Admin duyệt rút tiền không?',
+        a: 'Không. Cả học viên và gia sư đều có thể tự rút từ số dư khả dụng trong ví DEMO mà không chờ Admin duyệt. Tiền đang ký quỹ không thể rút; Admin chỉ xử lý tranh chấp. Bản DEMO không chuyển khoản ngân hàng thật.'
       }
     ]
   }

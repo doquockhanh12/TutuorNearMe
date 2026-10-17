@@ -1,721 +1,746 @@
-import { useState, useId } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
-  AlertTriangle,
   BookOpen,
   CalendarDays,
-  Check,
   CheckCircle2,
   MapPin,
   Search,
-  SlidersHorizontal,
-  DollarSign,
-  ShieldAlert,
   Send,
-  X,
-  Clock,
-  Sparkles,
-  MessageSquare,
+  ShieldAlert,
   Users,
+  X,
 } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import Badge from '../../components/Badge.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
-import { requestMetadata, feeBounds, formatFee, savedFreeRanges } from '../../data/tutorClassSearch.js';
-import { timeLabel, weekDates } from '../../data/tutorSchedule.js';
+import { feeBounds, formatFee } from '../../data/tutorClassSearch.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
+import { isApiMode } from '../../api/mode.js';
+import { classSearchQuery } from '../../api/search-query.js';
+import { tutorMoney } from '../../api/tutor.js';
 import './class-search.css';
-import { selectTutorTier } from '../domain/commerce.js';
 
+const feeLabel = value => isApiMode() ? tutorMoney(value) : formatFee(value);
+const fixedFee = (post) => isApiMode() ? post?.feePerSessionMinor ?? null :
+  post.budgetMode === 'fixed' &&
+  Number.isFinite(post.budgetAmount) &&
+  post.budgetAmount > 0
+    ? post.budgetAmount
+    : null;
 const shortDate = (date) =>
-  new Date(date.includes('T') ? date : `${date}T00:00:00`).toLocaleDateString('vi-VN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: '2-digit',
-  });
-
-const toggleChoice = (values, value) =>
-  values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
-
-function Choices({ title, options, selected, onChange }) {
-  return (
-    <fieldset className="tutor-find__choices">
-      <legend>
-        {title}
-        <small>Có thể chọn nhiều</small>
-      </legend>
-      {options.map((option) => (
-        <label key={option}>
-          <input
-            type="checkbox"
-            checked={selected.includes(option)}
-            onChange={() => onChange(toggleChoice(selected, option))}
-          />
-          <span>{option}</span>
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
-function FeeRange({ min, max, onMinChange, onMaxChange }) {
-  const percent = (value) => ((value - feeBounds.min) / (feeBounds.max - feeBounds.min)) * 100;
-  return (
-    <fieldset className="tutor-find__fee">
-      <legend>
-        Khoảng học phí <small>VNĐ / buổi</small>
-      </legend>
-      <div className="tutor-find__fee-values">
-        <output aria-label="Học phí từ">{formatFee(min)}</output>
-        <span>–</span>
-        <output aria-label="Học phí đến">{formatFee(max)}</output>
-      </div>
-      <div
-        className="tutor-find__range"
-        style={{ '--range-start': `${percent(min)}%`, '--range-end': `${percent(max)}%` }}
-      >
-        <div className="tutor-find__range-track" />
-        <input
-          type="range"
-          aria-label="Học phí tối thiểu"
-          aria-valuetext={`${formatFee(min)} mỗi buổi`}
-          min={feeBounds.min}
-          max={feeBounds.max}
-          step={feeBounds.step}
-          value={min}
-          onChange={(event) => onMinChange(Math.min(Number(event.target.value), max))}
-          style={{ zIndex: min > feeBounds.max / 2 ? 3 : 2 }}
-        />
-        <input
-          type="range"
-          aria-label="Học phí tối đa"
-          aria-valuetext={`${formatFee(max)} mỗi buổi`}
-          min={feeBounds.min}
-          max={feeBounds.max}
-          step={feeBounds.step}
-          value={max}
-          onChange={(event) => onMaxChange(Math.max(Number(event.target.value), min))}
-        />
-      </div>
-      <div className="tutor-find__range-bounds">
-        <span>{formatFee(feeBounds.min)}</span>
-        <span>{formatFee(feeBounds.max)}</span>
-      </div>
-    </fieldset>
-  );
-}
+  date
+    ? new Date(date).toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+      })
+    : 'Chưa có ngày đăng';
 
 export default function TutorClassSearch() {
   const { user } = useDemoAuth();
-  const workspace = useTutorWorkspace();
   const {
     tutorId,
     classPosts = [],
     proposals = [],
-    systemSettings = {},
+    issues = [],
     submitProposal,
     withdrawProposal,
     reportSuspiciousClass,
-    issues = [],
-    availability,
-    lessons,
-  } = workspace;
-
-  const [activeTab, setActiveTab] = useState('marketplace'); // 'marketplace' | 'my-proposals'
-  const [selectedPostForBid, setSelectedPostForBid] = useState(null);
-  const [selectedPostForReport, setSelectedPostForReport] = useState(null);
+    subjects = [],
+    educationLevels = [],
+    setListQuery,
+    listMeta = {},
+  } = useTutorWorkspace();
+  const apiMode = isApiMode();
+  const [page, setPage] = useState(1);
+  const [applicationPage, setApplicationPage] = useState(1);
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const currentTutorId = user?.id || tutorId;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab =
+    searchParams.get('tab') === 'applications' ? 'my-proposals' : 'marketplace';
+  const setActiveTab = (tab) =>
+    setSearchParams(tab === 'my-proposals' ? { tab: 'applications' } : {});
+  const [query, setQuery] = useState('');
+  const [selectedSubjects, setSelectedSubjects] = useState([]);
+  const [addressQuery, setAddressQuery] = useState('');
+  const [minFee, setMinFee] = useState(feeBounds.min);
+  const [grade, setGrade] = useState('');
+  const [format, setFormat] = useState('');
+  const [maxFee, setMaxFee] = useState(feeBounds.max);
+  const [sort, setSort] = useState('newest');
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [coverNote, setCoverNote] = useState('');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [reportPost, setReportPost] = useState(null);
   const [reportReason, setReportReason] = useState('');
   const [reportError, setReportError] = useState('');
-  const [reportSuccess, setReportSuccess] = useState('');
-
-  // Filters for marketplace classes
-  const [selectedSubjects, setSelectedSubjects] = useState([]);
-  const [selectedAreas, setSelectedAreas] = useState([]);
-  const [minFee, setMinFee] = useState(feeBounds.min);
-  const [maxFee, setMaxFee] = useState(feeBounds.max);
-
-  // Modal State
-  const [proposedFee, setProposedFee] = useState(220000);
-  const [coverNote, setCoverNote] = useState('');
-  const [bidError, setBidError] = useState('');
-  const [bidSuccess, setBidSuccess] = useState('');
-
-  const closeModal = () => {
-    setSelectedPostForBid(null);
-    setBidError('');
+  const closeApplication = () => {
+    setSelectedPost(null);
+    setError('');
   };
-  const modalPanelRef = useDialogFocus(closeModal, Boolean(selectedPostForBid));
   const closeReport = () => {
-    setSelectedPostForReport(null);
+    setReportPost(null);
     setReportError('');
   };
-  const reportPanelRef = useDialogFocus(closeReport, Boolean(selectedPostForReport));
-
-  // Determine top-rated status and fee rate
-  const tier = selectTutorTier(workspace, tutorId);
-  const isTopRated = tier.tier === 'top_rated';
-  const platformFeeRate = tier.feePercent;
-  const platformFeeAmount = Math.round((proposedFee * platformFeeRate) / 100);
-  const netPayoutAmount = proposedFee - platformFeeAmount;
-
-  // Open classes list
-  const openClassPosts = classPosts.filter((post) => post.status === 'open' && post.moderationStatus === 'approved');
-
-  // Filter options derived from open posts
-  const subjectOptions = [...new Set(openClassPosts.map((p) => p.subject).filter(Boolean))];
-  const areaOptions = [...new Set(openClassPosts.map((p) => p.location).filter(Boolean))];
-
-  // Filtered open posts
-  const filteredPosts = openClassPosts.filter((post) => {
-    if (selectedSubjects.length && !selectedSubjects.includes(post.subject)) return false;
-    if (selectedAreas.length && !selectedAreas.includes(post.location)) return false;
-    const postFee = post.budgetAmount || post.minBudget || 200000;
-    if (postFee < minFee || postFee > maxFee) return false;
-    return true;
-  });
-
-  // Tutor's submitted proposals
-  const currentTutorId = user?.id || tutorId || 'demo-tutor';
-  const myProposals = proposals.filter(
-    (p) => p.tutorId === currentTutorId
+  const applicationRef = useDialogFocus(
+    closeApplication,
+    Boolean(selectedPost),
   );
-
-  const handleOpenBidding = (post) => {
-    setSelectedPostForBid(post);
-    setProposedFee(post.budgetAmount || post.maxBudget || 220000);
-    setCoverNote(
-      `Chào phụ huynh, em là ${user?.fullName || 'Gia sư'}, chuyên dạy ${post.subject} khối ${post.grade}. Em có lộ trình giảng dạy rõ ràng và sẵn sàng dạy kèm thử 1 buổi để đánh giá năng lực học viên.`
-    );
-    setBidError('');
+  const reportRef = useDialogFocus(closeReport, Boolean(reportPost));
+  const openPosts = apiMode ? classPosts : classPosts.filter(
+    (post) => post.status === 'open' && post.moderationStatus !== 'rejected',
+  );
+  const myProposals = apiMode ? proposals : proposals.filter(
+    (proposal) => proposal.tutorId === currentTutorId,
+  );
+  const subjectChoices = apiMode ? subjects.map(item => ({ value: item.id, label: item.name }))
+    : [...new Set(openPosts.map(post => post.subject))].map(value => ({ value, label: value }));
+  const gradeChoices = apiMode ? educationLevels.map(item => ({ value: item.id, label: item.name }))
+    : [...new Set(openPosts.map(post => post.grade))].map(value => ({ value, label: value }));
+  useEffect(() => {
+    if (!apiMode) return undefined;
+    const timer = setTimeout(() => setDebouncedQuery(query), 300);
+    return () => clearTimeout(timer);
+  }, [query, apiMode]);
+  const serverQueryKey = JSON.stringify(classSearchQuery({ query: debouncedQuery, selectedSubjects, grade, format, minFee, maxFee, sort }, { subjects, educationLevels }));
+  useEffect(() => {
+    if (!apiMode || activeTab !== 'marketplace') return;
+    setPage(1);
+    setListQuery('classes', JSON.parse(serverQueryKey));
+  }, [apiMode, serverQueryKey, setListQuery, activeTab]);
+  useEffect(() => {
+    if (apiMode && activeTab === 'my-proposals') setListQuery('applications', { page: applicationPage, limit: 20 });
+  }, [apiMode, activeTab, applicationPage, setListQuery]);
+  const changePage = next => {
+    setPage(next);
+    setListQuery('classes', { ...JSON.parse(serverQueryKey), page: next });
   };
-
-  const handleSubmitBidding = (e) => {
-    e.preventDefault();
-    if (!proposedFee || proposedFee <= 0) {
-      setBidError('Vui lòng nhập mức học phí đề xuất hợp lệ.');
+  const filteredPosts = apiMode ? openPosts : openPosts
+    .filter((post) => {
+      const text =
+        `${post.subject} ${post.grade} ${post.learningGoal || ''} ${post.location || ''}`.toLocaleLowerCase(
+          'vi',
+        );
+      return (
+        (!query || text.includes(query.trim().toLocaleLowerCase('vi'))) &&
+        (!selectedSubjects.length || selectedSubjects.includes(post.subject)) &&
+        (!addressQuery.trim() || String(post.address || post.location || '').toLocaleLowerCase('vi').includes(addressQuery.trim().toLocaleLowerCase('vi'))) &&
+        (!grade || post.grade === grade) &&
+        (!format || post.format === format) &&
+        (fixedFee(post) === null
+          ? minFee === feeBounds.min && maxFee === feeBounds.max
+          : fixedFee(post) >= minFee && fixedFee(post) <= maxFee)
+      );
+    })
+    .sort((a, b) =>
+      sort === 'fee'
+        ? (fixedFee(b) || 0) - (fixedFee(a) || 0)
+        : String(b.createdAt || '').localeCompare(String(a.createdAt || '')),
+    );
+  const resetFilters = () => {
+    setQuery('');
+    setSelectedSubjects([]);
+    setAddressQuery('');
+    setMinFee(feeBounds.min);
+    setGrade('');
+    setFormat('');
+    setMaxFee(feeBounds.max);
+  };
+  const openApplication = (post) => {
+    setSelectedPost(post);
+    setError('');
+    setCoverNote(
+      `Chào phụ huynh, tôi là ${user?.fullName || 'gia sư'}. Tôi mong được đồng hành cùng học viên môn ${post.subject}.`,
+    );
+  };
+  const apply = async (event) => {
+    event.preventDefault();
+    const fee = fixedFee(selectedPost);
+    if (fee === null || !coverNote.trim()) {
+      setError('Vui lòng kiểm tra học phí cố định và viết lời giới thiệu.');
       return;
     }
-
-    const res = submitProposal({
-      classPostId: selectedPostForBid.id,
-      proposedFee: Number(proposedFee),
-      coverNote,
+    const result = await submitProposal({
+      classPostId: selectedPost.id,
+      ...(apiMode ? {} : { proposedFee: fee }),
+      coverNote: coverNote.trim(),
     });
-
-    if (res?.error) {
-      setBidError(res.error);
-    } else {
-      setBidSuccess(`Ứng tuyển thành công cho lớp ${selectedPostForBid.subject} - ${selectedPostForBid.grade}!`);
-      setTimeout(() => setBidSuccess(''), 4000);
-      closeModal();
-      setActiveTab('my-proposals');
+    if (result?.error) {
+      setError(result.error);
+      return;
     }
+    setMessage(
+      `Ứng tuyển thành công cho lớp ${selectedPost.subject} - ${selectedPost.grade}!`,
+    );
+    closeApplication();
+    setActiveTab('my-proposals');
   };
-
-  const handleSubmitReport = (event) => {
+  const report = (event) => {
     event.preventDefault();
     if (!reportReason.trim()) {
       setReportError('Vui lòng mô tả lý do báo cáo tin lớp.');
       return;
     }
-    const result = reportSuspiciousClass({ classPostId: selectedPostForReport.id, reason: reportReason.trim() });
+    const result = reportSuspiciousClass({
+      classPostId: reportPost.id,
+      reason: reportReason.trim(),
+    });
     if (result?.error) {
       setReportError(result.error);
       return;
     }
-    setReportSuccess(`Đã gửi báo cáo ${result.issueId} đến khu vực xử lý sự cố của Admin trong bản demo.`);
+    setMessage(`Đã gửi báo cáo ${result.issueId} đến Admin trong bản demo.`);
     closeReport();
   };
-
-  const resetFilters = () => {
-    setSelectedSubjects([]);
-    setSelectedAreas([]);
-    setMinFee(feeBounds.min);
-    setMaxFee(feeBounds.max);
-  };
-
   return (
     <TutorShell
-      title="Tìm học viên & Nhận lớp mới"
-      subtitle="Bảng tin tìm gia sư trực tiếp từ học viên và phụ huynh. Ứng tuyển minh bạch, nhận lớp an toàn."
+      title="Tìm lớp mới"
+      subtitle="Kết nối với học viên và phụ huynh có nhu cầu học tập phù hợp."
     >
-      {/* 1. ANTI-SCAM BANNER ON TOP */}
-      <div className="tutor-antiscam-banner" role="alert">
-        <ShieldAlert size={26} color="#d97706" style={{ flexShrink: 0, marginTop: '2px' }} />
-        <div>
-          <strong>
-            CẢNH BÁO AN TOÀN: Không chuyển tiền nhận lớp hoặc giữ chỗ ngoài ứng dụng. Kiểm tra và báo cáo yêu cầu đáng ngờ.
-          </strong>
-          <p>
-            Tất cả giao dịch học phí và phí sàn (10% hoặc 7% cho Top-Rated) được giải ngân minh bạch qua ví số sau khi buổi học hoàn thành. Không thanh toán bất kỳ khoản tiền nào trước khi dạy.
-          </p>
-          <p>Dùng nút “Báo cáo tin đáng ngờ” trên tin lớp để gửi lý do cho Admin kiểm tra trong bản demo.</p>
-        </div>
-      </div>
-
-      {reportSuccess && <p className="tutor-find__report-success" role="status"><CheckCircle2 size={18} aria-hidden="true" />{reportSuccess}</p>}
-
-      {/* Action Notification */}
-      {bidSuccess && (
-        <div style={{
-          background: '#ecfdf5',
-          border: '1px solid #a7f3d0',
-          color: '#065f46',
-          padding: '12px 18px',
-          borderRadius: '8px',
-          marginBottom: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontWeight: 600,
-        }}>
-          <CheckCircle2 size={18} color="#059669" />
-          <span>{bidSuccess}</span>
-        </div>
-      )}
-
-      {/* 2. TABS BAR */}
-      <div className="tutor-find__tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'marketplace'}
-          className={`tutor-find__tab ${activeTab === 'marketplace' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('marketplace')}
-        >
-          Bảng tin Lớp học Mới ({openClassPosts.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'my-proposals'}
-          className={`tutor-find__tab ${activeTab === 'my-proposals' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('my-proposals')}
-        >
-          Đơn ứng tuyển của tôi ({myProposals.length})
-        </button>
-      </div>
-
-      {/* TAB 1: BẢNG TIN LỚP HỌC MỚI */}
-      {activeTab === 'marketplace' && (
-        <div className="tutor-find__layout">
-          {/* Aside Filters */}
-          <aside className="tutor-find__filters" aria-label="Bộ lọc tìm lớp">
-            <div className="tutor-find__filter-heading">
-              <h2>
-                <SlidersHorizontal size={18} />
-                Bộ lọc tìm lớp
-              </h2>
-              <Button variant="quiet" size="sm" onClick={resetFilters}>
-                Đặt lại
-              </Button>
-            </div>
-
-            <fieldset className="tutor-find__filter-controls">
-              <legend className="sr-only">Điều kiện tìm lớp</legend>
-              <Choices
-                title="Môn học"
-                options={subjectOptions}
-                selected={selectedSubjects}
-                onChange={setSelectedSubjects}
-              />
-              <Choices
-                title="Khu vực"
-                options={areaOptions}
-                selected={selectedAreas}
-                onChange={setSelectedAreas}
-              />
-              <p className="tutor-find__distance-note">Chưa có dữ liệu khoảng cách cho tin lớp trong bản demo.</p>
-              <FeeRange
-                min={minFee}
-                max={maxFee}
-                onMinChange={setMinFee}
-                onMaxChange={setMaxFee}
-              />
-            </fieldset>
-
-            <div style={{ marginTop: '20px', padding: '14px', background: '#f8fafc', borderRadius: '8px', fontSize: '0.82rem', color: '#64748b' }}>
-              <strong>Mẹo nhận lớp:</strong> Giới thiệu phương pháp dạy rõ ràng và mức học phí phù hợp để phụ huynh so sánh.
-            </div>
-          </aside>
-
-          {/* Results List */}
-          <section className="tutor-find__results" aria-label="Danh sách lớp học mở">
-            <div className="tutor-find__result-heading">
-              <div>
-                <span className="eyebrow">BẢNG TIN THỊ TRƯỜNG</span>
-                <h2>{filteredPosts.length} lớp đang tìm gia sư</h2>
-              </div>
-            </div>
-
-            <p className="tutor-find__result-help">
-              Các lớp học được đăng tải trực tiếp bởi phụ huynh và học viên. Bạn có thể tự do đề xuất mức học phí phù hợp.
+      <div className="tutor-find">
+        <section className="tutor-find__hero">
+          <div>
+            <span className="tutor-find__eyebrow">CƠ HỘI GIẢNG DẠY</span>
+            <h2>Khám phá lớp học phù hợp với bạn</h2>
+            <p>
+              {openPosts.length} tin lớp {apiMode ? 'trong trang hiện tại từ máy chủ' : 'trong dữ liệu demo'}. Học phí và lịch học
+              do người tạo lớp quyết định.
             </p>
-
-            {filteredPosts.length ? (
-              <div className="tutor-find__list">
-                {filteredPosts.map((item) => {
-                  const hasApplied = proposals.some(
-                    (p) => p.classPostId === item.id && p.tutorId === currentTutorId && p.status !== 'withdrawn'
-                  );
-                  const hasReported = issues.some(issue => issue.relatedClassPostId === item.id && issue.reporterId === currentTutorId && ['new', 'in_progress'].includes(issue.status));
-
-                  return (
-                    <article key={item.id} className="tutor-find__class">
-                      <div className="tutor-find__class-heading">
-                        <div>
-                          <span className="tutor-find__subject">
-                            <BookOpen size={16} />
-                            {item.subject} – {item.grade}
-                          </span>
-                          <h3>
-                            Học viên: {item.learnerName || 'Phụ huynh'} · Mã #{item.id}
-                          </h3>
-                        </div>
-
-                        {/* Budget display */}
-                        <div style={{ textAlign: 'right' }}>
-                          <span className="tutor-find__budget-badge">
-                            {item.budgetMode === 'fixed' && `Cố định: ${formatFee(item.budgetAmount)} / buổi`}
-                            {item.budgetMode === 'range' && `Khoảng giá: ${formatFee(item.minBudget)} – ${formatFee(item.maxBudget)} / buổi`}
-                            {item.budgetMode === 'max' && `Tối đa: ${formatFee(item.maxBudget)} / buổi`}
-                            {item.budgetMode === 'negotiable' && 'Thương lượng với gia sư'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Goal & description */}
-                      <p>{item.learningGoal || 'Học viên cần gia sư đồng hành và cải thiện thành tích học tập.'}</p>
-
-                      {/* Meta badges & tags */}
-                      <div className="tutor-find__class-meta">
-                        <span>
-                          <MapPin size={16} />
-                          {item.location} ({item.format === 'offline' ? 'Tại nhà' : 'Online'})
-                        </span>
-                        <span>
-                          <CalendarDays size={16} />
-                          {item.scheduleDesc}
-                        </span>
-                        {item.format === 'offline' && (
-                          <span className="tutor-find__tag-pill">
-                            Chưa có khoảng cách được xác nhận
-                          </span>
-                        )}
-                        {item.trialLessonRequested && (
-                          <span className="tutor-find__tag-pill" style={{ background: '#ecfdf5', color: '#065f46' }}>
-                            Yêu cầu học thử 45 phút
-                          </span>
-                        )}
-                        <span className="tutor-find__tag-pill">
-                          <Users size={13} /> {item.proposalCount || 0} đã ứng tuyển
-                        </span>
-                      </div>
-
-                      {/* Action buttons */}
-                      <div className="tutor-find__class-actions">
-                        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                          Đăng lúc: {shortDate(item.createdAt || '2026-10-04')}
-                        </span>
-
-                        <div className="tutor-find__class-action-buttons">
-                          <Button variant="secondary" size="sm" disabled={hasReported} onClick={() => {
-                            setSelectedPostForReport(item);
-                            setReportReason('');
-                            setReportError('');
-                            setReportSuccess('');
-                          }}>
-                            <ShieldAlert size={16} aria-hidden="true" /> {hasReported ? 'Đã gửi báo cáo' : 'Báo cáo tin đáng ngờ'}
-                          </Button>
-                        {hasApplied ? (
-                          <span style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            color: '#059669',
-                            fontWeight: 700,
-                            fontSize: '0.88rem',
-                            background: '#ecfdf5',
-                            padding: '6px 14px',
-                            borderRadius: '6px'
-                          }}>
-                            <Check size={16} /> Đã nộp đơn ứng tuyển
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="button button--primary button--md"
-                            onClick={() => handleOpenBidding(item)}
-                          >
-                            Ứng tuyển nhận lớp
-                          </button>
-                        )}
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+          </div>
+          <Link className="tutor-find__secondary" to="/tutor/timetable">
+            <CalendarDays size={17} />
+            Lịch rảnh của tôi
+          </Link>
+        </section>
+        <div
+          className="tutor-find__tabs"
+          role="tablist"
+          aria-label="Bảng tin lớp và ứng tuyển"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'marketplace'}
+            className={activeTab === 'marketplace' ? 'is-active' : ''}
+            onClick={() => setActiveTab('marketplace')}
+          >
+            Bảng tin Lớp học Mới ({openPosts.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'my-proposals'}
+            className={activeTab === 'my-proposals' ? 'is-active' : ''}
+            onClick={() => setActiveTab('my-proposals')}
+          >
+            Đơn ứng tuyển của tôi ({myProposals.length})
+          </button>
+        </div>
+        {message && (
+          <p className="tutor-find__report-success" role="status">
+            <CheckCircle2 size={18} />
+            {message}
+          </p>
+        )}
+        {activeTab === 'marketplace' ? (
+          <>
+            <section
+              className="tutor-find__search-panel"
+              aria-label="Bộ lọc tìm lớp"
+            >
+              <label className="tutor-find__search">
+                <Search size={20} />
+                <input
+                  type="search"
+                  aria-label="Tìm lớp học"
+                  placeholder="Nhập môn học hoặc cấp học..."
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <div className="tutor-find__filter-grid">
+                <label>
+                  Môn học
+                  <select
+                    aria-label="Môn học"
+                    value={
+                      selectedSubjects.length === 1 ? selectedSubjects[0] : ''
+                    }
+                    onChange={(event) =>
+                      setSelectedSubjects(
+                        event.target.value ? [event.target.value] : [],
+                      )
+                    }
+                  >
+                    <option value="">Tất cả môn học</option>
+                    {subjectChoices.map(
+                      ({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                <label>
+                  Cấp học
+                  <select
+                    aria-label="Cấp học"
+                    value={grade}
+                    onChange={(event) => setGrade(event.target.value)}
+                  >
+                    <option value="">Tất cả cấp học</option>
+                    {gradeChoices.map(
+                      ({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                <label>
+                  Hình thức
+                  <select
+                    aria-label="Hình thức"
+                    value={format}
+                    onChange={(event) => setFormat(event.target.value)}
+                  >
+                    <option value="">Tất cả hình thức</option>
+                    <option value="offline">Trực tiếp</option>
+                    <option value="online">Trực tuyến</option>
+                  </select>
+                </label>
+                <label>
+                  Học phí tối đa / buổi
+                  <select
+                    aria-label="Học phí tối đa / buổi"
+                    value={maxFee}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setMaxFee(value);
+                      setMinFee(Math.min(minFee, value));
+                    }}
+                  >
+                    {[100000, 150000, 200000, 300000, 500000].map((value) => (
+                      <option key={value} value={value}>
+                        {feeLabel(value)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
-            ) : (
+              <details className="tutor-find__advanced">
+                <summary>Bộ lọc nâng cao · Môn học và địa chỉ cụ thể</summary>
+                <div>
+                  <fieldset>
+                    <legend>Môn học · Có thể chọn nhiều</legend>
+                    {subjectChoices.map(
+                      ({ value, label }) => (
+                        <label key={value}>
+                          <input
+                            type="checkbox"
+                            checked={selectedSubjects.includes(value)}
+                            onChange={() =>
+                              setSelectedSubjects((current) =>
+                                current.includes(value)
+                                  ? current.filter((item) => item !== value)
+                                  : [...current, value],
+                              )
+                            }
+                          />
+                          {label}
+                        </label>
+                      ),
+                    )}
+                  </fieldset>
+                  <fieldset>
+                    <legend>Địa chỉ học cụ thể</legend>
+                    <label>
+                      <span>Nhập địa chỉ để tìm lớp</span>
+                      <input type="search" value={addressQuery}
+                        disabled={apiMode}
+                        onChange={(event) => setAddressQuery(event.target.value)}
+                        placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
+                        aria-label="Tìm lớp theo địa chỉ cụ thể" />
+                      {apiMode && <small>Lọc địa chỉ và bán kính đang BLOCKED; chưa có API được duyệt.</small>}
+                    </label>
+                  </fieldset>
+                  <label className="tutor-find__min-fee">
+                    Học phí tối thiểu: {feeLabel(minFee)}
+                    <input
+                      type="range"
+                      aria-label="Học phí tối thiểu"
+                      aria-valuetext={`${feeLabel(minFee)} mỗi buổi`}
+                      min={feeBounds.min}
+                      max={maxFee}
+                      step={feeBounds.step}
+                      value={minFee}
+                      onChange={(event) =>
+                        setMinFee(Number(event.target.value))
+                      }
+                    />
+                  </label>
+                </div>
+              </details>
+              <div className="tutor-find__filter-foot">
+                <span>
+                  <MapPin size={15} />
+                  Lọc bán kính chưa khả dụng: chưa có dữ liệu tọa độ được xác
+                  minh.
+                </span>
+                <button type="button" onClick={resetFilters}>
+                  Xóa bộ lọc
+                </button>
+              </div>
+            </section>
+            <div className="tutor-find__result-heading">
+              <h2>
+                Lớp học đang tuyển gia sư{' '}
+                <span>{filteredPosts.length} lớp{apiMode ? ' trong trang hiện tại' : ''}</span>
+              </h2>
+              <label>
+                Sắp xếp
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value)}
+                >
+                  <option value="newest">Mới nhất</option>
+                  <option value="fee">Học phí cao nhất</option>
+                </select>
+              </label>
+            </div>
+            <section
+              className="tutor-find__list"
+              aria-label="Danh sách lớp học mở"
+            >
+              {filteredPosts.map((post) => {
+                const fee = fixedFee(post);
+                const applied = proposals.some(
+                  (proposal) =>
+                    proposal.classPostId === post.id &&
+                    proposal.tutorId === currentTutorId &&
+                    proposal.status !== 'withdrawn',
+                );
+                const reported = issues.some(
+                  (issue) =>
+                    issue.relatedClassPostId === post.id &&
+                    issue.reporterId === currentTutorId &&
+                    ['new', 'in_progress'].includes(issue.status),
+                );
+                return (
+                  <article className="tutor-find__class" key={post.id}>
+                    <div className="tutor-find__card-top">
+                      <span className="tutor-find__subject">
+                        <BookOpen size={15} />
+                        {post.subject}
+                      </span>
+                      <small>Mã #{post.id}</small>
+                    </div>
+                    <h3>
+                      {post.subject} – {post.grade}
+                    </h3>
+                    <p className="tutor-find__learner">
+                      Học viên: {post.learnerName || 'Chưa có tên'}
+                    </p>
+                    <div className="tutor-find__class-meta">
+                      {(post.address || ['online', 'Online'].includes(post.format)) && (
+                        <span>
+                          <MapPin size={15} />
+                          {post.address || 'Trực tuyến'}
+                        </span>
+                      )}
+                      <span>
+                        <CalendarDays size={15} />
+                        {post.scheduleDesc || 'Chưa có lịch học'}
+                      </span>
+                      <span>
+                        <Users size={15} />
+                        {post.proposalCount || 0} đã ứng tuyển
+                      </span>
+                      <span>
+                        {['online', 'Online'].includes(post.format) ? 'Trực tuyến' : 'Trực tiếp'}
+                      </span>
+                    </div>
+                    <div className="tutor-find__price">
+                      <span>Học phí cố định</span>
+                      <strong>
+                        {fee === null
+                          ? 'Chưa có học phí cố định'
+                          : feeLabel(fee)}
+                        <small>{fee !== null && '/ buổi'}</small>
+                      </strong>
+                    </div>
+                    <p className="tutor-find__goal">
+                      {post.learningGoal || 'Chưa có mục tiêu học tập.'}
+                    </p>
+                    <div className="tutor-find__class-actions">
+                      <button
+                        className="tutor-find__secondary"
+                        type="button"
+                        disabled={reported || isApiMode()}
+                        onClick={() => {
+                          setReportPost(post);
+                          setReportReason('');
+                          setReportError('');
+                        }}
+                      >
+                        <ShieldAlert size={15} />
+                        {reported ? 'Đã gửi báo cáo' : 'Báo cáo tin đáng ngờ'}
+                      </button>
+                      <button
+                        type="button"
+                        className="tutor-find__primary"
+                        disabled={applied || fee === null}
+                        onClick={() => openApplication(post)}
+                      >
+                        {applied
+                          ? 'Đã nộp đơn ứng tuyển'
+                          : 'Ứng tuyển nhận lớp'}
+                        <Send size={15} />
+                      </button>
+                    </div>
+                    <small className="tutor-find__posted">
+                      Đăng lúc: {shortDate(post.createdAt)}
+                      {fee === null &&
+                        ' · Tin cũ cần bổ sung học phí cố định trước khi ứng tuyển.'}
+                    </small>
+                  </article>
+                );
+              })}
+            </section>
+            {apiMode && <nav aria-label="Phân trang lớp học"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>Trang trước</Button><span> Trang {listMeta.classes?.page || page} </span><Button variant="secondary" size="sm" disabled={!listMeta.classes?.hasMore} onClick={() => changePage(page + 1)}>Trang sau</Button></nav>}
+            {!filteredPosts.length && (
               <div className="tutor-find__empty">
                 <Search size={30} />
                 <h3>Chưa có lớp phù hợp với bộ lọc</h3>
-                <p>Thử điều chỉnh môn học, khu vực hoặc mở rộng khoảng học phí để tìm thêm lớp.</p>
+                <p>Thử điều chỉnh môn học, cấp học hoặc học phí.</p>
                 <Button variant="secondary" onClick={resetFilters}>
                   Đặt lại bộ lọc
                 </Button>
               </div>
             )}
-          </section>
-        </div>
-      )}
-
-      {/* TAB 2: ĐƠN ỨNG TUYỂN CỦA TÔI */}
-      {activeTab === 'my-proposals' && (
-        <section aria-label="Đơn ứng tuyển của tôi">
-          <div style={{ marginBottom: '20px' }}>
-            <h2 style={{ margin: '0 0 4px', fontSize: '1.35rem', fontWeight: 700 }}>
-              Quản lý hồ sơ ứng tuyển ({myProposals.length})
-            </h2>
-            <p style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>
-              Theo dõi trạng thái duyệt của phụ huynh, phản hồi phỏng vấn và các lớp đã trúng tuyển.
-            </p>
-          </div>
-
-          {myProposals.length === 0 ? (
-            <div className="tutor-find__empty">
-              <BookOpen size={32} />
-              <h3>Bạn chưa nộp đơn ứng tuyển nào</h3>
-              <p>Khám phá Bảng tin Lớp học Mới và gửi đề xuất học phí để bắt đầu nhận lớp dạy kèm.</p>
-              <Button variant="primary" onClick={() => setActiveTab('marketplace')}>
-                Xem bảng tin lớp học mới
-              </Button>
-            </div>
-          ) : (
-            <div style={{ display: 'grid', gap: '16px' }}>
-              {myProposals.map((prop) => {
-                const linkedPost = classPosts.find((cp) => cp.id === prop.classPostId);
-
-                return (
-                  <article key={prop.id} className="my-proposal-card">
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', marginBottom: '12px' }}>
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#2563eb' }}>
-                            MÃ ĐƠN: #{prop.id}
-                          </span>
-                          <Badge tone={prop.status === 'selected' ? 'success' : prop.status === 'pending' ? 'warning' : 'neutral'}>
-                            {prop.status === 'selected' ? 'Được chọn & Chờ cọc' : prop.status === 'matched' ? 'Đã ghép lớp thành công' : prop.status === 'pending' ? 'Đang chờ phụ huynh phản hồi' : prop.status === 'withdrawn' ? 'Đã rút đơn' : 'Chưa phù hợp'}
-                          </Badge>
-                        </div>
-                        <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem', fontWeight: 700 }}>
-                          {linkedPost?.subject || 'Lớp học'} – {linkedPost?.grade || 'Cấp 2'}
-                        </h3>
-                        <p style={{ margin: 0, color: '#64748b', fontSize: '0.85rem' }}>
-                          Phụ huynh: {linkedPost?.learnerName || 'Phụ huynh'} · Khu vực: {linkedPost?.location || 'TP.HCM'}
-                        </p>
-                      </div>
-
-                      <div style={{ textAlign: 'right' }}>
-                        <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>Học phí bạn đề xuất</span>
-                        <strong style={{ fontSize: '1.2rem', color: '#2563eb' }}>
-                          {formatFee(prop.proposedFee)} <small style={{ fontSize: '0.8rem', fontWeight: 400 }}>/ buổi</small>
-                        </strong>
-                        <span style={{ display: 'block', fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>
-                          Thực nhận ví: {formatFee(prop.netPayout)} (Phí sàn: -{formatFee(prop.platformFee)})
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Proposal Cover Note */}
-                    <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBlock: '12px', fontSize: '0.88rem', color: '#334155' }}>
-                      <span style={{ display: 'block', fontWeight: 700, fontSize: '0.78rem', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>
-                        Lời nhắn của bạn gửi phụ huynh:
-                      </span>
-                      "{prop.coverNote}"
-                    </div>
-
-                    {/* Card Footer Actions */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                        Ngày nộp: {shortDate(prop.createdAt || '2026-10-04')}
-                      </span>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        {prop.status === 'pending' && <Button variant="secondary" size="sm" onClick={() => { const result=withdrawProposal(prop.id); if(result?.error)setBidSuccess(result.error); }}>Rút đơn ứng tuyển</Button>}
-                        {prop.status === 'selected' && (
-                          <Link to="/messages" className="button button--primary button--sm" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <MessageSquare size={15} /> Nhắn tin xếp lịch học
-                          </Link>
-                        )}
-                        <Link to="/messages" className="button button--secondary button--sm">
-                          Trao đổi với phụ huynh
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {selectedPostForReport && (
-        <div className="bidding-modal-scrim" onClick={closeReport}>
-          <div className="bidding-modal-panel tutor-find__report-dialog" ref={reportPanelRef}
-            onClick={event => event.stopPropagation()} role="dialog" aria-modal="true"
-            aria-labelledby="class-report-title" aria-describedby="class-report-help">
-            <div className="tutor-find__report-heading">
-              <h2 id="class-report-title">Báo cáo tin lớp đáng ngờ</h2>
-              <button type="button" className="icon-button" aria-label="Đóng báo cáo" onClick={closeReport}><X size={20} /></button>
-            </div>
-            <p className="tutor-find__report-context">{selectedPostForReport.subject} – {selectedPostForReport.grade} · Mã #{selectedPostForReport.id}</p>
-            <p id="class-report-help">Mô tả ít nhất 20 ký tự về dấu hiệu như yêu cầu chuyển tiền giữ chỗ, tuyển cộng tác viên hoặc thông tin gây hiểu nhầm. Admin sẽ xem xét báo cáo trong bản demo; tin đăng chưa tự động bị ẩn.</p>
-            <form onSubmit={handleSubmitReport} noValidate>
-              <label htmlFor="class-report-reason">Lý do báo cáo *</label>
-              <textarea id="class-report-reason" className="marketplace-textarea" rows={5} required maxLength={2000}
-                value={reportReason} aria-invalid={Boolean(reportError)} aria-describedby={reportError ? 'class-report-error' : undefined}
-                onChange={event => { setReportReason(event.target.value); setReportError(''); }} />
-              {reportError && <p id="class-report-error" className="tutor-find__report-error" role="alert">{reportError}</p>}
-              <div className="tutor-find__report-actions">
-                <Button variant="secondary" onClick={closeReport}>Hủy</Button>
-                <Button type="submit"><Send size={16} aria-hidden="true" /> Gửi báo cáo demo</Button>
+            <section className="tutor-find__safety">
+              <span className="tutor-find__eyebrow">AN TOÀN GIẢNG DẠY</span>
+              <h2>An tâm giảng dạy cùng TutorNearMe</h2>
+              <div>
+                <article>
+                  <ShieldAlert />
+                  <h3>Không chuyển phí giữ chỗ</h3>
+                  <p>
+                    Không chuyển tiền nhận lớp ngoài ứng dụng. Báo cáo ngay tin
+                    đăng đáng ngờ.
+                  </p>
+                </article>
+                <article>
+                  <CalendarDays />
+                  <h3>Lịch và học phí rõ ràng</h3>
+                  <p>
+                    Đọc kỹ thời gian và học phí cố định trước khi ứng tuyển.
+                    Không thương lượng giá hoặc lịch.
+                  </p>
+                </article>
+                <article>
+                  <CheckCircle2 />
+                  <h3>Dữ liệu minh bạch</h3>
+                  <p>
+                    {apiMode ? 'Dữ liệu từ backend local. Thanh toán, định vị và ký quỹ chưa được hỗ trợ; tiền thử nghiệm không có giá trị thực.' : 'Đây là giao diện demo. Không có thanh toán, định vị hoặc bảo đảm ký quỹ thực tế.'}
+                  </p>
+                </article>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* 3. BIDDING MODAL WITH LIVE FEE CALCULATOR */}
-      {selectedPostForBid && (
-        <div className="bidding-modal-scrim" onClick={closeModal}>
-          <div
-            className="bidding-modal-panel"
-            ref={modalPanelRef}
-            onClick={(e) => e.stopPropagation()}
+            </section>
+          </>
+        ) : (
+          <section
+            aria-label="Đơn ứng tuyển của tôi"
+            className="tutor-find__proposals"
+          >
+            <h2>Quản lý hồ sơ ứng tuyển ({myProposals.length}{apiMode ? ' trong trang hiện tại' : ''})</h2>
+            {myProposals.map((proposal) => {
+              const post = classPosts.find(
+                (item) => item.id === proposal.classPostId,
+              );
+              return (
+                <article key={proposal.id} className="my-proposal-card">
+                  <div className="tutor-find__card-top">
+                    <small>MÃ ĐƠN: #{proposal.id}</small>
+                    <Badge
+                      tone={
+                        proposal.status === 'pending' ? 'warning' : 'neutral'
+                      }
+                    >
+                      {proposal.status === 'withdrawn'
+                        ? 'Đã rút đơn'
+                        : proposal.status === 'pending'
+                          ? 'Đang chờ phụ huynh phản hồi'
+                          : proposal.status === 'matched'
+                            ? 'Đã ghép lớp thành công'
+                            : proposal.status === 'selected'
+                              ? 'Được chọn'
+                              : 'Chưa phù hợp'}
+                    </Badge>
+                  </div>
+                  <h3>
+                    {post?.subject || 'Lớp học'} –{' '}
+                    {post?.grade || 'Chưa có cấp học'}
+                  </h3>
+                  <p>
+                    {post?.learnerName || 'Chưa có người học'}
+                    {post?.address ? ` · ${post.address}` : ''}
+                  </p>
+                  <strong>{feeLabel(apiMode ? proposal.proposed_fee_minor : proposal.proposedFee)} / buổi</strong>
+                  <blockquote>{proposal.coverNote}</blockquote>
+                  {proposal.status === 'pending' && (
+                    <Button
+                      variant="secondary"
+                      onClick={async () => {
+                        const result = await withdrawProposal(proposal.id);
+                        setMessage(result?.error || 'Đã rút đơn ứng tuyển.');
+                      }}
+                    >
+                      Rút đơn ứng tuyển
+                    </Button>
+                  )}
+                </article>
+              );
+            })}
+            {apiMode && <nav aria-label="Phân trang ứng tuyển"><Button variant="secondary" size="sm" disabled={applicationPage <= 1} onClick={() => setApplicationPage(current => current - 1)}>Trang trước</Button><span> Trang {listMeta.applications?.page || applicationPage} </span><Button variant="secondary" size="sm" disabled={!listMeta.applications?.hasMore} onClick={() => setApplicationPage(current => current + 1)}>Trang sau</Button></nav>}
+            {!myProposals.length && (
+              <div className="tutor-find__empty">
+                <h3>Bạn chưa nộp đơn ứng tuyển nào</h3>
+                <Button onClick={() => setActiveTab('marketplace')}>
+                  Xem bảng tin lớp học mới
+                </Button>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+      {reportPost && (
+        <div className="bidding-modal-scrim" onClick={closeReport}>
+          <section
+            className="bidding-modal-panel tutor-find__report-dialog"
+            ref={reportRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="bid-modal-title"
+            aria-labelledby="class-report-title"
+            onClick={(event) => event.stopPropagation()}
           >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0', paddingBottom: '14px' }}>
-              <div>
-                <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase' }}>
-                  ỨNG TUYỂN NHẬN LỚP
-                </span>
-                <h2 id="bid-modal-title" style={{ margin: '2px 0 0', fontSize: '1.25rem', fontWeight: 800 }}>
-                  {selectedPostForBid.subject} – {selectedPostForBid.grade}
-                </h2>
-                <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#64748b' }}>
-                  Phụ huynh: {selectedPostForBid.learnerName} · {selectedPostForBid.location}
-                </p>
-              </div>
-
+            <div className="tutor-find__report-heading">
+              <h2 id="class-report-title">Báo cáo tin lớp đáng ngờ</h2>
               <button
-                type="button"
                 className="icon-button"
-                onClick={closeModal}
-                aria-label="Đóng bảng ứng tuyển"
+                type="button"
+                aria-label="Đóng báo cáo"
+                onClick={closeReport}
               >
                 <X size={20} />
               </button>
             </div>
-
-            {/* Error Message */}
-            {bidError && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '10px 14px', borderRadius: '8px', fontSize: '0.88rem' }}>
-                {bidError}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmitBidding} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {/* Learner's Budget Info */}
-              <div style={{ background: '#eff6ff', padding: '12px 16px', borderRadius: '8px', border: '1px solid #bfdbfe', fontSize: '0.88rem', color: '#1e3a8a' }}>
-                <strong>Ngân sách của phụ huynh: </strong>
-                {selectedPostForBid.budgetMode === 'fixed' && `${formatFee(selectedPostForBid.budgetAmount)} đ / buổi (Cố định)`}
-                {selectedPostForBid.budgetMode === 'range' && `${formatFee(selectedPostForBid.minBudget)} – ${formatFee(selectedPostForBid.maxBudget)} đ / buổi`}
-                {selectedPostForBid.budgetMode === 'max' && `Tối đa ${formatFee(selectedPostForBid.maxBudget)} đ / buổi`}
-                {selectedPostForBid.budgetMode === 'negotiable' && 'Thương lượng thỏa thuận'}
-              </div>
-
-              {/* Proposed Fee Input */}
-              <div>
-                <label htmlFor="bidding-fee" style={{ display: 'block', fontWeight: 700, fontSize: '0.92rem', marginBottom: '6px' }}>
-                  Học phí đề xuất của bạn (VNĐ / buổi học) *
-                </label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <input
-                    id="bidding-fee"
-                    type="number"
-                    step="10000"
-                    min="50000"
-                    className="marketplace-input"
-                    value={proposedFee}
-                    onChange={(e) => setProposedFee(Number(e.target.value))}
-                    required
-                  />
-                  <span style={{ fontWeight: 700, color: '#2563eb', whiteSpace: 'nowrap' }}>đ / buổi</span>
-                </div>
-              </div>
-
-              {/* LIVE FEE BREAKDOWN CALCULATOR */}
-              <div className="bidding-fee-breakdown">
-                <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#475569', textTransform: 'uppercase' }}>
-                  Bảng tính học phí minh bạch & phí sàn
-                </span>
-
-                <div className="bidding-fee-row">
-                  <span>Học phí đề xuất:</span>
-                  <strong>{formatFee(proposedFee)} đ</strong>
-                </div>
-
-                <div className="bidding-fee-row" style={{ color: '#dc2626' }}>
-                  <span>
-                    Phí nền tảng ({platformFeeRate}%{isTopRated ? ' - Ưu đãi Top-Rated' : ''}):
-                  </span>
-                  <span>-{formatFee(platformFeeAmount)} đ</span>
-                </div>
-
-                <div className="bidding-fee-row is-total">
-                  <span>Thực nhận về ví gia sư:</span>
-                  <span>{formatFee(netPayoutAmount)} đ / buổi</span>
-                </div>
-
-                <small style={{ color: '#64748b', fontSize: '0.78rem', marginTop: '4px', lineHeight: 1.4 }}>
-                  <strong>Chính sách 0đ trả trước:</strong> Không có phí nhận lớp. Phí sàn chỉ được trích từ ký quỹ demo khi buổi học hoàn tất.
-                </small>
-              </div>
-
-              {/* Cover Note Textarea */}
-              <div>
-                <label htmlFor="bidding-note" style={{ display: 'block', fontWeight: 700, fontSize: '0.92rem', marginBottom: '6px' }}>
-                  Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *
-                </label>
-                <textarea
-                  id="bidding-note"
-                  rows={4}
-                  className="marketplace-textarea"
-                  value={coverNote}
-                  onChange={(e) => setCoverNote(e.target.value)}
-                  placeholder="Giới thiệu kinh nghiệm giảng dạy, thành tích học tập và cách thức bạn hỗ trợ học sinh..."
-                  required
-                />
-              </div>
-
-              {/* Modal Actions */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px', paddingTop: '10px', borderTop: '1px solid #e2e8f0' }}>
-                <Button variant="secondary" onClick={closeModal}>
+            <p>
+              {reportPost.subject} – {reportPost.grade} · Mã #{reportPost.id}
+            </p>
+            <p>
+              Admin sẽ xem xét báo cáo trong bản demo; tin đăng chưa tự động bị
+              ẩn.
+            </p>
+            <form onSubmit={report} noValidate>
+              <label htmlFor="class-report-reason">Lý do báo cáo *</label>
+              <textarea
+                id="class-report-reason"
+                rows={5}
+                maxLength={2000}
+                value={reportReason}
+                onChange={(event) => {
+                  setReportReason(event.target.value);
+                  setReportError('');
+                }}
+                aria-invalid={Boolean(reportError)}
+                aria-describedby={
+                  reportError ? 'class-report-error' : undefined
+                }
+              />
+              {reportError && (
+                <p id="class-report-error" role="alert">
+                  {reportError}
+                </p>
+              )}
+              <div className="tutor-find__report-actions">
+                <Button variant="secondary" onClick={closeReport}>
                   Hủy
                 </Button>
-                <button type="submit" className="button button--primary button--md" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Send size={16} /> Gửi hồ sơ ứng tuyển
-                </button>
+                <Button type="submit">
+                  <Send size={16} />
+                  Gửi báo cáo demo
+                </Button>
               </div>
             </form>
-          </div>
+          </section>
+        </div>
+      )}
+      {selectedPost && (
+        <div className="bidding-modal-scrim" onClick={closeApplication}>
+          <section
+            className="bidding-modal-panel"
+            ref={applicationRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bid-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="tutor-find__report-heading">
+              <div>
+                <span className="tutor-find__eyebrow">ỨNG TUYỂN NHẬN LỚP</span>
+                <h2 id="bid-modal-title">
+                  {selectedPost.subject} – {selectedPost.grade}
+                </h2>
+              </div>
+              <button
+                className="icon-button"
+                type="button"
+                aria-label="Đóng bảng ứng tuyển"
+                onClick={closeApplication}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <p>
+              Phụ huynh: {selectedPost.learnerName}
+              {selectedPost.address ? ` · ${selectedPost.address}` : ''}
+            </p>
+            <div className="tutor-find__price">
+              <span>Học phí cố định của lớp</span>
+              <strong>{feeLabel(fixedFee(selectedPost))} / buổi</strong>
+            </div>
+            <p>
+              Lịch học: {selectedPost.scheduleDesc || 'Chưa có lịch cụ thể'}. {isApiMode() && 'Ứng tuyển không giữ chỗ. Khi lớp được chấp nhận, toàn bộ khung rảnh chồng lấn bị vô hiệu hóa; không tự tạo phần dư.'}
+              Ứng tuyển không giữ chỗ lịch rảnh; lịch chỉ được xác nhận khi phụ
+              huynh chấp nhận.
+            </p>
+            <form onSubmit={apply}>
+              <label htmlFor="bidding-note">
+                Lời nhắn gửi phụ huynh & Giới thiệu phương pháp dạy *
+              </label>
+              <textarea
+                id="bidding-note"
+                rows={4}
+                maxLength={2000}
+                value={coverNote}
+                required
+                onChange={(event) => setCoverNote(event.target.value)}
+              />
+              {error && <p role="alert">{error}</p>}
+              <div className="tutor-find__report-actions">
+                <Button variant="secondary" onClick={closeApplication}>
+                  Hủy
+                </Button>
+                <Button type="submit">
+                  <Send size={16} />
+                  Gửi hồ sơ ứng tuyển
+                </Button>
+              </div>
+            </form>
+          </section>
         </div>
       )}
     </TutorShell>

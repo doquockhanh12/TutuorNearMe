@@ -10,9 +10,9 @@ test('Learner lesson downloads real attached content and can submit homework', a
   const state = createDemoState(fixedTime);
   const lesson = state.lessons.find(item => item.learnerId === 'demo-learner');
   lesson.materials = [{ name: 'assignment.txt', type: 'text/plain', dataUrl: 'data:text/plain;base64,bGVzc29u' }];
+  lesson.date = '2026-10-07'; lesson.start = 540; lesson.end = 630;
   await resetDemo(page, { state }); await login(page, 'minhanh', '/learner/schedule');
-  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  await page.locator('.weekly-timeline-block.lesson').first().click();
   const downloaded = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Tải assignment.txt' }).click();
   expect((await downloaded).suggestedFilename()).toBe('assignment.txt');
@@ -22,9 +22,8 @@ test('Learner lesson downloads real attached content and can submit homework', a
 
 test('Learner completed lesson supports review and a four-session renewal with concrete dates', async ({ page }) => {
   await resetDemo(page); await login(page, 'minhanh', '/learner/schedule');
-  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-  await page.getByRole('button', { name: 'Đã hoàn thành', exact: true }).click();
-  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  await page.getByRole('button', { name: 'Tuần trước' }).click();
+  await page.locator('.weekly-timeline-block.lesson').first().click();
   await page.getByLabel('Nhận xét', { exact: true }).fill('Buổi học rõ ràng, giải thích dễ hiểu.');
   await page.getByRole('button', { name: 'Gửi đánh giá buổi học' }).click();
   await expect(page.getByRole('status')).toContainText('Đã gửi đánh giá');
@@ -42,9 +41,7 @@ test('Learner reschedules an owned future lesson while preserving linked lesson 
   expect(paid.ok, paid.error).toBe(true);
   const original = paid.state.lessons.find(lesson => lesson.id === paid.lessonIds[0]);
   await resetDemo(page, { state: paid.state }); await login(page, 'minhanh', '/learner/schedule');
-  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-  await page.getByRole('button', { name: 'Sắp diễn ra', exact: true }).click();
-  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  await page.locator('.stitch-upcoming').first().click();
   await page.getByRole('button', { name: 'Yêu cầu đổi lịch' }).click();
   await page.locator('.lesson-reschedule .offer-session-picker input').first().check();
   await page.getByRole('button', { name: 'Xác nhận đổi lịch' }).click();
@@ -63,9 +60,7 @@ test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked de
   const lesson = paid.state.lessons.find(item => item.id === paid.lessonIds[0]);
   const referenceTime = new Date(new Date(`${lesson.date}T00:00:00+07:00`).getTime() + lesson.start * 60000 - 5 * 3600000);
   await resetDemo(page, { state: paid.state, referenceTime }); await login(page, 'minhanh', '/learner/schedule');
-  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-  await page.getByRole('button', { name: 'Sắp diễn ra', exact: true }).click();
-  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  await page.locator('.stitch-upcoming').first().click();
   await expect(page.getByRole('dialog')).toContainText('Hủy trong 2h – 24h: Hoàn tiền 50%');
   await expect(page.getByRole('button', { name: /Ví dụ:.*giờ/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Hủy buổi học này', exact: true }).click();
@@ -140,9 +135,7 @@ test('Learner incident refund records selected reason and only settles the linke
   expect(paid.ok, paid.error).toBe(true);
   const lesson = paid.state.lessons.find(item => item.id === paid.lessonIds[0]);
   await resetDemo(page, { state: paid.state }); await login(page, 'minhanh', '/learner/schedule');
-  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-  await page.getByRole('button', { name: 'Sắp diễn ra', exact: true }).click();
-  await page.getByRole('button', { name: 'Chi tiết & Hủy lịch' }).first().click();
+  await page.locator('.stitch-upcoming').first().click();
   const refund = page.getByRole('button', { name: 'Yêu cầu Hoàn tiền 100% vì Sự cố' });
   await expect(refund).toBeDisabled();
   const reason = 'Gia sư trễ từ 15 phút';

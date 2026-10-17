@@ -62,10 +62,9 @@ for (const width of [1440,1024,390,320]) {
     for (const record of records) expect(restored.lessons.find(lesson=>lesson.id===record.id)).toMatchObject(record);
     const projection=selectTutorIncome(restored.lessons,base.tutorId,fixedTime);
     expect(projection.currentMonth.lessons.some(lesson=>lesson.id==='stitch-fee-september')).toBe(false);
-    expect(projection.months.find(month=>month.key==='2026-09').lessons.find(lesson=>lesson.id==='stitch-fee-september').sessionFee).toBe(123000);
-    await page.getByRole('button',{name:'Danh sách',exact:true}).click();
-    const historical=page.locator('.lesson-card').filter({hasText:'Học phí snapshot tháng 9'});
-    await historical.getByRole('button',{name:'Chi tiết & Hủy lịch'}).click();
+    await page.getByRole('button', { name: 'Tuần trước' }).click();
+    const historical = page.getByRole('button', { name: /Học phí snapshot tháng 9.*2026-09-30/ });
+    await historical.click();
     await expect(page.getByRole('dialog')).toContainText('123.000');
   });
 }

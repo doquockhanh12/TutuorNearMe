@@ -2,6 +2,8 @@ import { demoReferenceData } from '../../data/demoReferenceData.js';
 import { createContext, useContext, useMemo, useState } from 'react';
 import { identityKey, normalizePhone } from './authUtils.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
+import { isApiMode } from '../../api/mode.js';
+import ApiAuthProvider from './ApiAuthProvider.jsx';
 
 const STORAGE_KEY = 'tutornearme.demo-auth.v1';
 const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
@@ -18,6 +20,9 @@ function restore() {
 
 const AuthContext = createContext(null);
 export function DemoAuthProvider({ children }) {
+  return isApiMode() ? <ApiAuthProvider context={AuthContext}>{children}</ApiAuthProvider> : <PrototypeAuthProvider>{children}</PrototypeAuthProvider>;
+}
+function PrototypeAuthProvider({ children }) {
   const [state, setState] = useState(restore);
   const persist = (next, remember = true) => { setState(next); try { const target = remember ? localStorage : sessionStorage; const other = remember ? sessionStorage : localStorage; target.setItem(STORAGE_KEY, JSON.stringify(next)); other.removeItem(STORAGE_KEY); } catch { /* storage may be unavailable */ } };
   const allAccounts = () => {
@@ -66,8 +71,16 @@ export function DemoAuthProvider({ children }) {
     const duplicate = allAccounts().some((account) => account.id !== state.user.id && ((fields.email && identityKey(account.email) === identityKey(fields.email)) || (fields.phone && normalizePhone(account.phone) === fields.phone)));
     if (duplicate) return { error: 'Email hoặc số điện thoại đã được dùng bởi tài khoản demo khác.' };
     const user = { ...state.user, ...fields, verified: { ...state.user.verified } };
-    if ('email' in fields && identityKey(fields.email) !== identityKey(state.user.email)) user.verified.email = false;
-    if ('phone' in fields && normalizePhone(fields.phone) !== normalizePhone(state.user.phone)) user.verified.phone = false;
+    if ('email' in fields && identityKey(fields.email) !== identityKey(state.user.email)) {
+      user.verified.email = Boolean(fields.emailVerified);
+    } else if ('emailVerified' in fields) {
+      user.verified.email = Boolean(fields.emailVerified);
+    }
+    if ('phone' in fields && normalizePhone(fields.phone) !== normalizePhone(state.user.phone)) {
+      user.verified.phone = Boolean(fields.phoneVerified);
+    } else if ('phoneVerified' in fields) {
+      user.verified.phone = Boolean(fields.phoneVerified);
+    }
     let remember = true;
     try { remember = Boolean(localStorage.getItem(STORAGE_KEY)); } catch { /* storage unavailable */ }
     persist({ ...state, user, accounts: [...(state.accounts || []).filter((account) => account.id !== user.id), user] }, remember);

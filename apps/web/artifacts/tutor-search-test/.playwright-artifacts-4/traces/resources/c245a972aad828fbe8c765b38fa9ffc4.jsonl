@@ -1,0 +1,2 @@
+{"type":"receive","time":1792012706357.2578,"opcode":1,"data":"{\"type\":\"connected\"}"}
+{"type":"receive","time":1792012706358.2869,"opcode":1,"data":"{\"type\":\"full-reload\",\"path\":\"/artifacts/tutor-search-test/.playwright-artifacts-4/traces/resources/89825d13fecb2f50926bcf0cda3f40762105c43f.html\"}"}

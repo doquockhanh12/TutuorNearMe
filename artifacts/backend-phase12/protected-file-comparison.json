@@ -1,0 +1,8 @@
+{
+  "baselineFiles": 260,
+  "externalChangedPaths": [
+    "apps/web/src/data/tutorDashboardReference.js",
+    "apps/mobile/AGENTS.md"
+  ],
+  "note": "These shared-workspace deltas were not written or reverted by the Phase 1–2 backend agents."
+}

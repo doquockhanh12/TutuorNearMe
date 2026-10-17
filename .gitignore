@@ -30,3 +30,9 @@ pnpm-debug.log*
 # Local uploads / runtime
 uploads/
 tmp/
+
+# Persistent local test credentials and evidence
+/artifacts/local-test/
+
+# Synthetic Supabase staging credentials (NEVER COMMIT)
+/artifacts/staging-test/

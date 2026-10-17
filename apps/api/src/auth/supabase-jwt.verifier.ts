@@ -1,11 +1,13 @@
 
 import {
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   createRemoteJWKSet,
+  errors,
   jwtVerify,
 } from 'jose';
 
@@ -67,6 +69,7 @@ export class SupabaseJwtVerifier {
 
   async verifyAccessToken(
     token: string,
+    requireRecovery = false,
   ): Promise<VerifiedSupabaseToken> {
     if (
       typeof token !== 'string' ||
@@ -74,7 +77,7 @@ export class SupabaseJwtVerifier {
       token.length > MAX_TOKEN_LENGTH
     ) {
       throw new UnauthorizedException(
-        'Invalid or expired session',
+        { code: requireRecovery ? 'AUTH_RECOVERY_LINK_INVALID' : 'AUTH_SESSION_INVALID', message: 'Invalid or expired session' },
       );
     }
 
@@ -105,6 +108,7 @@ export class SupabaseJwtVerifier {
 
       if (
         payload.role !== 'authenticated' ||
+        payload.is_anonymous === true ||
         typeof authUserId !== 'string' ||
         !UUID_PATTERN.test(authUserId) ||
         typeof sessionId !== 'string' ||
@@ -121,12 +125,20 @@ export class SupabaseJwtVerifier {
         Date.now() / 1000,
       );
 
+      // Only the provider-signed recovery method authorizes a recovery-session reset.
+      if (requireRecovery && (!Array.isArray(payload.amr) || !payload.amr.some(method =>
+        method && typeof method === 'object' && method.method === 'recovery' &&
+        Number.isSafeInteger(method.timestamp) && method.timestamp >= 0 && method.timestamp <= issuedAt))) {
+        throw new Error('Recovery authentication required');
+      }
+
       // A JWT must not claim to have been issued
       // too far in the future.
       //
       // JOSE validates the required iat claim,
       // but the future-iat policy is enforced here.
       if (
+        expiresAt <= issuedAt || issuedAt < 0 ||
         issuedAt >
         now + CLOCK_TOLERANCE_SECONDS
       ) {
@@ -140,11 +152,16 @@ export class SupabaseJwtVerifier {
         sessionId,
         expiresAt,
       };
-    } catch {
+    } catch (error) {
+      if (error instanceof TypeError || error instanceof errors.JWKSTimeout || error instanceof errors.JWKSInvalid ||
+        error instanceof errors.JOSEError && error.code === 'ERR_JOSE_GENERIC') {
+        throw new ServiceUnavailableException({ code: 'AUTH_JWT_VERIFICATION_UNAVAILABLE',
+          stage: 'jwt_verification', message: 'Authentication verification unavailable' }, { cause: error });
+      }
       // Do not expose JWT validation details
       // or cryptographic errors to clients.
       throw new UnauthorizedException(
-        'Invalid or expired session',
+        { code: requireRecovery ? 'AUTH_RECOVERY_LINK_INVALID' : 'AUTH_SESSION_INVALID', message: 'Invalid or expired session' },
       );
     }
   }

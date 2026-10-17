@@ -1,0 +1,808 @@
+﻿<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>TutorNearMe - Tutor Portal</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-bright": "#faf8ff", "secondary": "#855300", "tertiary-fixed": "#6ffbbe", "on-primary-fixed": "#0f0069", "on-tertiary-fixed-variant": "#005236", "on-primary-fixed-variant": "#3323cc", "inverse-on-surface": "#eef0ff", "tertiary": "#005338", "on-tertiary-fixed": "#002113", "on-surface": "#131b2e", "surface-container-high": "#e2e7ff", "on-surface-variant": "#464555", "inverse-primary": "#c3c0ff", "background": "#faf8ff", "outline": "#777587", "secondary-fixed": "#ffddb8", "on-secondary-container": "#684000", "surface-container-low": "#f2f3ff", "primary-fixed-dim": "#c3c0ff", "on-tertiary": "#ffffff", "surface-tint": "#4d44e3", "inverse-surface": "#283044", "on-secondary-fixed-variant": "#653e00", "tertiary-fixed-dim": "#4edea3", "on-error-container": "#93000a", "on-tertiary-container": "#67f4b7", "outline-variant": "#c7c4d8", "on-secondary-fixed": "#2a1700", "primary": "#3525cd", "surface-container-highest": "#dae2fd", "surface-variant": "#dae2fd", "secondary-container": "#fea619", "surface-container-lowest": "#ffffff", "error": "#ba1a1a", "on-background": "#131b2e", "on-primary": "#ffffff", "on-secondary": "#ffffff", "primary-container": "#4f46e5", "on-primary-container": "#dad7ff", "tertiary-container": "#006e4b", "primary-fixed": "#e2dfff", "secondary-fixed-dim": "#ffb95f", "error-container": "#ffdad6", "surface-container": "#eaedff", "surface-dim": "#d2d9f4", "surface": "#faf8ff", "on-error": "#ffffff" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "gutter-mobile": "1rem", "space-xs": "0.25rem", "margin": "2rem", "gutter": "1.5rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-mobile": "1rem", "space-sm": "0.5rem" }, "fontFamily": { "headline-sm": ["Plus Jakarta Sans"], "display-mobile": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "title": ["Plus Jakarta Sans"] }, "fontSize": { "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "display-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "display": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "title": ["18px", { "lineHeight": "26px", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(79,70,229,0.06)]"><div class="h-20 w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm group" data-path="find-students" href="#"><div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-display text-headline-sm shadow-[0_4px_12px_rgba(79,70,229,0.2)]"><span class="material-symbols-outlined text-headline-sm">school</span></div><div class="flex flex-col"><span class="font-headline-sm text-title text-on-surface tracking-tight group-hover:text-primary transition-colors">TutorNearMe</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Cá»ng Gia SÆ°</span></div></a><nav class="hidden lg:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-primary font-bold shadow-[0_2px_8px_rgba(79,70,229,0.08)]"><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="dashboard" href="#">BÃ n lÃ m viá»c</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="find-students" href="#">TÃ¬m lá»p má»i</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="classes" href="#">Lá»p dáº¡y</a><a aria-current="page" class="px-space-md py-space-sm rounded-full transition-all bg-surface-container text-primary font-bold shadow-[0_2px_8px_rgba(79,70,229,0.08)]" data-path="timetable" href="#">Thá»i khÃ³a biá»u</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="wallet" href="#">VÃ­ thu nháº­p</a><a class="px-space-md py-space-sm rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="messages" href="#">Tin nháº¯n</a></nav></div><div class="flex items-center gap-space-md"><button class="hidden sm:inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface-variant hover:bg-primary-container hover:text-on-primary transition-all font-label-sm text-label-sm shadow-[0_2px_8px_rgba(0,0,0,0.04)]" type="button"><span class="material-symbols-outlined text-label-md">swap_horiz</span><span class="">Chuyá»n sang Há»c viÃªn</span></button><button aria-label="ThÃ´ng bÃ¡o" class="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-headline-sm">notifications</span><span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="relative flex items-center"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20" src="https://lh3.googleusercontent.com/aida/AEtjO1Vxn11zZLEylVYdYkz79r16q_WqSgKA3jrhe9wmbvCi9xy5IOsn-paPOe6Au8pQaOIfirHSd2NGnA7ejTB6cO32O7qKhIRZd3XCpz0R5wd9D6XFnF0o3fwvmvvNd70sgyAkvN2Y799UTZbbwGz4j1wfI8yagUzk8qqmUiC2DDWlJWHUz2_icfd2UjsfIyWSctoY0CGyOQyWRyiwceQL3dOOZ2Vuql5xiWIc-lKKSOSMf1cJtXUn3EKVUmPUk7V795b6a5XwBgnFCd8"><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></div></div></div></div></header><main class="w-full pt-20 bg-background min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-md lg:py-space-lg flex flex-col gap-space-lg">
+<!-- Breadcrumb & Top Stat Snapshot -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<a class="hover:text-primary transition-colors flex items-center gap-1" data-path="dashboard" href="#">
+<span class="material-symbols-outlined text-[16px]">home</span>
+<span class="">Trang chá»§</span>
+</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">Thá»i khÃ³a biá»u &amp; Quáº£n lÃ½ lá»ch ráº£nh</span>
+</nav>
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Thá»i KhÃ³a Biá»u Giáº£ng Dáº¡y</h1>
+<span class="inline-flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shadow-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+            Äang trá»±c tuyáº¿n
+          </span>
+</div>
+</div>
+<!-- Quick Metrics Strip -->
+<div class="flex items-center gap-space-sm bg-surface-container-lowest p-space-xs px-space-md rounded-2xl shadow-sm">
+<div class="flex items-center gap-space-xs pr-space-md">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sá» ca ÄÃ£ nháº­n</span>
+<span class="font-headline-sm text-title text-on-surface font-bold">5 ca / tuáº§n</span>
+</div>
+</div>
+<div class="w-px h-8 bg-surface-container-highest"></div>
+<div class="flex items-center gap-space-xs pl-space-xs">
+<div class="w-9 h-9 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">event_available</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Lá»ch sáºµn sÃ ng</span>
+<span class="font-headline-sm text-title text-tertiary font-bold">4 khung giá»</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Calendar Controls & Legend Toolbar -->
+<div class="bg-surface-container-lowest p-space-md lg:p-space-lg rounded-3xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Week Navigator -->
+<div class="flex items-center gap-space-sm">
+<div class="inline-flex items-center bg-surface-container-low rounded-full p-1 shadow-inner">
+<button aria-label="Tuáº§n trÆ°á»c" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-lowest hover:text-primary transition-all" id="prevWeekBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<span class="px-space-md font-headline-sm text-label-lg text-on-surface select-none" id="currentWeekDisplay">
+              Tuáº§n nÃ y (12/10/2026 - 18/10/2026)
+            </span>
+<button aria-label="Tuáº§n sau" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-lowest hover:text-primary transition-all" id="nextWeekBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<button class="px-space-md py-2 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm hover:bg-primary-fixed hover:text-primary transition-all" id="todayJumpBtn" type="button">
+            HÃ´m nay
+          </button>
+</div>
+<!-- Action CTAs -->
+<div class="flex items-center flex-wrap gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all font-label-lg text-label-lg" id="syncGCalBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">sync</span>
+<span class="">Äá»ng bá» Google Calendar</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-all font-label-lg text-label-lg shadow-[0_4px_16px_rgba(79,70,229,0.25)] hover:-translate-y-0.5" id="quickOpenSlotsBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span class="">+ Má» nhanh lá»ch ráº£nh tuáº§n nÃ y</span>
+</button>
+</div>
+</div>
+<!-- Legend & Mode Switch -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center flex-wrap gap-space-md font-label-sm text-label-sm">
+<span class="text-on-surface-variant font-bold uppercase tracking-wider">ChÃº thÃ­ch tráº¡ng thÃ¡i:</span>
+<div class="inline-flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded-md bg-primary-container shadow-sm"></span>
+<span class="text-on-surface font-medium">ÄÃ£ cÃ³ lá»p dáº¡y</span>
+</div>
+<div class="inline-flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded-md bg-tertiary-fixed shadow-sm"></span>
+<span class="text-on-surface font-medium">Lá»ch ráº£nh ÄÃ£ má» (Nháº­n há»c viÃªn)</span>
+</div>
+<div class="inline-flex items-center gap-2">
+<span class="w-3.5 h-3.5 rounded-md bg-surface-container shadow-sm"></span>
+<span class="text-on-surface-variant">Báº­n / KhÃ´ng nháº­n lá»p</span>
+</div>
+</div>
+<!-- Inline Hint -->
+<div class="flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">touch_app</span>
+<span class="">Click vÃ o Ã´ trá»ng Äá» báº­t / táº¯t lá»ch ráº£nh</span>
+</div>
+</div>
+</div>
+<!-- Main Timetable Grid Container -->
+<div class="bg-surface-container-lowest rounded-3xl shadow-sm overflow-hidden p-space-md lg:p-space-lg"><div class="overflow-x-auto pb-space-sm">
+  <div class="min-w-[1020px] bg-surface-container-lowest rounded-2xl border border-surface-variant/60 overflow-hidden shadow-sm flex flex-col">
+    <!-- Table Header Row -->
+    <div class="grid grid-cols-[90px_repeat(7,1fr)] bg-surface-bright border-b border-surface-variant/60 items-stretch divide-x divide-surface-variant/60 font-body-md text-on-surface">
+      <!-- Giá» column header -->
+      <div class="flex items-center justify-center p-3 font-bold text-headline-sm text-title text-on-surface">
+        Giá»
+      </div>
+      <!-- Thá»© 2 -->
+      <div class="flex items-center justify-between p-3 px-3 hover:bg-surface-container-low transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-on-surface text-[15px]">Thá»© 2</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">12-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Thá»© 2">+</button>
+      </div>
+      <!-- Thá»© 3 -->
+      <div class="flex items-center justify-between p-3 px-3 hover:bg-surface-container-low transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-on-surface text-[15px]">Thá»© 3</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">13-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Thá»© 3">+</button>
+      </div>
+      <!-- Thá»© 4 -->
+      <div class="flex items-center justify-between p-3 px-3 hover:bg-surface-container-low transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-on-surface text-[15px]">Thá»© 4</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">14-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Thá»© 4">+</button>
+      </div>
+      <!-- Thá»© 5 -->
+      <div class="flex items-center justify-between p-3 px-3 hover:bg-surface-container-low transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-on-surface text-[15px]">Thá»© 5</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">15-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Thá»© 5">+</button>
+      </div>
+      <!-- Thá»© 6 -->
+      <div class="flex items-center justify-between p-3 px-3 hover:bg-surface-container-low transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-on-surface text-[15px]">Thá»© 6</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">16-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Thá»© 6">+</button>
+      </div>
+      <!-- Thá»© 7 -->
+      <div class="flex items-center justify-between p-3 px-3 bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-primary text-[15px]">Thá»© 7</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">17-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Thá»© 7">+</button>
+      </div>
+      <!-- CN -->
+      <div class="flex items-center justify-between p-3 px-3 bg-secondary-fixed/20 hover:bg-secondary-fixed/40 transition-colors">
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-secondary text-[15px]">CN</span>
+          <span class="text-body-sm text-on-surface-variant font-medium">18-10</span>
+        </div>
+        <button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary hover:bg-primary-container hover:text-on-primary transition-all font-bold text-[18px] shadow-sm" title="ThÃªm lá»ch Chá»§ Nháº­t">+</button>
+      </div>
+    </div>
+
+    <!-- Timetable Grid Body: 06:00 to 24:00 with lines -->
+    <div class="divide-y divide-surface-variant/40 bg-surface-container-lowest">
+      <!-- 06:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">06:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="06"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="06"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="06"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="06"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="06"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="06"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="06"></div>
+      </div>
+
+      <!-- 07:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">07:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="07"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="07"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="07"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="07"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="07"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="07"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="07"></div>
+      </div>
+
+      <!-- 08:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[66px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">08:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="08"></div>
+        <!-- T3 Slot Open -->
+        <div class="p-1" data-day="T3" data-hour="08">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold flex items-center gap-1 uppercase"><span class="material-symbols-outlined text-[13px]">bolt</span>Sáº´N SÃNG</span>
+              <span class="font-bold text-on-tertiary-fixed">08:00 - 09:00</span>
+            </div>
+            <div class="text-body-sm text-on-tertiary-fixed-variant truncate">Má» nháº­n há»c viÃªn má»i</div>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="08"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="08"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="08"></div>
+        <!-- T7 Class Booked -->
+        <div class="p-1" data-day="T7" data-hour="08">
+          <div class="w-full h-full rounded-xl bg-primary-container text-on-primary p-2 flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-surface-container-lowest/20 px-1.5 py-0.5 rounded text-on-primary font-bold">08:30 - 10:00</span>
+              <span class="material-symbols-outlined text-[15px] text-tertiary-fixed">verified</span>
+            </div>
+            <div class="font-bold text-label-lg truncate">Luyá»n thi ÄH ToÃ¡n 12</div>
+            <div class="text-xs text-on-primary-container truncate flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">person</span>Em Minh TrÃ­</div>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="08"></div>
+      </div>
+
+      <!-- 09:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[64px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">09:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="09"></div>
+        <!-- T3 Slot Open 09:00 -->
+        <div class="p-1" data-day="T3" data-hour="09">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold flex items-center gap-1 uppercase"><span class="material-symbols-outlined text-[13px]">bolt</span>Sáº´N SÃNG</span>
+              <span class="font-bold text-on-tertiary-fixed">09:00 - 10:00</span>
+            </div>
+            <div class="text-body-sm text-on-tertiary-fixed-variant truncate">ToÃ¡n THCS / THPT</div>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="09"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="09"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="09"></div>
+        <!-- T7 Class Continuation -->
+        <div class="p-1" data-day="T7" data-hour="09">
+          <div class="w-full h-full rounded-xl bg-primary-container/90 text-on-primary p-2 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between text-xs text-on-primary-container font-semibold">
+              <span class="">Trá»±c tiáº¿p táº¡i nhÃ </span>
+              <span class="material-symbols-outlined text-[13px]">home_pin</span>
+            </div>
+            <span class="text-xs font-semibold text-on-primary truncate">Q. BÃ¬nh Tháº¡nh</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="09"></div>
+      </div>
+
+      <!-- 10:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[62px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">10:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="10"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="10"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="10"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="10"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="10"></div>
+        <!-- T7 Open Slot -->
+        <div class="p-1" data-day="T7" data-hour="10">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold flex items-center gap-1 uppercase"><span class="material-symbols-outlined text-[13px]">event_available</span>Lá»CH Ráº¢NH</span>
+              <span class="font-bold text-on-tertiary-fixed">10:00 - 11:30</span>
+            </div>
+            <span class="text-body-sm text-on-tertiary-fixed-variant truncate">Sáºµn sÃ ng nháº­n há»c sinh má»i</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="10"></div>
+      </div>
+
+      <!-- 11:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">11:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="11"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="11"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="11"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="11"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="11"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="11"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="11"></div>
+      </div>
+
+      <!-- 12:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">12:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="12"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="12"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="12"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="12"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="12"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="12"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="12"></div>
+      </div>
+
+      <!-- 13:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">13:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="13"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="13"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="13"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="13"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="13"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="13"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="13"></div>
+      </div>
+
+      <!-- 14:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[62px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">14:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="14"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="14"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="14"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="14"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="14"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="14"></div>
+        <!-- CN Slot Open -->
+        <div class="p-1" data-day="CN" data-hour="14">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold flex items-center gap-1 uppercase"><span class="material-symbols-outlined text-[13px]">event_available</span>Lá»CH Ráº¢NH</span>
+              <span class="font-bold text-on-tertiary-fixed">14:00 - 15:00</span>
+            </div>
+            <span class="text-body-sm text-on-tertiary-fixed-variant truncate">Æ¯u tiÃªn Ã´n thi cáº¥p 3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[62px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">15:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="15"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="15"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="15"></div>
+        <!-- T5 Slot Open -->
+        <div class="p-1" data-day="T5" data-hour="15">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold flex items-center gap-1 uppercase"><span class="material-symbols-outlined text-[13px]">bolt</span>Sáº´N SÃNG</span>
+              <span class="font-bold text-on-tertiary-fixed">15:00 - 16:00</span>
+            </div>
+            <span class="text-body-sm text-on-tertiary-fixed-variant truncate">KÃ¨m cÃ¡ nhÃ¢n / NhÃ³m</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="15"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="15"></div>
+        <!-- CN Slot Open 15:00 -->
+        <div class="p-1" data-day="CN" data-hour="15">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold uppercase">Lá»CH Ráº¢NH</span>
+              <span class="font-bold text-on-tertiary-fixed">15:00 - 16:00</span>
+            </div>
+            <span class="text-body-sm text-on-tertiary-fixed-variant truncate">Sáºµn sÃ ng nháº­n lá»p</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[62px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">16:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="16"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="16"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="16"></div>
+        <!-- T5 Slot Open 16:00 -->
+        <div class="p-1" data-day="T5" data-hour="16">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold uppercase">Sáº´N SÃNG</span>
+              <span class="font-bold text-on-tertiary-fixed">16:00 - 17:00</span>
+            </div>
+            <span class="text-body-sm text-on-tertiary-fixed-variant truncate">Offline khu vá»±c Q10, Q5</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="16"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="16"></div>
+        <!-- CN Slot Open 16:00 -->
+        <div class="p-1" data-day="CN" data-hour="16">
+          <div class="w-full h-full rounded-xl bg-tertiary-fixed text-on-tertiary-fixed p-2 flex flex-col justify-between shadow-sm cursor-pointer hover:opacity-95 transition-all">
+            <div class="flex items-center justify-between font-label-sm text-label-sm">
+              <span class="text-tertiary font-bold uppercase">Lá»CH Ráº¢NH</span>
+              <span class="font-bold text-on-tertiary-fixed">16:00 - 17:00</span>
+            </div>
+            <span class="text-body-sm text-on-tertiary-fixed-variant truncate">Sáºµn sÃ ng nháº­n lá»p</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 17:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">17:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="17"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="17"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="17"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="17"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="17"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="17"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="17"></div>
+      </div>
+
+      <!-- 18:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[66px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">18:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <!-- T2 Booked -->
+        <div class="p-1" data-day="T2" data-hour="18">
+          <div class="w-full h-full rounded-xl bg-primary-container text-on-primary p-2 flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-surface-container-lowest/20 px-1.5 py-0.5 rounded text-on-primary font-bold">18:30 - 20:00</span>
+              <span class="material-symbols-outlined text-[14px] text-tertiary-fixed">location_on</span>
+            </div>
+            <div class="font-bold text-label-lg truncate text-surface-container-lowest">ToÃ¡n 9</div>
+            <span class="text-xs text-on-primary-container truncate">Em HoÃ ng Nam (Quáº­n 10)</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="18"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="18"></div>
+        <!-- T5 Booked -->
+        <div class="p-1" data-day="T5" data-hour="18">
+          <div class="w-full h-full rounded-xl bg-primary-container text-on-primary p-2 flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-surface-container-lowest/20 px-1.5 py-0.5 rounded text-on-primary font-bold">18:30 - 20:00</span>
+              <span class="material-symbols-outlined text-[14px] text-tertiary-fixed">location_on</span>
+            </div>
+            <div class="font-bold text-label-lg truncate text-surface-container-lowest">ToÃ¡n 9</div>
+            <span class="text-xs text-on-primary-container truncate">Em HoÃ ng Nam (Quáº­n 10)</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="18"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="18"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="18"></div>
+      </div>
+
+      <!-- 19:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[66px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">19:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <!-- T2 Continuation -->
+        <div class="p-1" data-day="T2" data-hour="19">
+          <div class="w-full h-full rounded-xl bg-primary-container/90 text-on-primary p-2 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between text-xs text-on-primary-container font-semibold">
+              <span class="">Trá»±c tiáº¿p</span>
+              <span class="font-bold">Äáº¿n 20:00</span>
+            </div>
+            <span class="text-xs font-semibold text-on-primary truncate">ChÆ°Æ¡ng: HÃ¬nh há»c khÃ´ng gian</span>
+          </div>
+        </div>
+        <!-- T3 Booked -->
+        <div class="p-1" data-day="T3" data-hour="19">
+          <div class="w-full h-full rounded-xl bg-primary-container text-on-primary p-2 flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-surface-container-lowest/20 px-1.5 py-0.5 rounded text-on-primary font-bold">19:00 - 20:30</span>
+              <span class="material-symbols-outlined text-[14px] text-tertiary-fixed">location_on</span>
+            </div>
+            <div class="font-bold text-label-lg truncate text-surface-container-lowest">ToÃ¡n 8</div>
+            <span class="text-xs text-on-primary-container truncate">Em Báº£o Ngá»c (Quáº­n 5)</span>
+          </div>
+        </div>
+        <!-- T4 Booked -->
+        <div class="p-1" data-day="T4" data-hour="19">
+          <div class="w-full h-full rounded-xl bg-primary-container text-on-primary p-2 flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-surface-container-lowest/20 px-1.5 py-0.5 rounded text-on-primary font-bold">19:30 - 21:00</span>
+              <span class="material-symbols-outlined text-[14px] text-secondary-container">videocam</span>
+            </div>
+            <div class="font-bold text-label-lg truncate text-surface-container-lowest">ToÃ¡n 10 (Online)</div>
+            <span class="text-xs text-on-primary-container truncate">Em Tuáº¥n Khang</span>
+          </div>
+        </div>
+        <!-- T5 Continuation -->
+        <div class="p-1" data-day="T5" data-hour="19">
+          <div class="w-full h-full rounded-xl bg-primary-container/90 text-on-primary p-2 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between text-xs text-on-primary-container font-semibold">
+              <span class="">Trá»±c tiáº¿p</span>
+              <span class="font-bold">Äáº¿n 20:00</span>
+            </div>
+            <span class="text-xs font-semibold text-on-primary truncate">ChÆ°Æ¡ng: Äáº¡i sá» Ã´n táº­p</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="19"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="19"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="19"></div>
+      </div>
+
+      <!-- 20:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[60px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">20:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="20"></div>
+        <!-- T3 Continuation -->
+        <div class="p-1" data-day="T3" data-hour="20">
+          <div class="w-full h-full rounded-xl bg-primary-container/90 text-on-primary p-2 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between text-xs text-on-primary-container font-semibold">
+              <span class="">Trá»±c tiáº¿p Q5</span>
+              <span class="font-bold">Äáº¿n 20:30</span>
+            </div>
+            <span class="text-xs text-on-primary truncate">Giáº£i Äá» Äá»nh ká»³</span>
+          </div>
+        </div>
+        <!-- T4 Continuation -->
+        <div class="p-1" data-day="T4" data-hour="20">
+          <div class="w-full h-full rounded-xl bg-primary-container/90 text-on-primary p-2 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between text-xs text-on-primary-container font-semibold">
+              <span class="">PhÃ²ng Google Meet</span>
+              <span class="font-bold">Äáº¿n 21:00</span>
+            </div>
+            <span class="text-xs text-on-primary truncate">BÃ i táº­p hÃ m sá»</span>
+          </div>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="20"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="20"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="20"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="20"></div>
+      </div>
+
+      <!-- 21:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">21:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="21"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="21"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="21"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="21"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="21"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="21"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="21"></div>
+      </div>
+
+      <!-- 22:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">22:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="22"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="22"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="22"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="22"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="22"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="22"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="22"></div>
+      </div>
+
+      <!-- 23:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">23:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="23"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="23"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="23"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="23"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="23"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="23"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="23"></div>
+      </div>
+
+      <!-- 24:00 -->
+      <div class="grid grid-cols-[90px_repeat(7,1fr)] divide-x divide-surface-variant/40 min-h-[54px]">
+        <div class="flex items-center justify-between px-2.5 py-1 text-on-surface-variant font-semibold text-body-sm bg-surface-bright">
+          <span class="">24:00</span>
+          <button class="w-5 h-5 rounded flex items-center justify-center bg-surface-container text-primary hover:bg-primary-container hover:text-on-primary font-bold text-xs">+</button>
+        </div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T2" data-hour="24"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T3" data-hour="24"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T4" data-hour="24"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T5" data-hour="24"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T6" data-hour="24"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="T7" data-hour="24"></div>
+        <div class="interactive-slot p-1 hover:bg-surface-container-low/40 transition-colors cursor-pointer" data-day="CN" data-hour="24"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Prototype Note -->
+  <div class="mt-3 px-2 flex items-center justify-between text-body-sm text-on-surface-variant">
+    <span class="italic">06:00â24:00; Lá»ch ráº£nh vÃ  buá»i há»c dÃ¹ng ngÃ y cÃ¹ng giá» báº¯t Äáº§u vÃ  káº¿t thÃºc. Dá»¯ liá»u ÄÆ°á»£c mÃ´ phá»ng trong prototype.</span>
+    <div class="flex items-center gap-1 text-xs text-primary font-semibold">
+      <span class="material-symbols-outlined text-[16px]">info</span>
+      <span class="">Cuá»n ngang hoáº·c dá»c Äá» xem Äáº§y Äá»§ 24 khung giá»</span>
+    </div>
+  </div>
+</div></div>
+<!-- Policy Banner & Quick Tutor Guidelines -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- Primary Policy Warning (Mandatory Rule) -->
+<div class="lg:col-span-2 bg-surface-container-low p-space-md lg:p-space-lg rounded-3xl shadow-sm flex flex-col sm:flex-row items-start gap-space-md">
+<div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-secondary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[28px]">notifications_active</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Quy cháº¿ gia sÆ° chÃ­nh thá»©c</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm">Quan trá»ng</span>
+</div>
+<h2 class="font-headline-sm text-title text-on-surface font-bold">LÆ°u Ã½ bÃ¡o nghá» &amp; Äá»i lá»ch giáº£ng dáº¡y</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Äá» Äáº£m báº£o quyá»n lá»£i há»c táº­p cá»§a há»c viÃªn vÃ  duy trÃ¬ huy hiá»u <strong class="text-on-surface">Gia SÆ° ÄÃ¡ng Tin Cáº­y</strong>, quÃ½ gia sÆ° vui lÃ²ng thá»±c hiá»n bÃ¡o nghá» hoáº·c dá»i lá»ch <strong class="text-error">trÆ°á»c Ã­t nháº¥t 04 tiáº¿ng</strong> trÆ°á»c ca dáº¡y. CÃ¡c trÆ°á»ng há»£p há»§y gáº¥p khÃ´ng bÃ¡o trÆ°á»c sáº½ bá» trá»« Äiá»m chuyÃªn cáº§n há» thá»ng vÃ  táº¡m hoÃ£n ghÃ©p há»c viÃªn má»i.
+          </p>
+<div class="pt-space-xs flex items-center gap-space-md font-label-sm text-label-sm">
+<a class="text-primary hover:underline font-bold inline-flex items-center gap-1" href="#">
+<span class="">Xem báº£ng Äiá»m chuyÃªn cáº§n</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-outline-variant">â¢</span>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Trung tÃ¢m báº£o trá»£ gia sÆ° 24/7</a>
+</div>
+</div>
+</div>
+<!-- Mini Support / Sync Card -->
+<div class="bg-surface-container-lowest p-space-md lg:p-space-lg rounded-3xl shadow-sm flex flex-col justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Äá»ng bá» tá»± Äá»ng</span>
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+</div>
+<h3 class="font-headline-sm text-title text-on-surface font-bold">Google Calendar &amp; Zalo</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Lá»ch dáº¡y sáº½ tá»± Äá»ng gá»­i thÃ´ng bÃ¡o nháº¯c ca trÆ°á»c 60 phÃºt qua Zalo vÃ  Äá»ng bá» trá»±c tiáº¿p vá»i lá»ch cÃ¡ nhÃ¢n cá»§a báº¡n.
+          </p>
+</div>
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low p-space-sm rounded-2xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">calendar_month</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Tá»± Äá»ng Äá»ng bá»</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Toast Notification Template for Micro-interactions -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-xs px-space-md py-space-sm rounded-2xl bg-inverse-surface text-inverse-on-surface shadow-xl font-label-md text-label-md" id="statusToast">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">check_circle</span>
+<span id="toastMessage" class="">ÄÃ£ cáº­p nháº­t tráº¡ng thÃ¡i lá»ch ráº£nh!</span>
+</div>
+</div>
+<script>
+  (function () {
+    const slots = document.querySelectorAll('.interactive-slot');
+    const toast = document.getElementById('statusToast');
+    const toastMessage = document.getElementById('toastMessage');
+    const quickOpenBtn = document.getElementById('quickOpenSlotsBtn');
+    const syncBtn = document.getElementById('syncGCalBtn');
+
+    function showNotification(msg) {
+      if (!toast || !toastMessage) return;
+      toastMessage.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    slots.forEach(slot => {
+      slot.addEventListener('click', function () {
+        const isCurrentlyOpen = this.getAttribute('data-status') === 'open';
+        const day = this.getAttribute('data-day') || '';
+        const hour = this.getAttribute('data-hour') || '';
+
+        if (isCurrentlyOpen) {
+          // Switch to locked/busy
+          this.removeAttribute('data-status');
+          this.className = 'interactive-slot cursor-pointer rounded-xl bg-surface-container hover:bg-surface-container-high transition-all p-2 flex items-center justify-center';
+          this.innerHTML = '';
+          showNotification(`ÄÃ£ khÃ³a khung giá» ${hour}:00 (${day})`);
+        } else {
+          // Switch to open slot
+          this.setAttribute('data-status', 'open');
+          this.className = 'interactive-slot cursor-pointer rounded-xl bg-tertiary-fixed text-on-tertiary-fixed shadow-sm p-2 flex flex-col justify-between hover:scale-[0.99] transition-transform animate-fadeIn';
+          this.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-label-sm text-label-sm text-tertiary font-bold uppercase tracking-wider flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">bolt</span>Sáºµn sÃ ng
+              </span>
+              <span class="font-label-sm text-label-sm text-on-tertiary-fixed font-bold">${hour}:00 - ${parseInt(hour, 10) + 1}:00</span>
+            </div>
+            <span class="font-body-sm text-body-sm text-on-tertiary-fixed-variant truncate">Vá»«a má» nháº­n há»c viÃªn</span>
+          `;
+          showNotification(`ÄÃ£ má» lá»ch ráº£nh nháº­n lá»p ${hour}:00 (${day})`);
+        }
+      });
+    });
+
+    if (quickOpenBtn) {
+      quickOpenBtn.addEventListener('click', function () {
+        // Quick open evening slots for demonstration
+        let openedCount = 0;
+        slots.forEach(slot => {
+          const hour = parseInt(slot.getAttribute('data-hour'), 10);
+          const isCurrentlyOpen = slot.getAttribute('data-status') === 'open';
+          if (!isCurrentlyOpen && (hour === 17 || hour === 21)) {
+            slot.setAttribute('data-status', 'open');
+            slot.className = 'interactive-slot cursor-pointer rounded-xl bg-tertiary-fixed text-on-tertiary-fixed shadow-sm p-2 flex flex-col justify-between hover:scale-[0.99] transition-transform';
+            slot.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="font-label-sm text-label-sm text-tertiary font-bold uppercase tracking-wider flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">bolt</span>Sáºµn sÃ ng
+                </span>
+                <span class="font-label-sm text-label-sm text-on-tertiary-fixed font-bold">${hour}:00 - ${hour + 1}:00</span>
+              </div>
+              <span class="font-body-sm text-body-sm text-on-tertiary-fixed-variant truncate">Má» nhanh tuáº§n nÃ y</span>
+            `;
+            openedCount++;
+          }
+        });
+        showNotification(`ÄÃ£ má» thÃªm ${openedCount} ca ráº£nh tá»i Æ°u trong tuáº§n!`);
+      });
+    }
+
+    if (syncBtn) {
+      syncBtn.addEventListener('click', function () {
+        this.classList.add('opacity-75');
+        const originalContent = this.innerHTML;
+        this.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary animate-spin">sync</span><span>Äang Äá»ng bá»...</span>';
+        setTimeout(() => {
+          this.innerHTML = originalContent;
+          this.classList.remove('opacity-75');
+          showNotification('ÄÃ£ Äá»ng bá» thÃ nh cÃ´ng vá»i Google Calendar cÃ¡ nhÃ¢n!');
+        }, 1200);
+      });
+    }
+
+    // Week navigation mock
+    const prevBtn = document.getElementById('prevWeekBtn');
+    const nextBtn = document.getElementById('nextWeekBtn');
+    const display = document.getElementById('currentWeekDisplay');
+    const todayBtn = document.getElementById('todayJumpBtn');
+
+    if (prevBtn && display) {
+      prevBtn.addEventListener('click', () => {
+        display.textContent = 'Tuáº§n trÆ°á»c (05/10/2026 - 11/10/2026)';
+        showNotification('Hiá»n thá» lá»ch tuáº§n trÆ°á»c');
+      });
+    }
+    if (nextBtn && display) {
+      nextBtn.addEventListener('click', () => {
+        display.textContent = 'Tuáº§n sau (19/10/2026 - 25/10/2026)';
+        showNotification('Hiá»n thá» lá»ch tuáº§n sau');
+      });
+    }
+    if (todayBtn && display) {
+      todayBtn.addEventListener('click', () => {
+        display.textContent = 'Tuáº§n nÃ y (12/10/2026 - 18/10/2026)';
+        showNotification('ÄÃ£ quay vá» tuáº§n hiá»n táº¡i');
+      });
+    }
+  })();
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_12px_rgba(79,70,229,0.03)]"><div class="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl"><div><div class="flex items-center gap-space-sm mb-space-sm"><div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-display text-title"><span class="material-symbols-outlined text-label-lg">school</span></div><span class="font-headline-sm text-title text-on-surface font-bold">TutorNearMe</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Há» sinh thÃ¡i káº¿t ná»i gia sÆ° vÃ  há»c viÃªn gáº§n báº¡n nháº¥t. Äá»ng hÃ nh cÃ¹ng giÃ¡o dá»¥c báº£n Äá»a vá»¯ng cháº¯c vÃ  nhÃ¢n vÄn.</p></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">DÃ nh cho Gia SÆ°</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="find-students" href="#">TÃ¬m lá»p dáº¡y má»i</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="classes" href="#">Quáº£n lÃ½ lá»p nháº­n</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="wallet" href="#">ChÃ­nh sÃ¡ch thÃ¹ lao &amp; VÃ­</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="guidelines" href="#">Quy chuáº©n gia sÆ° uy tÃ­n</a></li></ul></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">Há» Trá»£ &amp; An ToÃ n</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="support" href="#">Trung tÃ¢m trá»£ giÃºp 24/7</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="verification" href="#">XÃ¡c thá»±c há» sÆ¡ nÄng lá»±c</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="safety" href="#">ChÃ­nh sÃ¡ch an toÃ n giáº£ng dáº¡y</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="messages" href="#">LiÃªn há» tÆ° váº¥n viÃªn</a></li></ul></div><div><h4 class="font-label-lg text-label-lg text-on-surface font-bold mb-space-sm">Äiá»u Khoáº£n &amp; PhÃ¡p LÃ½</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class=""><a class="hover:text-primary transition-colors" data-path="terms" href="#">Äiá»u khoáº£n dá»ch vá»¥</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="privacy" href="#">ChÃ­nh sÃ¡ch quyá»n riÃªng tÆ°</a></li><li class=""><a class="hover:text-primary transition-colors" data-path="refund" href="#">Quy Äá»nh giáº£i quyáº¿t tranh cháº¥p</a></li></ul></div></div><div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-sm"><p class="font-body-sm text-body-sm text-on-surface-variant">Â© 2025 TutorNearMe Platform. Báº£o lÆ°u má»i quyá»n.</p><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="inline-flex items-center gap-space-xs text-tertiary font-bold"><span class="material-symbols-outlined text-label-md">verified</span>Ná»n táº£ng ÄÃ£ kiá»m duyá»t Bá» GD&amp;ÄT</span></div></div></div></footer>
+
+
+
+</body></html>

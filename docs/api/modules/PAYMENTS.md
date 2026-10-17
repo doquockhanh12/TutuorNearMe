@@ -1,5 +1,17 @@
 # Payments — API specification
 
+## Staging sandbox implementation — 2026-10-17
+
+The current user task explicitly authorizes a conservative money simulator for two named Staging fixture accounts only. [Wallet completion report](../WALLET_STAGING_COMPLETION_REPORT.md) records the actual migration/HTTP/browser results and limits. The older production-provider backlog below remains unimplemented for real money.
+
+Sandbox operations/events live in private `tnm_private.wallet_sandbox_*` tables and post balanced entries into the existing Staging ledger. They are not inserted as real provider receipts or bank-verified payouts. Every API money write is disabled on Production or mismatched Auth/database projects. No public client can submit a successful payment state; the backend adapter delivers a signed raw-body callback.
+
+Source adds: owned transaction detail, payment intent create/list/detail/process/refund, payout create/list/cancel, owned escrow list/fund/settle and signed provider webhook. Sandbox top-up maximum 5m VND, payout maximum 50m VND; KYC/active/Tutor approval and explicit fixture allowlist enforced again in SQL. Fee is zero only inside sandbox. Future hold release does not cancel a booking; real refund/cancellation/settlement policy is unchanged. Completion and financial settlement remain separate commands.
+
+## Implementation record — 2026-10-13
+
+Owned posted wallet/transaction reads remain available. Provider-backed money movement, escrow settlement, refunds and payouts stay blocked; this batch creates no fake financial operations. See [current production report](../PRODUCTION_API_REPORT_2026-10-13.md) and [OpenAPI](../openapi.json) for current source/evidence; older proposal tables are historical and do not imply deployment.
+
 > Ưu tiên: **P1** · Trạng thái: **Thiết kế và theo dõi** · Xem [quy tắc đã chốt](../USER_APPROVED_RULES.md).
 
 PAY-01/PAY-02 đã có source chỉ đọc theo [batch GET](../READ_ONLY_API_CONTRACTS.md); các API ghi/thanh toán còn là **backlog**, chưa triển khai cổng thanh toán thực. `BigInt` giá trị tiền minor unit do server tính, webhook phải xác minh chữ ký raw body, lưu sự kiện và ledger idempotent.

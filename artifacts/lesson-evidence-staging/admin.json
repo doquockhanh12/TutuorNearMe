@@ -1,0 +1,396 @@
+{
+  "project": "axluynjbepziayabjlnv",
+  "at": "2026-10-17T15:54:00.104Z",
+  "checks": [
+    {
+      "label": "anonymous GET admin/finance/disputes",
+      "result": "PASS",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "code": "UNAUTHENTICATED",
+      "requestId": "c900e78f-2901-4463-9a99-18d5663983a4"
+    },
+    {
+      "label": "learner GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET auth/csrf",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin POST auth/login",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET auth/me",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET users/me/profile",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET wallet/me",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "f243965c-012e-49f8-950d-bf719205b770"
+    },
+    {
+      "label": "admin GET wallet/me/earnings",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "94c50db0-8666-4445-b78d-0a8009d29650"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?limit=51",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "71ccc562-7cd2-4a54-8312-d7b2775e2eec"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?status=settled",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "ee8e0fc4-d8a5-4f05-a0fb-0e0848c3727d"
+    },
+    {
+      "label": "learner GET lessons/124cf5f4-6ebb-4fac-a44c-935ebc6d0c81/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/evidence/e71d0e84-52c5-40ac-b758-8f8cf94c8fda",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "e2a47ebb-f64a-4834-9563-0aac7721dd4c"
+    },
+    {
+      "label": "learner POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "6f07f70e-6dcf-4c5c-9f1f-8e7e829741fc"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "b91fcba2-9c89-4309-8ee3-28d063ac830a"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "ed03bc4b-8b69-4158-993b-dbf98c863483"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e8b05227-06b0-4e83-b79f-f6315d4d866f/resolve",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "8c954106-74ba-42f5-9ea5-1ed3138b71a6"
+    },
+    {
+      "label": "Admin real cookie/CSRF refund, evidence read, duplicate retry and conflicting final outcome",
+      "result": "PASS"
+    },
+    {
+      "label": "learner GET lessons/d9a43322-e07a-4ccc-9883-623cfdf4e73b/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST lessons/d9a43322-e07a-4ccc-9883-623cfdf4e73b/evidence/upload-intent",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "tutor POST lessons/d9a43322-e07a-4ccc-9883-623cfdf4e73b/evidence/a51ce720-31d5-4017-a6a1-ba04f936ba48/content",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "tutor POST lessons/d9a43322-e07a-4ccc-9883-623cfdf4e73b/completion-submit",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST lessons/d9a43322-e07a-4ccc-9883-623cfdf4e73b/completion-review",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/evidence/a51ce720-31d5-4017-a6a1-ba04f936ba48",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "69bda818-ef65-491b-b00f-7c2ffaf3ecf7"
+    },
+    {
+      "label": "learner POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "c9c7394a-c304-4e36-b0a3-dc4a1cc1dbdc"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "code": "FORBIDDEN",
+      "requestId": "26ce7563-23ad-4e61-b1ea-a4017c0a3f61"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "29d35079-cb3c-469f-920a-c2f902b6a630"
+    },
+    {
+      "label": "admin POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "admin POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "admin POST admin/finance/disputes/26e7ab26-5c53-4872-93e2-439f7aa8e74f/resolve",
+      "result": "PASS",
+      "expectedStatus": 409,
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "23aeda9c-90ae-469f-863b-e751a16d2c6d"
+    },
+    {
+      "label": "Admin real cookie/CSRF release, evidence read, duplicate retry and conflicting final outcome",
+      "result": "PASS"
+    },
+    {
+      "label": "learner POST wallet/me/escrows",
+      "result": "PASS",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "learner GET lessons/f0841e1f-ab68-46f8-af3b-c382245ffcd0/completion",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "learner POST lessons/f0841e1f-ab68-46f8-af3b-c382245ffcd0/completion-review",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e0c037e9-c064-4d7a-a4ae-ffe425b9fd03/resolve",
+      "result": "PASS",
+      "expectedStatus": [
+        201,
+        409
+      ],
+      "actualStatus": 201
+    },
+    {
+      "label": "admin POST admin/finance/disputes/e0c037e9-c064-4d7a-a4ae-ffe425b9fd03/resolve",
+      "result": "PASS",
+      "expectedStatus": [
+        201,
+        409
+      ],
+      "actualStatus": 409,
+      "code": "FINANCIAL_STATE_CONFLICT",
+      "requestId": "b0e4d466-26ec-4b1f-9ab9-872b131f4d8d"
+    },
+    {
+      "label": "Concurrent Admin release vs refund: exactly one terminal outcome",
+      "result": "PASS"
+    },
+    {
+      "label": "admin GET admin/finance/disputes?limit=1&page=1",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes?limit=1&page=2",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes?status=open&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes?status=release&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "admin GET admin/finance/disputes?status=refund&limit=20",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?limit=1&page=1",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?limit=1&page=2",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?limit=51",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "f5a28bcf-bcf9-415b-861c-962b198928b6"
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?sort=balance",
+      "result": "PASS",
+      "expectedStatus": 400,
+      "actualStatus": 400,
+      "code": "INVALID_INPUT",
+      "requestId": "b139f189-d5a3-4274-b708-4e06985ace40"
+    },
+    {
+      "label": "tutor GET wallet/me/earnings?from=2100-01-01T00%3A00%3A00Z&to=2100-01-02T00%3A00%3A00Z",
+      "result": "PASS",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "After authenticated Admin decisions: ledger balanced and global zero-sum",
+      "result": "PASS"
+    },
+    {
+      "label": "learner POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "tutor POST auth/logout",
+      "result": "PASS",
+      "expectedStatus": 204,
+      "actualStatus": 204
+    },
+    {
+      "label": "admin POST auth/logout",
+      "result": "FAIL",
+      "expectedStatus": 204,
+      "actualStatus": 503,
+      "code": "SERVICE_UNAVAILABLE",
+      "requestId": "cffe51b7-6e9f-476c-a5ad-3487a4014744"
+    }
+  ]
+}

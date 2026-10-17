@@ -1,0 +1,168 @@
+﻿ M apps/api/.env.example
+ M apps/api/nest-cli.json
+ M apps/api/package-lock.json
+ M apps/api/package.json
+ M apps/api/src/app.module.ts
+ M apps/api/src/auth/auth-cookie.service.ts
+ M apps/api/src/auth/auth-session.service.spec.ts
+ M apps/api/src/auth/auth-session.service.ts
+ M apps/api/src/auth/auth.controller.spec.ts
+ M apps/api/src/auth/auth.controller.ts
+ M apps/api/src/auth/auth.module.ts
+ M apps/api/src/auth/csrf.service.spec.ts
+ M apps/api/src/auth/csrf.service.ts
+ M apps/api/src/auth/session-validity.service.spec.ts
+ M apps/api/src/auth/session-validity.service.ts
+ M apps/api/src/auth/supabase-jwt.verifier.ts
+ M apps/api/src/classes/class-tuition.dto.ts
+ M apps/api/src/classes/classes-read.service.ts
+ M apps/api/src/classes/classes.module.ts
+ M apps/api/src/classes/classes.service.spec.ts
+ M apps/api/src/classes/classes.service.ts
+ M apps/api/src/classes/learner-class-cancellation.controller.ts
+ M apps/api/src/classes/learner-class-cancellation.service.spec.ts
+ M apps/api/src/classes/learner-class-cancellation.service.ts
+ M apps/api/src/identity/identity.service.spec.ts
+ M apps/api/src/identity/identity.service.ts
+ M apps/api/src/learners/learners.module.ts
+ M apps/api/src/notifications/notifications.controller.ts
+ M apps/api/src/notifications/notifications.service.ts
+ M apps/api/src/prisma/prisma.service.ts
+ M apps/api/src/tutors/dto/update-tutor-availability.dto.ts
+ M apps/api/src/tutors/dto/update-tutor-profile.dto.ts
+ M apps/api/src/tutors/tutors.service.ts
+ M apps/api/test/auth-local.integration.spec.ts
+ M apps/api/test/auth02-local.mjs
+ M apps/api/test/backend-role.integration.spec.ts
+ M apps/api/test/class-tuition.http.spec.ts
+ M apps/api/test/core-phases.http.spec.ts
+ M apps/api/test/identity.persistence.spec.ts
+ M apps/api/test/supabase-jwt.verifier.spec.ts
+ M apps/web/src/App.jsx
+ M apps/web/src/features/appeals/AppealEvidence.jsx
+ M apps/web/src/features/appeals/AppealForm.jsx
+ M apps/web/src/features/appeals/UserAppealsPage.jsx
+ M apps/web/src/features/appeals/appeals.css
+ M apps/web/src/features/auth/AuthFrame.jsx
+ M apps/web/src/features/auth/DemoAuthContext.jsx
+ M apps/web/src/features/auth/LoginPage.jsx
+ M apps/web/src/features/auth/RegistrationPage.jsx
+ M apps/web/src/features/auth/authUtils.js
+ M apps/web/src/features/learner/LearnerAccountPanel.jsx
+ M apps/web/src/features/learner/LearnerDashboard.jsx
+ M apps/web/src/features/learner/LearnerMyClasses.jsx
+ M apps/web/src/features/learner/LearnerSchedule.jsx
+ M apps/web/src/features/learner/LearnerSearch.jsx
+ M apps/web/src/features/learner/TutorProfilePage.jsx
+ M apps/web/src/features/learner/TutorRequestForm.jsx
+ M apps/web/src/features/learner/learner-stitch.css
+ M apps/web/src/features/learner/profile.css
+ M apps/web/src/features/public/PublicChrome.jsx
+ M apps/web/src/features/scheduling/WeeklyTimeline.jsx
+ M apps/web/src/features/scheduling/weekly-timeline.css
+ M apps/web/tests/e2e/auth-regressions.spec.js
+ M apps/web/tests/e2e/completion-learner-audit.spec.js
+ M apps/web/tests/e2e/config-completion.spec.js
+ M apps/web/tests/e2e/learner-completion-flows.spec.js
+ M apps/web/tests/e2e/learner-completion-responsive.spec.js
+ M apps/web/tests/e2e/learner-stitch-state.spec.js
+ M apps/web/tests/e2e/master-core-journey.spec.js
+ M apps/web/tests/e2e/timetable-regressions.spec.js
+ M artifacts/learner-stitch/class-detail-1440.png
+ M artifacts/learner-stitch/class-detail-320.png
+ M artifacts/learner-stitch/class-detail-390.png
+ M artifacts/learner-stitch/classes-1440.png
+ M artifacts/learner-stitch/dashboard-1440.png
+ M artifacts/learner-stitch/discovery-1024.png
+ M artifacts/learner-stitch/discovery-1440.png
+ M artifacts/learner-stitch/discovery-390.png
+ M artifacts/learner-stitch/messages-1024.png
+ M artifacts/learner-stitch/messages-1440.png
+ M artifacts/learner-stitch/persisted-calendar-1024.png
+ M artifacts/learner-stitch/persisted-calendar-1440.png
+ M artifacts/learner-stitch/persisted-calendar-320.png
+ M artifacts/learner-stitch/persisted-calendar-390.png
+ M artifacts/learner-stitch/persisted-calendar-end-1024.png
+ M artifacts/learner-stitch/persisted-calendar-end-1440.png
+ M artifacts/learner-stitch/persisted-calendar-end-320.png
+ M artifacts/learner-stitch/persisted-calendar-end-390.png
+ M artifacts/learner-stitch/persisted-calendar-lane-b-1024.png
+ M artifacts/learner-stitch/persisted-calendar-lane-b-1440.png
+ M artifacts/learner-stitch/persisted-calendar-lane-b-320.png
+ M artifacts/learner-stitch/persisted-calendar-lane-b-390.png
+ M artifacts/learner-stitch/post-1440.png
+ M artifacts/learner-stitch/profile-1440.png
+ M artifacts/learner-stitch/schedule-1440.png
+ M artifacts/learner-stitch/schedule-320.png
+ M artifacts/learner-stitch/schedule-evening-1440.png
+ M artifacts/learner-stitch/search-1024.png
+ M artifacts/learner-stitch/search-1440.png
+ M artifacts/learner-stitch/search-320.png
+ M artifacts/learner-stitch/search-390.png
+ M artifacts/learner-stitch/wallet-1440.png
+ M docs/api/API_CHECKLIST.md
+ M docs/api/API_CONVENTIONS.md
+ M docs/api/DECISIONS_PENDING.md
+ M docs/api/README.md
+ M docs/api/modules/AUTH.md
+ M docs/api/modules/CLASS_TUITION.md
+ M docs/api/modules/MESSAGING.md
+ M docs/api/modules/PAYMENTS.md
+ M docs/api/modules/REQUESTS.md
+ M docs/api/modules/REVIEWS.md
+ M docs/api/modules/SCHEDULING.md
+ M docs/api/modules/TUTORS.md
+ M docs/api/modules/USERS.md
+?? apps/api/src/auth/auth-admission.guard.spec.ts
+?? apps/api/src/auth/auth-admission.guard.ts
+?? apps/api/src/auth/auth-lifecycle.controller.ts
+?? apps/api/src/auth/auth-lifecycle.service.spec.ts
+?? apps/api/src/auth/auth-lifecycle.service.ts
+?? apps/api/src/auth/dto/lifecycle.dto.ts
+?? apps/api/src/classes/class-management.controller.ts
+?? apps/api/src/classes/class-management.dto.ts
+?? apps/api/src/classes/classes-read.service.spec.ts
+?? apps/api/src/common/active-actor.ts
+?? apps/api/src/common/api-error.filter.ts
+?? apps/api/src/common/mutation-receipt.ts
+?? apps/api/src/common/postgres-throttler-storage.ts
+?? apps/api/src/learners/saved-tutors.controller.ts
+?? apps/api/src/learners/saved-tutors.service.spec.ts
+?? apps/api/src/learners/saved-tutors.service.ts
+?? apps/api/src/messaging/message.dto.ts
+?? apps/api/src/messaging/messaging.controller.ts
+?? apps/api/src/messaging/messaging.module.ts
+?? apps/api/src/messaging/messaging.service.ts
+?? apps/api/src/offerings/offering.dto.ts
+?? apps/api/src/offerings/offerings.controller.ts
+?? apps/api/src/prisma/prisma-security.spec.ts
+?? apps/api/src/reviews/review.dto.ts
+?? apps/api/src/reviews/reviews.controller.ts
+?? apps/api/src/reviews/reviews.module.ts
+?? apps/api/src/reviews/reviews.service.ts
+?? apps/api/src/tutors/tutor-setup.spec.ts
+?? apps/api/test/api-error.http.spec.ts
+?? apps/api/test/auth-lifecycle.http.spec.ts
+?? apps/api/test/class-content-validation.spec.ts
+?? apps/api/test/export-openapi.mjs
+?? apps/api/test/learner-lifecycle.http.spec.ts
+?? apps/api/test/openapi-responses.mjs
+?? apps/api/test/openapi.spec.ts
+?? apps/api/test/platform-security.integration.spec.ts
+?? apps/api/test/production-lifecycle.integration.spec.ts
+?? apps/api/test/shared-lifecycle.http.spec.ts
+?? apps/api/test/tutor-setup.http.spec.ts
+?? apps/api/test/tutor-setup.integration.spec.ts
+?? artifacts/backend-phase12/initial-git-status.txt
+?? artifacts/backend-production/changed-paths.json
+?? artifacts/backend-production/finalize-docs.mjs
+?? artifacts/backend-production/npm-audit-final.json
+?? artifacts/backend-production/npm-audit-initial.json
+?? artifacts/backend-production/protected-file-comparison.json
+?? artifacts/backend-production/ui-baseline.json
+?? artifacts/backend-production/verification-summary.json
+?? docs/api/PRODUCTION_API_INVENTORY_2026-10-12.md
+?? docs/api/PRODUCTION_API_REPORT_2026-10-13.md
+?? docs/api/PRODUCTION_ENDPOINT_INVENTORY.md
+?? docs/api/openapi.json
+?? supabase/migrations/20261012161615_production_auth_learner_tutor_lifecycle.sql

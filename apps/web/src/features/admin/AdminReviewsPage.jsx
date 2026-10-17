@@ -10,6 +10,8 @@ import {
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
+import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
 import {
@@ -20,7 +22,8 @@ import {
 
 const REVIEW_TABS = ['Cần duyệt / Xem xét', 'Đã hiển thị', 'Đã ẩn', 'Tất cả'];
 
-export default function AdminReviewsPage() {
+export default function AdminReviewsPage() { return isApiMode() ? <AdminApiWorkspace kind="reviews" /> : <AdminReviewsPageDemo />; }
+function AdminReviewsPageDemo() {
   const { reviews, approveReview, hideReview } = useAdminReviews();
 
   const [activeTab, setActiveTab] = useState('Cần duyệt / Xem xét');

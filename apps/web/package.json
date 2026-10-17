@@ -4,12 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test",
     "test:e2e": "playwright test",
-    "test:all": "npm run test && npm run test:e2e"
+    "test:all": "npm run test && npm run test:e2e",
+    "dev:demo": "vite --host 127.0.0.1 --port 5174 --strictPort --mode demo",
+    "test:e2e:api": "playwright test --config playwright.api.config.js"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.0",

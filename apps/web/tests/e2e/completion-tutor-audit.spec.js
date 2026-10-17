@@ -40,7 +40,7 @@ test('UI-COMP-T02 Escape closes payout dialog and returns focus', async ({ page 
 
 test('UI-COMP-T03 payout bank account input has an associated visible label', async ({ page }) => {
   const dialog = await openPayout(page);
-  await expect(dialog.getByRole('textbox', { name: 'Số tài khoản ngân hàng:' })).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Số tài khoản ngân hàng *:' })).toBeVisible();
 });
 
 test('UI-COMP-T04 accidental click does not activate the three-second SOS action', async ({ page }) => {
@@ -104,9 +104,9 @@ test('UI-COMP-T08 completing a funded Lesson disburses its linked escrow exactly
   expect(after.wallets['demo-tutor'].ledger.filter(tx => tx.type === 'lesson_disbursed' && tx.refId === linked.id)).toHaveLength(1);
 });
 
-test('UI-COMP-T09 Tutor sidebar preserves a direct route to the approved Income screen', async ({ page }) => {
+test('UI-COMP-T09 Tutor navigation preserves a direct route to the approved Income screen', async ({ page }) => {
   await resetDemo(page); await login(page, 'giabao', '/tutor/dashboard');
-  const income = page.locator('.tutor-sidebar a[href="/tutor/income"]');
+  const income = page.locator('.tutor-stitch-footer a[href="/tutor/income"]');
   await expect(income).toHaveCount(1);
   await income.click();
   await expect(page).toHaveURL(/\/tutor\/income$/);

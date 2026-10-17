@@ -99,7 +99,8 @@ test('BUG-008 functional tutor fees use session units and keep existing amounts'
   const requestFee = demoReferenceData.requests.find((r) => r.id === 'req-1').sessionFee;
   await expect(page.locator('.reference-request').first()).toContainText(`${requestFee.toLocaleString('vi-VN')}đ / buổi`);
   await page.goto('/tutor/find-students');
-  await expect(page.getByRole('group', { name: /Khoảng học phí/ })).toContainText('VNĐ / buổi');
+  await expect(page.getByRole('combobox', { name: 'Học phí tối đa / buổi', exact: true })).toHaveValue('500000');
+  await page.getByText('Bộ lọc nâng cao · Chọn nhiều môn và khu vực', { exact: true }).click();
   await expect(page.getByRole('slider', { name: 'Học phí tối thiểu' })).toHaveAttribute('aria-valuetext', /mỗi buổi/);
 });
 
@@ -163,8 +164,8 @@ test('BUG-012 tutor edits propagate to learner profile search and saved dashboar
   await page.getByLabel('THCS', { exact: true }).uncheck();
   await page.getByLabel('THPT', { exact: true }).check();
   await page.getByLabel('Khu vực dạy', { exact: true }).fill(source.location);
-  await page.getByLabel('Mức phí mỗi buổi', { exact: true }).fill(String(source.price));
-  await page.getByLabel('Thời gian dạy cho một buổi').selectOption('90');
+  await page.getByLabel('Học phí chung cũ · Dùng học phí từng gói môn', { exact: true }).fill(String(source.price));
+  await page.getByLabel('Thời lượng hồ sơ cũ · Không áp đặt lịch rảnh', { exact: true }).selectOption('90');
   await page.getByLabel('Giới thiệu cách dạy').fill(source.intro);
   await page.getByRole('button', { name: 'Lưu hồ sơ demo' }).click();
   await expect(page.getByRole('status')).toContainText('Đã lưu hồ sơ');

@@ -15,6 +15,7 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     created_at: new Date('2026-10-10T10:00:00Z'), starts_at: new Date('2026-10-11T10:00:00Z'),
     ends_at: new Date('2026-10-11T10:45:00Z'), tutor_profiles: { users_tutor_profiles_user_idTousers: { display_name: 'Tutor' } },
     users: { display_name: 'Learner', email: 'private@test.invalid' },
+    request_schedule_slots: [],
     metadata: { secret: 'private' }, lesson_learning_records: { tutor_notes: 'private' },
   });
 
@@ -39,6 +40,19 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     expect(r.headers['cache-control']).toBe('private, no-store');
     expect(original).toEqual(before);
     expect(model().findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: TUTOR_ID, learner_id: USER_ID } }));
+  });
+  if (resource === 'requests') it('shows whole-slot warnings only to the participating Tutor and strips internal source relations', async () => {
+    const source = { id: OTHER_ID, starts_at: new Date('2030-10-11T18:00:00Z'), ends_at: new Date('2030-10-11T20:00:00Z') };
+    const value = { ...row(), request_schedule_slots: [{ id: TUTOR_ID, starts_at: source.starts_at,
+      ends_at: new Date('2030-10-11T19:00:00Z'), status: 'proposed', tutor_availability_slots: source, offer_session_slots: null }] };
+    model().findFirst.mockResolvedValue(value);
+    h.identity.role = 'tutor';
+    const tutorRead = await get(`${route}/${TUTOR_ID}`).expect(200);
+    expect(tutorRead.body.availabilityWarnings).toEqual([expect.objectContaining({ slotId: OTHER_ID,
+      endsAt: '2030-10-11T20:00:00.000Z', lessonEndsAt: '2030-10-11T19:00:00.000Z', code: 'ENTIRE_AVAILABILITY_SLOT_INVALIDATED' })]);
+    expect(tutorRead.body.request_schedule_slots[0]).not.toHaveProperty('tutor_availability_slots');
+    h.identity.role = 'learner';
+    expect((await get(`${route}/${TUTOR_ID}`).expect(200)).body).not.toHaveProperty('availabilityWarnings');
   });
   it('denies learner access to an existing other-account resource identically to missing IDs', async () => {
     const foreign = { ...row(), learner_id: OTHER_ID };

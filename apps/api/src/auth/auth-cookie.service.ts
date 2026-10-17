@@ -29,7 +29,14 @@ export class AuthCookieService {
     return typeof value === 'string' && value ? value : undefined;
   }
 
-  issueCsrf(response: Response, binding: CsrfBinding): string {
+  issueCsrf(response: Response, binding: CsrfBinding, existingNonce?: unknown): string {
+    if (existingNonce !== undefined) {
+      const reused = this.csrf.reuse(existingNonce, binding);
+      if (reused) {
+        response.setHeader('Cache-Control', 'no-store');
+        return reused;
+      }
+    }
     const { nonce, token } = this.csrf.issue(binding);
     response.cookie(
       this.csrf.cookieName,
@@ -38,6 +45,11 @@ export class AuthCookieService {
     );
     response.setHeader('Cache-Control', 'no-store');
     return token;
+  }
+
+  bootstrapCsrf(response: Response, binding: CsrfBinding, cookies?: Record<string, unknown>): string {
+    const nonce = cookies?.[this.csrf.cookieName];
+    return nonce === undefined ? this.issueCsrf(response, binding) : this.issueCsrf(response, binding, nonce);
   }
 
   establishSession(

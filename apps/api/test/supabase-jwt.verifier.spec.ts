@@ -1,10 +1,12 @@
 
 import {
   UnauthorizedException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   createLocalJWKSet,
+  errors,
   exportJWK,
   generateKeyPair,
   SignJWT,
@@ -180,6 +182,25 @@ describe(
           expiresAt:
             expect.any(Number),
         });
+      },
+    );
+
+    it('requires a signed recovery method when validating a recovery link', async () => {
+      const claims = defaultClaims();
+      await expect(verifier.verifyAccessToken(await signToken(claims), true)).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(verifier.verifyAccessToken(await signToken({ ...claims,
+        amr: [{ method: 'password', timestamp: claims.iat }] }), true)).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(verifier.verifyAccessToken(await signToken({ ...claims,
+        amr: [{ method: 'recovery', timestamp: claims.iat }] }), true)).resolves.toMatchObject({ authUserId: AUTH_USER_ID });
+    });
+
+    it.each([new errors.JWKSTimeout(), new TypeError('fetch failed private-canary'), new errors.JWKSInvalid('private-canary')])(
+      'fails closed on JWKS availability errors without declaring the session invalid', async failure => {
+        jwksState.resolver = (async () => { throw failure; }) as unknown as typeof jwksState.resolver;
+        const unavailable = new SupabaseJwtVerifier(configuration());
+        const error = await unavailable.verifyAccessToken(await signToken()).catch(error => error);
+        expect(error).toBeInstanceOf(ServiceUnavailableException);
+        expect(JSON.stringify(error.getResponse())).not.toContain('canary');
       },
     );
 
@@ -407,6 +428,12 @@ describe(
         }
       },
     );
+    it('rejects anonymous identities and impossible token lifetimes even with a valid signature', async () => {
+      await expectRejected(await signToken({ ...defaultClaims(), is_anonymous: true }));
+      const claims = defaultClaims();
+      await expectRejected(await signToken({ ...claims, iat: claims.exp }));
+      await expectRejected(await signToken({ ...claims, iat: -1 }));
+    });
 
     it(
       'rejects insecure or malformed Supabase URLs',

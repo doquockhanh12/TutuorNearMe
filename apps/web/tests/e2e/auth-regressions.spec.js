@@ -43,14 +43,13 @@ for (const route of ['/register','/tutor/register']) {
   }
 }
 
-test('AUTH-003 tutor subject catalog and Other conditional field', async ({ page }) => {
+test('AUTH-003 unified registration includes tutor in role selector and redirects old tutor register', async ({ page }) => {
   await page.goto('/tutor/register');
-  for (const subject of demoReferenceData.subjects) await expect(page.getByRole('checkbox', { name: subject, exact: true })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Lập trình', exact: true })).toHaveCount(0);
-  await page.getByRole('checkbox', { name: 'Khác', exact: true }).check();
-  await expect(page.getByLabel('Môn / kỹ năng khác *')).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Khác', exact: true }).uncheck();
-  await expect(page.getByLabel('Môn / kỹ năng khác *')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/register\?role=tutor/);
+  const accountTypeSelect = page.getByLabel('Bạn là *', { exact: true });
+  await expect(accountTypeSelect).toBeVisible();
+  await expect(accountTypeSelect.locator('option')).toContainText(['Người học', 'Phụ huynh', 'Gia sư']);
+  await expect(accountTypeSelect).toHaveValue('tutor');
 });
 
 test('AUTH-004 phone validation invalid OTP success and ESC close', async ({ page }) => {

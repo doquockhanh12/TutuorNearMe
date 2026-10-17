@@ -35,8 +35,11 @@ function harness() {
     $executeRaw: vi.fn().mockResolvedValue(1),
     tutor_profiles: { findUnique: vi.fn().mockResolvedValue(tutor) },
     disciplines: { findFirst: vi.fn().mockResolvedValue({ id: 'discipline' }) },
-    tutor_offerings: { findFirst: vi.fn().mockResolvedValue(offering), create: vi.fn().mockResolvedValue({ id: 'new-offering', status: 'active' }) },
+    tutor_offerings: { findFirst: vi.fn<() => Promise<typeof offering | null>>().mockResolvedValue(offering), create: vi.fn().mockResolvedValue({ id: 'new-offering', status: 'active' }), update: vi.fn().mockResolvedValue({ id: 'offering', status: 'archived' }) },
     tutor_offering_formats: { findUnique: vi.fn().mockResolvedValue({ offering_id: offering.id }) },
+    tutor_offering_education_levels: { findMany: vi.fn().mockResolvedValue([]) },
+    class_post_education_levels: { findMany: vi.fn<() => Promise<Array<{ education_level_id: string }>>>().mockResolvedValue([]) },
+    request_levels: { findMany: vi.fn().mockResolvedValue([]) },
     tutor_availability_slots: { findMany: vi.fn().mockResolvedValue([slot]) },
     user_addresses: { findFirst: vi.fn().mockResolvedValue(null) },
     class_posts: { findFirst: vi.fn().mockResolvedValue({ learner_id: post.learner_id }), create: vi.fn().mockResolvedValue({ id: post.id, status: 'open', moderation_status: 'pending' }),
@@ -45,6 +48,7 @@ function harness() {
       findFirst: vi.fn().mockResolvedValue({ tutor_id: tutor.id }), findUniqueOrThrow: vi.fn().mockResolvedValue({ ...application }), update: vi.fn() },
     class_post_schedule_slots: { findMany: vi.fn().mockResolvedValue([slot]) },
     platform_settings: { findUnique: vi.fn().mockResolvedValue({ value: 1000 }) },
+    escrows: { findFirst: vi.fn().mockResolvedValue(null) },
     tutoring_requests: { create: vi.fn().mockResolvedValue({ id: request.id, status: 'pending' }),
       findFirst: vi.fn().mockResolvedValue(null), findUniqueOrThrow: vi.fn().mockResolvedValue({ ...request }), update: vi.fn() },
     request_schedule_slots: { findMany: vi.fn().mockResolvedValue([slot]) },
@@ -82,7 +86,7 @@ describe('creator-owned class tuition', () => {
     const result = await h.service.createOffering('owner', { operationId: randomUUID(), disciplineId: 'discipline', title: 'Class', formats: ['online'], sessionMinutes: 45, feePerSessionMinor: '9007199254740993' });
     expect(result.feePerSessionMinor).toBe('9007199254740993');
     expect(h.tx.tutor_offerings.create.mock.calls[0][0].data).toMatchObject({ tutor_id: tutor.id, fee_minor: null });
-    expect(h.tx.$executeRaw.mock.calls[0].slice(1)).toEqual(['new-offering', 9007199254740993n]);
+    expect(h.tx.$executeRaw.mock.calls.find(call => call[0].join('').includes('INSERT INTO public.class_listing_prices'))?.slice(1)).toEqual(['new-offering', 9007199254740993n]);
     const participantReads = h.tx.$queryRaw.mock.calls.filter(call => /FROM public.users|FROM public.tutor_profiles/.test(call[0].join('')));
     expect(participantReads[0][0].join('')).toContain('FROM public.users');
     expect(participantReads[1][0].join('')).toContain('FROM public.tutor_profiles');
@@ -110,18 +114,18 @@ describe('creator-owned class tuition', () => {
     expect(h.tx.tutor_offerings.create).not.toHaveBeenCalled();
   });
   it('refuses unverified Tutor commercial activity even with an approved profile', async () => {
-    h.tx.$queryRaw.mockResolvedValue([{ ...tutor, identity_verification_status: 'unverified' }] as never);
-    await expect(h.service.apply('owner', 'class', {})).rejects.toThrow(ForbiddenException);
+    h.accounts.owner.identity_verification_status = 'unverified';
+    await expect(h.service.apply('owner', 'class', { operationId: randomUUID() })).rejects.toThrow(ForbiddenException);
     expect(h.tx.class_applications.create).not.toHaveBeenCalled();
   });
   it('applications take the Learner class price even when an offering is present', async () => {
-    await h.service.apply('owner', 'class', { offeringId: 'offering' });
+    await h.service.apply('owner', 'class', { operationId: randomUUID(), offeringId: 'offering' });
     expect(h.tx.class_applications.create.mock.calls[0][0].data).toMatchObject({ tutor_id: tutor.id, proposed_fee_minor: 220000n, currency: 'VND', platform_fee_bps_snapshot: 1000 });
     expect(h.tx.$queryRaw.mock.calls.at(-1)![0].join('')).toContain('WHERE class_post_id');
   });
   it('does not invent missing platform commission configuration', async () => {
     h.tx.platform_settings.findUnique.mockResolvedValue(null as never);
-    await expect(h.service.apply('owner', 'class', {})).rejects.toThrow(ServiceUnavailableException);
+    await expect(h.service.apply('owner', 'class', { operationId: randomUUID() })).rejects.toThrow(ServiceUnavailableException);
     expect(h.tx.class_applications.create).not.toHaveBeenCalled();
   });
   it('direct request snapshots the canonical class price', async () => {
@@ -141,6 +145,30 @@ describe('creator-owned class tuition', () => {
     expect(h.tx.lessons.create.mock.calls[0][0].data).toMatchObject({ fee_per_session_minor: request.fee_per_session_minor,
       currency: request.currency, confirmed_schedule_slot_id: 'confirmed', starts_at: slot.starts_at, ends_at: slot.ends_at });
     expect(h.tx.confirmed_schedule_slots.create.mock.calls[0][0].data).toMatchObject({ source_request_schedule_slot_id: slot.id, session_minutes_snapshot: 45 });
+  });
+  it('uses offering duration within a longer whole published slot without creating leftovers', async () => {
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([{ ...slot, ends_at: new Date('2030-10-15T12:00:00Z') }]);
+    await h.service.createRequest('learner', { operationId: randomUUID(), offeringId: offering.id,
+      availabilitySlotIds: [slot.id], format: 'online' });
+    expect(h.tx.tutoring_requests.create.mock.calls[0][0].data.request_schedule_slots.create)
+      .toEqual([{ starts_at: slot.starts_at, ends_at: slot.ends_at, source_tutor_availability_slot_id: slot.id }]);
+    expect(h.tx.tutor_availability_slots.findMany).toHaveBeenCalledOnce();
+  });
+  it('rejects a published slot shorter than offering without joining another slot', async () => {
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([{ ...slot, ends_at: new Date('2030-10-15T10:30:00Z') }]);
+    await expect(h.service.createRequest('learner', { operationId: randomUUID(), offeringId: offering.id,
+      availabilitySlotIds: [slot.id], format: 'online' })).rejects.toThrow(ConflictException);
+    expect(h.tx.tutoring_requests.create).not.toHaveBeenCalled();
+  });
+  it('requires each selected offering to cover all Learner class levels and format', async () => {
+    h.tx.class_post_education_levels.findMany.mockResolvedValue([{ education_level_id: 'grade' }]);
+    h.tx.tutor_offerings.findFirst.mockResolvedValue(null);
+    await expect(h.service.apply('owner', post.id, { operationId: randomUUID(), offeringId: offering.id })).rejects.toThrow(ConflictException);
+    expect(h.tx.class_applications.create).not.toHaveBeenCalled();
+    expect(h.tx.tutor_offerings.findFirst).toHaveBeenCalledWith({ where: expect.objectContaining({
+      id: offering.id, discipline_id: post.discipline_id, tutor_offering_formats: { some: { format: post.format } },
+      AND: [{ tutor_offering_education_levels: { some: { education_level_id: 'grade' } } }],
+    }), select: { id: true } });
   });
   it('refuses a mismatched request snapshot before booking', async () => {
     h.tx.tutoring_requests.findFirst.mockResolvedValue({ tutor_id: tutor.id, learner_id: 'learner', source_type: 'direct' } as never);
@@ -187,6 +215,19 @@ describe('creator-owned class tuition', () => {
     await expect(h.service.acceptOffer('learner', 'offer')).rejects.toThrow(ConflictException);
     expect(h.tx.commercial_offers.update).not.toHaveBeenCalled();
   });
+  it('rejects a closed conversation after participant locks without creating an invitation', async () => {
+    const message = await h.tx.messages.findFirst();
+    h.tx.messages.findFirst.mockImplementation(async () => ({ ...message, conversations: { ...message.conversations, closed_at: new Date() } }));
+    await expect(h.service.createOffer('owner', { operationId: randomUUID(), sourceMessageId: 'message', format: 'online' })).rejects.toThrow(ConflictException);
+    expect(h.tx.commercial_offers.create).not.toHaveBeenCalled();
+    expect(h.tx.$queryRaw.mock.calls.some(call => call[0].join('').includes('FROM public.conversations'))).toBe(true);
+  });
+  it('rejects group conversation sources instead of creating a fixed invitation for an ambiguous pair', async () => {
+    const message = await h.tx.messages.findFirst();
+    h.tx.messages.findFirst.mockImplementation(async () => ({ ...message, conversations: { ...message.conversations, conversation_participants: [...message.conversations.conversation_participants, { user_id: 'third', users: { role: 'tutor' } }] } }));
+    await expect(h.service.createOffer('owner', { operationId: randomUUID(), sourceMessageId: 'message', format: 'online' })).rejects.toThrow(NotFoundException);
+    expect(h.tx.commercial_offers.create).not.toHaveBeenCalled();
+  });
   it('commercial acceptance snapshots the fixed class fee', async () => {
     h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, source_type: 'chat_offer' });
     await h.service.acceptOffer('learner', 'offer');
@@ -195,7 +236,12 @@ describe('creator-owned class tuition', () => {
   });
   it.each(['23505', '23P01', '40001', '40P01'])('maps concurrent write failure %s to safe conflict', async (code) => {
     h.db.$transaction.mockRejectedValue({ code: 'P2010', meta: { code }, message: 'private SQL' });
-    await expect(h.service.apply('owner', 'class', {})).rejects.toThrow(ConflictException);
+    await expect(h.service.apply('owner', 'class', { operationId: randomUUID() })).rejects.toThrow(ConflictException);
+  });
+  it.each(['23514','23505','40P01'])('maps Prisma 7 adapter SQLSTATE %s without leaking database details',async code=>{
+    h.db.$transaction.mockRejectedValue({code:'P2010',meta:{driverAdapterError:{cause:{originalCode:code,originalMessage:'private SQL'}}}});
+    await expect(h.service.apply('owner','class',{operationId:randomUUID()})).rejects.toThrow(ConflictException);
+    try{await h.service.apply('owner','class',{operationId:randomUUID()});}catch(error){expect(String(error)).not.toContain('private SQL');}
   });
 });
 
@@ -206,7 +252,7 @@ const tutorInput = { operationId: randomUUID(), disciplineId: 'discipline', titl
 const protectedCalls = [
   { name: 'Learner class', actor: 'learner', counterparty: null, run: (h: ReturnType<typeof harness>) => h.service.createClass('learner', learnerInput) },
   { name: 'Tutor class', actor: 'owner', counterparty: null, run: (h: ReturnType<typeof harness>) => h.service.createOffering('owner', tutorInput) },
-  { name: 'application', actor: 'owner', counterparty: 'learner', run: (h: ReturnType<typeof harness>) => h.service.apply('owner', 'class', {}) },
+  { name: 'application', actor: 'owner', counterparty: 'learner', run: (h: ReturnType<typeof harness>) => h.service.apply('owner', 'class', { operationId: randomUUID() }) },
   { name: 'request', actor: 'learner', counterparty: 'owner', run: (h: ReturnType<typeof harness>) => h.service.createRequest('learner', { operationId: randomUUID(), offeringId: 'offering', availabilitySlotIds: ['slot'], format: 'online' }) },
   { name: 'application acceptance', actor: 'learner', counterparty: 'owner', run: (h: ReturnType<typeof harness>) => h.service.acceptApplication('learner', 'class', 'application') },
   { name: 'request acceptance', actor: 'owner', counterparty: 'learner', run: (h: ReturnType<typeof harness>) => {
@@ -258,10 +304,10 @@ describe('Classes Phase 2 transaction authorization', () => {
   });
 
   it('locks both application participants before Tutor and class rows, in deterministic order', async () => {
-    await h.service.apply('owner', 'class', {});
+    await h.service.apply('owner', 'class', { operationId: randomUUID() });
     const calls = h.tx.$queryRaw.mock.calls;
     expect(calls.filter(call => call[0].join('').includes('FROM public.users')).map(call => call[1])).toEqual(['learner', 'owner']);
-    expect(calls.slice(0, 4).map(call => call[0].join(''))).toEqual([
+    expect(calls.filter(call => call[0].join('').includes('FOR UPDATE')).slice(0, 4).map(call => call[0].join(''))).toEqual([
       expect.stringContaining('FROM public.users'), expect.stringContaining('FROM public.users'),
       expect.stringContaining('FROM public.tutor_profiles'), expect.stringContaining('FROM public.class_posts'),
     ]);
@@ -277,14 +323,14 @@ describe('Classes Phase 2 transaction authorization', () => {
     const original = h.tx.$queryRaw.getMockImplementation()!;
     h.tx.$queryRaw.mockImplementation(async (parts, ...values) => parts.join('').includes('FROM public.tutor_profiles')
       ? [{ ...tutor, user_id: tutorUserId }] : original(parts, ...values));
-    await h.service.apply(tutorUserId, 'class', {});
+    await h.service.apply(tutorUserId, 'class', { operationId: randomUUID() });
     expect(h.tx.$queryRaw.mock.calls.filter(call => call[0].join('').includes('FROM public.users')).map(call => call[1]))
       .toEqual([tutorUserId, learnerId]);
   });
 
   it('does not apply to a missing class', async () => {
     h.tx.class_posts.findFirst.mockResolvedValue(null as never);
-    await expect(h.service.apply('owner', 'missing', {})).rejects.toThrow(NotFoundException);
+    await expect(h.service.apply('owner', 'missing', { operationId: randomUUID() })).rejects.toThrow(NotFoundException);
     expectNoRelationshipWrites();
   });
 
@@ -346,6 +392,7 @@ function receiptHarness() {
 
 const operationId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const creationCases = [
+  { name: 'class_application', actor: 'owner', model: 'class_applications', input: {}, run: (h: ReturnType<typeof receiptHarness>, extra = {}) => h.service.apply('owner', 'class', { operationId, ...extra }) },
   { name: 'learner_class', actor: 'learner', model: 'class_posts', input: learnerInput, run: (h: ReturnType<typeof receiptHarness>, extra = {}) => h.service.createClass('learner', { ...learnerInput, operationId, ...extra }) },
   { name: 'tutor_class', actor: 'owner', model: 'tutor_offerings', input: tutorInput, run: (h: ReturnType<typeof receiptHarness>, extra = {}) => h.service.createOffering('owner', { ...tutorInput, operationId, ...extra }) },
   { name: 'direct_request', actor: 'learner', model: 'tutoring_requests', input: { offeringId: 'offering', availabilitySlotIds: ['slot'], format: 'online' }, run: (h: ReturnType<typeof receiptHarness>, extra = {}) => h.service.createRequest('learner', { offeringId: 'offering', availabilitySlotIds: ['slot'], format: 'online', operationId, ...extra }) },
@@ -434,6 +481,12 @@ describe('Classes Phase 2 creation receipts (mock transaction adapter)', () => {
     expect(h.receipts.size).toBe(1);
   });
 
+  it('application receipt includes the class path in its hash', async () => {
+    await h.service.apply('owner', 'class', { operationId });
+    await expect(h.service.apply('owner', 'different-class', { operationId })).rejects.toThrow(ConflictException);
+    expect(h.tx.class_applications.create).toHaveBeenCalledTimes(1);
+  });
+
   it.each(creationCases)('$name rejects missing/null/invalid operationId before opening a transaction', async (item) => {
     for (const key of [undefined, null, '', 'bad-id', 1]) {
       await expect(item.run(h, { operationId: key })).rejects.toThrow(BadRequestException);
@@ -441,3 +494,88 @@ describe('Classes Phase 2 creation receipts (mock transaction adapter)', () => {
       expect(h.tx.$queryRaw).not.toHaveBeenCalled();
     }
   });});
+
+describe('unconfirmed relationship terminal actions', () => {
+  let h: ReturnType<typeof harness>;
+  beforeEach(() => {
+    h = harness();
+    h.tx.tutoring_requests.findFirst.mockResolvedValue({ ...request } as never);
+  });
+
+  it.each(['learner', 'tutor'] as const)('only %s participant can cancel/reject a pending direct request without changing prices or lessons', async role => {
+    const actor = role === 'learner' ? 'learner' : 'owner';
+    const status = role === 'learner' ? 'cancelled' : 'rejected';
+    expect(await h.service.terminateRequest(actor, role, 'request')).toMatchObject({ status, feePerSessionMinor: '220000' });
+    expect(h.tx.tutoring_requests.update).toHaveBeenCalledWith({ where: { id: 'request' }, data: { status, [role === 'learner' ? 'cancelled_at' : 'rejected_at']: expect.any(Date) } });
+    expect(h.tx.lessons.create).not.toHaveBeenCalled();
+    expect(h.tx.confirmed_schedule_slots.create).not.toHaveBeenCalled();
+  });
+
+  it('locks both accounts in UUID order but permits withdrawal when counterpart is suspended or unverified', async () => {
+    h.accounts.owner.status = 'suspended'; h.accounts.owner.identity_verification_status = 'rejected';
+    await h.service.terminateRequest('learner', 'learner', 'request');
+    const users = h.tx.$queryRaw.mock.calls.filter(call => call[0].join('').includes('FROM public.users'));
+    expect(users.map(call => call[1])).toEqual(['learner', 'owner']);
+  });
+
+  it.each(['accepted', 'rejected', 'schedule_conflict'])('learner cannot cancel request status %s', async status => {
+    h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, status });
+    await expect(h.service.terminateRequest('learner', 'learner', 'request')).rejects.toThrow(ConflictException);
+    expect(h.tx.tutoring_requests.update).not.toHaveBeenCalled();
+  });
+
+  it('replays cancellation without another update but rechecks actor authority', async () => {
+    h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, status: 'cancelled' });
+    expect(await h.service.terminateRequest('learner', 'learner', 'request')).toMatchObject({ status: 'cancelled' });
+    h.accounts.learner.status = 'suspended';
+    await expect(h.service.terminateRequest('learner', 'learner', 'request')).rejects.toThrow(ForbiddenException);
+    expect(h.tx.tutoring_requests.update).not.toHaveBeenCalled();
+  });
+
+  it.each(['learner', 'tutor'] as const)('hides another %s participant request', async role => {
+    await expect(h.service.terminateRequest('intruder', role, 'request')).rejects.toThrow(NotFoundException);
+    expect(h.tx.tutoring_requests.update).not.toHaveBeenCalled();
+  });
+
+  it('does not cancel legacy class-backed requests through direct route', async () => {
+    h.tx.tutoring_requests.findFirst.mockResolvedValue({ ...request, source_type: 'class_application' } as never);
+    await expect(h.service.terminateRequest('learner', 'learner', 'request')).rejects.toThrow(NotFoundException);
+  });
+
+  it.each(['learner', 'tutor'] as const)('only %s participant can reject/withdraw submitted application', async role => {
+    const actor = role === 'learner' ? 'learner' : 'owner';
+    await h.service.terminateApplication(actor, role, 'class', 'application');
+    expect(h.tx.class_applications.update).toHaveBeenCalledWith({ where: { id: 'application' }, data: {
+      status: role === 'learner' ? 'rejected' : 'withdrawn', ...(role === 'tutor' ? { withdrawn_at: expect.any(Date) } : {}),
+    }, select: { id: true, status: true } });
+  });
+
+  it('cannot withdraw selected application or touch another participant application', async () => {
+    h.tx.class_applications.findUniqueOrThrow.mockResolvedValue({ ...application, status: 'selected' });
+    await expect(h.service.terminateApplication('owner', 'tutor', 'class', 'application')).rejects.toThrow(ConflictException);
+    await expect(h.service.terminateApplication('intruder', 'tutor', 'class', 'application')).rejects.toThrow(NotFoundException);
+    expect(h.tx.class_applications.update).not.toHaveBeenCalled();
+  });
+
+  it('cannot edit approved or related listing and never edits price/schedule', async () => {
+    await expect(h.service.editClassText('learner', 'class', { title: 'New title' })).rejects.toThrow(ConflictException);
+    h.tx.class_posts.findUniqueOrThrow.mockResolvedValue({ ...post, moderation_status: 'pending' });
+    h.tx.class_applications.findFirst.mockResolvedValue(null as never);
+    h.tx.tutoring_requests.findFirst.mockResolvedValue(null);
+    h.tx.commercial_offers.findFirst.mockResolvedValue(null as never);
+    await h.service.editClassText('learner', 'class', { title: 'New title' });
+    expect(h.tx.class_posts.update).toHaveBeenCalledWith(expect.objectContaining({ data: { title: 'New title' } }));
+  });
+
+  it('archive is owned, soft, replay-safe and leaves accepted relationships unchanged', async () => {
+    const original = h.tx.$queryRaw.getMockImplementation()!;
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('FROM public.tutor_offerings')
+      ? Promise.resolve([{ id: 'offering', status: 'active' }]) : original(sql, ...values));
+    await h.service.archiveOffering('owner', 'offering');
+    expect(h.tx.tutor_offerings.update).toHaveBeenCalledWith({ where: { id: 'offering' }, data: { status: 'archived' }, select: { id: true, status: true } });
+    expect(h.tx.tutoring_requests.update).not.toHaveBeenCalled();
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('FROM public.tutor_offerings')
+      ? Promise.resolve([]) : original(sql, ...values));
+    await expect(h.service.archiveOffering('owner', 'foreign')).rejects.toThrow(NotFoundException);
+  });
+});

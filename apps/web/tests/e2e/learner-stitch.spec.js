@@ -75,7 +75,7 @@ const routes = [
   ['dashboard','/learner/dashboard'], ['schedule','/learner/schedule'], ['wallet','/learner/wallet'], ['messages','/messages'],
 ];
 for (const width of [1440,1024,390,320]) {
-  test(`Stitch learner screens fit ${width}px with reference captures`, async ({ page }) => {
+  test(`Stitch learner screens fit ${width}px with reference captures`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 }); await resetDemo(page); await login(page, 'minhanh', '/learner/search');
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     for (const [name, route] of routes) {
@@ -86,15 +86,15 @@ for (const width of [1440,1024,390,320]) {
       expect(await page.locator('.learner-stitch').evaluate(node => getComputedStyle(node).fontFamily)).toContain('Plus Jakarta Sans');
       const dimensions = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
       expect(dimensions.content, `${route} overflows at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
-      await page.screenshot({ path: `../../artifacts/learner-stitch/${name}-${width}.png`, fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${width}.png`), fullPage: true, animations: 'disabled' });
       if (name === 'messages' && width < 768) {
         await page.locator('.chat-thread-item').first().click();
         await expect(page.locator('.chat-conversation-area')).toBeVisible();
-        await page.screenshot({ path: `../../artifacts/learner-stitch/messages-conversation-${width}.png`, fullPage: true, animations: 'disabled' });
+        await page.screenshot({ path: testInfo.outputPath(`messages-conversation-${width}.png`), fullPage: true, animations: 'disabled' });
       }
       if (name === 'schedule') {
         const scroll = page.locator('.weekly-timeline-scroll');
-        if (await scroll.count()) { await scroll.evaluate(node => { node.scrollTop = node.scrollHeight; node.scrollLeft = node.scrollWidth; }); await page.screenshot({ path: `../../artifacts/learner-stitch/schedule-evening-${width}.png`, fullPage: true }); }
+        if (await scroll.count()) { await scroll.evaluate(node => { node.scrollTop = node.scrollHeight; node.scrollLeft = node.scrollWidth; }); await page.screenshot({ path: testInfo.outputPath(`schedule-evening-${width}.png`), fullPage: true }); }
       }
     }
     expect(errors).toEqual([]);

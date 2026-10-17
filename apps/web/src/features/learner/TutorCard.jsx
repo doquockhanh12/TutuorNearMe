@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { usePublicTutorSchedule } from '../tutor/TutorWorkspaceState.jsx';
 import { rangesSummary } from '../../data/tutorSchedule.js';
 
-const money = (value) => new Intl.NumberFormat('vi-VN').format(value);
+const money = (value) => value === null || value === undefined ? 'Chưa có giá' : `${new Intl.NumberFormat('vi-VN').format(value)}đ`;
 
 export default function TutorCard({ tutor, saved, onSave, highlighted = false, onHighlight }) {
   const { ranges } = usePublicTutorSchedule(tutor);
@@ -27,7 +27,7 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
 
       <div className="tutor-card__meta">
         {Number.isFinite(tutor.rating) ? <span className="tutor-card__rating"><Star size={15} fill="currentColor" aria-hidden="true" /> <strong>{tutor.rating}</strong> <span>({tutor.reviews} đánh giá)</span></span> : <span>Chưa có đánh giá</span>}
-        <span className="tutor-card__verified">Hồ sơ minh họa</span>
+        <span className="tutor-card__verified">{tutor.apiRecord ? 'Hồ sơ từ API' : 'Hồ sơ minh họa'}</span>
       </div>
 
       <p className="tutor-card__intro">{tutor.intro}</p>
@@ -40,7 +40,7 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
       </div>
 
       <div className="tutor-card__bottom">
-        <div className="tutor-card__fee"><strong>{money(tutor.price)}đ</strong><span>/ buổi</span></div>
+        <div className="tutor-card__fee"><strong>{money(tutor.price)}</strong><span>/ buổi</span></div>
         <Link className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`} to={`/tutors/${tutor.id}`}>Xem hồ sơ <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </article>
