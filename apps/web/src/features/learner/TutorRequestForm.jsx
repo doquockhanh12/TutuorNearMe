@@ -331,7 +331,7 @@ export default function TutorRequestForm({
         </h2>
 
         <p>
-          Môn học, lịch và hình thức bạn chọn tự cập nhật ở đây.
+          {isApiMode() ? 'Gửi yêu cầu chưa trừ tiền. Sau khi gửi, xác nhận giữ toàn bộ học phí trong chi tiết yêu cầu để gia sư có thể nhận.' : 'Môn học, lịch và hình thức bạn chọn tự cập nhật ở đây.'}
         </p>
 
         <SelectedGroup

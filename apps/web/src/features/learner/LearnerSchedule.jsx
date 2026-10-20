@@ -89,7 +89,7 @@ export default function LearnerSchedule() {
       ...lesson,
       kind: lesson.status === 'cancelled' ? 'cancelled-lesson' : 'lesson',
       title: lesson.subject,
-      subtitle: `${tutorNameMap[lesson.tutorId] || 'Gia sư'} · ${
+      subtitle: `${lesson.tutorName || tutorNameMap[lesson.tutorId] || 'Gia sư'} · ${
         lesson.status === 'completed'
           ? 'Hoàn tất'
           : lesson.status === 'cancelled'
@@ -191,8 +191,8 @@ export default function LearnerSchedule() {
                 <ul>
                   {conflicts.map(([first, second]) => (
                     <li key={`${first.id}:${second.id}`}>
-                      {shortDate(first.date)}: {first.subject} · {tutorNameMap[first.tutorId] || 'Gia sư'} ({timeLabel(first.start)}–
-                      {timeLabel(first.end)}) / {second.subject} · {tutorNameMap[second.tutorId] || 'Gia sư'} ({timeLabel(second.start)}–
+                      {shortDate(first.date)}: {first.subject} · {first.tutorName || tutorNameMap[first.tutorId] || 'Gia sư'} ({timeLabel(first.start)}–
+                      {timeLabel(first.end)}) / {second.subject} · {second.tutorName || tutorNameMap[second.tutorId] || 'Gia sư'} ({timeLabel(second.start)}–
                       {timeLabel(second.end)})
                     </li>
                   ))}
@@ -381,7 +381,7 @@ function LearnerLessonDetailModal({
               {shortDate(lesson.date)} · {timeLabel(lesson.start)} – {timeLabel(lesson.end)}
             </span>
             <span>•</span>
-            <span>Gia sư: <strong>{tutor?.name || 'Chưa có thông tin gia sư'}</strong></span>
+            <span>Gia sư: <strong>{lesson.tutorName || tutor?.name || 'Chưa có thông tin gia sư'}</strong></span>
             <span>•</span>
             <span>Học phí: <strong>{sessionFee === null ? 'Chưa có dữ liệu' : `${sessionFee.toLocaleString('vi-VN')} đ`}</strong></span>
           </div>

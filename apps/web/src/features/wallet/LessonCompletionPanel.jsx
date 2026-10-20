@@ -34,7 +34,7 @@ export default function LessonCompletionPanel({lessonId,role='learner',adminDisp
     if(!linked.ok){setError(financialError(linked));return;}
    }
    uploadState.current=null;setVersion(v=>v+1);
-  }catch(e){setError(e instanceof Error?e.message:'Không thể đọc ảnh.');}finally{inFlight.current=false;setBusy(false);}
+  }catch(e){setError(e instanceof DOMException?'Không thể đọc ảnh. Hãy chọn ảnh PNG/JPEG/WebP hợp lệ, tối đa 5 MiB và thử lại.':e instanceof Error?e.message:'Không thể đọc ảnh.');}finally{inFlight.current=false;setBusy(false);}
  };
  const showImage=async id=>{const r=await apiClient(adminDisputeId?`/api/admin/finance/disputes/${adminDisputeId}/evidence/${id}`:`${base}/evidence/${id}`);if(!r.ok)setError(financialError(r));else setImages(prev=>({...prev,[id]:r.data.url}));};
  return <section className="lesson-section-box" aria-label="Xác nhận hoàn thành và minh chứng">
@@ -54,11 +54,13 @@ export default function LessonCompletionPanel({lessonId,role='learner',adminDisp
     <label>Đánh giá việc hoàn thành<textarea required minLength={10} maxLength={2000} value={assessment} onChange={e=>setAssessment(e.target.value)}/></label>
     <label>Điểm chất lượng (không bắt buộc)<select value={rating} onChange={e=>setRating(e.target.value)}><option value="">Chưa chấm điểm</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} sao</option>)}</select></label>
     <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.</label>
-    <Button type="submit" disabled={busy||!confirmed||assessment.trim().length<10}>Xác nhận và giải ngân escrow</Button>
+    <Button type="submit" disabled={busy||!confirmed||assessment.trim().length<10}>Xác nhận hoàn thành</Button>
     <Button type="button" variant="secondary" disabled={busy||assessment.trim().length<10} onClick={()=>mutate('completion-review',{decision:'dispute',assessment,...(rating?{rating:Number(rating)}:{})})}>Phản đối · Khóa escrow</Button>
    </form>}
    {data.assessment&&<p>Đánh giá hoàn thành: {data.assessment.assessment}{data.assessment.rating?` · ${data.assessment.rating} sao`:''}</p>}
+   {data.financialWindow&&<p>Học phí chỉ được đối soát sau cửa sổ tranh chấp 24 giờ kể từ khi toàn bộ lớp kết thúc hợp lệ. {data.financialWindow.disputeDeadline?`Hạn tranh chấp: ${new Date(data.financialWindow.disputeDeadline).toLocaleString('vi-VN')}.`:'Lớp chưa kết thúc; tiền tiếp tục được giữ.'}</p>}
    {role==='learner'&&data.status==='disputed'&&<label>Thêm ảnh phản hồi<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>upload(e.target.files?.[0])}/></label>}
+   {role==='learner'&&data.status==='completion_confirmed'&&data.escrow?.status==='held'&&<form onSubmit={e=>{e.preventDefault();mutate('disputes',{reason:assessment});}}><label>Lý do tranh chấp trong thời hạn xem xét<textarea required minLength={10} maxLength={2000} value={assessment} onChange={e=>setAssessment(e.target.value)}/></label><Button type="submit" disabled={busy}>Mở tranh chấp · Khóa escrow</Button></form>}
    {data.dispute?.decision&&<p>Quyết định Admin: {data.dispute.decision.outcome==='release'?'Giải ngân Tutor':'Hoàn Learner'} — {data.dispute.decision.reason}</p>}
    {['awaiting_learner_confirmation','disputed'].includes(data.status)&&<p>Tiền tiếp tục được giữ khi chưa có quyết định hợp lệ. Không tự động giải ngân nếu Learner chưa phản hồi.</p>}
   </>}

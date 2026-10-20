@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+const op=()=>({operationId:randomUUID()});
+export async function runDepositStaging(r){
+ const {learner,tutor,call,provider,record}=r;
+ const balance=async c=>BigInt((await call(c,'wallet/me',200)).data.data.find(a=>a.currency==='VND').balance_minor);
+ const before=await balance(learner);
+ for(const amountMinor of ['0','-1','1.5','1e5','5000001','999999999999999999'])
+  await call(learner,'payments/intents',400,{...op(),amountMinor,currency:'VND'});
+ await call(learner,'payments/intents',400,{...op(),amountMinor:'100000',currency:'USD'});
+ await call(learner,'payments/intents',400,{operationId:'invalid',amountMinor:'100000',currency:'VND'});
+ await call(learner,'payments/intents',400,{...op(),amountMinor:'100000',currency:'VND',status:'succeeded'});
+ await call(learner,'payments/intents',403,{...op(),amountMinor:'100000',currency:'VND'},{csrf:false});
+ const input={...op(),amountMinor:'100000',currency:'VND'};
+ const duplicates=await Promise.all([call(learner,'payments/intents',201,input),call(learner,'payments/intents',201,input)]);
+ assert.equal(duplicates[0].data.id,duplicates[1].data.id);const deposit=duplicates[0].data;
+ await call(tutor,`payments/${deposit.id}`,404);
+ await call(learner,'payments/intents',409,{...input,amountMinor:'100001'});
+ assert.equal(await balance(learner),before);
+ await provider(deposit,'succeeded',{signature:'0'.repeat(64),expected:401});
+ await provider(deposit,'succeeded',{timestamp:Math.floor(Date.now()/1000-301).toString(),expected:401});
+ await provider(deposit,'succeeded',{amountMinor:'100001',expected:400});
+ const eventId=randomUUID();const events=await Promise.all([provider(deposit,'succeeded',{eventId}),provider(deposit,'succeeded',{eventId})]);
+ assert.ok(events.some(event=>event.data.duplicate));
+ assert.equal(await balance(learner),before+100000n);
+ await provider(deposit,'failed');await provider(deposit,'pending');
+ assert.equal((await call(learner,`payments/${deposit.id}`,200)).data.status,'succeeded');
+ const failed=(await call(learner,'payments/intents',201,{...op(),amountMinor:'100000',currency:'VND'})).data;
+ await provider(failed,'failed');assert.equal(await balance(learner),before+100000n);
+ const [posting]=(await r.db.query("SELECT t.id,count(e.id)::int AS entries,sum(e.amount_minor)::text AS net FROM public.ledger_transactions t JOIN public.ledger_entries e ON e.transaction_id=t.id WHERE t.reference_id=$1 GROUP BY t.id",[deposit.id])).rows;
+ assert.equal(posting.entries,2);assert.equal(posting.net,'0');
+ record('A1: duplicate intent/callback credits once; failed/replayed/unsigned events never create money','PASS',{operationId:input.operationId,paymentId:deposit.id,ledgerTransactionId:posting.id});
+ const first=(await call(learner,'wallet/me/transactions?page=1&limit=1&order=desc',200)).data;
+ const second=(await call(learner,'wallet/me/transactions?page=2&limit=1&order=desc',200)).data;
+ if(first.data.length&&second.data.length)assert.notEqual(first.data[0].transaction_id,second.data[0].transaction_id);
+ await call(learner,'wallet/me/transactions?category=deposits&limit=20&order=desc',200);
+ const detail=(await call(learner,`wallet/me/transactions/${posting.id}`,200)).data;assert.equal(detail.amount_minor,'100000');
+ await call(tutor,`wallet/me/transactions/${posting.id}`,404);
+ await r.integrity('A deposit');
+ return {deposit,failedDeposit:failed,transactionId:posting.id};
+}

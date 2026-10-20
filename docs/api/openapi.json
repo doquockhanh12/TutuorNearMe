@@ -9500,16 +9500,6 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Successful source-contract response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxOperation"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Safe API error 400",
             "content": {
@@ -9626,7 +9616,8 @@
             "csrfToken": []
           }
         ],
-        "description": "STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "description": "STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nLate per-lesson funding is blocked by the pre-match migration (409 PRE_MATCH_FUNDING_REQUIRED). Fund the entire pending direct request instead; acceptance only binds that existing hold.",
+        "deprecated": true
       }
     },
     "/api/wallet/me/escrows/{id}/settle": {
@@ -11941,7 +11932,8 @@
                 "submitted",
                 "selected",
                 "rejected",
-                "withdrawn"
+                "withdrawn",
+                "schedule_conflict"
               ]
             }
           }
@@ -12102,7 +12094,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptClassDto"
+                "$ref": "#/components/schemas/LearnerFundingConsentDto"
               }
             }
           }
@@ -12234,7 +12226,160 @@
             "csrfToken": []
           }
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nD-07: one Tutor pool of arbitrary positive availability intervals. Tutor-created lessons start at selected whole slot start and last offering duration; entire original slot is invalidated on acceptance, with no automatic leftover. Learner class intervals require containment, preserve exact creator times/fee and consume nothing on application. Availability warnings are returned for Tutor review; outside-availability policy remains unresolved."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nRequires operationId UUIDv4 and paymentConsent=true. Entire tuition reservation, lesson creation, exact escrow attribution and acceptance commit atomically. No confirmed booking is committed without full funding.\n\nD-07: one Tutor pool of arbitrary positive availability intervals. Tutor-created lessons start at selected whole slot start and last offering duration; entire original slot is invalidated on acceptance, with no automatic leftover. Learner class intervals require containment, preserve exact creator times/fee and consume nothing on application. Availability warnings are returned for Tutor review; outside-availability policy remains unresolved."
+      }
+    },
+    "/api/requests/{requestId}/fund": {
+      "post": {
+        "operationId": "ClassesController_fundPendingRequest",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundPendingRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestTuitionFunding"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Classes"
+        ],
+        "x-roles": [
+          "learner"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result."
       }
     },
     "/api/requests/{requestId}/accept": {
@@ -12552,7 +12697,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptClassDto"
+                "$ref": "#/components/schemas/LearnerFundingConsentDto"
               }
             }
           }
@@ -12684,7 +12829,7 @@
             "csrfToken": []
           }
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nRequires operationId UUIDv4 and paymentConsent=true. Entire tuition reservation, lesson creation, exact escrow attribution and acceptance commit atomically. No confirmed booking is committed without full funding."
       }
     },
     "/api/classes/{classId}": {
@@ -13197,7 +13342,8 @@
                 "submitted",
                 "selected",
                 "rejected",
-                "withdrawn"
+                "withdrawn",
+                "schedule_conflict"
               ]
             }
           }
@@ -23789,9 +23935,24 @@
         ],
         "additionalProperties": false
       },
-      "AcceptClassDto": {
+      "LearnerFundingConsentDto": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentConsent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "operationId",
+          "paymentConsent"
+        ],
         "additionalProperties": false
       },
       "CreateClassRequestDto": {
@@ -23837,6 +23998,16 @@
           "availabilitySlotIds",
           "format"
         ],
+        "additionalProperties": false
+      },
+      "FundPendingRequestDto": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "AcceptClassDto": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "CreateClassOfferDto": {
@@ -25276,7 +25447,8 @@
               "submitted",
               "selected",
               "rejected",
-              "withdrawn"
+              "withdrawn",
+              "schedule_conflict"
             ]
           }
         },
@@ -28336,6 +28508,53 @@
         ],
         "additionalProperties": false
       },
+      "RequestTuitionFunding": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundingStatus": {
+            "type": "string",
+            "enum": [
+              "unfunded",
+              "reserved",
+              "bound",
+              "refunded",
+              "expired"
+            ]
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact decimal string; never a floating-point amount"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "VND"
+            ]
+          },
+          "sessionCount": {
+            "type": "integer"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "requestId",
+          "fundingStatus",
+          "amountMinor",
+          "currency",
+          "sessionCount",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
       "ConversationStarted": {
         "type": "object",
         "properties": {
@@ -28694,6 +28913,53 @@
                     "additionalProperties": false
                   }
                 },
+                "funding": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "fundingStatus": {
+                      "type": "string",
+                      "enum": [
+                        "unfunded",
+                        "reserved",
+                        "bound",
+                        "refunded",
+                        "expired"
+                      ]
+                    },
+                    "amountMinor": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "description": "Exact decimal string; never a floating-point amount"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "VND"
+                      ]
+                    },
+                    "sessionCount": {
+                      "type": "integer"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "fundingStatus",
+                    "amountMinor",
+                    "currency",
+                    "sessionCount",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                },
                 "availabilityWarnings": {
                   "type": "array",
                   "items": {
@@ -28762,7 +29028,8 @@
                 "request_schedule_slots",
                 "request_subjects",
                 "request_levels",
-                "request_formats"
+                "request_formats",
+                "funding"
               ],
               "additionalProperties": false
             }
@@ -29007,6 +29274,53 @@
               "additionalProperties": false
             }
           },
+          "funding": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "fundingStatus": {
+                "type": "string",
+                "enum": [
+                  "unfunded",
+                  "reserved",
+                  "bound",
+                  "refunded",
+                  "expired"
+                ]
+              },
+              "amountMinor": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "VND"
+                ]
+              },
+              "sessionCount": {
+                "type": "integer"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "required": [
+              "requestId",
+              "fundingStatus",
+              "amountMinor",
+              "currency",
+              "sessionCount",
+              "expiresAt"
+            ],
+            "additionalProperties": false
+          },
           "availabilityWarnings": {
             "type": "array",
             "items": {
@@ -29075,7 +29389,8 @@
           "request_schedule_slots",
           "request_subjects",
           "request_levels",
-          "request_formats"
+          "request_formats",
+          "funding"
         ],
         "additionalProperties": false
       },
@@ -29757,6 +30072,11 @@
                 "pattern": "^-?[0-9]+$",
                 "description": "Exact decimal string; never a floating-point amount"
               },
+              "reservationHeld": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
               "payoutPending": {
                 "type": "string",
                 "pattern": "^-?[0-9]+$",
@@ -29842,6 +30162,7 @@
             },
             "required": [
               "held",
+              "reservationHeld",
               "payoutPending",
               "incoming",
               "earnings",

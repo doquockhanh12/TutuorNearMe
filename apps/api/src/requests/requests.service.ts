@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { dateRange, pagination, pageResult } from '../common/read-api.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -49,6 +49,20 @@ export function participantScope(user: AuthPrincipal): Prisma.tutoring_requestsW
 export class RequestsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async funding(tx: Prisma.TransactionClient, user: AuthPrincipal, rows: SelectedRequest[]) {
+    if(!rows.length)return [];
+    const summaries=await tx.$queryRaw<Array<{id:string;funding:object}>>`
+      SELECT id,tnm_private.request_tuition_summary(id) AS funding
+      FROM public.tutoring_requests WHERE id=ANY(${rows.map(row=>row.id)}::uuid[])`
+      .catch(error=>{throw new ServiceUnavailableException({code:'PAYMENT_DATABASE_CAPABILITY_UNAVAILABLE',message:'Request funding state unavailable'},{cause:error});});
+    const byId=new Map(summaries.map(row=>[row.id,row.funding]));
+    return rows.map(row=>{
+      const funding=byId.get(row.id);
+      if(!funding)throw new ServiceUnavailableException('Request funding state unavailable');
+      return {...present(row,user),funding};
+    });
+  }
+
   async list(user: AuthPrincipal, query: RequestsQueryDto) {
     const q = query.q?.trim().replace(/[\\%_]/g, value => '\\' + value);
     const completed: Prisma.tutoring_requestsWhereInput = { status: 'accepted',
@@ -56,7 +70,9 @@ export class RequestsService {
         some: { status: { not: 'cancelled' } }, none: { status: { notIn: ['completed', 'cancelled'] } },
       },
     };
-    const rows = await this.prisma.tutoring_requests.findMany({
+    return this.prisma.$transaction(async tx=>{
+    await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
+    const rows = await tx.tutoring_requests.findMany({
       where: { ...participantScope(user), ...(query.status ? { status: query.status } : {}), created_at: dateRange(query),
         AND: [
           ...(q ? [{ OR: [
@@ -70,14 +86,18 @@ export class RequestsService {
       },
       select: requestSelect, orderBy: [{ [query.sort]: query.order }, { id: query.order }], ...pagination(query),
     });
-    return pageResult(rows.map(row => present(row, user)), query);
+    return pageResult(await this.funding(tx,user,rows), query);
+    },{isolationLevel:'RepeatableRead',maxWait:5000,timeout:15000});
   }
 
   async detail(user: AuthPrincipal, id: string) {
-    const row = await this.prisma.tutoring_requests.findFirst({
+    return this.prisma.$transaction(async tx=>{
+    await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
+    const row = await tx.tutoring_requests.findFirst({
       where: { id, ...participantScope(user) }, select: requestSelect,
     });
     if (!row) throw new NotFoundException('Request not found');
-    return present(row, user);
+    return (await this.funding(tx,user,[row]))[0];
+    },{isolationLevel:'RepeatableRead',maxWait:5000,timeout:15000});
   }
 }

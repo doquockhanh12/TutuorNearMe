@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createReadTestApp, OTHER_ID, USER_ID, TUTOR_ID, project } from './read-test-app.js';
 
 let h: Awaited<ReturnType<typeof createReadTestApp>>;
-beforeEach(async () => { h = await createReadTestApp(); });
+beforeEach(async () => {
+  h = await createReadTestApp();
+  h.db.$queryRaw.mockResolvedValue([{id:TUTOR_ID,funding:{fundingStatus:'unfunded',amountMinor:'9007199254740993',currency:'VND',sessionCount:0,expiresAt:null}}]);
+});
 afterEach(async () => { await h.app.close(); });
 const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cookie', 'tnm_access_dev=valid');
 

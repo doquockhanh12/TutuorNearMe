@@ -1,6 +1,7 @@
 import { apiClient } from '../../api/client.js';
 import { tutorPages, calendarSlot, offeringView, tutorMutation, retryOperation } from '../../api/tutor.js';
 import { currentWeek, financeView } from '../../api/page.js';
+import { hasRequestFunding } from '../../api/payments.js';
 
 const feeNumber = value => {
   const amount = Number(value);
@@ -88,6 +89,7 @@ export function createTutorActions({ user, refresh, getState }) {
     changeAvailabilityWindow: (from, to) => refresh({ availabilityWindow: { from, to } }),
     decide: async (id, status) => {
       const request = getState().requests.find(item => item.id === id);
+      if (status === 'accepted' && !hasRequestFunding(request)) return 'Người học chưa giữ đủ học phí cho toàn bộ yêu cầu. Chưa thể nhận yêu cầu.';
       if (status === 'accepted' && request?.availabilityWarnings?.length && !window.confirm('Chấp nhận sẽ vô hiệu hóa toàn bộ khung lịch rảnh gốc, kể cả phần dài hơn buổi học. Không tự tạo phần dư. Tiếp tục?')) return 'Chưa xác nhận thay đổi lịch rảnh.';
       const result = await mutate(`requests/${id}/${status === 'accepted' ? 'accept' : 'reject'}`);
       return result.ok ? '' : result.error;

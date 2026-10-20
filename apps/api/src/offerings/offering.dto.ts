@@ -1,6 +1,10 @@
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { WeeklyScheduleDto } from '../classes/dto/weekly-schedule.dto.js';
 
 export class PatchOfferingDto {
+  @ValidateIf((_object, value) => value !== undefined) @ValidateNested() @Type(() => WeeklyScheduleDto)
+  schedule?: WeeklyScheduleDto;
   @ValidateIf((_object, value) => value !== undefined) @IsUUID('all') disciplineId?: string;
   @ValidateIf((_object, value) => value !== undefined) @IsString() @MinLength(2) @MaxLength(180) @Matches(/\S/u) title?: string;
   @ValidateIf((_object, value) => value !== undefined) @IsString() @MaxLength(5000) description?: string;

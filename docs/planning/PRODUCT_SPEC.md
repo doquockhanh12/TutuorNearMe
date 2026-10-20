@@ -1,18 +1,13 @@
-# TutorNearMe — product scope (current)
+# TutorNearMe — định vị sản phẩm
 
-TutorNearMe connects Learners (including parents) with Tutors and provides an Admin moderation workspace. Learner and Tutor each use a dedicated workflow; `parent` is not a separate backend role. See `docs/api/USER_APPROVED_RULES.md` for binding domain rules and `docs/api/DECISIONS_PENDING.md` for unresolved policies.
+TutorNearMe kết nối Learner (bao gồm phụ huynh cùng role `learner`) với Tutor và có khu vực Admin. Các giao diện tại `apps/web`, backend NestJS tại `apps/api`; một số màn hình còn demo.
 
-## Main journeys
-- Learner: register/profile → discover/filter Tutor offerings → inspect Tutor/availability → create fixed-price class or direct request → manage applicants/requests → confirmed lessons → review, messages, notifications, wallet reads.
-- Tutor: register/profile and verification → define offering (discipline, title, education levels, formats, duration, fixed session price) → availability → apply/receive requests → teach and manage lessons → messages, reviews, wallet/payout (provider-gated).
-- Admin: approve/moderate and review; never equate demo UI actions with live privileged backend operations.
+**Nghiệp vụ chuẩn:** [Bản đặc tả API — Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Tài liệu này chỉ mô tả sản phẩm, không giao nhiệm vụ và không có quyền ghi đè quyết định mới của người dùng.
 
-## Implementation boundary
-- Web: `apps/web` React/Vite. Current React implementation is the default layout and interaction reference. Some components still use demo state.
-- Backend: `apps/api` NestJS/Prisma. Validate each frontend flow against actual API/OpenAPI; do not infer real business state from demo UI.
-- Mobile: `apps/mobile` identity capture; production verification remains dependent on a trusted provider.
-- Learner UI uses the current user-approved Stitch direction; preserve its current indigo/lavender appearance. Other roles use their current styling and `DESIGN.md`. No historical design tools/references.
-- Price/schedules are creator-fixed. **D-07:** Tutor has one shared availability pool for all offerings, each manually timed slot; offering price/duration specific to class. Tutor-created confirmed lesson begins at original free-slot start; Learner-created exact session keeps Learner time/price and at confirmation invalidates any overlapping Tutor free slot. No automatic residual free slots; never overwrite confirmed lessons. No negotiation, fake deposits, financial settlement or client-granted identity/approval.
-- Geographic radius filter remains blocked; do not manufacture user addresses/coordinates.
+- Learner: tìm Offering, xem hồ sơ Tutor, đăng Class Post, gửi yêu cầu, quản lý lịch Lesson, học phí/ví, đánh giá và tin nhắn.
+- Tutor: quản lý hồ sơ/Offering độc lập, tìm lớp và nhận lớp, lịch đã xác nhận, check-in/out, thu nhập và danh hiệu.
+- Admin: quản lý tài khoản, lớp, kiểm duyệt, báo cáo, kháng cáo, tranh chấp và audit.
+- Không dùng lịch rảnh chung của Tutor để chi phối nhiều Offering. Chỉ Lesson xác nhận mới chiếm lịch. Ký quỹ, bảo mật và xác minh thực tế nằm ở backend.
+- KYC/CCCD là phạm vi độc lập, không triển khai nếu người dùng không yêu cầu. Không suy trạng thái API thật từ mock UI.
 
-Read the relevant component/service and its tests before editing; do not use this summary to override live schema or approved decisions.
+Đối chiếu mã nguồn, dữ liệu và môi trường trước khi kết luận đã triển khai.

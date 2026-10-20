@@ -1,3 +1,5 @@
+> **ARCHIVED / NOT ACTIVE — 2026-10-20.** Không phải prompt cho Codex, không được tự chạy tác vụ cũ. Quy tắc nghiệp vụ hiện hành: [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) và chỉ thị người dùng mới nhất. Những quy tắc lịch rảnh chung, payment policy cũ và các yêu cầu milestone cũ không có hiệu lực khi mâu thuẫn; giữ phần sau để truy vết lịch sử.
+
 # Production API remediation — 14 Oct 2026
 
 Implemented and automatically verified locally against D-07 and the existing fixed-tuition/identity contracts. **Not production-ready or deployed.** This batch preserves earlier dirty changes, does not edit frontend/mobile/Admin, and performs no commit, push, Cloud migration or deployment.

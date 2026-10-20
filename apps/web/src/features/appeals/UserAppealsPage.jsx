@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LogOut,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { isApiMode } from '../../api/mode.js';
+import { createAppeal as createAppealApi, loadAppeals, respondToAppeal } from '../../api/appeals.js';
 import { appealLabels, appealTones, appealReasons, issueTargetId, selectAppeals } from '../domain/appeals.js';
 import { defaultDestination } from '../auth/authUtils.js';
 import LearnerHeader from '../learner/LearnerHeader.jsx';
@@ -82,12 +84,32 @@ function AppealAccess() {
 export default function UserAppealsPage() {
   const { user, logout } = useDemoAuth();
   const domain = useDemoDomain();
+  const apiMode = isApiMode();
   const [feedback, setFeedback] = useState('');
   const [responseId, setResponseId] = useState(null);
   const [filterTab, setFilterTab] = useState('all');
+  const [apiState, setApiState] = useState({ loading: false, error: '', appeals: [], issues: [] });
+  const refreshApi = useCallback(async () => {
+    setApiState(current => ({ ...current, loading: true, error: '' }));
+    const result = await loadAppeals();
+    setApiState(result.ok ? { loading: false, error: '', appeals: result.appeals, issues: result.issues }
+      : current => ({ ...current, loading: false, error: result.error }));
+    return result;
+  }, []);
+  useEffect(() => {
+    if (!apiMode || !user || !['learner', 'tutor'].includes(user.role)) return undefined;
+    let active = true;
+    setApiState(current => ({ ...current, loading: true, error: '' }));
+    loadAppeals().then(result => {
+      if (!active) return;
+      setApiState(result.ok ? { loading: false, error: '', appeals: result.appeals, issues: result.issues }
+        : current => ({ ...current, loading: false, error: result.error }));
+    }).catch(error => { if (active) setApiState(current => ({ ...current, loading: false, error: error.message })); });
+    return () => { active = false; };
+  }, [apiMode, user?.id, user?.role]);
 
-  const issues = domain.issues.filter(i => issueTargetId(domain, i) === user?.id);
-  const appeals = selectAppeals(domain, user);
+  const issues = apiMode ? apiState.issues : domain.issues.filter(i => issueTargetId(domain, i) === user?.id);
+  const appeals = apiMode ? apiState.appeals : selectAppeals(domain, user);
 
   const pendingCount = appeals.filter(a => ['pending', 'in_review'].includes(a.status)).length;
   const resolvedCount = appeals.filter(a => ['accepted', 'rejected'].includes(a.status)).length;
@@ -117,7 +139,7 @@ export default function UserAppealsPage() {
       )}
 
       {!user ? (
-        <AppealAccess />
+        apiMode ? <p className="appeal-notice" role="status">Đăng nhập bằng tài khoản đã xác thực để xem và gửi kháng cáo. Tài khoản bị khóa cần quy trình truy cập kháng cáo riêng.</p> : <AppealAccess />
       ) : user.role === 'admin' ? (
         <div style={{ padding: '32px 0' }}>
           <Link to="/admin/appeals" className="button button--primary">
@@ -175,14 +197,20 @@ export default function UserAppealsPage() {
 
           {/* 2-Column Working Area */}
           <div className="appeal-page-grid">
-            <AppealForm
-              issues={issues}
-              onSubmit={values => {
+            {apiMode && apiState.loading && <p role="status">Đang tải kháng cáo…</p>}
+            {apiMode && apiState.error && <p role="alert" className="appeal-error">{apiState.error}</p>}
+            <AppealForm issues={issues} allowFiles={!apiMode} onSubmit={async values => {
+              if (!apiMode) {
                 const result = domain.createAppeal(values);
                 if (result.id) setFeedback(`Đã gửi kháng cáo ${result.id}.`);
                 return result;
-              }}
-            />
+              }
+              const result = await createAppealApi(values);
+              if (!result.ok) return { error: result.error };
+              setFeedback(`Đã gửi kháng cáo ${result.data.id}.`);
+              await refreshApi();
+              return {};
+            }} />
 
             <section className="appeal-history">
               <div className="appeal-history-top">
@@ -283,7 +311,7 @@ export default function UserAppealsPage() {
                       </div>
                     )}
 
-                    {['pending', 'in_review'].includes(a.status) && (
+                    {['pending', 'in_review'].includes(a.status) && !(apiMode && a.responses.some(r => r.accountId === user?.id)) && (
                       <div style={{ marginTop: '14px' }}>
                         <Button
                           variant="secondary"
@@ -293,19 +321,25 @@ export default function UserAppealsPage() {
                         </Button>
                       </div>
                     )}
+                    {apiMode && a.responses.some(r => r.accountId === user?.id) && <p className="appeal-field-hint">Bạn đã gửi phản hồi cho hồ sơ này.</p>}
 
                     {responseId === a.id && (
                       <div className="appeal-response-form-wrap">
                         <AppealForm
                           response
-                          onSubmit={values => {
-                            const result = domain.submitAppealEvidence(a.id, values);
-                            if (!result?.error) {
-                              setFeedback(`Đã bổ sung giải trình cho ${a.id}.`);
-                              setResponseId(null);
+                          onSubmit={async values => {
+                            if (!apiMode) {
+                              const result = domain.submitAppealEvidence(a.id, values);
+                              if (!result?.error) { setFeedback(`Đã bổ sung giải trình cho ${a.id}.`); setResponseId(null); }
+                              return result || {};
                             }
-                            return result || {};
+                            const result = await respondToAppeal(a.id, values);
+                            if (!result.ok) return { error: result.error };
+                            setFeedback(`Đã bổ sung giải trình cho ${a.id}.`); setResponseId(null);
+                            await refreshApi();
+                            return {};
                           }}
+                          allowFiles={!apiMode}
                         />
                       </div>
                     )}

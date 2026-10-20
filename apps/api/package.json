@@ -20,13 +20,7 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "openapi:export": "npm run build && node test/export-openapi.mjs",
-    "test:local:up": "node test/local-persistent/cli.mjs up",
-    "test:local:seed": "node test/local-persistent/cli.mjs seed",
-    "test:local:verify": "node test/local-persistent/cli.mjs verify",
-    "test:local:security": "node test/local-persistent/cli.mjs security",
-    "test:local:down": "node test/local-persistent/cli.mjs down",
-    "test:local:start": "node test/local-persistent/cli.mjs start"
+    "openapi:export": "npm run build && node test/export-openapi.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

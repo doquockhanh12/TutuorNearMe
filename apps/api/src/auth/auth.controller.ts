@@ -96,7 +96,7 @@ export class AuthController {
       return await this.establishSession(tokens, response);
     } catch (error) {
       // A password grant created this new session, unlike a refresh of an existing device.
-      this.cookies.clearSession(response);
+      this.cookies.clearSession(response); 
       try {
         if ((await this.sessions.revokeSessionWithOutcome(tokens.accessToken)).status !== 'confirmed') {
           throw new ServiceUnavailableException('Session cleanup not confirmed');

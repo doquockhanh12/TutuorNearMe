@@ -24,7 +24,10 @@ function harness() {
     commercial_offers: { findFirst: vi.fn(async (): Promise<{ id: string } | null> => null) },
     escrows: { findFirst: vi.fn(async (): Promise<{ id: string } | null> => null) },
     class_posts: {
-      update: vi.fn(async () => ({ id: CLASS_ID, status: 'cancelled' })),
+      update: vi.fn(async () => {
+        listing.status = 'cancelled';
+        return { id: CLASS_ID, status: 'cancelled' };
+      }),
     },
   };
   const db = {
@@ -55,7 +58,8 @@ describe('Learner class listing cancellation', () => {
       select: { id: true, status: true },
     });
     expect(h.db.$transaction).toHaveBeenCalledTimes(1);
-    expect(h.tx.$queryRaw.mock.calls[0][0].join('')).toContain('FOR UPDATE');
+    expect(h.tx.$queryRaw.mock.calls[1][0].join('')).toContain('public.class_posts');
+    expect(h.tx.$queryRaw.mock.calls[1][0].join('')).toContain('FOR UPDATE');
   });
 
   it('returns 404 when the class is missing or owned by someone else', async () => {
@@ -71,6 +75,17 @@ describe('Learner class listing cancellation', () => {
     await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).resolves.toEqual({ id: CLASS_ID, status: 'cancelled' });
     expect(h.tx.class_applications.updateMany).not.toHaveBeenCalled();
     expect(h.tx.class_posts.update).not.toHaveBeenCalled();
+  });
+
+  it('does not repeat the terminal transition when cancellation is replayed', async () => {
+    const result = { id: CLASS_ID, status: 'cancelled' };
+    await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).resolves.toEqual(result);
+    await expect(h.service.cancelOwnClass(USER_ID, CLASS_ID)).resolves.toEqual(result);
+
+    expect(h.tx.class_posts.update).toHaveBeenCalledTimes(1);
+    expect(h.tx.class_applications.updateMany).toHaveBeenCalledTimes(1);
+    expect(h.tx.tutoring_requests.findFirst).toHaveBeenCalledTimes(1);
+    expect(h.tx.escrows.findFirst).toHaveBeenCalledTimes(1);
   });
 
   it.each(['matched', 'closed', 'expired', 'awaiting_deposit'])('rejects status %s', async (status) => {

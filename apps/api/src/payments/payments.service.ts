@@ -1,4 +1,4 @@
-import { BadRequestException,ConflictException,ForbiddenException,HttpException,Injectable,NotFoundException,OnModuleDestroy,OnModuleInit,ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException,ConflictException,ForbiddenException,HttpException,Injectable,Logger,NotFoundException,OnModuleDestroy,OnModuleInit,ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -16,6 +16,9 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private readonly key:Buffer;
   private readonly callbackPort:number;
   private timer?:ReturnType<typeof setInterval>;private processing=false;
+  private expiryTimer?:ReturnType<typeof setInterval>;private expiring=false;
+  private settlementTimer?:ReturnType<typeof setInterval>;private settling=false;
+  private readonly logger=new Logger(PaymentsService.name);
   constructor(private readonly prisma:PrismaService,private readonly config:ConfigService){
     this.enabled=sandboxEnvironment(config.get('NODE_ENV'),config.get('SUPABASE_URL'),config.get('DATABASE_URL'));
     this.key=providerKey(config.getOrThrow<string>('CSRF_HMAC_KEY'));
@@ -28,11 +31,19 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     try{return await work();}catch(error){
       if(error instanceof HttpException)throw error;
       const code=databaseErrorCode(error);
+      if(code==='P2028')throw new ServiceUnavailableException({code:'PAYMENT_TRANSACTION_UNAVAILABLE',message:'Financial transaction outcome is not confirmed; reload before retrying'},{cause:error});
       if(code==='TF001')throw new BadRequestException({code:'INVALID_FINANCIAL_INPUT',message:'Invalid financial input'});
       if(code==='TF002')throw new ForbiddenException({code:'FINANCIAL_ELIGIBILITY_REQUIRED',message:'Account is not eligible for this sandbox operation'});
       if(code==='TF003')throw new NotFoundException('Financial operation not found');
       if(code==='TF005')throw new ConflictException({code:'INSUFFICIENT_BALANCE',message:'Insufficient available balance'});
       if(code==='TF007')throw new ConflictException({code:'INSUFFICIENT_CONFIRMED_EARNINGS',message:'Insufficient confirmed teaching earnings'});
+      // The pre-match funding migration rejects legacy late holds; older databases keep their existing behavior.
+      if(code==='TF008')throw new ConflictException({code:'PRE_MATCH_FUNDING_REQUIRED',message:'The entire request fee must be reserved before matching; reload the request funding state'});
+      if(code==='TF009')throw new ConflictException({code:'FUNDING_EXPIRED',message:'Request funding has expired; reload the request before continuing'});
+      if(code==='TF010')throw new ConflictException({code:'INVALID_REQUEST_STATE',message:'The request cannot be funded or matched in its current state'});
+      if(code==='TF011')throw new ConflictException({code:'LESSON_FUNDING_REQUIRED',message:'The lesson requires a valid full-fee escrow'});
+      if(code==='TF012')throw new ConflictException({code:'DISPUTE_NOT_ALLOWED',message:'A financial dispute requires a valid held escrow'});
+      if(code==='TF013')throw new ConflictException({code:'DISPUTE_WINDOW_CLOSED',message:'The class dispute window has closed'});
       if(['TF004','23505','40001','40P01','P2034'].includes(code??''))throw new ConflictException({code:'FINANCIAL_STATE_CONFLICT',message:'Financial state changed or operation already exists'});
       if(['TF006','42501','42883','42P01'].includes(code??''))throw new ServiceUnavailableException({code:'PAYMENT_DATABASE_CAPABILITY_UNAVAILABLE',message:'Sandbox database capabilities are unavailable'},{cause:error});
       throw error;
@@ -80,19 +91,25 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
       if(!row)throw new NotFoundException('Financial operation not found');return row;
     }));
   }
-  async summary(userId:string){
+  async summary(userId:string,transaction?:Prisma.TransactionClient){
     if(!this.enabled)return null;
-    return this.run(()=>this.prisma.$transaction(async tx=>{
+    const read=async(tx:Prisma.TransactionClient)=>{
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
       const [row]=await tx.$queryRaw<Array<{held:string;payoutPending:string;incoming:string}>>`
         SELECT COALESCE(sum(amount_minor) FILTER(WHERE kind='escrow' AND status IN ('held','disputed') AND owner_user_id=${userId}::uuid),0)::text AS held,
-          COALESCE(sum(amount_minor) FILTER(WHERE kind='payout' AND status='pending'),0)::text AS "payoutPending",
+          COALESCE(sum(amount_minor) FILTER(WHERE kind='payout' AND status='pending' AND owner_user_id=${userId}::uuid),0)::text AS "payoutPending",
           COALESCE(sum(amount_minor) FILTER(WHERE kind='escrow' AND status IN ('held','disputed') AND beneficiary_user_id=${userId}::uuid),0)::text AS incoming
-        FROM tnm_private.wallet_sandbox_operations`;
+        FROM tnm_private.wallet_sandbox_operations
+        WHERE owner_user_id=${userId}::uuid OR (kind='escrow' AND beneficiary_user_id=${userId}::uuid)`;
+      const [reservation]=await tx.$queryRaw<Array<{held:string}>>`SELECT tnm_private.request_tuition_balance(${userId}::uuid) AS held`;
+      if(!reservation||!/^\d+$/.test(reservation.held))throw new ServiceUnavailableException('Request reservation balance unavailable');
       const [actor]=await tx.$queryRaw<Array<{role:string}>>`SELECT role FROM public.users WHERE id=${userId}::uuid`;
       const earnings=actor?.role==='tutor'?(await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.tutor_earnings(${userId}::uuid) AS data`)[0].data:null;
-      return {...row,earnings,enabled:true,provider:'staging_sandbox',warning:'TEST MONEY — NO REAL VALUE'};
-    }));
+      return {...row,held:(BigInt(row.held)+BigInt(reservation.held)).toString(),reservationHeld:reservation.held,
+        earnings,enabled:true,provider:'staging_sandbox',warning:'TEST MONEY — NO REAL VALUE'};
+    };
+    // Reuse the wallet read snapshot; standalone summaries also keep earnings consistent.
+    return this.run(()=>transaction?read(transaction):this.prisma.$transaction(read,{isolationLevel:'RepeatableRead'}));
   }
   async earnings(userId:string,q:PageQueryDto){this.assertEnabled();const range=dateRange(q);return this.run(()=>this.prisma.$transaction(async tx=>{
     await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
@@ -131,8 +148,34 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     if(this.enabled&&this.config.get('PAYMENTS_SANDBOX_AUTOPROCESS')==='on'){
       this.timer=setInterval(()=>void this.deliverPending(),2500);this.timer.unref();
     }
+    // Expiry must not depend on incoming API calls or the optional provider-delivery worker.
+    if(this.enabled){
+      this.expiryTimer=setInterval(()=>void this.expireReservations(),60000);this.expiryTimer.unref();
+      this.settlementTimer=setInterval(()=>void this.settleDueLessons(),60000);this.settlementTimer.unref();
+    }
   }
-  onModuleDestroy(){if(this.timer)clearInterval(this.timer);}
+  onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.expiryTimer)clearInterval(this.expiryTimer);if(this.settlementTimer)clearInterval(this.settlementTimer);}
+  private async settleDueLessons(){
+    if(this.settling)return;this.settling=true;
+    try{
+      await this.run(()=>this.prisma.$transaction(async tx=>{
+        await tx.$queryRaw`SELECT tnm_private.finalize_due_lesson_escrows(20)`;
+      },{maxWait:5000,timeout:15000}));
+    }catch{
+      this.logger.error('Lesson financial closeout failed; held escrows remain queued for retry');
+    }finally{this.settling=false;}
+  }
+  private async expireReservations(){
+    if(this.expiring)return;this.expiring=true;
+    try{
+      await this.run(()=>this.prisma.$transaction(async tx=>{
+        await tx.$queryRaw`SELECT tnm_private.expire_request_tuitions(100)`;
+      },{maxWait:5000,timeout:15000}));
+    }catch{
+      // Do not log database errors, financial identifiers or credentials.
+      this.logger.error('Request tuition expiry batch failed; durable reservations remain queued for retry');
+    }finally{this.expiring=false;}
+  }
   private async deliverPending(){
     if(this.processing)return;this.processing=true;
     try{

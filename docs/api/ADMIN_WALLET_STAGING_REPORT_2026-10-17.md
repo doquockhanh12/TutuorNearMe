@@ -1,3 +1,5 @@
+> **HISTORICAL EVIDENCE ONLY.** Không giao nhiệm vụ cho agent. Yêu cầu hiện tại và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) ưu tiên. Các gate và trạng thái ở thời điểm kiểm thử bên dưới không đại diện cho kiến trúc nghiệp vụ mới hay chứng nhận Production; tránh hồi sinh D-07 Tutor shared availability.
+
 # Admin / Wallet — implementation and Staging evidence, 17/10/2026
 
 **Chưa đạt tiêu chí hoàn tất/production-ready.** Đã triển khai source và kết nối giao diện Admin ở API mode. HTTP thật với tài khoản role `admin` trên Staging: **25 PASS, 10 BLOCKED, 0 FAIL** trong 35 kiểm tra. Trong 10 BLOCKED có 8 request thật trả 503 và 2 request chi tiết không gọi được vì danh sách cha bị chặn. Không coi source, OpenAPI hoặc unit test là bằng chứng endpoint chạy trên Staging.

@@ -3,7 +3,7 @@ import { Send, FileCheck } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT } from '../domain/appeals.js';
 
-export default function AppealForm({ issues = [], onSubmit, response = false }) {
+export default function AppealForm({ issues = [], onSubmit, response = false, allowFiles = true }) {
   const [issueId, setIssueId] = useState('');
   const [reason, setReason] = useState('misunderstanding');
   const [content, setContent] = useState('');
@@ -13,6 +13,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false }) 
   const [truthful, setTruthful] = useState(false);
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const readFiles = async event => {
     const selected = [...event.target.files];
@@ -50,24 +51,21 @@ export default function AppealForm({ issues = [], onSubmit, response = false }) 
     }
   };
 
-  const submit = event => {
+  const submit = async event => {
     event.preventDefault();
     const evidence = [
       ...files.map(file => ({ ...file, description })),
       ...(url.trim() ? [{ kind: 'link', url: url.trim(), description }] : [])
     ];
-    const result = onSubmit({ issueId, reason, content, evidence, truthful });
-    if (result.error) {
-      setError(result.error);
-    } else {
-      setError('');
-      setContent('');
-      setUrl('');
-      setDescription('');
-      setFiles([]);
-      setTruthful(false);
-      event.target.reset();
-    }
+    setSubmitting(true);
+    try {
+      const result = await onSubmit({ issueId, reason, content, evidence, truthful });
+      if (result?.error) setError(result.error);
+      else {
+        setError(''); setContent(''); setUrl(''); setDescription(''); setFiles([]); setTruthful(false); event.target.reset();
+      }
+    } catch (failure) { setError(failure.message || 'Không gửi được kháng cáo.'); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -128,7 +126,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false }) 
 
       <fieldset className="appeal-fieldset">
         <legend>Bằng chứng bắt buộc</legend>
-        <p>Cung cấp liên kết hoặc tải ảnh/PDF. Tối đa 3 bằng chứng; tệp ≤ 500 KB, tổng tệp ≤ 1 MB trong bản demo.</p>
+        <p>{allowFiles ? 'Cung cấp liên kết hoặc tải ảnh/PDF. Tối đa 3 bằng chứng; tệp ≤ 500 KB, tổng tệp ≤ 1 MB trong bản demo.' : 'API hiện nhận liên kết bằng chứng. Tải ảnh/PDF chưa được hỗ trợ.'}</p>
 
         <label>
           {response ? 'Liên kết bằng chứng phản hồi' : 'Liên kết bằng chứng'}
@@ -137,10 +135,11 @@ export default function AppealForm({ issues = [], onSubmit, response = false }) 
             value={url}
             onChange={e => setUrl(e.target.value)}
             placeholder="https://..."
+            required={!allowFiles}
           />
         </label>
 
-        <label className="appeal-file-field">
+        {allowFiles && <label className="appeal-file-field">
           Tệp bằng chứng
           <input
             type="file"
@@ -148,9 +147,9 @@ export default function AppealForm({ issues = [], onSubmit, response = false }) 
             multiple
             onChange={readFiles}
           />
-        </label>
+        </label>}
 
-        {files.length > 0 && (
+        {allowFiles && files.length > 0 && (
           <div className="appeal-files-chips">
             {files.map(f => (
               <span key={f.name} className="appeal-file-chip">
@@ -193,9 +192,9 @@ export default function AppealForm({ issues = [], onSubmit, response = false }) 
 
       <Button
         type="submit"
-        disabled={reading || (!response && !issues.length)}
+          disabled={reading || submitting || (!response && !issues.length)}
       >
-        {reading ? 'Đang đọc bằng chứng...' : response ? 'Gửi phản hồi' : 'Gửi kháng cáo'}
+        {reading ? 'Đang đọc bằng chứng...' : submitting ? 'Đang gửi...' : response ? 'Gửi phản hồi' : 'Gửi kháng cáo'}
       </Button>
     </form>
   );

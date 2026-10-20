@@ -1,13 +1,7 @@
-# TutorNearMe API
+# TutorNearMe API — local commands
 
-NestJS 12 + Prisma 7 + PostgreSQL/Supabase Auth; API source: `src/`, DB model: `prisma/schema.prisma`, authoritative SQL history: `../../supabase/migrations/`.
+Backend: `src/`; Prisma: `prisma/schema.prisma`; SQL: `../../supabase/migrations/`.
 
-## Commands (from `apps/api`)
-- `npm run start:dev` — local API
-- `npm run build` — build
-- `npm run lint` — oxlint
-- `npm test` — Vitest unit/HTTP
-- `npm run test:e2e` — configured E2E (may require local DB)
-- `npm run openapi:export` — rebuild API contract
+`npm run build`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run openapi:export` (có thể cần môi trường riêng).
 
-Start with `../../AGENTS.md` plus only relevant heading of `../../docs/api/USER_APPROVED_RULES.md` (Scheduling D-07). Multiagent orchestrator only: `../../docs/api/AGENT_SCOPES.md`. Consult `DECISIONS_PENDING.md` only for blockers. Do **not** read `DESIGN.md` for backend. Inspect migration drift and environment prerequisites before any database writes. Local PASS is not live Cloud validation. No Cloud push, provider activation or deploy without explicit approval and backup/recovery checks.
+Yêu cầu người dùng + [API Spec](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) là chuẩn. Kế thừa `../../AGENTS.md`. Không tự đọc tất cả báo cáo lịch sử hoặc `openapi.json` toàn bộ; tìm route, controller và test có liên quan. Không xem unit PASS là staging/production PASS.

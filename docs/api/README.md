@@ -1,11 +1,12 @@
-# TutorNearMe API — concise index
+# API documentation — navigation only
 
-## Phase 1–2 current contract
+**Nghiệp vụ:** [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). **Nhiệm vụ:** prompt hiện tại. **Guardrails:** `../../AGENTS.md`. Không tự đọc toàn bộ tài liệu được liệt kê ở đây.
 
-Phase 1–2 source now includes offering drafts and per-offering catalog/discovery, conversation initiation/fixed invitations, private Tutor notes and user-approved nonfinancial completion. Current source contract is the generated inventory/OpenAPI, not an earlier report. [Current contract and exact verification](PHASE12_IMPLEMENTATION_REPORT_2026-10-13.md). Source presence does not imply Cloud/live completion.
+- `apps/api/src`, Prisma schema, SQL migrations và frontend: **hiện trạng implementation**, chỉ đọc file/đoạn liên quan.
+- `openapi.json`: generated snapshot lớn; tra **operation cụ thể**, không nạp toàn file vào context; khi cần đối chiếu phải tái tạo từ source.
+- `API_CONVENTIONS.md`, `RBAC_MATRIX.md`, `DATABASE_MAPPING.md`: chỉ xem khi nghiệp vụ có liên quan đến transport, quyền, schema.
+- `DECISIONS_PENDING.md`: chỉ đọc nếu đặc tả thực sự chưa quyết định một dependency.
+- `*REPORT*.md`, `*STAGING*.md`, `*PHASE*.md`, `*REMEDIATION*.md`: bằng chứng cũ, không phải task hoặc chính sách; mở đúng báo cáo khi điều tra.
+- Việc không còn các danh mục API Markdown cũ **không có nghĩa endpoint đã mất**: lấy source/OpenAPI/tests làm nguồn thực tế.
 
-The API is implemented in `apps/api/src` (NestJS/Prisma). `docs/api/openapi.json` and `docs/api/PRODUCTION_ENDPOINT_INVENTORY.md` describe source operations. **Source presence and local PASS are not production deployment.**
-
-**Token-efficient API agent flow:** `AGENTS.md` → only relevant D-07/other rule heading in `USER_APPROVED_RULES.md` → affected controller/service/DTO/tests. `DECISIONS_PENDING.md` only when blocked by policy; `DATABASE_MAPPING.md` only when data mapping is involved. Multiagent orchestrator reads `AGENT_SCOPES.md`; workers receive exact allowed files. Backend agents never need `DESIGN.md`.
-
-Additional evidence: `docs/api/PRODUCTION_API_REPORT_2026-10-13.md` is dated local test/report evidence. Other module notes and historic reports are **reference only**, not an instruction to read all of them or proof of today's state. Resolve discrepancies from source, migration history and actual tests. Cloud schema/migration operations require separate verification and explicit approval; no blind push.
+Bảo vệ dữ liệu và không tự nhận đã kiểm thử/production từ tài liệu lịch sử.

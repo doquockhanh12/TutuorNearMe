@@ -36,4 +36,15 @@ export class TutorDiscoveryController {
   ) {
     return this.discovery.availability(tutorId, new Date(query.from), new Date(query.to));
   }
+
+  @Get(':tutorId/offerings/:offeringId')
+  @UseGuards(IdentityVerificationGuard)
+  @Header('Cache-Control', 'private, no-store')
+  offeringDetail(
+    @Param('tutorId', new ParseUUIDPipe({ version: 'all' })) tutorId: string,
+    @Param('offeringId', new ParseUUIDPipe({ version: 'all' })) offeringId: string,
+    @Query() _query: NoQueryDto,
+  ) {
+    return this.discovery.offeringDetail(tutorId, offeringId);
+  }
 }

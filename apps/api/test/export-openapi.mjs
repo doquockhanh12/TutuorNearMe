@@ -70,6 +70,12 @@ try {
       path.includes('applications')&&method==='post'&&!/accept|reject|withdraw/.test(path)?'Creation requires UUIDv4 operationId; actor/key/path/payload replay atomically.':''
     ].filter(Boolean).join('\n\n');
     if(path.endsWith('/settle')){operation.deprecated=true;operation.description+='\nDirect Tutor settlement is disabled: 403 LEARNER_CONFIRMATION_REQUIRED.';delete operation.responses['201'];delete operation.responses['200'];}
+    if(path==='/api/wallet/me/escrows'&&method==='post'){
+      operation.deprecated=true;operation.description+='\nLate per-lesson funding is blocked by the pre-match migration (409 PRE_MATCH_FUNDING_REQUIRED). Fund the entire pending direct request instead; acceptance only binds that existing hold.';
+      delete operation.responses['201'];delete operation.responses['200'];
+    }
+    if(path==='/api/requests/{requestId}/fund')operation.description+='\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result.';
+    if(operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')operation.description+='\nRequires operationId UUIDv4 and paymentConsent=true. Entire tuition reservation, lesson creation, exact escrow attribution and acceptance commit atomically. No confirmed booking is committed without full funding.';
     if(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes'))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
     operation.responses??={};
     if(operation.operationId==='TutorsController_patchOwnSubject') {
@@ -87,6 +93,8 @@ try {
     if(path.endsWith('/content')&&path.includes('/evidence/'))operation.requestBody={required:true,content:{'multipart/form-data':{schema:{type:'object',required:['file'],additionalProperties:false,properties:{file:{type:'string',format:'binary',description:'RGB/RGBA non-interlaced PNG, at most 5 MiB and 4 million pixels; actual bytes validated.'}}}}}};
   }
   for(const schema of Object.values(document.components.schemas))if(schema.type==='object'&&schema.properties)schema.additionalProperties=false;
+  if(document.components.schemas.LearnerFundingConsentDto?.properties?.paymentConsent)
+    document.components.schemas.LearnerFundingConsentDto.properties.paymentConsent={type:'boolean',enum:[true]};
   addResponseContracts(document);
   const output=new URL('../../../docs/api/openapi.json',import.meta.url);
   mkdirSync(new URL('../../../docs/api/',import.meta.url),{recursive:true});
@@ -97,6 +105,6 @@ try {
     rows.push(`| \`${method.toUpperCase()} ${path}\` | \`${operation.operationId}\` | ${(operation['x-roles']||[]).join(', ')||'See controller/guards'} | Source contract only; runtime evidence recorded separately |`);
   }
   writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
-    `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. See [Wallet Staging completion report](WALLET_STAGING_COMPLETION_REPORT.md) and [Admin Staging report](ADMIN_WALLET_STAGING_REPORT_2026-10-17.md) for separate scoped runtime evidence. Other modules were not reverified by those smoke runs.\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
+    `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Current pre-match funding implementation and pending database gates: [P0/P1 report](PRE_MATCH_FUNDING_IMPLEMENTATION_REPORT.md). Historical evidence: [Wallet Staging completion report](WALLET_STAGING_COMPLETION_REPORT.md) and [Admin Staging report](ADMIN_WALLET_STAGING_REPORT_2026-10-17.md). Other modules were not reverified by those smoke runs.\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
   console.log(`OpenAPI exported: ${operations} operations, ${Object.keys(document.components.schemas).length} schemas; ${fileURLToPath(output)}`);
 } finally {await app.close();}

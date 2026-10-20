@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowRight, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/Button.jsx';
@@ -36,10 +36,10 @@ export const CATEGORY_OPTIONS = [
 
 export default function LearnerSearch() {
   const tutors = useScheduledTutors();
-  const { subjects, educationLevels = [], setListQuery, listMeta = {} } = useDemoDomain();
+  const { subjects, educationLevels = [], setListQuery, listMeta = {}, loading } = useDemoDomain();
   const apiMode = isApiMode();
   const [page, setPage] = useState(1);
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [selectedSubjects, setSubjects] = useState([]);
@@ -53,20 +53,20 @@ export default function LearnerSearch() {
   const filterRef = useDialogFocus(() => setFiltersOpen(false), filtersOpen);
   const subjectOptions = ['Tất cả môn', ...subjects.filter(item => item.isActive !== false).map(item => item.name)];
   const levelOptions = ['Tất cả cấp độ', ...(apiMode ? educationLevels.map(level => level.name) : new Set(tutors.flatMap(tutor => tutor.levels || [])))];
-  useEffect(() => {
-    if (!apiMode) return undefined;
-    const timer = setTimeout(() => setDebouncedQuery(query), 300);
-    return () => clearTimeout(timer);
-  }, [query, apiMode]);
-  const serverQueryKey = JSON.stringify(tutorSearchQuery({ query: debouncedQuery, category, selectedSubjects, levels, format, maxPrice, sortBy }, { subjects, educationLevels }));
-  useEffect(() => {
+  const submitSearch = event => {
+    event.preventDefault();
+    document.getElementById('ket-qua')?.focus();
     if (!apiMode) return;
+    const nextQuery = tutorSearchQuery({ query, category, selectedSubjects, levels, format, maxPrice, sortBy }, { subjects, educationLevels });
     setPage(1);
-    setListQuery('tutors', JSON.parse(serverQueryKey));
-  }, [apiMode, serverQueryKey, setListQuery]);
+    setSubmittedQuery(nextQuery);
+    setListQuery('tutors', nextQuery);
+  };
   const changePage = next => {
+    const nextQuery = { ...submittedQuery, page: next };
     setPage(next);
-    setListQuery('tutors', { ...JSON.parse(serverQueryKey), page: next });
+    setSubmittedQuery(nextQuery);
+    setListQuery('tutors', nextQuery);
   };
   const tutorMeta = listMeta.tutors || { page, hasMore: false };
   const results = useMemo(() => {
@@ -127,7 +127,7 @@ export default function LearnerSearch() {
   return <div className="public-page public-page--learner learner-page learner-search-page learner-stitch density-comfortable">
     <LearnerHeader stitch />
     <main id="main-content" className="stitch-search-main learner-container">
-      <form className="stitch-search-bar" role="search" aria-label="Tìm kiếm gia sư" onSubmit={event => { event.preventDefault(); document.getElementById('ket-qua')?.focus(); }}>
+      <form className="stitch-search-bar" role="search" aria-label="Tìm kiếm gia sư" onSubmit={submitSearch}>
         <label className="stitch-search-query">Tên môn học<SearchInput id="tutor-search" value={query} onChange={setQuery} placeholder="Nhập tên môn học cần tìm..." /></label>
         <label className="stitch-search-category">Danh mục<select id="category-select" value={category} onChange={event => setCategory(event.target.value)}>{CATEGORY_OPTIONS.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></label>
         <label>Bán kính<select disabled aria-describedby="area-blocked"><option>Chưa hỗ trợ</option></select></label>
@@ -145,13 +145,15 @@ export default function LearnerSearch() {
           <select id="sort-tutors" value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="recommended">{apiMode ? 'Mới nhất' : 'Đề xuất'}</option><option value="rating" disabled={apiMode}>Đánh giá cao{apiMode ? ' · Chưa hỗ trợ' : ''}</option><option value="price">Học phí thấp</option></select>
         </div>
       </div>
-      {results.length ? <section className="tutor-results-grid" aria-label="Kết quả tìm gia sư">{results.map(tutor => <TutorCard key={tutor.id} tutor={tutor} saved={savedIds.includes(tutor.id)} onSave={toggleSave} />)}</section>
-        : <section className="learner-empty"><Search size={28} /><h2>Chưa tìm thấy gia sư phù hợp</h2><p>Thử tên khác hoặc bỏ bớt bộ lọc.</p><Button variant="secondary" onClick={clearFilters}>Đặt lại bộ lọc</Button></section>}
-      {apiMode && <nav aria-label="Phân trang gia sư"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>Trang trước</Button><span> Trang {tutorMeta.page || page} </span><Button variant="secondary" size="sm" disabled={!tutorMeta.hasMore} onClick={() => changePage(page + 1)}>Trang sau</Button></nav>}
+      {apiMode && !submittedQuery ? <p className="learner-empty">Bạn chưa thiết lập bộ lọc gia sư</p>
+        : loading && apiMode ? <p role="status">Đang tìm gia sư…</p>
+          : results.length ? <section className="tutor-results-grid" aria-label="Kết quả tìm gia sư">{results.map(tutor => <TutorCard key={tutor.id} tutor={tutor} saved={savedIds.includes(tutor.id)} onSave={toggleSave} />)}</section>
+            : <section className="learner-empty"><Search size={28} /><h2>Chưa tìm thấy gia sư phù hợp</h2><p>Thử tên khác hoặc bỏ bớt bộ lọc.</p><Button variant="secondary" onClick={clearFilters}>Đặt lại bộ lọc</Button></section>}
+      {apiMode && submittedQuery && <nav aria-label="Phân trang gia sư"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>Trang trước</Button><span> Trang {tutorMeta.page || page} </span><Button variant="secondary" size="sm" disabled={!tutorMeta.hasMore} onClick={() => changePage(page + 1)}>Trang sau</Button></nav>}
       <section className="stitch-search-banner"><div><h2>Tìm người đồng hành cho mục tiêu học tập</h2><p>Đăng lớp với một mức học phí cố định mỗi buổi. {isApiMode() ? 'Gia sư có thể ứng tuyển khi lớp đủ điều kiện trên máy chủ.' : 'Gia sư sẽ ứng tuyển trong bản demo.'}</p></div><Link className="button button--secondary" to="/learner/post-class">Đăng tin tìm gia sư <ArrowRight size={17} /></Link></section>
       <p className="stitch-area-notice" id="area-blocked"><MapPin size={18} /> Tìm kiếm theo khoảng cách sẽ tính từ địa chỉ cụ thể khi có dữ liệu tọa độ đã được xác minh. Hiện chưa có khoảng cách thực tế từ API.</p>
     </main>
     <footer className="learner-footer"><div className="learner-container"><Brand compact /><p>Kết nối đúng người. Học theo cách của bạn.</p><span>{isApiMode() ? 'API local · TutorNearMe' : 'Giao diện minh họa · TutorNearMe'}</span></div></footer>
-    {filtersOpen && <><button className="filter-scrim stitch-filter-scrim" type="button" onClick={() => setFiltersOpen(false)} aria-label="Đóng bộ lọc" /><aside ref={filterRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Bộ lọc gia sư" className="filter-panel stitch-filter-panel is-open"><div className="filter-panel__heading"><h2>Bộ lọc gia sư</h2><Button variant="ghost" aria-label="Đóng bộ lọc" onClick={() => setFiltersOpen(false)}><X size={20} /></Button></div><CheckboxFilter title="Môn học" options={subjectOptions} selected={selectedSubjects} onChange={setSubjects} /><CheckboxFilter title="Cấp độ học" options={levelOptions} selected={levels} onChange={setLevels} />{isApiMode() ? <p>Lọc theo thời gian rảnh chưa được API danh sách hỗ trợ. Xem lịch tại hồ sơ gia sư sau KYC.</p> : <CheckboxFilter title="Thời gian rảnh (demo)" options={availabilityOptions} selected={availability} onChange={setAvailability} />}<Button onClick={() => setFiltersOpen(false)}>Xem {results.length} gia sư</Button></aside></>}
+    {filtersOpen && <><button className="filter-scrim stitch-filter-scrim" type="button" onClick={() => setFiltersOpen(false)} aria-label="Đóng bộ lọc" /><aside ref={filterRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Bộ lọc gia sư" className="filter-panel stitch-filter-panel is-open"><div className="filter-panel__heading"><h2>Bộ lọc gia sư</h2><Button variant="ghost" aria-label="Đóng bộ lọc" onClick={() => setFiltersOpen(false)}><X size={20} /></Button></div><CheckboxFilter title="Môn học" options={subjectOptions} selected={selectedSubjects} onChange={setSubjects} /><CheckboxFilter title="Cấp độ học" options={levelOptions} selected={levels} onChange={setLevels} />{isApiMode() ? <p>Lọc theo thời gian rảnh chưa được API danh sách hỗ trợ. Xem lịch tại hồ sơ gia sư sau KYC.</p> : <CheckboxFilter title="Thời gian rảnh (demo)" options={availabilityOptions} selected={availability} onChange={setAvailability} />}<Button onClick={() => setFiltersOpen(false)}>{apiMode ? 'Đóng bộ lọc' : `Xem ${results.length} gia sư`}</Button></aside></>}
   </div>;
 }

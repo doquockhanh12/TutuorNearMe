@@ -55,6 +55,10 @@ const application=row('class_applications','id,class_post_id,tutor_id,offering_i
 const request=row('tutoring_requests','id,learner_id,tutor_id,discipline_id,offering_id,goal,source_type,fee_per_session_minor,currency,status,created_at,updated_at,accepted_at,rejected_at,cancelled_at',{
   disciplines:name,users:display,tutor_profiles:object({users_tutor_profiles_user_idTousers:display}),
   request_schedule_slots:array(row('request_schedule_slots','id,starts_at,ends_at,status')),request_subjects:subjects,request_levels:levels,request_formats:formats});
+const requestFunding=object({requestId:uuid,fundingStatus:{type:'string',enum:['unfunded','reserved','bound','refunded','expired']},
+  amountMinor:decimal,currency:{type:'string',enum:['VND']},sessionCount:integer,expiresAt:nullable(date)});
+request.properties.funding=requestFunding;
+request.required.push('funding');
 request.properties.availabilityWarnings=array(warning);
 request.properties.completed=boolean;
 const lesson=row('lessons','id,request_id,tutor_id,learner_id,discipline_id,subject_id,education_level_id,education_level_ids_snapshot,learning_title_snapshot,starts_at,ends_at,format,address_snapshot,meeting_url,fee_per_session_minor,currency,status,completed_at,created_at,updated_at',{
@@ -80,7 +84,7 @@ const schemas={
   TutorDiscovery:page(tutorList),TutorDetail:tutorDetail,Classes:page(classListing),Class:classListing,
   CreatedClass:{oneOf:[priced,object({...priced.properties,moderation_status:string})]},PricedMutation:priced,
   StateMutation:object({id:uuid,status:string}),EditedClass:row('class_posts','id,title,learning_goal,status,moderation_status'),
-  Applications:page(application),Offerings:page(ownedOffering),Offering:ownedOffering,
+  Applications:page(application),Offerings:page(ownedOffering),Offering:ownedOffering,RequestTuitionFunding:requestFunding,
   ConversationStarted:row('conversations','id,kind,class_post_id'),InvitationCreated:object({messageId:uuid,offerId:uuid,status:string,feePerSessionMinor:decimal,currency:string}),
   PrivateNotes:object({lessonId:uuid,privateNote:string,revision:decimal,updatedAt:nullable(date)}),
   PrivateNoteUpdated:object({lessonId:uuid,revision:decimal,updatedAt:date}),
@@ -154,7 +158,7 @@ Object.assign(schemas,{
   dispute:nullable(object({id:uuid,status:string,reason:string,created_at:date,decision:nullable(decision)})),escrow:nullable(object({id:uuid,status:string,amount_minor:decimal}))}),
  SignedLessonEvidence:object({id:uuid,url:string,expiresIn:integer}),LessonDisputes:page(dispute),
 });
-schemas.Wallet.properties.sandbox=nullable(object({held:decimal,payoutPending:decimal,incoming:decimal,earnings:nullable(tutorEarnings),enabled:boolean,provider:string,warning:string}));
+schemas.Wallet.properties.sandbox=nullable(object({held:decimal,reservationHeld:decimal,payoutPending:decimal,incoming:decimal,earnings:nullable(tutorEarnings),enabled:boolean,provider:string,warning:string}));
 const groups={
   LessonWorkflow:['LessonsController_complete','CompletionController_intent','CompletionController_upload','CompletionController_submit','CompletionController_review','CompletionController_dispute','CompletionController_response','FinanceDisputesController_resolve'],
   LessonCompletion:['CompletionController_completion','CompletionController_disputes','FinanceDisputesController_detail'],
@@ -180,6 +184,7 @@ const groups={
   DiscoveryAvailability:['TutorDiscoveryController_availability'],TutorDiscovery:['TutorDiscoveryController_list'],TutorDetail:['TutorDiscoveryController_detail'],
   Classes:['ClassesReadController_list'],Class:['ClassesReadController_detail'],CreatedClass:['ClassesController_createClass'],
   PricedMutation:['ClassesController_createOffering','ClassesController_apply','ClassesController_createRequest','ClassesController_acceptApplication','ClassesController_acceptRequest','ClassesController_createOffer','ClassesController_acceptOffer','ClassManagementController_cancelRequest','ClassManagementController_rejectRequest'],
+  RequestTuitionFunding:['ClassesController_fundPendingRequest'],
   StateMutation:['LearnerClassCancellationController_cancel','ClassManagementController_rejectApplication','ClassManagementController_withdrawApplication','ClassManagementController_archive','OfferingsController_publish','OfferingsController_patch','InvitationLifecycleController_reject','InvitationLifecycleController_cancel','AdminUsersController_updateUserStatus','AdminReportsController_decide','SuperAdminController_lock','SuperAdminController_unlock'],
   Offering:['OfferingsController_detail'],ConversationStarted:['MessagingController_start'],InvitationCreated:['MessagingController_invite'],
   PrivateNotes:['LessonsController_notes'],PrivateNoteUpdated:['LessonsController_updateNotes'],

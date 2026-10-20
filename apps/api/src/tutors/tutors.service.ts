@@ -283,50 +283,71 @@ export class TutorsService {
           });
         }
 
-        // Conservative protection of pending requests
-        // and active applications in this editing window.
-        const dependencies = await tx.$queryRaw<
-          Array<{
-            has_pending_request: boolean;
-            has_application: boolean;
-          }>
-        >`
-          SELECT
-            EXISTS (
-              SELECT 1
-              FROM public.tutoring_requests tr
-              JOIN public.request_schedule_slots rss
-                ON rss.request_id = tr.id
-              WHERE tr.tutor_id = ${tutor.id}::uuid
-                AND tr.status = 'pending'
-                AND rss.starts_at < ${to}
-                AND rss.ends_at > ${from}
-            ) AS has_pending_request,
-            EXISTS (
-              SELECT 1
-              FROM public.class_applications ca
-              JOIN public.class_post_schedule_slots cps
-                ON cps.class_post_id = ca.class_post_id
-              WHERE ca.tutor_id = ${tutor.id}::uuid
-                AND ca.status IN ('submitted', 'selected')
-                AND cps.starts_at < ${to}
-                AND cps.ends_at > ${from}
-            ) AS has_application
-        `;
+        // Exact unchanged intervals keep their IDs: pending requests and invitations
+        // reference the original whole slot, not just its lesson-length prefix.
+        const key = (slot: { starts_at: Date; ends_at: Date }) =>
+          `${slot.starts_at.getTime()}:${slot.ends_at.getTime()}`;
+        const requestedKeys = new Set(requested.map(key));
+        const existingKeys = new Set(existing.map(key));
+        const removed = existing.filter((slot) => !requestedKeys.has(key(slot)));
+        const added = requested.filter((slot) => !existingKeys.has(key(slot)));
 
-        if (
-          dependencies[0]?.has_pending_request ||
-          dependencies[0]?.has_application
-        ) {
-          throw new ConflictException({
-            code: 'AVAILABILITY_HAS_ACTIVE_DEPENDENCIES',
-            message:
-              'Active requests or applications depend on this schedule',
-          });
+        // Applications do not reserve availability (D-07). The database reconciles
+        // submitted applications whose coverage is lost; selected history is not
+        // a reservation either. Confirmed lessons are protected independently below.
+        if (removed.length > 0) {
+          const affected = JSON.stringify(removed.map((slot) => ({
+            id: slot.id,
+            starts_at: slot.starts_at.toISOString(),
+            ends_at: slot.ends_at.toISOString(),
+          })));
+          const dependencies = await tx.$queryRaw<
+            Array<{ has_pending_request: boolean; has_pending_offer: boolean }>
+          >`
+            WITH affected AS (
+              SELECT * FROM jsonb_to_recordset(${affected}::jsonb)
+                AS slot(id uuid, starts_at timestamptz, ends_at timestamptz)
+            )
+            SELECT
+              EXISTS (
+                SELECT 1
+                FROM public.tutoring_requests tr
+                JOIN public.request_schedule_slots rss ON rss.request_id = tr.id
+                LEFT JOIN public.offer_session_slots oss
+                  ON oss.id = rss.source_offer_session_slot_id
+                JOIN affected a ON (
+                  a.id = rss.source_tutor_availability_slot_id
+                  OR a.id = oss.source_tutor_availability_slot_id
+                  OR (rss.source_tutor_availability_slot_id IS NULL
+                    AND oss.source_tutor_availability_slot_id IS NULL
+                    AND rss.starts_at < a.ends_at AND rss.ends_at > a.starts_at)
+                )
+                WHERE tr.tutor_id = ${tutor.id}::uuid AND tr.status = 'pending'
+              ) AS has_pending_request,
+              EXISTS (
+                SELECT 1
+                FROM public.commercial_offers co
+                JOIN public.offer_session_slots oss ON oss.offer_id = co.id
+                JOIN affected a ON (
+                  a.id = oss.source_tutor_availability_slot_id
+                  OR (oss.source_tutor_availability_slot_id IS NULL
+                    AND oss.starts_at < a.ends_at AND oss.ends_at > a.starts_at)
+                )
+                WHERE co.tutor_user_id = ${userId}::uuid AND co.status = 'pending'
+                  AND (co.expires_at IS NULL OR co.expires_at > clock_timestamp())
+              ) AS has_pending_offer
+          `;
+
+          if (dependencies[0]?.has_pending_request || dependencies[0]?.has_pending_offer) {
+            throw new ConflictException({
+              code: 'AVAILABILITY_HAS_ACTIVE_DEPENDENCIES',
+              message: 'An active request or invitation depends on a changed slot',
+            });
+          }
         }
 
         // Do not create availability over confirmed lessons.
-        const confirmed = await tx.confirmed_schedule_slots.findFirst({
+        const confirmed = requested.length > 0 ? await tx.confirmed_schedule_slots.findFirst({
           where: {
             tutor_id: tutor.id,
             status: 'confirmed',
@@ -336,7 +357,7 @@ export class TutorsService {
             })),
           },
           select: { id: true },
-        });
+        }) : null;
 
         if (confirmed) {
           throw new ConflictException({
@@ -355,20 +376,23 @@ export class TutorsService {
 
         // Preserve history: cancel old available slots;
         // never delete confirmed/invalidated history.
-        if (existing.length > 0) {
-          await tx.tutor_availability_slots.updateMany({
+        if (removed.length > 0) {
+          const cancelled = await tx.tutor_availability_slots.updateMany({
             where: {
-              id: { in: existing.map((slot) => slot.id) },
+              id: { in: removed.map((slot) => slot.id) },
               tutor_id: tutor.id,
               status: 'available',
             },
             data: { status: 'cancelled' },
           });
+          if (cancelled.count !== removed.length) {
+            throw new ConflictException({ code: 'AVAILABILITY_REVISION_CONFLICT', message: 'Availability changed; reload and retry' });
+          }
         }
 
-        if (requested.length > 0) {
+        if (added.length > 0) {
           await tx.tutor_availability_slots.createMany({
-            data: requested.map((slot) => ({
+            data: added.map((slot) => ({
               tutor_id: tutor.id,
               starts_at: slot.starts_at,
               ends_at: slot.ends_at,

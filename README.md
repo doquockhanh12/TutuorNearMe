@@ -1,14 +1,7 @@
 # TutorNearMe
 
-Marketplace connecting Learners (including parents) and Tutors, with Admin moderation.
+Monorepo: `apps/web` (React/Vite), `apps/api` (NestJS/Prisma), `apps/mobile` (Expo) và `supabase/migrations` (PostgreSQL).
 
-| Directory | Runtime |
-|---|---|
-| `apps/web` | React/Vite frontend; some demo flows remain |
-| `apps/api` | NestJS/Prisma production-oriented API |
-| `apps/mobile` | Expo/React Native identity-verification client |
-| `supabase/migrations` | PostgreSQL schema and security migrations |
+**Nghiệp vụ/API:** [Bản đặc tả API trên Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) là nguồn chuẩn, theo các thay đổi người dùng hiện tại. `AGENTS.md` chỉ chứa guardrails tối thiểu, không phải prompt thực thi. `docs/api/README.md` là bản đồ tài liệu kỹ thuật.
 
-**Start here:** `AGENTS.md` (agent behavior), `docs/api/USER_APPROVED_RULES.md` (approved business rules), `docs/api/DECISIONS_PENDING.md` (blocked decisions), `docs/api/PRODUCTION_ENDPOINT_INVENTORY.md` and `docs/api/openapi.json` (API source inventory). For previous technical verification evidence, consult the dated `docs/api/PRODUCTION_API_REPORT_2026-10-13.md` only when relevant.
-
-Actual implementation and migration/deployment status must be checked against source, tests and target database. UI demo state is not backend behavior.
+Source, migration, OpenAPI và kết quả test thể hiện **hiện trạng**, không được ghi đè quyết định nghiệp vụ mới hoặc tự chứng nhận production. Báo cáo có ngày tháng là bằng chứng lịch sử, không phải yêu cầu vận hành hiện hành.

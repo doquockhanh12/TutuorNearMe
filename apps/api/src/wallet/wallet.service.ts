@@ -23,20 +23,24 @@ export class WalletService {
   constructor(private readonly prisma: PrismaService,@Optional() private readonly payments?:PaymentsService) {}
 
   async getOwnWallet(userId: string) {
-    // Existing security_invoker view was verified against live DB metadata and
-    // DB V3 SQL: only posted ledger entries contribute. Text avoids JS rounding.
-    const data = await this.prisma.$queryRaw<AccountBalance[]>`
-      SELECT b.financial_account_id, b.account_type, b.currency,
-             fa.status, b.balance_minor::text AS balance_minor
-      FROM public.financial_account_balances b
-      JOIN public.financial_accounts fa ON fa.id = b.financial_account_id
-      WHERE b.owner_user_id = ${userId}::uuid AND b.account_type = 'user_available'
-      ORDER BY b.currency, b.financial_account_id
-    `;
-    // No account is an empty list, not an invented wallet or held-funds balance.
-    const sandbox=await this.payments?.summary(userId)??null;
-    return { data, held_balance_minor: sandbox?.held??null, pending_balance_minor: sandbox?.payoutPending??null,
-      balance_source: 'posted_ledger', other_balances: sandbox?'staging_sandbox_only':'not_attributable_from_current_ledger',sandbox };
+    // A provider callback must not split available and pending balances across snapshots.
+    return this.prisma.$transaction(async tx=>{
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
+      // Existing security_invoker view was verified against live DB metadata and
+      // DB V3 SQL: only posted ledger entries contribute. Text avoids JS rounding.
+      const data = await tx.$queryRaw<AccountBalance[]>`
+        SELECT b.financial_account_id, b.account_type, b.currency,
+               fa.status, b.balance_minor::text AS balance_minor
+        FROM public.financial_account_balances b
+        JOIN public.financial_accounts fa ON fa.id = b.financial_account_id
+        WHERE b.owner_user_id = ${userId}::uuid AND b.account_type = 'user_available'
+        ORDER BY b.currency, b.financial_account_id
+      `;
+      // No account is an empty list, not an invented wallet or held-funds balance.
+      const sandbox=await this.payments?.summary(userId,tx)??null;
+      return { data, held_balance_minor: sandbox?.held??null, pending_balance_minor: sandbox?.payoutPending??null,
+        balance_source: 'posted_ledger', other_balances: sandbox?'staging_sandbox_only':'not_attributable_from_current_ledger',sandbox };
+    },{isolationLevel:'RepeatableRead'});
   }
 
   async transaction(userId:string,id:string){

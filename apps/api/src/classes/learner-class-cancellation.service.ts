@@ -24,6 +24,9 @@ export class LearnerClassCancellationService {
 
   /**
    * Soft-cancel an unassigned listing. Never delete class/application history.
+   * A bare listing has no tuition reservation: funding starts with its pending
+   * tutoring request. Linked requests/escrows must use their dedicated terminal
+   * flow so the database can release only an unaccepted request's reservation.
    * Class-row lock serializes against apply/accept, which also lock class_posts.
    */
   async cancelOwnClass(userId: string, classId: string) {

@@ -14,9 +14,19 @@ describe('Generated OpenAPI source contract',()=>{
         expect(Reflect.get(response,'content')).toBeTruthy();
       }
     }
-    expect(count).toBe(141);
+    expect(count).toBe(142);
     const refs=[...JSON.stringify(api).matchAll(/"\$ref":"#\/components\/schemas\/([^"/]+)"/g)].map(match=>match[1]);
     for(const ref of refs)expect(api.components.schemas).toHaveProperty(ref);
+  });
+  it('documents whole-course pre-match funding and explicit Learner payment consent',()=>{
+    const fund=api.paths['/api/requests/{requestId}/fund'].post;
+    expect(fund['x-roles']).toEqual(['learner']);
+    expect(fund.description).toContain('100%');
+    expect(api.components.schemas.RequestTuitionFunding.properties.amountMinor.type).toBe('string');
+    expect(api.components.schemas.LearnerFundingConsentDto.required).toEqual(expect.arrayContaining(['operationId','paymentConsent']));
+    expect(api.components.schemas.LearnerFundingConsentDto.properties.paymentConsent.enum).toEqual([true]);
+    expect(api.paths['/api/wallet/me/escrows'].post.deprecated).toBe(true);
+    expect(api.paths['/api/wallet/me/escrows'].post.responses).not.toHaveProperty('201');
   });
   it('keeps Admin, Super Admin and Wallet roles separate and documents fail-closed identity approval',()=>{
     expect(api.paths['/api/admin/dashboard'].get['x-roles']).toEqual(['admin']);

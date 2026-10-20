@@ -35,9 +35,17 @@ export class ApiErrorFilter implements ExceptionFilter {
     let message = status >= 500 ? 'Service temporarily unavailable' : conflict ? 'Resource changed; reload before retrying' : typeof value === 'string' ? value
       : 'message' in payload && (typeof payload.message === 'string'
         || Array.isArray(payload.message) && payload.message.every(item=>typeof item==='string')) ? payload.message : 'Request failed';
-    const code = 'code' in payload && typeof payload.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(payload.code)
-      ? payload.code : codes[status] ?? 'REQUEST_FAILED';
+    const suppliedCode = 'code' in payload && typeof payload.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(payload.code)
+      ? payload.code : undefined;
+    // Only known, intentionally public 5xx classifications may override the generic status code.
+    const safeServerCodes = ['AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING'];
+    const code = status >= 500
+      ? (suppliedCode && safeServerCodes.includes(suppliedCode) ? suppliedCode : codes[status] ?? 'REQUEST_FAILED')
+      : suppliedCode ?? codes[status] ?? 'REQUEST_FAILED';
     if(code==='AUTH_SESSION_CLEANUP_UNCONFIRMED') message='Authentication operation may have completed; temporary session revocation was not confirmed';
+    if(code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED') message='Provisioning state requires administrator review and reconciliation before retrying';
+    if(code==='SANDBOX_PROVIDER_DELIVERY_PENDING') message='Provider result is not confirmed; reload or retry processing the same payment';
+    const retryable = code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED' ? false : undefined;
     const localRevocation = 'localRevocation' in payload && ['committed','not_enabled'].includes(String(payload.localRevocation)) ? payload.localRevocation : undefined;
     const upstream = 'upstreamRevocation' in payload && payload.upstreamRevocation && typeof payload.upstreamRevocation === 'object' ? payload.upstreamRevocation : {};
     const upstreamRevocation = 'status' in upstream && upstream.status==='not_confirmed' && 'reason' in upstream
@@ -61,6 +69,6 @@ export class ApiErrorFilter implements ExceptionFilter {
     response.status(status).json({statusCode:status, error:STATUS_CODES[status] ?? 'Request failed', message, code, requestId,
       ...(localRevocation ? {localRevocation} : {}),...(upstreamRevocation ? {upstreamRevocation} : {}),
       ...(passwordUpdate ? {passwordUpdate} : {}), ...(sessionCleanup ? {sessionCleanup} : {}),
-      ...(operationErrorCode ? {operationErrorCode} : {})});
+      ...(operationErrorCode ? {operationErrorCode} : {}), ...(retryable !== undefined ? {retryable} : {})});
   }
 }

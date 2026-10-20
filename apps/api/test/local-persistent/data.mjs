@@ -99,7 +99,10 @@ export async function seedData(ctx) {
           operationId: op(`request:${tutor.email}:${status}`), offeringId: compatible.id,
           availabilitySlotIds: [slot.id], format: 'online', goal: `Yêu cầu ${status} — dữ liệu local tổng hợp`,
         }));
-        if (status === 'accepted') await step(`accept-request:${request.id}`, () => classes.acceptRequest(tutor.id, request.id));
+        if (status === 'accepted') {
+          await step(`fund-request:${request.id}`, () => classes.fundPendingRequest(learner.id, request.id, op(`fund-request:${request.id}`)));
+          await step(`accept-request:${request.id}`, () => classes.acceptRequest(tutor.id, request.id));
+        }
         if (status === 'rejected') await step(`reject-request:${request.id}`, () => classes.terminateRequest(tutor.id, 'tutor', request.id));
         if (status === 'cancelled') await step(`cancel-request:${request.id}`, () => classes.terminateRequest(learner.id, 'learner', request.id));
       }
@@ -117,7 +120,8 @@ export async function seedData(ctx) {
       const application = await step(`application:${tutor.email}`, () => classes.apply(tutor.id, post.id, {
         operationId: op(`application:${tutor.email}`), offeringId: offering.id, coverNote: 'Tôi chấp nhận đúng lịch và học phí cố định đã đăng [TEST].',
       }));
-      if (index % 4 === 0) await step(`accept-application:${application.id}`, () => classes.acceptApplication(learner.id, post.id, application.id));
+      if (index % 4 === 0) await step(`accept-application:${application.id}`, () => classes.acceptApplication(learner.id, post.id, application.id,
+        { operationId: op(`accept-application:${application.id}`), paymentConsent: true }));
       if (index % 4 === 1) await step(`reject-application:${application.id}`, () => classes.terminateApplication(learner.id, 'learner', post.id, application.id));
       if (index % 4 === 2) await step(`withdraw-application:${application.id}`, () => classes.terminateApplication(tutor.id, 'tutor', post.id, application.id));
       const extra = await step(`unmatched-class:${tutor.email}`, () => classes.createClass(learner.id, {

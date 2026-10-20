@@ -23,6 +23,8 @@ export class AuthAdmissionGuard extends ThrottlerGuard {
   }
 
   override async canActivate(context: ExecutionContext): Promise<boolean> {
+    // Keep the built-in req.ip tracker (and its IP normalization), never raw forwarding headers.
+    // Bootstrap restricts Express trust to the explicitly configured proxy IPs/CIDRs.
     await super.canActivate(context);
     const controller = context.getClass().name;
     const handler = context.getHandler().name;

@@ -1,5 +1,5 @@
 import { isApiMode } from '../../api/mode.js';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, CheckCircle2, XCircle, Clock, BookOpen, Calendar } from 'lucide-react';
@@ -38,16 +38,22 @@ export default function CustomOfferCard({
   const [selected, setSelected] = useState([]);
   const [error, setError] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const confirmRef = useDialogFocus(() => setConfirmOpen(false), confirmOpen);
+  const [paymentConsent, setPaymentConsent] = useState(false), [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const closeConfirm = () => { if (!inFlight.current) { setConfirmOpen(false); setPaymentConsent(false); } };
+  const confirmRef = useDialogFocus(closeConfirm, confirmOpen);
   const thread = domain?.chatThreads?.find(item => item.id === msgItem?.threadId);
   const tutor = domain?.profiles?.find(profile => profile.id === thread?.tutorId || profile.accountId === thread?.tutorId);
 
   const handleRespond = async (decision) => {
     const action = onRespond || domain?.respondOffer;
-    if (!action || !msgId) return;
-    const result = await action(msgId, decision, { proposals: offer.proposals?.length ? offer.proposals : selected });
-    setError(result?.error || '');
-    setConfirmOpen(false);
+    if (!action || !msgId || inFlight.current || isApiMode() && decision === 'accepted' && !paymentConsent) return;
+    inFlight.current = true; setBusy(true);
+    try {
+      const result = await action(msgId, decision, { proposals: offer.proposals?.length ? offer.proposals : selected, paymentConsent });
+      setError(result?.error || '');
+      if (!result?.error) { setConfirmOpen(false); setPaymentConsent(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   };
 
   const sessionsCount = Number(offer.sessionsCount || 1);
@@ -112,7 +118,7 @@ export default function CustomOfferCard({
             {totalAmount.toLocaleString('vi-VN')} đ
           </div>
           <p className="custom-offer-escrow-highlight__note">
-            {isApiMode() ? 'Xác nhận lịch và học phí cố định; không tạo giao dịch tiền hoặc settlement.' : 'Ký quỹ demo được xử lý theo buổi học và chính sách hủy. Không có tiền hoặc giao dịch ngân hàng thật.'}
+            {isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí từ số dư khả dụng và chốt lịch học trên máy chủ.' : 'Ký quỹ demo được xử lý theo buổi học và chính sách hủy. Không có tiền hoặc giao dịch ngân hàng thật.'}
           </p>
         </div>
 
@@ -124,13 +130,15 @@ export default function CustomOfferCard({
             <button
               type="button"
               className="btn-accept-offer"
+              disabled={busy}
               onClick={() => setConfirmOpen(true)}
             >
-              <CheckCircle2 size={16} aria-hidden="true" /> {isApiMode() ? 'Đồng ý lịch học' : 'Đồng ý & Đặt cọc ngay'}
+              <CheckCircle2 size={16} aria-hidden="true" /> {isApiMode() ? 'Xem & xác nhận học phí' : 'Đồng ý & Đặt cọc ngay'}
             </button>
             <button
               type="button"
               className="btn-decline-offer"
+              disabled={busy}
               onClick={() => handleRespond('declined')}
             >
               <XCircle size={16} aria-hidden="true" /> Từ chối
@@ -141,7 +149,7 @@ export default function CustomOfferCard({
 
         {status === 'accepted' && (
           <div className="custom-offer-result-banner accepted">
-            {isApiMode() ? '✓ Đã xác nhận buổi học; không phát sinh thanh toán.' : '✓ Đã đồng ý & Đặt cọc thành công qua TutorNearMe Escrow Shield.'}
+            {isApiMode() ? '✓ Máy chủ đã xác nhận lịch học và giữ học phí.' : '✓ Đã đồng ý & Đặt cọc thành công qua TutorNearMe Escrow Shield.'}
           </div>
         )}
 
@@ -157,7 +165,7 @@ export default function CustomOfferCard({
           </div>
         )}
       </div>
-      {confirmOpen && createPortal(<div className="custom-offer-modal-overlay" onClick={() => setConfirmOpen(false)}><div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'} onClick={event => event.stopPropagation()}><div className="custom-offer-modal__form"><h3>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</h3><p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p><strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong><ul>{(offer.proposals?.length ? offer.proposals : selected).map(session => <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>)}</ul><p>{isApiMode() ? 'Xác nhận sẽ vô hiệu hóa toàn bộ slot rảnh gốc; không tự tạo phần dư hoặc giao dịch tiền.' : 'Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.'}</p><button type="button" className="button button--secondary" onClick={() => setConfirmOpen(false)}>Quay lại</button><button type="button" className="button button--primary" onClick={() => handleRespond('accepted')}>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</button></div></div></div>, document.body)}
+      {confirmOpen && createPortal(<div className="custom-offer-modal-overlay" onClick={closeConfirm}><div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'} onClick={event => event.stopPropagation()}><div className="custom-offer-modal__form"><h3>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</h3><p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p><strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong><ul>{(offer.proposals?.length ? offer.proposals : selected).map(session => <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>)}</ul><p>{isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí và vô hiệu hóa các khung rảnh liên quan; không tự tạo phần dư. Lịch chỉ được chốt khi giữ tiền thành công.' : 'Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.'}</p><>{isApiMode() && <label><input type="checkbox" checked={paymentConsent} disabled={busy} onChange={event => setPaymentConsent(event.target.checked)} /> Tôi đồng ý giữ {totalAmount.toLocaleString('vi-VN')} đ cho {sessionsCount} buổi học.</label>}{error && <p role="alert">{error} <Link to="/learner/wallet">Mở ví</Link></p>}</><button type="button" disabled={busy} className="button button--secondary" onClick={closeConfirm}>Quay lại</button><button type="button" className="button button--primary" disabled={busy || isApiMode() && !paymentConsent} onClick={() => handleRespond('accepted')}>{busy ? 'Đang xác nhận…' : isApiMode() ? 'Xác nhận giữ học phí & lịch học' : 'Xác nhận đặt cọc'}</button></div></div></div>, document.body)}
     </div>
   );
 }

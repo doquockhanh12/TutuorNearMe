@@ -113,17 +113,21 @@ describe('creator-owned tuition HTTP boundary', () => {
   });
   it('application accept derives the Learner identity and disallows repricing', async () => {
     const route = `/api/classes/${OTHER_ID}/applications/${TUTOR_ID}/accept`;
-    expect((await post(route, { proposedFeeMinor: '1' })).status).toBe(400);
-    expect((await post(route, {})).status).toBe(200);
-    expect(acceptApplication).toHaveBeenCalledWith(USER_ID, OTHER_ID, TUTOR_ID);
+    const consent = { operationId: randomUUID(), paymentConsent: true };
+    expect((await post(route, { ...consent, proposedFeeMinor: '1' })).status).toBe(400);
+    expect((await post(route, {})).status).toBe(400);
+    expect((await post(route, consent)).status).toBe(200);
+    expect(acceptApplication).toHaveBeenCalledWith(USER_ID, OTHER_ID, TUTOR_ID, consent);
     h.identity.role = 'tutor';
     expect((await post(route, {})).status).toBe(403);
   });
   it('commercial accept requires the Learner role and cannot replace tuition', async () => {
     const route = `/api/commercial-offers/${OTHER_ID}/accept`;
-    expect((await post(route, { feePerSessionMinor: '1' })).status).toBe(400);
-    expect((await post(route, {})).status).toBe(200);
-    expect(acceptOffer).toHaveBeenCalledWith(USER_ID, OTHER_ID);
+    const consent = { operationId: randomUUID(), paymentConsent: true };
+    expect((await post(route, { ...consent, feePerSessionMinor: '1' })).status).toBe(400);
+    expect((await post(route, {})).status).toBe(400);
+    expect((await post(route, consent)).status).toBe(200);
+    expect(acceptOffer).toHaveBeenCalledWith(USER_ID, OTHER_ID, consent);
     h.identity.role = 'tutor';
     expect((await post(route, {})).status).toBe(403);
   });

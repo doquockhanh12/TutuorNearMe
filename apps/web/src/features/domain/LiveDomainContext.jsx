@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom';
 import { apiPage, financeView } from '../../api/page.js';
 import { tutorPages, offeringView, calendarSlot } from '../../api/tutor.js';
 import { invitationPayload } from '../../api/invitations.js';
+import { financialError } from '../../api/payments.js';
 import { loadLearnerDomain, createLearnerActions, learnerRead, mapClass, mapSlot } from '../../api/learner.js';
 import { loadTutorDomain, createTutorActions } from '../tutor/TutorApiWorkspace.jsx';
 
@@ -165,7 +166,14 @@ export function LiveDomainProvider({ children }) {
         return operation('conversation', { tutorId, classId: contextClassId }, async operationId => { const result = await mutate('conversations', { operationId, counterpartyUserId: accountId, ...(contextClassId ? { classId: contextClassId } : {}) }); return result.ok ? { ...result, threadId: result.data.id } : result; });
       },
       sendMessage: (id, text) => operation(`message:${id}`, { text }, operationId => mutate(`conversations/${id}/messages`, { operationId, text })),
-      respondOffer: async (messageId, status) => { const message = getState().messages.find(row => row.id === messageId); if (!message?.offerData?.id) return { ok: false, error: 'Không tìm thấy lời mời.' }; return mutate(`commercial-offers/${message.offerData.id}/${status === 'accepted' ? 'accept' : 'reject'}`, {}); },
+      respondOffer: async (messageId, status, input) => {
+        const message = getState().messages.find(row => row.id === messageId);
+        if (!message?.offerData?.id) return { ok: false, error: 'Không tìm thấy lời mời.' };
+        if (status !== 'accepted') return mutate(`commercial-offers/${message.offerData.id}/reject`, {});
+        if (input?.paymentConsent !== true) return { ok: false, error: 'Cần xác nhận giữ toàn bộ học phí.' };
+        const result = await operation(`accept-offer:${message.offerData.id}`, {}, operationId => mutate(`commercial-offers/${message.offerData.id}/accept`, { operationId, paymentConsent: true }));
+        return result.ok ? result : { ...result, error: financialError(result) };
+      },
     };
   }, [user?.id, refresh, setListQuery]);
   openChatRef.current = actions.openChat;

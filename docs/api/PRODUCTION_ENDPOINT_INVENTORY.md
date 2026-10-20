@@ -1,6 +1,8 @@
+> **HISTORICAL SNAPSHOT — không phải prompt Codex hay quy tắc hiện hành.** Yêu cầu người dùng và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) luôn ưu tiên. Mô hình lịch rảnh chung D-07 và các mô tả hoàn tất/giải ngân cũ đã bị thay thế; PASS/DONE/blocked/counts ở dưới chỉ áp dụng tại thời điểm báo cáo, không chứng minh trạng thái hiện tại.
+
 # Current source endpoint inventory
 
-Generated from NestJS/OpenAPI metadata: 141 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. See [Wallet Staging completion report](WALLET_STAGING_COMPLETION_REPORT.md) and [Admin Staging report](ADMIN_WALLET_STAGING_REPORT_2026-10-17.md) for separate scoped runtime evidence. Other modules were not reverified by those smoke runs.
+Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Current pre-match funding implementation and pending database gates: [P0/P1 report](PRE_MATCH_FUNDING_IMPLEMENTATION_REPORT.md). Historical evidence: [Wallet Staging completion report](WALLET_STAGING_COMPLETION_REPORT.md) and [Admin Staging report](ADMIN_WALLET_STAGING_REPORT_2026-10-17.md). Other modules were not reverified by those smoke runs.
 
 | Method and route | NestJS operation ID | Role | Status |
 |---|---|---|---|
@@ -81,6 +83,7 @@ Generated from NestJS/OpenAPI metadata: 141 operations. Generation does not conn
 | `GET /api/classes/{classId}/applications` | `ClassManagementController_applications` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/classes/{classId}/applications` | `ClassesController_apply` | tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/classes/{classId}/applications/{applicationId}/accept` | `ClassesController_acceptApplication` | learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/requests/{requestId}/fund` | `ClassesController_fundPendingRequest` | learner | Source contract only; runtime evidence recorded separately |
 | `POST /api/requests/{requestId}/accept` | `ClassesController_acceptRequest` | tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/commercial-offers` | `ClassesController_createOffer` | tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/commercial-offers/{offerId}/accept` | `ClassesController_acceptOffer` | learner | Source contract only; runtime evidence recorded separately |
@@ -145,3 +148,7 @@ Generated from NestJS/OpenAPI metadata: 141 operations. Generation does not conn
 | `POST /api/super-admin/admins` | `SuperAdminController_create` | super_admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/super-admin/admins/{id}/lock` | `SuperAdminController_lock` | super_admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/super-admin/admins/{id}/unlock` | `SuperAdminController_unlock` | super_admin | Source contract only; runtime evidence recorded separately |
+
+## Live Wallet/funding evidence — 18–19/10/2026
+
+See [STAGING_WALLET_E2E_FINAL_REPORT.md](STAGING_WALLET_E2E_FINAL_REPORT.md), section F, for the exact endpoints called against Staging and their positive/negative coverage. Wallet, whole-request funding, three matching sources, evidence/confirmation, Admin dispute outcomes and earnings-based payout were exercised with real sessions and PostgreSQL. This evidence does not mark unrelated endpoints or every operation in this generated inventory as runtime PASS. Full requested matrix verdict remains **P0 FINANCIAL E2E NOT PASSED** because the report lists outstanding identity, fault-injection and recovery gates.

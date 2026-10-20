@@ -6,12 +6,19 @@ const from = '2035-01-01T00:00:00Z';
 const to = '2035-01-02T00:00:00Z';
 const slot = { startsAt: '2035-01-01T10:00:00Z', endsAt: '2035-01-01T10:45:00Z' };
 function harness() {
-  const state = { role: 'tutor', status: 'active', pending: false, application: false };
+  const state = { role: 'tutor', status: 'active', pending: false, application: false, offer: false, pendingSlotIds: [] as string[], offerSlotIds: [] as string[] };
   const tx = {
-    $queryRaw: vi.fn(async (sql: TemplateStringsArray) => sql.join('').includes('FROM public.users')
-      ? [{ role: state.role, status: state.status }]
-      : sql.join('').includes('FROM public.tutor_profiles') ? [{ id: 'tutor' }]
-      : [{ has_pending_request: state.pending, has_application: state.application }]),
+    $queryRaw: vi.fn(async (sql: TemplateStringsArray, ...values: unknown[]) => {
+      const query = sql.join('');
+      if (query.includes('FROM public.users')) return [{ role: state.role, status: state.status }];
+      if (query.includes('FROM public.tutor_profiles')) return [{ id: 'tutor' }];
+      const affected = JSON.parse(values[0] as string) as Array<{ id: string }>;
+      return [{
+        has_pending_request: state.pending || affected.some(row => state.pendingSlotIds.includes(row.id)),
+        has_application: state.application,
+        has_pending_offer: state.offer || affected.some(row => state.offerSlotIds.includes(row.id)),
+      }];
+    }),
     tutor_profiles: { findUniqueOrThrow: vi.fn().mockResolvedValue({ id: 'tutor', session_minutes: 45, availability_revision: 3n }) },
     tutor_availability_slots: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn().mockResolvedValue({ count: 1 }), createMany: vi.fn().mockResolvedValue({ count: 1 }) },
     confirmed_schedule_slots: { findFirst: vi.fn().mockResolvedValue(null) },
@@ -62,9 +69,110 @@ describe('phase 2 owned availability mutation', () => {
     const h = harness(); h.tx.tutor_availability_slots.findMany.mockResolvedValue([{ id: 'old', starts_at: new Date('2034-12-31T23:45:00Z'), ends_at: new Date('2035-01-01T00:30:00Z') }]);
     await expect(h.service.updateOwnAvailability('owner', input())).rejects.toMatchObject({ status: 409 }); assertNoWrites(h);
   });
-  it.each(['pending', 'application'] as const)('protects %s schedule dependencies', async (key) => {
+  const existingSlot = { id: 'old', starts_at: new Date(slot.startsAt), ends_at: new Date(slot.endsAt) };
+  const later = { startsAt: '2035-01-01T14:00:00Z', endsAt: '2035-01-01T15:00:00Z' };
+  it('preserves IDs and revision on a no-op even with pending requests, offers and selected application history', async () => {
+    const h = harness(); Object.assign(h.state, { pending: true, offer: true, application: true });
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    const result = await h.service.updateOwnAvailability('owner', input());
+    expect(result.availability_revision).toBe('3'); assertNoWrites(h);
+    expect(h.tx.$queryRaw).toHaveBeenCalledTimes(2);
+  });
+  it('adds an unrelated slot without cancelling or replacing the slot used by a pending relationship', async () => {
+    const h = harness(); Object.assign(h.state, { pending: true, offer: true, application: true });
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    await h.service.updateOwnAvailability('owner', input([slot, later]));
+    expect(h.tx.tutor_availability_slots.updateMany).not.toHaveBeenCalled();
+    expect(h.tx.tutor_availability_slots.createMany).toHaveBeenCalledWith({ data: [{
+      tutor_id: 'tutor', starts_at: new Date(later.startsAt), ends_at: new Date(later.endsAt), status: 'available',
+    }] });
+    expect(h.tx.$queryRaw).toHaveBeenCalledTimes(2);
+  });
+  it.each(['pending', 'offer'] as const)('protects only changed slots with %s dependencies', async (key) => {
     const h = harness(); h.state[key] = true;
-    await expect(h.service.updateOwnAvailability('owner', input())).rejects.toMatchObject({ status: 409 }); assertNoWrites(h);
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    await expect(h.service.updateOwnAvailability('owner', input([]))).rejects.toMatchObject({
+      status: 409, response: { code: 'AVAILABILITY_HAS_ACTIVE_DEPENDENCIES' },
+    }); assertNoWrites(h);
+  });
+  it('allows changing an unrelated slot while another preserved slot has a pending request and invitation', async () => {
+    const h = harness();
+    const kept = { id: 'kept', starts_at: new Date(later.startsAt), ends_at: new Date(later.endsAt) };
+    h.state.pendingSlotIds.push('kept'); h.state.offerSlotIds.push('kept');
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot, kept]);
+    await h.service.updateOwnAvailability('owner', input([later]));
+    expect(h.tx.tutor_availability_slots.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['old'] }, tutor_id: 'tutor', status: 'available' }, data: { status: 'cancelled' },
+    });
+    expect(h.tx.tutor_availability_slots.createMany).not.toHaveBeenCalled();
+  });
+  it.each(['pending', 'offer'] as const)('does not replace a %s source slot even when only its unused tail would change', async key => {
+    const h = harness(); h.state[key] = true;
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    await expect(h.service.updateOwnAvailability('owner', input([{
+      startsAt: slot.startsAt, endsAt: '2035-01-01T10:30:00Z',
+    }]))).rejects.toMatchObject({ status: 409, response: { code: 'AVAILABILITY_HAS_ACTIVE_DEPENDENCIES' } });
+    assertNoWrites(h);
+  });
+  it('checks removed source IDs, including whole-slot tails beyond a requested lesson, not the full replacement window', async () => {
+    const h = harness(); const kept = { id: 'kept', starts_at: new Date(later.startsAt), ends_at: new Date(later.endsAt) };
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot, kept]);
+    await h.service.updateOwnAvailability('owner', input([later]));
+    const call = h.tx.$queryRaw.mock.calls[2] as unknown as [TemplateStringsArray, string, string, string];
+    expect(JSON.parse(call[1])).toEqual([{ id: 'old', starts_at: existingSlot.starts_at.toISOString(), ends_at: existingSlot.ends_at.toISOString() }]);
+    expect(call[0].join('')).toContain('a.id = rss.source_tutor_availability_slot_id');
+    expect(call[0].join('')).toContain('a.id = oss.source_tutor_availability_slot_id');
+    expect(call[0].join('')).toContain("co.status = 'pending'");
+    expect(call[0].join('')).toContain('co.expires_at > clock_timestamp()');
+    expect(call[0].join('')).not.toContain('class_applications');
+    expect(h.tx.tutor_availability_slots.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['old'] }, tutor_id: 'tutor', status: 'available' }, data: { status: 'cancelled' },
+    });
+  });
+  it('allows slot removal despite submitted or historical selected applications: apply does not consume availability', async () => {
+    const h = harness(); h.state.application = true;
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    await h.service.updateOwnAvailability('owner', input([]));
+    expect(h.tx.tutor_availability_slots.updateMany).toHaveBeenCalledTimes(1);
+    expect(h.tx.confirmed_schedule_slots.findFirst).not.toHaveBeenCalled();
+  });
+  it('checks a changed interval against confirmed lessons even when the application was selected', async () => {
+    const h = harness(); h.state.application = true;
+    h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    h.tx.confirmed_schedule_slots.findFirst.mockResolvedValue({ id: 'confirmed' });
+    await expect(h.service.updateOwnAvailability('owner', input([{ startsAt: slot.startsAt, endsAt: later.endsAt }]))).rejects.toMatchObject({
+      status: 409, response: { code: 'CONFIRMED_SCHEDULE_CONFLICT' },
+    }); assertNoWrites(h);
+  });
+  it('fails closed when a removed slot changes before its conditional cancellation', async () => {
+    const h = harness(); h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    h.tx.tutor_availability_slots.updateMany.mockResolvedValue({ count: 0 });
+    await expect(h.service.updateOwnAvailability('owner', input([later]))).rejects.toMatchObject({
+      status: 409, response: { code: 'AVAILABILITY_REVISION_CONFLICT' },
+    });
+    expect(h.tx.tutor_availability_slots.createMany).not.toHaveBeenCalled();
+  });
+  it.each(['revision', 'confirmed', 'pending', 'offer'] as const)('rechecks %s after waiting for the shared booking lock', async (change) => {
+    const h = harness(); h.tx.tutor_availability_slots.findMany.mockResolvedValue([existingSlot]);
+    let release!: () => void;
+    const locked = new Promise<void>(resolve => { release = resolve; });
+    h.tx.$queryRaw.mockImplementationOnce(async () => { await locked; return [{ role: 'tutor', status: 'active' }]; });
+    const editing = h.service.updateOwnAvailability('owner', input([later]));
+    assertNoWrites(h);
+    if (change === 'revision') h.tx.tutor_profiles.findUniqueOrThrow.mockResolvedValue({ id: 'tutor', session_minutes: 45, availability_revision: 4n });
+    else if (change === 'confirmed') h.tx.confirmed_schedule_slots.findFirst.mockResolvedValue({ id: 'confirmed' });
+    else h.state[change] = true;
+    const rejected = expect(editing).rejects.toMatchObject({ status: 409 });
+    release(); await rejected; assertNoWrites(h);
+  });
+  it('rejects a slot which starts while waiting for participant locks', async () => {
+    const h = harness();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(new Date(slot.startsAt).getTime());
+    try {
+      await expect(h.service.updateOwnAvailability('owner', input())).rejects.toMatchObject({
+        status: 409, response: { code: 'AVAILABILITY_SLOT_EXPIRED' },
+      }); assertNoWrites(h);
+    } finally { clock.mockRestore(); }
   });
   it('protects confirmed lessons and leaves all history intact', async () => {
     const h = harness(); h.tx.confirmed_schedule_slots.findFirst.mockResolvedValue({ id: 'confirmed' });

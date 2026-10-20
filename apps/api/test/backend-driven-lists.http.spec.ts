@@ -41,6 +41,7 @@ describe('Backend driven request search/completion', () => {
     const row = { id: TUTOR_ID, status: sample.status, fee_per_session_minor: 9007199254740993n,
       request_schedule_slots: [], lessons_lessons_request_idTotutoring_requests: sample.lessons.map(status => ({ status })) };
     h.db.tutoring_requests.findMany.mockImplementation(async ({ select }) => [project(row, select)]);
+    h.db.$queryRaw.mockResolvedValue([{id:TUTOR_ID,funding:{fundingStatus:'unfunded',amountMinor:'9007199254740993',currency:'VND',sessionCount:0,expiresAt:null}}]);
     const result = await get('/api/requests');
     expect(result.status).toBe(200); expect(result.body.data[0].completed).toBe(sample.completed);
     expect(result.body.data[0]).not.toHaveProperty('lessons_lessons_request_idTotutoring_requests');

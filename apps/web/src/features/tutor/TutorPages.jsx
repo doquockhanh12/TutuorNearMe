@@ -857,6 +857,7 @@ export function TutorRequestDetail() {
           <div className="tutor-stitch-col-side">
             <div className="tutor-stitch-widget">
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem' }}>Phản hồi yêu cầu</h3>
+              {isApiMode() && <p>{['reserved', 'bound'].includes(request.funding?.fundingStatus) ? 'Người học đã giữ học phí.' : 'Người học chưa giữ học phí. Chưa thể nhận yêu cầu.'}{request.funding && ` ${request.funding.sessionCount} buổi · ${BigInt(request.funding.amountMinor).toLocaleString('vi-VN')} đ`}</p>}
               <p style={{ fontSize: '0.85rem', color: 'var(--on-surface-variant)', lineHeight: 1.5, margin: '0 0 1rem' }}>
                 {isApiMode() ? 'Chấp nhận sẽ ghi các buổi dạy vào backend và vô hiệu hóa toàn bộ khung rảnh bị ảnh hưởng; không tự tạo phần dư.' : 'Nhận yêu cầu sẽ thêm các buổi dạy vào thời khóa biểu demo trên thiết bị.'} Học phí và lịch được giữ theo yêu cầu đã gửi.
               </p>
@@ -872,6 +873,7 @@ export function TutorRequestDetail() {
                   <button
                     type="button"
                     className="tutor-stitch-btn tutor-stitch-btn--primary"
+                    disabled={isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
                     onClick={async () => setError(await decide(id, 'accepted'))}
                   >
                     Nhận yêu cầu

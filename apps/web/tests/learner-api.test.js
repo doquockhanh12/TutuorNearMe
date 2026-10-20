@@ -48,6 +48,48 @@ describe('Learner API adapters', () => {
       assert.equal(paths.length,1);
     } finally { globalThis.fetch=originalFetch; }
   });
+  it('loads search catalogs without requesting tutors until a submitted query is provided', async () => {
+    const originalFetch = globalThis.fetch, calls = [];
+    globalThis.fetch = async path => {
+      const url = new URL(path, 'http://localhost');
+      calls.push(url);
+      const data = url.pathname.startsWith('/api/catalog/') ? []
+        : { data: [{ id: 'tutor-1', tutor_offerings: [] }], meta: { page: 1, limit: 20, hasMore: false } };
+      return new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      const user = { id: 'learner-1', role: 'learner' };
+      const initial = await loadLearnerDomain(user, { path: '/learner/search' });
+      assert.deepEqual(initial.subjects, []);
+      assert.deepEqual(initial.educationLevels, []);
+      assert.deepEqual(initial.profiles, []);
+      assert.deepEqual(calls.map(url => url.pathname).sort(), ['/api/catalog/disciplines', '/api/catalog/education-levels']);
+
+      const beforeSubmit = calls.length;
+      const draft = { q: 'Toán', format: 'online', page: 1, limit: 20 };
+      assert.equal(calls.length, beforeSubmit, 'editing draft filters does not request the tutor list');
+      const submitted = await loadLearnerDomain(user, { path: '/learner/search', queries: { tutors: draft } });
+      const tutorCalls = calls.filter(url => url.pathname === '/api/tutors');
+      assert.equal(tutorCalls.length, 1, 'submit requests one server page');
+      assert.equal(tutorCalls[0].searchParams.get('q'), 'Toán');
+      assert.equal(tutorCalls[0].searchParams.get('format'), 'online');
+      assert.equal(tutorCalls[0].searchParams.get('page'), '1');
+      assert.equal(submitted.profiles[0].id, 'tutor-1');
+    } finally { globalThis.fetch = originalFetch; }
+  });
+  it('propagates tutor search API errors instead of falling back to demo profiles', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async path => new Response(JSON.stringify({ message: 'Search unavailable' }), {
+      status: new URL(path, 'http://localhost').pathname === '/api/tutors' ? 503 : 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    try {
+      await assert.rejects(
+        loadLearnerDomain({ id: 'learner-1', role: 'learner' }, { path: '/learner/search', queries: { tutors: { q: 'Toán', limit: 20, page: 1 } } }),
+        error => error.status === 503 && /Search unavailable/.test(error.message),
+      );
+    } finally { globalThis.fetch = originalFetch; }
+  });
   it('lazy application mutations refuse a class outside the current account state', async () => {
     const actions=createLearnerActions({user:{id:'u'},getState:()=>({classPosts:[{id:'foreign',learnerId:'other'}],proposals:[]}),refresh:async()=>{}});
     assert.equal((await actions.selectProposal('application','foreign')).ok,false);

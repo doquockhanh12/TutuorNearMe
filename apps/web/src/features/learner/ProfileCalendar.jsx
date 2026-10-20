@@ -28,7 +28,7 @@ import {
 } from './profileSelection.js';
 
 const sameSession = (a, b) =>
-  a.date === b.date &&
+  isApiMode() ? a.id === b.id : a.date === b.date &&
   a.start === b.start &&
   a.end === b.end;
 
@@ -54,7 +54,7 @@ export default function ProfileCalendar({
   const sessionMinutes = tutor.selectedOffering?.sessionMinutes || sharedSessionMinutes;
 
   const sessions =
-    isApiMode() ? ranges.filter(row => row.end - row.start >= sessionMinutes) : bookableSessions(
+    isApiMode() ? ranges.filter(row => row.end - row.start === sessionMinutes) : bookableSessions(
       ranges,
       sessionMinutes
     );
@@ -75,12 +75,12 @@ export default function ProfileCalendar({
     }
 
     if (
-      isFutureSession(session) && (isApiMode() ? Boolean(session.id) && session.end - session.start >= sessionMinutes : isValidProposal(
+      isApiMode() ? Boolean(session.id) && session.end - session.start === sessionMinutes : isFutureSession(session) && isValidProposal(
         session,
         ranges,
         sessionMinutes,
         selected
-      ))
+      )
     ) {
       onAdd(session);
     }
@@ -102,18 +102,17 @@ export default function ProfileCalendar({
       <div className="profile-section__heading">
         <h2>
           <CalendarDays size={21} />
-          Lịch rảnh trong tuần
+          {isApiMode() ? 'Lịch đề xuất hằng tuần của lớp' : 'Lịch rảnh trong tuần'}
         </h2>
 
         <span className="profile-calendar-legend">
           {sessionMinutes} phút / buổi
+          {isApiMode() && tutor.schedule?.timezone && ` · ${tutor.schedule.timezone}`}
         </span>
       </div>
 
       <p>
-        Chọn buổi học có sẵn để thêm vào
-        “Gửi yêu cầu học”. Có thể chọn
-        nhiều buổi; nhấn lại để bỏ chọn.
+        {isApiMode() ? 'Chọn lịch lặp hằng tuần của lớp. Yêu cầu học sẽ áp dụng trong 4 tuần; lịch đề xuất chưa phải lịch đã xác nhận.' : 'Chọn buổi học có sẵn để thêm vào “Gửi yêu cầu học”. Có thể chọn nhiều buổi; nhấn lại để bỏ chọn.'}
       </p>
 
       <div className="schedule-week-nav">
@@ -258,19 +257,19 @@ export default function ProfileCalendar({
                                     )
                                 );
 
-                              const disabled =
-                                !isFutureSession(session) || (!active &&
-                                !(isApiMode() ? Boolean(session.id) && session.end - session.start >= sessionMinutes : isValidProposal(
+                              const disabled = isApiMode()
+                                ? !session.id || session.end - session.start !== sessionMinutes
+                                : !isFutureSession(session) || (!active && !isValidProposal(
                                   session,
                                   ranges,
                                   sessionMinutes,
                                   selected
-                                )));
+                                ));
 
                               return (
                                 <button
                                   key={
-                                    session.start
+                                    session.id || session.start
                                   }
                                   type="button"
                                   aria-pressed={
@@ -310,7 +309,7 @@ export default function ProfileCalendar({
                                         Đã chọn
                                       </>
                                     ) : (
-                                      'Còn trống'
+                                      isApiMode() ? 'Lịch đề xuất' : 'Còn trống'
                                     )}
                                   </small>
                                 </button>

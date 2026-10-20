@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Wallet,
   CalendarDays,
@@ -127,11 +128,7 @@ export default function LearnerWallet() {
               >
                 <Wallet size={18} /> {isApiMode()?'Nạp tiền sandbox':'Nạp tiền demo'}
               </button>
-              <button type="button" className="wallet-btn-deposit"
-                disabled={isApiMode() ? !wallet.sandbox?.enabled : (wallet.availableBalance || 0) <= 0}
-                onClick={() => isApiMode()?setApiAction('hold'):setIsWithdrawModalOpen(true)}>
-                <ArrowUpRight size={18}/> {isApiMode()?'Giữ học phí sandbox':'Rút tiền demo'}
-              </button>
+              {isApiMode() ? <Link className="wallet-btn-deposit" to="/requests">Xác nhận học phí trong yêu cầu học</Link> : <button type="button" className="wallet-btn-deposit" disabled={(wallet.availableBalance || 0) <= 0} onClick={() => setIsWithdrawModalOpen(true)}><ArrowUpRight size={18}/> Rút tiền demo</button>}
             </div>
           </div>
 
@@ -160,7 +157,7 @@ export default function LearnerWallet() {
           <div className="wallet-card wallet-card--month"><div className="wallet-card-label"><CalendarDays size={18} /> Ký quỹ tạo trong tháng</div><div className="wallet-card-amount">{isApiMode() ? 'Chưa được API hỗ trợ' : `${monthHeld.toLocaleString('vi-VN')} đ`}</div><p className="wallet-card-desc">Tổng khoản giữ chỗ phát sinh từ lịch sử demo tháng này; gồm cả khoản có thể đã hoàn hoặc giải ngân.</p><span className="stitch-status">Thống kê local</span></div>
         </div>
 
-        <section className="stitch-panel stitch-wallet-policy"><ShieldCheck size={28} /><div><h2>Chính sách tài chính minh bạch</h2><p>{isApiMode() ? 'Chỉ đọc số dư và lịch sử Ledger. Nạp tiền, ký quỹ, giải ngân, refund và payout đang khóa trong môi trường local.' : 'Người dùng chủ động nạp/rút số dư khả dụng không cần Admin duyệt; ký quỹ không được rút. Admin chỉ giải quyết tranh chấp. Tất cả giao dịch DEMO không có giá trị tiền thật.'}</p></div></section>
+        <section className="stitch-panel stitch-wallet-policy"><ShieldCheck size={28} /><div><h2>Chính sách tài chính minh bạch</h2><p>{isApiMode() ? 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Xem khoản giữ và lịch sử từ máy chủ; xác nhận học phí trong yêu cầu học hoặc khi chọn gia sư.' : 'Người dùng chủ động nạp/rút số dư khả dụng không cần Admin duyệt; ký quỹ không được rút. Admin chỉ giải quyết tranh chấp. Tất cả giao dịch DEMO không có giá trị tiền thật.'}</p></div></section>
         <section className="stitch-panel stitch-wallet-chart"><h2>{isApiMode() ? 'Các khoản nạp posted theo tháng' : 'Nạp ví demo theo tháng'}</h2><p>{isApiMode() ? 'Chỉ tính giao dịch posted do API trả về; không tạo nạp tiền qua giao diện này.' : 'Thống kê từ lịch sử local của tài khoản này. Tháng không có giao dịch hiển thị 0đ.'}</p><div className="stitch-chart-bars">{depositMonths.map(month => <div key={month.label}><strong title={`${month.amount.toLocaleString('vi-VN')}đ`} aria-label={`${month.amount.toLocaleString('vi-VN')} đồng`}>{new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(month.amount)}đ</strong><div className="stitch-chart-track"><span style={{ height: `${(isApiMode() ? incomeChartRatio(month.amount, maximumDeposit) : month.amount / maximumDeposit) * 100}%` }} /></div><small>{month.label}</small></div>)}</div>{isApiMode() && !wallet.incomeSummary && <p role="status">Chưa có thống kê từ máy chủ.</p>}</section>
         {/* Transaction History Ledger */}
         <section className="wallet-ledger-section">

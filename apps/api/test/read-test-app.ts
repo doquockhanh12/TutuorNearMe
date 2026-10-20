@@ -37,6 +37,7 @@ export async function createReadTestApp() {
     ledger_entries: { findMany: vi.fn().mockResolvedValue([]) },
     notifications: { findMany: vi.fn().mockResolvedValue([]) },
     $queryRaw: vi.fn().mockResolvedValue([]),
+    $executeRaw: vi.fn().mockResolvedValue(1),
   };
   const values: Record<string, string> = {
     NODE_ENV: 'development', FRONTEND_URL: 'http://localhost:5173',
@@ -45,6 +46,7 @@ export async function createReadTestApp() {
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ConfigService).useValue({ get: (key: string) => values[key], getOrThrow: (key: string) => values[key] })
     .overrideProvider(PrismaService).useValue(Object.assign(Object.create(db), {
+      $transaction: async (work: (tx: typeof db) => Promise<unknown>) => work(db),
       // Keep the authoritative accessor separate from each test's business-query mock.
       $queryRaw: async (parts: TemplateStringsArray, ...values: unknown[]) => {
         if (parts.join('?').includes('public.auth02_session_lookup')) {

@@ -11,6 +11,7 @@ import type {
   AuthenticatedRequest,
 } from './supabase-auth.guard.js';
 import { CsrfService } from './csrf.service.js';
+import { applicationOrigin } from './auth-security.config.js';
 import { PROVIDER_WEBHOOK_KEY } from '../payments/sandbox-provider.js';
 import type {
   CsrfBinding,
@@ -30,29 +31,7 @@ export class CsrfGuard implements CanActivate {
     config: ConfigService,
     private readonly csrfService: CsrfService,
   ) {
-    const isProduction =
-      config.get<string>('NODE_ENV') === 'production';
-
-    const configuredOrigin =
-      config.getOrThrow<string>(
-        isProduction
-          ? 'APP_ORIGIN'
-          : 'FRONTEND_URL',
-      );
-
-    const url = new URL(configuredOrigin);
-
-    if (
-      !['http:', 'https:'].includes(url.protocol) ||
-      url.href !== `${url.origin}/` ||
-      (isProduction && url.protocol !== 'https:')
-    ) {
-      throw new Error(
-        'Invalid application origin',
-      );
-    }
-
-    this.allowedOrigin = url.origin;
+    this.allowedOrigin = applicationOrigin(config);
   }
 
   canActivate(

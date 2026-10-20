@@ -47,6 +47,26 @@ const detailProfile = {
   teaching_approach: true, session_minutes: true,
 } as const;
 
+const publicOffering = {
+  ...listProfile.tutor_offerings.select,
+  min_age: true, max_age: true,
+  tutor_offering_topics: {
+    where: { discipline_topics: { is_active: true } },
+    select: { discipline_topics: { select: { id: true, name: true } } },
+    orderBy: { topic_id: 'asc' },
+  },
+  tutor_offering_skill_levels: {
+    where: { skill_levels: { is_active: true } },
+    select: { skill_levels: { select: { id: true, name: true } } },
+    orderBy: { skill_level_id: 'asc' },
+  },
+  tutor_profiles: { select: {
+    id: true, public_slug: true, university: true, major: true, bio: true,
+    teaching_approach: true, experience_months: true, user_id: true,
+    users_tutor_profiles_user_idTousers: { select: { display_name: true } },
+  } },
+} as const satisfies Prisma.tutor_offeringsSelect;
+
 function serializeProfile<T extends { tutor_offerings: Array<Prisma.tutor_offeringsGetPayload<{ select: typeof listProfile.tutor_offerings.select }>> }>(profile: T) {
   return {
     ...profile,
@@ -107,14 +127,11 @@ export class TutorDiscoveryService {
         ] }] : []),
       ],
     };
-    const requiresOffering = Boolean(q || query.subjectId || query.disciplineId || query.disciplineIds ||
-      query.educationLevelId || query.educationLevelIds || query.format || categories.length ||
-      minFee !== undefined || maxFee !== undefined || query.sort === 'price_asc');
     const where: Prisma.tutor_profilesWhereInput = {
       ...visibleTutor,
       ...(range ? { created_at: range } : {}),
       ...(query.subjectId ? { tutor_subjects: { some: { subject_id: query.subjectId, subjects: { is_active: true } } } } : {}),
-      ...(requiresOffering ? { tutor_offerings: { some: offeringFilter } } : {}),
+      tutor_offerings: { some: offeringFilter },
     };
     const ranked = query.sort === 'price_asc' ? await this.priceOrderedIds(query, categories, minFee, maxFee) : undefined;
     if (ranked && !ranked.length) return pageResult([], query);
@@ -174,6 +191,43 @@ export class TutorDiscoveryService {
     });
     if (!profile) throw new NotFoundException('Tutor profile not found');
     return serializeProfile(profile);
+  }
+
+  async offeringDetail(tutorId: string, offeringId: string) {
+    const offering = await this.prisma.tutor_offerings.findFirst({
+      where: { id: offeringId, tutor_id: tutorId, status: 'active',
+        disciplines: { is_active: true }, class_listing_prices: { isNot: null },
+        tutor_profiles: { is: visibleTutor } },
+      select: publicOffering,
+    });
+    if (!offering) throw new NotFoundException('Offering not found');
+    const [rating, schedules] = await Promise.all([
+      this.prisma.lesson_reviews.aggregate({ where: {
+        reviewee_id: offering.tutor_profiles.user_id, direction: 'learner_to_tutor', moderation_status: 'approved',
+      }, _avg: { rating: true }, _count: { rating: true } }),
+      this.prisma.$queryRaw<Array<{ schedule: Prisma.JsonValue }>>`
+        SELECT tnm_private.offering_schedule_public(${offeringId}::uuid) AS schedule`,
+    ]);
+    return {
+      id: offering.id, tutorId, title: offering.title, description: offering.description,
+      discipline: { id: offering.discipline_id, name: offering.disciplines.name },
+      educationLevels: offering.tutor_offering_education_levels.map(row => ({ id: row.education_level_id, name: row.education_levels.name })),
+      topics: offering.tutor_offering_topics.map(row => row.discipline_topics),
+      skillLevels: offering.tutor_offering_skill_levels.map(row => row.skill_levels),
+      formats: offering.tutor_offering_formats.map(row => row.format),
+      sessionMinutes: offering.session_minutes,
+      feePerSessionMinor: offering.class_listing_prices!.fee_per_session_minor.toString(),
+      currency: offering.class_listing_prices!.currency,
+      minAge: offering.min_age, maxAge: offering.max_age,
+      schedule: schedules[0]?.schedule ?? null,
+      tutor: {
+        id: offering.tutor_profiles.id, publicSlug: offering.tutor_profiles.public_slug,
+        displayName: offering.tutor_profiles.users_tutor_profiles_user_idTousers.display_name,
+        bio: offering.tutor_profiles.bio, university: offering.tutor_profiles.university, major: offering.tutor_profiles.major,
+        teachingApproach: offering.tutor_profiles.teaching_approach, experienceMonths: offering.tutor_profiles.experience_months,
+        rating: { average: rating._avg.rating, count: rating._count.rating },
+      },
+    };
   }
 
   async availability(tutorId: string, from: Date, to: Date) {

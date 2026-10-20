@@ -20,6 +20,16 @@ class ErrorsController {
     { cause: new ServiceUnavailableException({ code: 'AUTH_SESSION_VALIDATION_UNAVAILABLE', stage: 'session_lookup' },
       { cause: Object.assign(new Error('secret-canary SELECT private_table'), { code: 'XX000' }) }) }); }
   @Get('revocation') revocation() { throw new ServiceUnavailableException({localRevocation:'committed',upstreamRevocation:{status:'not_confirmed',reason:'upstream_unavailable'},token:'secret-token-canary'}); }
+  @Get('provisioning-reconciliation') provisioningReconciliation() { throw new ServiceUnavailableException({
+    code:'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', message:'private SQL SELECT provisioning_secrets',
+    retryable:false, databaseUrl:'secret-database-url',
+  }); }
+  @Get('untrusted-5xx-code') untrusted5xxCode() { throw new ServiceUnavailableException({
+    code:'ARBITRARY_PRIVATE_FAILURE_CODE', message:'private SQL SELECT credentials', retryable:true,
+  }); }
+  @Get('provider-delivery-pending') providerDeliveryPending() { throw new ServiceUnavailableException({
+    code:'SANDBOX_PROVIDER_DELIVERY_PENDING', message:'private-canary SELECT provider_credentials', token:'secret-canary',
+  }); }
 }
 describe('Safe unified API errors over HTTP',()=>{
   let app:INestApplication;
@@ -54,6 +64,34 @@ describe('Safe unified API errors over HTTP',()=>{
     const result=await request(app.getHttpServer()).get('/errors/password').expect(400);
     expect(result.body).toMatchObject({statusCode:400,error:'Bad Request',code:'INVALID_NEW_PASSWORD'});
     expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+  it('exposes the allowlisted provisioning reconciliation contract without arbitrary 5xx details', async () => {
+    const result = await request(app.getHttpServer()).get('/errors/provisioning-reconciliation').expect(503);
+    expect(result.body).toMatchObject({
+      statusCode:503,
+      code:'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED',
+      message:'Provisioning state requires administrator review and reconciliation before retrying',
+      retryable:false,
+    });
+    expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(JSON.stringify(result.body)).not.toMatch(/private|SELECT|credentials|databaseUrl/);
+  });
+  it('redacts arbitrary 5xx codes and messages, even when retryable is supplied', async () => {
+    const result = await request(app.getHttpServer()).get('/errors/untrusted-5xx-code').expect(503);
+    expect(result.body).toMatchObject({
+      statusCode:503,
+      code:'SERVICE_UNAVAILABLE',
+      message:'Service temporarily unavailable',
+    });
+    expect(result.body.retryable).toBeUndefined();
+    expect(JSON.stringify(result.body)).not.toMatch(/ARBITRARY|private|SELECT|credentials/);
+  });
+  it('preserves the safe provider pending classification for same-payment retry without provider details', async () => {
+    const result = await request(app.getHttpServer()).get('/errors/provider-delivery-pending').expect(503);
+    expect(result.body).toMatchObject({code:'SANDBOX_PROVIDER_DELIVERY_PENDING',
+      message:'Provider result is not confirmed; reload or retry processing the same payment'});
+    expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(JSON.stringify(result.body)).not.toMatch(/private|canary|SELECT|credentials|token/);
   });
   it('reports uncertain Auth completion and confirmed local revocation without tokens',async()=>{
     expect((await request(app.getHttpServer()).get('/errors/cleanup').expect(503)).body.message).toContain('may have completed');

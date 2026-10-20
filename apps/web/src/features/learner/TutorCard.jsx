@@ -12,15 +12,18 @@ const money = (value) => value === null || value === undefined ? 'Chưa có giá
 export default function TutorCard({ tutor, saved, onSave, highlighted = false, onHighlight }) {
   const { ranges } = usePublicTutorSchedule(tutor);
   const [imageFailed, setImageFailed] = useState(false);
+  const offeringId = tutor.selectedOffering?.id || tutor.offerings?.[0]?.id;
+  const profileUrl = `/tutors/${tutor.id}${tutor.apiRecord && offeringId ? `?offering=${encodeURIComponent(offeringId)}` : ''}`;
+  const savedId = tutor.apiRecord ? offeringId : tutor.id;
   return (
     <article id={`tutor-card-${tutor.id}`} onMouseEnter={() => onHighlight?.(tutor.id)} onFocus={() => onHighlight?.(tutor.id)} className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''} ${highlighted ? 'is-highlighted' : ''}`}>
       <div className="tutor-card__top">
         {tutor.image && !imageFailed ? <img className="stitch-tutor-photo" src={learnerDemoPortraits[tutor.id] || tutor.image} alt={`Ảnh minh họa hồ sơ ${tutor.name}`} loading="lazy" onError={() => setImageFailed(true)} /> : <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} size="lg" />}
         <div className="tutor-card__identity">
-          <h3>{tutor.name}</h3>
+          <h3><Link to={profileUrl}>{tutor.name}</Link></h3>
           <p>{tutor.university}</p>
         </div>
-        <button className={`icon-button tutor-card__save ${saved ? 'is-saved' : ''}`} type="button" onClick={() => onSave(tutor.id)} aria-label={saved ? `Bỏ lưu ${tutor.name}` : `Lưu ${tutor.name}`} aria-pressed={saved}>
+        <button className={`icon-button tutor-card__save ${saved ? 'is-saved' : ''}`} type="button" disabled={!savedId} onClick={() => onSave(savedId)} aria-label={saved ? `Bỏ lưu ${tutor.name}` : `Lưu ${tutor.name}`} aria-pressed={saved}>
           <Bookmark size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
       </div>
@@ -41,7 +44,7 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
 
       <div className="tutor-card__bottom">
         <div className="tutor-card__fee"><strong>{money(tutor.price)}</strong><span>/ buổi</span></div>
-        <Link className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`} to={`/tutors/${tutor.id}`}>Xem hồ sơ <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <Link className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`} to={profileUrl}>Xem hồ sơ <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </article>
   );

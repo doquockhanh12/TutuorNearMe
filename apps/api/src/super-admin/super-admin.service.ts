@@ -13,6 +13,16 @@ import type { AdminDirectoryQueryDto } from './dto/admin-directory-query.dto.js'
 import type { ChangeAdminStatusDto } from './dto/change-admin-status.dto.js';
 import type { CreateAdminDto } from './dto/create-admin.dto.js';
 
+// Without a durable provisioning operation/reservation, neither HTTP failures nor
+// a lost database commit acknowledgement are safe to retry automatically.
+const reconciliationRequired = () => new ServiceUnavailableException({
+  statusCode: 503,
+  error: 'Service Unavailable',
+  code: 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED',
+  retryable: false,
+  message: 'Auth account creation or Admin registration was not confirmed. An Auth account may exist; contact an operator before retrying',
+});
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
@@ -93,20 +103,29 @@ export class SuperAdminService {
       !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
       throw new BadRequestException('Invalid Admin registration details');
     }
-    const exists = await this.prisma.public_users.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' } },
-      select: { id: true },
-    });
-    if (exists) throw new ConflictException('Email already belongs to a registered user');
-
     // This secret must exist only in the backend secret store, never in Vite or browser code.
     const key = this.config.get<string>('SUPABASE_SERVICE_ROLE_KEY');
     if (!key) throw new ServiceUnavailableException('Auth account creation is not configured');
-    const origin = this.config.getOrThrow<string>('SUPABASE_URL');
-    const parsed = new URL(origin);
-    if (parsed.protocol !== 'https:' || parsed.href !== parsed.origin + '/') {
+    let parsed: URL;
+    try {
+      parsed = new URL(this.config.getOrThrow<string>('SUPABASE_URL'));
+      if (parsed.protocol !== 'https:' || parsed.href !== parsed.origin + '/') throw new Error('Invalid origin');
+    } catch {
       throw new ServiceUnavailableException('Invalid Auth provider URL');
     }
+
+    // Check the current DB role/status BEFORE any external side effect. Release
+    // this short lock before HTTP, then revalidate on registration below.
+    // This is NOT a reservation: concurrent requests and revocation during HTTP
+    // still require a durable provisioning operation table to reconcile safely.
+    await this.prisma.$transaction(async tx => {
+      await lockActiveActor(tx, actor);
+      const exists = await tx.public_users.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' } },
+        select: { id: true },
+      });
+      if (exists) throw new ConflictException('Email already belongs to a registered user');
+    }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 });
 
     let authUserId: string;
     try {
@@ -127,16 +146,18 @@ export class SuperAdminService {
       if (response.status === 400 || response.status === 422) {
         throw new BadRequestException('Auth provider rejected the email or initial password');
       }
-      if (!response.ok) throw new ServiceUnavailableException('Auth account creation failed');
+      if (!response.ok) throw reconciliationRequired();
       const payload: unknown = await response.json();
       if (!payload || typeof payload !== 'object' || !('id' in payload) ||
         typeof payload.id !== 'string' || !UUID.test(payload.id)) {
-        throw new ServiceUnavailableException('Invalid Auth account creation response');
+        throw reconciliationRequired();
       }
       authUserId = payload.id;
     } catch (err) {
-      if (err instanceof ConflictException || err instanceof BadRequestException || err instanceof ServiceUnavailableException) throw err;
-      throw new ServiceUnavailableException('Auth account service unavailable');
+      if (err instanceof ConflictException || err instanceof BadRequestException) throw err;
+      // Timeout, transport errors, 5xx, and malformed success responses do not
+      // prove that Auth rejected the write. Never automatically POST again.
+      throw reconciliationRequired();
     }
 
     try {
@@ -159,9 +180,7 @@ export class SuperAdminService {
     } catch {
       // Supabase Auth and the application database cannot commit atomically.
       // An upstream account may exist; never blindly retry or delete it.
-      throw new ServiceUnavailableException(
-        'Auth account may have been created, but Admin registration was not confirmed. Contact an operator before retrying',
-      );
+      throw reconciliationRequired();
     }
   }
 }

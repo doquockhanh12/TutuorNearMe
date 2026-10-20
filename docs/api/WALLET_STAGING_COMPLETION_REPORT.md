@@ -1,3 +1,5 @@
+> **HISTORICAL EVIDENCE ONLY — không phải yêu cầu Codex.** Nghiệp vụ lấy từ prompt hiện tại và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Mốc thời gian, policy cũ, PASS/BLOCKED và báo cáo kiểm thử dưới đây chỉ là bằng chứng giai đoạn trước, không xác nhận production hoặc mâu thuẫn với đặc tả mới.
+
 # Wallet & Payments — kết quả triển khai Staging, 17/10/2026
 
 > Cập nhật mới nhất: xem mục **Lesson Evidence, Completion Confirmation, Dispute Resolution & Earnings-Based Payout** bên dưới. Mục này thay thế contract tự hoàn thành/tự settlement và payout từ available balance của bản sandbox trước; giữ nguyên bằng chứng lịch sử để đối soát.

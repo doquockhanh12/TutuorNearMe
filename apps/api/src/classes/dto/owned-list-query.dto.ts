@@ -5,5 +5,5 @@ export class OfferingListQueryDto extends PageQueryDto {
   @IsOptional() @IsString() @MaxLength(100) q?: string;
 }
 export class ApplicationListQueryDto extends PageQueryDto {
-  @IsOptional() @IsIn(['submitted', 'selected', 'rejected', 'withdrawn']) status?: string;
+  @IsOptional() @IsIn(['submitted', 'selected', 'rejected', 'withdrawn', 'schedule_conflict']) status?: string;
 }

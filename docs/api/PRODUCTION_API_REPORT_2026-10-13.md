@@ -1,3 +1,7 @@
+> **ARCHIVED / NOT ACTIVE — 2026-10-20.** Không phải prompt cho Codex, không được tự chạy tác vụ cũ. Quy tắc nghiệp vụ hiện hành: [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) và chỉ thị người dùng mới nhất. Những quy tắc lịch rảnh chung, payment policy cũ và các yêu cầu milestone cũ không có hiệu lực khi mâu thuẫn; giữ phần sau để truy vết lịch sử.
+
+> **HISTORICAL EVIDENCE ONLY — không phải yêu cầu Codex.** Nghiệp vụ lấy từ prompt hiện tại và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Mốc thời gian, policy cũ, PASS/BLOCKED và báo cáo kiểm thử dưới đây chỉ là bằng chứng giai đoạn trước, không xác nhận production hoặc mâu thuẫn với đặc tả mới.
+
 # Auth, Learner and Tutor API implementation — 2026-10-13
 
 Backend implementation and local technical verification. **Not production-ready: Cloud rollout, provider delivery/configuration and unresolved business policies remain blocked.** No Cloud migration, push or application deployment was performed. Frontend/mobile were outside this batch's write scope.
@@ -7,7 +11,7 @@ Backend implementation and local technical verification. **Not production-ready:
 - [Initial inventory before implementation](PRODUCTION_API_INVENTORY_2026-10-12.md).
 - [Current endpoint inventory](PRODUCTION_ENDPOINT_INVENTORY.md): generated NestJS route/operation IDs; 72 source operations, including existing routes reused by this batch.
 - [OpenAPI JSON](openapi.json): validated request DTOs, explicit allowlisted response schemas and safe errors. `npm run openapi:export` regenerates both documents without starting a listener or database initialization hooks.
-- [Checklist](API_CHECKLIST.md), [approved rules](USER_APPROVED_RULES.md), [pending policies](DECISIONS_PENDING.md).
+- Historical references `API_CHECKLIST.md` and `USER_APPROVED_RULES.md` were retired during the 2026-10-20 documentation cleanup; current business source is the [API Spec Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). [Remaining external dependencies](DECISIONS_PENDING.md).
 - Local logs and manifests: `artifacts/backend-production/`. These contain technical output, not production user data. Exact final results are recorded below after verification completes.
 
 ## Completed source changes

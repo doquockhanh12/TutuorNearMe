@@ -1,3 +1,5 @@
+> **HISTORICAL SNAPSHOT — không phải prompt Codex hay quy tắc hiện hành.** Yêu cầu người dùng và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) luôn ưu tiên. Mô hình lịch rảnh chung D-07 và các mô tả hoàn tất/giải ngân cũ đã bị thay thế; PASS/DONE/blocked/counts ở dưới chỉ áp dụng tại thời điểm báo cáo, không chứng minh trạng thái hiện tại.
+
 # Core API V1 — Phase 1 & Phase 2 handoff
 
 Ngày: 2026-10-12. Baseline commit: `6611e635b103fbba8415bf6b2ba251d7b55d7e85`; thay đổi chưa commit.

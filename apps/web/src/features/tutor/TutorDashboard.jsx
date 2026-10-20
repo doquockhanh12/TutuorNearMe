@@ -124,6 +124,8 @@ function DashboardRequests({ requests, onDecision, pending }) {
                     </Button>
                     <Button
                       size="sm"
+                      disabled={isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
+                      title={isApiMode() && request.funding?.fundingStatus !== 'reserved' ? 'Người học cần giữ toàn bộ học phí trước khi gia sư nhận.' : undefined}
                       onClick={() => onDecision(request.id, 'accepted')}
                       style={{ borderRadius: 'var(--radius-full)' }}
                     >

@@ -1,5 +1,6 @@
 import { apiClient } from './client.js';
 import { apiPage, currentWeek } from './page.js';
+import { financialError } from './payments.js';
 
 export async function learnerRead(path) {
   const result = await apiClient(`/api${path}`);
@@ -46,7 +47,7 @@ export function mapRequest(row) {
     formats: (row.request_formats || []).map(item => formatName(item.format)),
     format: (row.request_formats || []).map(item => formatName(item.format)).join(', '),
     schedule: proposals.map(item => `${item.date} ${String(Math.floor(item.start / 60)).padStart(2, '0')}:${String(item.start % 60).padStart(2, '0')}`).join(' · '),
-    feePerSessionMinor: row.fee_per_session_minor, sessionFee: displayMoneyNumber(row.fee_per_session_minor), completed: Boolean(row.completed), apiRecord: true };
+    feePerSessionMinor: row.fee_per_session_minor, sessionFee: displayMoneyNumber(row.fee_per_session_minor), funding: row.funding, completed: Boolean(row.completed), apiRecord: true };
 }
 export function mapLesson(row) {
   return { ...mapSlot(row), tutorId: row.tutor_id, learnerId: row.learner_id, requestId: row.request_id,
@@ -80,7 +81,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', que
     const result = await learnerPage(endpoint, { ...defaults, ...queries[key] });
     state[key] = result.data.map(mapper); state.listMeta[key] = result.meta;
   };
-  if (/^\/learner\/(search|map)$/.test(path)) {
+  if (/^\/learner\/(search|map)$/.test(path) && queries.tutors !== undefined) {
     await list('profiles', '/tutors', mapTutor, queries.tutors);
     state.listMeta.tutors = state.listMeta.profiles;
     const saved = state.profiles.length ? await learnerPage('/users/me/saved-tutors', { tutorIds: state.profiles.map(row=>row.id).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
@@ -117,12 +118,19 @@ export function classPayload(input, state) {
 }
 
 export function createLearnerActions({ user, getState, refresh }) {
+  const operations = new Map();
   const mutate = async (path, body, method = 'POST') => {
     const result = await apiClient(`/api${path}`, { method, body });
     if (!result.ok) return result;
     await refresh(); return { ...result.data, ok: true };
   };
   const guarded = action => async (...args) => { try { return await action(...args); } catch (error) { return { ok: false, error: error.message }; } };
+  const payment = async (key, path, input = {}) => {
+    if (!operations.has(key)) operations.set(key, crypto.randomUUID());
+    const result = await mutate(path, { ...input, operationId: operations.get(key) });
+    if (result.ok) operations.delete(key);
+    return result.ok ? result : { ...result, error: financialError(result) };
+  };
   return {
     postClass: guarded(async input => { const result = await mutate('/classes', classPayload(input, getState())); return result.error ? result : { ...result, postId: result.id }; }),
     createRequest: guarded(async input => {
@@ -135,10 +143,16 @@ export function createLearnerActions({ user, getState, refresh }) {
       if (format === 'in_person' && !addressId) throw new Error('Cập nhật địa chỉ trong hồ sơ trước khi gửi yêu cầu trực tiếp.');
       return mutate('/requests', { operationId: input.operationId, offeringId: input.offeringId, availabilitySlotIds, format, goal: input.goal, ...(format === 'in_person' ? { addressId } : {}) });
     }),
-    selectProposal: guarded(async (id, classId) => {
+    fundRequest: guarded(async (id, input) => {
+      if (!getState().requests.some(row => row.id === id && row.learnerId === user.id)) throw new Error('Không tìm thấy yêu cầu thuộc tài khoản.');
+      if (input?.paymentConsent !== true) throw new Error('Cần xác nhận giữ toàn bộ học phí.');
+      return payment(`fund:${id}`, `/requests/${id}/fund`);
+    }),
+    selectProposal: guarded(async (id, classId, input) => {
       const state = getState(), selectedClassId = classId || state.proposals.find(item => item.id === id)?.classPostId;
       if (!state.classPosts.some(row => row.id === selectedClassId && row.learnerId === user.id)) throw new Error('Không tìm thấy lớp thuộc tài khoản.');
-      return mutate(`/classes/${selectedClassId}/applications/${id}/accept`, {});
+      if (input?.paymentConsent !== true) throw new Error('Cần xác nhận giữ toàn bộ học phí trước khi chọn gia sư.');
+      return payment(`application:${id}`, `/classes/${selectedClassId}/applications/${id}/accept`, { paymentConsent: true });
     }),
     rejectProposal: guarded(async (id, classId) => {
       const state = getState(), selectedClassId = classId || state.proposals.find(item => item.id === id)?.classPostId;

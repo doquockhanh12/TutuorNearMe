@@ -13,6 +13,14 @@ function harness() {
 }
 
 describe('learner tutor discovery', () => {
+  it('requires a published priced offering even when no search filters are supplied', async () => {
+    const h = harness(); await h.service.list(new TutorDiscoveryQueryDto());
+    const query = h.prisma.tutor_profiles.findMany.mock.calls[0][0] as any;
+    expect(query.where.tutor_offerings.some).toMatchObject({
+      status: 'active', disciplines: { is_active: true }, class_listing_prices: { isNot: null },
+    });
+    expect(query.select.tutor_offerings.where).toEqual(query.where.tutor_offerings.some);
+  });
   it('ANDs all filters, approved active verified visibility, and deterministic pagination', async () => {
     const h = harness();
     const result = await h.service.list(Object.assign(new TutorDiscoveryQueryDto(), { q: 'Tutor', subjectId: 'subject', disciplineId: 'discipline', educationLevelId: 'level', format: 'online', page: 2, limit: 1 }));

@@ -1,4 +1,6 @@
 import { Body, Controller, Header, HttpCode, Param, ParseUUIDPipe, Post, UseGuards, ValidationPipe } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { IsUUID } from 'class-validator';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -6,6 +8,11 @@ import { CurrentUser } from '../common/read-api.js';
 import { AcceptClassDto, ApplyToClassDto, CreateClassDto, CreateClassOfferDto, CreateClassRequestDto, CreateOfferingDto } from './class-tuition.dto.js';
 import { ClassesService } from './classes.service.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
+import { LearnerFundingConsentDto } from './class-management.dto.js';
+
+export class FundPendingRequestDto {
+  @IsUUID('4') operationId!: string;
+}
 
 @Controller()
 export class ClassesController {
@@ -38,15 +45,25 @@ export class ClassesController {
 
   @Header('Cache-Control', 'private, no-store') @Post('classes/:classId/applications/:applicationId/accept') @Roles('learner') @HttpCode(200)
   @UseGuards(IdentityVerificationGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   acceptApplication(@CurrentUser() user: AuthPrincipal, @Param('classId', new ParseUUIDPipe({ version: 'all' })) id: string,
-    @Param('applicationId', new ParseUUIDPipe({ version: 'all' })) applicationId: string, @Body() _body: AcceptClassDto) {
-    return this.classes.acceptApplication(user.userId, id, applicationId);
+    @Param('applicationId', new ParseUUIDPipe({ version: 'all' })) applicationId: string,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })) body: LearnerFundingConsentDto) {
+    return this.classes.acceptApplication(user.userId, id, applicationId, body);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('requests') @Roles('learner')
   @UseGuards(IdentityVerificationGuard)
   createRequest(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassRequestDto) {
     return this.classes.createRequest(user.userId, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/fund') @Roles('learner') @HttpCode(200)
+  @UseGuards(IdentityVerificationGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  fundPendingRequest(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version: 'all' })) id: string,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })) body: FundPendingRequestDto) {
+    return this.classes.fundPendingRequest(user.userId, id, body.operationId);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/accept') @Roles('tutor') @HttpCode(200)
@@ -63,7 +80,9 @@ export class ClassesController {
 
   @Header('Cache-Control', 'private, no-store') @Post('commercial-offers/:offerId/accept') @Roles('learner') @HttpCode(200)
   @UseGuards(IdentityVerificationGuard)
-  acceptOffer(@CurrentUser() user: AuthPrincipal, @Param('offerId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() _body: AcceptClassDto) {
-    return this.classes.acceptOffer(user.userId, id);
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  acceptOffer(@CurrentUser() user: AuthPrincipal, @Param('offerId', new ParseUUIDPipe({ version: 'all' })) id: string,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })) body: LearnerFundingConsentDto) {
+    return this.classes.acceptOffer(user.userId, id, body);
   }
 }

@@ -1,4 +1,5 @@
 import { Type } from 'class-transformer';
+import { WeeklyScheduleDto } from './dto/weekly-schedule.dto.js';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 
 export class ClassSlotDto {
@@ -9,6 +10,8 @@ export class ClassSlotDto {
 }
 
 export class CreateOfferingDto {
+  @ValidateIf((_object, value) => value !== undefined) @ValidateNested() @Type(() => WeeklyScheduleDto)
+  schedule?: WeeklyScheduleDto;
   @IsUUID('4') operationId!: string;
   @IsUUID('all') disciplineId!: string;
   @IsString() @MinLength(2) @MaxLength(180) @Matches(/\S/u) title!: string;
@@ -23,6 +26,8 @@ export class CreateOfferingDto {
 }
 
 export class CreateClassDto {
+  @ValidateIf((_object, value) => value !== undefined) @ValidateNested() @Type(() => WeeklyScheduleDto)
+  schedule?: WeeklyScheduleDto;
   @IsUUID('4') operationId!: string;
   @IsUUID('all') disciplineId!: string;
   @IsString() @MinLength(2) @MaxLength(180) @Matches(/\S/u) title!: string;
@@ -33,7 +38,7 @@ export class CreateClassDto {
   @ValidateIf((_object, value) => value !== undefined) @IsArray() @ArrayMaxSize(30) @ArrayUnique()
   @IsUUID('all', { each: true }) educationLevelIds?: string[];
   @IsOptional() @IsUUID('all') addressId?: string;
-  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100)
+  @ValidateIf((object, value) => value !== undefined || object.schedule === undefined) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100)
   @ValidateNested({ each: true }) @Type(() => ClassSlotDto) slots!: ClassSlotDto[];
 }
 
@@ -44,9 +49,11 @@ export class ApplyToClassDto {
 }
 
 export class CreateClassRequestDto {
+  @ValidateIf((_object, value) => value !== undefined) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(21) @ArrayUnique()
+  @IsUUID('all', { each: true }) scheduleSlotIds?: string[];
   @IsUUID('4') operationId!: string;
   @IsUUID('all') offeringId!: string;
-  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ArrayUnique()
+  @ValidateIf((object, value) => value !== undefined || object.scheduleSlotIds === undefined) @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ArrayUnique()
   @IsUUID('all', { each: true }) availabilitySlotIds!: string[];
   @IsIn(['online', 'in_person']) format!: string;
   @IsOptional() @IsUUID('all') addressId?: string;

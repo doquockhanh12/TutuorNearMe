@@ -109,7 +109,12 @@ describe('AUTH-02 admitted Web/Mobile HTTP security (database adapter mocked)', 
       .set('Cookie', csrf.headers['set-cookie'][0].split(';')[0])
       .send({ email: 'learner@example.com', password: 'example-password' });
     expect(response.status).toBe(401);
-    expect(response.headers['set-cookie']).toBeUndefined();
+    const cookies=response.headers['set-cookie'];
+    expect(cookies).toHaveLength(3);
+    for(const cookie of cookies){
+      expect(cookie).toMatch(/^tnm_(access|refresh|csrf)_dev=;/);
+      expect(cookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+    }
     expect(harness.prisma.$transaction).not.toHaveBeenCalled();
   });
 

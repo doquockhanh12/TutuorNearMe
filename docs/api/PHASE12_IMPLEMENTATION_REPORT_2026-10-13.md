@@ -1,3 +1,5 @@
+> **HISTORICAL EVIDENCE ONLY.** Không giao nhiệm vụ cho agent. Yêu cầu hiện tại và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) ưu tiên. Các gate và trạng thái ở thời điểm kiểm thử bên dưới không đại diện cho kiến trúc nghiệp vụ mới hay chứng nhận Production; tránh hồi sinh D-07 Tutor shared availability.
+
 # Phase 1–2 backend implementation — 2026-10-13
 
 This batch extends existing NestJS/Prisma/PostgreSQL APIs. It preserves the earlier uncommitted backend work, frontend/mobile/Admin and existing immutable tuition/schedule contracts. No reset, stash, clean, commit, push or deployment. **Cloud/production readiness remains unverified.**
