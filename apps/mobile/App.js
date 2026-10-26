@@ -107,6 +107,22 @@ function StepAccordionCard({
               {check.toUpperCase()}: {({ passed: 'Đạt', failed: 'Không đạt', not_supported: 'Thẻ không hỗ trợ', unverified: 'Chưa kiểm chứng' })[record.evidence.chipChecks[check]] || 'Chưa kiểm chứng'}
             </Text>
           ))}
+          {__DEV__ && item.id === 'nfc' && record.evidence?.sdkChecks && (
+            <View style={styles.stepInner}>
+              <Text style={styles.photoSuccessHint}>Chẩn đoán Regula SDK (không phải bằng chứng xác thực độc lập):</Text>
+              {['pa', 'aa', 'ca'].map(check => (
+                <Text key={check} style={styles.stepDescription}>
+                  SDK {check.toUpperCase()}: {({
+                    sdk_ok: 'SDK báo đạt', sdk_error: 'SDK báo lỗi',
+                    not_done: 'SDK chưa thực hiện', unknown: 'SDK không trả trạng thái',
+                  })[record.evidence.sdkChecks[check]] || 'SDK không trả trạng thái'}
+                </Text>
+              ))}
+              <Text style={styles.stepDescription}>
+                DG14: {record.evidence.sdkChecks.dg14 ? 'Có' : 'Không thấy'}; DG15: {record.evidence.sdkChecks.dg15 ? 'Có' : 'Không thấy'}
+              </Text>
+            </View>
+          )}
 
           {/* 1 & 2: MẶT TRƯỚC / MẶT SAU CCCD */}
           {isPass && !record.evidence && <Text style={styles.photoSuccessHint}>Máy chủ đã tiếp nhận bước này trong phiên đang tiếp tục.</Text>}
@@ -426,6 +442,7 @@ export default function App() {
           ? 'Máy chủ đã kiểm tra bằng chứng chip; chờ Liveness và quyết định danh tính.'
           : 'Dữ liệu và ảnh chip đã qua PA. AA/CA chống sao chép chưa được kiểm chứng; phiên này chưa đủ điều kiện VERIFIED.', {
           transactionId: result.transactionId, portraitUri: result.portraitUri, chipChecks: result.checks,
+          sdkChecks: result.sdkChecks,
         });
       } else if (stepId === 'face') {
         result = await provider.checkLivenessAndMatch({ consentAcknowledged: consentAccepted });
