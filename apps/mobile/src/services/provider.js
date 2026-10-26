@@ -2,7 +2,7 @@
 import * as Crypto from 'expo-crypto';
 import {
   initializeRegulaDocument, scanDocumentWithRegula, readNfcWithRegula,
-  getLastRfidPortrait, getLastDocImages, getNfcEvidence, configureRegulaServerSideVerification,
+  getLastRfidPortrait, getLastDocImages, getNfcEvidence, getRegulaDiagnosticState, configureRegulaServerSideVerification,
   refreshRegulaDocumentUploadGrant, finalizeRegulaDocumentPackage, resetRegulaDocumentSession,
 } from './regulaDocument';
 import { initializeRegulaFace, startRegulaLiveness, resetRegulaFaceSession } from './regulaFace';
@@ -230,6 +230,8 @@ export const provider = {
     const portrait = getLastRfidPortrait();
     return { captured: true, verified: false, transactionId: documentTransactionId,
       checks: chipChecks, antiCloningVerified: chipChecks?.aa === 'passed' || chipChecks?.ca === 'passed',
+      // Local SDK statuses are visible for diagnostics only, not sent as identity evidence.
+      sdkChecks: getRegulaDiagnosticState().rfidChecks,
       portraitUri: portrait ? `data:image/jpeg;base64,${portrait}` : null };
   },
   async checkLivenessAndMatch({ consentAcknowledged } = {}) {
