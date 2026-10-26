@@ -1,0 +1,1146 @@
+{
+  "checkedAt": "2026-10-21T16:37:02.631Z",
+  "project": "gxplhjprdiomwdrmjwge",
+  "evidence": "Supabase MCP read-only metadata; NOT runtime connection",
+  "users": 0,
+  "tables": [
+    {
+      "rls": true,
+      "name": "lessons",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "disciplines",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "skill_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_offering_topics",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_offerings",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_offering_education_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_offering_formats",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "discipline_topics",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_offering_skill_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_post_topics",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_post_skill_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_topics",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "wallet_sandbox_operations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_skill_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_post_education_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "learner_dependents",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "guardian_relationships",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_earning_lots",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "payout_earning_allocations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_completions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_completion_evidence",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "user_identity_documents",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "user_identity_fingerprints",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_disputes",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_dispute_evidence",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_dispute_decisions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_evidence",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "confirmed_schedule_slots",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_tuition_allocations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_tuition_reservations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "offering_schedule_proposals",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "payment_provider_events",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "saved_offerings",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_reschedules",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "audit_logs",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_learning_records",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "scheduling_batches",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "scheduling_candidates",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "user_identity_correction_requests",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_completion_assessments",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_attendance_events",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_class_evaluations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_class_warnings",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_rank_history",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_annual_reward_entitlements",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "app_session_generation",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "app_session_user_barriers",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "app_session_bindings",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "app_session_revoke_all_operations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_listing_prices",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "identity_verification_sessions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "identity_verification_start_operations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "identity_verification_evidence_receipts",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "core_api_mutation_receipts",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "users",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "api_rate_limit_buckets",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "learner_profiles",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_availability_slots",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_profiles",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "subjects",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "education_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "user_addresses",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_subjects",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_formats",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "policy_versions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "messages",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "conversation_participants",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "platform_settings",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_posts",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_post_schedule_slots",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "class_applications",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "commercial_offers",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutor_verification_documents",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "saved_tutors",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "conversations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_subjects",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "tutoring_requests",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_formats",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_schedule_slots",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "offer_session_slots",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "request_levels",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_cancellations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "escrows",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "financial_accounts",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "ledger_entries",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "ledger_transactions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_reviews",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "payout_requests",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "lesson_materials",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "homework_submissions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "escrow_allocations",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "bank_accounts",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "payment_intents",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "account_restrictions",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "issue_evidence",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "issues",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "appeal_evidence",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "account_warnings",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "appeals",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "appeal_responses",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "safety_events",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "safety_share_links",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "notifications",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "wallet_sandbox_config",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "wallet_sandbox_users",
+      "owner": "postgres"
+    },
+    {
+      "rls": true,
+      "name": "wallet_sandbox_events",
+      "owner": "postgres"
+    }
+  ],
+  "addresses": 0,
+  "functions": [
+    {
+      "name": "tnm_private.phase12_guard_completion",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.lesson_escrow_finalize",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid, p_outcome text",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.finalize_due_lesson_escrows",
+      "owner": "postgres",
+      "signature": "p_limit integer",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_financial_window",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_workflow",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid, p_action text, p_body jsonb",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_authorize",
+      "owner": "postgres",
+      "signature": "p_actor uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.registration_contact_matches",
+      "owner": "postgres",
+      "signature": "p_auth_user_id uuid, p_email text, p_email_verified_at timestamp with time zone, p_phone text, p_phone_verified_at timestamp with time zone",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lock_review_lesson",
+      "owner": "postgres",
+      "signature": "p_lesson_id uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.api_rate_limit_increment",
+      "owner": "postgres",
+      "signature": "p_key text, p_ttl integer, p_limit integer, p_block integer",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.phase12_guard_offering",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.phase12_guard_offer_exit",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.phase12_guard_note",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.d07_offer_slot_source",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.d07_lesson_levels",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.d07_guard_request_level",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.assert_super_admin_actor",
+      "owner": "postgres",
+      "signature": "p_actor uuid",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.super_admin_set_status",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_target uuid, p_status text, p_reason text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.super_admin_create_registered",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_auth_id uuid, p_email text, p_name text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.super_admin_create_invited",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_auth_id uuid, p_email text, p_name text",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_reject_identity",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_id uuid, p_reason text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_update_report",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_id uuid, p_expected text, p_status text, p_reason text, p_assignee uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_set_user_status",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_target uuid, p_status text, p_reason text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_ready",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.offering_schedule_public",
+      "owner": "postgres",
+      "signature": "p_offering uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_post",
+      "owner": "postgres",
+      "signature": "p_type text, p_ref uuid, p_from uuid, p_to uuid, p_amount bigint, p_key text",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.retry_scheduling_batch",
+      "owner": "postgres",
+      "signature": "p_batch uuid, p_lease uuid, p_error text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_legacy_command",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_action text, p_body jsonb",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.scheduling_receipt",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_pending",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_actor_ready",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_legacy_event",
+      "owner": "postgres",
+      "signature": "p_id uuid, p_event uuid, p_hash text, p_outcome text, p_amount text, p_currency text",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_review_tutor",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_id uuid, p_status text, p_reason text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_identity_metadata",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_id uuid, p_status text, p_from timestamp with time zone, p_to timestamp with time zone, p_order text, p_limit integer, p_offset integer",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.admin_audit_history",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_entity text, p_id uuid, p_limit integer, p_offset integer",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_before_tuition_command",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_action text, p_body jsonb",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_workflow_access",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.tutor_earnings",
+      "owner": "postgres",
+      "signature": "p_actor uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_event",
+      "owner": "postgres",
+      "signature": "p_id uuid, p_event uuid, p_hash text, p_outcome text, p_amount text, p_currency text",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_workflow_before_tuition",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid, p_action text, p_body jsonb",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_evidence_access",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid, p_evidence uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_proof_immutable",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.tutor_earning_history",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_limit integer, p_offset integer, p_order text, p_from timestamp with time zone, p_to timestamp with time zone",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_completion_escrow",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_submission_immutable",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": false
+    },
+    {
+      "name": "tnm_private.request_tuition_slots",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.guard_reserved_request_slots",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.release_terminal_request_tuition",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.request_tuition_lock",
+      "owner": "postgres",
+      "signature": "p_request uuid, p_authorize boolean",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.check_request_tuition_commit",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.request_tuition_valid",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.release_request_tuition",
+      "owner": "postgres",
+      "signature": "p_request uuid, p_expired boolean",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.guard_request_funding",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.request_tuition_held",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.reserve_request_tuition",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.assert_request_tuition_reserved",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.bind_request_tuition",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.request_tuition_summary",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.request_tuition_balance",
+      "owner": "postgres",
+      "signature": "p_actor uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.expire_request_tuition",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.expire_request_tuitions",
+      "owner": "postgres",
+      "signature": "p_limit integer",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_workflow_funded",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_command",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_action text, p_body jsonb",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.class_teaching_ended_at",
+      "owner": "postgres",
+      "signature": "p_request uuid",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_escrow_finalize_before_v3",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid, p_outcome text",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.lesson_workflow_before_v3_window",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_lesson uuid, p_action text, p_body jsonb",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.set_offering_schedule",
+      "owner": "postgres",
+      "signature": "p_offering uuid, p_schedule jsonb",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.offering_bookmarks",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_action text, p_offering uuid, p_offset integer, p_limit integer, p_order text, p_from timestamp with time zone, p_to timestamp with time zone, p_ids uuid[]",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.enqueue_scheduling_candidate",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_request uuid, p_operation uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.scheduling_candidate_status",
+      "owner": "postgres",
+      "signature": "p_actor uuid, p_request uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.claim_scheduling_batch",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.assert_scheduling_lease",
+      "owner": "postgres",
+      "signature": "p_batch uuid, p_lease uuid",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.complete_scheduling_batch",
+      "owner": "postgres",
+      "signature": "p_batch uuid, p_lease uuid, p_result jsonb",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.appeal_actor_ready",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres,tnm_backend=X/postgres}",
+      "runtime_execute": true,
+      "security_definer": true
+    },
+    {
+      "name": "tnm_private.validate_lesson_attendance_event",
+      "owner": "postgres",
+      "signature": "",
+      "public_execute": "{postgres=X/postgres}",
+      "runtime_execute": false,
+      "security_definer": true
+    }
+  ],
+  "migrations": 48,
+  "runtime_role": {
+    "login": true,
+    "inherit": false,
+    "bypassrls": false,
+    "superuser": false,
+    "valid_until": null
+  }
+}

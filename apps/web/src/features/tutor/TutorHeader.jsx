@@ -7,7 +7,7 @@ import {
   CalendarDays,
   Wallet,
   MessageSquare,
-  ArrowLeftRight,
+  Plus,
   Menu,
   LogOut,
 } from 'lucide-react';
@@ -75,15 +75,14 @@ export default function TutorHeader({ onOpen }) {
 
         {/* Right Action Bar */}
         <div className="tutor-stitch-actions">
-          <button
-            type="button"
-            className="tutor-stitch-switch-btn"
-            disabled
-            title="Chuyển vai trò chưa tích hợp. Tài khoản Tutor không được tự cấp quyền Learner."
+          <NavLink
+            to="/tutor/post-class"
+            className={({ isActive }) => 'tutor-stitch-post-link' + (isActive ? ' is-active' : '')}
+            title="Đăng tin tìm lớp"
           >
-            <ArrowLeftRight size={15} />
-            <span>Chuyển sang Học viên</span>
-          </button>
+            <Plus size={16} />
+            <span>Đăng tin tìm lớp</span>
+          </NavLink>
 
           <NotificationBell />
 

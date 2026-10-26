@@ -44,6 +44,8 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
       if(code==='TF011')throw new ConflictException({code:'LESSON_FUNDING_REQUIRED',message:'The lesson requires a valid full-fee escrow'});
       if(code==='TF012')throw new ConflictException({code:'DISPUTE_NOT_ALLOWED',message:'A financial dispute requires a valid held escrow'});
       if(code==='TF013')throw new ConflictException({code:'DISPUTE_WINDOW_CLOSED',message:'The class dispute window has closed'});
+      if(code==='TF014')throw new ConflictException({code:'ATTENDANCE_REVIEW_REQUIRED',message:'Attendance anomalies require review before completion can be confirmed'});
+      if(code==='TF015')throw new ConflictException({code:'ATTENDANCE_REQUIRED',message:'Record check-in and check-out evidence before submitting completion'});
       if(['TF004','23505','40001','40P01','P2034'].includes(code??''))throw new ConflictException({code:'FINANCIAL_STATE_CONFLICT',message:'Financial state changed or operation already exists'});
       if(['TF006','42501','42883','42P01'].includes(code??''))throw new ServiceUnavailableException({code:'PAYMENT_DATABASE_CAPABILITY_UNAVAILABLE',message:'Sandbox database capabilities are unavailable'},{cause:error});
       throw error;

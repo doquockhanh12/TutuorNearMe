@@ -47,6 +47,7 @@ export default function LearnerSearch() {
   const [availability, setAvailability] = useState([]);
   const [format, setFormat] = useState('all');
   const [maxPrice, setMaxPrice] = useState('all');
+  const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [sortBy, setSortBy] = useState('recommended');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useSavedTutors();
@@ -57,7 +58,7 @@ export default function LearnerSearch() {
     event.preventDefault();
     document.getElementById('ket-qua')?.focus();
     if (!apiMode) return;
-    const nextQuery = tutorSearchQuery({ query, category, selectedSubjects, levels, format, maxPrice, sortBy }, { subjects, educationLevels });
+    const nextQuery = tutorSearchQuery({ query, category, selectedSubjects, levels, format, maxPrice, sortBy, maxDistanceKm }, { subjects, educationLevels });
     setPage(1);
     setSubmittedQuery(nextQuery);
     setListQuery('tutors', nextQuery);
@@ -112,6 +113,7 @@ export default function LearnerSearch() {
     setAvailability([]);
     setFormat('all');
     setMaxPrice('all');
+    setMaxDistanceKm('');
   };
 
   const activeFilterCount = (category !== 'all' ? 1 : 0)
@@ -120,6 +122,7 @@ export default function LearnerSearch() {
     + availability.length
     + Number(format !== 'all')
     + Number(maxPrice !== 'all' && Boolean(maxPrice))
+    + Number(Boolean(maxDistanceKm) && !['online', 'Trực tuyến'].includes(format))
     + Number(Boolean(query.trim()));
 
   const toggleSave = id => setSavedIds(ids => ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id]);
@@ -130,30 +133,30 @@ export default function LearnerSearch() {
       <form className="stitch-search-bar" role="search" aria-label="Tìm kiếm gia sư" onSubmit={submitSearch}>
         <label className="stitch-search-query">Tên môn học<SearchInput id="tutor-search" value={query} onChange={setQuery} placeholder="Nhập tên môn học cần tìm..." /></label>
         <label className="stitch-search-category">Danh mục<select id="category-select" value={category} onChange={event => setCategory(event.target.value)}>{CATEGORY_OPTIONS.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></label>
-        <label>Bán kính<select disabled aria-describedby="area-blocked"><option>Chưa hỗ trợ</option></select></label>
+        <label>Bán kính<select value={maxDistanceKm} onChange={event => setMaxDistanceKm(event.target.value)} disabled={!apiMode || ['online','Trực tuyến'].includes(format)} aria-describedby="area-blocked"><option value="">Không giới hạn</option>{[2,5,10,20,50,100,200].map(km=><option key={km} value={km}>{km} km</option>)}</select></label>
         <label>Hình thức<select value={format} onChange={event => setFormat(event.target.value)}><option value="all">Tất cả hình thức</option>{(apiMode ? ['Trực tuyến', 'Tại nhà'] : [...new Set(tutors.flatMap(tutor => tutor.formats || []))]).map(value => <option key={value}>{value}</option>)}</select></label>
         <label className="stitch-search-price">Học phí / buổi<input type="number" id="max-price-input" className="stitch-price-input" value={maxPrice === 'all' ? '' : maxPrice} onChange={event => setMaxPrice(event.target.value === '' ? 'all' : apiMode ? event.target.value : Number(event.target.value))} placeholder="Mức tối đa (VNĐ)..." min="0" step="10000" /></label>
         <Button type="submit" aria-label="Tìm gia sư"><Search size={20} /><span>Tìm kiếm</span></Button>
       </form>
-      <p className="stitch-demo-notice">{isApiMode() ? 'Dữ liệu từ API local. Chi tiết và lịch rảnh yêu cầu xác minh danh tính. TEST MONEY — NO REAL VALUE.' : 'Bản demo giao diện · Hồ sơ, đánh giá và học phí là dữ liệu minh họa. Chưa kết nối API/KYC.'}</p>
+      <p className="stitch-demo-notice">{isApiMode() ? 'Dữ liệu từ API local. Chi tiết và lịch đề xuất yêu cầu xác minh danh tính. TEST MONEY — NO REAL VALUE.' : 'Bản demo giao diện · Hồ sơ, đánh giá và học phí là dữ liệu minh họa. Chưa kết nối API/KYC.'}</p>
       <div className="stitch-search-summary" id="ket-qua" tabIndex={-1}>
-        <h1 aria-live="polite">Tìm thấy <span>{results.length}</span> gia sư phù hợp{apiMode ? ' trong trang hiện tại' : ''}</h1>
+        <h1 aria-live="polite">Tìm thấy <span>{apiMode && !submittedQuery ? 0 : results.length}</span> {apiMode ? 'gói dạy phù hợp trong trang hiện tại' : 'gia sư phù hợp'}</h1>
         <div className="stitch-search-sort">
           {activeFilterCount > 0 && <Button variant="ghost" size="sm" onClick={clearFilters} className="stitch-clear-filters-btn">Xóa bộ lọc <X size={14} /></Button>}
           <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={17} /> Bộ lọc{activeFilterCount ? ` (${activeFilterCount})` : ''}</Button>
           <label htmlFor="sort-tutors">Sắp xếp</label>
-          <select id="sort-tutors" value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="recommended">{apiMode ? 'Mới nhất' : 'Đề xuất'}</option><option value="rating" disabled={apiMode}>Đánh giá cao{apiMode ? ' · Chưa hỗ trợ' : ''}</option><option value="price">Học phí thấp</option></select>
+          <select id="sort-tutors" value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="recommended">{apiMode ? 'Mới nhất' : 'Đề xuất'}</option><option value="rating" disabled={apiMode}>Đánh giá cao{apiMode ? ' · Chưa hỗ trợ' : ''}</option><option value="price">Học phí thấp</option>{apiMode && <option value="distance">Khoảng cách gần nhất</option>}</select>
         </div>
       </div>
       {apiMode && !submittedQuery ? <p className="learner-empty">Bạn chưa thiết lập bộ lọc gia sư</p>
         : loading && apiMode ? <p role="status">Đang tìm gia sư…</p>
-          : results.length ? <section className="tutor-results-grid" aria-label="Kết quả tìm gia sư">{results.map(tutor => <TutorCard key={tutor.id} tutor={tutor} saved={savedIds.includes(tutor.id)} onSave={toggleSave} />)}</section>
+          : results.length ? <section className="tutor-results-grid" aria-label={apiMode ? 'Kết quả tìm gói dạy' : 'Kết quả tìm gia sư'}>{results.map(tutor => <TutorCard key={tutor.id} tutor={tutor} saved={savedIds.includes(apiMode ? tutor.selectedOffering?.id || tutor.offerings?.[0]?.id : tutor.id)} onSave={toggleSave} />)}</section>
             : <section className="learner-empty"><Search size={28} /><h2>Chưa tìm thấy gia sư phù hợp</h2><p>Thử tên khác hoặc bỏ bớt bộ lọc.</p><Button variant="secondary" onClick={clearFilters}>Đặt lại bộ lọc</Button></section>}
       {apiMode && submittedQuery && <nav aria-label="Phân trang gia sư"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>Trang trước</Button><span> Trang {tutorMeta.page || page} </span><Button variant="secondary" size="sm" disabled={!tutorMeta.hasMore} onClick={() => changePage(page + 1)}>Trang sau</Button></nav>}
       <section className="stitch-search-banner"><div><h2>Tìm người đồng hành cho mục tiêu học tập</h2><p>Đăng lớp với một mức học phí cố định mỗi buổi. {isApiMode() ? 'Gia sư có thể ứng tuyển khi lớp đủ điều kiện trên máy chủ.' : 'Gia sư sẽ ứng tuyển trong bản demo.'}</p></div><Link className="button button--secondary" to="/learner/post-class">Đăng tin tìm gia sư <ArrowRight size={17} /></Link></section>
-      <p className="stitch-area-notice" id="area-blocked"><MapPin size={18} /> Tìm kiếm theo khoảng cách sẽ tính từ địa chỉ cụ thể khi có dữ liệu tọa độ đã được xác minh. Hiện chưa có khoảng cách thực tế từ API.</p>
+      <p className="stitch-area-notice" id="area-blocked"><MapPin size={18} /> Khoảng cách đường đi Tutor → địa chỉ mặc định của bạn được tính bằng HERE khi có tọa độ phù hợp. Địa chỉ riêng tư không xuất hiện trong kết quả. Hãy lưu địa chỉ đầy đủ trong hồ sơ trước khi tìm theo bán kính.</p>
     </main>
     <footer className="learner-footer"><div className="learner-container"><Brand compact /><p>Kết nối đúng người. Học theo cách của bạn.</p><span>{isApiMode() ? 'API local · TutorNearMe' : 'Giao diện minh họa · TutorNearMe'}</span></div></footer>
-    {filtersOpen && <><button className="filter-scrim stitch-filter-scrim" type="button" onClick={() => setFiltersOpen(false)} aria-label="Đóng bộ lọc" /><aside ref={filterRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Bộ lọc gia sư" className="filter-panel stitch-filter-panel is-open"><div className="filter-panel__heading"><h2>Bộ lọc gia sư</h2><Button variant="ghost" aria-label="Đóng bộ lọc" onClick={() => setFiltersOpen(false)}><X size={20} /></Button></div><CheckboxFilter title="Môn học" options={subjectOptions} selected={selectedSubjects} onChange={setSubjects} /><CheckboxFilter title="Cấp độ học" options={levelOptions} selected={levels} onChange={setLevels} />{isApiMode() ? <p>Lọc theo thời gian rảnh chưa được API danh sách hỗ trợ. Xem lịch tại hồ sơ gia sư sau KYC.</p> : <CheckboxFilter title="Thời gian rảnh (demo)" options={availabilityOptions} selected={availability} onChange={setAvailability} />}<Button onClick={() => setFiltersOpen(false)}>{apiMode ? 'Đóng bộ lọc' : `Xem ${results.length} gia sư`}</Button></aside></>}
+    {filtersOpen && <><button className="filter-scrim stitch-filter-scrim" type="button" onClick={() => setFiltersOpen(false)} aria-label="Đóng bộ lọc" /><aside ref={filterRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Bộ lọc gia sư" className="filter-panel stitch-filter-panel is-open"><div className="filter-panel__heading"><h2>Bộ lọc gia sư</h2><Button variant="ghost" aria-label="Đóng bộ lọc" onClick={() => setFiltersOpen(false)}><X size={20} /></Button></div><CheckboxFilter title="Môn học" options={subjectOptions} selected={selectedSubjects} onChange={setSubjects} /><CheckboxFilter title="Cấp độ học" options={levelOptions} selected={levels} onChange={setLevels} />{isApiMode() ? <p>Xem lịch đề xuất riêng trong từng lớp của gia sư.</p> : <CheckboxFilter title="Thời gian rảnh (demo)" options={availabilityOptions} selected={availability} onChange={setAvailability} />}<Button onClick={() => setFiltersOpen(false)}>{apiMode ? 'Đóng bộ lọc' : `Xem ${results.length} gia sư`}</Button></aside></>}
   </div>;
 }

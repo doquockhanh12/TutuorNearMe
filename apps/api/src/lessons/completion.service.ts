@@ -8,7 +8,12 @@ import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { dateRange,pageResult } from '../common/read-api.js';
 import { DisputesQueryDto } from './completion.dto.js';
 import { evidenceImage } from './evidence-image.js';
-type EvidenceRow={id:string;lesson_id:string;object_path:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
+type EvidenceRow={id:string;lesson_id:string;object_path:string;purpose:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
+export interface CompletionCommandResult {
+ lessonId:string;status?:string|null;evidenceId?:string|null;evidenceStatus?:string|null;disputeId?:string|null;
+ attendanceId?:string;eventType?:'check_in'|'check_out';recordedAt?:string;verificationResult?:'verified'|'review_required'|'rejected';
+ distanceM?:string|number|null;anomalyFlags?:string[];
+}
 @Injectable()
 export class CompletionService {
  private readonly bucket='lesson-evidence-private';
@@ -24,12 +29,13 @@ export class CompletionService {
    return withMutationReceipt(tx,{userId:actor.userId,kind:'lesson.workflow',input:{...input,lessonId:id,action}},authorize,async()=>{
     // Do not consume a pending evidence slot when this API cannot accept its upload.
     // Keep this inside receipt work so an already committed intent remains replayable.
-    if(action==='upload-intent')this.storageConfig();
+    if(action==='upload-intent'||action==='attendance-upload-intent'||action==='no-show-upload-intent')this.storageConfig();
     await authorize();
     const disputing=action==='dispute'||(action==='review'&&'decision' in input&&input.decision==='dispute');
     await this.assertFunded(tx,actor,id,disputing);
-    const [r]=await tx.$queryRaw<Array<{data:{lessonId:string;status:string|null;evidenceId:string|null;evidenceStatus:string|null;disputeId:string|null}}>>`
+    const [r]=await tx.$queryRaw<Array<{data:CompletionCommandResult}>>`
      SELECT tnm_private.lesson_workflow(${actor.userId}::uuid,${id}::uuid,${action},${JSON.stringify(input)}::jsonb) AS data`;
+    if(!r?.data)throw new ServiceUnavailableException({code:'LESSON_WORKFLOW_UNAVAILABLE',message:'Lesson workflow result is unavailable'});
     return r.data;
    });
   },{maxWait:5000,timeout:15000}));
@@ -51,12 +57,13 @@ export class CompletionService {
    const [escrowRow]=await tx.$queryRaw<Array<{data:{id:string;status:string;amount_minor:string}|null}>>`SELECT tnm_private.lesson_completion_escrow(${actor.userId}::uuid,${id}::uuid) AS data`;
    const escrow=escrowRow?.data;
    const [window]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_financial_window(${actor.userId}::uuid,${id}::uuid) AS data`;
-   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,escrow:escrow??null,financialWindow:window?.data??null};
+   const [attendance]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_attendance_summary(${actor.userId}::uuid,${id}::uuid) AS data`;
+   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,escrow:escrow??null,financialWindow:window?.data??null,attendance:attendance?.data??null};
   }));
  }
  private async evidence(actor:AuthPrincipal,id:string,evidenceId:string){
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);const [row]=await tx.$queryRaw<EvidenceRow[]>`SELECT id,lesson_id,object_path,status,owner_user_id,sha256,size_bytes,mime_type,uploaded_at FROM tnm_private.lesson_evidence WHERE id=${evidenceId}::uuid AND lesson_id=${id}::uuid`;
+   await this.bind(tx,actor);const [row]=await tx.$queryRaw<EvidenceRow[]>`SELECT id,lesson_id,object_path,purpose,status,owner_user_id,sha256,size_bytes,mime_type,uploaded_at FROM tnm_private.lesson_evidence WHERE id=${evidenceId}::uuid AND lesson_id=${id}::uuid`;
    if(!row)throw new NotFoundException('Evidence not found');return row;
   }));
  }
@@ -74,17 +81,29 @@ export class CompletionService {
    SELECT tnm_private.lesson_workflow_funded(${actor.userId}::uuid,${id}::uuid) AS funded`;
   if(row?.funded!==true)throw new ConflictException({code:disputing?'DISPUTE_NOT_ALLOWED':'LESSON_FUNDING_REQUIRED',message:'A valid full-fee held escrow is required before lesson workflow changes'});
  }
- private async assertUploadOpen(actor:AuthPrincipal,id:string){
+ private async assertUploadOpen(actor:AuthPrincipal,id:string,purpose:string){
   if(actor.role!=='tutor'&&actor.role!=='learner')throw new NotFoundException('Evidence not found');
   await this.payments.run(()=>this.prisma.$transaction(async tx=>{
    await this.bind(tx,actor);
    // Recheck current eligibility before crossing the privileged Storage boundary.
    await tx.$queryRaw`SELECT tnm_private.wallet_sandbox_authorize(${actor.userId}::uuid)::text`;
-   const [lesson]=await tx.$queryRaw<Array<{ended:boolean;status:string;completion_status:string|null}>>`
-    SELECT l.ends_at<=clock_timestamp() AS ended,l.status,c.status AS completion_status
+   const [lesson]=await tx.$queryRaw<Array<{ended:boolean;status:string;format:string;completion_status:string|null}>>`
+    SELECT l.ends_at<=clock_timestamp() AS ended,l.status,l.format,c.status AS completion_status
     FROM public.lessons l LEFT JOIN tnm_private.lesson_completions c ON c.lesson_id=l.id
     WHERE l.id=${id}::uuid AND tnm_private.lesson_workflow_access(${actor.userId}::uuid,l.id)`;
    if(!lesson)throw new NotFoundException('Lesson not found');
+   if(purpose==='no_show'){
+    if(actor.role!=='learner'||!lesson.ended||!['scheduled','in_progress','completed'].includes(lesson.status))
+     throw new ConflictException({code:'EVIDENCE_FROZEN',message:'No-show evidence cannot be uploaded in the current lesson state'});
+    await this.assertFunded(tx,actor,id);
+    return;
+   }
+   if(purpose==='attendance'){
+    if(actor.role!=='tutor'||lesson.format!=='in_person'||!['scheduled','in_progress'].includes(lesson.status)||lesson.completion_status!==null)
+     throw new ConflictException({code:'EVIDENCE_FROZEN',message:'Attendance evidence cannot be uploaded in the current lesson state'});
+    await this.assertFunded(tx,actor,id);
+    return;
+   }
    if(!lesson.ended||!['scheduled','completed'].includes(lesson.status)||
     (actor.role==='tutor'?lesson.completion_status!==null:
      !['awaiting_learner_confirmation','disputed'].includes(lesson.completion_status??'')))
@@ -105,7 +124,7 @@ export class CompletionService {
   const row=await this.evidence(actor,id,evidenceId);
   if(row.owner_user_id!==actor.userId)throw new NotFoundException('Evidence not found');
   if(file.mimetype!=='image/png')throw new BadRequestException({code:'INVALID_EVIDENCE_IMAGE',message:'PNG content type required'});
-  if(row.status!=='ready')await this.assertUploadOpen(actor,id);
+  if(row.status!=='ready')await this.assertUploadOpen(actor,id,row.purpose);
   const image=evidenceImage(file.buffer);
   if(row.status==='ready'){
    if(row.sha256!==image.sha256)throw new ConflictException({code:'EVIDENCE_IMMUTABLE',message:'Evidence object cannot be replaced'});

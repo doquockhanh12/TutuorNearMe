@@ -3,14 +3,16 @@ import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
 import { PaymentsService } from './payments.service.js';
 
-function fixture(environment='test',authUrl='https://axluynjbepziayabjlnv.supabase.co'){
+function fixture(environment='test',authUrl='https://gxplhjprdiomwdrmjwge.supabase.co'){
   const query=vi.fn().mockResolvedValue([{expired:1}]);
-  const prisma={$transaction:vi.fn(async(work:(tx:{$queryRaw:typeof query})=>Promise<unknown>)=>work({$queryRaw:query}))};
+  const settlement=vi.fn().mockResolvedValue([{finalized:0}]);
+  const dispatch=(parts:TemplateStringsArray)=>parts.join('').includes('finalize_due_lesson_escrows')?settlement(parts):query(parts);
+  const prisma={$transaction:vi.fn(async(work:(tx:{$queryRaw:typeof dispatch})=>Promise<unknown>)=>work({$queryRaw:dispatch}))};
   const service=new PaymentsService(prisma as never,new ConfigService({NODE_ENV:environment,
     SUPABASE_URL:authUrl,
-    DATABASE_URL:'postgresql://tnm_backend.axluynjbepziayabjlnv:unused@aws-1.pooler.supabase.com/postgres',
+    DATABASE_URL:'postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1.pooler.supabase.com/postgres',
     CSRF_HMAC_KEY:Buffer.alloc(32).toString('base64url')}));
-  return {service,query,prisma};
+  return {service,query,settlement,prisma};
 }
 afterEach(()=>{vi.restoreAllMocks();vi.useRealTimers();});
 describe('Autonomous pending tuition expiry worker (transaction mocks)',()=>{
@@ -19,11 +21,12 @@ describe('Autonomous pending tuition expiry worker (transaction mocks)',()=>{
     expect(h.query).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(60000);
     expect(h.query).toHaveBeenCalledOnce();
+    expect(h.settlement).toHaveBeenCalledOnce();
     expect(h.query.mock.calls[0][0].join('')).toContain('expire_request_tuitions(100)');
     h.service.onModuleDestroy();await vi.advanceTimersByTimeAsync(60000);
     expect(h.query).toHaveBeenCalledOnce();
   });
-  it.each([['production','https://axluynjbepziayabjlnv.supabase.co'],['test','https://unrelated.invalid']])('does no work in environment=%s Auth=%s',async(env,url)=>{
+  it.each([['production','https://gxplhjprdiomwdrmjwge.supabase.co'],['test','https://unrelated.invalid']])('does no work in environment=%s Auth=%s',async(env,url)=>{
     vi.useFakeTimers();const h=fixture(env,url);h.service.onModuleInit();
     await vi.advanceTimersByTimeAsync(120000);expect(h.query).not.toHaveBeenCalled();h.service.onModuleDestroy();
   });

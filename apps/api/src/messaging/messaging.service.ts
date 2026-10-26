@@ -88,7 +88,7 @@ export class MessagingService {
         if (rows[0].closed_at) throw new ConflictException('Conversation is closed');
       };
       const receiptInput={operationId:input.operationId,conversationId:id,offeringId:input.offeringId,
-        availabilitySlotIds:input.availabilitySlotIds,format:input.format,addressId:input.addressId};
+        scheduleSlotIds:input.scheduleSlotIds,format:input.format,addressId:input.addressId};
       return withMutationReceipt(tx,{userId:actor.userId,kind:'fixed_invitation',input:receiptInput},authorize,async()=>{
         await authorize();
         const rows=await tx.$queryRaw<Array<{id:string;created_at:Date}>>`
@@ -96,7 +96,7 @@ export class MessagingService {
           VALUES(${id}::uuid,${actor.userId}::uuid,'custom_offer',NULL) RETURNING id,created_at`;
         if (!rows[0]) throw new ConflictException('Invitation message was not created');
         const offer=await this.classes.createOfferInTransaction(tx,actor.userId,{operationId:input.operationId,
-          sourceMessageId:rows[0].id,offeringId:input.offeringId,availabilitySlotIds:input.availabilitySlotIds,
+          sourceMessageId:rows[0].id,offeringId:input.offeringId,scheduleSlotIds:input.scheduleSlotIds,
           format:input.format,addressId:input.addressId});
         await tx.conversations.update({where:{id},data:{last_message_at:rows[0].created_at}});
         return {messageId:rows[0].id,offerId:offer.id,status:offer.status,feePerSessionMinor:offer.feePerSessionMinor,currency:offer.currency};

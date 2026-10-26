@@ -1,3 +1,4 @@
+import { weeklySlotLabel } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -35,7 +36,7 @@ export default function MessagesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useDemoAuth();
-  const { chatThreads = [], messages = [], profiles, availability, lessons, settings, tutorId, systemSettings, sendMessage, sendOffer, respondOffer, tutorOfferings = [], classPosts = [], changeAvailabilityWindow, setListQuery, loadConversations, openChat, prepareInvitation, activeChatThread } = useDemoDomain();
+  const { chatThreads = [], messages = [], profiles, availability, lessons, settings, tutorId, systemSettings, sendMessage, sendOffer, respondOffer, tutorOfferings = [], classPosts = [], setListQuery, loadConversations, openChat, prepareInvitation, activeChatThread, listMeta = {}, invitationOfferingsLoading = false, invitationOfferingsError = '' } = useDemoDomain();
 
   const isTutor = user ? user.role === 'tutor' : true;
   const isLearner = user ? user.role === 'learner' : false;
@@ -67,6 +68,9 @@ export default function MessagesPage() {
   const [offerSchedule, setOfferSchedule] = useState('');
   const [offerProposals, setOfferProposals] = useState([]);
   const [offerError, setOfferError] = useState('');
+  const [offerSending, setOfferSending] = useState(false);
+  const [invitationPage, setInvitationPage] = useState(1);
+  const invitationLoad = useRef(0);
   const offerDialogRef = useDialogFocus(() => setIsOfferModalOpen(false), isOfferModalOpen);
   const feePercent = Number(systemSettings?.platformFeePercent ?? 10);
 
@@ -76,13 +80,25 @@ export default function MessagesPage() {
   const classBound = isApiMode() && Boolean(activeThread?.classPostId);
   const invitationClass = classBound ? classPosts.find(row => row.id === activeThread.classPostId) : null;
   const classOnline = invitationClass && ['online', 'Online'].includes(invitationClass.format);
-  const classSlots = invitationClass?.slots || invitationClass?.proposals || [];
+  const classWeekly = invitationClass?.schedule?.weeklySlots;
+  const classSlots = classWeekly || invitationClass?.slots || invitationClass?.proposals || [];
+  const classSessionCount = classWeekly ? invitationClass.schedule.totalLessons : classSlots.length;
+  const invitationSlotLabel = row => row.weekday ? weeklySlotLabel(row) : proposalLabel(row);
   const classOfferings = tutorOfferings.filter(row => row.published && row.subjectId === invitationClass?.discipline_id && row.teachingFormats?.includes('online') &&
     (invitationClass.class_post_education_levels || []).every(level => row.educationLevelIds?.includes(level.education_level_id)));
   const fixedOffering = classBound ? classOfferings.find(row => row.id === offeringId) : genericOffering;
+  const weeklyProposals = (fixedOffering?.schedule?.weeklySlots || []).map(slot => ({ ...slot, start: Number(slot.startsAt.slice(0, 2)) * 60 + Number(slot.startsAt.slice(3)), end: Number(slot.startsAt.slice(0, 2)) * 60 + Number(slot.startsAt.slice(3)) + slot.sessionMinutes }));
   const invitationFee = classBound ? invitationClass?.feePerSessionMinor : fixedOffering?.feePerSessionMinor;
   const invitationSchedule = classBound ? classSlots : offerProposals;
   const classInvitationError = !classBound ? '' : !invitationClass ? 'Không tải được lớp học của hội thoại.' : !classOnline ? 'Lời mời lớp trực tiếp cần địa chỉ hợp lệ; giao diện chưa hỗ trợ.' : invitationClass.status !== 'open' || invitationClass.moderationStatus !== 'approved' ? 'Lớp học không còn mở hoặc chưa được duyệt.' : !classSlots.length ? 'Lớp học chưa có lịch cụ thể.' : '';
+  const loadInvitationPage = async (page, selectedOfferingId) => {
+    const revision = ++invitationLoad.current;
+    setInvitationPage(page); setOfferError(''); setOfferingId(''); setOfferProposals([]);
+    const result = await prepareInvitation?.(activeThread, selectedOfferingId, page);
+    if (revision !== invitationLoad.current) return;
+    if (!result?.ok) { setOfferError(result?.error || 'Chưa tải được gói môn dạy.'); return; }
+    setOfferingId(classBound && !selectedOfferingId ? '' : result.selectedOfferingId || '');
+  };
 
 
   const getOtherParticipant = (thread) => {
@@ -126,20 +142,24 @@ export default function MessagesPage() {
 
   const handleSendOfferSubmit = async (e) => {
     e.preventDefault();
+    if (offerSending || isApiMode() && (invitationOfferingsLoading || invitationOfferingsError)) return;
     if (!activeThread?.id) return;
     if (classInvitationError) { setOfferError(classInvitationError); return; }
-    if (!classBound && offerProposals.length !== Number(offerSessionsCount)) { setOfferError('Chọn đủ số buổi học cụ thể trước khi gửi đề xuất.'); return; }
+    if (!classBound && (isApiMode() ? !offerProposals.length : offerProposals.length !== Number(offerSessionsCount))) { setOfferError('Chọn đủ số buổi học cụ thể trước khi gửi đề xuất.'); return; }
+    setOfferSending(true);
+    try {
     const result = await sendOffer(activeThread.id, {
       ...(isApiMode() ? { offeringId: fixedOffering?.id } : {}),
       subject: offerSubject,
       grade: offerGrade,
-      sessionsCount: classBound ? classSlots.length : Number(offerSessionsCount),
+      sessionsCount: classBound ? classSessionCount : isApiMode() ? offerProposals.length * 4 : Number(offerSessionsCount),
       sessionFee: isApiMode() ? invitationFee : Number(offerSessionFee),
-      scheduleSummary: invitationSchedule.map(proposalLabel).join(' · '),
+      scheduleSummary: invitationSchedule.map(row => isApiMode() ? invitationSlotLabel(row) : proposalLabel(row)).join(' · '),
       proposals: invitationSchedule,
     });
     if (result?.error) { setOfferError(result.error); return; }
     setIsOfferModalOpen(false);
+    } finally { setOfferSending(false); }
   };
 
   const filteredThreads = isApiMode() ? displayThreads : displayThreads.filter((th) => {
@@ -264,7 +284,7 @@ export default function MessagesPage() {
                 <button
                   type="button"
                   className="btn-send-offer-action"
-                  onClick={() => { setOfferError(''); setIsOfferModalOpen(true); if (isApiMode() && prepareInvitation) { prepareInvitation(activeThread); } else if (isApiMode() && !classBound && changeAvailabilityWindow) { const from = new Date(), to = new Date(from.getTime() + 31 * 86400000); changeAvailabilityWindow(from.toISOString(), to.toISOString()); } }}
+                  onClick={() => { setOfferError(''); setIsOfferModalOpen(true); if (isApiMode()) loadInvitationPage(1); }}
                   aria-label="Gửi Đề xuất Học phí"
                   title={isApiMode() ? 'Lời mời học cố định lưu tại local backend' : 'Kế hoạch học mẫu, chỉ lưu trên trình duyệt'}
                 >
@@ -372,12 +392,12 @@ export default function MessagesPage() {
             </div>
 
             <form onSubmit={handleSendOfferSubmit}>
-              {isTutor && <p className="tutor-chat-demo-note">{isApiMode() ? classBound ? 'Lời mời giữ nguyên học phí, hình thức và toàn bộ lịch do người học đăng. Không chọn lại slot hoặc thương lượng.' : 'Chọn offering đã công bố và nguyên slot lịch rảnh. Học phí cố định; chưa hỗ trợ thanh toán.' : 'Biểu mẫu mẫu chưa kết nối offering và giá niêm yết của API. Không dùng để thương lượng học phí hoặc chuyển tiền thật.'}</p>}
+              {isTutor && <p className="tutor-chat-demo-note">{isApiMode() ? classBound ? 'Lời mời giữ nguyên học phí, hình thức và toàn bộ lịch do người học đăng. Không chọn lại slot hoặc thương lượng.' : 'Chọn gói môn dạy và lịch đề xuất riêng. Mỗi buổi trong tuần lặp lại 4 tuần; lịch chính thức chờ kết quả tối ưu của máy chủ.' : 'Biểu mẫu mẫu chưa kết nối offering và giá niêm yết của API. Không dùng để thương lượng học phí hoặc chuyển tiền thật.'}</p>}
               <div className="custom-offer-modal__form">
                 <div className="offer-form-row">
                   <div className="offer-form-group" style={isApiMode() ? { minWidth: 0 } : undefined}>
                     <label htmlFor="offer-subject">Môn học</label>
-                    {isApiMode() ? <select id="offer-subject" style={{ width: '100%', minWidth: 0 }} value={classBound ? offeringId : fixedOffering?.id || ''} onChange={event => { setOfferingId(event.target.value); setOfferProposals([]); }} required={!classBound}><option value="">{classBound ? 'Theo lớp đã đăng' : 'Chọn gói đã công bố'}</option>{(classBound ? classOfferings : tutorOfferings.filter(row => row.published && row.teachingFormats?.includes('online'))).map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select> : <input
+                    {isApiMode() ? <select id="offer-subject" disabled={invitationOfferingsLoading || offerSending} style={{ width: '100%', minWidth: 0 }} value={classBound ? offeringId : fixedOffering?.id || ''} onChange={event => loadInvitationPage(invitationPage, event.target.value || undefined)} required={!classBound}><option value="">{classBound ? 'Theo lớp đã đăng' : 'Chọn gói đã công bố'}</option>{(classBound ? classOfferings : tutorOfferings.filter(row => row.published && row.teachingFormats?.includes('online'))).map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select> : <input
                       id="offer-subject"
                       type="text"
                       value={offerSubject}
@@ -399,6 +419,7 @@ export default function MessagesPage() {
                   </div>
                 </div>
 
+{isApiMode() && <><ApiPagination meta={listMeta.invitationOfferings} onPageChange={page => loadInvitationPage(page)} disabled={invitationOfferingsLoading || offerSending} label="Phân trang gói môn dạy cho lời mời" />{invitationOfferingsLoading && <p role="status">Đang tải gói môn dạy…</p>}{invitationOfferingsError && <button type="button" disabled={invitationOfferingsLoading || offerSending} onClick={() => loadInvitationPage(invitationPage)}>Thử tải lại trang gói môn dạy</button>}</>}
                 <div className="offer-form-row">
                   <div className="offer-form-group">
                     <label htmlFor="offer-sessions">Số buổi học</label>
@@ -407,7 +428,7 @@ export default function MessagesPage() {
                       type="number"
                       min="1"
                       max="100"
-                      value={classBound ? classSlots.length : offerSessionsCount} readOnly={classBound}
+                      value={classBound ? classSessionCount : isApiMode() ? offerProposals.length * 4 : offerSessionsCount} readOnly={isApiMode()}
                       onChange={(e) => setOfferSessionsCount(Math.max(1, Number(e.target.value)))}
                       required
                     />
@@ -426,14 +447,14 @@ export default function MessagesPage() {
                   </div>
                 </div>
 
-                {classBound ? <div className="offer-session-list">{classInvitationError ? <p role="alert">{classInvitationError}</p> : classSlots.map((row, index) => <p key={row.id || index}>{proposalLabel(row)}</p>)}</div> : isApiMode() ? <div className="offer-session-list">{availability.filter(row => row.end - row.start >= fixedOffering?.sessionMinutes && new Date(row.startsAt) > new Date()).map(row => <label key={row.id}><input type="checkbox" checked={offerProposals.some(item => item.id === row.id)} onChange={event => setOfferProposals(previous => event.target.checked ? [...previous, row].slice(0, Number(offerSessionsCount)) : previous.filter(item => item.id !== row.id))} />{proposalLabel(row)}</label>)}{!availability.length && <p>Chưa có lịch rảnh trong 31 ngày tới. Đăng ký lịch ở thời khóa biểu.</p>}</div> : <OfferSessionPicker tutorId={tutorId} availability={availability} lessons={lessons} duration={settings?.[tutorId]?.sessionMinutes} selected={offerProposals} onChange={setOfferProposals} limit={Number(offerSessionsCount)} />}
-                {offerError && <p role="alert" className="offer-error">{offerError}</p>}
+                {classBound ? <div className="offer-session-list">{classInvitationError ? <p role="alert">{classInvitationError}</p> : classSlots.map((row, index) => <p key={row.id || index}>{invitationSlotLabel(row)}</p>)}</div> : isApiMode() ? <div className="offer-session-list">{weeklyProposals.map(row => <label key={row.id}><input type="checkbox" checked={offerProposals.some(item => item.id === row.id)} onChange={event => setOfferProposals(previous => event.target.checked ? [...previous, row] : previous.filter(item => item.id !== row.id))} />{weeklySlotLabel(row)}</label>)}{!weeklyProposals.length && <p>Gói môn dạy chưa có lịch đề xuất hằng tuần.</p>}</div> : <OfferSessionPicker tutorId={tutorId} availability={availability} lessons={lessons} duration={settings?.[tutorId]?.sessionMinutes} selected={offerProposals} onChange={setOfferProposals} limit={Number(offerSessionsCount)} />}
+                {(offerError || invitationOfferingsError) && <p role="alert" className="offer-error">{offerError || invitationOfferingsError}</p>}
                 <div className="offer-form-group">
                   <label htmlFor="offer-schedule">Lịch học dự kiến</label>
                   <input
                     id="offer-schedule"
                     type="text"
-                    value={isApiMode() ? invitationSchedule.map(proposalLabel).join(' · ') : offerSchedule} readOnly={isApiMode()}
+                    value={isApiMode() ? invitationSchedule.map(invitationSlotLabel).join(' · ') : offerSchedule} readOnly={isApiMode()}
                     onChange={(e) => setOfferSchedule(e.target.value)}
                     placeholder="Ví dụ: Thứ 3 & Thứ 5 (18:30 - 20:00)"
                     required
@@ -441,7 +462,7 @@ export default function MessagesPage() {
                 </div>
 
                 {/* Calculation preview */}
-                <div className="offer-calc-box">{isApiMode() ? <p>Học phí cố định: {invitationFee ? BigInt(invitationFee).toLocaleString('vi-VN') : 'Chưa chọn'} đ / buổi. Xác nhận chỉ tạo buổi học; không thu tiền hoặc quyết toán.</p> : <>
+                <div className="offer-calc-box">{isApiMode() ? <p>Học phí cố định: {invitationFee ? BigInt(invitationFee).toLocaleString('vi-VN') : 'Chưa chọn'} đ / buổi. Xác nhận sẽ giữ học phí và gửi lịch để tối ưu; chờ kết quả ghép lớp trước khi xem lịch là chính thức.</p> : <>
                   <div className="offer-calc-row">
                     <span>Đơn giá buổi học:</span>
                     <span>{Number(offerSessionFee).toLocaleString('vi-VN')} đ × {offerSessionsCount} buổi</span>
@@ -471,7 +492,7 @@ export default function MessagesPage() {
                 >
                   Hủy
                 </button>
-                <button type="submit" className="btn-modal-submit" disabled={Boolean(classInvitationError)}>
+                <button type="submit" className="btn-modal-submit" disabled={offerSending || Boolean(classInvitationError) || isApiMode() && (invitationOfferingsLoading || Boolean(invitationOfferingsError) || !classBound && !fixedOffering?.schedule)}>
                   Xác nhận gửi đề xuất
                 </button>
               </div>

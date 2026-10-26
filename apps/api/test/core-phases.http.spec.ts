@@ -25,7 +25,7 @@ const classBody = {
   feePerSessionMinor: '220000',
   sessionMinutes: 45,
   format: 'online',
-  slots: [{ startsAt: '2030-10-15T10:00:00Z', endsAt: '2030-10-15T10:45:00Z' }],
+  schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '10:00' }] },
 };
 const offeringBody = {
   operationId: randomUUID(),
@@ -35,7 +35,7 @@ const offeringBody = {
   sessionMinutes: 45,
   formats: ['online'],
 };
-const requestBody = { operationId: randomUUID(), offeringId: OTHER_ID, availabilitySlotIds: [TUTOR_ID], format: 'online' };
+const requestBody = { operationId: randomUUID(), offeringId: OTHER_ID, scheduleSlotIds: [TUTOR_ID], format: 'online' };
 const offerBody = { operationId: randomUUID(), sourceMessageId: OTHER_ID, offeringId: TUTOR_ID, format: 'online' };
 
 describe('core phase identity HTTP gates', () => {
@@ -89,7 +89,7 @@ describe('core phase identity HTTP gates', () => {
 
     const identityService = app.get(IdentityService);
     spies.identityStatus = vi.spyOn(identityService, 'getVerificationStatus').mockImplementation(async () => ({
-      status: identity.identity_verification_status, verifiedAt: null, session: null,
+      status: identity.identity_verification_status, verifiedAt: null, verificationStatus: 'not_started', session: null,
     }));
   });
 
@@ -111,7 +111,7 @@ describe('core phase identity HTTP gates', () => {
     route('apply', 'post', '/api/classes/' + OTHER_ID + '/applications', 'tutor', { operationId: randomUUID(), coverNote: 'Interested' }, 201),
     route('acceptApplication', 'post', '/api/classes/' + OTHER_ID + '/applications/' + TUTOR_ID + '/accept', 'learner', { operationId: randomUUID(), paymentConsent: true }, 200),
     route('createRequest', 'post', '/api/requests', 'learner', requestBody, 201),
-    route('acceptRequest', 'post', '/api/requests/' + OTHER_ID + '/accept', 'tutor', {}, 200),
+    route('acceptRequest', 'post', '/api/requests/' + OTHER_ID + '/accept', 'tutor', { operationId: randomUUID() }, 200),
     route('createOffer', 'post', '/api/commercial-offers', 'tutor', offerBody, 201),
     route('acceptOffer', 'post', '/api/commercial-offers/' + OTHER_ID + '/accept', 'learner', { operationId: randomUUID(), paymentConsent: true }, 200),
   ];
@@ -138,7 +138,7 @@ describe('core phase identity HTTP gates', () => {
     identity.identity_verification_status = 'verified';
     for (const role of (['learner', 'tutor', 'admin'] as Role[]).filter((value) => value !== item.role)) {
       identity.role = role;
-      expect((await call(item.method, item.path, item.body)).status).toBe(item.name === 'createClass' && role === 'tutor' ? 400 : 403);
+      expect((await call(item.method, item.path, item.body)).status).toBe(403);
       expect(spies[item.name]).not.toHaveBeenCalled();
     }
   });

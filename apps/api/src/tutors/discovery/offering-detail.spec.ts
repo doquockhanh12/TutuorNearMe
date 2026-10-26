@@ -1,3 +1,4 @@
+import { offlineDistances } from '../../../test/location-fixture.js';
 import { describe, expect, it, vi } from 'vitest';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { IdentityVerificationGuard } from '../../authorization/identity-verification.guard.js';
@@ -21,7 +22,7 @@ function harness() {
     lesson_reviews: { aggregate: vi.fn(async (_query: unknown) => ({ _avg: { rating: 4.5 }, _count: { rating: 2 } })) },
     $queryRaw: vi.fn(async (..._args: any[]) => [{ schedule }]),
   };
-  return { prisma, schedule, service: new TutorDiscoveryService(prisma as unknown as PrismaService) };
+  return { prisma, schedule, service: new TutorDiscoveryService(prisma as unknown as PrismaService, offlineDistances()) };
 }
 
 describe('rich public offering detail', () => {

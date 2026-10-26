@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-10-21T21:47:50.718Z",
+  "project": "gxplhjprdiomwdrmjwge",
+  "providerConfigured": true,
+  "scope": "Two bounded live HERE queries using public landmark coordinates; no database reads/writes or private locations",
+  "calls": [
+    {
+      "status": 200,
+      "durationMs": 778
+    },
+    {
+      "status": 200,
+      "durationMs": 77
+    }
+  ],
+  "search": [
+    {
+      "distanceKm": 1.264,
+      "travelMinutes": 5,
+      "distanceStatus": "available"
+    }
+  ],
+  "departureTime": "2026-10-22T21:47:51.509Z",
+  "schedulingTravelSeconds": [
+    387
+  ]
+}

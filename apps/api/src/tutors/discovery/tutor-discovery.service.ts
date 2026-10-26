@@ -1,8 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, GoneException, Injectable, NotFoundException } from '@nestjs/common';
 import { dateRange, pageResult, pagination } from '../../common/read-api.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { discoveryCategories, type TutorDiscoveryQueryDto } from './tutor-discovery-query.dto.js';
 import { Prisma } from '../../generated/prisma/client.js';
+import { MarketplaceDistanceService, distanceSearch, geoBounds } from '../../common/marketplace-distance.service.js';
+import type { TravelEstimate } from '../../common/here-location.service.js';
 
 const visibleTutor = {
   moderation_status: 'approved',
@@ -10,7 +12,7 @@ const visibleTutor = {
     role: 'tutor', status: 'active', identity_verification_status: 'verified',
   },
 };
-const listProfile = {
+const publicTutorProfile = {
   id: true, public_slug: true, experience_months: true,
   users_tutor_profiles_user_idTousers: { select: { display_name: true } },
   tutor_subjects: {
@@ -24,6 +26,9 @@ const listProfile = {
     select: { education_level_id: true, education_levels: { select: { name: true } } },
     orderBy: { education_level_id: 'asc' },
   },
+} as const;
+const listProfile = {
+  ...publicTutorProfile,
   tutor_offerings: {
     where: { status: 'active', disciplines: { is_active: true }, class_listing_prices: { isNot: null } },
     select: {
@@ -82,9 +87,9 @@ function serializeProfile<T extends { tutor_offerings: Array<Prisma.tutor_offeri
 
 @Injectable()
 export class TutorDiscoveryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly distances: MarketplaceDistanceService) {}
 
-  async list(query: TutorDiscoveryQueryDto) {
+  async list(query: TutorDiscoveryQueryDto, userId?: string) {
     const q = query.q?.trim();
     const search = q?.replace(/[\\%_]/g, value => '\\' + value);
     const range = dateRange(query);
@@ -127,62 +132,36 @@ export class TutorDiscoveryService {
         ] }] : []),
       ],
     };
-    const where: Prisma.tutor_profilesWhereInput = {
-      ...visibleTutor,
+    const where: Prisma.tutor_offeringsWhereInput = {
+      ...offeringFilter,
       ...(range ? { created_at: range } : {}),
-      ...(query.subjectId ? { tutor_subjects: { some: { subject_id: query.subjectId, subjects: { is_active: true } } } } : {}),
-      tutor_offerings: { some: offeringFilter },
+      tutor_profiles: { is: visibleTutor },
     };
-    const ranked = query.sort === 'price_asc' ? await this.priceOrderedIds(query, categories, minFee, maxFee) : undefined;
-    if (ranked && !ranked.length) return pageResult([], query);
-    const rows = await this.prisma.tutor_profiles.findMany({
-      where: { ...where, ...(ranked ? { id: { in: ranked.map(row => row.id) } } : {}) },
-      select: { ...listProfile, tutor_offerings: { ...listProfile.tutor_offerings, where: offeringFilter,
-        ...(ranked ? { orderBy: [{ class_listing_prices: { fee_per_session_minor: 'asc' as const } }, { id: 'asc' as const }] } : {}),
-      } },
-      orderBy: [{ created_at: query.sort === 'recent' ? 'desc' : query.order }, { id: query.sort === 'recent' ? 'desc' : query.order }],
-      ...(!ranked ? pagination(query) : {}),
+    const scoped = distanceSearch(query);
+    const anchor = userId && query.format !== 'online' ? await this.distances.anchor(userId, 'learner') : null;
+    if (scoped && query.maxDistanceKm !== undefined) {
+      const inArea: Prisma.tutor_offeringsWhereInput = anchor ? { tutor_profiles: { is: { user_addresses: { is: geoBounds(anchor, query.maxDistanceKm) } } } } : { id: { in: [] } };
+      where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), query.format === 'in_person' ? inArea : { OR: [{ tutor_offering_formats: { some: { format: 'online' } } }, inArea] }];
+    }
+    const rows = await this.prisma.tutor_offerings.findMany({
+      where,
+      select: { ...listProfile.tutor_offerings.select, tutor_profiles: { select: publicTutorProfile } },
+      orderBy: query.sort === 'price_asc'
+        ? [{ class_listing_prices: { fee_per_session_minor: 'asc' } }, { created_at: 'desc' }, { id: 'desc' }]
+        : [{ created_at: query.sort === 'recent' ? 'desc' : query.order }, { id: query.sort === 'recent' ? 'desc' : query.order }],
+      ...(scoped ? { skip: 0, take: 201 } : pagination(query)),
     });
-    // SQL already selected the page globally; restore that order after the public Prisma projection.
-    const byId = new Map(rows.map(row => [row.id, row]));
-    const ordered = ranked ? ranked.flatMap(row => { const profile = byId.get(row.id); return profile ? [profile] : []; }) : rows;
-    return pageResult(ordered.map(serializeProfile), query);
-  }
-
-  private priceOrderedIds(query: TutorDiscoveryQueryDto, categories: readonly string[], minFee?: bigint, maxFee?: bigint) {
-    const q = query.q?.trim();
-    const textMatch = (column: Prisma.Sql, value: string) => Prisma.sql`strpos(lower(${column}), lower(${value})) > 0`;
-    const filters = [Prisma.sql`o.status = 'active' AND d.is_active`,
-      ...(query.disciplineId ? [Prisma.sql`o.discipline_id = ${query.disciplineId}::uuid`] : []),
-      ...(query.disciplineIds ? [Prisma.sql`o.discipline_id IN (${Prisma.join(query.disciplineIds.map(id => Prisma.sql`${id}::uuid`))})`] : []),
-      ...(query.subjectId ? [Prisma.sql`EXISTS (SELECT 1 FROM public.subjects s JOIN public.tutor_subjects ts ON ts.subject_id=s.id
-        WHERE s.id=${query.subjectId}::uuid AND s.discipline_id=o.discipline_id AND s.is_active AND ts.tutor_id=t.id)`] : []),
-      ...(query.educationLevelId || query.educationLevelIds ? [Prisma.sql`EXISTS (
-        SELECT 1 FROM public.tutor_offering_education_levels ol JOIN public.education_levels el ON el.id=ol.education_level_id
-        WHERE ol.offering_id=o.id AND el.is_active AND el.is_selectable
-        ${query.educationLevelId ? Prisma.sql`AND el.id=${query.educationLevelId}::uuid` : Prisma.empty}
-        ${query.educationLevelIds ? Prisma.sql`AND el.id IN (${Prisma.join(query.educationLevelIds.map(id => Prisma.sql`${id}::uuid`))})` : Prisma.empty})`] : []),
-      ...(query.format ? [Prisma.sql`EXISTS (SELECT 1 FROM public.tutor_offering_formats f WHERE f.offering_id=o.id AND f.format=${query.format})`] : []),
-      ...(minFee !== undefined ? [Prisma.sql`p.fee_per_session_minor >= ${minFee}::bigint`] : []),
-      ...(maxFee !== undefined ? [Prisma.sql`p.fee_per_session_minor <= ${maxFee}::bigint`] : []),
-      ...(categories.length ? [Prisma.sql`(${Prisma.join(categories.map(keyword => Prisma.sql`(
-        ${textMatch(Prisma.sql`o.title`, keyword)} OR ${textMatch(Prisma.sql`d.name`, keyword)})`), ' OR ')})`] : []),
-      ...(q ? [Prisma.sql`(${textMatch(Prisma.sql`u.display_name`, q)} OR ${textMatch(Prisma.sql`o.title`, q)}
-        OR ${textMatch(Prisma.sql`COALESCE(o.description, '')`, q)} OR ${textMatch(Prisma.sql`d.name`, q)})`] : []),
-      ...(query.from ? [Prisma.sql`t.created_at >= ${new Date(query.from)}`] : []),
-      ...(query.to ? [Prisma.sql`t.created_at <= ${new Date(query.to)}`] : []),
-    ];
-    return this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      SELECT t.id FROM public.tutor_profiles t JOIN public.users u ON u.id=t.user_id
-      JOIN public.tutor_offerings o ON o.tutor_id=t.id
-      JOIN public.disciplines d ON d.id=o.discipline_id
-      JOIN public.class_listing_prices p ON p.tutor_offering_id=o.id
-      WHERE t.moderation_status='approved' AND u.role='tutor' AND u.status='active'
-        AND u.identity_verification_status='verified' AND ${Prisma.join(filters, ' AND ')}
-      GROUP BY t.id, t.created_at
-      ORDER BY min(p.fee_per_session_minor) ASC, t.created_at DESC, t.id DESC
-      LIMIT ${query.limit + 1} OFFSET ${(query.page - 1) * query.limit}
-    `);
+    if (scoped) this.distances.assertBound(rows.length);
+    const needingTravel = rows.filter(row => query.format !== 'online' && row.tutor_offering_formats.some(f => f.format === 'in_person'));
+    const estimates = userId ? await this.distances.tutors(anchor, needingTravel.map(row => row.tutor_profiles.id)) : new Map<string, TravelEstimate>();
+    const result = rows.map(({ tutor_profiles, ...offering }) => ({ ...serializeProfile({
+      ...tutor_profiles, offeringId: offering.id, tutor_offerings: [offering],
+    }), ...((query.format === 'online' || !offering.tutor_offering_formats.some(f => f.format === 'in_person')) ? this.distances.missing(true) : estimates.get(tutor_profiles.id) || this.distances.missing()) }));
+    if (!scoped) return pageResult(result, query);
+    // Use the Offering ID for deterministic ties; the legacy public id remains the Tutor profile ID.
+    const selected = this.distances.finish(result.map(row => ({ ...row, id: row.offeringId })), query,
+      row => query.format !== 'in_person' && row.tutor_offerings[0].tutor_offering_formats.some(f => f.format === 'online'));
+    return { ...selected, data: selected.data.map(row => ({ ...row, id: rows.find(item => item.id === row.offeringId)!.tutor_profiles.id })) };
   }
 
   async detail(tutorId: string) {
@@ -230,39 +209,8 @@ export class TutorDiscoveryService {
     };
   }
 
-  async availability(tutorId: string, from: Date, to: Date) {
-    if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime())) {
-      throw new BadRequestException({ code: 'INVALID_AVAILABILITY_DATE', message: 'Invalid availability date range' });
-    }
-    if (from >= to) {
-      throw new BadRequestException({ code: 'INVALID_AVAILABILITY_RANGE', message: 'from must be earlier than to' });
-    }
-    if (to.getTime() - from.getTime() > 31 * 86400000) {
-      throw new BadRequestException({ code: 'AVAILABILITY_RANGE_TOO_LARGE', message: 'Date range must not exceed 31 days' });
-    }
-    await this.detail(tutorId);
-    const now = new Date();
-    const slots = await this.prisma.$queryRaw<Array<{
-      id: string; starts_at: Date; ends_at: Date; session_minutes_snapshot: number;
-    }>>`
-      SELECT a.id, a.starts_at, a.ends_at, a.session_minutes_snapshot
-      FROM public.tutor_availability_slots a
-      JOIN public.tutor_profiles t ON t.id = a.tutor_id
-      JOIN public.users u ON u.id = t.user_id
-      WHERE a.tutor_id = ${tutorId}::uuid
-        AND t.moderation_status = 'approved'
-        AND u.role = 'tutor' AND u.status = 'active'
-        AND u.identity_verification_status = 'verified'
-        AND a.status = 'available' AND a.invalidated_at IS NULL
-        AND a.starts_at >= ${now}
-        AND a.starts_at < ${to} AND a.ends_at > ${from}
-        AND NOT EXISTS (
-          SELECT 1 FROM public.confirmed_schedule_slots c
-          WHERE c.tutor_id = a.tutor_id AND c.status = 'confirmed'
-            AND c.starts_at < a.ends_at AND c.ends_at > a.starts_at
-        )
-      ORDER BY a.starts_at ASC, a.id ASC
-    `;
-    return { slots };
+  async availability(_tutorId: string, _from: Date, _to: Date) {
+    // Keep the legacy route explicit while clients move to each offering's proposals.
+    throw new GoneException({ code: 'SHARED_AVAILABILITY_RETIRED', message: 'Choose a weekly schedule from the offering detail' });
   }
 }

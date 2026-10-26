@@ -7,10 +7,12 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateLearnerProfileDto } from './dto/update-learner-profile.dto.js';
+import { HereLocationService } from '../common/here-location.service.js';
+import { GEO_MAX_AGE_MS } from '../common/marketplace-distance.service.js';
 
 @Injectable()
 export class LearnersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly here: HereLocationService) {}
 
   async getOwnProfile(userId: string) {
     const user = await this.prisma.public_users.findFirst({
@@ -43,7 +45,7 @@ export class LearnersService {
 
   async updateOwnProfile(userId: string, input: UpdateLearnerProfileDto) {
     const displayName = input.displayName?.replace(/\s+/g, ' ').trim();
-    const addressLine = input.addressLine?.replace(/\s+/g, ' ').trim();
+    const addressLine = input.addressLine?.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 
     if (displayName === undefined && addressLine === undefined && input.accountType === undefined) {
       throw new BadRequestException({
@@ -62,6 +64,13 @@ export class LearnersService {
       throw new BadRequestException({ code: 'INVALID_ACCOUNT_TYPE' });
     }
 
+    // Authorization preflight precedes the provider; the transaction rechecks before writing.
+    if (addressLine !== undefined) {
+      const allowed = await this.prisma.public_users.findFirst({ where: { id: userId, role: 'learner' }, select: { id: true, status: true } });
+      if (!allowed) throw new NotFoundException('Learner profile not found');
+      if (allowed.status !== 'active') throw new ForbiddenException('Account is restricted');
+    }
+    const geocode = addressLine !== undefined ? await this.here.geocode(addressLine) : null;
     await this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string; role: string; status: string }>>`
         SELECT id, role, status FROM public.users
@@ -91,12 +100,12 @@ export class LearnersService {
         const previous = current.default_address_id
           ? await tx.user_addresses.findFirst({
               where: { id: current.default_address_id, user_id: userId },
-              select: { address_line: true },
+              select: { address_line: true, latitude: true, longitude: true, updated_at: true },
             })
           : null;
-        if (previous?.address_line !== addressLine) {
+        if (previous?.address_line !== addressLine || (geocode && (String(previous?.latitude) !== String(geocode.lat) || String(previous?.longitude) !== String(geocode.lng) || !previous.updated_at || previous.updated_at.getTime() < Date.now() - GEO_MAX_AGE_MS))) {
           const created = await tx.user_addresses.create({
-            data: { user_id: userId, label: 'Home', address_line: addressLine },
+            data: { user_id: userId, label: 'Home', address_line: addressLine, latitude: geocode?.lat ?? null, longitude: geocode?.lng ?? null },
             select: { id: true },
           });
           defaultAddressId = created.id;
@@ -113,6 +122,6 @@ export class LearnersService {
       });
     }, { maxWait: 5000, timeout: 10000 });
 
-    return this.getOwnProfile(userId);
+    return { ...await this.getOwnProfile(userId), ...(addressLine !== undefined ? { geocodingStatus: geocode ? 'resolved' : 'unresolved' } : {}) };
   }
 }

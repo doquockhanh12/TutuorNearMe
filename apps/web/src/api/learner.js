@@ -1,5 +1,6 @@
 import { apiClient } from './client.js';
 import { apiPage, currentWeek } from './page.js';
+import { weeklyScheduleError } from '../features/scheduling/weeklySchedule.js';
 import { financialError } from './payments.js';
 
 export async function learnerRead(path) {
@@ -30,10 +31,11 @@ export function mapTutor(row) {
     levels: (item.tutor_offering_education_levels || []).map(value => value.education_levels.name) }));
   const name = row.users_tutor_profiles_user_idTousers?.display_name || row.name || '';
   const prices = offerings.map(item => displayMoneyNumber(item.feePerSessionMinor)).filter(item => item !== null);
-  return { id: row.id, accountId: row.users_tutor_profiles_user_idTousers?.id, name, initials: name.split(' ').slice(-2).map(word => word[0]).join(''),
+  return { id: row.offeringId || row.id, tutorId: row.id, offeringId: row.offeringId, accountId: row.users_tutor_profiles_user_idTousers?.id, name, initials: name.split(' ').slice(-2).map(word => word[0]).join(''),
     subjects: [...new Set(offerings.map(item => item.subject).filter(Boolean))], levels: [...new Set(offerings.flatMap(item => item.levels))],
     formats: [...new Set(offerings.flatMap(item => item.formats))], price: prices.length ? Math.min(...prices) : null,
-    offerings, intro: row.bio || '', university: row.university || '', major: row.major || '', experience: row.experience_months,
+    offerings, distanceKm: row.distanceKm ?? null, travelMinutes: row.travelMinutes ?? null, distanceStatus: row.distanceStatus,
+    intro: row.bio || '', university: row.university || '', major: row.major || '', experience: row.experience_months,
     teachingApproach: row.teaching_approach || '', availability: [], areas: [], location: '', image: null,
     moderationStatus: 'approved', apiRecord: true };
 }
@@ -61,6 +63,7 @@ export function mapClass(row, user, subjects = []) {
   return { id: row.id, requestId: row.request_id || null, learnerId: user.id, subject: row.disciplines?.name || subjects.find(item => item.id === row.discipline_id)?.name || row.title,
     title: row.title, grade: (row.class_post_education_levels || []).map(item => item.education_levels.name).join(', '),
     format: row.format === 'in_person' ? 'offline' : row.format, learningGoal: row.learning_goal,
+    distanceKm: row.distanceKm ?? null, travelMinutes: row.travelMinutes ?? null, distanceStatus: row.distanceStatus,
     budgetMode: 'fixed', budgetAmount: displayMoneyNumber(row.feePerSessionMinor), feePerSessionMinor: row.feePerSessionMinor,
     proposals: (row.class_post_schedule_slots || []).map(mapSlot),
     scheduleDesc: (row.class_post_schedule_slots || []).map(item => new Date(item.starts_at).toLocaleString('vi-VN')).join(' · '),
@@ -72,10 +75,11 @@ export function mapApplication(row) {
     tutorName: row.tutor_profiles?.users_tutor_profiles_user_idTousers?.display_name || '', tutorUniversity: row.tutor_profiles?.university || '', apiRecord: true };
 }
 
-export async function loadLearnerDomain(user, { path = '/learner/dashboard', queries = {} } = {}) {
+export async function loadLearnerDomain(user, { path = '/learner/dashboard', search = '', queries = {} } = {}) {
   const state = { profiles: [], classPosts: [], requests: [], lessons: [], proposals: [], listMeta: {} };
   const catalog = /search|map|post-class|^\/tutors\//.test(path);
   if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
+  if (path === '/learner/post-class') state.skillLevels = await learnerRead('/catalog/skill-levels');
   if (/dashboard|post-class|^\/tutors\//.test(path)) state.learnerProfile = await learnerRead('/learners/me/profile');
   const list = async (key, endpoint, mapper, defaults = {}) => {
     const result = await learnerPage(endpoint, { ...defaults, ...queries[key] });
@@ -84,10 +88,10 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', que
   if (/^\/learner\/(search|map)$/.test(path) && queries.tutors !== undefined) {
     await list('profiles', '/tutors', mapTutor, queries.tutors);
     state.listMeta.tutors = state.listMeta.profiles;
-    const saved = state.profiles.length ? await learnerPage('/users/me/saved-tutors', { tutorIds: state.profiles.map(row=>row.id).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
-    state.savedByAccount = { [user.id]: saved.data.map(row => row.tutor_id) }; state.listMeta.saved = saved.meta;
+    const saved = state.profiles.length ? await learnerPage('/users/me/saved-offerings', { offeringIds: state.profiles.flatMap(row => row.offerings.map(item => item.id)).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
+    state.savedByAccount = { [user.id]: saved.data.map(row => row.offeringId) }; state.listMeta.saved = saved.meta;
   }
-  if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-tutors', { tutorIds: path.split('/').at(-1) }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.tutor_id) }; }
+  if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-offerings', { offeringIds: new URLSearchParams(search).get('offering') || undefined }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.offeringId) }; }
   if (path === '/learner/my-classes') await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), queries.classes);
   if (path.startsWith('/learner/classes/')) {
     const row = await learnerRead(`/classes/${encodeURIComponent(path.split('/').at(-1))}`);
@@ -104,17 +108,22 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', que
 const toApiFormat = value => ['online', 'Trực tuyến'].includes(value) ? 'online' : 'in_person';
 export function classPayload(input, state) {
   const discipline = state.subjects.find(row => row.name === input.subject);
-  const level = (state.educationLevels || []).find(row => row.name === input.grade && row.is_selectable !== false);
-  if (!discipline || !level) throw new Error('Chọn môn và cấp học hợp lệ trong danh mục máy chủ.');
-  if (!input.proposals?.length) throw new Error('API yêu cầu ít nhất một buổi học có ngày giờ cụ thể.');
-  const slots = input.proposals.map(row => { const start = new Date(`${row.date}T00:00:00`); start.setMinutes(row.start); return { startsAt: start.toISOString(), endsAt: new Date(start.getTime() + (row.end - row.start) * 60000).toISOString() }; });
-  const minutes = input.proposals[0].end - input.proposals[0].start;
-  if (input.proposals.some(row => row.end - row.start !== minutes)) throw new Error('Các buổi trong cùng lớp cần cùng thời lượng.');
+  const isTalent = discipline?.level_scheme === 'skill';
+  const level = (state.educationLevels || []).find(row => {
+    if (row.is_selectable === false) return false;
+    if (row.name === input.grade) return true;
+    if (input.grade?.startsWith('Đại học ') && row.name === input.grade.replace('Đại học ', '')) return true;
+    return false;
+  });
+  if (!discipline || (!isTalent && !level)) throw new Error('Chọn môn và cấp học hợp lệ trong danh mục máy chủ.');
+  const minutes = Number(input.sessionMinutes);
+  const scheduleError = weeklyScheduleError(input.schedule, minutes);
+  if (scheduleError) throw new Error(scheduleError);
   const addressId = state.learnerProfile?.default_address_id;
   if (toApiFormat(input.format) === 'in_person' && !addressId) throw new Error('Lưu địa chỉ trong hồ sơ trước khi đăng lớp trực tiếp.');
-  return { operationId: input.operationId, disciplineId: discipline.id, educationLevelIds: [level.id], title: `${input.subject} – ${input.grade}`,
+  return { operationId: input.operationId, disciplineId: discipline.id, educationLevelIds: isTalent ? [] : [level.id], title: input.title || `${input.subject} – ${input.grade}`,
     learningGoal: input.learningGoal, feePerSessionMinor: String(input.budgetAmount), sessionMinutes: minutes,
-    format: toApiFormat(input.format), ...(addressId && toApiFormat(input.format) === 'in_person' ? { addressId } : {}), slots };
+    format: toApiFormat(input.format), ...(addressId && toApiFormat(input.format) === 'in_person' ? { addressId } : {}), schedule: input.schedule, skillLevelIds: isTalent ? input.skillLevelIds || [] : [] };
 }
 
 export function createLearnerActions({ user, getState, refresh }) {
@@ -136,12 +145,12 @@ export function createLearnerActions({ user, getState, refresh }) {
     createRequest: guarded(async input => {
       const state = getState();
       if (!input.offeringId) throw new Error('Chọn một lớp do gia sư công bố.');
-      const availabilitySlotIds = input.proposals.map(row => row.id);
-      if (!availabilitySlotIds.length || availabilitySlotIds.some(id => !id)) throw new Error('Chọn nguyên khung giờ còn khả dụng từ máy chủ.');
+      const scheduleSlotIds = input.proposals.map(row => row.id);
+      if (!scheduleSlotIds.length || scheduleSlotIds.some(id => !id)) throw new Error('Chọn lịch đề xuất của lớp từ máy chủ.');
       const format = toApiFormat(input.formats[0]);
       const addressId = state.learnerProfile?.default_address_id;
       if (format === 'in_person' && !addressId) throw new Error('Cập nhật địa chỉ trong hồ sơ trước khi gửi yêu cầu trực tiếp.');
-      return mutate('/requests', { operationId: input.operationId, offeringId: input.offeringId, availabilitySlotIds, format, goal: input.goal, ...(format === 'in_person' ? { addressId } : {}) });
+      return mutate('/requests', { operationId: input.operationId, offeringId: input.offeringId, scheduleSlotIds, format, goal: input.goal, ...(format === 'in_person' ? { addressId } : {}) });
     }),
     fundRequest: guarded(async (id, input) => {
       if (!getState().requests.some(row => row.id === id && row.learnerId === user.id)) throw new Error('Không tìm thấy yêu cầu thuộc tài khoản.');
@@ -164,7 +173,7 @@ export function createLearnerActions({ user, getState, refresh }) {
     editClass: guarded((id, input) => mutate(`/classes/${id}`, input, 'PATCH')),
     setSaved: guarded(async update => {
       const previous = getState().savedByAccount[user.id] || [], next = typeof update === 'function' ? update(previous) : update;
-      for (const id of new Set([...previous, ...next])) { if (previous.includes(id) === next.includes(id)) continue; const result = await apiClient(`/api/users/me/saved-tutors/${id}`, { method: next.includes(id) ? 'PUT' : 'DELETE', body: {} }); if (!result.ok) return result; }
+      for (const id of new Set([...previous, ...next])) { if (previous.includes(id) === next.includes(id)) continue; const result = await apiClient(`/api/users/me/saved-offerings/${id}`, { method: next.includes(id) ? 'PUT' : 'DELETE', body: {} }); if (!result.ok) return result; }
       await refresh(); return { ok: true };
     }),
     submitLearnerReview: guarded((id, input) => mutate(`/lessons/${id}/review`, { operationId: input.operationId, rating: input.rating, ...(input.comment?.trim() ? { comment: input.comment.trim() } : {}) })),

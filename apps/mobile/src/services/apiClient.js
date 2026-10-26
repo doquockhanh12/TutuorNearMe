@@ -12,11 +12,13 @@ const DEFAULT_TIMEOUT_MS = 15000;
 const MAX_TIMEOUT_MS = 60000;
 
 export class ApiError extends Error {
-  constructor(code, message, status = null) {
+  constructor(code, message, status = null, context = {}) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
+    this.requestId = context.requestId || null;
+    this.validationFields = context.validationFields || [];
   }
 }
 
@@ -54,6 +56,20 @@ function apiOrigin() {
 }
 
 const BASE_URL = apiOrigin();
+
+/** SDK requests may carry the user JWT only to this application's authenticated gateway. */
+export async function getAuthHeaders(targetUrl = BASE_URL) {
+  let target;
+  try { target = new URL(targetUrl); } catch { throw new ApiError('KYC_MOBILE_GATEWAY_NOT_CONFIGURED', 'Cổng xác minh chưa được cấu hình.'); }
+  if (target.origin !== BASE_URL || target.username || target.password || target.search || target.hash) {
+    throw new ApiError('KYC_MOBILE_GATEWAY_NOT_CONFIGURED', 'Cổng xác minh phải thuộc cùng máy chủ ứng dụng.');
+  }
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw new ApiError('AUTH_SESSION_ERROR', 'Không thể khôi phục phiên đăng nhập.');
+  const token = data.session?.access_token;
+  if (typeof token !== 'string' || !token) throw new ApiError('AUTH_REQUIRED', 'Bạn cần đăng nhập để tiếp tục.', 401);
+  return { Authorization: `Bearer ${token}` };
+}
 
 function validatePath(path) {
   if (
@@ -159,25 +175,7 @@ export async function apiRequest(path, options = {}) {
 
   const url = endpoint(path, query);
 
-  // Only Supabase SDK's managed session supplies the token.
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error) {
-    throw new ApiError(
-      'AUTH_SESSION_ERROR',
-      'Không thể khôi phục phiên đăng nhập.',
-    );
-  }
-
-  const token = data.session?.access_token;
-
-  if (typeof token !== 'string' || !token) {
-    throw new ApiError(
-      'AUTH_REQUIRED',
-      'Bạn cần đăng nhập để tiếp tục.',
-      401,
-    );
-  }
+  const authHeaders = await getAuthHeaders();
 
   const controller = new AbortController();
   const timer = setTimeout(
@@ -205,7 +203,7 @@ export async function apiRequest(path, options = {}) {
       method,
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
+        ...authHeaders,
         ...(json !== undefined
           ? { 'Content-Type': 'application/json' }
           : {}),
@@ -283,6 +281,16 @@ export async function apiRequest(path, options = {}) {
         safeErrorCode(payload, fallback),
         message,
         response.status,
+        {
+          requestId: /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(payload?.requestId || '')
+            ? payload.requestId : null,
+          // Field names only: never include server exception messages or submitted values.
+          validationFields: response.status === 400 && Array.isArray(payload?.message)
+            ? [...new Set(payload.message.flatMap(item => {
+              const field = typeof item === 'string' ? /^(?:property )?([A-Za-z][A-Za-z0-9_.]{0,63}) (?:must|should|is)\b/.exec(item)?.[1] : null;
+              return field ? [field] : [];
+            }))].slice(0, 8) : [],
+        },
       );
     }
 

@@ -1,0 +1,257 @@
+# Render only named deployment values using envsubst's explicit variable allowlist.
+# Place the rendered config in nginx/conf.d; do not publish the internal authorization endpoint.
+# All ${...} placeholders MUST be set by the deployment environment.
+
+log_format ekyc_safe '$remote_addr [$time_iso8601] "$request_method $ekyc_log_route" '
+                     'status=$status bytes=$body_bytes_sent elapsed=$request_time request_id=$request_id';
+
+upstream docreader_private {
+    server ${EKYC_DOCREADER_PRIVATE_UPSTREAM};
+    keepalive 8;
+}
+upstream face_private {
+    server ${EKYC_FACE_PRIVATE_UPSTREAM};
+    keepalive 8;
+}
+upstream ekyc_nest_private {
+    server ${EKYC_NEST_PRIVATE_UPSTREAM};
+    keepalive 8;
+}
+
+# $request_uri stays original, but this authorization variable never includes the query or sig.
+map $request_uri $ekyc_auth_path {
+    default "";
+    ~^(?<ekyc_clean_path>[^?]+) $ekyc_clean_path;
+}
+
+map $uri $ekyc_log_route {
+    default "unmatched";
+    ~^/api/v2/liveness/start$ "/api/v2/liveness/start";
+    ~^/api/v2/liveness/video$ "/api/v2/liveness/video";
+    ~^/api/v2/liveness$ "/api/v2/liveness";
+    ~^/api/v2/transaction/start$ "/api/v2/transaction/start";
+    ~^/api/v2/transaction/[A-Fa-f0-9-]+$ "/api/v2/transaction/:transactionId";
+}
+
+limit_req_zone $binary_remote_addr zone=ekyc_document_upload:10m rate=${EKYC_UPLOAD_RATE};
+limit_req_zone $binary_remote_addr zone=ekyc_face_upload:10m rate=${EKYC_UPLOAD_RATE};
+
+server {
+    listen 443 ssl;
+    server_name ${EKYC_DOCUMENT_UPLOAD_HOST};
+    ssl_certificate ${EKYC_UPLOAD_TLS_CERT};
+    ssl_certificate_key ${EKYC_UPLOAD_TLS_KEY};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    limit_req_status 429;
+    add_header Cache-Control "no-store" always;
+    add_header X-Request-Id $request_id always;
+    client_max_body_size ${EKYC_UPLOAD_MAX_BODY_SIZE};
+    client_body_timeout ${EKYC_UPLOAD_BODY_TIMEOUT};
+    access_log /var/log/nginx/ekyc-upload-access.log ekyc_safe;
+    error_log /var/log/nginx/ekyc-upload-error.log crit;
+
+    # The only client-to-provider paths accepted by the dedicated proxy.
+    location ~ "^/api/v2/transaction/(?:start|[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12})$" {
+        if ($request_method != POST) { return 405; }
+        limit_req zone=ekyc_document_upload burst=${EKYC_UPLOAD_RATE_BURST} nodelay;
+        auth_request /_ekyc_document_auth;
+
+        proxy_pass http://docreader_private;
+        proxy_http_version 1.1;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_pass_request_headers off;
+        proxy_next_upstream off;
+        proxy_hide_header Set-Cookie;
+        proxy_read_timeout ${EKYC_UPLOAD_READ_TIMEOUT};
+        proxy_send_timeout ${EKYC_UPLOAD_SEND_TIMEOUT};
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Connection "";
+        proxy_set_header Content-Type $http_content_type;
+        proxy_set_header Accept $http_accept;
+        proxy_set_header X-Client-Key $http_x_client_key;
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        proxy_set_header X-Kyc-Verification-Id "";
+        proxy_set_header X-Ekyc-Internal-Key "";
+        proxy_set_header X-Upload-Method "";
+        proxy_set_header X-Upload-Path "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-Proto "";
+        proxy_intercept_errors on;
+        error_page 400 = @ekyc_http_400;
+        error_page 401 = @ekyc_http_401;
+        error_page 403 = @ekyc_http_403;
+        error_page 404 = @ekyc_http_404;
+        error_page 405 = @ekyc_http_405;
+        error_page 409 = @ekyc_http_409;
+        error_page 413 = @ekyc_http_413;
+        error_page 429 = @ekyc_http_429;
+        error_page 500 = @ekyc_http_500;
+        error_page 502 = @ekyc_http_502;
+        error_page 503 = @ekyc_http_503;
+        error_page 504 = @ekyc_http_504;
+    }
+
+    location = /_ekyc_document_auth {
+        internal;
+        proxy_pass http://ekyc_nest_private/api/internal/ekyc/upload/authorize;
+        proxy_http_version 1.1;
+        proxy_method GET;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Content-Type "";
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Kyc-Verification-Id $http_x_kyc_verification_id;
+        # Only POST is allowed by the upload route; the auth subrequest is GET.
+        proxy_set_header X-Upload-Method POST;
+        proxy_set_header X-Upload-Path $ekyc_auth_path;
+        proxy_set_header Cookie "";
+        proxy_set_header X-Client-Key "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_intercept_errors on;
+        # Nginx auth_request only accepts 2xx or 401/403.
+        error_page 400 404 409 413 422 429 500 502 503 504 = @ekyc_auth_deny;
+        # Root-owned secret file is never committed to the repository.
+        include /etc/nginx/ekyc/internal-auth-secret-header.conf;
+    }
+
+    location ~ "^/api/v2/liveness(?:/start|/video)?$" {
+        if ($request_method != POST) { return 405; }
+        limit_req zone=ekyc_face_upload burst=${EKYC_UPLOAD_RATE_BURST} nodelay;
+        auth_request /_ekyc_face_auth;
+        proxy_pass http://face_private;
+        proxy_http_version 1.1;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_pass_request_headers off;
+        proxy_next_upstream off;
+        proxy_hide_header Set-Cookie;
+        proxy_read_timeout ${EKYC_UPLOAD_READ_TIMEOUT};
+        proxy_send_timeout ${EKYC_UPLOAD_SEND_TIMEOUT};
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Connection "";
+        proxy_set_header Content-Type $http_content_type;
+        proxy_set_header Accept $http_accept;
+        # Face SDK requires this protocol header to decode the liveness upload.
+        proxy_set_header X-Client-Key $http_x_client_key;
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        proxy_set_header X-Kyc-Verification-Id "";
+        proxy_set_header X-Ekyc-Internal-Key "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-Proto "";
+        proxy_intercept_errors on;
+        error_page 400 = @ekyc_http_400;
+        error_page 401 = @ekyc_http_401;
+        error_page 403 = @ekyc_http_403;
+        error_page 404 = @ekyc_http_404;
+        error_page 405 = @ekyc_http_405;
+        error_page 409 = @ekyc_http_409;
+        error_page 413 = @ekyc_http_413;
+        error_page 429 = @ekyc_http_429;
+        error_page 500 = @ekyc_http_500;
+        error_page 502 = @ekyc_http_502;
+        error_page 503 = @ekyc_http_503;
+        error_page 504 = @ekyc_http_504;
+    }
+    location = /_ekyc_face_auth {
+        internal;
+        proxy_pass http://ekyc_nest_private/api/internal/ekyc/upload/face/authorize;
+        proxy_http_version 1.1;
+        proxy_method GET;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Content-Type "";
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-Kyc-Verification-Id $http_x_kyc_verification_id;
+        proxy_set_header X-Upload-Method POST;
+        proxy_set_header X-Upload-Path $ekyc_auth_path;
+        proxy_set_header Cookie "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_intercept_errors on;
+        error_page 400 404 409 413 422 429 500 502 503 504 = @ekyc_auth_deny;
+        include /etc/nginx/ekyc/internal-auth-secret-header.conf;
+    }
+    location @ekyc_auth_deny { internal; return 403; }
+
+    location @ekyc_http_400 {
+        internal;
+        default_type application/json;
+        return 400 '{"code":"KYC_PROVIDER_HTTP_ERROR"}';
+    }
+
+    location @ekyc_http_401 {
+        internal;
+        default_type application/json;
+        return 401 '{"code":"KYC_UPLOAD_ACCESS_DENIED"}';
+    }
+
+    location @ekyc_http_403 {
+        internal;
+        default_type application/json;
+        return 403 '{"code":"KYC_UPLOAD_ACCESS_DENIED"}';
+    }
+
+    location @ekyc_http_404 {
+        internal;
+        default_type application/json;
+        return 404 '{"code":"KYC_PROVIDER_HTTP_ERROR"}';
+    }
+
+    location @ekyc_http_405 {
+        internal;
+        default_type application/json;
+        return 405 '{"code":"KYC_PROVIDER_HTTP_ERROR"}';
+    }
+
+    location @ekyc_http_409 {
+        internal;
+        default_type application/json;
+        return 409 '{"code":"KYC_PROVIDER_HTTP_ERROR"}';
+    }
+
+    location @ekyc_http_413 {
+        internal;
+        default_type application/json;
+        return 413 '{"code":"KYC_PROVIDER_HTTP_ERROR"}';
+    }
+
+    location @ekyc_http_429 {
+        internal;
+        default_type application/json;
+        return 429 '{"code":"KYC_UPLOAD_RATE_LIMITED"}';
+    }
+
+    location @ekyc_http_500 {
+        internal;
+        default_type application/json;
+        return 502 '{"code":"KYC_PROVIDER_UPSTREAM_UNAVAILABLE"}';
+    }
+
+    location @ekyc_http_502 {
+        internal;
+        default_type application/json;
+        return 502 '{"code":"KYC_PROVIDER_UPSTREAM_UNAVAILABLE"}';
+    }
+
+    location @ekyc_http_503 {
+        internal;
+        default_type application/json;
+        return 503 '{"code":"KYC_PROVIDER_UPSTREAM_UNAVAILABLE"}';
+    }
+
+    location @ekyc_http_504 {
+        internal;
+        default_type application/json;
+        return 504 '{"code":"KYC_PROVIDER_UPSTREAM_UNAVAILABLE"}';
+    }
+
+    location / { return 404; }
+}

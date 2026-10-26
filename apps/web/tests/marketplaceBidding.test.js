@@ -99,7 +99,7 @@ test('Marketplace: Posting a class with each of the 4 budget modes', () => {
   assert.equal(postRes4.state.requests.length, 9, 'BUG-010: Posting classes must strictly preserve 9 requests invariant');
 });
 
-test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee calculation', () => {
+test('Marketplace: Proposal submission uses configured platform fee without an implicit ranking discount', () => {
   const state = createDemoState(now);
   const learner = state.users.find(u => u.id === 'demo-learner');
 
@@ -131,7 +131,7 @@ test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee c
   assert.equal(prop1.status, 'pending');
   assert.equal(prop1.tutorPunctualityRate, state.profiles.find(p => p.id === 'quoc-bao').punctualityRate, 'Missing punctuality must remain unknown, never invented as 99%');
 
-  // 2. Top-Rated tutor (7% preferential fee)
+  // 2. A ranking does not override the configured platform fee.
   const topRatedTutor = state.users.find(u => u.id === 'user-tutor-active-2');
   const topProfile = bid1Res.state.profiles.find(p => p.id === topRatedTutor.tutorProfileId);
   topProfile.punctualityRate = 99; // Explicit synthetic threshold condition; no production seed changes.
@@ -146,8 +146,8 @@ test('Marketplace: Proposal submission with transparent 10% vs 7% platform fee c
   assert.ok(bid2Res.proposalId);
   const prop2 = bid2Res.state.proposals.find((p) => p.id === bid2Res.proposalId);
   assert.equal(prop2.proposedFee, 250000);
-  assert.equal(prop2.platformFee, 17500, 'Top-Rated tutor receives 7% platform fee discount (17.500đ)');
-  assert.equal(prop2.netPayout, 232500, 'Top-Rated tutor net payout is 93% (232.500đ)');
+  assert.equal(prop2.platformFee, 25000, 'Ranking must preserve the configured 10% fee (25.000đ)');
+  assert.equal(prop2.netPayout, 225000, 'Net payout reflects the configured fee (225.000đ)');
   assert.equal(prop2.status, 'pending');
 
   // 3. Duplicate submission prevention

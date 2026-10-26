@@ -14,7 +14,7 @@ function fixture() {
     $queryRaw: vi.fn(async (parts: TemplateStringsArray) => String(parts[0]).includes('SELECT role, status')
       ? [{ role: 'learner', status: 'active' }] : []),
     $executeRaw: vi.fn().mockResolvedValue(1),
-    issues: { findFirst: vi.fn().mockResolvedValue({ id: issueId }) },
+    issues: { findFirst: vi.fn().mockResolvedValue({ id: issueId }), findMany: vi.fn().mockResolvedValue([]) },
     appeals: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn().mockResolvedValue({ id: appealId, issue_id: issueId, appellant_id: userId,
       reason: 'misunderstanding', content: 'A sufficiently long appeal explanation.', status: 'pending', created_at: new Date('2026-10-21T00:00:00Z') }),
       findFirst: vi.fn().mockResolvedValue({ id: appealId }) },
@@ -67,11 +67,31 @@ describe('Appeals participant API', () => {
     }]);
     const page = await h.service.list(actor, new PageQueryDto());
     expect(h.tx.appeals.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { OR: [{ appellant_id: userId }, { issues: { reporter_id: userId } }] }, take: 21, skip: 0,
+      where: { created_at: undefined, OR: [{ appellant_id: userId }, { issues: { reporter_id: userId } }] }, take: 21, skip: 0,
     }));
     const select = h.tx.appeals.findMany.mock.calls[0][0].select;
     expect(select.appeal_evidence.select).not.toHaveProperty('storage_key');
     expect(page.data[0].evidence[0]).toMatchObject({ url: 'https://evidence.example/source', description: 'Source.' });
     expect(page.data[0].evidence[0]).not.toHaveProperty('storage_key');
+  });
+
+  it('applies the accepted date window to both eligible issues and appeals while retaining ownership', async () => {
+    const h = fixture();
+    const query = Object.assign(new PageQueryDto(), { from: '2026-10-01T00:00:00Z', to: '2026-10-21T00:00:00Z' });
+    await h.service.eligibleIssues(actor, query);
+    await h.service.list(actor, query);
+    const created_at = { gte: new Date(query.from), lte: new Date(query.to) };
+    expect(h.tx.issues.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ target_user_id: userId, created_at }) }));
+    expect(h.tx.appeals.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { created_at,
+      OR: [{ appellant_id: userId }, { issues: { reporter_id: userId } }] } }));
+  });
+
+  it('rejects a reversed date range before querying private records', async () => {
+    const h = fixture();
+    const query = Object.assign(new PageQueryDto(), { from: '2026-10-21T00:00:00Z', to: '2026-10-01T00:00:00Z' });
+    await expect(h.service.eligibleIssues(actor, query)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(h.service.list(actor, query)).rejects.toBeInstanceOf(BadRequestException);
+    expect(h.tx.issues.findMany).not.toHaveBeenCalled();
+    expect(h.tx.appeals.findMany).not.toHaveBeenCalled();
   });
 });

@@ -10,8 +10,11 @@ import { LearnerClassCancellationService } from './learner-class-cancellation.se
 import { ClassManagementController } from './class-management.controller.js';
 import { OfferingsController } from '../offerings/offerings.controller.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
+import { SchedulingModule } from '../scheduling/scheduling.module.js';
+import { LocationModule } from '../common/location.module.js';
 
 @Module({
+  imports: [SchedulingModule, LocationModule],
   controllers: [ClassesController, ClassesReadController, LearnerClassCancellationController, ClassManagementController, OfferingsController],
   providers: [ClassesReadService, IdentityVerificationGuard, ClassCreationGuard, ClassesService, LearnerClassCancellationService],
   exports: [ClassesService],

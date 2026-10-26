@@ -6,16 +6,16 @@ import { ClassesService } from '../src/classes/classes.service.js';
 import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID } from './read-test-app.js';
 
 const learnerBody = { operationId: randomUUID(), disciplineId: OTHER_ID, title: 'Class', learningGoal: 'Learn', feePerSessionMinor: '220000',
-  sessionMinutes: 45, format: 'online', slots: [{ startsAt: '2030-10-15T10:00:00Z', endsAt: '2030-10-15T10:45:00Z' }] };
+  sessionMinutes: 45, format: 'online', schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '10:00' }] } };
 const tutorBody = { operationId: randomUUID(), disciplineId: OTHER_ID, title: 'Class', description: 'Tutor course', feePerSessionMinor: '220000',
-  sessionMinutes: 45, formats: ['online'] };
+  sessionMinutes: 45, formats: ['online'], schedule: learnerBody.schedule };
 
 describe('Classes Phase 2 trusted creator HTTP contract', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
   let app: INestApplication;
   const learnerCreate = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'open', moderation_status: 'pending', feePerSessionMinor: '220000', currency: 'VND' });
   const tutorCreate = vi.fn().mockResolvedValue({ id: TUTOR_ID, status: 'active', feePerSessionMinor: '220000', currency: 'VND' });
-  const post = (body: object) => request(app.getHttpServer()).post('/api/classes').set('Authorization', 'Bearer valid').send(body);
+  const post = (body: object) => request(app.getHttpServer()).post(h.identity.role === 'tutor' ? '/api/tutors/me/offerings' : '/api/classes').set('Authorization', 'Bearer valid').send(body);
 
   beforeAll(async () => {
     h = await createReadTestApp(); app = h.app;
@@ -66,7 +66,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
 
   it('Tutor rejects free-form schedule and Learner address/format fields rather than discarding them', async () => {
     h.identity.role = 'tutor';
-    for (const extra of [{ slots: learnerBody.slots }, { format: 'online' }, { addressId: OTHER_ID }, { availabilitySlotIds: [OTHER_ID] }]) {
+    for (const extra of [{ slots: learnerBody.schedule.slots }, { format: 'online' }, { addressId: OTHER_ID }, { scheduleSlotIds: [OTHER_ID] }]) {
       expect((await post({ ...tutorBody, ...extra })).status).toBe(400);
     }
     expect(tutorCreate).not.toHaveBeenCalled();
@@ -117,8 +117,8 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
     expect((await post({ ...body, disciplineId: 'bad-id' })).status).toBe(400);
     expect((await post({ ...body, sessionMinutes: '45' })).status).toBe(400);
     if (role === 'learner') {
-      expect((await post({ ...learnerBody, slots: [{ ...learnerBody.slots[0], startsAt: 'bad-date' }] })).status).toBe(400);
-      expect((await post({ ...learnerBody, slots: [{ ...learnerBody.slots[0], role: 'admin' }] })).status).toBe(400);
+      expect((await post({ ...learnerBody, slots: [{ ...learnerBody.schedule.slots[0], startsAt: 'bad-date' }] })).status).toBe(400);
+      expect((await post({ ...learnerBody, slots: [{ ...learnerBody.schedule.slots[0], role: 'admin' }] })).status).toBe(400);
     }
     expect(learnerCreate).not.toHaveBeenCalled(); expect(tutorCreate).not.toHaveBeenCalled();
   });
@@ -138,7 +138,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
     const offerSpy = vi.spyOn(app.get(ClassesService), 'createOffer').mockResolvedValue({ id: OTHER_ID } as never);
     try {
       const endpoints = [
-        { role: 'learner', path: '/api/requests', body: { offeringId: OTHER_ID, availabilitySlotIds: [TUTOR_ID], format: 'online' }, spy: requestSpy },
+        { role: 'learner', path: '/api/requests', body: { offeringId: OTHER_ID, scheduleSlotIds: [TUTOR_ID], format: 'online' }, spy: requestSpy },
         { role: 'tutor', path: '/api/commercial-offers', body: { sourceMessageId: OTHER_ID, offeringId: TUTOR_ID, format: 'online' }, spy: offerSpy },
       ];
       for (const item of endpoints) {

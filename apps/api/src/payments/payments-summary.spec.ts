@@ -15,8 +15,8 @@ function fixture(enabled = true, role = 'learner') {
   // Synthetic test configuration: no connection is constructed or opened.
   const service = new PaymentsService(prisma as never, new ConfigService({
     NODE_ENV: enabled ? 'test' : 'production',
-    SUPABASE_URL: 'https://axluynjbepziayabjlnv.supabase.co',
-    DATABASE_URL: 'postgresql://tnm_backend.axluynjbepziayabjlnv:unused@aws-1.pooler.supabase.com/postgres',
+    SUPABASE_URL: 'https://gxplhjprdiomwdrmjwge.supabase.co',
+    DATABASE_URL: 'postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1.pooler.supabase.com/postgres',
     CSRF_HMAC_KEY: Buffer.alloc(32).toString('base64url'),
   }));
   return { service, prisma, tx };

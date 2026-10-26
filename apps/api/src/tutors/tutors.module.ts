@@ -4,6 +4,7 @@ import { TutorDiscoveryService } from './discovery/tutor-discovery.service.js';
 import { Module } from '@nestjs/common';
 import { TutorsController } from './tutors.controller.js';
 import { TutorsService } from './tutors.service.js';
+import { LocationModule } from '../common/location.module.js';
 
-@Module({ controllers: [TutorsController, TutorDiscoveryController], providers: [TutorsService, TutorDiscoveryService, IdentityVerificationGuard] })
+@Module({ imports: [LocationModule], controllers: [TutorsController, TutorDiscoveryController], providers: [TutorsService, TutorDiscoveryService, IdentityVerificationGuard] })
 export class TutorsModule {}

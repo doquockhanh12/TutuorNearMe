@@ -14,8 +14,10 @@ import { AdminDashboardService } from './dashboard/admin-dashboard.service.js';
 import { AdminDataService } from './admin-data.service.js';
 import { AdminRecordsController } from './admin-records.controller.js';
 import { AdminRecordsService } from './admin-records.service.js';
+import { IdentityModule } from '../identity/identity.module.js';
 
 @Module({
+  imports: [IdentityModule],
   controllers: [
     AdminRecordsController,
     AdminUsersController,

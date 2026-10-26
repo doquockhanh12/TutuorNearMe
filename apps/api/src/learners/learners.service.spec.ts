@@ -1,3 +1,4 @@
+import { offlineHere } from '../../test/location-fixture.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LearnersService } from './learners.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -43,7 +44,7 @@ function createHarness() {
     }
     return { id: record.id };
   });
-  const findAddress = vi.fn(async (): Promise<{ address_line: string } | null> => null);
+  const findAddress = vi.fn(async (): Promise<{ address_line: string; latitude?: number | null; longitude?: number | null; updated_at?: Date } | null> => null);
   const createAddress = vi.fn(async () => ({ id: ADDRESS_ID }));
   const findProfile = vi.fn(async (args: { where: { id: string; role: string } }) =>
     args.where.id === record.id && args.where.role === record.role
@@ -66,8 +67,10 @@ function createHarness() {
     $transaction,
   } as unknown as PrismaService;
 
+  const here = offlineHere();
   return {
-    service: new LearnersService(prisma),
+    here,
+    service: new LearnersService(prisma, here),
     record,
     mocks: {
       $queryRaw,
@@ -83,6 +86,19 @@ function createHarness() {
 }
 
 describe('LearnersService', () => {
+  it('persists trusted geocoding before starting the address transaction and returns no coordinates', async () => {
+    const h = createHarness(); const geocode = vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.7, lng: 106.6 });
+    const result = await h.service.updateOwnProfile(USER_ID, { addressLine: '123 Synthetic Street' });
+    expect(geocode).toHaveBeenCalledWith('123 Synthetic Street');
+    expect(geocode.mock.invocationCallOrder[0]).toBeLessThan(h.mocks.$transaction.mock.invocationCallOrder[0]);
+    expect(h.mocks.createAddress).toHaveBeenCalledWith({ data: { user_id: USER_ID, label: 'Home', address_line: '123 Synthetic Street', latitude: 10.7, longitude: 106.6 }, select: { id: true } });
+    expect(result.geocodingStatus).toBe('resolved'); expect(JSON.stringify(result)).not.toMatch(/latitude|longitude/);
+  });
+  it('does not spend provider quota for a foreign-role account', async () => {
+    const h = createHarness(); h.record.role = 'tutor'; const geocode = vi.spyOn(h.here, 'geocode');
+    await expect(h.service.updateOwnProfile(USER_ID, { addressLine: 'Synthetic Street' })).rejects.toMatchObject({ status: 404 });
+    expect(geocode).not.toHaveBeenCalled(); expect(h.mocks.createAddress).not.toHaveBeenCalled();
+  });
   let h: ReturnType<typeof createHarness>;
   beforeEach(() => { h = createHarness(); });
 
@@ -142,7 +158,7 @@ describe('LearnersService', () => {
       addressLine: '  123   Nguyễn Trãi  ',
     });
     expect(h.mocks.createAddress).toHaveBeenCalledWith({
-      data: { user_id: USER_ID, label: 'Home', address_line: '123 Nguyễn Trãi' },
+      data: { user_id: USER_ID, label: 'Home', address_line: '123 Nguyễn Trãi', latitude: null, longitude: null },
       select: { id: true },
     });
     expect(h.mocks.update).toHaveBeenCalledWith({
@@ -158,7 +174,7 @@ describe('LearnersService', () => {
     await h.service.updateOwnProfile(USER_ID, { addressLine: '123 Nguyễn Trãi' });
     expect(h.mocks.findAddress).toHaveBeenCalledWith({
       where: { id: ADDRESS_ID, user_id: USER_ID },
-      select: { address_line: true },
+      select: { address_line: true, latitude: true, longitude: true, updated_at: true },
     });
     expect(h.mocks.createAddress).not.toHaveBeenCalled();
     expect(h.mocks.update).toHaveBeenCalledWith({
@@ -166,6 +182,14 @@ describe('LearnersService', () => {
       data: {},
       select: { id: true },
     });
+  });
+
+  it('refreshes stale geocodes without modifying the historical address row', async () => {
+    h.record.default_address_id = ADDRESS_ID;
+    h.mocks.findAddress.mockResolvedValue({ address_line: 'Synthetic Street', latitude: 10.75, longitude: 106.6, updated_at: new Date(Date.now() - 30 * 86400000) });
+    vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.75, lng: 106.6 });
+    await h.service.updateOwnProfile(USER_ID, { addressLine: 'Synthetic Street' });
+    expect(h.mocks.createAddress).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ user_id: USER_ID, latitude: 10.75, longitude: 106.6 }) }));
   });
 
   it('rejects suspended learners without writing', async () => {

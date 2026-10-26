@@ -17,7 +17,7 @@ export class NotificationsController {
   }
 
   @Patch(':id/read') @Header('Cache-Control','private, no-store')
-  markRead(@CurrentUser() user:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() _input:NoQueryDto) {
+  markRead(@CurrentUser() user:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() _input:NoQueryDto,@Query() _query:NoQueryDto) {
     return this.notifications.markRead(user,id);
   }
 }

@@ -3,7 +3,7 @@ BEGIN;
 SET LOCAL lock_timeout='3s';
 SET LOCAL statement_timeout='15s';
 DO $$ BEGIN
- IF NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE project_ref='axluynjbepziayabjlnv' AND enabled)
+ IF NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE project_ref='gxplhjprdiomwdrmjwge' AND enabled)
  THEN RAISE EXCEPTION 'Designated Staging sandbox required'; END IF;
 END $$;
 DROP TRIGGER closeout_first_ledger_leg ON public.ledger_entries;

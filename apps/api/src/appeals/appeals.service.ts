@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { lockActiveActor } from '../common/active-actor.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
-import { PageQueryDto, pageResult, pagination } from '../common/read-api.js';
+import { PageQueryDto, dateRange, pageResult, pagination } from '../common/read-api.js';
 import { databaseErrorCode } from '../common/database-error.js';
 import type { AppealEvidenceDto } from './dto/appeal-evidence.dto.js';
 import type { CreateAppealDto } from './dto/create-appeal.dto.js';
@@ -63,7 +63,7 @@ export class AppealsService {
   }
   eligibleIssues(actor: AuthPrincipal, query: PageQueryDto) {
     return this.run(actor, async tx => {
-      const rows = await tx.issues.findMany({ where: { target_user_id: actor.userId,
+      const rows = await tx.issues.findMany({ where: { target_user_id: actor.userId, created_at: dateRange(query),
         appeals: { none: { status: { in: ['pending', 'in_review'] } } } }, orderBy: [{ created_at: query.order }, { id: query.order }],
         ...pagination(query), select: { id: true, code: true, category: true, created_at: true } });
       return pageResult(rows, query);
@@ -71,7 +71,7 @@ export class AppealsService {
   }
   list(actor: AuthPrincipal, query: PageQueryDto) {
     return this.run(actor, async tx => {
-      const rows = await tx.appeals.findMany({ where: { OR: [
+      const rows = await tx.appeals.findMany({ where: { created_at: dateRange(query), OR: [
         { appellant_id: actor.userId }, { issues: { reporter_id: actor.userId } },
       ] }, orderBy: [{ created_at: query.order }, { id: query.order }], ...pagination(query), select: appealSelect });
       return pageResult(rows.map(appealView), query);

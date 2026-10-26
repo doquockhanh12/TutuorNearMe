@@ -21,7 +21,9 @@ describe('Batch C wallet/notifications HTTP (real guards/services; DB mocked)', 
       status: 'active', balance_minor: '9007199254740993' }];
     h.db.$queryRaw.mockResolvedValue(accounts);
     const r = await get('/api/wallet/me');
-    expect(r.status).toBe(200); expect(r.body).toEqual({ data: accounts });
+    expect(r.status).toBe(200); expect(r.body).toEqual({ data: accounts,
+      held_balance_minor: null, pending_balance_minor: null, balance_source: 'posted_ledger',
+      other_balances: 'not_attributable_from_current_ledger', sandbox: null });
     expect(r.headers['cache-control']).toBe('private, no-store');
     const [sql, user] = h.db.$queryRaw.mock.calls[0];
     expect(sql.join('?')).toContain('public.financial_account_balances');
@@ -30,31 +32,36 @@ describe('Batch C wallet/notifications HTTP (real guards/services; DB mocked)', 
     expect(user).toBe(USER_ID);
   });
   it('does not invent a wallet when no financial account exists', async () => {
-    expect((await get('/api/wallet/me')).body).toEqual({ data: [] });
+    expect((await get('/api/wallet/me')).body).toEqual({ data: [],
+      held_balance_minor: null, pending_balance_minor: null, balance_source: 'posted_ledger',
+      other_balances: 'not_attributable_from_current_ledger', sandbox: null });
   });
   it('returns only self account legs of posted transactions without private metadata/counterparty legs', async () => {
     h.identity.role = 'tutor';
-    const leg = { id: TUTOR_ID, transaction_id: OTHER_ID, amount_minor: -9007199254740993n,
-      financial_accounts: { currency: 'VND', owner_user_id: USER_ID },
-      ledger_transactions: { status: 'posted', transaction_type: 'payout_hold',
-        created_at: new Date('2026-10-01T00:00:00Z'), posted_at: new Date('2026-10-01T00:01:00Z'),
-        metadata: { sensitive: 'secret' }, idempotency_key: 'private' } };
+    const leg = { id: TUTOR_ID, transaction_id: OTHER_ID, amount_minor: '-9007199254740993', currency: 'VND',
+      status: 'posted', transaction_type: 'payout_hold', created_at: new Date('2026-10-01T00:00:00Z'),
+      posted_at: new Date('2026-10-01T00:01:00Z') };
     const before = structuredClone(leg);
-    h.db.ledger_entries.findMany.mockImplementation(async ({ where, select }) => {
-      expect(where.financial_accounts.is.owner_user_id).toBe(USER_ID);
-      expect(where.ledger_transactions.is.status).toBe('posted');
-      return [project(leg, select)];
+    h.db.$queryRaw.mockImplementation(async (parts, ...values) => {
+      const sql = parts.join('?');
+      expect(sql).toContain("a.owner_user_id=?::uuid AND a.account_type='user_available' AND t.status='posted'");
+      expect(values[0]).toBe(USER_ID);
+      expect(sql).toContain('sum(e.amount_minor)::text AS amount_minor');
+      expect(sql).toContain('GROUP BY t.id,a.currency');
+      expect(sql).not.toMatch(/metadata|idempotency_key|SELECT\s+\*/i);
+      return [leg];
     });
     const r = await get('/api/wallet/me/transactions?currency=VND&order=asc');
     expect(r.status).toBe(200); expect(r.body.data[0].amount_minor).toBe('-9007199254740993');
     expect(r.body.data[0].posted_at).toBe('2026-10-01T00:01:00.000Z');
     expect(r.body.data[0].metadata).toBeUndefined(); expect(r.body.data[0].idempotency_key).toBeUndefined();
     expect(leg).toEqual(before);
-    expect(h.db.ledger_entries.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { financial_accounts: { is: { owner_user_id: USER_ID, account_type: 'user_available', currency: 'VND' } },
-        ledger_transactions: { is: { status: 'posted', posted_at: undefined } } },
-      orderBy: [{ ledger_transactions: { posted_at: 'asc' } }, { id: 'asc' }],
-    }));
+    const [parts, ...values] = h.db.$queryRaw.mock.calls[0];
+    expect(parts.join('?')).toContain('ORDER BY CASE WHEN');
+    expect(parts.join('?')).toContain('t.posted_at END ASC');
+    expect(parts.join('?')).toContain('t.id END ASC');
+    expect(values.slice(1, 3)).toEqual(['VND', 'VND']);
+    expect(values.slice(-6)).toEqual(['asc', 'asc', 'asc', 'asc', 21, 0]);
   });
   it.each(['learner', 'tutor', 'admin'])('notifications allows %s but scopes recipient before reading', async (role) => {
     h.identity.role = role;
@@ -76,8 +83,11 @@ describe('Batch C wallet/notifications HTTP (real guards/services; DB mocked)', 
   it.each(['/api/notifications', '/api/wallet/me/transactions'])('%s supports empty lists and bounded pagination', async (path) => {
     const r = await get(path + '?page=2&limit=3&order=asc');
     expect(r.status).toBe(200); expect(r.body).toEqual({ data: [], meta: { page: 2, limit: 3, hasMore: false } });
-    const delegate = path.includes('wallet') ? h.db.ledger_entries : h.db.notifications;
-    expect(delegate.findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 3, take: 4 }));
+    if (path.includes('wallet')) {
+      const [parts, ...values] = h.db.$queryRaw.mock.calls[0];
+      expect(parts.join('?')).toContain('LIMIT ? OFFSET ?');
+      expect(values.slice(-2)).toEqual([4, 3]);
+    } else expect(h.db.notifications.findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 3, take: 4 }));
   });
   it('uses lookahead pagination and read/date filtering without marking notifications read', async () => {
     h.db.notifications.findMany.mockResolvedValue([{ id: USER_ID }, { id: OTHER_ID }]);
@@ -100,13 +110,17 @@ describe('Batch C wallet/notifications HTTP (real guards/services; DB mocked)', 
     expect((await get('/api/notifications?status=pending')).status).toBe(400);
     expect((await get(`/api/wallet/me?userId=${OTHER_ID}`)).status).toBe(400);
   });
-  it('never invokes DB write operations for any wallet or notification GET', async () => {
+  it('never mutates business data for wallet or notification GETs; wallet binds its transaction actor', async () => {
     const execute = vi.fn(); const update = vi.fn(); const create = vi.fn(); const remove = vi.fn();
     Object.assign(h.db, { $executeRaw: execute });
     Object.assign(h.db.ledger_entries, { update, create, delete: remove });
     Object.assign(h.db.notifications, { update, create, delete: remove });
     await get('/api/wallet/me'); await get('/api/wallet/me/transactions'); await get('/api/notifications');
-    expect(execute).not.toHaveBeenCalled(); expect(update).not.toHaveBeenCalled();
+    expect(execute).toHaveBeenCalledTimes(1);
+    const [parts, actor] = execute.mock.calls[0];
+    expect(parts.join('?')).toBe("SELECT set_config('tnm.actor_user_id',?,true)");
+    expect(actor).toBe(USER_ID);
+    expect(update).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled(); expect(remove).not.toHaveBeenCalled();
   });
 });

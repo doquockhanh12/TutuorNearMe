@@ -6,6 +6,7 @@ import Badge from '../../components/Badge.jsx';
 import { Link } from 'react-router-dom';
 import { usePublicTutorSchedule } from '../tutor/TutorWorkspaceState.jsx';
 import { rangesSummary } from '../../data/tutorSchedule.js';
+import { distanceLabel } from '../../api/distance.js';
 
 const money = (value) => value === null || value === undefined ? 'Chưa có giá' : `${new Intl.NumberFormat('vi-VN').format(value)}đ`;
 
@@ -13,17 +14,18 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
   const { ranges } = usePublicTutorSchedule(tutor);
   const [imageFailed, setImageFailed] = useState(false);
   const offeringId = tutor.selectedOffering?.id || tutor.offerings?.[0]?.id;
-  const profileUrl = `/tutors/${tutor.id}${tutor.apiRecord && offeringId ? `?offering=${encodeURIComponent(offeringId)}` : ''}`;
+  const offering = tutor.selectedOffering || tutor.offerings?.find(item => item.id === offeringId);
+  const profileUrl = `/tutors/${tutor.tutorId || tutor.id}${tutor.apiRecord && offeringId ? `?offering=${encodeURIComponent(offeringId)}` : ''}`;
   const savedId = tutor.apiRecord ? offeringId : tutor.id;
   return (
     <article id={`tutor-card-${tutor.id}`} onMouseEnter={() => onHighlight?.(tutor.id)} onFocus={() => onHighlight?.(tutor.id)} className={`tutor-card ${tutor.featured ? 'tutor-card--featured' : ''} ${highlighted ? 'is-highlighted' : ''}`}>
       <div className="tutor-card__top">
         {tutor.image && !imageFailed ? <img className="stitch-tutor-photo" src={learnerDemoPortraits[tutor.id] || tutor.image} alt={`Ảnh minh họa hồ sơ ${tutor.name}`} loading="lazy" onError={() => setImageFailed(true)} /> : <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} size="lg" />}
         <div className="tutor-card__identity">
-          <h3><Link to={profileUrl}>{tutor.name}</Link></h3>
+          <h3><Link to={`/tutors/${tutor.tutorId || tutor.id}`}>{tutor.name}</Link></h3>
           <p>{tutor.university}</p>
         </div>
-        <button className={`icon-button tutor-card__save ${saved ? 'is-saved' : ''}`} type="button" disabled={!savedId} onClick={() => onSave(savedId)} aria-label={saved ? `Bỏ lưu ${tutor.name}` : `Lưu ${tutor.name}`} aria-pressed={saved}>
+        <button className={`icon-button tutor-card__save ${saved ? 'is-saved' : ''}`} type="button" disabled={!savedId} onClick={() => onSave(savedId)} aria-label={saved ? `Bỏ lưu ${tutor.apiRecord ? offering?.title || tutor.name : tutor.name}` : `Lưu ${tutor.apiRecord ? offering?.title || tutor.name : tutor.name}`} aria-pressed={saved}>
           <Bookmark size={19} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
       </div>
@@ -33,18 +35,20 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
         <span className="tutor-card__verified">{tutor.apiRecord ? 'Hồ sơ từ API' : 'Hồ sơ minh họa'}</span>
       </div>
 
-      <p className="tutor-card__intro">{tutor.intro}</p>
+      {tutor.apiRecord && offering?.title && <h4><Link to={profileUrl}>{offering.title}</Link></h4>}
+      <p className="tutor-card__intro">{tutor.apiRecord ? offering?.description || tutor.intro : tutor.intro}</p>
 
       <div className="tutor-card__subjects" aria-label="Môn dạy">{tutor.subjects.map((subject) => <Badge key={subject}>{subject}</Badge>)}</div>
 
       <div className="tutor-card__facts">
+        {tutor.apiRecord && <span>{distanceLabel(tutor)}</span>}
         <span>{(tutor.formats || []).join(' · ') || 'Chưa có hình thức học'}</span>
-        <span><Clock3 size={16} aria-hidden="true" />{rangesSummary(ranges)}</span>
+        <span><Clock3 size={16} aria-hidden="true" />{tutor.apiRecord ? `${offering?.sessionMinutes || 'Chưa có thời lượng'} phút / buổi · Xem lịch trong gói dạy` : rangesSummary(ranges)}</span>
       </div>
 
       <div className="tutor-card__bottom">
-        <div className="tutor-card__fee"><strong>{money(tutor.price)}</strong><span>/ buổi</span></div>
-        <Link className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`} to={profileUrl}>Xem hồ sơ <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <div className="tutor-card__fee"><strong>{money(tutor.apiRecord && offering?.feePerSessionMinor != null ? BigInt(offering.feePerSessionMinor) : tutor.price)}</strong><span>/ buổi</span></div>
+        <Link className={`button button--${tutor.featured ? 'primary' : 'secondary'} button--sm`} to={profileUrl}>{tutor.apiRecord ? 'Xem gói dạy' : 'Xem hồ sơ'} <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </article>
   );

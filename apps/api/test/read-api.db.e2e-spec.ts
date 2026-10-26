@@ -1,3 +1,4 @@
+import { offlineHere } from './location-fixture.js';
 import 'dotenv/config';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -34,7 +35,7 @@ describe('Read APIs against configured DB (read-only integration)', () => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`;
       const adapter = tx as unknown as PrismaService;
       await expect(new UsersService(adapter).getOwnProfile(absentId)).rejects.toMatchObject({ status: 404 });
-      await expect(new TutorsService(adapter).getOwnProfile(absentId)).rejects.toMatchObject({ status: 404 });
+      await expect(new TutorsService(adapter, offlineHere()).getOwnProfile(absentId)).rejects.toMatchObject({ status: 404 });
       for (const role of ['learner', 'tutor'] as const) {
         expect((await new RequestsService(adapter).list(principal(role), new RequestsQueryDto())).data).toEqual([]);
         expect((await new LessonsService(adapter).list(principal(role), new LessonsQueryDto())).data).toEqual([]);

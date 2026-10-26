@@ -16,8 +16,8 @@ describe('phase 2 self-profile HTTP contracts', () => {
     h = await createReadTestApp(); tutor = h.app.get(TutorsService); learner = h.app.get(LearnersService);
     vi.spyOn(tutor, 'getOwnProfile').mockResolvedValue({ user_id: USER_ID } as never);
     updateTutorProfile = vi.spyOn(tutor, 'updateOwnProfile').mockResolvedValue({ bio: 'Bio' } as never);
-    vi.spyOn(tutor, 'getOwnAvailability').mockResolvedValue({ availability_revision: '0', slots: [] });
-    updateAvailability = vi.spyOn(tutor, 'updateOwnAvailability').mockResolvedValue({ availability_revision: '1', slots: [] });
+    vi.spyOn(tutor, 'getOwnAvailability');
+    updateAvailability = vi.spyOn(tutor, 'updateOwnAvailability');
     createSubject = vi.spyOn(tutor, 'createOwnSubject').mockResolvedValue({ subjectId: USER_ID, subjectName: 'Math', createdAt: new Date() });
     updateLearnerProfile = vi.spyOn(learner, 'updateOwnProfile').mockResolvedValue({ id: USER_ID } as never);
   });
@@ -28,7 +28,7 @@ describe('phase 2 self-profile HTTP contracts', () => {
     expect((await request(h.app.getHttpServer()).get('/api/tutors/me/profile').set('Authorization', 'Bearer valid')).status).toBe(200);
     expect((await patch('/api/tutors/me/profile', { bio: 'Bio' })).status).toBe(200);
     expect((await request(h.app.getHttpServer()).post('/api/tutors/me/subjects').set('Authorization', 'Bearer valid').send({ subjectId: USER_ID })).status).toBe(201);
-    expect((await request(h.app.getHttpServer()).put('/api/tutors/me/availability').set('Authorization', 'Bearer valid').send({ expectedRevision: '0', from: '2035-01-01T00:00:00Z', to: '2035-01-02T00:00:00Z', slots: [] })).status).toBe(200);
+    expect((await request(h.app.getHttpServer()).put('/api/tutors/me/availability').set('Authorization', 'Bearer valid').send({ expectedRevision: '0', from: '2035-01-01T00:00:00Z', to: '2035-01-02T00:00:00Z', slots: [] })).status).toBe(410);
     expect(updateTutorProfile).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ bio: 'Bio' }));
   });
   it.each(['unverified', 'pending', 'rejected', 'verified'])('allows learner label update in KYC state %s', async (identity) => {

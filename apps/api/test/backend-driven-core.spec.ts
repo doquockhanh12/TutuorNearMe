@@ -1,3 +1,4 @@
+import { offlineLocationProviders } from './location-fixture.js';
 import { describe, it, expect, vi } from 'vitest';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -13,7 +14,7 @@ describe('backend-driven class query boundary',()=>{
     const history=Array.from({length:20},(_,index)=>({id:`recent-${index}`,label:null,address_line:'Synthetic'}));
     const findProfile=vi.fn().mockResolvedValue({id,default_address_id:'older-default',user_addresses:history});
     const findAddress=vi.fn().mockResolvedValue({id:'older-default',label:null,address_line:'Synthetic current address'});
-    const module=await Test.createTestingModule({providers:[LearnersService,{provide:PrismaService,useValue:{public_users:{findFirst:findProfile},user_addresses:{findFirst:findAddress}}}]}).compile();
+    const module=await Test.createTestingModule({providers:[...offlineLocationProviders(),LearnersService,{provide:PrismaService,useValue:{public_users:{findFirst:findProfile},user_addresses:{findFirst:findAddress}}}]}).compile();
     const result=await module.get(LearnersService).getOwnProfile(id);
     expect(findProfile.mock.calls[0][0].select.user_addresses.take).toBe(20);
     expect(findAddress.mock.calls[0][0].where).toEqual({id:'older-default',user_id:id});
@@ -28,7 +29,8 @@ describe('backend-driven class query boundary',()=>{
   });
   it('preserves role visibility while applying filters and deterministic price ordering before paging',async()=>{
     const findMany=vi.fn().mockResolvedValue([]);
-    const module=await Test.createTestingModule({providers:[ClassesReadService,{provide:PrismaService,useValue:{class_posts:{findMany}}}]}).compile();
+    const tx={class_posts:{findMany},$executeRaw:vi.fn(),$queryRaw:vi.fn().mockResolvedValue([])};
+    const module=await Test.createTestingModule({providers:[...offlineLocationProviders(),ClassesReadService,{provide:PrismaService,useValue:{$transaction:async(work:(value:typeof tx)=>unknown)=>work(tx)}}]}).compile();
     const service=module.get(ClassesReadService);
     const query=plainToInstance(ClassSearchQueryDto,{page:'2',limit:'1',status:'closed',q:'Algebra',disciplineIds:id,educationLevelIds:id,minFee:'9007199254740993',sort:'price_desc'});
     await service.list({userId:id,authUserId:id,sessionId:id,expiresAt:1,role:'tutor'},query);

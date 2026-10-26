@@ -5,6 +5,8 @@ import { ConfigService } from '@nestjs/config';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { IdentityService } from '../src/identity/identity.service.js';
+import { EkycDbService } from '../src/identity/ekyc-db.service.js';
+import { ekycFixtureSql } from './ekyc-sql-fixture.js';
 
 const migrationDir = new URL('../../../supabase/migrations/', import.meta.url);
 const names = readdirSync(migrationDir).filter(name => /^\d+_idv01_identity_sessions\.sql$/.test(name));
@@ -38,14 +40,14 @@ describe.skipIf(!url)('Identity PostgreSQL integration (isolated local database)
     pool = new Pool({ connectionString: url, connectionTimeoutMillis: 5000 });
     const { rows } = await pool.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
     if (rows.length) throw new Error('Refusing to modify a database with existing public tables');
-    await pool.query(`CREATE TABLE public.users (id uuid PRIMARY KEY, role text NOT NULL DEFAULT 'learner', status text NOT NULL DEFAULT 'active', identity_verification_status text NOT NULL DEFAULT 'unverified', identity_verified_at timestamptz)`);
-    await pool.query(sql);
+    await pool.query(ekycFixtureSql());
     prisma = new PrismaService(new ConfigService({ DATABASE_URL: url }));
-    await prisma.$connect(); service = new IdentityService(prisma);
+    await prisma.$connect(); service = new IdentityService(new EkycDbService(prisma));
   }, 20000);
   afterAll(async () => { await prisma?.$disconnect(); await pool?.end(); });
   async function owner() {
-    const id = randomUUID(); await pool.query('INSERT INTO public.users (id) VALUES ($1)', [id]); return id;
+    const id = randomUUID(); await pool.query('INSERT INTO auth.users(id) VALUES($1)', [id]);
+    await pool.query("INSERT INTO public.users(id,auth_user_id,role) VALUES($1,$1,'learner')", [id]); return id;
   }
   async function rollbackProbe(probe: (client: PoolClient) => Promise<void>) {
     const client = await pool.connect();
@@ -58,7 +60,7 @@ describe.skipIf(!url)('Identity PostgreSQL integration (isolated local database)
     expect(new Set(results.map(result => result.verificationId)).size).toBe(1);
     expect(results.filter(result => !result.resumed)).toHaveLength(1);
     expect((await service.startVerification(user, operations[0])).verificationId).toBe(results[0].verificationId);
-    expect((await pool.query('SELECT session_id FROM public.identity_verification_start_operations WHERE user_id=$1', [user])).rows).toHaveLength(6);
+    expect((await pool.query('SELECT session_id FROM tnm_private.ekyc_operations WHERE actor_id=$1', [user])).rows).toHaveLength(6);
     expect((await pool.query('SELECT identity_verification_status FROM public.users WHERE id=$1', [user])).rows[0].identity_verification_status).toBe('unverified');
   });
   it('concurrent retries of exactly one operation insert one binding and one session', async () => {
@@ -66,7 +68,7 @@ describe.skipIf(!url)('Identity PostgreSQL integration (isolated local database)
     const results = await Promise.all(Array.from({ length: 6 }, () => service.startVerification(user, operation)));
     expect(new Set(results.map(result => result.verificationId)).size).toBe(1);
     expect(results.filter(result => !result.resumed)).toHaveLength(1);
-    expect((await pool.query('SELECT * FROM public.identity_verification_start_operations WHERE user_id=$1', [user])).rows).toHaveLength(1);
+    expect((await pool.query('SELECT * FROM tnm_private.ekyc_operations WHERE actor_id=$1', [user])).rows).toHaveLength(1);
   });
   it('uses the time after waiting for the account lock rather than transaction-start time', async () => {
     const user = await owner(); const first = await service.startVerification(user, randomUUID());
@@ -88,8 +90,7 @@ describe.skipIf(!url)('Identity PostgreSQL integration (isolated local database)
     await service.startVerification(user, alias);
     await pool.query("UPDATE public.identity_verification_sessions SET created_at=clock_timestamp()-interval '25 hours', expires_at=clock_timestamp()-interval '1 hour' WHERE id=$1", [first.verificationId]);
     expect((await service.getVerificationStatus(user)).session?.status).toBe('expired');
-    for (const replay of [operation, alias]) await expect(service.startVerification(user, replay)).rejects.toMatchObject({ response: { code: 'KYC_OPERATION_CLOSED' } });
-    expect((await pool.query('SELECT status FROM public.identity_verification_sessions WHERE id=$1', [first.verificationId])).rows[0].status).toBe('expired');
+    for (const replay of [operation, alias]) await expect(service.startVerification(user, replay)).rejects.toMatchObject({ response: { code: 'KYC_STATE_CONFLICT' } });
     const second = await service.startVerification(user, randomUUID());
     expect(second.verificationId).not.toBe(first.verificationId);
     expect((await pool.query('SELECT status FROM public.identity_verification_sessions WHERE id=$1', [first.verificationId])).rows[0].status).toBe('expired');
@@ -97,8 +98,9 @@ describe.skipIf(!url)('Identity PostgreSQL integration (isolated local database)
   it('blocks starts while submitted and does not change account verification', async () => {
     const user = await owner(), operation = randomUUID(); const first = await service.startVerification(user, operation);
     await pool.query("UPDATE public.identity_verification_sessions SET status='submitted', current_step='finish' WHERE id=$1", [first.verificationId]);
-    await expect(service.startVerification(user, randomUUID())).rejects.toMatchObject({ response: { code: 'KYC_REVIEW_PENDING' } });
-    await expect(service.startVerification(user, operation)).rejects.toMatchObject({ response: { code: 'KYC_OPERATION_CLOSED' } });
+    await pool.query("UPDATE tnm_private.ekyc_cases SET status='processing', processing_token=gen_random_uuid(),processing_until=clock_timestamp()+interval '1 minute' WHERE session_id=$1", [first.verificationId]);
+    await expect(service.startVerification(user, randomUUID(), true)).rejects.toMatchObject({ response: { code: 'KYC_STATE_CONFLICT' } });
+    expect((await service.startVerification(user, operation)).status).toBe('processing');
   });
   it('allows the same operation UUID for different owners without returning another owner session', async () => {
     const a = await owner(), b = await owner(), operation = randomUUID();

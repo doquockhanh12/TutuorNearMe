@@ -8,6 +8,7 @@ import {
 import {
   Link,
   useLocation,
+  useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router-dom';
@@ -72,8 +73,7 @@ export default function TutorProfilePage() {
     let active = true;
     setLiveTutor(null); setLiveReviews([]); setReviewsPage(1); setReviewsMeta(null); setReviewsError(''); setReviewsRequested(false); setDetailError(''); setDetailLoading(true);
     const load = requestedOffering ? loadOfferingDetail(id, requestedOffering) :
-      learnerRead(`/tutors/${encodeURIComponent(id)}`).then(row => row.tutor_offerings?.[0]
-        ? loadOfferingDetail(id, row.tutor_offerings[0].id) : mapTutor(row));
+      learnerRead(`/tutors/${encodeURIComponent(id)}`).then(mapTutor);
     load.then(row => { if (active) setLiveTutor(row); })
       .catch(error => { if (active) setDetailError(error.status === 403 ? 'Cần xác minh danh tính trước khi xem hồ sơ chi tiết và lịch rảnh.' : error.message); })
       .finally(() => { if (active) setDetailLoading(false); });
@@ -190,7 +190,8 @@ function ProfileContent({
   reviewsRequested, onLoadReviews,
 }) {
   const domain = useDemoDomain();
-  const [offeringId, setOfferingId] = useState(incomingTutor.offerings?.[0]?.id || '');
+  const navigate = useNavigate();
+  const offeringId = incomingTutor.selectedOffering?.id || '';
   const selectedOffering = incomingTutor.offerings?.find(item => item.id === offeringId);
   const tutor = isApiMode() && selectedOffering ? { ...incomingTutor, selectedOffering,
     subjects: [selectedOffering.subject], levels: selectedOffering.levels, formats: selectedOffering.formats,
@@ -369,7 +370,7 @@ function ProfileContent({
                 />
 
                 <strong>
-                  {ratingSummary.averageRating}/5
+                  {ratingSummary.averageRating}/{isApiMode() ? 10 : 5}
                 </strong>
 
                 {' · '}
@@ -493,10 +494,8 @@ function ProfileContent({
             yêu cầu.
           </p>
           {isApiMode() && <label>Lớp học gia sư công bố<select aria-label="Lớp học gia sư công bố" value={offeringId} onChange={event => {
-            const offering = incomingTutor.offerings.find(item => item.id === event.target.value);
-            setOfferingId(event.target.value);
-            setSelection(current => ({ ...current, subjects: offering ? [offering.subject] : [], levels: offering?.levels || [], formats: offering?.formats.slice(0, 1) || [], proposals: [] }));
-          }}>{incomingTutor.offerings.map(item => <option key={item.id} value={item.id}>{item.title} · {item.sessionMinutes} phút · {BigInt(item.feePerSessionMinor).toLocaleString('vi-VN')} đ</option>)}</select></label>}
+            navigate(`/tutors/${incomingTutor.id}?offering=${encodeURIComponent(event.target.value)}`);
+          }}><option value="" disabled>Chọn lớp để xem chi tiết</option>{(incomingTutor.offerings || []).map(item => <option key={item.id} value={item.id}>{item.title} · {item.sessionMinutes} phút · {BigInt(item.feePerSessionMinor).toLocaleString('vi-VN')} đ</option>)}</select></label>}
           {isApiMode() && selectedOffering?.description && <p>{selectedOffering.description}</p>}
 
           <ProfileChoices
@@ -668,7 +667,7 @@ function ProfileContent({
 
                     <span className="profile-rating">
                       <Star size={14} fill="currentColor" />
-                      {review.rating}/5
+                      {review.rating}/{isApiMode() ? 10 : 5}
                     </span>
 
                     <p>{reviewText}</p>
@@ -681,7 +680,7 @@ function ProfileContent({
       </div>
 
       <aside className="tutor-profile-aside">
-        <TutorRequestForm
+        {(!isApiMode() || selectedOffering) && <TutorRequestForm
           tutor={tutor}
           sessionMinutes={sessionMinutes}
           selection={
@@ -696,7 +695,7 @@ function ProfileContent({
           onValidationErrors={
             setValidationErrors
           }
-        />
+        />}
       </aside>
     </div>
     </>

@@ -10,6 +10,7 @@ test('Wallet error text maps trusted codes and never exposes backend exceptions'
   assert.match(financialError({code:'NETWORK_ERROR',status:0,error:'internal error'}),/Chưa xác nhận/);
 });
 test('Teaching earnings and evidence errors explain restrictions without disclosing internals',()=>{
+  assert.match(financialError({code:'TUTOR_NEW_CLASSES_RESTRICTED',status:409}),/hạn chế nhận nghĩa vụ dạy mới/);
   assert.match(financialError({code:'INSUFFICIENT_CONFIRMED_EARNINGS',status:409}),/fixture/);
   assert.match(financialError({code:'LEARNER_CONFIRMATION_REQUIRED',status:403}),/Tutor không thể tự giải ngân/);
   assert.doesNotMatch(financialError({status:503,error:'private SQL object path'}),/SQL|object path/);

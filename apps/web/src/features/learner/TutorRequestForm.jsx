@@ -12,6 +12,7 @@ import {
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { classOperation } from './learnerClassForm.js';
 import { isApiMode } from '../../api/mode.js';
+import { weeklySlotLabel } from '../scheduling/weeklySchedule.js';
 
 import {
   concreteScheduleLabel,
@@ -129,7 +130,7 @@ export default function TutorRequestForm({
     subjects:
       (isApiMode() ? selection.subjects.length !== 1 : selection.subjects.length === 0),
 
-    levels: selection.levels.length === 0,
+    levels: !isApiMode() && selection.levels.length === 0,
 
     proposals:
       ranges.length === 0 ||
@@ -280,12 +281,10 @@ export default function TutorRequestForm({
         levels:
           selection.levels,
 
-        proposals,
+        proposals: isApiMode() ? ranges : proposals,
 
         schedule:
-          proposals
-            .map(concreteScheduleLabel)
-            .join('; '),
+          (isApiMode() ? ranges.map(weeklySlotLabel) : proposals.map(concreteScheduleLabel)).join('; '),
 
         formats:
           selection.formats,
@@ -373,16 +372,14 @@ export default function TutorRequestForm({
           items={ranges.map(
             (range) => ({
               key:
-                range.date +
+                (range.id || range.date) +
                 ':' +
                 range.start +
                 ':' +
                 range.end,
 
               label:
-                concreteScheduleLabel(
-                  range
-                ),
+                isApiMode() ? weeklySlotLabel(range) : concreteScheduleLabel(range),
             })
           )}
           target="profile-calendar"
@@ -394,7 +391,7 @@ export default function TutorRequestForm({
             onRemoveRange(
               ranges.find(
                 (range) =>
-                  range.date +
+                  (range.id || range.date) +
                     ':' +
                     range.start +
                     ':' +

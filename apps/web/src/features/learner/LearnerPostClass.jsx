@@ -1,33 +1,158 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, Home, Laptop, MapPin, Minus, Plus, ShieldCheck, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Home,
+  Laptop,
+  MapPin,
+  Minus,
+  Plus,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
-import { isFutureSession, localDateKey, proposalLabel } from '../../data/tutorSchedule.js';
+import { localDateKey, proposalLabel, timeLabel } from '../../data/tutorSchedule.js';
 import { classOperation, fixedClassFee } from './learnerClassForm.js';
+import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
+import { canPlaceWeeklySlot, canScheduleSession, emptyWeeklySchedule, weeklyScheduleError, weeklySlotLabel, weekdays } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
 import './learner.css';
 import './learner-classes.css';
+import './schedule.css';
+import '../scheduling/weekly-timeline.css';
 
-const GRADES = ['Mầm non', ...Array.from({ length: 12 }, (_, index) => `Lớp ${index + 1}`), 'Đại học', 'Người đi làm'];
-const feeLabel = amount => Number(amount || 0).toLocaleString('vi-VN');
+const ACADEMIC_SUBJECTS = [
+  'Toán học',
+  'Vật lý',
+  'Hóa học',
+  'Sinh học',
+  'Ngữ văn',
+  'Lịch sử',
+  'Địa lý',
+  'Tiếng Anh',
+  'Tin học & Lập trình',
+  'Kinh tế & Kinh doanh',
+];
+
+const TALENT_SUBJECTS = [
+  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
+  'Hội họa & Mỹ thuật',
+  'Nhảy & Khiêu vũ',
+  'Thể thao & Võ thuật',
+  'Cờ vua',
+  'Kỹ năng mềm',
+];
+
+const ACADEMIC_GRADES = [
+  'Mầm non',
+  'Lớp 1',
+  'Lớp 2',
+  'Lớp 3',
+  'Lớp 4',
+  'Lớp 5',
+  'Lớp 6',
+  'Lớp 7',
+  'Lớp 8',
+  'Lớp 9',
+  'Lớp 10',
+  'Lớp 11',
+  'Lớp 12',
+  'Đại học năm 1',
+  'Đại học năm 2',
+  'Đại học năm 3',
+  'Đại học năm 4',
+  'Người đi làm',
+];
+
+const TALENT_LEVELS = ['Sơ cấp', 'Trung cấp', 'Cao cấp'];
+
+// Canonical reference dates for Monday (2026-11-02) to Sunday (2026-11-08)
+const REFERENCE_DATES = [
+  new Date('2026-11-02T00:00:00'),
+  new Date('2026-11-03T00:00:00'),
+  new Date('2026-11-04T00:00:00'),
+  new Date('2026-11-05T00:00:00'),
+  new Date('2026-11-06T00:00:00'),
+  new Date('2026-11-07T00:00:00'),
+  new Date('2026-11-08T00:00:00'),
+];
+
+const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+const DAY_NAMES = {
+  1: 'T2',
+  2: 'T3',
+  3: 'T4',
+  4: 'T5',
+  5: 'T6',
+  6: 'T7',
+  7: 'CN',
+};
+
+const feeLabel = (amount) => Number(amount || 0).toLocaleString('vi-VN');
+
+function isTalentSubject(name = '', subjectsList = []) {
+  const found = subjectsList.find((s) => s.name === name);
+  if (found?.level_scheme === 'skill' || found?.category === 'Năng khiếu') return true;
+  const lower = name.toLowerCase();
+  const keywords = ['âm nhạc', 'piano', 'guitar', 'thanh nhạc', 'mỹ thuật', 'hội họa', 'vẽ', 'nhảy', 'múa', 'khiêu vũ', 'thể thao', 'võ', 'cờ', 'nhiếp ảnh'];
+  return keywords.some((kw) => lower.includes(kw));
+}
+
+function calculateEndTime(startsAt = '18:00', durationMinutes = 45) {
+  const [h, m] = startsAt.split(':').map(Number);
+  const total = h * 60 + m + durationMinutes;
+  return timeLabel(Math.min(1440, total));
+}
+
+function generateProposalsFromSlots(slots = [], duration = 45) {
+  if (!slots.length) return [];
+  const proposals = [];
+  const today = new Date();
+  for (let week = 0; week < 4; week++) {
+    for (const slot of slots) {
+      const [h, m] = slot.startsAt.split(':').map(Number);
+      const target = new Date(today);
+      const currentDay = today.getDay();
+      const currentWeekday = currentDay === 0 ? 7 : currentDay;
+      let diff = slot.weekday - currentWeekday;
+      if (diff <= 0) diff += 7;
+      target.setDate(today.getDate() + diff + week * 7);
+      proposals.push({
+        date: localDateKey(target),
+        start: h * 60 + m,
+        end: h * 60 + m + duration,
+      });
+    }
+  }
+  return proposals.sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+}
 
 export default function LearnerPostClass() {
   const navigate = useNavigate();
-  const { subjects = [], educationLevels = [], learnerProfile, postClass } = useDemoDomain();
-  const [subject, setSubject] = useState('Toán');
+  const { subjects = [], educationLevels = [], skillLevels = [], learnerProfile, postClass } = useDemoDomain();
+
+  const [title, setTitle] = useState('');
+  const [subject, setSubject] = useState('Toán học');
   const [grade, setGrade] = useState('Lớp 8');
   const [format, setFormat] = useState('offline');
-  const [address, setAddress] = useState('');
-  const location = isApiMode() ? learnerProfile?.user_addresses?.find(row => row.id === learnerProfile?.default_address_id)?.address_line || '' : address.trim();
-  const [scheduleDesc, setScheduleDesc] = useState('');
-  const [proposals, setProposals] = useState([]);
-  const [sessionDate, setSessionDate] = useState('');
-  const [sessionTime, setSessionTime] = useState('');
   const [sessionDuration, setSessionDuration] = useState(45);
+  const [weeklySchedule, setWeeklySchedule] = useState({
+    timezone: 'Asia/Ho_Chi_Minh',
+    slots: [
+      { weekday: 1, startsAt: '18:00' },
+      { weekday: 4, startsAt: '18:00' },
+    ],
+  });
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [budgetAmount, setBudgetAmount] = useState('250000');
   const [learningGoal, setLearningGoal] = useState('');
   const [trialLessonRequested, setTrialLessonRequested] = useState(false);
@@ -35,98 +160,842 @@ export default function LearnerPostClass() {
   const [confirming, setConfirming] = useState(false);
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  // Temporary schedule state inside popup modal
+  const [draftSlots, setDraftSlots] = useState([]);
+  const [draftDuration, setDraftDuration] = useState(45);
+  const [scheduleModalError, setScheduleModalError] = useState('');
+  const [quickWeekday, setQuickWeekday] = useState(1);
+  const [quickTime, setQuickTime] = useState('18:00');
+
   const operation = useRef(null);
   const submitted = useRef(false);
   const dialogRef = useDialogFocus(() => setConfirming(false), confirming);
-  const previewTitle = `${subject} – ${grade}`;
-  const activeSubjects = subjects.filter(item => item.isActive !== false);
+  const scheduleDialogRef = useDialogFocus(() => setScheduleModalOpen(false), scheduleModalOpen);
 
-  const addSession = () => {
-    const [hours, minutes] = sessionTime.split(':').map(Number);
-    const session = { date: sessionDate, start: hours * 60 + minutes, end: hours * 60 + minutes + sessionDuration };
-    if (!isFutureSession(session) || session.end > 1440) { setError('Chọn ngày giờ tương lai hợp lệ và kết thúc trong cùng ngày.'); return; }
-    if (proposals.some(item => item.date === session.date && item.start < session.end && item.end > session.start)) { setError('Buổi này trùng với lịch đã chọn.'); return; }
-    setProposals([...proposals, session].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start)); setError('');
+  const activeSubjects = useMemo(() => subjects.filter((item) => item.isActive !== false), [subjects]);
+
+  const categorizedSubjects = useMemo(() => {
+    const academic = [];
+    const talent = [];
+    const seen = new Set();
+
+    activeSubjects.forEach((item) => {
+      if (item.level_scheme === 'skill' || isTalentSubject(item.name, activeSubjects)) {
+        talent.push(item.name);
+      } else {
+        academic.push(item.name);
+      }
+      seen.add(item.name);
+    });
+
+    if (isApiMode()) return { academic, talent };
+
+    ACADEMIC_SUBJECTS.forEach((name) => {
+      if (!seen.has(name) && !seen.has(name.replace(' học', ''))) {
+        academic.push(name);
+        seen.add(name);
+      }
+    });
+
+    TALENT_SUBJECTS.forEach((name) => {
+      if (!seen.has(name) && !seen.has(name.split(' (')[0])) {
+        talent.push(name);
+        seen.add(name);
+      }
+    });
+
+    return { academic, talent };
+  }, [activeSubjects]);
+
+  const isTalent = isTalentSubject(subject, subjects);
+  const gradeOptions = isApiMode() ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name) : isTalent ? TALENT_LEVELS : ACADEMIC_GRADES;
+  useEffect(() => {
+    if (isApiMode() && activeSubjects.length && !activeSubjects.some(item => item.name === subject)) setSubject(activeSubjects[0].name);
+  }, [activeSubjects, subject]);
+  useEffect(() => {
+    if (isApiMode() && gradeOptions.length && !gradeOptions.includes(grade)) setGrade(gradeOptions[0]);
+  }, [grade, gradeOptions.join('|')]);
+
+
+  const handleSubjectChange = (newSubject) => {
+    setSubject(newSubject);
+    const talentSelected = isTalentSubject(newSubject, subjects);
+    if (talentSelected && !TALENT_LEVELS.includes(grade)) {
+      setGrade(TALENT_LEVELS[0]);
+    } else if (!talentSelected && !ACADEMIC_GRADES.includes(grade)) {
+      setGrade('Lớp 8');
+    }
   };
-  const review = event => {
+
+  const openScheduleModal = () => {
+    // Older drafts may contain a cross-midnight slot; do not reproduce it.
+    const validSlots = weeklySchedule.slots.filter((slot) => {
+      const [h, m] = slot.startsAt.split(':').map(Number);
+      return canScheduleSession(h * 60 + m, sessionDuration);
+    });
+    setDraftSlots(validSlots);
+    setDraftDuration(sessionDuration);
+    setScheduleModalError(validSlots.length < weeklySchedule.slots.length
+      ? 'Đã bỏ các buổi cũ vượt quá 24:00. Vui lòng chọn lại giờ hợp lệ.' : '');
+    setScheduleModalOpen(true);
+  };
+
+  const closeScheduleModal = () => {
+    setScheduleModalError('');
+    setScheduleModalOpen(false);
+  };
+
+  const confirmScheduleModal = () => {
+    const check = weeklyScheduleError({ timezone: 'Asia/Ho_Chi_Minh', slots: draftSlots }, draftDuration);
+    if (check) {
+      setScheduleModalError(check);
+      return;
+    }
+    setWeeklySchedule({
+      timezone: 'Asia/Ho_Chi_Minh',
+      slots: [...draftSlots].sort((a, b) => a.weekday - b.weekday || a.startsAt.localeCompare(b.startsAt)),
+    });
+    setSessionDuration(draftDuration);
+    setScheduleModalError('');
+    setError('');
+    setScheduleModalOpen(false);
+  };
+
+  const addQuickSlot = () => {
+    const [h, m] = quickTime.split(':').map(Number);
+    const start = h * 60 + m;
+    const end = start + draftDuration;
+    if (!canScheduleSession(start, draftDuration)) {
+      setScheduleModalError('Buổi học phải bắt đầu từ 06:00 và kết thúc chậm nhất lúc 24:00.');
+      return;
+    }
+    if (!canPlaceWeeklySlot(draftSlots, quickWeekday, start, draftDuration)) {
+      setScheduleModalError('Khung giờ đã trùng với một buổi học khác trong cùng ngày.');
+      return;
+    }
+    setDraftSlots([...draftSlots, { weekday: quickWeekday, startsAt: quickTime }]);
+    setScheduleModalError('');
+    setError('');
+  };
+
+  const removeSlot = (weekday, startsAt) => {
+    setDraftSlots(draftSlots.filter((slot) => !(slot.weekday === weekday && slot.startsAt === startsAt)));
+  };
+
+  const timelineBlocks = useMemo(() => {
+    return draftSlots.map((slot) => {
+      const dayIndex = Math.max(0, Math.min(6, slot.weekday - 1));
+      const dateKey = localDateKey(REFERENCE_DATES[dayIndex]);
+      const [h, m] = slot.startsAt.split(':').map(Number);
+      const start = h * 60 + m;
+      const end = start + draftDuration;
+      return {
+        id: `slot-${slot.weekday}-${slot.startsAt}`,
+        date: dateKey,
+        weekday: slot.weekday,
+        start,
+        end,
+        title: subject || 'Buổi học',
+        subtitle: `${timeLabel(start)} – ${timeLabel(end)}`,
+        kind: 'availability',
+      };
+    });
+  }, [draftSlots, draftDuration, subject]);
+
+  const previewTitle = title.trim() || `${subject} – ${grade}`;
+
+  const scheduleSlotsSummary = useMemo(() => {
+    return weeklySchedule.slots.map((slot) => {
+      const end = calculateEndTime(slot.startsAt, sessionDuration);
+      return `${DAY_NAMES[slot.weekday]} (${slot.startsAt} – ${end})`;
+    });
+  }, [weeklySchedule.slots, sessionDuration]);
+
+  const scheduleSummaryLabel = weeklySchedule.slots.length
+    ? `${scheduleSlotsSummary.join(' · ')} (${weeklySchedule.slots.length} buổi/tuần · ${sessionDuration} phút/buổi)`
+    : 'Chưa chọn lịch học';
+
+  const review = (event) => {
     event.preventDefault();
-    if (isApiMode() && trialLessonRequested) { setError('Học thử chưa được API hỗ trợ. Bỏ chọn trước khi đăng lớp.'); return; }
-    if (format === 'offline' && !location.trim()) { setError('Cần nhập địa chỉ cụ thể trước khi đăng lớp học tại nhà.'); return; }
-    if (!subject.trim() || !learningGoal.trim()) { setError('Nhập môn học và mục tiêu học tập, không chỉ khoảng trắng.'); return; }
-    if (fixedClassFee(budgetAmount) === null) { setError('Nhập học phí cố định là số nguyên dương, tối đa 100.000.000 đ / buổi.'); return; }
-    if (isApiMode() && !proposals.length) { setError('Thêm ít nhất một buổi học có ngày giờ cụ thể.'); return; }
-    if (!proposals.length && !scheduleDesc.trim()) { setError('Thêm buổi học cụ thể hoặc nhập lịch học mong muốn.'); return; }
-    if (proposals.some(session => !isFutureSession(session))) { setError('Có buổi học đã qua. Hãy xóa và chọn lịch tương lai.'); return; }
-    setError(''); setConsent(false); setConfirming(true);
+    if (isApiMode() && trialLessonRequested) {
+      setError('Học thử chưa được API hỗ trợ. Bỏ chọn trước khi đăng lớp.');
+      return;
+    }
+    if (!subject.trim() || !learningGoal.trim()) {
+      setError('Nhập môn học và mục tiêu học tập, không chỉ khoảng trắng.');
+      return;
+    }
+    if (fixedClassFee(budgetAmount) === null) {
+      setError('Nhập học phí là số nguyên dương, tối đa 100.000.000 đ / buổi.');
+      return;
+    }
+    const scheduleCheck = weeklyScheduleError(weeklySchedule, sessionDuration);
+    if (scheduleCheck) {
+      setError(scheduleCheck);
+      return;
+    }
+    setError('');
+    setConsent(false);
+    setConfirming(true);
   };
+
   const submit = async () => {
     if (!consent || submitted.current) return;
     const amount = fixedClassFee(budgetAmount);
-    if (amount === null || proposals.some(session => !isFutureSession(session))) { setError('Học phí hoặc lịch học không còn hợp lệ. Kiểm tra lại trước khi đăng tin.'); setConfirming(false); return; }
-    const payload = { subject: subject.trim(), grade, format, location: format === 'online' ? 'Trực tuyến' : location, address: format === 'online' ? '' : address.trim(), scheduleDesc: proposals.length ? proposals.map(proposalLabel).join(' · ') : scheduleDesc.trim(), proposals, budgetMode: 'fixed', budgetAmount: amount, minBudget: null, maxBudget: null, allowNegotiation: false, learningGoal: learningGoal.trim(), trialLessonRequested };
-    // Reuse the operation UUID when retrying the same payload after a network failure.
+    if (amount === null) {
+      setError('Học phí không hợp lệ. Kiểm tra lại trước khi đăng tin.');
+      setConfirming(false);
+      return;
+    }
+
+    let mappedSkillLevelIds = [];
+    if (isTalent && skillLevels?.length) {
+      const codeMap = {
+        'Sơ cấp': ['BASIC', 'INTRO'],
+        'Trung cấp': ['INTERMEDIATE'],
+        'Cao cấp': ['ADVANCED'],
+      };
+      const targetCodes = codeMap[grade] || [];
+      const matched = skillLevels.find(
+        (l) => targetCodes.includes(l.code) || l.name === grade
+      );
+      if (matched) mappedSkillLevelIds = [matched.id];
+    }
+
+    const proposals = generateProposalsFromSlots(weeklySchedule.slots, sessionDuration);
+    const scheduleDesc = weeklySchedule.slots.map(weeklySlotLabel).join(' · ');
+
+    const payload = {
+      title: previewTitle,
+      schedule: weeklySchedule,
+      sessionMinutes: sessionDuration,
+      skillLevelIds: mappedSkillLevelIds,
+      subject: subject.trim(),
+      grade,
+      format,
+      location: format === 'online' ? 'Trực tuyến' : 'Tại nhà',
+      address: '',
+      scheduleDesc,
+      proposals,
+      budgetMode: 'fixed',
+      budgetAmount: amount,
+      minBudget: null,
+      maxBudget: null,
+      allowNegotiation: false,
+      learningGoal: learningGoal.trim(),
+      trialLessonRequested,
+    };
+
     operation.current = classOperation(operation.current, payload);
-    submitted.current = true; setSubmitting(true);
+    submitted.current = true;
+    setSubmitting(true);
+
     try {
       const result = await postClass({ ...payload, operationId: operation.current.id });
-      if (result?.error || !result?.postId) { setError(result?.error || 'Chưa lưu được tin. Hãy thử lại.'); submitted.current = false; setSubmitting(false); setConfirming(false); return; }
+      if (result?.error || !result?.postId) {
+        setError(result?.error || 'Chưa lưu được tin. Hãy thử lại.');
+        submitted.current = false;
+        setSubmitting(false);
+        setConfirming(false);
+        return;
+      }
       navigate(`/learner/classes/${encodeURIComponent(result.postId)}`);
-    } catch { setError('Chưa lưu được tin. Hãy thử lại với thông tin hiện tại.'); submitted.current = false; setSubmitting(false); setConfirming(false); }
+    } catch {
+      setError('Chưa lưu được tin. Hãy thử lại với thông tin hiện tại.');
+      submitted.current = false;
+      setSubmitting(false);
+      setConfirming(false);
+    }
   };
-  return <div className="public-page public-page--learner learner-flow learner-stitch learner-class-page">
-    <LearnerHeader stitch />
-    <main id="main-content" tabIndex={-1} className="learner-class-container">
-      <Link className="learner-class-back" to="/learner/my-classes"><ArrowLeft size={16} /> Lớp học của tôi</Link>
-      <div className="learner-class-intro"><h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1><p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p></div>
-      <p className="learner-class-demo"><ShieldCheck size={18} /> {isApiMode() ? 'Tin học được lưu qua API local và kiểm tra KYC. Học phí cố định, không thương lượng. TEST MONEY — NO REAL VALUE.' : 'Sandbox demo: tin và ứng tuyển chỉ lưu trên trình duyệt. Bản thật yêu cầu xác minh danh tính trước khi tạo lớp.'}</p>
-      <div className="learner-class-layout">
-        <form className="learner-post-form" onSubmit={review}>
-          {error && <p className="learner-class-error" role="alert">{error}</p>}
-          <section className="learner-class-panel">
-            <h2><span className="learner-post-number">1</span> Thông tin lớp học</h2>
-            <label htmlFor="class-name">Tên lớp học</label><input id="class-name" value={previewTitle} readOnly /><p className="learner-post-hint">Tên lớp được tạo từ môn học và khối lớp bạn chọn.</p>
-            <div className="learner-post-two-fields">
-              <div><label htmlFor="class-subject">Môn học cần tìm gia sư <span>*</span></label><input id="class-subject" value={subject} onChange={event => setSubject(event.target.value)} maxLength={80} required list="learner-class-subjects" /><datalist id="learner-class-subjects">{activeSubjects.map(item => <option key={item.id} value={item.name} />)}</datalist></div>
-              <div><label htmlFor="class-grade">Khối lớp học viên <span>*</span></label><select id="class-grade" value={grade} onChange={event => setGrade(event.target.value)}>{(isApiMode() ? educationLevels.filter(item => item.is_selectable).map(item => item.name) : GRADES).map(item => <option key={item}>{item}</option>)}</select></div>
-            </div>
-            <div className="learner-post-chips">{activeSubjects.slice(0, 8).map(item => <button className={subject === item.name ? 'is-selected' : ''} aria-pressed={subject === item.name} key={item.id} type="button" onClick={() => setSubject(item.name)}>{item.name}</button>)}</div>
-          </section>
-          <section className="learner-class-panel">
-            <h2><span className="learner-post-number">2</span> Hình thức học tập mong muốn</h2>
-            <div className="learner-post-formats">{[['offline', Home, 'Tại nhà (Trực tiếp)', 'Gia sư đến địa điểm bạn chọn'], ['online', Laptop, 'Trực tuyến (Online)', 'Học qua phòng học trực tuyến']].map(([value, Icon, label, description]) => <button key={value} type="button" className={format === value ? 'is-selected' : ''} aria-pressed={format === value} onClick={() => setFormat(value)}><Icon size={24} /><strong>{label}</strong><span>{description}</span>{format === value && <CheckCircle2 size={18} />}</button>)}</div>
-            {format === 'offline' && isApiMode() && <div className="learner-post-two-fields"><div><label>Địa chỉ đã lưu trong hồ sơ</label><input readOnly value={learnerProfile?.user_addresses?.find(row => row.id === learnerProfile.default_address_id)?.address_line || ''} /><p className="learner-post-hint">Lớp trực tiếp dùng địa chỉ mặc định thuộc tài khoản. Cập nhật địa chỉ trong hồ sơ trước khi đăng lớp.</p><Link to="/learner/dashboard">Quản lý địa chỉ</Link></div></div>}
-            {format === 'offline' && !isApiMode() && <div className="learner-post-two-fields">
-              <div><label htmlFor="class-address">Địa chỉ học cụ thể <span>*</span></label>
-                <input id="class-address" value={address} onChange={event => setAddress(event.target.value)} maxLength={240}
-                  required placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" />
+
+  return (
+    <div className="public-page public-page--learner learner-flow learner-stitch learner-class-page">
+      <LearnerHeader stitch />
+      <main id="main-content" tabIndex={-1} className="learner-class-container">
+        <Link className="learner-class-back" to="/learner/my-classes">
+          <ArrowLeft size={16} /> Lớp học của tôi
+        </Link>
+        <div className="learner-class-intro">
+          <h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1>
+          <p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p>
+        </div>
+        <p className="learner-class-demo">
+          <ShieldCheck size={18} />{' '}
+          {isApiMode()
+            ? 'Tin học được lưu qua API local và kiểm tra KYC. Học phí cố định, không thương lượng. TEST MONEY — NO REAL VALUE.'
+            : 'Sandbox demo: tin và ứng tuyển chỉ lưu trên trình duyệt. Bản thật yêu cầu xác minh danh tính trước khi tạo lớp.'}
+        </p>
+
+        <div className="learner-class-layout">
+          <form className="learner-post-form" onSubmit={review}>
+            {error && <p className="learner-class-error" role="alert">{error}</p>}
+
+            {/* 1. Thông tin lớp học */}
+            <section className="learner-class-panel">
+              <h2>
+                <span className="learner-post-number">1</span> Thông tin lớp học
+              </h2>
+              <label htmlFor="class-name">Tên lớp học</label>
+              <input
+                id="class-name"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder={previewTitle}
+                maxLength={160}
+              />
+              <p className="learner-post-hint">Đặt tên theo nội dung bạn muốn học.</p>
+
+              <div className="learner-post-two-fields">
+                <div>
+                  <label htmlFor="class-subject">
+                    Môn học cần tìm gia sư <span>*</span>
+                  </label>
+                  <select
+                    id="class-subject"
+                    value={subject}
+                    onChange={(event) => handleSubjectChange(event.target.value)}
+                    required
+                  >
+                    <optgroup label="Môn học thuật">
+                      {categorizedSubjects.academic.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Môn năng khiếu &amp; Kỹ năng">
+                      {categorizedSubjects.talent.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="class-grade">
+                    {isTalent ? 'Cấp độ học viên' : 'Khối lớp học viên'} <span>*</span>
+                  </label>
+                  <select
+                    id="class-grade"
+                    value={grade}
+                    onChange={(event) => setGrade(event.target.value)}
+                    required
+                  >
+                    {gradeOptions.map(item => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </div>
               </div>
-            </div>}
-            <p className="learner-post-hint">Địa chỉ được nhập hoặc lấy trực tiếp từ hồ sơ. Không chọn khu vực hay địa bàn hoạt động từ danh mục quản trị.</p>
-          </section>
-          <section className="learner-class-panel">
-            <h2><span className="learner-post-number">3</span> Đặt lịch học &amp; Số buổi</h2><p>Chọn ngày giờ cụ thể để gia sư hiểu lịch mong muốn của bạn. Lịch sẽ được xác nhận khi chốt lớp.</p>
-            <div className="learner-post-session-fields"><div><label htmlFor="post-session-date">Ngày học mong muốn</label><input id="post-session-date" type="date" min={localDateKey(new Date())} value={sessionDate} onChange={event => setSessionDate(event.target.value)} /></div><div><label htmlFor="post-session-time">Giờ bắt đầu</label><input id="post-session-time" type="time" value={sessionTime} onChange={event => setSessionTime(event.target.value)} /></div><div><label htmlFor="post-session-duration">Thời lượng buổi học</label><select id="post-session-duration" value={sessionDuration} onChange={event => setSessionDuration(Number(event.target.value))}><option value="45">45 phút</option><option value="60">60 phút</option><option value="75">75 phút</option><option value="90">90 phút</option><option value="120">120 phút</option></select></div></div>
-            <Button variant="secondary" icon={Plus} onClick={addSession}>Thêm buổi học</Button>
-            {proposals.length > 0 && <ul className="learner-post-session-list">{proposals.map((session, index) => <li key={`${session.date}-${session.start}`}><Calendar size={16} /><span>{proposalLabel(session)}</span><button type="button" aria-label={`Xóa buổi ${index + 1}`} onClick={() => setProposals(proposals.filter((_, position) => index !== position))}><X size={16} /></button></li>)}</ul>}
-            <label htmlFor="class-schedule">Lịch học mong muốn {proposals.length ? '(bổ sung)' : '*'}</label><input id="class-schedule" value={scheduleDesc} onChange={event => setScheduleDesc(event.target.value)} maxLength={240} placeholder="Ví dụ: 2 buổi mỗi tuần, vào các buổi tối" required={!proposals.length} />
-            <label className="learner-post-checkbox"><input type="checkbox" checked={trialLessonRequested} onChange={event => setTrialLessonRequested(event.target.checked)} /><span>Yêu cầu học thử 45 phút (gia sư cần xác nhận)</span></label>
-          </section>
-          <section className="learner-class-panel learner-post-fee-panel">
-            <h2><span className="learner-post-number">4</span> Mức học phí cố định đề xuất</h2><p>Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.</p>
-            <label htmlFor="class-budget">Học phí cố định (đ / buổi) <span>*</span></label><div className="learner-post-fee-control"><button type="button" aria-label="Giảm học phí 10.000 đồng" onClick={() => setBudgetAmount(String(Math.max(10000, (Number(budgetAmount) || 0) - 10000)))}><Minus size={18} /></button><input id="class-budget" type="number" min="1" max="100000000" step="1" value={budgetAmount} onChange={event => setBudgetAmount(event.target.value)} required /><span>đ / buổi</span><button type="button" aria-label="Tăng học phí 10.000 đồng" onClick={() => setBudgetAmount(String(Math.min(100000000, (Number(budgetAmount) || 0) + 10000)))}><Plus size={18} /></button></div>
-            <div className="learner-post-chips">{[150000, 200000, 250000, 300000].map(amount => <button key={amount} type="button" onClick={() => setBudgetAmount(String(amount))}>{feeLabel(amount)} đ</button>)}</div>
-          </section>
-          <section className="learner-class-panel"><h2><span className="learner-post-number">5</span> Ghi chú cho gia sư &amp; Mục tiêu học tập</h2><label htmlFor="class-goal">Mục tiêu học tập cụ thể <span>*</span></label><textarea id="class-goal" rows={5} maxLength={2000} value={learningGoal} onChange={event => setLearningGoal(event.target.value)} placeholder="Kiến thức cần củng cố, mục tiêu và điều bạn mong muốn ở gia sư..." required /></section>
-          <div className="learner-post-actions"><Link to="/learner/my-classes">Hủy bỏ</Link><Button type="submit" icon={ArrowRight}>Tiếp tục: Kiểm tra &amp; Đăng tin</Button></div>
-        </form>
-        <aside className="learner-post-sidebar">
-          <section className="learner-class-panel learner-post-preview"><div className="learner-post-preview-heading"><h2>Bản xem trước tin đăng</h2><span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span></div><div className="learner-post-preview-body"><span className="learner-post-preview-subject">{subject} · {grade}</span><h3>{previewTitle}</h3><ul><li><MapPin size={16} />{format === 'online' ? 'Trực tuyến' : location || 'Chưa nhập địa chỉ'}</li><li><Clock size={16} />{proposals.length ? `${proposals.length} buổi đã chọn` : scheduleDesc || 'Chưa chọn lịch học'}</li><li><BookOpen size={16} />{trialLessonRequested ? 'Có yêu cầu học thử 45 phút' : 'Không yêu cầu học thử'}</li></ul><div className="learner-post-preview-fee"><span>Học phí cố định</span><strong>{feeLabel(budgetAmount)} đ <small>/ buổi</small></strong></div></div></section>
-          <section className="learner-class-panel learner-post-process"><h2>Quy trình kết nối 3 bước</h2><ol><li><strong>Đăng tin tìm gia sư</strong><span>Tin hợp lệ được hiển thị ngay, không cần Admin duyệt trước.</span></li><li><strong>Xem hồ sơ ứng tuyển</strong><span>So sánh thông tin đã có và chọn gia sư phù hợp.</span></li><li><strong>Xác nhận lịch học</strong><span>Theo dõi các buổi học được liên kết với lớp.</span></li></ol></section>
-          <section className="learner-post-sandbox"><ShieldCheck size={22} /><h2>Thông tin minh bạch</h2><p>{isApiMode() ? 'Tin được gửi tới API local qua session thật. Mã thao tác giữ nguyên khi thử lại cùng nội dung; chưa phát sinh thanh toán.' : 'Chưa gửi tin tới API, chưa xác minh danh tính thật và chưa phát sinh thanh toán. Mã thao tác được giữ cho cùng nội dung khi thử lại.'}</p><Link to="/help">Xem hướng dẫn &amp; hỗ trợ <ArrowRight size={14} /></Link></section>
-        </aside>
-      </div>
-    </main>
-    {confirming && <div className="learner-post-modal-scrim" onClick={() => !submitting && setConfirming(false)}><div ref={dialogRef} className="learner-post-modal" role="dialog" aria-modal="true" aria-labelledby="learner-post-confirm-title" tabIndex={-1} onClick={event => event.stopPropagation()}><h2 id="learner-post-confirm-title">Kiểm tra thông tin trước khi đăng tin</h2><p>{isApiMode() ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.' : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}</p><dl><div><dt>Tên lớp</dt><dd>{previewTitle}</dd></div><div><dt>Môn &amp; Khối lớp</dt><dd>{subject} · {grade}</dd></div><div><dt>Hình thức</dt><dd>{format === 'online' ? 'Trực tuyến' : `Tại nhà · ${location}`}</dd></div><div><dt>Lịch mong muốn</dt><dd>{proposals.length ? proposals.map(proposalLabel).join(' · ') : scheduleDesc}</dd></div><div><dt>Học phí cố định</dt><dd>{feeLabel(budgetAmount)} đ / buổi</dd></div></dl><label className="learner-post-checkbox"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} /><span>{isApiMode() ? 'Tôi đã kiểm tra thông tin và đồng ý đăng lớp học với học phí cố định.' : 'Tôi đã kiểm tra thông tin và đồng ý lưu tin trong sandbox demo.'}</span></label><div className="learner-post-modal-actions"><Button variant="secondary" disabled={submitting} onClick={() => setConfirming(false)}>Kiểm tra lại (Chỉnh sửa)</Button><Button disabled={!consent || submitting} onClick={submit}>{submitting ? 'Đang lưu...' : 'Xác nhận & Đăng tin ngay'}</Button></div></div></div>}
-    <PublicFooter />
-  </div>;
+
+              <div className="learner-post-chips">
+                {[
+                  'Toán học',
+                  'Ngữ văn',
+                  'Tiếng Anh',
+                  'Vật lý',
+                  'Hóa học',
+                  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
+                  'Hội họa & Mỹ thuật',
+                  'Cờ vua',
+                ].map((name) => (
+                  <button
+                    className={subject === name ? 'is-selected' : ''}
+                    aria-pressed={subject === name}
+                    key={name}
+                    type="button"
+                    onClick={() => handleSubjectChange(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* 2. Hình thức học tập mong muốn */}
+            <section className="learner-class-panel">
+              <h2>
+                <span className="learner-post-number">2</span> Hình thức học tập mong muốn
+              </h2>
+              <div className="learner-post-formats">
+                {[
+                  ['offline', Home, 'Tại nhà (Trực tiếp)', 'Gia sư đến địa điểm bạn chọn'],
+                  ['online', Laptop, 'Trực tuyến (Online)', 'Học qua phòng học trực tuyến'],
+                ].map(([value, Icon, labelText, description]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={format === value ? 'is-selected' : ''}
+                    aria-pressed={format === value}
+                    onClick={() => setFormat(value)}
+                  >
+                    <Icon size={24} />
+                    <strong>{labelText}</strong>
+                    <span>{description}</span>
+                    {format === value && <CheckCircle2 size={18} />}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* 3. Đặt lịch học */}
+            <section className="learner-class-panel">
+              <h2>
+                <span className="learner-post-number">3</span> Đặt lịch học
+              </h2>
+              <p>Lịch học lặp lại hàng tuần theo các thứ (T2 – CN). Gia sư sẽ theo dõi thời khóa biểu này để ứng tuyển.</p>
+
+              {scheduleSlotsSummary.length > 0 ? (
+                <div className="learner-post-slot-chips">
+                  {scheduleSlotsSummary.map((slotText, index) => (
+                    <span key={index} className="learner-post-slot-badge">
+                      <Clock size={14} /> {slotText}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="learner-post-no-schedule">Chưa chọn buổi học nào trong tuần.</p>
+              )}
+
+              <p className="learner-post-hint">
+                {weeklySchedule.slots.length > 0
+                  ? `${weeklySchedule.slots.length} buổi / tuần · ${sessionDuration} phút / buổi`
+                  : 'Vui lòng bấm nút bên dưới để chọn thứ và giờ học.'}
+              </p>
+
+              <div className="learner-post-schedule-action">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  icon={Calendar}
+                  onClick={openScheduleModal}
+                >
+                  Chỉnh sửa buổi học
+                </Button>
+              </div>
+
+              <label className="learner-post-checkbox">
+                <input
+                  type="checkbox"
+                  checked={trialLessonRequested}
+                  onChange={(event) => setTrialLessonRequested(event.target.checked)}
+                />
+                <span>Yêu cầu học thử 45 phút (gia sư cần xác nhận)</span>
+              </label>
+            </section>
+
+            {/* 4. Học Phí */}
+            <section className="learner-class-panel learner-post-fee-panel">
+              <h2>
+                <span className="learner-post-number">4</span> Học Phí
+              </h2>
+              <p>Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.</p>
+              <label htmlFor="class-budget">
+                Học phí cố định (đ / buổi) <span>*</span>
+              </label>
+              <div className="learner-post-fee-control">
+                <button
+                  type="button"
+                  aria-label="Giảm học phí 10.000 đồng"
+                  onClick={() =>
+                    setBudgetAmount(String(Math.max(10000, (Number(budgetAmount) || 0) - 10000)))
+                  }
+                >
+                  <Minus size={18} />
+                </button>
+                <input
+                  id="class-budget"
+                  type="number"
+                  min="1"
+                  max="100000000"
+                  step="1"
+                  value={budgetAmount}
+                  onChange={(event) => setBudgetAmount(event.target.value)}
+                  required
+                />
+                <span>đ / buổi</span>
+                <button
+                  type="button"
+                  aria-label="Tăng học phí 10.000 đồng"
+                  onClick={() =>
+                    setBudgetAmount(String(Math.min(100000000, (Number(budgetAmount) || 0) + 10000)))
+                  }
+                >
+                  <Plus size={18} />
+                </button>
+              </div>
+              <div className="learner-post-chips">
+                {[150000, 200000, 250000, 300000].map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    onClick={() => setBudgetAmount(String(amount))}
+                  >
+                    {feeLabel(amount)} đ
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* 5. Ghi chú cho gia sư & Mục tiêu học tập */}
+            <section className="learner-class-panel">
+              <h2>
+                <span className="learner-post-number">5</span> Ghi chú cho gia sư &amp; Mục tiêu học tập
+              </h2>
+              <label htmlFor="class-goal">
+                Mục tiêu học tập cụ thể <span>*</span>
+              </label>
+              <textarea
+                id="class-goal"
+                rows={5}
+                maxLength={2000}
+                value={learningGoal}
+                onChange={(event) => setLearningGoal(event.target.value)}
+                placeholder="Kiến thức cần củng cố, mục tiêu và điều bạn mong muốn ở gia sư..."
+                required
+              />
+            </section>
+
+            <div className="learner-post-actions">
+              <Link to="/learner/my-classes">Hủy bỏ</Link>
+              <Button type="submit" icon={ArrowRight}>
+                Tiếp tục: Kiểm tra &amp; Đăng tin
+              </Button>
+            </div>
+          </form>
+
+          {/* Sidebar */}
+          <aside className="learner-post-sidebar">
+            <section className="learner-class-panel learner-post-preview">
+              <div className="learner-post-preview-heading">
+                <h2>Bản xem trước tin đăng</h2>
+                <span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span>
+              </div>
+              <div className="learner-post-preview-body">
+                <span className="learner-post-preview-subject">
+                  {subject} · {grade}
+                </span>
+                <h3>{previewTitle}</h3>
+                <ul>
+                  <li>
+                    <MapPin size={16} />
+                    {format === 'online' ? 'Trực tuyến' : 'Tại nhà (Trực tiếp)'}
+                  </li>
+                  <li>
+                    <Clock size={16} />
+                    {scheduleSummaryLabel}
+                  </li>
+                  <li>
+                    <BookOpen size={16} />
+                    {trialLessonRequested ? 'Có yêu cầu học thử 45 phút' : 'Không yêu cầu học thử'}
+                  </li>
+                </ul>
+                <div className="learner-post-preview-fee">
+                  <span>Học Phí</span>
+                  <strong>
+                    {feeLabel(budgetAmount)} đ <small>/ buổi</small>
+                  </strong>
+                </div>
+              </div>
+            </section>
+
+            <section className="learner-class-panel learner-post-process">
+              <h2>Quy trình kết nối 3 bước</h2>
+              <ol>
+                <li>
+                  <strong>Đăng tin tìm gia sư</strong>
+                  <span>Tin hợp lệ được hiển thị ngay, không cần Admin duyệt trước.</span>
+                </li>
+                <li>
+                  <strong>Xem hồ sơ ứng tuyển</strong>
+                  <span>So sánh thông tin đã có và chọn gia sư phù hợp.</span>
+                </li>
+                <li>
+                  <strong>Xác nhận lịch học</strong>
+                  <span>Theo dõi các buổi học được liên kết với lớp.</span>
+                </li>
+              </ol>
+            </section>
+
+            <section className="learner-post-sandbox">
+              <ShieldCheck size={22} />
+              <h2>Thông tin minh bạch</h2>
+              <p>
+                {isApiMode()
+                  ? 'Tin được gửi tới API local qua session thật. Mã thao tác giữ nguyên khi thử lại cùng nội dung; chưa phát sinh thanh toán.'
+                  : 'Chưa gửi tin tới API, chưa xác minh danh tính thật và chưa phát sinh thanh toán. Mã thao tác được giữ cho cùng nội dung khi thử lại.'}
+              </p>
+              <Link to="/help">
+                Xem hướng dẫn &amp; hỗ trợ <ArrowRight size={14} />
+              </Link>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      {/* Center-screen Weekly Timetable Modal */}
+      {scheduleModalOpen && (
+        <div className="learner-post-modal-scrim" onClick={closeScheduleModal}>
+          <div
+            ref={scheduleDialogRef}
+            className="learner-schedule-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="learner-schedule-modal-title"
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="learner-schedule-modal-header">
+              <div>
+                <h2 id="learner-schedule-modal-title">Thời khóa biểu học tập</h2>
+                <p>Chọn các buổi học bạn mong muốn trong tuần. Lịch hiển thị theo thứ (T2 – CN).</p>
+              </div>
+              <button
+                type="button"
+                className="learner-schedule-modal-close"
+                onClick={closeScheduleModal}
+                aria-label="Đóng popup thời khóa biểu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="learner-schedule-modal-toolbar">
+              <div className="learner-schedule-modal-duration">
+                <label htmlFor="modal-duration-input">Thời lượng buổi học (phút):</label>
+                <input
+                  id="modal-duration-input"
+                  type="number"
+                  min="15"
+                  max="480"
+                  step="5"
+                  value={draftDuration}
+                  onChange={(event) => {
+                    const val = Number(event.target.value);
+                    if (!Number.isInteger(val) || val < 15 || val > 480) return;
+                    const conflict = weeklyScheduleError({
+                      timezone: 'Asia/Ho_Chi_Minh', slots: draftSlots,
+                    }, val);
+                    if (draftSlots.length && conflict) {
+                      setScheduleModalError(conflict);
+                      return;
+                    }
+                    setDraftDuration(val);
+                    setScheduleModalError('');
+                  }}
+                  style={{
+                    width: '84px',
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                  }}
+                />
+              </div>
+
+              <div className="learner-schedule-modal-actions-top" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
+                <Button variant="secondary" size="sm" onClick={closeScheduleModal}>
+                  Hủy bỏ
+                </Button>
+                <Button size="sm" onClick={confirmScheduleModal}>
+                  Xác nhận lịch học
+                </Button>
+              </div>
+            </div>
+
+            {scheduleModalError && (
+              <p className="learner-schedule-modal-error" role="alert">{scheduleModalError}</p>
+            )}
+
+            {/* List of currently chosen slots inside modal */}
+            {draftSlots.length > 0 && (
+              <div className="learner-schedule-modal-chips">
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#464555', marginRight: '4px' }}>
+                  Đã chọn ({draftSlots.length} buổi):
+                </span>
+                {draftSlots.map((slot) => {
+                  const end = calculateEndTime(slot.startsAt, draftDuration);
+                  return (
+                    <span key={`${slot.weekday}-${slot.startsAt}`} className="learner-schedule-slot-pill">
+                      <Clock size={12} />
+                      {DAY_NAMES[slot.weekday]} ({slot.startsAt} – {end})
+                      <button
+                        type="button"
+                        aria-label={`Xóa buổi ${DAY_NAMES[slot.weekday]} lúc ${slot.startsAt}`}
+                        onClick={() => removeSlot(slot.weekday, slot.startsAt)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Weekly Timetable Board */}
+            <div className="learner-schedule-modal-timeline">
+              <WeeklyTimeline
+                dates={REFERENCE_DATES}
+                dayLabels={DAY_LABELS}
+                showDates={false}
+                showLeadInHour
+                blocks={timelineBlocks}
+                durationMinutes={draftDuration}
+                isStartAvailable={(dateKey, start) => {
+                  const dayIdx = REFERENCE_DATES.findIndex((date) => localDateKey(date) === dateKey);
+                  if (dayIdx < 0) return false;
+                  const weekday = dayIdx + 1;
+                  const startsAt = timeLabel(start);
+                  const existing = draftSlots.some((slot) => slot.weekday === weekday && slot.startsAt === startsAt);
+                  return canPlaceWeeklySlot(draftSlots, weekday, start, draftDuration,
+                    existing ? { weekday, startsAt } : null);
+                }}
+                editable
+                label="Thời khóa biểu theo thứ"
+                onDayAdd={(dateKey, startMinute) => {
+                  const dayIdx = REFERENCE_DATES.findIndex((d) => localDateKey(d) === dateKey);
+                  if (dayIdx >= 0 && canPlaceWeeklySlot(draftSlots, dayIdx + 1, startMinute, draftDuration)) {
+                    const weekday = dayIdx + 1;
+                    const startsAt = timeLabel(startMinute);
+                    if (!draftSlots.some((s) => s.weekday === weekday && s.startsAt === startsAt)) {
+                      setDraftSlots([...draftSlots, { weekday, startsAt }]);
+                    }
+                  }
+                }}
+                onTimeClick={({ date, start }) => {
+                  const dayIdx = REFERENCE_DATES.findIndex((d) => localDateKey(d) === date);
+                  if (dayIdx >= 0 && canScheduleSession(start, draftDuration)) {
+                    const weekday = dayIdx + 1;
+                    const startsAt = timeLabel(start);
+                    const exists = draftSlots.some(
+                      (s) => s.weekday === weekday && s.startsAt === startsAt
+                    );
+                    if (exists) {
+                      setDraftSlots(
+                        draftSlots.filter(
+                          (s) => !(s.weekday === weekday && s.startsAt === startsAt)
+                        )
+                      );
+                    } else if (canPlaceWeeklySlot(draftSlots, weekday, start, draftDuration)) {
+                      setDraftSlots([...draftSlots, { weekday, startsAt }]);
+                      setScheduleModalError('');
+                    }
+                  }
+                }}
+                onDelete={(blockId) => {
+                  const found = timelineBlocks.find((b) => b.id === blockId);
+                  if (found) {
+                    removeSlot(found.weekday, timeLabel(found.start));
+                  }
+                }}
+                isRangeAllowed={(candidate, originalId) => {
+                  const original = timelineBlocks.find((block) => block.id === originalId);
+                  const targetDayIdx = REFERENCE_DATES.findIndex((date) => localDateKey(date) === candidate.date);
+                  return targetDayIdx >= 0 && canPlaceWeeklySlot(
+                    draftSlots, targetDayIdx + 1, candidate.start, draftDuration,
+                    original ? { weekday: original.weekday, startsAt: timeLabel(original.start) } : null,
+                  );
+                }}
+                onMove={(blockId, candidate) => {
+                  const found = timelineBlocks.find((b) => b.id === blockId);
+                  const targetDayIdx = REFERENCE_DATES.findIndex(
+                    (d) => localDateKey(d) === candidate.date
+                  );
+                  if (found && targetDayIdx >= 0 && !candidate.invalid &&
+                    canPlaceWeeklySlot(draftSlots, targetDayIdx + 1, candidate.start, draftDuration,
+                      { weekday: found.weekday, startsAt: timeLabel(found.start) })) {
+                    const nextWeekday = targetDayIdx + 1;
+                    const nextStartsAt = timeLabel(candidate.start);
+                    setDraftSlots(
+                      draftSlots.map((s) =>
+                        s.weekday === found.weekday && s.startsAt === timeLabel(found.start)
+                          ? { weekday: nextWeekday, startsAt: nextStartsAt }
+                          : s
+                      )
+                    );
+                  }
+                }}
+              />
+            </div>
+
+            </div>
+        </div>
+      )}
+
+      {/* Confirmation Modal */}
+      {confirming && (
+        <div className="learner-post-modal-scrim" onClick={() => !submitting && setConfirming(false)}>
+          <div
+            ref={dialogRef}
+            className="learner-post-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="learner-post-confirm-title"
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="learner-post-confirm-title">Kiểm tra thông tin trước khi đăng tin</h2>
+            <p>
+              {isApiMode()
+                ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.'
+                : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}
+            </p>
+            <dl>
+              <div>
+                <dt>Tên lớp</dt>
+                <dd>{previewTitle}</dd>
+              </div>
+              <div>
+                <dt>Môn &amp; Cấp độ</dt>
+                <dd>
+                  {subject} · {grade}
+                </dd>
+              </div>
+              <div>
+                <dt>Hình thức</dt>
+                <dd>{format === 'online' ? 'Trực tuyến' : 'Tại nhà (Trực tiếp)'}</dd>
+              </div>
+              <div>
+                <dt>Lịch mong muốn</dt>
+                <dd>{scheduleSummaryLabel}</dd>
+              </div>
+              <div>
+                <dt>Học phí</dt>
+                <dd>{feeLabel(budgetAmount)} đ / buổi</dd>
+              </div>
+            </dl>
+            <label className="learner-post-checkbox">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+              />
+              <span>
+                {isApiMode()
+                  ? 'Tôi đã kiểm tra thông tin và đồng ý đăng lớp học với học phí cố định.'
+                  : 'Tôi đã kiểm tra thông tin và đồng ý lưu tin trong sandbox demo.'}
+              </span>
+            </label>
+            <div className="learner-post-modal-actions">
+              <Button
+                variant="secondary"
+                disabled={submitting}
+                onClick={() => setConfirming(false)}
+              >
+                Kiểm tra lại (Chỉnh sửa)
+              </Button>
+              <Button disabled={!consent || submitting} onClick={submit}>
+                {submitting ? 'Đang lưu...' : 'Xác nhận & Đăng tin ngay'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <PublicFooter />
+    </div>
+  );
 }

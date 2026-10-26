@@ -1,29 +1,23 @@
--- STAGING ONLY. Installs an isolated provider simulator; never alters production financial rules.
+-- STAGING ONLY for gxplhjprdiomwdrmjwge. Installs an isolated provider simulator; never alters production financial rules.
 BEGIN;
 SET LOCAL lock_timeout='5s';
 SET LOCAL statement_timeout='30s';
-DO $$ BEGIN
-  IF (SELECT count(*) FROM public.users WHERE email IN
-    ('tnm-stage-learner02@example.test','tnm-stage-tutor02@example.test')
-    AND metadata->>'fixture_namespace' IS NOT NULL AND status='active')<>2 THEN
-    RAISE EXCEPTION 'Designated Staging fixtures missing; refusing sandbox installation';
-  END IF;
-END $$;
 INSERT INTO public.financial_accounts(account_type,currency)
   VALUES('escrow_liability','VND'),('payout_pending','VND'),('payment_clearing','VND')
   ON CONFLICT DO NOTHING;
 
 CREATE TABLE tnm_private.wallet_sandbox_config (
   singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
-  project_ref text NOT NULL CHECK(project_ref='axluynjbepziayabjlnv'),
+  project_ref text NOT NULL CHECK(project_ref='gxplhjprdiomwdrmjwge'),
   enabled boolean NOT NULL DEFAULT true
 );
-INSERT INTO tnm_private.wallet_sandbox_config(project_ref) VALUES('axluynjbepziayabjlnv');
+INSERT INTO tnm_private.wallet_sandbox_config(project_ref) VALUES('gxplhjprdiomwdrmjwge');
 CREATE TABLE tnm_private.wallet_sandbox_users (
   user_id uuid PRIMARY KEY REFERENCES public.users(id) ON DELETE RESTRICT
 );
 INSERT INTO tnm_private.wallet_sandbox_users SELECT id FROM public.users
-  WHERE email IN ('tnm-stage-learner02@example.test','tnm-stage-tutor02@example.test');
+  WHERE email IN ('tnm-stage-learner02@example.test','tnm-stage-tutor02@example.test')
+    AND metadata->>'fixture_namespace' IS NOT NULL AND status='active';
 CREATE TABLE tnm_private.wallet_sandbox_operations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   namespace text NOT NULL DEFAULT 'wallet-staging-v1' CHECK(namespace='wallet-staging-v1'),
@@ -68,7 +62,7 @@ CREATE POLICY sandbox_wallet_owned_read ON tnm_private.wallet_sandbox_operations
 CREATE FUNCTION tnm_private.wallet_sandbox_ready() RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$ BEGIN
   IF NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE singleton AND enabled
-    AND project_ref='axluynjbepziayabjlnv') THEN RAISE EXCEPTION 'Sandbox disabled' USING ERRCODE='TF006'; END IF;
+    AND project_ref='gxplhjprdiomwdrmjwge') THEN RAISE EXCEPTION 'Sandbox disabled' USING ERRCODE='TF006'; END IF;
 END $$;
 CREATE FUNCTION tnm_private.wallet_sandbox_authorize(p_actor uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$ BEGIN

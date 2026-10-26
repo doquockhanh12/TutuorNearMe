@@ -1,3 +1,4 @@
+import { offlineHere } from '../../test/location-fixture.js';
 import 'reflect-metadata';
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { validate } from 'class-validator';
@@ -18,11 +19,20 @@ function harness(status = 'active', identity = 'unverified') {
     user_addresses: { create: vi.fn().mockResolvedValue({ id: 'address', address_line: 'New home address' }) },
     user_identity_documents: { findFirst: vi.fn().mockResolvedValue(null) },
   };
-  const prisma = { $transaction: vi.fn(async (work: (tx: unknown) => unknown) => work(tx)) };
-  return { tx, service: new TutorsService(prisma as unknown as PrismaService) };
+  const prisma = { tutor_profiles: { findFirst: vi.fn().mockResolvedValue(status === 'active' ? { id: 'tutor' } : null) }, $transaction: vi.fn(async (work: (tx: unknown) => unknown) => work(tx)) };
+  const here = offlineHere();
+  return { tx, here, prisma, service: new TutorsService(prisma as unknown as PrismaService, here) };
 }
 
 describe('owned tutor profile updates', () => {
+  it('geocodes and persists an owned base address without exposing the private coordinates', async () => {
+    const h = harness(); const geocode = vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.7, lng: 106.6 });
+    const result = await h.service.updateOwnProfile('user', { addressLine: ' 123  Synthetic Street ' });
+    expect(geocode).toHaveBeenCalledWith('123 Synthetic Street');
+    expect(geocode.mock.invocationCallOrder[0]).toBeLessThan(h.prisma.$transaction.mock.invocationCallOrder[0]);
+    expect(h.tx.user_addresses.create).toHaveBeenCalledWith(expect.objectContaining({ data: { user_id: 'user', label: 'Home', address_line: '123 Synthetic Street', latitude: 10.7, longitude: 106.6 } }));
+    expect(result.geocodingStatus).toBe('resolved'); expect(JSON.stringify(result)).not.toMatch(/latitude|longitude/);
+  });
   it('updates only allowed teaching fields and display name without KYC writes', async () => {
     const h = harness();
     const result = await h.service.updateOwnProfile('user', { displayName: ' Tutor Name ', bio: '', university: '', major: '', teachingApproach: 'Practice', sessionMinutes: 90 });

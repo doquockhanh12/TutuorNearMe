@@ -24,6 +24,7 @@ import { IdentityModule } from './identity/identity.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { SuperAdminModule } from './super-admin/super-admin.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { AppealsModule } from './appeals/appeals.module.js';
 
 @Module({
   imports: [
@@ -36,13 +37,15 @@ import { PaymentsModule } from './payments/payments.module.js';
     CatalogModule,
     AuthModule,
     ProvisioningModule,
+    // Static /tutors/me/offerings/:id must precede public /tutors/:tutorId/offerings/:id.
+    ClassesModule,
     TutorsModule,
     RequestsModule,
     LessonsModule,
     WalletModule,
     PaymentsModule,
+    AppealsModule,
     NotificationsModule,
-    ClassesModule,
     LearnersModule,
     IdentityModule,
     MessagingModule,

@@ -10,8 +10,8 @@ function fixture(enabled = true) {
   // Synthetic configuration only: no Prisma connection or provider request is constructed.
   const service = new PaymentsService(prisma as never, new ConfigService({
     NODE_ENV: enabled ? 'test' : 'production',
-    SUPABASE_URL: 'https://axluynjbepziayabjlnv.supabase.co',
-    DATABASE_URL: 'postgresql://tnm_backend.axluynjbepziayabjlnv:unused@aws-1.pooler.supabase.com/postgres',
+    SUPABASE_URL: 'https://gxplhjprdiomwdrmjwge.supabase.co',
+    DATABASE_URL: 'postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1.pooler.supabase.com/postgres',
     CSRF_HMAC_KEY: Buffer.alloc(32).toString('base64url'),
   }));
   return { service, prisma };
@@ -63,6 +63,7 @@ describe('Pre-match funding compatibility boundary', () => {
   it.each([
     ['TF009','FUNDING_EXPIRED'],['TF010','INVALID_REQUEST_STATE'],
     ['TF011','LESSON_FUNDING_REQUIRED'],['TF012','DISPUTE_NOT_ALLOWED'],
+    ['TF013','DISPUTE_WINDOW_CLOSED'],['TF014','ATTENDANCE_REVIEW_REQUIRED'],['TF015','ATTENDANCE_REQUIRED'],
   ])('maps %s to the stable %s contract without a fallback write',async(sqlCode,code)=>{
     const {service,prisma}=fixture();prisma.$transaction.mockRejectedValue({code:sqlCode});
     await expect(service.command(actor,'hold',{operationId,lessonId:operationId})).rejects.toMatchObject({response:{code},status:409});

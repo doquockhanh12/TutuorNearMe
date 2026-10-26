@@ -9,6 +9,7 @@ async function request(endpoint, options = {}) {
   try {
     const response = await fetch(endpoint, { ...options, credentials: 'include', headers: { Accept: 'application/json', ...options.headers } });
     const requestId = response.headers.get('X-Request-Id') || undefined;
+    if (response.ok && options.responseType === 'blob') return { ok: true, data: await response.blob(), status: response.status, source: 'API' };
     const text = await response.text();
     let data = null;
     if (text) { try { data = JSON.parse(text); } catch { return { ok: false, status: response.status, requestId, error: 'Phản hồi API không đúng JSON.', code: 'INVALID_RESPONSE' }; } }

@@ -20,7 +20,7 @@ describe('Wallet DTO trust boundaries',()=>{
  });
  it('rejects a callback port that could turn a loopback URL into an external host',async()=>{
    const module=Test.createTestingModule({providers:[PaymentsService,{provide:PrismaService,useValue:{}},
-     {provide:ConfigService,useValue:new ConfigService({NODE_ENV:'development',SUPABASE_URL:'https://axluynjbepziayabjlnv.supabase.co',DATABASE_URL:'postgresql://tnm_backend.axluynjbepziayabjlnv:unused@aws-1.pooler.supabase.com/postgres',CSRF_HMAC_KEY:Buffer.alloc(32).toString('base64url'),PORT:'3000@external.invalid'})}]});
+     {provide:ConfigService,useValue:new ConfigService({NODE_ENV:'development',SUPABASE_URL:'https://gxplhjprdiomwdrmjwge.supabase.co',DATABASE_URL:'postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1.pooler.supabase.com/postgres',CSRF_HMAC_KEY:Buffer.alloc(32).toString('base64url'),PORT:'3000@external.invalid'})}]});
    await expect(module.compile()).rejects.toThrow('Invalid sandbox callback port');
  });
 });

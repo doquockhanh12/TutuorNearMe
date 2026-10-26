@@ -8,8 +8,15 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { formatRecordCount } from './AdminTutorsPage.jsx';
 
 export default function AdminLogsPage() { return isApiMode() ? <AdminApiWorkspace kind="logs" /> : <AdminLogsPageDemo />; }
-function AdminLogsPageDemo() {
-  const { auditLogs = [] } = useDemoDomain();
+
+export function AdminLogsContent() {
+  let domain = {};
+  try {
+    domain = useDemoDomain();
+  } catch (err) {
+    console.warn('AdminLogsContent: domain context not found', err);
+  }
+  const { auditLogs = [] } = domain || {};
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAction, setSelectedAction] = useState('ALL');
@@ -35,8 +42,7 @@ function AdminLogsPageDemo() {
   }, [auditLogs, selectedAction, searchQuery]);
 
   return (
-    <AdminShell title="Nhật ký Hoạt động (Audit Log - A14)">
-      <div className="admin-page-container">
+    <div className="admin-page-container">
         <div className="admin-page-header">
           <div>
             <h1 className="admin-page-title">Nhật ký Hoạt động Hệ thống (Audit Trail)</h1>
@@ -137,6 +143,14 @@ function AdminLogsPageDemo() {
           </table>
         </div>
       </div>
+  );
+}
+
+export function AdminLogsPageDemo() {
+  return (
+    <AdminShell title="Nhật ký Hoạt động (Audit Log - A14)">
+      <AdminLogsContent />
     </AdminShell>
   );
 }
+

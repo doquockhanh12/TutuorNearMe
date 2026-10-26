@@ -2,15 +2,17 @@ import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableE
 import type { ClassSearchQueryDto } from './dto/class-search-query.dto.js';
 import type { ApplicationListQueryDto, OfferingListQueryDto } from './dto/owned-list-query.dto.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
-import { dateRange, PageQueryDto, pagination, pageResult } from '../common/read-api.js';
+import { dateRange, pagination, pageResult } from '../common/read-api.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { MarketplaceDistanceService, distanceSearch, geoBounds } from '../common/marketplace-distance.service.js';
 
 const selection = {
-  id: true, title: true, learning_goal: true, discipline_id: true, format: true,
+  id: true, title: true, learning_goal: true, discipline_id: true, format: true, address_id: true, learner_id: true,
   session_minutes: true, status: true, moderation_status: true, created_at: true, expires_at: true,
   disciplines: { select: { name: true } },
   class_post_education_levels: { select: { education_level_id: true, education_levels: { select: { name: true } } } },
+  class_post_skill_levels: { select: { skill_level_id: true, skill_levels: { select: { name: true } } } },
   class_listing_prices: { select: { fee_per_session_minor: true, currency: true } },
   class_post_schedule_slots: { select: { starts_at: true, ends_at: true }, orderBy: { starts_at: 'asc' } },
   tutoring_requests: { where: { status: 'accepted' }, select: { id: true, learner_id: true }, orderBy: { id: 'asc' }, take: 1 },
@@ -22,7 +24,7 @@ const participantSelection = (user: AuthPrincipal) => ({ ...selection, tutoring_
 
 @Injectable()
 export class ClassesReadService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly distances: MarketplaceDistanceService) {}
 
   private scope(user: AuthPrincipal): Prisma.class_postsWhereInput {
     return user.role === 'learner' ? { learner_id: user.userId } : {
@@ -34,7 +36,7 @@ export class ClassesReadService {
   }
 
   private present(row: Listing, user: AuthPrincipal) {
-    const { class_listing_prices: price, tutoring_requests: requests, ...listing } = row;
+    const { class_listing_prices: price, tutoring_requests: requests, address_id: _addressId, learner_id: _learnerId, ...listing } = row;
     if (!price || price.fee_per_session_minor <= 0n || price.currency !== 'VND') {
       throw new ServiceUnavailableException('Class tuition unavailable');
     }
@@ -55,27 +57,40 @@ export class ClassesReadService {
       ...(query.status ? { status: query.status } : {}),
       ...(min !== undefined || max !== undefined ? { class_listing_prices: { is: { fee_per_session_minor: { ...(min !== undefined ? { gte: min } : {}), ...(max !== undefined ? { lte: max } : {}) } } } } : {}),
     };
-    const rows = await this.prisma.class_posts.findMany({
-      where: { AND: [this.scope(user), filters, ...(query.statuses ? [{ status: { in: query.statuses } }] : [])], created_at: dateRange(query) },
-      select: participantSelection(user), orderBy: [...(query.sort === 'price_desc' ? [{ class_listing_prices: { fee_per_session_minor: 'desc' as const } }] : []), { created_at: query.order }, { id: query.order }], ...pagination(query),
+    const scoped = user.role === 'tutor' && distanceSearch(query);
+    const anchor = user.role === 'tutor' && query.format !== 'online' ? await this.distances.anchor(user.userId, 'tutor') : null;
+    if (scoped && query.maxDistanceKm !== undefined) {
+      const inArea: Prisma.class_postsWhereInput = anchor ? { user_addresses: { is: geoBounds(anchor, query.maxDistanceKm) } } : { id: { in: [] } };
+      filters.AND = query.format === 'in_person' ? [inArea] : [{ OR: [{ format: 'online' }, inArea] }];
+    }
+    const read = await this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
+      const rows = await tx.class_posts.findMany({
+        where: { AND: [this.scope(user), filters, ...(query.statuses ? [{ status: { in: query.statuses } }] : [])], created_at: dateRange(query) },
+        select: participantSelection(user), orderBy: [...(query.sort === 'price_desc' ? [{ class_listing_prices: { fee_per_session_minor: 'desc' as const } }] : []), { created_at: query.order }, { id: query.order }], ...(scoped ? { skip: 0, take: 201 } : pagination(query)),
+      });
+      if (scoped) this.distances.assertBound(rows.length);
+      const schedules = rows.length ? await tx.$queryRaw<Array<{ id: string; schedule: unknown }>>`SELECT x.id,tnm_private.class_post_schedule_public(x.id::uuid) AS schedule FROM jsonb_array_elements_text(${JSON.stringify(rows.map(row => row.id))}::jsonb) AS x(id)` : [];
+      const byId = new Map(schedules.map(row => [row.id, row.schedule]));
+      return { rows, schedules: byId };
     });
-    return pageResult(rows.map(row => this.present(row, user)), query);
+    if (user.role !== 'tutor') return pageResult(read.rows.map(row => ({ ...this.present(row, user), schedule: read.schedules.get(row.id) ?? null })), query);
+    // HERE requests run after the short read transaction releases its connection.
+    const estimates = await this.distances.classes(anchor, read.rows.filter(row => row.format === 'in_person'));
+    const result = read.rows.map(row => ({ ...this.present(row, user), schedule: read.schedules.get(row.id) ?? null,
+      ...(row.format === 'online' ? this.distances.missing(true) : estimates.get(row.id) || this.distances.missing()) }));
+    return scoped ? this.distances.finish(result, query, row => row.format === 'online') : pageResult(result, query);
   }
 
   async detail(user: AuthPrincipal, id: string) {
-    const row = await this.prisma.class_posts.findFirst({ where: { ...this.scope(user), id }, select: participantSelection(user) });
-    if (!row) throw new NotFoundException('Class not found');
-    const result = this.present(row, user);
-    if (user.role !== 'tutor') return result;
-    const tutor = await this.prisma.tutor_profiles.findUnique({ where: { user_id: user.userId }, select: { id: true } });
-    const slots = tutor ? await this.prisma.tutor_availability_slots.findMany({
-      where: { tutor_id: tutor.id, status: 'available', OR: row.class_post_schedule_slots.map(slot => ({
-        starts_at: { lt: slot.ends_at }, ends_at: { gt: slot.starts_at },
-      })) }, select: { id: true, starts_at: true, ends_at: true }, orderBy: { starts_at: 'asc' },
-    }) : [];
-    return { ...result, availabilityWarnings: slots.map(slot => ({ slotId: slot.id,
-      startsAt: slot.starts_at.toISOString(), endsAt: slot.ends_at.toISOString(), code: 'ENTIRE_AVAILABILITY_SLOT_INVALIDATED',
-      message: 'Acceptance invalidates this entire free slot; remaining time is not reopened automatically.' })) };
+    return this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
+      const row = await tx.class_posts.findFirst({ where: { ...this.scope(user), id }, select: participantSelection(user) });
+      if (!row) throw new NotFoundException('Class not found');
+      const result = this.present(row, user);
+      const [proposal] = await tx.$queryRaw<Array<{ schedule: unknown }>>`SELECT tnm_private.class_post_schedule_public(${id}::uuid) AS schedule`;
+      return { ...result, schedule: proposal?.schedule ?? null, availabilityWarnings: [] };
+    });
   }
 
   async applications(user: AuthPrincipal, query: ApplicationListQueryDto, classId?: string) {

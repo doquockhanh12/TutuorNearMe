@@ -1,7 +1,9 @@
 import { Controller, Get, Header, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { Roles } from '../../auth/roles.decorator.js';
 import { IdentityVerificationGuard } from '../../authorization/identity-verification.guard.js';
-import { NoQueryDto } from '../../common/read-api.js';
+import { CurrentUser, NoQueryDto } from '../../common/read-api.js';
+import type { AuthPrincipal } from '../../auth/supabase-auth.guard.js';
 import { GetTutorAvailabilityQueryDto } from '../dto/get-tutor-availability-query.dto.js';
 import { TutorDiscoveryQueryDto } from './tutor-discovery-query.dto.js';
 import { TutorDiscoveryService } from './tutor-discovery.service.js';
@@ -13,8 +15,8 @@ export class TutorDiscoveryController {
 
   @Get()
   @Header('Cache-Control', 'private, no-store')
-  list(@Query() query: TutorDiscoveryQueryDto) {
-    return this.discovery.list(query);
+  list(@Query() query: TutorDiscoveryQueryDto, @CurrentUser() actor: AuthPrincipal) {
+    return this.discovery.list(query, actor.userId);
   }
 
   @Get(':tutorId')
@@ -28,6 +30,7 @@ export class TutorDiscoveryController {
   }
 
   @Get(':tutorId/availability')
+  @ApiOperation({ deprecated: true, summary: 'Retired shared availability; use offering detail schedules' })
   @UseGuards(IdentityVerificationGuard)
   @Header('Cache-Control', 'private, no-store')
   availability(

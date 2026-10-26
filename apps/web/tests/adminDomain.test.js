@@ -670,7 +670,7 @@ test('ADM-HOOK-007 rejectTutor transitions tutor to rejected with specified reas
   assert.equal(target.moderationStatus, 'rejected');
   assert.equal(target.isRejected, true);
   assert.equal(target.rejectionReason, 'Bằng cấp chưa đạt yêu cầu kiểm duyệt');
-  assert.equal(target.displayStatus, 'Đã từ chối');
+  assert.equal(target.displayStatus, 'Giấy tờ không đạt');
   assert.equal(target.statusTone, 'danger');
 });
 

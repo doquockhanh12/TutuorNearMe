@@ -238,6 +238,39 @@ body:has(.tutor-stitch) { min-width: 0; }
   }
 }
 
+.tutor-stitch-post-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: #fea619;
+  color: #2a1700;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 180ms ease;
+  white-space: nowrap;
+}
+
+.tutor-stitch-post-link:hover {
+  background: #e59516;
+  color: #1a0e00;
+  transform: translateY(-1px);
+}
+
+.tutor-stitch-post-link.is-active,
+.tutor-stitch-post-link.active {
+  background: #e59516;
+  box-shadow: 0 0 0 2px var(--surface-container-lowest), 0 0 0 4px #fea619;
+}
+
+@media (max-width: 768px) {
+  .tutor-stitch-post-link {
+    display: none;
+  }
+}
+
 .tutor-stitch-switch-btn {
   display: inline-flex;
   align-items: center;

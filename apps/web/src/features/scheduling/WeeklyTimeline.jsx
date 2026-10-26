@@ -8,6 +8,9 @@ import {
 } from '../../data/tutorSchedule.js';
 
 import {
+  TIMELINE_START,
+  TIMELINE_END,
+  COLLAPSED_HOUR_HEIGHT,
   hourHeight,
   minuteToY,
   yToMinute,
@@ -27,12 +30,21 @@ export default function WeeklyTimeline({
   onDelete,
   onBlockClick,
   isRangeAllowed = () => true,
+  isStartAvailable = () => true,
   label = 'Lịch tuần',
+  showDates = true,
+  showLeadInHour = false,
+  durationMinutes = null,
+  readOnly = false,
+  dayLabels = timetableDays,
 }) {
   const [expanded, setExpanded] = useState(null);
   const [drag, setDrag] = useState(null);
   const [preview, setPreview] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  // A fixed timetable has no time selection, expand/collapse, or block actions.
+  const BlockContent = readOnly ? 'div' : 'button';
 
   const columns = useRef([]);
   const previewRef = useRef(null);
@@ -43,7 +55,20 @@ export default function WeeklyTimeline({
     isRangeAllowed,
   };
 
-  const total = minuteToY(1440, expanded);
+  // A display-only 05:00 band shares the same time axis and day columns.
+  // Scheduling and snapping still start at TIMELINE_START (06:00).
+  const leadInHeight = showLeadInHour ? COLLAPSED_HOUR_HEIGHT : 0;
+  const toY = (minute) => leadInHeight + minuteToY(minute, expanded);
+  const fromY = (y) => yToMinute(y - leadInHeight, expanded);
+  const total = toY(TIMELINE_END);
+  const visibleBlockHeight = (start, end) => Math.min(
+    Math.max(28, toY(end) - toY(start)),
+    Math.max(0, total - toY(start))
+  );
+  const canStartAt = (start) => durationMinutes === null || (
+    Number.isInteger(durationMinutes) && durationMinutes > 0
+    && start >= TIMELINE_START && start + durationMinutes <= TIMELINE_END
+  );
   const layouts = dates.map((date) => layoutDayBlocks(blocks.filter((block) => block.date === localDateKey(date)), expanded));
   const dayWidths = layouts.map((day) => 128 * Math.max(1, ...day.map((block) => block.layout.laneCount)));
 
@@ -70,13 +95,14 @@ export default function WeeklyTimeline({
       const rect =
         columns.current[index].getBoundingClientRect();
 
-      const start = minuteSnap(
-        yToMinute(
-          event.clientY - rect.top,
-          expanded
-        ) - drag.offset,
+      // Keep draggable lessons within the bookable timetable (06:00 onward).
+      // The optional 05:00 row is display-only, not a selectable time.
+      const duration = drag.block.end - drag.block.start;
+      const latestStart = Math.max(TIMELINE_START, TIMELINE_END - duration);
+      const start = Math.min(latestStart, Math.max(TIMELINE_START, minuteSnap(
+        fromY(event.clientY - rect.top) - drag.offset,
         expanded
-      );
+      )));
 
       const next = {
         ...drag.block,
@@ -102,7 +128,7 @@ export default function WeeklyTimeline({
     };
 
     const end = () => {
-      if (previewRef.current) {
+      if (previewRef.current && !previewRef.current.invalid) {
         callbacks.current.onMove?.(
           drag.block.id,
           previewRef.current
@@ -153,7 +179,7 @@ export default function WeeklyTimeline({
         cancel
       );
     };
-  }, [drag, expanded, dates]);
+  }, [drag, expanded, dates, showLeadInHour]);
 
   const startDrag = (
     event,
@@ -177,11 +203,7 @@ export default function WeeklyTimeline({
 
     setDrag({
       block,
-      offset:
-        yToMinute(
-          event.clientY - rect.top,
-          expanded
-        ) - block.start,
+      offset: fromY(event.clientY - rect.top) - block.start,
     });
   };
 
@@ -201,7 +223,9 @@ export default function WeeklyTimeline({
       <div
         className={
           'weekly-timeline' +
-          (isScrolled ? ' is-scrolled' : '')
+          (isScrolled ? ' is-scrolled' : '') +
+          (showLeadInHour ? ' has-lead-in' : '') +
+          (readOnly ? ' is-read-only' : '')
         }
         style={{
           '--timeline-height': `${total}px`,
@@ -221,10 +245,10 @@ export default function WeeklyTimeline({
             key={localDateKey(date)}
           >
             <strong>
-              {timetableDays[index]}
+              {dayLabels[index] ?? timetableDays[index]}
             </strong>
 
-            <small>
+            {showDates && <small>
               {date.toLocaleDateString(
                 'vi-VN',
                 {
@@ -232,20 +256,16 @@ export default function WeeklyTimeline({
                   month: '2-digit',
                 }
               )}
-            </small>
+            </small>}
 
-            {editable && (
+            {editable && !readOnly && (
               <button
                 type="button"
-                onClick={() =>
-                  onDayAdd?.(
-                    localDateKey(date),
-                    expanded === null
-                      ? 480
-                      : 360 +
-                          expanded * 60
-                  )
-                }
+                disabled={!canStartAt(expanded === null ? 480 : TIMELINE_START + expanded * 60) || !isStartAvailable(localDateKey(date), expanded === null ? 480 : TIMELINE_START + expanded * 60)}
+                onClick={() => {
+                  const start = expanded === null ? 480 : TIMELINE_START + expanded * 60;
+                  if (canStartAt(start) && isStartAvailable(localDateKey(date), start)) onDayAdd?.(localDateKey(date), start);
+                }}
                 aria-label={`Thêm lịch rảnh ${timetableDays[index]}`}
               >
                 <Plus size={18} />
@@ -261,6 +281,18 @@ export default function WeeklyTimeline({
             height: total,
           }}
         >
+          {showLeadInHour && (
+            <div
+              className="weekly-timeline-axis-band is-lead-in"
+              key="lead-in-axis"
+              style={{ top: 0, height: leadInHeight }}
+            >
+              <div className="weekly-timeline-axis-main is-first">
+                <span>05:00</span>
+                <span className="weekly-timeline-axis-placeholder" aria-hidden="true" />
+              </div>
+            </div>
+          )}
           {Array.from(
             { length: 18 },
             (_, hour) => (
@@ -268,11 +300,7 @@ export default function WeeklyTimeline({
                 className="weekly-timeline-axis-band"
                 key={hour}
                 style={{
-                  top: minuteToY(
-                    360 +
-                      hour * 60,
-                    expanded
-                  ),
+                  top: toY(360 + hour * 60),
                   height: hourHeight(
                     hour,
                     expanded
@@ -282,7 +310,7 @@ export default function WeeklyTimeline({
                 <div
                   className={
                     'weekly-timeline-axis-main' +
-                    (hour === 0
+                    (hour === 0 && !showLeadInHour
                       ? ' is-first'
                       : '') +
                     (expanded === hour
@@ -297,6 +325,7 @@ export default function WeeklyTimeline({
                     )}
                   </span>
 
+                  {!readOnly ? (
                   <button
                     type="button"
                     aria-expanded={
@@ -330,6 +359,9 @@ export default function WeeklyTimeline({
                       />
                     )}
                   </button>
+                  ) : (
+                    <span className="weekly-timeline-axis-placeholder" aria-hidden="true" />
+                  )}
                 </div>
 
                 {expanded ===
@@ -360,7 +392,12 @@ export default function WeeklyTimeline({
           )}
 
           <span
-            className="weekly-timeline-end"
+            className={
+              'weekly-timeline-end' +
+              (expanded === 17
+                ? ' is-expanded'
+                : '')
+            }
             style={{
               top: total,
             }}
@@ -391,6 +428,13 @@ export default function WeeklyTimeline({
                   height: total,
                 }}
               >
+                {showLeadInHour && (
+                  <div
+                    className="weekly-timeline-hour is-lead-in"
+                    style={{ top: 0, height: leadInHeight }}
+                    aria-hidden="true"
+                  />
+                )}
                 {/* Các hàng giờ */}
                 {Array.from(
                   { length: 18 },
@@ -405,12 +449,7 @@ export default function WeeklyTimeline({
                           : '')
                       }
                       style={{
-                        top: minuteToY(
-                          360 +
-                            hour *
-                              60,
-                          expanded
-                        ),
+                        top: toY(360 + hour * 60),
                         height:
                           hourHeight(
                             hour,
@@ -418,7 +457,7 @@ export default function WeeklyTimeline({
                           ),
                       }}
                     >
-                      {expanded ===
+                      {!readOnly && expanded ===
                         hour &&
                         Array.from(
                           {
@@ -439,6 +478,7 @@ export default function WeeklyTimeline({
                                   i
                                 }
                                 type="button"
+                                disabled={!canStartAt(start) || !isStartAvailable(key, start)}
                                 style={{
                                   top:
                                     i *
@@ -451,14 +491,9 @@ export default function WeeklyTimeline({
                                 }${key} ${timeLabel(
                                   start
                                 )}`}
-                                onClick={() =>
-                                  onTimeClick?.(
-                                    {
-                                      date: key,
-                                      start,
-                                    }
-                                  )
-                                }
+                                onClick={() => {
+                                  if (canStartAt(start) && isStartAvailable(key, start)) onTimeClick?.({ date: key, start });
+                                }}
                               >
                                 <span>
                                   {timeLabel(
@@ -483,18 +518,8 @@ export default function WeeklyTimeline({
                     const isCompact =
                       duration <= 45;
 
-                    const blockHeight =
-                      Math.max(
-                        28,
-                        minuteToY(
-                          block.end,
-                          expanded
-                        ) -
-                          minuteToY(
-                            block.start,
-                            expanded
-                          )
-                      );
+                    // Minimum display height cannot extend beyond 24:00.
+                    const blockHeight = visibleBlockHeight(block.start, block.end);
 
                     return (
                       <div
@@ -524,39 +549,19 @@ export default function WeeklyTimeline({
                           left: `calc(${block.layout.lane * 100 / block.layout.laneCount}% + 4px)`,
                           right: 'auto',
                           width: `calc(${100 / block.layout.laneCount}% - 8px)`,
-                          top: minuteToY(
-                            block.start,
-                            expanded
-                          ),
+                          top: toY(block.start),
                           height:
                             blockHeight,
                         }}
-                        onPointerDown={(
-                          event
-                        ) =>
-                          startDrag(
-                            event,
-                            block,
-                            columns
-                              .current[
-                              index
-                            ]
-                          )
+                        onPointerDown={readOnly ? undefined : (event) =>
+                          startDrag(event, block, columns.current[index])
                         }
                       >
-                        <button
-                          type="button"
+                        <BlockContent
+                          type={readOnly ? undefined : 'button'}
                           className="weekly-timeline-block-content"
-                          onClick={() =>
-                            onBlockClick?.(
-                              block
-                            )
-                          }
-                          disabled={
-                            !editable &&
-                            block.kind ===
-                              'availability'
-                          }
+                          onClick={readOnly ? undefined : () => onBlockClick?.(block)}
+                          disabled={readOnly ? undefined : (!editable && block.kind === 'availability')}
                           aria-label={[
                             block.title ||
                               'Lịch rảnh',
@@ -630,10 +635,10 @@ export default function WeeklyTimeline({
                               </small>
                             </>
                           )}
-                        </button>
+                        </BlockContent>
 
                         {/* Nút xóa lịch rảnh */}
-                        {editable &&
+                        {editable && !readOnly &&
                           block.kind ===
                             'availability' && (
                             <button
@@ -671,22 +676,8 @@ export default function WeeklyTimeline({
                         : '')
                     }
                     style={{
-                      top: minuteToY(
-                        preview.start,
-                        expanded
-                      ),
-                      height:
-                        Math.max(
-                          28,
-                          minuteToY(
-                            preview.end,
-                            expanded
-                          ) -
-                            minuteToY(
-                              preview.start,
-                              expanded
-                            )
-                        ),
+                      top: toY(preview.start),
+                      height: visibleBlockHeight(preview.start, preview.end),
                     }}
                   >
                     {preview.invalid

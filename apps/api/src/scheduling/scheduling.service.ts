@@ -1,5 +1,6 @@
-import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { databaseErrorCode } from '../common/database-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SchedulingError, solveSchedulingBatch, type SchedulingBatchInput } from './scheduling.js';
 
@@ -22,7 +23,7 @@ export interface SchedulingBatch {
 export type SchedulingSolution = ReturnType<typeof solveSchedulingBatch>;
 export interface SchedulingProcessor {
   /** Load authoritative money/schedules and trusted routes outside any transaction. */
-  prepare(batch: SchedulingBatch): Promise<{ input: SchedulingBatchInput; snapshotToken: string }>;
+  prepare(batch: SchedulingBatch): Promise<{ input: SchedulingBatchInput; snapshotToken: string; excludedRequestIds?: string[] }>;
   /** Lock and revalidate snapshotToken, bind each member's actor, then atomically confirm winners. */
   commit(tx: Prisma.TransactionClient, batch: SchedulingBatch, solution: SchedulingSolution, snapshotToken: string): Promise<void>;
 }
@@ -45,13 +46,16 @@ export class SchedulingService implements OnModuleDestroy {
   }
 
   async status(actorId: string, requestId: string): Promise<SchedulingReceipt> {
-    return this.prisma.$transaction(async tx => {
+    try { return await this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actorId},true)`;
       const rows = await tx.$queryRaw<Array<{ result: SchedulingReceipt }>>`
         SELECT tnm_private.scheduling_candidate_status(${actorId}::uuid,${requestId}::uuid) AS result`;
       if (!rows[0]?.result) throw new Error('Scheduling receipt not found');
       return rows[0].result;
-    });
+    }); } catch (error) {
+      if (databaseErrorCode(error) === 'TS001') throw new NotFoundException('Scheduling candidate not found');
+      throw error;
+    }
   }
 
   startWorker(processor: SchedulingProcessor): void {
@@ -83,16 +87,16 @@ export class SchedulingService implements OnModuleDestroy {
         prepared = await Promise.race([
           processor.prepare(batch),
           new Promise<never>((_, reject) => {
-            deadline = setTimeout(() => reject(new SchedulingError('SCHEDULING_TIMEOUT', 'Authoritative preparation exceeded its deadline')), 10_000);
+            deadline = setTimeout(() => reject(new SchedulingError('SCHEDULING_TIMEOUT', 'Authoritative preparation exceeded its deadline')), 20_000);
             deadline.unref();
           }),
         ]);
       } finally { if (deadline) clearTimeout(deadline); }
       if (this.stopped) throw new SchedulingError('SCHEDULING_TIMEOUT', 'Worker stopped before finalization');
       const expectedIds = batch.members.map(item => item.requestId).sort();
-      const actualIds = prepared.input.candidates.map(item => item.id).sort();
+      const actualIds = [...prepared.input.candidates.map(item => item.id), ...(prepared.excludedRequestIds ?? [])].sort();
       if (JSON.stringify(expectedIds) !== JSON.stringify(actualIds)) throw new SchedulingError('INVALID_SCHEDULE', 'Prepared candidates differ from immutable batch membership');
-      const solution = solveSchedulingBatch(prepared.input);
+      const solution = prepared.input.candidates.length ? solveSchedulingBatch(prepared.input) : { winnerIds: [], totalExpectedTutorNetIncome: 0n, provenOptimal: true as const, nodesVisited: 0 };
       const claimed = batch;
       await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT tnm_private.assert_scheduling_lease(${claimed.id}::uuid,${claimed.leaseToken}::uuid)`;

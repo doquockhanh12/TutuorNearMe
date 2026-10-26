@@ -67,24 +67,22 @@ export const API_REGISTRY = [
     notes: 'Lưu trữ gói môn dạy; giữ nguyên lịch sử.'
   },
 
-  // 3. Centralized Availability Slots (Rule D-07)
+  // 3. Retired global availability (independent schedules now belong to each Offering).
   {
     feature: 'Xem lịch rảnh dùng chung',
     endpoint: '/api/tutors/me/availability',
     method: 'GET',
-    status: 'LIVE_API',
-    evidence: 'artifacts/frontend-local-integration/persistent-security-evidence.json',
+    status: 'RETIRED',
     screen: '/tutor/timetable',
-    notes: 'Quy tắc D-07: Một pool lịch rảnh duy nhất cho tất cả các môn/lớp.'
+    notes: 'API trả 410. Lịch đề xuất nằm trong Offering; thời khóa biểu chỉ hiển thị Lesson đã xác nhận.'
   },
   {
     feature: 'Cập nhật lịch rảnh dùng chung',
     endpoint: '/api/tutors/me/availability',
     method: 'PUT',
-    status: 'LIVE_API',
-    evidence: 'artifacts/frontend-local-integration/persistent-security-evidence.json',
+    status: 'RETIRED',
     screen: '/tutor/timetable',
-    notes: 'Lưu danh sách slot {from, to, expectedRevision, slots:[{startsAt, endsAt}]} tự do không ép khung cố định.'
+    notes: 'API trả 410. Cập nhật lịch lặp riêng bằng API Offering, không ghi vào lịch rảnh chung.'
   },
 
   // 4. Requests (Yêu cầu học)

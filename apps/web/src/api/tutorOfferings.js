@@ -10,11 +10,14 @@ import { apiClient } from './client.js';
 const pendingCreates = new Map();
 const offeringInput = payload => ({ title: payload.title, description: payload.description || '',
   disciplineId: payload.disciplineId || payload.subjectId, sessionMinutes: Number(payload.sessionMinutes),
-  formats: payload.formats || payload.teachingFormats, educationLevelIds: payload.educationLevelIds || [] });
-const detailAfter = async (id, result) => {
-  if (!result.ok) return result;
+  formats: payload.formats || payload.teachingFormats, educationLevelIds: payload.educationLevelIds || [], skillLevelIds: payload.skillLevelIds || [], schedule: payload.schedule });
+export async function fetchTutorOffering(id) {
   const detail = await apiClient(`/api/tutors/me/offerings/${id}`);
   return detail.ok ? { ...detail, data: offeringView(detail.data) } : detail;
+}
+const detailAfter = async (id, result) => {
+  if (!result.ok) return result;
+  return fetchTutorOffering(id);
 };
 
 const DEMO_OFFERINGS_KEY = 'tnm.tutorOfferings.v1';
@@ -89,8 +92,8 @@ export async function fetchTutorOfferings(params = {}) {
 
 export async function createTutorOffering(payload) {
   if (isApiMode()) {
-    const body = { ...offeringInput(payload), feePerSessionMinor: String(payload.feePerSessionMinor), status: 'draft' };
-    const key = JSON.stringify(body); if (!pendingCreates.has(key)) pendingCreates.set(key, crypto.randomUUID());
+    const body = { ...offeringInput(payload), feePerSessionMinor: String(payload.feePerSessionMinor), status: payload.published ? 'active' : 'draft' };
+    const key = JSON.stringify(body); if (!pendingCreates.has(key)) pendingCreates.set(key, payload.operationId || crypto.randomUUID());
     const result = await apiClient('/api/tutors/me/offerings', { method: 'POST', body: { ...body, operationId: pendingCreates.get(key) } });
     if (result.ok) pendingCreates.delete(key);
     return result.ok ? detailAfter(result.data.id, result) : result;

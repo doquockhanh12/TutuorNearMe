@@ -23,11 +23,11 @@ describe('Learner API adapters', () => {
     assert.equal(displayMoneyNumber('9007199254740993'),null); assert.equal(displayMoneyNumber('30000000'),30000000);
     assert.equal(mapRequest({fee_per_session_minor:'9007199254740993'}).feePerSessionMinor,'9007199254740993');
   });
-  it('class creation resolves catalog IDs and requires explicit scheduled slots', () => {
+  it('class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals', () => {
     const state={subjects:[{id:'d',name:'Toán'}],educationLevels:[{id:'e',name:'Lớp 8',is_selectable:true}]};
-    const input={operationId:'operation',subject:'Toán',grade:'Lớp 8',format:'online',budgetAmount:150000,learningGoal:'Ôn tập',proposals:[{date:'2026-11-01',start:1110,end:1155}]};
-    const payload=classPayload(input,state); assert.equal(payload.feePerSessionMinor,'150000'); assert.deepEqual(payload.educationLevelIds,['e']); assert.equal(payload.sessionMinutes,45); assert.equal(new Date(payload.slots[0].endsAt)-new Date(payload.slots[0].startsAt),45*60000);
-    assert.throws(()=>classPayload({...input,proposals:[]},state),/ít nhất/); assert.throws(()=>classPayload({...input,subject:'Invented'},state),/danh mục/);
+    const input={operationId:'operation',subject:'Toán',grade:'Lớp 8',format:'online',budgetAmount:150000,learningGoal:'Ôn tập',sessionMinutes:45,schedule:{timezone:'Asia/Ho_Chi_Minh',slots:[{weekday:1,startsAt:'18:30'}]},proposals:[{date:'2026-11-01',start:1110,end:1155}]};
+    const payload=classPayload(input,state); assert.equal(payload.feePerSessionMinor,'150000'); assert.deepEqual(payload.educationLevelIds,['e']); assert.equal(payload.sessionMinutes,45); assert.deepEqual(payload.schedule,input.schedule); assert.equal(Object.hasOwn(payload,'slots'),false);
+    assert.throws(()=>classPayload({...input,schedule:undefined},state),/ít nhất/); assert.throws(()=>classPayload({...input,subject:'Invented'},state),/danh mục/);
     assert.throws(()=>classPayload({...input,format:'offline'},state),/địa chỉ/);
   });
   it('initial learner load does not fan out per-class applications or duplicate shared wallet reads', async () => {

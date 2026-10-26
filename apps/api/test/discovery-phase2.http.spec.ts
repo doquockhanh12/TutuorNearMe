@@ -1,3 +1,4 @@
+import { offlineLocationProviders } from './location-fixture.js';
 import 'reflect-metadata';
 import { type INestApplication, UnauthorizedException, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -55,6 +56,10 @@ function visible(where: ProfileWhere) {
 let sessionActive = true;
 const db = {
   public_users: { findUnique: vi.fn(async () => ({ ...identity })) },
+  tutor_offerings: {
+    findMany: vi.fn(async ({ where, select }: { where: { tutor_profiles: { is: ProfileWhere } }; select: Select }) =>
+      visible(where.tutor_profiles.is) ? [project({ ...fixture.tutor_offerings[0], tutor_profiles: fixture }, select)] : []),
+  },
   tutor_profiles: {
     findMany: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? [project(fixture, select)] : []),
     findFirst: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? project(fixture, select) : null),
@@ -71,7 +76,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       controllers: [TutorDiscoveryController],
-      providers: [TutorDiscoveryService, IdentityVerificationGuard, UsersService, SessionValidityService, SupabaseAuthGuard, RolesGuard,
+      providers: [...offlineLocationProviders(),TutorDiscoveryService, IdentityVerificationGuard, UsersService, SessionValidityService, SupabaseAuthGuard, RolesGuard,
         { provide: PrismaService, useValue: db },
         { provide: ConfigService, useValue: { get: () => undefined } },
         { provide: SupabaseJwtVerifier, useValue: { verifyAccessToken: (token: string) => {
@@ -100,7 +105,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     const result = await get('/api/tutors');
     expect(result.status).toBe(200);
     const card = result.body.data[0];
-    expect(Object.keys(card).sort()).toEqual(['id', 'public_slug', 'experience_months', 'users_tutor_profiles_user_idTousers', 'tutor_subjects', 'tutor_formats', 'tutor_levels', 'tutor_offerings'].sort());
+    expect(Object.keys(card).sort()).toEqual(['id', 'offeringId', 'public_slug', 'experience_months', 'users_tutor_profiles_user_idTousers', 'tutor_subjects', 'tutor_formats', 'tutor_levels', 'tutor_offerings', 'distanceKm', 'travelMinutes', 'distanceStatus'].sort());
     expect(card.users_tutor_profiles_user_idTousers).toEqual({ display_name: 'Public Tutor' });
     expect(card.tutor_offerings[0].class_listing_prices).toEqual({ fee_per_session_minor: '220000', currency: 'VND' });
     expect(JSON.stringify(result.body)).not.toMatch(/private|Detail|999/);
@@ -119,7 +124,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth02_session_lookup'))).toBe(true);
   });
 
-  it('returns verified detail allowlist and private-free availability', async () => {
+  it('returns verified detail allowlist and keeps retired availability private', async () => {
     identity.identity_verification_status = 'verified';
     const detail = await get('/api/tutors/' + TUTOR);
     expect(detail.status).toBe(200);
@@ -127,8 +132,9 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     expect(detail.body.teaching_approach).toBe('Detail teaching approach');
     expect(JSON.stringify(detail.body)).not.toMatch(/private|999|legal_name|date_of_birth|cccd|latitude|longitude/);
     const slots = await get(availability);
-    expect(slots.status).toBe(200);
-    expect(Object.keys(slots.body.slots[0])).toEqual(['id', 'starts_at', 'ends_at', 'session_minutes_snapshot']);
+    expect(slots.status).toBe(410);
+    expect(slots.body.code).toBe('SHARED_AVAILABILITY_RETIRED');
+    expect(JSON.stringify(slots.body)).not.toMatch(/private street|latitude|longitude/);
   });
 
   it('requires authenticated learner and active session', async () => {
@@ -143,7 +149,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     }
     identity.role = 'learner'; identity.status = 'suspended';
     expect((await get('/api/tutors')).status).toBe(403);
-    expect(db.tutor_profiles.findMany).not.toHaveBeenCalled();
+    expect(db.tutor_offerings.findMany).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -155,13 +161,13 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     else fixture.users_tutor_profiles_user_idTousers[field === 'identity' ? 'identity_verification_status' : field as 'role' | 'status'] = value;
     expect((await get('/api/tutors')).body.data).toEqual([]);
     expect((await get('/api/tutors/' + TUTOR)).status).toBe(404);
-    expect((await get(availability)).status).toBe(404);
+    expect((await get(availability)).status).toBe(410);
     expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth02_session_lookup'))).toBe(true);
   });
 
   it.each(['limit=51', 'page=0', 'page=10001', 'limit=1.5', 'order=random', 'subjectId=bad', 'disciplineId=bad', 'educationLevelId=bad', 'format=hybrid', 'q=a&q=b', 'q=' + 'a'.repeat(101), 'areaId=' + SUBJECT, 'include=private', 'userId=' + AUTH])('rejects invalid or unapproved filter %s', async query => {
     expect((await get('/api/tutors?' + query)).status).toBe(400);
-    expect(db.tutor_profiles.findMany).not.toHaveBeenCalled();
+    expect(db.tutor_offerings.findMany).not.toHaveBeenCalled();
   });
 
   it('uses stable bounded pagination and ANDed public filters', async () => {
@@ -172,23 +178,22 @@ describe('phase2 discovery HTTP authorization and projection', () => {
       tutor_offering_education_levels: { some: { education_level_id: LEVEL, education_levels: { is_active: true, is_selectable: true } } },
       tutor_offering_formats: { some: { format: 'online' } },
     };
-    expect(db.tutor_profiles.findMany.mock.calls[0][0]).toMatchObject({
+    expect(db.tutor_offerings.findMany.mock.calls[0][0]).toMatchObject({
       skip: 1, take: 2, orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
       where: {
-        moderation_status: 'approved',
-        users_tutor_profiles_user_idTousers: { role: 'tutor', status: 'active', identity_verification_status: 'verified' },
-        tutor_subjects: { some: { subject_id: SUBJECT, subjects: { is_active: true } } },
-        tutor_offerings: { some: { ...matchingOffering, AND: [{ OR: [
+        ...matchingOffering,
+        tutor_profiles: { is: { moderation_status: 'approved',
+          users_tutor_profiles_user_idTousers: { role: 'tutor', status: 'active', identity_verification_status: 'verified' } } },
+        AND: [{ OR: [
           { title: { contains: 'Public', mode: 'insensitive' } },
           { description: { contains: 'Public', mode: 'insensitive' } },
           { disciplines: { name: { contains: 'Public', mode: 'insensitive' } } },
           { tutor_profiles: { users_tutor_profiles_user_idTousers: { display_name: { contains: 'Public', mode: 'insensitive' } } } },
-        ] }] } },
+        ] }],
       },
-      select: { tutor_offerings: { where: matchingOffering } },
     });
-    expect(db.tutor_profiles.findMany.mock.calls[0][0].where).not.toHaveProperty('tutor_levels');
-    expect(db.tutor_profiles.findMany.mock.calls[0][0].where).not.toHaveProperty('tutor_formats');
+    expect(db.tutor_offerings.findMany.mock.calls[0][0].where).not.toHaveProperty('tutor_levels');
+    expect(db.tutor_offerings.findMany.mock.calls[0][0].where).not.toHaveProperty('tutor_formats');
     expect(response.body.data[0].tutor_offerings).toEqual([{
       id: SUBJECT, title: 'Math Grade 10', description: 'Fixed class content', discipline_id: SUBJECT,
       session_minutes: 45, disciplines: { name: 'Math' }, tutor_offering_formats: [{ format: 'online' }],
@@ -198,12 +203,9 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     expect(response.body.meta).toEqual({ page: 2, limit: 1, hasMore: false });
   });
 
-  it('rejects verified detail query injection, invalid IDs and availability ranges', async () => {
+  it('rejects verified detail query injection and invalid UUIDs', async () => {
     identity.identity_verification_status = 'verified';
-    for (const path of ['/api/tutors/' + TUTOR + '?include=private', '/api/tutors/bad',
-      '/api/tutors/' + TUTOR + '/availability?from=2030-10-16T00:00:00Z&to=2030-10-15T00:00:00Z',
-      '/api/tutors/' + TUTOR + '/availability?from=2030-10-15&to=2030-10-16',
-      '/api/tutors/' + TUTOR + '/availability?from=2030-10-15T00:00:00Z&to=2030-12-16T00:00:00Z']) {
+    for (const path of ['/api/tutors/' + TUTOR + '?include=private', '/api/tutors/bad']) {
       expect((await get(path)).status).toBe(400);
     }
     expect(db.tutor_profiles.findFirst).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircle2, DollarSign, Save, ShieldAlert, ShieldCheck, UserRoundCheck, BookOpen } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
@@ -10,12 +10,28 @@ const cardStyle = { background: '#fff', border: '1px solid #E2E8F0', borderRadiu
 const hintStyle = { color: '#64748B', fontSize: '0.875rem', lineHeight: 1.6 };
 
 export default function AdminSettingsPage() { return isApiMode() ? <AdminApiWorkspace kind="settings" /> : <AdminSettingsPageDemo />; }
-function AdminSettingsPageDemo() {
-  const { systemSettings = {}, updateSystemSettings, logAudit } = useDemoDomain();
+
+export function AdminSettingsContent() {
+  let domain = {};
+  try {
+    domain = useDemoDomain();
+  } catch (err) {
+    console.warn('AdminSettingsContent: domain context not found', err);
+  }
+  const { systemSettings = {}, updateSystemSettings = () => ({}), logAudit = () => {} } = domain || {};
   const [fee, setFee] = useState(String(systemSettings.platformFeePercent ?? 10));
   const [threshold, setThreshold] = useState(String(systemSettings.autoSuspendThreshold ?? 3));
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (systemSettings.platformFeePercent != null) {
+      setFee(String(systemSettings.platformFeePercent));
+    }
+    if (systemSettings.autoSuspendThreshold != null) {
+      setThreshold(String(systemSettings.autoSuspendThreshold));
+    }
+  }, [systemSettings.platformFeePercent, systemSettings.autoSuspendThreshold]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -34,20 +50,19 @@ function AdminSettingsPageDemo() {
       return;
     }
     logAudit({
-      actorId: 'demo-admin',
-      actorName: 'Quản trị viên',
-      role: 'admin',
+      actorId: 'super-admin',
+      actorName: 'Super Admin',
+      role: 'super_admin',
       action: 'UPDATE_SYSTEM_SETTINGS',
       targetType: 'system_settings',
       details: `Cập nhật phí nền tảng tiêu chuẩn: ${platformFeePercent}%; ngưỡng cảnh cáo: ${autoSuspendThreshold}.`,
     });
-    setFeedback('Đã lưu cấu hình trong bản DEMO và ghi nhận nhật ký thao tác.');
+    setFeedback('Đã lưu cấu hình và ghi nhận nhật ký thao tác.');
   };
 
   return (
-    <AdminShell title="Cài đặt hệ thống">
-      <div className="admin-page-container" style={{ maxWidth: 940 }}>
-        <div className="admin-page-header">
+    <div className="admin-page-container" style={{ maxWidth: 940, margin: '0 auto' }}>
+      <div className="admin-page-header">
           <div>
             <h1 className="admin-page-title">Cài đặt hệ thống</h1>
             <p className="admin-page-subtitle">
@@ -114,6 +129,14 @@ function AdminSettingsPageDemo() {
           </div>
         </section>
       </div>
+  );
+}
+
+export function AdminSettingsPageDemo() {
+  return (
+    <AdminShell title="Cài đặt hệ thống">
+      <AdminSettingsContent />
     </AdminShell>
   );
 }
+

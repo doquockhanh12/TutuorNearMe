@@ -1,0 +1,38 @@
+# SOURCE-ONLY template, not deployed. Fill secret values securely outside git.
+sdk:
+  rfid:
+    chipVerification:
+      enabled: false # Hybrid: NFC/PA verification belongs to Mobile + NestJS, not Web Service RFID reprocessing.
+service:
+  webServer:
+    port: 8080
+    workers: 1
+    timeout: 30
+    demoApp:
+      enabled: false
+  processing:
+    enabled: true
+  sessionApi:
+    enabled: true
+    saveRequest: true
+    transactions:
+      location:
+        folder: "docreader-transactions"
+        prefix: "session-api"
+  houseKeeper:
+    enabled: true
+    beatCadence: 10
+    keepFor: 14400
+    sessionApi:
+      enabled: true
+      keepFor: 2592000 # 30 days; align provider retention with the approved backend evidence policy.
+  storage:
+    type: s3
+    s3:
+      accessKey: "REPLACE_WITH_PRIVATE_STORAGE_ACCESS_KEY"
+      accessSecret: "REPLACE_WITH_PRIVATE_STORAGE_SECRET"
+      endpointUrl: "http://s3-storage:9000"
+      region: "ap-southeast-1"
+      secure: false
+  database:
+    connectionString: "postgresql://REPLACE_USER:REPLACE_PASSWORD@db-postgres:5432/regula_docreader_db"

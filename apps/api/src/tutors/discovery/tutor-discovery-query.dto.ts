@@ -1,4 +1,5 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
+import { IsNumber, Min, Max } from 'class-validator';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsString, IsUUID, Matches, MaxLength, ValidateIf } from 'class-validator';
 import { PageQueryDto } from '../../common/read-api.js';
 
@@ -64,8 +65,12 @@ export class TutorDiscoveryQueryDto extends PageQueryDto {
   category?: keyof typeof discoveryCategories;
 
   @ValidateIf((_object, value) => value !== undefined)
-  @IsIn(['recent', 'price_asc'])
-  sort?: 'recent' | 'price_asc';
+  @IsIn(['recent', 'price_asc', 'distance_asc'])
+  sort?: 'recent' | 'price_asc' | 'distance_asc';
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @Type(() => Number) @IsNumber({ allowInfinity: false, allowNaN: false }) @Min(0.1) @Max(200)
+  maxDistanceKm?: number;
 
   @ValidateIf((_object, value) => value !== undefined)
   @IsIn(['online', 'in_person'])

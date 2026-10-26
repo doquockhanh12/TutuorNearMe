@@ -98,8 +98,6 @@ export function AdminSidebar({ open, onClose }) {
     { label: 'Lớp học', icon: GraduationCap, to: '/admin/classes', badge: overview?.hiddenClassPostsCount || undefined },
     { label: 'Tài chính Escrow', icon: Landmark, to: '/admin/finance', badge: overview?.openFinancialDisputesCount || undefined },
     { label: 'Môn học', icon: BookOpen, to: '/admin/subjects' },
-    { label: 'Cài đặt', icon: Settings, to: '/admin/settings' },
-    { label: 'Nhật ký', icon: ClipboardList, to: '/admin/logs' },
   ];
 
   return (

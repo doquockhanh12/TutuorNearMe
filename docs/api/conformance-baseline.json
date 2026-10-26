@@ -1,0 +1,1219 @@
+{
+  "generatedAt": "2026-10-21T16:33:34.019Z",
+  "protectedKyc": [
+    {
+      "file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "sha256": "d49111140abfd948ec6a6a0d5a7ac76cc5f14b7a352b967e4955dbf7a8a92c37"
+    },
+    {
+      "file": "apps/api/src/admin/identity/admin-identity.service.ts",
+      "sha256": "f37eedcdf6095f5fca3849c2931e7ed28e8228fe04ee2bd8f3652dd484ce2322"
+    },
+    {
+      "file": "apps/api/src/authorization/identity-verification.guard.ts",
+      "sha256": "102234be3a0e51d659395100c61135839652d8712d61e2ed805011b9c9632b7e"
+    },
+    {
+      "file": "apps/api/src/authorization/identity-verification.policy.ts",
+      "sha256": "0d639534f3ec8192698ecfdd0d9c760fbfe00eff87e0e6dfc9e2776b2a9bc8ec"
+    },
+    {
+      "file": "apps/api/src/identity/identity.controller.ts",
+      "sha256": "0f92d59093289522c3f10e581f237c415d4b9ba795b9d8550279dfba2c8bd7e7"
+    },
+    {
+      "file": "apps/api/src/identity/identity.module.ts",
+      "sha256": "459bf61ebe658439ba52f5fdf3456a64a5a2d6764e9ebc5391a0379df3183edb"
+    },
+    {
+      "file": "apps/api/src/identity/identity.service.ts",
+      "sha256": "ee1e003369cbd07d6095e37355246cf697b898ac8901b5ccb81a7620f92ab25a"
+    },
+    {
+      "file": "apps/api/src/identity/provider-evidence.contract.ts",
+      "sha256": "c67d1137a315b018288dda086ebc62b778b81c2e7df624752c887255ebf4da7f"
+    },
+    {
+      "file": "apps/api/src/identity/provider-evidence.policy.ts",
+      "sha256": "bce15813e5cba9ed78383831816cc0625dc16ce88e06c9c926ea77d47e146450"
+    }
+  ],
+  "migrations": [
+    {
+      "version": "20261006043000",
+      "file": "supabase/migrations/20261006043000_tutornearme_schema.sql",
+      "sha256": "d7f0044555cccc24666c2896b41cd3f763f86a967afdb6e60c8cf08133ee7129",
+      "functions": [
+        "public.set_updated_at",
+        "public.guard_ledger_entry_mutation",
+        "public.guard_ledger_transaction_posting",
+        "public.enforce_domain_user_roles",
+        "public.validate_selected_class_application",
+        "public.validate_message_sender_participant",
+        "public.validate_offer_acceptance",
+        "public.validate_lesson_review_participants",
+        "public.validate_appeal_actor",
+        "public.validate_appeal_response_actor",
+        "public.validate_escrow_participants",
+        "public.validate_escrow_allocation",
+        "public.assert_escrow_allocation_total",
+        "public.assert_escrow_has_complete_allocations",
+        "public.prevent_audit_log_mutation"
+      ],
+      "dependencies": [
+        "public.set_updated_at",
+        "public.users",
+        "public.auth_identities",
+        "public.learner_profiles",
+        "public.user_addresses",
+        "public.subjects",
+        "public.education_levels",
+        "public.locations",
+        "public.tutor_profiles",
+        "public.tutor_subjects",
+        "public.tutor_levels",
+        "public.tutor_formats",
+        "public.tutor_service_areas",
+        "public.tutor_availability_slots",
+        "public.tutor_verification_documents",
+        "public.saved_tutors",
+        "public.platform_settings",
+        "public.policy_versions",
+        "public.class_posts",
+        "public.class_post_schedule_slots",
+        "public.class_applications",
+        "public.conversations",
+        "public.conversation_participants",
+        "public.messages",
+        "public.commercial_offers",
+        "public.offer_session_slots",
+        "public.tutoring_requests",
+        "public.request_subjects",
+        "public.request_levels",
+        "public.request_formats",
+        "public.request_locations",
+        "public.request_schedule_slots",
+        "public.lessons",
+        "public.lesson_reschedules",
+        "public.lesson_cancellations",
+        "public.lesson_learning_records",
+        "public.lesson_materials",
+        "public.homework_submissions",
+        "public.lesson_reviews",
+        "public.financial_accounts",
+        "public.ledger_transactions",
+        "public.ledger_entries",
+        "public.guard_ledger_entry_mutation",
+        "public.guard_ledger_transaction_posting",
+        "public.payment_intents",
+        "public.escrows",
+        "public.escrow_allocations",
+        "public.bank_accounts",
+        "public.payout_requests",
+        "public.issues",
+        "public.issue_evidence",
+        "public.account_warnings",
+        "public.account_restrictions",
+        "public.appeals",
+        "public.appeal_responses",
+        "public.appeal_evidence",
+        "public.safety_events",
+        "public.safety_share_links",
+        "public.notifications",
+        "public.audit_logs",
+        "public.enforce_domain_user_roles",
+        "public.validate_selected_class_application",
+        "public.validate_message_sender_participant",
+        "public.validate_offer_acceptance",
+        "public.validate_lesson_review_participants",
+        "public.validate_appeal_actor",
+        "public.validate_appeal_response_actor",
+        "public.validate_escrow_participants",
+        "public.validate_escrow_allocation",
+        "public.assert_escrow_allocation_total",
+        "public.assert_escrow_has_complete_allocations",
+        "public.prevent_audit_log_mutation"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261006043100",
+      "file": "supabase/migrations/20261006043100_tutornearme_seed.sql",
+      "sha256": "793f379fea651faffcbed12f9c914882e933f0c59b142420b536a772ee9deb22",
+      "functions": [],
+      "dependencies": [
+        "public.platform_settings",
+        "public.policy_versions",
+        "public.subjects",
+        "public.education_levels",
+        "public.locations"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261007085702",
+      "file": "supabase/migrations/20261007085702_database_v1_hardening.sql",
+      "sha256": "008e1dbf728a1f260342b95aae08f571fb8a8eaf54123f358a194b2d0591b3d2",
+      "functions": [
+        "public.validate_class_post_address_owner",
+        "public.validate_offer_acceptance",
+        "public.guard_commercial_offer_mutation",
+        "public.guard_offer_session_slot_mutation",
+        "public.validate_tutoring_request_source",
+        "public.guard_selected_application_source",
+        "public.validate_lesson_request_attributes",
+        "public.validate_lesson_cancellation",
+        "public.validate_lesson_review_participants",
+        "public.guard_ledger_entry_mutation",
+        "public.guard_ledger_transaction_posting",
+        "public.validate_escrow_participants",
+        "public.validate_escrow_allocation",
+        "public.enforce_admin_actor_columns"
+      ],
+      "dependencies": [
+        "public.set_updated_at",
+        "public.validate_class_post_address_owner",
+        "public.validate_offer_acceptance",
+        "public.guard_commercial_offer_mutation",
+        "public.guard_offer_session_slot_mutation",
+        "public.tutoring_requests",
+        "public.validate_tutoring_request_source",
+        "public.guard_selected_application_source",
+        "public.validate_lesson_request_attributes",
+        "public.validate_lesson_cancellation",
+        "public.validate_lesson_review_participants",
+        "public.guard_ledger_entry_mutation",
+        "public.guard_ledger_transaction_posting",
+        "public.validate_escrow_participants",
+        "public.validate_escrow_allocation",
+        "public.enforce_admin_actor_columns"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261007141000",
+      "file": "supabase/migrations/20261007141000_database_v2_learning_marketplace.sql",
+      "sha256": "ca11d35d927134890eaba2ff9b33f03111c564e4ea06d0a49e845d6d36c67066",
+      "functions": [
+        "public.validate_tutor_base_address_owner",
+        "public.validate_topic_matches_parent_discipline",
+        "public.validate_level_selection",
+        "public.validate_offering_application",
+        "public.validate_commercial_offer_v2",
+        "public.guard_commercial_offer_v2_mutation",
+        "public.validate_tutoring_request_v2",
+        "public.validate_lesson_request_attributes",
+        "public.haversine_distance_meters"
+      ],
+      "dependencies": [
+        "public.disciplines",
+        "public.discipline_topics",
+        "public.skill_levels",
+        "public.education_levels",
+        "public.subjects",
+        "public.tutor_offerings",
+        "public.tutor_profiles",
+        "public.tutor_offering_topics",
+        "public.tutor_offering_education_levels",
+        "public.tutor_offering_skill_levels",
+        "public.tutor_offering_formats",
+        "public.user_addresses",
+        "public.validate_tutor_base_address_owner",
+        "public.class_posts",
+        "public.class_post_topics",
+        "public.class_post_education_levels",
+        "public.class_post_skill_levels",
+        "public.class_applications",
+        "public.commercial_offers",
+        "public.tutoring_requests",
+        "public.lessons",
+        "public.request_topics",
+        "public.request_skill_levels",
+        "public.validate_topic_matches_parent_discipline",
+        "public.validate_level_selection",
+        "public.validate_offering_application",
+        "public.validate_commercial_offer_v2",
+        "public.guard_commercial_offer_v2_mutation",
+        "public.validate_tutoring_request_v2",
+        "public.validate_lesson_request_attributes",
+        "public.location_versions",
+        "public.locations",
+        "public.location_changes",
+        "public.haversine_distance_meters",
+        "public.set_updated_at"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261007180000",
+      "file": "supabase/migrations/20261007180000_database_v3_identity_privacy.sql",
+      "sha256": "dacaf13e1e68a9734b3b63ed8725d97ba02d169ca866aefeced7abaa256d33b6",
+      "functions": [
+        "public.validate_user_profile_identity_v3",
+        "public.guard_identity_fingerprint_owner_v3",
+        "public.validate_user_identity_document_v3",
+        "public.guard_user_identity_document_mutation_v3",
+        "public.sync_verified_identity_to_user_v3",
+        "public.guard_tutor_credential_mutation_v3",
+        "public.validate_guardian_relationship_v3",
+        "public.validate_class_post_dependent_owner_v3",
+        "public.guard_guardian_revoke_with_active_class_v3",
+        "public.guard_user_address_owner_v3",
+        "public.validate_user_default_address_owner_v3",
+        "public.validate_private_address_owner_v3",
+        "public.validate_lesson_request_attributes",
+        "public.guard_commercial_offer_mutation"
+      ],
+      "dependencies": [
+        "public.validate_user_profile_identity_v3",
+        "public.user_identity_documents",
+        "public.users",
+        "public.user_identity_fingerprints",
+        "public.guard_identity_fingerprint_owner_v3",
+        "public.set_updated_at",
+        "public.validate_user_identity_document_v3",
+        "public.guard_user_identity_document_mutation_v3",
+        "public.sync_verified_identity_to_user_v3",
+        "public.guard_tutor_credential_mutation_v3",
+        "public.learner_dependents",
+        "public.guardian_relationships",
+        "public.validate_guardian_relationship_v3",
+        "public.validate_class_post_dependent_owner_v3",
+        "public.guard_guardian_revoke_with_active_class_v3",
+        "public.user_addresses",
+        "public.guard_user_address_owner_v3",
+        "public.validate_user_default_address_owner_v3",
+        "public.validate_private_address_owner_v3",
+        "public.validate_lesson_request_attributes",
+        "public.guard_commercial_offer_mutation"
+      ],
+      "kycSpecific": true
+    },
+    {
+      "version": "20261007181000",
+      "file": "supabase/migrations/20261007181000_database_v3_scheduling.sql",
+      "sha256": "974639e6469cc212897fdbfc38781f6ad63c90b911f67e6d2dd32d951ec5edde",
+      "functions": [
+        "public.validate_tutor_availability_duration_v3",
+        "public.validate_class_post_schedule_duration_v3",
+        "public.guard_class_schedule_after_selection_v3",
+        "public.guard_class_post_session_minutes_v3",
+        "public.validate_request_schedule_source_v3",
+        "public.guard_booked_request_schedule_slot_v3",
+        "public.class_schedule_fits_tutor_availability_v3",
+        "public.validate_class_application_schedule_v3",
+        "public.validate_confirmed_schedule_slot_v3",
+        "public.guard_confirmed_schedule_mutation_v3",
+        "public.invalidate_overlapping_tutor_availability_v3",
+        "public.reconcile_pending_schedule_after_availability_change_v3",
+        "public.reconcile_class_applications_after_class_schedule_change_v3",
+        "public.mark_overlapping_pending_schedule_conflicts_v3",
+        "public.require_schedule_before_request_accept_v3",
+        "public.validate_lesson_confirmed_schedule_v3"
+      ],
+      "dependencies": [
+        "public.tutoring_requests",
+        "public.validate_tutor_availability_duration_v3",
+        "public.validate_class_post_schedule_duration_v3",
+        "public.guard_class_schedule_after_selection_v3",
+        "public.guard_class_post_session_minutes_v3",
+        "public.tutor_availability_slots",
+        "public.class_post_schedule_slots",
+        "public.offer_session_slots",
+        "public.validate_request_schedule_source_v3",
+        "public.guard_booked_request_schedule_slot_v3",
+        "public.class_schedule_fits_tutor_availability_v3",
+        "public.validate_class_application_schedule_v3",
+        "public.confirmed_schedule_slots",
+        "public.tutor_profiles",
+        "public.users",
+        "public.request_schedule_slots",
+        "public.validate_confirmed_schedule_slot_v3",
+        "public.guard_confirmed_schedule_mutation_v3",
+        "public.invalidate_overlapping_tutor_availability_v3",
+        "public.reconcile_pending_schedule_after_availability_change_v3",
+        "public.reconcile_class_applications_after_class_schedule_change_v3",
+        "public.mark_overlapping_pending_schedule_conflicts_v3",
+        "public.require_schedule_before_request_accept_v3",
+        "public.lessons",
+        "public.validate_lesson_confirmed_schedule_v3"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261007182000",
+      "file": "supabase/migrations/20261007182000_database_v3_finance_hardening.sql",
+      "sha256": "ee7827da6c6fed0171aab02237cc81509325af3ae0f83a27154bb5d9f2933393",
+      "functions": [
+        "public.guard_ledger_transaction_posting",
+        "public.guard_bank_account_v3",
+        "public.validate_escrow_hold_v3",
+        "public.guard_escrow_state_v3",
+        "public.guard_payment_provider_event_v3",
+        "public.validate_payment_deposit_leg_v3",
+        "public.validate_payment_intent_finance_v3",
+        "public.validate_payout_ledger_leg_v3",
+        "public.guard_payout_request_v3"
+      ],
+      "dependencies": [
+        "public.platform_settings",
+        "public.guard_ledger_transaction_posting",
+        "public.users",
+        "public.bank_accounts",
+        "public.guard_bank_account_v3",
+        "public.ledger_transactions",
+        "public.escrows",
+        "public.validate_escrow_hold_v3",
+        "public.guard_escrow_state_v3",
+        "public.payment_provider_events",
+        "public.payment_intents",
+        "public.guard_payment_provider_event_v3",
+        "public.validate_payment_deposit_leg_v3",
+        "public.validate_payment_intent_finance_v3",
+        "public.payout_requests",
+        "public.validate_payout_ledger_leg_v3",
+        "public.guard_payout_request_v3"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261007183000",
+      "file": "supabase/migrations/20261007183000_database_v3_security_hardening.sql",
+      "sha256": "6787f581c51afb8d34e2e2a55086de42b6606f13c67bda94fed234e9e84f5f84",
+      "functions": [
+        "public.jsonb_has_sensitive_key_v3",
+        "public.reject_sensitive_audit_payload_v3",
+        "public.reject_sensitive_payment_payload_v3",
+        "public.reject_sensitive_ledger_metadata_v3"
+      ],
+      "dependencies": [
+        "public.enforce_admin_actor_columns",
+        "public.jsonb_has_sensitive_key_v3",
+        "public.reject_sensitive_audit_payload_v3",
+        "public.reject_sensitive_payment_payload_v3",
+        "public.reject_sensitive_ledger_metadata_v3"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261010101636",
+      "file": "supabase/migrations/20261010101636_tutor_subject_fee_canonical_no_generic_prices.sql",
+      "sha256": "06ef2a9e0ad36b0591c35050a7179508a5aea1256b3ce8be318f71c7a82ece47",
+      "functions": [],
+      "dependencies": [],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261010102543",
+      "file": "supabase/migrations/20261010102543_tutor_availability_revision_tracking.sql",
+      "sha256": "78c3160cdfd8e3a34c79c390f353152726d0466af09d53644586326b295566fa",
+      "functions": [
+        "public.bump_tutor_availability_revision_v4"
+      ],
+      "dependencies": [
+        "public.bump_tutor_availability_revision_v4"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261010163223",
+      "file": "supabase/migrations/20261010163223_user_identity_correction_requests.sql",
+      "sha256": "b072e95cc6cab4739c658d2502880dea292edfa4b1ecd4f0fd46aa45299fbc29",
+      "functions": [
+        "public.guard_identity_correction_request_v4"
+      ],
+      "dependencies": [
+        "public.user_identity_correction_requests",
+        "public.users",
+        "public.guard_identity_correction_request_v4"
+      ],
+      "kycSpecific": true
+    },
+    {
+      "version": "20261011055444",
+      "file": "supabase/migrations/20261011055444_auth01_session_revocation.sql",
+      "sha256": "ad8a4ae150ab55fece67b3e271e530d331166b6a5e049214a8888189bd695765",
+      "functions": [
+        "public.auth01_guard_session_persistence"
+      ],
+      "dependencies": [
+        "public.app_session_generation",
+        "public.app_session_user_barriers",
+        "public.app_session_bindings",
+        "public.app_session_revoke_all_operations",
+        "public.auth01_guard_session_persistence"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011061344",
+      "file": "supabase/migrations/20261011061344_class_listing_single_canonical_tuition_phase1.sql",
+      "sha256": "59d03213e4252889e358e9df167a22e2718480638890d37071857c48ea06d2e2",
+      "functions": [
+        "public.guard_class_listing_price_immutable",
+        "public.guard_class_listing_price_truncate"
+      ],
+      "dependencies": [
+        "public.class_listing_prices",
+        "public.class_posts",
+        "public.tutor_offerings",
+        "public.guard_class_listing_price_immutable",
+        "public.guard_class_listing_price_truncate"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011062123",
+      "file": "supabase/migrations/20261011062123_creator_decides_immutable_class_tuition_v2.sql",
+      "sha256": "e75e6e05143ef6902e6e3cb72d9ce4888118b28765f0c39a0737a7f0c450fead",
+      "functions": [
+        "public.enforce_creator_class_price",
+        "public.require_tutor_class_price_on_publish",
+        "public.enforce_fixed_class_application_fee",
+        "public.enforce_fixed_commercial_offer_fee",
+        "public.enforce_fixed_request_fee"
+      ],
+      "dependencies": [
+        "public.enforce_creator_class_price",
+        "public.class_listing_prices",
+        "public.require_tutor_class_price_on_publish",
+        "public.enforce_fixed_class_application_fee",
+        "public.enforce_fixed_commercial_offer_fee",
+        "public.enforce_fixed_request_fee"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011062143",
+      "file": "supabase/migrations/20261011062143_class_creator_fee_source_precedence_fix.sql",
+      "sha256": "0d390e1007648ca11b5a2c65624d9792960b3b850826f81c2f1f80e2a39c9e7c",
+      "functions": [
+        "public.enforce_fixed_commercial_offer_fee",
+        "public.enforce_fixed_request_fee"
+      ],
+      "dependencies": [
+        "public.enforce_fixed_commercial_offer_fee",
+        "public.enforce_fixed_request_fee"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011063202",
+      "file": "supabase/migrations/20261011063202_creator_owned_class_tuition_hardening.sql",
+      "sha256": "e47b3f2e3775204dabf579acbe9f51005f17f6baf143cea11203cfd62d257dd2",
+      "functions": [
+        "public.guard_retired_subject_tuition",
+        "public.guard_tutor_class_owner",
+        "public.validate_creator_price_insert",
+        "public.require_tutor_class_price_on_publish",
+        "public.guard_class_price_snapshots",
+        "public.guard_lesson_price_snapshot"
+      ],
+      "dependencies": [
+        "public.guard_retired_subject_tuition",
+        "public.guard_tutor_class_owner",
+        "public.validate_creator_price_insert",
+        "public.require_tutor_class_price_on_publish",
+        "public.guard_class_price_snapshots",
+        "public.guard_lesson_price_snapshot"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011115607",
+      "file": "supabase/migrations/20261011115607_auth02_trusted_session_admission.sql",
+      "sha256": "c2ea1658cd33c5dbdd08e21de368721a0c34393ddfebe1722730496313615668",
+      "functions": [
+        "public.auth02_session_admission"
+      ],
+      "dependencies": [
+        "public.auth02_session_admission",
+        "public.app_session_user_barriers",
+        "public.app_session_bindings"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011150647",
+      "file": "supabase/migrations/20261011150647_auth02_backend_role_hardening.sql",
+      "sha256": "bc68e00490f3f15f5acc8bf8f547ac75b714682d9b379261d6c4a3a863d74e0b",
+      "functions": [],
+      "dependencies": [
+        "public.class_schedule_fits_tutor_availability_v3",
+        "public.auth02_session_admission"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011150938",
+      "file": "supabase/migrations/20261011150938_idv01_identity_sessions.sql",
+      "sha256": "97ba8b1ec9dac8e01a71fd6629312501551dcf917f0b9e6b4df8e80afc04f731",
+      "functions": [],
+      "dependencies": [
+        "public.identity_verification_sessions",
+        "public.users",
+        "public.identity_verification_start_operations",
+        "public.identity_verification_evidence_receipts"
+      ],
+      "kycSpecific": true
+    },
+    {
+      "version": "20261011154226",
+      "file": "supabase/migrations/20261011154226_idv01_backend_integration.sql",
+      "sha256": "56e3fbbbbb487caad76635554f0c7621cbc60d2afd2142857eea7fc2f08f7425",
+      "functions": [],
+      "dependencies": [],
+      "kycSpecific": true
+    },
+    {
+      "version": "20261011164730",
+      "file": "supabase/migrations/20261011164730_auth02_session_lookup.sql",
+      "sha256": "25a68127fa8009bebaa0741139f1f00b61443473639c4de1b30278bbb6548b5a",
+      "functions": [
+        "public.auth02_session_lookup"
+      ],
+      "dependencies": [
+        "public.auth02_session_lookup"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261011220316",
+      "file": "supabase/migrations/20261011220316_core_api_v1_provisioning_profiles.sql",
+      "sha256": "4cf02934f0b7731cd5d0dcd36575a84904f3ddfb86a61fab2335cfde112cf135",
+      "functions": [
+        "tnm_private.registration_contact_matches",
+        "public.validate_user_profile_identity_v3"
+      ],
+      "dependencies": [
+        "tnm_private.registration_contact_matches",
+        "public.validate_user_profile_identity_v3",
+        "public.core_api_mutation_receipts",
+        "public.users"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261012161615",
+      "file": "supabase/migrations/20261012161615_production_auth_learner_tutor_lifecycle.sql",
+      "sha256": "3beb36c81931178386452e7f6e9845352293efdb0babee5ff70b557f6cbfd09e",
+      "functions": [
+        "tnm_private.lock_review_lesson",
+        "tnm_private.api_rate_limit_increment"
+      ],
+      "dependencies": [
+        "tnm_private.lock_review_lesson",
+        "tnm_private.api_rate_limit_buckets",
+        "tnm_private.api_rate_limit_increment"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261012222944",
+      "file": "supabase/migrations/20261012222944_phase12_offerings_conversations_lessons.sql",
+      "sha256": "c30d1c637a5d21aadc410bed10c6625e0533f62c018e413c9e43856a5bb1e164",
+      "functions": [
+        "tnm_private.phase12_guard_offering",
+        "tnm_private.phase12_guard_offer_exit",
+        "tnm_private.phase12_guard_note",
+        "tnm_private.phase12_guard_completion"
+      ],
+      "dependencies": [
+        "tnm_private.phase12_guard_offering",
+        "public.users",
+        "public.conversations",
+        "tnm_private.phase12_guard_offer_exit",
+        "tnm_private.phase12_guard_note",
+        "tnm_private.phase12_guard_completion"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261013170223",
+      "file": "supabase/migrations/20261013170223_production_api_d07_remediation.sql",
+      "sha256": "4a7a93e02b85f3ec3a48835bf1ee586e7449feb69c767d7e61966b9823a946ac",
+      "functions": [
+        "public.validate_tutor_availability_duration_v3",
+        "public.validate_request_schedule_source_v3",
+        "public.validate_confirmed_schedule_slot_v3",
+        "public.reconcile_pending_schedule_after_availability_change_v3",
+        "public.validate_lesson_request_attributes",
+        "tnm_private.d07_offer_slot_source",
+        "tnm_private.d07_lesson_levels",
+        "tnm_private.d07_guard_request_level"
+      ],
+      "dependencies": [
+        "public.validate_tutor_availability_duration_v3",
+        "public.tutor_availability_slots",
+        "public.offer_session_slots",
+        "public.validate_request_schedule_source_v3",
+        "public.validate_confirmed_schedule_slot_v3",
+        "public.class_schedule_fits_tutor_availability_v3",
+        "public.reconcile_pending_schedule_after_availability_change_v3",
+        "public.validate_lesson_request_attributes",
+        "tnm_private.d07_offer_slot_source",
+        "tnm_private.d07_lesson_levels",
+        "tnm_private.d07_guard_request_level"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261015104911",
+      "file": "supabase/migrations/20261015104911_persistent_fixture_guard_short_circuit.sql",
+      "sha256": "77f08ed473d6dc1bcdf11bdc6542f6764f9d5a5831bbdd303a626072d42750cc",
+      "functions": [
+        "public.validate_class_post_dependent_owner_v3"
+      ],
+      "dependencies": [
+        "public.validate_class_post_dependent_owner_v3"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261016184951",
+      "file": "supabase/migrations/20261016184951_super_admin_management_v1.sql",
+      "sha256": "358e9399e044166d0831a2396026422391893ebb8f5c941c623a7f829d448931",
+      "functions": [
+        "tnm_private.assert_super_admin_actor",
+        "tnm_private.super_admin_set_status",
+        "tnm_private.super_admin_create_invited"
+      ],
+      "dependencies": [
+        "public.users",
+        "tnm_private.assert_super_admin_actor",
+        "tnm_private.super_admin_set_status",
+        "public.audit_logs",
+        "tnm_private.super_admin_create_invited"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261016204438",
+      "file": "supabase/migrations/20261016204438_super_admin_direct_registration_v1.sql",
+      "sha256": "60d83ccf29e1ac956fe8ddd68d7d3c5ad7e9dad0237231a0eacbae3ad055cc4f",
+      "functions": [
+        "tnm_private.super_admin_create_registered"
+      ],
+      "dependencies": [
+        "tnm_private.super_admin_create_registered",
+        "tnm_private.assert_super_admin_actor",
+        "public.users",
+        "public.audit_logs",
+        "tnm_private.super_admin_create_invited"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261016205759",
+      "file": "supabase/migrations/20261016205759_admin_user_status_audited_v1.sql",
+      "sha256": "c447667bce431b6242f963ad05cb6fac0ebd3323e736ebd01a03b249311875ff",
+      "functions": [
+        "tnm_private.admin_set_user_status"
+      ],
+      "dependencies": [
+        "tnm_private.admin_set_user_status",
+        "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017125303",
+      "file": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+      "sha256": "396be1d17c306f488b9ac274295e2ac2a0e7d92fe29f4dcd50f69efbf7ba541b",
+      "functions": [
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.wallet_sandbox_post",
+        "tnm_private.wallet_sandbox_command",
+        "tnm_private.wallet_sandbox_event",
+        "tnm_private.wallet_sandbox_pending"
+      ],
+      "dependencies": [
+        "public.financial_accounts",
+        "tnm_private.wallet_sandbox_config",
+        "tnm_private.wallet_sandbox_users",
+        "public.users",
+        "tnm_private.wallet_sandbox_operations",
+        "public.lessons",
+        "public.ledger_transactions",
+        "tnm_private.wallet_sandbox_events",
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.wallet_sandbox_post",
+        "public.ledger_entries",
+        "tnm_private.wallet_sandbox_command",
+        "public.audit_logs",
+        "tnm_private.wallet_sandbox_event",
+        "tnm_private.wallet_sandbox_pending"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017130000",
+      "file": "supabase/migrations/20261017130000_admin_operations_review.sql",
+      "sha256": "94fb438cd66b3be37b1beab7bdfd8bbd03470b5edec99113fbd2547764e3ca86",
+      "functions": [
+        "tnm_private.admin_actor_ready",
+        "tnm_private.admin_identity_metadata",
+        "tnm_private.admin_audit_history",
+        "tnm_private.admin_review_tutor",
+        "tnm_private.admin_reject_identity",
+        "tnm_private.admin_update_report"
+      ],
+      "dependencies": [
+        "tnm_private.admin_actor_ready",
+        "tnm_private.admin_identity_metadata",
+        "tnm_private.admin_audit_history",
+        "tnm_private.admin_review_tutor",
+        "public.audit_logs",
+        "tnm_private.admin_reject_identity",
+        "tnm_private.admin_update_report"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017130410",
+      "file": "supabase/migrations/20261017130410_wallet_sandbox_receipts_and_audit.sql",
+      "sha256": "b11b14d6d1e42331ff4beff9ff2e13ec405f35509f9a2053ee1038509e700ae0",
+      "functions": [
+        "tnm_private.wallet_sandbox_command"
+      ],
+      "dependencies": [
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.wallet_sandbox_command",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.wallet_sandbox_operations",
+        "tnm_private.wallet_sandbox_post",
+        "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017152422",
+      "file": "supabase/migrations/20261017152422_lesson_confirmation_security_lock.sql",
+      "sha256": "d0478aa7225cd1b87f8ed23ae6bd931ac3b276e311fec624ffd4958dbdf410af",
+      "functions": [
+        "tnm_private.wallet_sandbox_command"
+      ],
+      "dependencies": [
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.wallet_sandbox_command",
+        "tnm_private.wallet_sandbox_legacy_command",
+        "tnm_private.wallet_sandbox_authorize"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017153417",
+      "file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "sha256": "529813a57e3f9b93d8dd65eb2560067357eb64daa01a5da6c9ecfad1cd1ea9f7",
+      "functions": [
+        "tnm_private.lesson_workflow_access",
+        "tnm_private.tutor_earnings",
+        "tnm_private.lesson_escrow_finalize",
+        "tnm_private.lesson_workflow",
+        "tnm_private.wallet_sandbox_command",
+        "tnm_private.wallet_sandbox_event"
+      ],
+      "dependencies": [
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.lesson_evidence",
+        "public.lessons",
+        "public.users",
+        "tnm_private.lesson_completions",
+        "tnm_private.lesson_completion_evidence",
+        "tnm_private.lesson_completion_assessments",
+        "tnm_private.lesson_disputes",
+        "tnm_private.lesson_dispute_evidence",
+        "tnm_private.lesson_dispute_decisions",
+        "tnm_private.tutor_earning_lots",
+        "tnm_private.wallet_sandbox_operations",
+        "public.ledger_transactions",
+        "tnm_private.payout_earning_allocations",
+        "tnm_private.lesson_workflow_access",
+        "tnm_private.tutor_earnings",
+        "tnm_private.lesson_escrow_finalize",
+        "tnm_private.wallet_sandbox_post",
+        "public.audit_logs",
+        "tnm_private.lesson_workflow",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.admin_actor_ready",
+        "tnm_private.wallet_sandbox_command",
+        "tnm_private.wallet_sandbox_legacy_command",
+        "tnm_private.wallet_sandbox_event",
+        "tnm_private.wallet_sandbox_legacy_event"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017154209",
+      "file": "supabase/migrations/20261017154209_lesson_evidence_audited_access.sql",
+      "sha256": "db98de935d11e9c0a9545d8e0fa2dc84548900c452dd5f595b0b886197578491",
+      "functions": [
+        "tnm_private.lesson_evidence_access",
+        "tnm_private.lesson_proof_immutable"
+      ],
+      "dependencies": [
+        "tnm_private.lesson_evidence_access",
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.lesson_workflow_access",
+        "public.audit_logs",
+        "tnm_private.lesson_proof_immutable"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017154926",
+      "file": "supabase/migrations/20261017154926_confirmed_earnings_history.sql",
+      "sha256": "991a332f754b4ba6442488f3f5745bc7e6a69f16a313ccc7320577819bb4ed6a",
+      "functions": [
+        "tnm_private.tutor_earning_history"
+      ],
+      "dependencies": [
+        "tnm_private.tutor_earning_history",
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.tutor_earnings"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017155319",
+      "file": "supabase/migrations/20261017155319_lesson_completion_escrow_visibility.sql",
+      "sha256": "e0df086d88cea75343cf97b2531ff8c48f7037159664e108a52bc6a00a2da423",
+      "functions": [
+        "tnm_private.lesson_completion_escrow"
+      ],
+      "dependencies": [
+        "tnm_private.lesson_completion_escrow",
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.lesson_workflow_access"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261017162146",
+      "file": "supabase/migrations/20261017162146_lesson_workflow_locked_revalidation.sql",
+      "sha256": "19ccd336dcccc416774ed3154232b7909710067b35481887dc5fee6430a76deb",
+      "functions": [
+        "tnm_private.lesson_submission_immutable"
+      ],
+      "dependencies": [
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.lesson_workflow",
+        "tnm_private.lesson_submission_immutable"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261018081009",
+      "file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+      "sha256": "4ac71a32cb48308bc68b9e4988a49fa6a95c7d3589c4f3d43c70abdcc59b0faf",
+      "functions": [
+        "tnm_private.request_tuition_slots",
+        "tnm_private.request_tuition_lock",
+        "tnm_private.request_tuition_valid",
+        "tnm_private.request_tuition_summary",
+        "tnm_private.request_tuition_balance",
+        "tnm_private.reserve_request_tuition",
+        "tnm_private.assert_request_tuition_reserved",
+        "tnm_private.request_tuition_held",
+        "tnm_private.bind_request_tuition",
+        "tnm_private.release_request_tuition",
+        "tnm_private.expire_request_tuition",
+        "tnm_private.expire_request_tuitions",
+        "tnm_private.guard_reserved_request_slots",
+        "tnm_private.guard_request_funding",
+        "tnm_private.release_terminal_request_tuition",
+        "tnm_private.check_request_tuition_commit",
+        "tnm_private.lesson_workflow_funded",
+        "tnm_private.lesson_workflow",
+        "tnm_private.wallet_sandbox_command"
+      ],
+      "dependencies": [
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.request_tuition_reservations",
+        "public.tutoring_requests",
+        "public.users",
+        "public.ledger_transactions",
+        "tnm_private.request_tuition_allocations",
+        "public.lessons",
+        "tnm_private.wallet_sandbox_operations",
+        "tnm_private.request_tuition_slots",
+        "tnm_private.request_tuition_lock",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.request_tuition_valid",
+        "tnm_private.request_tuition_summary",
+        "tnm_private.request_tuition_balance",
+        "tnm_private.reserve_request_tuition",
+        "tnm_private.assert_request_tuition_reserved",
+        "tnm_private.wallet_sandbox_post",
+        "public.audit_logs",
+        "tnm_private.request_tuition_held",
+        "tnm_private.bind_request_tuition",
+        "tnm_private.release_request_tuition",
+        "tnm_private.expire_request_tuition",
+        "tnm_private.expire_request_tuitions",
+        "tnm_private.guard_reserved_request_slots",
+        "tnm_private.guard_request_funding",
+        "tnm_private.release_terminal_request_tuition",
+        "tnm_private.check_request_tuition_commit",
+        "tnm_private.lesson_workflow_funded",
+        "tnm_private.lesson_workflow_access",
+        "tnm_private.lesson_workflow",
+        "tnm_private.lesson_workflow_before_tuition",
+        "tnm_private.wallet_sandbox_command",
+        "tnm_private.wallet_sandbox_before_tuition_command"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261018144152",
+      "file": "supabase/migrations/20261018144152_fix_tuition_allocation_record_shadowing.sql",
+      "sha256": "d0c0c4412d718c65b46d24dc1e10dd013ae413f9b6feedb54901bfb3d1542b38",
+      "functions": [
+        "tnm_private.bind_request_tuition"
+      ],
+      "dependencies": [
+        "tnm_private.bind_request_tuition",
+        "tnm_private.request_tuition_lock",
+        "tnm_private.assert_request_tuition_reserved",
+        "tnm_private.wallet_sandbox_operations",
+        "tnm_private.request_tuition_allocations",
+        "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261018222651",
+      "file": "supabase/migrations/20261018222651_staging_closeout_transaction_fault_guards.sql",
+      "sha256": "9bce914b3e54d95c320eb54c68928c4d822b64bcf09ccc12f7a2fec417fc4d6c",
+      "functions": [
+        "tnm_private.closeout_fault_guard"
+      ],
+      "dependencies": [
+        "tnm_private.closeout_fault_guard"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261018222959",
+      "file": "supabase/migrations/20261018222959_remove_staging_closeout_fault_guards.sql",
+      "sha256": "7aa6b2223b08beac180b101c9cc358218ac9f7bc9fcded24fdf78ebd4f03f356",
+      "functions": [],
+      "dependencies": [
+        "tnm_private.closeout_fault_guard"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020174739",
+      "file": "supabase/migrations/20261020174739_v3_completion_dispute_window.sql",
+      "sha256": "04cf8f1f439729eee8ff2b81ae198b16cb8288e2b6e87cc1a671c7415cc06dc6",
+      "functions": [
+        "tnm_private.class_teaching_ended_at",
+        "tnm_private.lesson_escrow_finalize",
+        "tnm_private.lesson_workflow",
+        "tnm_private.finalize_due_lesson_escrows",
+        "tnm_private.lesson_financial_window"
+      ],
+      "dependencies": [
+        "tnm_private.class_teaching_ended_at",
+        "tnm_private.lesson_escrow_finalize",
+        "tnm_private.lesson_escrow_finalize_before_v3",
+        "tnm_private.lesson_workflow",
+        "tnm_private.lesson_workflow_before_v3_window",
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.lesson_workflow_access",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.lesson_disputes",
+        "public.audit_logs",
+        "tnm_private.finalize_due_lesson_escrows",
+        "tnm_private.lesson_financial_window"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020174741",
+      "file": "supabase/migrations/20261020174741_v3_offering_schedule_proposals.sql",
+      "sha256": "314b7e1ec8f2876b6304ba5ec6c1ca6a72e9adff23e39f433685efde49afa126",
+      "functions": [
+        "tnm_private.set_offering_schedule",
+        "tnm_private.offering_schedule_public"
+      ],
+      "dependencies": [
+        "tnm_private.offering_schedule_proposals",
+        "public.tutor_offerings",
+        "tnm_private.set_offering_schedule",
+        "public.audit_logs",
+        "tnm_private.offering_schedule_public"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020174744",
+      "file": "supabase/migrations/20261020174744_saved_offerings_v3.sql",
+      "sha256": "aae79c7d09f7712390b343e5620d96d33f6ef40d133587ed92e44fafcd8f64d3",
+      "functions": [
+        "tnm_private.offering_bookmarks"
+      ],
+      "dependencies": [
+        "tnm_private.saved_offerings",
+        "public.users",
+        "public.tutor_offerings",
+        "tnm_private.offering_bookmarks"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020175141",
+      "file": "supabase/migrations/20261020175141_scheduling_v3_microbatches.sql",
+      "sha256": "4cfcba7590b2ee07b64e57d29f4800bf1415bc3b91830e9ebf9e6a993dfdbb6c",
+      "functions": [
+        "tnm_private.scheduling_receipt",
+        "tnm_private.enqueue_scheduling_candidate",
+        "tnm_private.scheduling_candidate_status",
+        "tnm_private.claim_scheduling_batch",
+        "tnm_private.assert_scheduling_lease",
+        "tnm_private.complete_scheduling_batch",
+        "tnm_private.retry_scheduling_batch"
+      ],
+      "dependencies": [
+        "tnm_private.scheduling_batches",
+        "public.tutor_profiles",
+        "tnm_private.scheduling_candidates",
+        "public.tutoring_requests",
+        "public.users",
+        "tnm_private.scheduling_receipt",
+        "tnm_private.enqueue_scheduling_candidate",
+        "tnm_private.request_tuition_lock",
+        "tnm_private.assert_request_tuition_reserved",
+        "tnm_private.scheduling_candidate_status",
+        "tnm_private.claim_scheduling_batch",
+        "tnm_private.assert_scheduling_lease",
+        "tnm_private.complete_scheduling_batch",
+        "tnm_private.retry_scheduling_batch"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020213228",
+      "file": "supabase/migrations/20261020213228_learner_tutor_schedule_attendance_and_class_metrics.sql",
+      "sha256": "adc5ceb199375ada4d7aa6379aeca0473159c46b58c90850a346b3c07ac11540",
+      "functions": [
+        "tnm_private.validate_lesson_attendance_event"
+      ],
+      "dependencies": [
+        "tnm_private.lesson_attendance_events",
+        "public.lessons",
+        "public.users",
+        "tnm_private.lesson_evidence",
+        "tnm_private.validate_lesson_attendance_event",
+        "tnm_private.lesson_proof_immutable",
+        "tnm_private.tutor_class_evaluations",
+        "public.tutoring_requests",
+        "tnm_private.tutor_class_warnings",
+        "public.ledger_transactions",
+        "tnm_private.tutor_rank_history",
+        "tnm_private.tutor_annual_reward_entitlements"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020214738",
+      "file": "supabase/migrations/20261020214738_api_spec_contract_alignment.sql",
+      "sha256": "7af73ab95628fa671e5d4519f9250e5c34cd0c19ac954fd47c3b221f8cd04e62",
+      "functions": [
+        "tnm_private.set_class_post_schedule",
+        "tnm_private.class_post_schedule_public",
+        "tnm_private.class_teaching_ended_at",
+        "tnm_private.held_lesson_escrow_valid",
+        "tnm_private.refund_cancelled_lesson_escrow",
+        "tnm_private.finalize_due_lesson_escrows",
+        "tnm_private.validate_lesson_attendance_event",
+        "tnm_private.lesson_workflow",
+        "tnm_private.lesson_evidence_access",
+        "tnm_private.lesson_attendance_summary",
+        "tnm_private.lesson_escrow_finalize"
+      ],
+      "dependencies": [
+        "tnm_private.class_post_schedule_proposals",
+        "public.class_posts",
+        "tnm_private.set_class_post_schedule",
+        "public.audit_logs",
+        "tnm_private.class_post_schedule_public",
+        "tnm_private.class_teaching_ended_at",
+        "tnm_private.held_lesson_escrow_valid",
+        "tnm_private.request_tuition_valid",
+        "tnm_private.refund_cancelled_lesson_escrow",
+        "tnm_private.wallet_sandbox_ready",
+        "tnm_private.wallet_sandbox_post",
+        "tnm_private.finalize_due_lesson_escrows",
+        "tnm_private.lesson_escrow_finalize",
+        "tnm_private.validate_lesson_attendance_event",
+        "tnm_private.lesson_workflow",
+        "tnm_private.lesson_workflow_before_spec_attendance",
+        "tnm_private.lesson_workflow_access",
+        "tnm_private.wallet_sandbox_authorize",
+        "tnm_private.lesson_workflow_funded",
+        "tnm_private.lesson_evidence",
+        "tnm_private.lesson_attendance_events",
+        "tnm_private.lesson_evidence_access",
+        "tnm_private.lesson_attendance_summary",
+        "tnm_private.lesson_escrow_finalize_before_v3"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261020224447",
+      "file": "supabase/migrations/20261020224447_scheduling_authoritative_batch_contract.sql",
+      "sha256": "3a6a4c95b01ee7e85e4427944c92eb743cd2796153d09f0803a0c4d427b6f1b2",
+      "functions": [
+        "tnm_private.scheduling_batch_snapshot",
+        "tnm_private.lock_scheduling_participants",
+        "tnm_private.weekly_proposal_matches",
+        "public.validate_request_schedule_source_v3",
+        "tnm_private.d07_offer_slot_source",
+        "public.validate_confirmed_schedule_slot_v3",
+        "tnm_private.validate_request_four_week_set",
+        "public.validate_class_application_schedule_v3",
+        "public.invalidate_overlapping_tutor_availability_v3",
+        "public.reconcile_pending_schedule_after_availability_change_v3",
+        "public.reconcile_class_applications_after_class_schedule_change_v3",
+        "public.mark_overlapping_pending_schedule_conflicts_v3",
+        "tnm_private.scheduling_candidate_status"
+      ],
+      "dependencies": [
+        "tnm_private.scheduling_batch_snapshot",
+        "tnm_private.assert_scheduling_lease",
+        "tnm_private.request_tuition_valid",
+        "tnm_private.lock_scheduling_participants",
+        "tnm_private.weekly_proposal_matches",
+        "public.validate_request_schedule_source_v3",
+        "tnm_private.d07_offer_slot_source",
+        "public.validate_confirmed_schedule_slot_v3",
+        "tnm_private.assert_request_tuition_reserved",
+        "tnm_private.validate_request_four_week_set",
+        "public.validate_class_application_schedule_v3",
+        "public.invalidate_overlapping_tutor_availability_v3",
+        "public.reconcile_pending_schedule_after_availability_change_v3",
+        "public.reconcile_class_applications_after_class_schedule_change_v3",
+        "public.mark_overlapping_pending_schedule_conflicts_v3",
+        "tnm_private.scheduling_candidate_status",
+        "tnm_private.scheduling_receipt"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261021120000",
+      "file": "supabase/migrations/20261021120000_authenticated_appeals_api.sql",
+      "sha256": "149fff2b938be13eee30f5288b70f8b83c2c985b7f8ab7cf353950aa78ffd33b",
+      "functions": [
+        "tnm_private.appeal_actor_ready"
+      ],
+      "dependencies": [
+        "tnm_private.appeal_actor_ready"
+      ],
+      "kycSpecific": false
+    }
+  ]
+}

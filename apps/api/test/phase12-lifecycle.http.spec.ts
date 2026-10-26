@@ -18,7 +18,7 @@ describe('Phase 1–2 conversation, invitation and private-note HTTP contracts',
   let complete:MockInstance<CompletionService['command']>;
   let terminate:MockInstance<MessagingService['terminateInvitation']>;
   const startInput=()=>({operationId:randomUUID(),counterpartyUserId:OTHER_ID});
-  const inviteInput=()=>({operationId:randomUUID(),offeringId:OTHER_ID,format:'online',availabilitySlotIds:[OTHER_ID]});
+  const inviteInput=()=>({operationId:randomUUID(),offeringId:OTHER_ID,format:'online',scheduleSlotIds:[OTHER_ID]});
   const noteInput=()=>({operationId:randomUUID(),privateNote:'Private tutor observation',expectedRevision:'0'});
   const call=(method:'post'|'patch'|'get',path:string,input?:object)=>{
     const req=request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization','Bearer valid');
@@ -92,7 +92,7 @@ describe('Phase 1–2 conversation, invitation and private-note HTTP contracts',
     {operationId:randomUUID(),format:'online',feePerSessionMinor:'1'},
     {operationId:randomUUID(),format:'online',sourceMessageId:OTHER_ID},
     {operationId:randomUUID(),format:'online',learnerId:OTHER_ID},
-    {operationId:randomUUID(),format:'online',availabilitySlotIds:[OTHER_ID,OTHER_ID]},
+    {operationId:randomUUID(),format:'online',scheduleSlotIds:[OTHER_ID,OTHER_ID]},
     {operationId:randomUUID(),format:'negotiated'},
   ])('rejects invitation negotiation or forged source %j',async input=>{
     await call('post',`conversations/${OTHER_ID}/invitations`,input).expect(400);expect(invite).not.toHaveBeenCalled();

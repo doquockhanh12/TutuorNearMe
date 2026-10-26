@@ -48,7 +48,7 @@ try {
   for(const [path,item] of Object.entries(document.paths))for(const method of ['get','post','put','patch','delete']) {
     const operation=item[method];if(!operation)continue;operations++;
     const [controllerName,handlerName]=operation.operationId.split('_');
-    const controller=controllers.get(controllerName),handler=controller?.prototype[handlerName];
+    const controller=controllers.get(controllerName),handler=controller?.prototype[handlerName.replace(/\[\d+\]$/,'')];
     const roles=handler&&(Reflect.getMetadata(ROLES_KEY,handler)??Reflect.getMetadata(ROLES_KEY,controller));
     if(roles)operation['x-roles']=roles;
     const unsafe=method!=='get';
@@ -75,20 +75,26 @@ try {
       delete operation.responses['201'];delete operation.responses['200'];
     }
     if(path==='/api/requests/{requestId}/fund')operation.description+='\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result.';
-    if(operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')operation.description+='\nRequires operationId UUIDv4 and paymentConsent=true. Entire tuition reservation, lesson creation, exact escrow attribution and acceptance commit atomically. No confirmed booking is committed without full funding.';
+    if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.description+='\nHERE road estimates travel from Tutor base to the session-owned Learner default address (Offering search) or the Class Post address (Tutor marketplace only). maxDistanceKm=0.1..200 and sort=distance_asc filter/sort before pagination. Online listings are exempt from radius. Missing coordinates remain null; provider failures never become zero distances. At most200 candidates after SQL prefilter; broader requests return422 DISTANCE_SEARCH_TOO_BROAD. No residential address or private coordinates in search responses. No provider request before user search submission.';
+    if(operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')operation.description+='\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.';
     if(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes'))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
     operation.responses??={};
     if(operation.operationId==='TutorsController_patchOwnSubject') {
       delete operation.responses['200'];
       operation.description+='\n\nLegacy subject relation has no editable fields. Owned empty PATCH returns 400 EMPTY_TUTOR_SUBJECT_UPDATE; tuition/duration belong to offerings. Unknown subject returns 404.';
     }
-    if(path.includes('availability') || path==='/api/requests' || path.includes('/applications')) {
-      operation.description+='\n\nD-07: one Tutor pool of arbitrary positive availability intervals. Tutor-created lessons start at selected whole slot start and last offering duration; entire original slot is invalidated on acceptance, with no automatic leftover. Learner class intervals require containment, preserve exact creator times/fee and consume nothing on application. Availability warnings are returned for Tutor review; outside-availability policy remains unresolved.';
+    if(path.includes('availability')) {
+      operation.deprecated=true;operation.description+='\nGlobal Tutor availability is retired (410). Each Offering owns independent recurring proposals; only confirmed lessons occupy the official timetable.';
+      delete operation.responses['200'];delete operation.responses['201'];
+      operation.responses['410']={description:'Global availability retired; use Offering schedules'};
     }
-    for(const status of [400,401,403,404,409,413,429,500,502,503])operation.responses[status]={description:`Safe API error ${status}`,
+    if(path==='/api/requests' || path.includes('/applications') || path.includes('/offerings') || path==='/api/classes')operation.description+='\nWeekly proposals are independent of official lessons. The server expands exactly four consecutive weekly occurrences. Acceptance requires all tuition funded and a durable per-Tutor 1000 ms batch; every Tutor/Learner commitment is revalidated before atomic confirmation. Missing trusted routing fails closed.';
+    if(path.includes('/attendance'))operation.description+='\nIn-person Tutor attendance only: private validated PNG, location/accuracy, server timestamp and full held escrow. Capture may remain review_required; it is not automatic verification or settlement. Summaries omit private coordinates.';
+    for(const status of [400,401,403,404,409,410,413,429,500,502,503])operation.responses[status]={description:`Safe API error ${status}`,
       content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
+    if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.responses[422]={description:'Distance candidate set exceeds the safe search bound; refine filters',content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if(path==='/api/classes'&&method==='post')operation.requestBody={required:true,content:{'application/json':{
-      schema:{oneOf:[{$ref:'#/components/schemas/CreateClassDto'},{$ref:'#/components/schemas/CreateOfferingDto'}]}
+      schema:{$ref:'#/components/schemas/CreateClassDto'}
     }}};
     if(path.endsWith('/content')&&path.includes('/evidence/'))operation.requestBody={required:true,content:{'multipart/form-data':{schema:{type:'object',required:['file'],additionalProperties:false,properties:{file:{type:'string',format:'binary',description:'RGB/RGBA non-interlaced PNG, at most 5 MiB and 4 million pixels; actual bytes validated.'}}}}}};
   }
@@ -105,6 +111,6 @@ try {
     rows.push(`| \`${method.toUpperCase()} ${path}\` | \`${operation.operationId}\` | ${(operation['x-roles']||[]).join(', ')||'See controller/guards'} | Source contract only; runtime evidence recorded separately |`);
   }
   writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
-    `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Current pre-match funding implementation and pending database gates: [P0/P1 report](PRE_MATCH_FUNDING_IMPLEMENTATION_REPORT.md). Historical evidence: [Wallet Staging completion report](WALLET_STAGING_COMPLETION_REPORT.md) and [Admin Staging report](ADMIN_WALLET_STAGING_REPORT_2026-10-17.md). Other modules were not reverified by those smoke runs.\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
+    `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
   console.log(`OpenAPI exported: ${operations} operations, ${Object.keys(document.components.schemas).length} schemas; ${fileURLToPath(output)}`);
 } finally {await app.close();}

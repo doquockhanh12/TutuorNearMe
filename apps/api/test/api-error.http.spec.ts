@@ -14,6 +14,7 @@ class ErrorsController {
   } }; }
   @Get('password') password() { throw new BadRequestException({ code: 'INVALID_NEW_PASSWORD', message: 'New password does not meet the password requirements' }); }
   @Get('cleanup') cleanup() { throw new ServiceUnavailableException({code:'AUTH_SESSION_CLEANUP_UNCONFIRMED',message:'private-value-canary'}); }
+  @Get('nfc/:code') nfc(@Param('code') code: string) { throw new ServiceUnavailableException({ code, message: 'private-certificate-path-canary', sealed: 'private-proof-canary' }); }
   @Get('cleanup-state') cleanupState() { throw new ServiceUnavailableException({ code: 'AUTH_SESSION_CLEANUP_UNCONFIRMED',
     passwordUpdate: 'not_started', operationErrorCode: 'AUTH_SESSION_VALIDATION_UNAVAILABLE',
     sessionCleanup: { local: 'not_confirmed', upstream: 'confirmed' }, token: 'private-canary' },
@@ -64,6 +65,11 @@ describe('Safe unified API errors over HTTP',()=>{
     const result=await request(app.getHttpServer()).get('/errors/password').expect(400);
     expect(result.body).toMatchObject({statusCode:400,error:'Bad Request',code:'INVALID_NEW_PASSWORD'});
     expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+  it.each(['KYC_NFC_TRUST_NOT_CONFIGURED','KYC_NFC_VERIFIER_UNAVAILABLE','KYC_NFC_VERIFIER_TIMEOUT','KYC_NFC_VERIFIER_BUSY','KYC_NFC_STORAGE_INTEGRITY'])('exposes safe NFC classification %s without private evidence', async code => {
+    const result = await request(app.getHttpServer()).get('/errors/nfc/' + code).expect(503);
+    expect(result.body.code).toBe(code); expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(JSON.stringify(result.body)).not.toMatch(/canary|certificate-path|sealed/);
   });
   it('exposes the allowlisted provisioning reconciliation contract without arbitrary 5xx details', async () => {
     const result = await request(app.getHttpServer()).get('/errors/provisioning-reconciliation').expect(503);

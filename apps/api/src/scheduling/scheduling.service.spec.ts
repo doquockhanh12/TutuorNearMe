@@ -95,7 +95,7 @@ describe('durable microbatch worker boundary', () => {
     const { service, processor, prisma } = harness();
     processor.prepare = vi.fn(() => new Promise<Awaited<ReturnType<SchedulingProcessor['prepare']>>>(() => {}));
     const work = service.drainOne(processor);
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(20_000);
     await work;
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(prisma.$executeRaw).toHaveBeenCalled();

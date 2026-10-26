@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Settings,
   Scale,
+  Plus,
   HelpCircle,
   X,
   LogOut,
@@ -20,6 +21,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 
 const navigation = [
   { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
+  { label: 'Đăng tin tìm lớp', icon: Plus, to: '/tutor/post-class' },
   { label: 'Yêu cầu học', icon: ClipboardList, to: '/tutor/requests' },
   { label: 'Lớp dạy', icon: ClipboardList, to: '/tutor/classes' },
   { label: 'Lịch dạy học', icon: CalendarDays, to: '/tutor/timetable' },

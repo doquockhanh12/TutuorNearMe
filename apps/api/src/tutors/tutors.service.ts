@@ -3,11 +3,13 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  GoneException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { HereLocationService } from '../common/here-location.service.js';
 import type { UpdateTutorProfileDto } from './dto/update-tutor-profile.dto.js';
 import type {
   CreateTutorSubjectDto,
@@ -16,7 +18,7 @@ import type {
 
 @Injectable()
 export class TutorsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly here: HereLocationService) {}
 
   private async lockOwnTutor(tx: Prisma.TransactionClient, userId: string) {
     const users = await tx.$queryRaw<Array<{ role: string; status: string }>>`
@@ -107,341 +109,17 @@ export class TutorsService {
     };
   }
 
-  async getOwnAvailability(
-    userId: string,
-    from: Date,
-    to: Date,
-  ) {
-    const tutor = await this.prisma.tutor_profiles.findUnique({
-      where: { user_id: userId },
-      select: {
-        id: true,
-        availability_revision: true,
-      },
-    });
-
-    if (!tutor) {
-      throw new NotFoundException('Tutor profile not found');
-    }
-
-    const slots = await this.prisma.tutor_availability_slots.findMany({
-      where: {
-        tutor_id: tutor.id,
-        starts_at: { lt: to },
-        ends_at: { gt: from },
-      },
-      select: {
-        id: true,
-        starts_at: true,
-        ends_at: true,
-        status: true,
-        session_minutes_snapshot: true,
-        invalidated_at: true,
-        invalidated_reason: true,
-      },
-      orderBy: [
-        { starts_at: 'asc' },
-        { id: 'asc' },
-      ],
-    });
-
-    return {
-      availability_revision:
-        tutor.availability_revision.toString(),
-      slots,
-    };
+  async getOwnAvailability(_userId: string, _from: Date, _to: Date) {
+    throw new GoneException({ code: 'GLOBAL_AVAILABILITY_REMOVED', message: 'Configure each offering schedule independently' });
   }
-  
-  async updateOwnAvailability(
-    userId: string,
-    input: {
-      expectedRevision: string;
-      from: string;
-      to: string;
-      slots: Array<{
-        startsAt: string;
-        endsAt: string;
-      }>;
-    },
-  ) {
-    const from = new Date(input.from);
-    const to = new Date(input.to);
-    const now = new Date();
 
-    if (
-      !Number.isFinite(from.getTime()) ||
-      !Number.isFinite(to.getTime()) ||
-      from >= to ||
-      to.getTime() - from.getTime() > 31 * 86400000
-    ) {
-      throw new BadRequestException({
-        code: 'INVALID_AVAILABILITY_RANGE',
-        message: 'Invalid availability date range',
-      });
-    }
-
-    if (input.slots.length > 200) {
-      throw new BadRequestException({
-        code: 'TOO_MANY_AVAILABILITY_SLOTS',
-        message: 'Maximum 200 slots per update',
-      });
-    }
-
-    if (!/^(0|[1-9]\d{0,18})$/.test(input.expectedRevision) || BigInt(input.expectedRevision) > 9223372036854775807n) {
-      throw new BadRequestException({ code: 'INVALID_AVAILABILITY_REVISION' });
-    }
-    const expectedRevision = BigInt(input.expectedRevision);
-
-    const requested = input.slots
-      .map((slot) => ({
-        starts_at: new Date(slot.startsAt),
-        ends_at: new Date(slot.endsAt),
-      }))
-      .sort(
-        (a, b) =>
-          a.starts_at.getTime() - b.starts_at.getTime(),
-      );
-
-    for (let i = 0; i < requested.length; i++) {
-      const slot = requested[i];
-
-      if (
-        !Number.isFinite(slot.starts_at.getTime()) ||
-        !Number.isFinite(slot.ends_at.getTime()) ||
-        slot.starts_at < from ||
-        slot.ends_at > to ||
-        slot.starts_at < now ||
-        slot.starts_at >= slot.ends_at
-      ) {
-        throw new BadRequestException({
-          code: 'INVALID_AVAILABILITY_SLOT',
-          message: 'Invalid or out-of-range slot',
-        });
-      }
-
-      if (
-        i > 0 &&
-        requested[i - 1].ends_at > slot.starts_at
-      ) {
-        throw new BadRequestException({
-          code: 'OVERLAPPING_AVAILABILITY_SLOTS',
-          message: 'Submitted availability slots overlap',
-        });
-      }
-    }
-
-    return this.prisma.$transaction(
-      async (tx) => {
-        // Serialize edits to this tutor's availability.
-        // Booking operations must acquire the same lock.
-        await this.lockOwnTutor(tx, userId);
-
-        const tutor = await tx.tutor_profiles.findUniqueOrThrow({
-          where: { user_id: userId },
-          select: {
-            id: true,
-            availability_revision: true,
-          },
-        });
-
-        if (
-          tutor.availability_revision !== expectedRevision
-        ) {
-          throw new ConflictException({
-            code: 'AVAILABILITY_REVISION_CONFLICT',
-            message: 'Availability changed; reload and retry',
-          });
-        }
-
-        const existing = await tx.tutor_availability_slots.findMany({
-          where: {
-            tutor_id: tutor.id,
-            status: 'available',
-            starts_at: { lt: to },
-            ends_at: { gt: from },
-          },
-          select: {
-            id: true,
-            starts_at: true,
-            ends_at: true,
-          },
-        });
-
-        // Prevent changes to availability partly outside
-        // the replacement range.
-        if (
-          existing.some(
-            (slot) =>
-              slot.starts_at < from ||
-              slot.ends_at > to,
-          )
-        ) {
-          throw new ConflictException({
-            code: 'AVAILABILITY_BOUNDARY_CONFLICT',
-            message:
-              'An existing slot crosses the update boundary',
-          });
-        }
-
-        // Exact unchanged intervals keep their IDs: pending requests and invitations
-        // reference the original whole slot, not just its lesson-length prefix.
-        const key = (slot: { starts_at: Date; ends_at: Date }) =>
-          `${slot.starts_at.getTime()}:${slot.ends_at.getTime()}`;
-        const requestedKeys = new Set(requested.map(key));
-        const existingKeys = new Set(existing.map(key));
-        const removed = existing.filter((slot) => !requestedKeys.has(key(slot)));
-        const added = requested.filter((slot) => !existingKeys.has(key(slot)));
-
-        // Applications do not reserve availability (D-07). The database reconciles
-        // submitted applications whose coverage is lost; selected history is not
-        // a reservation either. Confirmed lessons are protected independently below.
-        if (removed.length > 0) {
-          const affected = JSON.stringify(removed.map((slot) => ({
-            id: slot.id,
-            starts_at: slot.starts_at.toISOString(),
-            ends_at: slot.ends_at.toISOString(),
-          })));
-          const dependencies = await tx.$queryRaw<
-            Array<{ has_pending_request: boolean; has_pending_offer: boolean }>
-          >`
-            WITH affected AS (
-              SELECT * FROM jsonb_to_recordset(${affected}::jsonb)
-                AS slot(id uuid, starts_at timestamptz, ends_at timestamptz)
-            )
-            SELECT
-              EXISTS (
-                SELECT 1
-                FROM public.tutoring_requests tr
-                JOIN public.request_schedule_slots rss ON rss.request_id = tr.id
-                LEFT JOIN public.offer_session_slots oss
-                  ON oss.id = rss.source_offer_session_slot_id
-                JOIN affected a ON (
-                  a.id = rss.source_tutor_availability_slot_id
-                  OR a.id = oss.source_tutor_availability_slot_id
-                  OR (rss.source_tutor_availability_slot_id IS NULL
-                    AND oss.source_tutor_availability_slot_id IS NULL
-                    AND rss.starts_at < a.ends_at AND rss.ends_at > a.starts_at)
-                )
-                WHERE tr.tutor_id = ${tutor.id}::uuid AND tr.status = 'pending'
-              ) AS has_pending_request,
-              EXISTS (
-                SELECT 1
-                FROM public.commercial_offers co
-                JOIN public.offer_session_slots oss ON oss.offer_id = co.id
-                JOIN affected a ON (
-                  a.id = oss.source_tutor_availability_slot_id
-                  OR (oss.source_tutor_availability_slot_id IS NULL
-                    AND oss.starts_at < a.ends_at AND oss.ends_at > a.starts_at)
-                )
-                WHERE co.tutor_user_id = ${userId}::uuid AND co.status = 'pending'
-                  AND (co.expires_at IS NULL OR co.expires_at > clock_timestamp())
-              ) AS has_pending_offer
-          `;
-
-          if (dependencies[0]?.has_pending_request || dependencies[0]?.has_pending_offer) {
-            throw new ConflictException({
-              code: 'AVAILABILITY_HAS_ACTIVE_DEPENDENCIES',
-              message: 'An active request or invitation depends on a changed slot',
-            });
-          }
-        }
-
-        // Do not create availability over confirmed lessons.
-        const confirmed = requested.length > 0 ? await tx.confirmed_schedule_slots.findFirst({
-          where: {
-            tutor_id: tutor.id,
-            status: 'confirmed',
-            OR: requested.map((slot) => ({
-              starts_at: { lt: slot.ends_at },
-              ends_at: { gt: slot.starts_at },
-            })),
-          },
-          select: { id: true },
-        }) : null;
-
-        if (confirmed) {
-          throw new ConflictException({
-            code: 'CONFIRMED_SCHEDULE_CONFLICT',
-            message: 'A confirmed lesson overlaps the submitted slots',
-          });
-        }
-
-        // Waiting for participant locks may consume the remaining slot lead time.
-        if (requested.some((slot) => slot.starts_at.getTime() <= Date.now())) {
-          throw new ConflictException({
-            code: 'AVAILABILITY_SLOT_EXPIRED',
-            message: 'A submitted slot has started; reload before retrying',
-          });
-        }
-
-        // Preserve history: cancel old available slots;
-        // never delete confirmed/invalidated history.
-        if (removed.length > 0) {
-          const cancelled = await tx.tutor_availability_slots.updateMany({
-            where: {
-              id: { in: removed.map((slot) => slot.id) },
-              tutor_id: tutor.id,
-              status: 'available',
-            },
-            data: { status: 'cancelled' },
-          });
-          if (cancelled.count !== removed.length) {
-            throw new ConflictException({ code: 'AVAILABILITY_REVISION_CONFLICT', message: 'Availability changed; reload and retry' });
-          }
-        }
-
-        if (added.length > 0) {
-          await tx.tutor_availability_slots.createMany({
-            data: added.map((slot) => ({
-              tutor_id: tutor.id,
-              starts_at: slot.starts_at,
-              ends_at: slot.ends_at,
-              status: 'available',
-            })),
-          });
-        }
-
-        // Database trigger increments revision for each
-        // availability mutation. Read the final value.
-        const updated = await tx.tutor_profiles.findUniqueOrThrow({
-          where: { id: tutor.id },
-          select: { availability_revision: true },
-        });
-
-        const slots = await tx.tutor_availability_slots.findMany({
-          where: {
-            tutor_id: tutor.id,
-            starts_at: { lt: to },
-            ends_at: { gt: from },
-          },
-          select: {
-            id: true,
-            starts_at: true,
-            ends_at: true,
-            status: true,
-            session_minutes_snapshot: true,
-            invalidated_at: true,
-            invalidated_reason: true,
-          },
-          orderBy: [
-            { starts_at: 'asc' },
-            { id: 'asc' },
-          ],
-        });
-
-        return {
-          availability_revision:
-            updated.availability_revision.toString(),
-          slots,
-        };
-      },
-      {
-        timeout: 10000,
-        maxWait: 5000,
-      },
-    );
+  async updateOwnAvailability(_userId: string, _input: {
+    expectedRevision: string; from: string; to: string;
+    slots: Array<{ startsAt: string; endsAt: string }>;
+  }) {
+    throw new GoneException({ code: 'GLOBAL_AVAILABILITY_REMOVED', message: 'Configure each offering schedule independently' });
   }
-  
+
   async updateOwnProfile(
     userId: string,
     input: UpdateTutorProfileDto,
@@ -458,7 +136,7 @@ export class TutorsService {
       ...(input.sessionMinutes !== undefined ? { session_minutes: input.sessionMinutes } : {}),
       ...(input.experienceMonths !== undefined ? { experience_months: input.experienceMonths } : {}),
     };
-    const addressLine = input.addressLine?.trim();
+    const addressLine = input.addressLine?.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 
     const requestedLegalName = input.requestedLegalName
       ?.replace(/\s+/g, ' ')
@@ -529,6 +207,8 @@ export class TutorsService {
       }
     }
 
+    if (addressLine !== undefined && !await this.prisma.tutor_profiles.findFirst({ where: { user_id: userId, users_tutor_profiles_user_idTousers: { role: 'tutor', status: 'active' } }, select: { id: true } })) throw new ForbiddenException('Account is restricted');
+    const geocode = addressLine !== undefined ? await this.here.geocode(addressLine) : null;
     return this.prisma.$transaction(
       async (tx) => {
         const tutorId = await this.lockOwnTutor(tx, userId);
@@ -671,6 +351,8 @@ export class TutorsService {
               user_id: userId,
               label: 'Home',
               address_line: addressLine,
+              latitude: geocode?.lat ?? null,
+              longitude: geocode?.lng ?? null,
             },
             select: {
               id: true,
@@ -752,6 +434,7 @@ export class TutorsService {
           ...(input.educationLevelIds !== undefined ? { educationLevelIds: input.educationLevelIds } : {}),
           dateOfBirth: effectiveDob,
           address,
+          ...(addressLine !== undefined ? { geocodingStatus: geocode ? 'resolved' : 'unresolved' } : {}),
           identityCorrection,
         };
       },

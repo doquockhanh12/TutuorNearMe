@@ -53,6 +53,6 @@ export default function LoginPage() {
       <p className="auth-form__foot">Tài khoản bị khóa hoặc cần giải trình? <Link to="/appeals">Gửi kháng cáo</Link></p>
       <div className="auth-divider"><span>Hoặc tiếp tục với</span></div><AuthProviderButtons onProvider={provider} onPhone={() => isApiMode() ? setError('Đăng nhập số điện thoại chưa được hỗ trợ trong môi trường API local.') : setPhoneOpen(true)} compact/>
       <p className="auth-form__foot">Chưa có tài khoản? <Link to={authPath('/register', redirect)}>Đăng ký người học</Link> · <Link to={authPath('/register?role=tutor', redirect)}>Đăng ký gia sư</Link></p>
-      {!isApiMode() && <p className="auth-demo-account">Demo: <b>minhanh</b>, <b>giabao</b> hoặc <b>admin</b> / <b>demo1234</b></p>}
+      {!isApiMode() && <p className="auth-demo-account">Demo: <b>minhanh</b>, <b>giabao</b>, <b>admin</b> hoặc <b>superadmin</b> / <b>demo1234</b></p>}
     </form></section><PhoneAuthModal open={phoneOpen} onClose={() => setPhoneOpen(false)} onVerified={phoneVerified}/></AuthFrame>;
 }

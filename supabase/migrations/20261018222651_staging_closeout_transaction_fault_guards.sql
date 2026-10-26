@@ -4,7 +4,7 @@ BEGIN;
 SET LOCAL lock_timeout='3s';
 SET LOCAL statement_timeout='15s';
 DO $$ BEGIN
- IF NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE project_ref='axluynjbepziayabjlnv' AND enabled)
+ IF NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE project_ref='gxplhjprdiomwdrmjwge' AND enabled)
  THEN RAISE EXCEPTION 'Designated Staging sandbox required'; END IF;
 END $$;
 CREATE FUNCTION tnm_private.closeout_fault_guard() RETURNS trigger
@@ -18,7 +18,7 @@ BEGIN
  v_request:=nullif(current_setting('tnm.closeout_request',true),'')::uuid;
  actor_id:=nullif(current_setting('tnm.actor_user_id',true),'')::uuid;
  IF actor_id IS NULL OR actor_id NOT IN('1771de63-1625-4a9e-9e20-6f968b706e87'::uuid,'4cb0c45a-4b1f-4dd1-af35-8213e3722af0'::uuid) OR
-   NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE project_ref='axluynjbepziayabjlnv' AND enabled) OR
+   NOT EXISTS(SELECT 1 FROM tnm_private.wallet_sandbox_config WHERE project_ref='gxplhjprdiomwdrmjwge' AND enabled) OR
    NOT EXISTS(SELECT 1 FROM public.tutoring_requests r JOIN public.tutor_profiles t ON t.id=r.tutor_id
     WHERE r.id=v_request AND r.learner_id='1771de63-1625-4a9e-9e20-6f968b706e87'::uuid
     AND t.user_id='4cb0c45a-4b1f-4dd1-af35-8213e3722af0'::uuid

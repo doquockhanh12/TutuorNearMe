@@ -22,7 +22,7 @@ describe('strict Tutor offering input', () => {
 
 describe('offering and class scheduling contracts', () => {
   const offering = { operationId: randomUUID(), disciplineId: randomUUID(), title: 'Math', feePerSessionMinor: '150000', sessionMinutes: 60, formats: ['online'] };
-  const learnerClass = { ...offering, learningGoal: 'Practice algebra', format: 'online', formats: undefined, slots: [{ startsAt: '2030-10-15T18:30:00Z', endsAt: '2030-10-15T19:30:00Z' }] };
+  const learnerClass = { ...offering, learningGoal: 'Practice algebra', format: 'online', formats: undefined, schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '18:30' }] } };
 
   it.each([60, 120, 75])('permits an offering-specific %i minute duration', async sessionMinutes => {
     await expect(pipe.transform({ ...offering, sessionMinutes }, { type: 'body', metatype: CreateOfferingDto })).resolves.toMatchObject({ sessionMinutes });
@@ -31,7 +31,7 @@ describe('offering and class scheduling contracts', () => {
 
   it('accepts class education levels independently from Tutor profile levels', async () => {
     const { formats: _formats, ...body } = learnerClass;
-    const educationLevelIds = [randomUUID(), randomUUID()];
+    const educationLevelIds = [randomUUID()];
     await expect(pipe.transform({ ...body, educationLevelIds }, { type: 'body', metatype: CreateClassDto })).resolves.toMatchObject({ educationLevelIds });
   });
 
@@ -45,13 +45,13 @@ describe('offering and class scheduling contracts', () => {
   });
 
   it('requires whole published-slot IDs and rejects client replacement schedules and tuition', async () => {
-    const body = { operationId: randomUUID(), offeringId: randomUUID(), availabilitySlotIds: [randomUUID()], format: 'online' };
+    const body = { operationId: randomUUID(), offeringId: randomUUID(), scheduleSlotIds: [randomUUID()], format: 'online' };
     await expect(pipe.transform(body, { type: 'body', metatype: CreateClassRequestDto })).resolves.toMatchObject(body);
-    for (const extension of [{ slots: learnerClass.slots }, { feePerSessionMinor: '1' }, { availabilitySlotIds: [body.availabilitySlotIds[0], body.availabilitySlotIds[0]] }]) {
+    for (const extension of [{ slots: learnerClass.schedule.slots }, { feePerSessionMinor: '1' }, { scheduleSlotIds: [body.scheduleSlotIds[0], body.scheduleSlotIds[0]] }]) {
       await expect(pipe.transform({ ...body, ...extension }, { type: 'body', metatype: CreateClassRequestDto })).rejects.toMatchObject({ status: 400 });
     }
     const invitation = { ...body, sourceMessageId: randomUUID() };
     await expect(pipe.transform(invitation, { type: 'body', metatype: CreateClassOfferDto })).resolves.toMatchObject(invitation);
-    await expect(pipe.transform({ ...invitation, slots: learnerClass.slots }, { type: 'body', metatype: CreateClassOfferDto })).rejects.toMatchObject({ status: 400 });
+    await expect(pipe.transform({ ...invitation, slots: learnerClass.schedule.slots }, { type: 'body', metatype: CreateClassOfferDto })).rejects.toMatchObject({ status: 400 });
   });
 });

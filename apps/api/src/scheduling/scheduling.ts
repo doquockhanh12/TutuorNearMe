@@ -103,7 +103,7 @@ export interface SchedulingBatchInput {
   tutorCommitments: SchedulingSession[];
   learnerCommitments: Readonly<Record<string, readonly TimeInterval[]>>;
   /** Routing is fetched before solving. Undefined, negative and nonfinite results fail closed. */
-  travelSeconds: (fromLocationId: string, toLocationId: string) => number | undefined;
+  travelSeconds: (fromLocationId: string, toLocationId: string, departureAt?: Date) => number | undefined;
   timeoutMs?: number;
   maxNodes?: number;
   maxCandidates?: number;
@@ -148,17 +148,20 @@ export function solveSchedulingBatch(input: SchedulingBatchInput) {
   let bestIncome = -1n;
   const routeCache = new Map<string, number>();
   const travelFeasible = (selected: SchedulingCandidate[]) => {
-    const timeline = [...input.tutorCommitments, ...selected.flatMap(item => item.sessions)].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    const inserted = new Set(selected.flatMap(item => item.sessions));
+    const timeline = [...input.tutorCommitments, ...inserted].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
     for (let i = 1; i < timeline.length; i++) {
       checkBudget();
       const from = timeline[i - 1]; const to = timeline[i];
       if (overlaps(from, to)) return false;
+      // Existing bookings keep their approved transitions; only insertion edges need routing.
+      if (!inserted.has(from) && !inserted.has(to)) continue;
       if (!from.locationId || !to.locationId) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Physical lesson locations are required for travel feasibility');
       let seconds = 0;
       if (from.locationId !== to.locationId) {
-        const key = JSON.stringify([from.locationId, to.locationId]);
+        const key = JSON.stringify([from.locationId, to.locationId, from.endsAt.toISOString()]);
         const cached = routeCache.get(key);
-        const result = cached ?? input.travelSeconds(from.locationId, to.locationId);
+        const result = cached ?? input.travelSeconds(from.locationId, to.locationId, from.endsAt);
         if (result === undefined || !Number.isFinite(result) || result < 0) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Trusted travel time is missing or invalid');
         seconds = result;
         routeCache.set(key, result);

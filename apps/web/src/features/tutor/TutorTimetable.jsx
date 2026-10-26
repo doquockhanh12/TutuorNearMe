@@ -1,11 +1,10 @@
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
   Check,
-  Save,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -20,7 +19,6 @@ import {
   CheckCircle2,
   AlertCircle,
   AlertTriangle,
-  Plus,
 } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
@@ -28,8 +26,6 @@ import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { isSpecificAddress } from './TutorClasses.jsx';
 import {
-  firstFreeStart,
-  isValidAvailability,
   localDateKey,
   shortDate,
   timeLabel,
@@ -37,23 +33,15 @@ import {
   weekDates,
 } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
-import LessonDetailModal from './LessonDetailModal.jsx';
 import SosHoldButton from './SosHoldButton.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
 import './timetable.css';
 
-const rangeSignature = (range) =>
-  `${range.id}:${range.tutorId}:${range.date}:${range.start}:${range.end}`;
-
 export function TimetableBoard() {
   const {
     tutorId,
-    availability,
     lessons,
-    saveAvailability,
-    completeLesson,
-    saveLessonNotes,
     logSafety,
     triggerSOS,
     safetyLogs,
@@ -61,14 +49,6 @@ export function TimetableBoard() {
   } = useTutorWorkspace();
 
   const [offset, setOffset] = useState(0);
-  const [draftRanges, setDraftRanges] = useState(availability);
-  const previousAvailability = useRef(availability);
-  const savingAvailability = useRef(false);
-  const draftDuration = 45;
-  const [candidate, setCandidate] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
-  const [feedback, setFeedback] = useState({ kind: '', text: '' });
-
   // Safety Shield Modal States
   const [sosModalLesson, setSosModalLesson] = useState(null);
   const [shareTripLesson, setShareTripLesson] = useState(null);
@@ -82,12 +62,9 @@ export function TimetableBoard() {
     changeAvailabilityWindow(from.toISOString(), to.toISOString());
   }, [offset]);
   const visibleDates = new Set(dates.map(localDateKey));
-  const tutorRanges = availability.filter((range) => range.tutorId === tutorId);
-  const draftTutorRanges = draftRanges.filter((range) => range.tutorId === tutorId);
   const tutorLessons = lessons.filter(
     (lesson) => lesson.tutorId === tutorId && lesson.status !== 'cancelled'
   );
-  const visibleRanges = draftTutorRanges.filter((range) => visibleDates.has(range.date));
   const visibleLessons = tutorLessons.filter((lesson) => visibleDates.has(lesson.date));
   const conflicts = visibleLessons.flatMap((lesson, index) =>
     visibleLessons
@@ -95,101 +72,17 @@ export function TimetableBoard() {
       .filter((other) => overlaps(lesson, other))
       .map((other) => [lesson, other])
   );
-  const selected = lessons.find((lesson) => lesson.tutorId === tutorId && lesson.id === selectedId);
-  const unchanged = (range) =>
-    tutorRanges.some((saved) => rangeSignature(saved) === rangeSignature(range));
-  const blocks = [
-    ...visibleRanges.map((range) => ({
-      ...range,
-      kind: 'availability',
-      title: 'Lịch rảnh',
-      draft: !unchanged(range),
-    })),
-    ...visibleLessons.map((lesson) => ({
-      ...lesson,
-      kind: 'lesson',
-      title: lesson.subject,
-      subtitle: lesson.learner + (lesson.status === 'completed' ? ' · Hoàn tất' : ''),
-      draft: false,
-    })),
-  ];
-  const dirty =
-    draftTutorRanges.length !== tutorRanges.length ||
-    draftTutorRanges.some((range) => !unchanged(range));
-
-
+  const blocks = visibleLessons.map((lesson) => ({
+    ...lesson,
+    kind: 'lesson',
+    title: lesson.subject,
+    subtitle: lesson.learner + (lesson.status === 'completed' ? ' · Hoàn tất' : ''),
+    draft: false,
+  }));
   // Upcoming lessons for Tutor Safety Shield
   const upcomingSafetyLessons = useMemo(() => {
     return tutorLessons.filter((l) => ['confirmed','upcoming'].includes(l.status));
   }, [tutorLessons]);
-
-  useEffect(() => {
-    if (savingAvailability.current || draftRanges === previousAvailability.current) { setDraftRanges(availability); savingAvailability.current = false; }
-    previousAvailability.current = availability;
-  }, [availability]);
-
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const warn = (event) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
-
-  const validate = (range, excludeId) =>
-    isValidAvailability({ ...range, tutorId: tutorId }, draftTutorRanges, tutorLessons, excludeId);
-
-  const openDayAdd = (date, preferred) => {
-    const start = firstFreeStart(date, draftDuration, draftTutorRanges, tutorLessons, preferred, tutorId);
-    if (start === null) {
-      setFeedback({ kind: 'error', text: `Không còn khoảng trống ${draftDuration} phút vào ${shortDate(date)}.` });
-      return;
-    }
-    setCandidate({ tutorId, date, start, end: start + draftDuration });
-    setFeedback({ kind: '', text: '' });
-  };
-
-  const openTimeAdd = ({ date, start }) => {
-    setCandidate({ tutorId, date, start, end: start + draftDuration });
-    setFeedback({ kind: '', text: '' });
-  };
-
-  const confirmAdd = (range) => {
-    const next = { ...range, tutorId, id: `availability-${Date.now()}-${Math.random().toString(16).slice(2)}` };
-    if (!validate(next)) return 'Khung giờ này trùng lịch hoặc nằm ngoài giới hạn cho phép.';
-    setDraftRanges((current) => [...current, next]);
-    setFeedback({ kind: 'draft', text: 'Đã thêm vào lịch nháp. Bấm Lưu lịch để áp dụng.' });
-    return '';
-  };
-
-  const moveRange = (id, candidateRange) => {
-    const next = { id, tutorId, date: candidateRange.date, start: candidateRange.start, end: candidateRange.end };
-    if (!validate(next, id)) {
-      setFeedback({ kind: 'error', text: 'Không thể di chuyển vì khung giờ mới trùng lịch hoặc không hợp lệ.' });
-      return;
-    }
-    setDraftRanges((current) => current.map((range) => (range.id === id ? next : range)));
-    setFeedback({ kind: 'draft', text: 'Đã di chuyển khung giờ trong lịch nháp. Bấm Lưu lịch để áp dụng.' });
-  };
-
-  const save = async () => {
-    savingAvailability.current = true;
-    const error = await saveAvailability(draftRanges);
-    if (error) savingAvailability.current = false;
-    if (error) {
-      setFeedback({ kind: 'error', text: error });
-      return;
-    }
-    setFeedback({ kind: 'saved', text: 'Đã lưu lịch rảnh chung cho các lớp.' });
-  };
-
-  const cancelChanges = () => {
-    setDraftRanges(availability);
-    setCandidate(null);
-    setFeedback({ kind: '', text: '' });
-  };
 
   // Safety Shield Handlers
   const handleSafetyStep = (lesson, action) => {
@@ -222,7 +115,7 @@ export function TimetableBoard() {
   };
 
   return (
-    <section className="teaching-timetable" aria-label="Thời khóa biểu lịch dạy và lịch rảnh">
+    <section className="teaching-timetable" aria-label="Thời khóa biểu giảng dạy chính thức">
       {/* Timetable Toolbar */}
       <div className="teaching-timetable__toolbar">
         <div className="teaching-timetable__week">
@@ -251,52 +144,18 @@ export function TimetableBoard() {
             </Button>
           )}
         </div>
-        <div className="teaching-timetable__actions">
-          <Button onClick={() => openDayAdd(localDateKey(dates[0]))}><Plus size={17} /> Mở lịch rảnh</Button>
-        </div>
+
       </div>
 
       <div className="teaching-timetable__legend">
-        <span>
-          <i className="legend-unselected" />
-          Chưa mở lịch
-        </span>
-        <span>
-          <i className="legend-available" />
-          Lịch rảnh
-        </span>
         <span>
           <i className="legend-lesson" />
           Lịch dạy
         </span>
         <p>
-          Lịch rảnh dùng chung cho mọi lớp. Bạn chọn giờ bắt đầu và kết thúc; không tự chia hoặc ghép khung giờ.
+          Chỉ hiển thị các buổi dạy chính thức của gia sư, không mở lịch rảnh tại đây.
         </p>
       </div>
-
-      {dirty && (
-        <div className="teaching-timetable__save">
-          <p role="status">Bạn có thay đổi lịch rảnh chưa lưu.</p>
-          <div>
-            <Button variant="secondary" onClick={cancelChanges}>
-              Hủy thay đổi
-            </Button>
-            <Button onClick={save}>
-              <Save size={18} />
-              Lưu lịch
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {feedback.text && (
-        <p
-          className={`teaching-timetable__feedback teaching-timetable__feedback--${feedback.kind}`}
-          role={feedback.kind === 'error' ? 'alert' : 'status'}
-        >
-          {feedback.kind === 'saved' && <Check size={16} />} {feedback.text}
-        </p>
-      )}
 
       {!!conflicts.length && (
         <div
@@ -323,19 +182,10 @@ export function TimetableBoard() {
       <WeeklyTimeline
         dates={dates}
         blocks={blocks}
-        editable
-        label="Lịch dạy và lịch rảnh của gia sư"
-        onDayAdd={openDayAdd}
-        onTimeClick={openTimeAdd}
-        onMove={moveRange}
-        onDelete={(id) => {
-          setDraftRanges((current) => current.filter((range) => range.id !== id));
-          setFeedback({ kind: 'draft', text: 'Đã xóa khỏi lịch nháp. Bấm Lưu lịch để áp dụng.' });
-        }}
-        onBlockClick={(block) => {
-          if (block.kind === 'lesson') setSelectedId(block.id);
-        }}
-        isRangeAllowed={validate}
+        showLeadInHour
+        editable={false}
+        readOnly
+        label="Lịch dạy chính thức của gia sư"
       />
 
       {/* 4. Tutor Safety Shield Panel for upcoming lessons */}
@@ -445,29 +295,9 @@ export function TimetableBoard() {
         </section>
       </details>
 
-      {selected && (
-        <LessonDetailModal
-          key={selected.id}
-          lesson={selected}
-          onClose={() => setSelectedId(null)}
-          onSaveNotes={saveLessonNotes}
-          onComplete={completeLesson}
-        />
-      )}
-
       <p className="teaching-timetable__note">
-        Timeline hiển thị 06:00–24:00; lịch rảnh và buổi học dùng ngày cùng giờ bắt đầu và kết thúc. {isApiMode() ? 'Dữ liệu từ tài khoản local backend hiện tại.' : 'Dữ liệu được mô phỏng trong prototype.'}
+        Timeline hiển thị 06:00–24:00 và chỉ bao gồm các buổi giảng dạy chính thức. {isApiMode() ? 'Dữ liệu từ tài khoản local backend hiện tại.' : 'Dữ liệu được mô phỏng trong prototype.'}
       </p>
-
-      {candidate && (
-        <TutorAvailabilityDialog
-          candidate={candidate}
-          title="Thêm lịch rảnh"
-          action="Thêm vào lịch nháp"
-          onClose={() => setCandidate(null)}
-          onConfirm={confirmAdd}
-        />
-      )}
 
       {/* SOS Emergency Modal */}
       {sosModalLesson && (
@@ -487,41 +317,6 @@ export function TimetableBoard() {
       )}
     </section>
   );
-}
-
-function TutorAvailabilityDialog({ candidate, title, action, onClose, onConfirm }) {
-  const dialogRef = useDialogFocus(onClose);
-  const [startText, setStartText] = useState(timeLabel(candidate.start));
-  const [endText, setEndText] = useState(timeLabel(candidate.end));
-  const [error, setError] = useState('');
-  const parseTime = (value) => {
-    if (value === '24:00') return 1440;
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return null;
-    const [hour, minute] = value.split(':').map(Number);
-    return hour * 60 + minute;
-  };
-  const confirm = (event) => {
-    event.preventDefault();
-    const start = parseTime(startText);
-    const end = parseTime(endText);
-    if (start === null || end === null || start < 0 || end > 1440 || end <= start) {
-      setError('Nhập giờ HH:mm hợp lệ, giờ kết thúc phải sau giờ bắt đầu và không vượt quá 24:00 cùng ngày.');
-      return;
-    }
-    const failure = onConfirm({ ...candidate, start, end });
-    if (failure) setError(failure);
-    else onClose();
-  };
-  return <div className="schedule-confirm-overlay"><section ref={dialogRef} className="tutor-stitch schedule-confirm tutor-availability-dialog" role="dialog" aria-modal="true" aria-labelledby="tutor-availability-title" tabIndex={-1}>
-    <h3 id="tutor-availability-title">{title}</h3><p>{shortDate(candidate.date)} · Dùng chung cho mọi lớp</p>
-    <form onSubmit={confirm}>
-      <label>Giờ bắt đầu<input className="schedule-confirm-time-input" aria-label="Giờ bắt đầu theo định dạng 24 giờ" inputMode="numeric" placeholder="HH:mm" maxLength={5} value={startText} onChange={event => { setStartText(event.target.value); setError(''); }} /></label>
-      <label>Giờ kết thúc<input className="schedule-confirm-time-input" aria-label="Giờ kết thúc theo định dạng 24 giờ" inputMode="numeric" placeholder="HH:mm" maxLength={5} value={endText} onChange={event => { setEndText(event.target.value); setError(''); }} /></label>
-      <p>Khung giờ do bạn chọn; không tự chia, ghép hoặc tạo phần dư.</p>
-      {error && <p className="schedule-error" role="alert">{error}</p>}
-      <div><Button variant="secondary" onClick={onClose}>Hủy</Button><Button type="submit">{action}</Button></div>
-    </form>
-  </section></div>;
 }
 
 // SOS remains a local demo, with manual emergency dialing only.
@@ -672,7 +467,7 @@ export default function TutorTimetable() {
   return (
     <TutorShell
       title="Thời Khóa Biểu Giảng Dạy"
-      subtitle={isApiMode() ? "Quản lý buổi dạy và lịch rảnh chung cho mọi lớp. Dữ liệu được lưu tại local backend." : "Quản lý buổi dạy và lịch rảnh chung cho mọi lớp. Dữ liệu hiện được lưu trong bản demo."}
+      subtitle={isApiMode() ? "Xem thời khóa biểu giảng dạy chính thức. Không thể thêm, kéo, sửa hay xóa lịch tại đây. Dữ liệu từ backend." : "Xem thời khóa biểu giảng dạy chính thức. Không thể thêm, kéo, sửa hay xóa lịch tại đây. Dữ liệu demo."}
     >
       <TimetableBoard />
     </TutorShell>

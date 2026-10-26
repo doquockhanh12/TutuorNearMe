@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isApiMode } from '../../api/mode.js';
+import { weeklySlotLabel } from '../scheduling/weeklySchedule.js';
 import {
   CalendarDays,
   Check,
@@ -39,6 +40,13 @@ export default function ProfileCalendar({
   onRemove,
   invalid = false,
 }) {
+  if (isApiMode()) return <section id="profile-calendar" className="profile-section" aria-invalid={invalid || undefined}>
+    <h2>Lịch đề xuất hằng tuần của lớp</h2>
+    <p>{tutor.schedule?.timezone} · {tutor.selectedOffering?.sessionMinutes} phút / buổi. Chọn lịch lặp trong 4 tuần; máy chủ xác định ngày học khi ghép lớp.</p>
+    {(tutor.schedule?.weeklySlots || []).map(slot => <label key={slot.id}><input type="checkbox" checked={selected.some(row => row.id === slot.id)} onChange={() => selected.some(row => row.id === slot.id) ? onRemove(slot) : onAdd({ ...slot, start: Number(slot.startsAt.slice(0, 2)) * 60 + Number(slot.startsAt.slice(3)), end: Number(slot.startsAt.slice(0, 2)) * 60 + Number(slot.startsAt.slice(3)) + slot.sessionMinutes })} />{weeklySlotLabel(slot)}</label>)}
+    {!tutor.schedule?.weeklySlots?.length && <p>Gói môn dạy chưa có lịch đề xuất.</p>}
+    <p>{selected.length} buổi / tuần × 4 tuần = {selected.length * 4} buổi. Lịch đề xuất chưa phải lịch chính thức.</p>
+  </section>;
   const [offset, setOffset] =
     useState(0);
 

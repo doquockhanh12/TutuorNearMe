@@ -6,6 +6,7 @@ import LearnerPostClass from './features/learner/LearnerPostClass.jsx';
 import LearnerMyClasses from './features/learner/LearnerMyClasses.jsx';
 import LearnerClassDetail from './features/learner/LearnerClassDetail.jsx';
 import TutorDashboard from './features/tutor/TutorDashboard.jsx';
+import TutorPostClass from './features/tutor/TutorPostClass.jsx';
 import TutorClassSearch from './features/tutor/TutorClassSearch.jsx';
 import TutorClasses from './features/tutor/TutorClasses.jsx';
 import TutorClassDetail from './features/tutor/TutorClassDetail.jsx';
@@ -31,6 +32,7 @@ import TutorProfilePage from './features/learner/TutorProfilePage.jsx';
 import { TutorProfile, TutorRequestDetail, TutorRequests } from './features/tutor/TutorPages.jsx';
 import TutorTimetable from './features/tutor/TutorTimetable.jsx';
 import { TutorWorkspaceProvider } from './features/tutor/TutorWorkspaceState.jsx';
+import { DemoDomainProvider } from './features/domain/DemoDomainContext.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
 import AdminApiWorkspace from './features/admin/AdminApiWorkspace.jsx';
@@ -57,13 +59,17 @@ function TutorRegisterRedirect() {
 
 export default function App() {
   const { user } = useDemoAuth();
-  // Super Admin is an isolated console: do not mount learner/tutor providers or chat.
+  // Super Admin is an isolated console: do not mount learner/tutor chat widgets.
   if (user?.role === 'super_admin') return (
-    <Routes>
-      <Route path="/super-admin" element={<Protected role="super_admin"><SuperAdminDashboard /></Protected>} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="*" element={<Navigate to="/super-admin" replace />} />
-    </Routes>
+    <DemoDomainProvider>
+      <Routes>
+        <Route path="/super-admin" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="admins" /></Protected>} />
+        <Route path="/super-admin/settings" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="settings" /></Protected>} />
+        <Route path="/super-admin/logs" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="logs" /></Protected>} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="*" element={<Navigate to="/super-admin" replace />} />
+      </Routes>
+    </DemoDomainProvider>
   );
   return (
     <TutorWorkspaceProvider>
@@ -87,6 +93,7 @@ export default function App() {
         <Route path="/tutor/map" element={<Protected role="tutor"><Navigate to="/tutor/find-students" replace /></Protected>} />
         <Route path="/tutor/find-students" element={<Protected role="tutor"><TutorClassSearch /></Protected>} />
         <Route path="/tutor/classes" element={<Protected role="tutor"><TutorClasses /></Protected>} />
+        <Route path="/tutor/post-class" element={<Protected role="tutor"><TutorPostClass /></Protected>} />
         <Route path="/tutor/classes/:id" element={<Protected role="tutor"><TutorClassDetail /></Protected>} />
         <Route path="/tutors/:id" element={<Protected role="learner"><TutorProfilePage /></Protected>} />
         <Route path="/requests/new" element={<Protected role="learner"><NewRequest /></Protected>} /><Route path="/requests" element={<Protected role="learner"><MyRequests /></Protected>} /><Route path="/requests/:id" element={<Protected role="learner"><RequestDetail /></Protected>} />
@@ -102,10 +109,10 @@ export default function App() {
         <Route path="/admin/classes" element={<Protected role="admin"><AdminClassesPage /></Protected>} />
         <Route path="/admin/finance" element={<Protected role="admin"><AdminFinancePage /></Protected>} />
         <Route path="/admin/subjects" element={<Protected role="admin"><AdminSubjectsPage /></Protected>} />
-        <Route path="/admin/locations" element={<Navigate to="/admin/settings" replace />} />
+        <Route path="/admin/locations" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/admin/identity" element={<Protected role="admin"><AdminApiWorkspace kind="identity" /></Protected>} />
-        <Route path="/admin/settings" element={<Protected role="admin"><AdminSettingsPage /></Protected>} />
-        <Route path="/admin/logs" element={<Protected role="admin"><AdminLogsPage /></Protected>} />
+        <Route path="/admin/settings" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/admin/logs" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/appeals" element={<UserAppealsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

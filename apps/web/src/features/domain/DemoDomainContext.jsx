@@ -54,7 +54,7 @@ import { selectTutorIncome } from './incomeSelectors.js';
 import { adaptApiIncome } from '../../api/income.js';
 import { submitAppeal, reviewAppeal, submitAppealEvidence as addAppealEvidence } from './appeals.js';
 import { acceptDomainOffer, openDomainConversation, openDomainSupport, threadHasUser, profileForTutor, linkedEscrow, settleEscrow, selectTutorTier } from './commerce.js';
-import { saveVerificationDocuments, saveLearningRecord, submitLessonReview, withdrawDomainProposal, renewDomainLesson, submitHomework, rescheduleDomainLesson, reportSuspiciousClass as reportClass } from './learning.js';
+import { saveVerificationDocuments, saveLearningRecord, submitLessonReview, withdrawDomainProposal, renewDomainLesson, submitHomework, rescheduleDomainLesson, reportSuspiciousClass as reportClass, createLessonHomework, submitLessonHomeworkAssignment, gradeLessonHomeworkSubmission, checkInLessonSafety } from './learning.js';
 
 const Context = createContext(null);
 export function DemoDomainProvider({ children }) {
@@ -253,6 +253,11 @@ function PrototypeDomainProvider({ children }) {
   const withdrawProposal = (id) => applyResult(withdrawDomainProposal(state, user, id));
   const saveTutorVerificationDocuments = (documents) => applyResult(saveVerificationDocuments(state, user, documents));
   const saveLessonLearningRecord = (id, values) => applyResult(saveLearningRecord(state, user, id, values));
+  const addLessonHomework = (lessonId, hw) => applyResult(createLessonHomework(state, user, lessonId, hw));
+  const submitAssignmentHomework = (lessonId, hwId, file) => applyResult(submitLessonHomeworkAssignment(state, user, lessonId, hwId, file));
+  const gradeAssignmentHomework = (lessonId, hwId, subId, data) => applyResult(gradeLessonHomeworkSubmission(state, user, lessonId, hwId, subId, data));
+  const checkInLessonProof = (lessonId, photo) => applyResult(checkInLessonSafety(state, user, lessonId, photo));
+
   const submitLearnerReview = (id, values) => applyResult(submitLessonReview(state, user, id, values));
   const renewLesson = (id, values) => applyResult(renewDomainLesson(state, user, id, values));
   const submitLessonHomework = (id, file) => applyResult(submitHomework(state, user, id, file));
@@ -334,6 +339,10 @@ function PrototypeDomainProvider({ children }) {
         withdrawProposal,
         saveTutorVerificationDocuments,
         saveLessonLearningRecord,
+        addLessonHomework,
+        submitAssignmentHomework,
+        gradeAssignmentHomework,
+        checkInLessonProof,
         submitLearnerReview,
         renewLesson,
         submitLessonHomework,

@@ -20,7 +20,9 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "openapi:export": "npm run build && node test/export-openapi.mjs"
+    "openapi:export": "npm run build && node test/export-openapi.mjs",
+    "face": "aws ssm start-session --target i-0631908e7b9551683 --region ap-southeast-1 --document-name AWS-StartPortForwardingSession --parameters portNumber=41101,localPortNumber=41101",
+    "docreader": "aws ssm start-session --target i-078d0e8599b4dd1de --region ap-southeast-1 --document-name AWS-StartPortForwardingSession --parameters portNumber=8080,localPortNumber=8080"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

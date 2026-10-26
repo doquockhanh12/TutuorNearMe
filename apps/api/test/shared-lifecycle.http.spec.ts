@@ -88,7 +88,7 @@ describe('shared lifecycle HTTP validation, RBAC and KYC contracts (unit)', () =
   });
 
   it.each([
-    {}, { operationId: randomUUID(), rating: 0 }, { operationId: randomUUID(), rating: 6 },
+    {}, { operationId: randomUUID(), rating: 0 }, { operationId: randomUUID(), rating: 11 },
     { operationId: randomUUID(), rating: 3.5 }, { operationId: randomUUID(), rating: '5' },
     { operationId: randomUUID(), rating: 5, comment: '   ' },
     { operationId: randomUUID(), rating: 5, comment: 'x'.repeat(2001) },

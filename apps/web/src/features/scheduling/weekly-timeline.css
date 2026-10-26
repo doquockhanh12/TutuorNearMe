@@ -15,7 +15,16 @@
   grid-template-rows: 70px var(--timeline-height);
   width: var(--timeline-width, 970px);
   min-width: var(--timeline-width, 970px);
-  padding-bottom: 16px;
+  padding-bottom: 32px;
+}
+
+/* 05:00 is rendered by the same axis-band/hour components as 06:00+.
+   Only its edit controls are absent; sizing uses hourHeight in JSX. */
+.weekly-timeline-axis-placeholder {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
 }
 
 /* =========================
@@ -43,6 +52,7 @@
 
 .weekly-timeline.is-scrolled .weekly-timeline-corner {
   background: var(--surface-white);
+  z-index: 35;
 }
 
 .weekly-timeline-day-head {
@@ -122,9 +132,32 @@
   font-size: var(--text-caption);
 }
 
+.weekly-timeline-axis-main.is-first:not(.is-expanded) {
+  top: 6px;
+  transform: translateY(0);
+}
+
+/* At 06:00 there is no preceding hour: centering the label at y=0
+   moves half of its height underneath the sticky weekday header. */
+.weekly-timeline-axis-main.is-first.is-expanded {
+  top: 0;
+  transform: none;
+  z-index: 32;
+}
+
+.weekly-timeline.is-scrolled .weekly-timeline-axis-main.is-first.is-expanded {
+  z-index: 12;
+}
+
+/* The 06:05 label is immediately below 06:00 when the first hour expands.
+   Shift only that tiny label so it does not overlap the now-visible 06:00 control. */
+.weekly-timeline-axis-band:first-child > .weekly-timeline-minor-label:first-of-type {
+  transform: translateY(20%);
+}
+
 .weekly-timeline-axis-main button {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 
   display: grid;
   place-items: center;
@@ -135,7 +168,7 @@
   color: var(--brand-primary);
 
   border: var(--border-default);
-  border-radius: 5px;
+  border-radius: 4px;
 }
 
 .weekly-timeline-minor-label {
@@ -153,9 +186,16 @@
   position: absolute;
   right: 8px;
 
-  transform: translateY(-100%);
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: var(--text-caption);
+  line-height: 1;
 
-  padding-bottom: 4px;
+  padding-bottom: 0;
+}
+
+.weekly-timeline-end.is-expanded {
+  transform: translateY(10px);
 
   font-size: var(--text-caption);
 }
@@ -243,6 +283,18 @@
 
   user-select: none;
   touch-action: none;
+}
+
+/* Official Tutor calendar: blocks are information, not draggable controls.
+   Permit touch/pointer scrolling over them on small screens. */
+.weekly-timeline.is-read-only .weekly-timeline-block {
+  touch-action: auto;
+  user-select: text;
+  cursor: default;
+}
+
+.weekly-timeline.is-read-only .weekly-timeline-block-content {
+  cursor: default;
 }
 
 /*

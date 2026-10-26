@@ -1,4 +1,5 @@
 import FinanceDisputesPanel from './FinanceDisputesPanel.jsx';
+import AdminIdentityReviewPage from './AdminIdentityReviewPage.jsx';
 import { useEffect,useRef,useState } from 'react';
 import AdminShell from './AdminShell.jsx';
 import Button from '../../components/Button.jsx';
@@ -8,7 +9,6 @@ const screens={
   dashboard:{title:'Tổng quan',path:'dashboard'},
   users:{title:'Người dùng',path:'users',columns:['full_name','role','status','identity_verification_status'],statuses:['active','suspended','disabled','deactivated'],search:true},
   tutors:{title:'Gia sư',path:'tutors',columns:['name','university','moderation_status','identity_verification_status'],statuses:['pending','approved','rejected'],search:true},
-  identity:{title:'Xác minh danh tính',path:'identity',columns:['document_type','verification_status','uploaded_at'],statuses:['pending','verified','rejected','superseded']},
   reports:{title:'Báo cáo & sự cố',path:'reports',columns:['code','category','priority','status','created_at'],statuses:['new','in_progress','resolved','dismissed'],search:true},
   finance:{title:'Tài chính',path:'finance'},
   classes:{title:'Lớp học',path:'classes',columns:['title','status','moderation_status','created_at']},
@@ -32,7 +32,10 @@ const text=value=>value==null?'Chưa có':Object.hasOwn(values,value)?values[val
 const money=value=>{try{return `${BigInt(value).toLocaleString('vi-VN')} VND`;}catch{return 'Chưa xác định';}};
 const errorText=r=>`${r.status===403?'Tài khoản không có quyền thực hiện thao tác này.':r.status===409?'Hồ sơ đã thay đổi. Hãy tải lại trước khi tiếp tục.':r.status===400||r.status===422?'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.':r.status===401?'Phiên đăng nhập không còn hiệu lực.':r.code==='KYC_PROVIDER_EVIDENCE_REQUIRED'?'Chưa đủ cơ sở xác minh danh tính từ nhà cung cấp.':'Dịch vụ quản trị chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ hỗ trợ.'}${r.requestId?` Mã yêu cầu: ${r.requestId}`:''}`;
 
-export default function AdminApiWorkspace({kind}){
+export default function AdminApiWorkspace({kind}) {
+  return kind === 'identity' ? <AdminIdentityReviewPage /> : <AdminApiWorkspaceContent kind={kind} />;
+}
+function AdminApiWorkspaceContent({kind}){
   const screen=screens[kind];const [tab,setTab]=useState('summary'),[page,setPage]=useState(1),[search,setSearch]=useState(''),[filter,setFilter]=useState('');
   const [query,setQuery]=useState(''),[result,setResult]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(false),[version,setVersion]=useState(0);
   const [detail,setDetail]=useState(null),[history,setHistory]=useState(null),[decision,setDecision]=useState(null),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);
@@ -54,8 +57,8 @@ export default function AdminApiWorkspace({kind}){
     const scope=decision.scope;
     const payload={reason:reason.trim(),...(['users','tutors'].includes(scope)?{status:decision.status}:scope==='reports'?{status:decision.status,expectedStatus:decision.row.status}:{})};
     const key=JSON.stringify([scope,decision.row.id,payload]);if(operation.current?.key!==key)operation.current={key,id:crypto.randomUUID()};
-    const suffix=scope==='tutors'?'moderation':scope==='identity'?'reject':'status';
-    const r=await apiClient(`/api/admin/${scope}/${decision.row.id}/${suffix}`,{method:scope==='identity'?'POST':'PATCH',body:{...payload,operationId:operation.current.id}});
+    const suffix=scope==='tutors'?'moderation':'status';
+    const r=await apiClient(`/api/admin/${scope}/${decision.row.id}/${suffix}`,{method:'PATCH',body:{...payload,operationId:operation.current.id}});
     if(r.ok){setDecision(null);operation.current=null;setVersion(v=>v+1);}else setError(errorText(r));setBusy(false);
   };
   return <AdminShell title={screen.title}><div className={finance?'admin-finance-api':undefined}><div className="admin-page-head"><h1>{screen.title}</h1><p>Dữ liệu được cung cấp bởi máy chủ. Thao tác chỉ hoàn tất sau khi máy chủ xác nhận.</p></div>
@@ -73,15 +76,13 @@ export default function AdminApiWorkspace({kind}){
       {result&&kind==='dashboard'&&<><div className="admin-section__filter">{Object.entries(result.counts).map(([key,value])=><div key={key}><strong>{labels[key]||key}</strong><p>{value}</p></div>)}</div><h2>Đăng ký theo tháng</h2><table className="admin-table"><thead><tr><th>Tháng</th><th>Học viên</th><th>Gia sư</th></tr></thead><tbody>{result.months.map(m=><tr key={m.month}><td>{m.month}</td><td>{m.learners}</td><td>{m.tutors}</td></tr>)}</tbody></table></>}
       {result&&finance&&tab==='summary'&&<><h2>Số dư theo sổ cái đã ghi nhận</h2>{result.balances.map(b=><p key={`${b.account_type}:${b.currency}`}>{text(b.account_type)} ({b.currency}): {b.currency==='VND'?money(b.balance_minor):b.balance_minor}</p>)}{result.balances.length===0&&<p>Chưa có tài khoản tài chính.</p>}<p>Giao dịch ghi sổ mất cân bằng: {result.reconciliation.unbalanced_posted}. Giao dịch thiếu bút toán đối ứng: {result.reconciliation.empty_posted}.</p></>}
       {result?.data&&<><div className="admin-table-scroll" tabIndex="0"><table className="admin-table"><thead><tr><th>Mã hồ sơ</th>{columns.map(c=><th key={c}>{labels[c]||c}</th>)}<th>Thao tác</th></tr></thead><tbody>{result.data.map(row=>{const account=row.users_tutor_profiles_user_idTousers;const view={...row,name:account?.display_name||account?.full_name,identity_verification_status:row.identity_verification_status||account?.identity_verification_status};return <tr key={row.id}><td>{row.id}</td>{columns.map(c=><td key={c}>{c.endsWith('_minor')&&row.currency==='VND'?money(view[c]):text(view[c])}</td>)}<td>
-        {['users','tutors','identity','reports'].includes(kind)||finance&&tab==='transactions'?<Button onClick={()=>open(row)}>Xem</Button>:null}
+        {['users','tutors','reports'].includes(kind)||finance&&tab==='transactions'?<Button onClick={()=>open(row)}>Xem</Button>:null}
         {kind==='users'&&['active','suspended'].includes(row.status)&&<Button onClick={()=>choose(row,row.status==='active'?'suspended':'active')}>{row.status==='active'?'Tạm khóa':'Mở khóa'}</Button>}
         {kind==='tutors'&&row.moderation_status==='pending'&&<><Button disabled={account?.status!=='active'||account?.identity_verification_status!=='verified'} onClick={()=>choose(row,'approved')}>Phê duyệt</Button><Button onClick={()=>choose(row,'rejected')}>Từ chối</Button></>}
         {kind==='tutors'&&['active','suspended'].includes(account?.status)&&<Button onClick={()=>choose({id:row.user_id},account.status==='active'?'suspended':'active','users')}>{account.status==='active'?'Tạm khóa tài khoản':'Mở khóa tài khoản'}</Button>}
-        {kind==='identity'&&row.verification_status==='pending'&&<Button onClick={()=>choose(row,'rejected')}>Từ chối kèm lý do</Button>}
         {kind==='reports'&&['new','in_progress'].includes(row.status)&&<>{row.status==='new'&&<Button onClick={()=>choose(row,'in_progress')}>Nhận xử lý</Button>}<Button onClick={()=>choose(row,'resolved')}>Giải quyết</Button><Button onClick={()=>choose(row,'dismissed')}>Đóng báo cáo</Button></>}
       </td></tr>;})}</tbody></table></div>{!result.data.length&&<p>Không có hồ sơ phù hợp.</p>}<div className="admin-section__filter"><Button disabled={page===1||loading} onClick={()=>setPage(p=>p-1)}>Trang trước</Button><span>Trang {result.meta.page}</span><Button disabled={!result.meta.hasMore||loading} onClick={()=>setPage(p=>p+1)}>Trang sau</Button></div></>}
-      {kind==='identity'&&<p>Phê duyệt danh tính và xem ảnh giấy tờ đang chờ contract bằng chứng nhà cung cấp và chính sách truy cập dữ liệu nhạy cảm.</p>}
-      {detail&&<section className="admin-section"><h2>Chi tiết hồ sơ</h2><dl>{Object.entries(detail).filter(([,v])=>v==null||typeof v!=='object').map(([key,value])=><div key={key}><dt>{labels[key]||key}</dt><dd>{text(value)}</dd></div>)}</dl>{(['users','tutors','identity','reports'].includes(kind)||finance)&&<Button onClick={()=>showHistory()}>{finance?'Xem bút toán':'Xem lịch sử thay đổi'}</Button>}<Button onClick={()=>{detailRequest.current++;setDetail(null);setHistory(null);}}>Đóng chi tiết</Button>{history&&<><h3>{finance?'Bút toán':'Lịch sử thay đổi'}</h3>{history.data.map(h=><p key={h.id}>{finance?`${h.financial_account_id} (${h.financial_accounts.currency}): ${h.amount_minor}`:`${h.created_at}: ${h.action} — ${h.reason||'Không có lý do'}`}</p>)}{!history.data.length&&<p>Chưa có bản ghi.</p>}<Button disabled={history.meta.page===1} onClick={()=>showHistory(history.meta.page-1)}>Trang trước</Button><span>Trang {history.meta.page}</span><Button disabled={!history.meta.hasMore} onClick={()=>showHistory(history.meta.page+1)}>Trang sau</Button></>}</section>}
+      {detail&&<section className="admin-section"><h2>Chi tiết hồ sơ</h2><dl>{Object.entries(detail).filter(([,v])=>v==null||typeof v!=='object').map(([key,value])=><div key={key}><dt>{labels[key]||key}</dt><dd>{text(value)}</dd></div>)}</dl>{(['users','tutors','reports'].includes(kind)||finance)&&<Button onClick={()=>showHistory()}>{finance?'Xem bút toán':'Xem lịch sử thay đổi'}</Button>}<Button onClick={()=>{detailRequest.current++;setDetail(null);setHistory(null);}}>Đóng chi tiết</Button>{history&&<><h3>{finance?'Bút toán':'Lịch sử thay đổi'}</h3>{history.data.map(h=><p key={h.id}>{finance?`${h.financial_account_id} (${h.financial_accounts.currency}): ${h.amount_minor}`:`${h.created_at}: ${h.action} — ${h.reason||'Không có lý do'}`}</p>)}{!history.data.length&&<p>Chưa có bản ghi.</p>}<Button disabled={history.meta.page===1} onClick={()=>showHistory(history.meta.page-1)}>Trang trước</Button><span>Trang {history.meta.page}</span><Button disabled={!history.meta.hasMore} onClick={()=>showHistory(history.meta.page+1)}>Trang sau</Button></>}</section>}
       {decision&&<section className="admin-section" aria-labelledby="admin-decision-title"><h2 id="admin-decision-title">Xác nhận thao tác: {text(decision.status)}</h2><form onSubmit={submit}><label>Lý do (10–500 ký tự)<textarea required minLength={10} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label><Button type="submit" disabled={busy||reason.trim().length<10}>{busy?'Đang xử lý…':'Xác nhận'}</Button><Button type="button" disabled={busy} onClick={()=>setDecision(null)}>Hủy</Button></form></section>}
     </>}
   </div></AdminShell>;

@@ -1,3 +1,4 @@
+import { offlineDistances } from './location-fixture.js';
 import 'reflect-metadata';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +23,8 @@ describe('Tutor discovery query HTTP validation (service isolated, authorization
       providers: [{ provide: TutorDiscoveryService, useValue: service }],
     }).overrideGuard(IdentityVerificationGuard).useValue({ canActivate: () => true }).compile();
     app = module.createNestApplication(); app.setGlobalPrefix('api');
+    // Transport contract fixture only; real authorization is tested in discovery-phase2.
+    app.use((req: { auth?: unknown }, _res: unknown, next: () => void) => { req.auth = { userId: math, role: 'learner' }; next(); });
     app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));
     await app.init();
   });
@@ -37,16 +40,20 @@ describe('Tutor discovery query HTTP validation (service isolated, authorization
     expect(service.list).toHaveBeenCalledWith(expect.objectContaining({
       disciplineIds: [math, english], educationLevelIds: [math], disciplineId: math,
       minFee: '9007199254740993', maxFee: '9223372036854775807', sort: 'price_asc', page: 3, limit: 2,
-    }));
+    }), math);
   });
   it.each([
     'disciplineIds=', 'disciplineIds=bad', `disciplineIds=${math},`, `disciplineIds=${Array(21).fill(math).join(',')}`,
     'educationLevelIds=bad', 'minFee=-1', 'maxFee=1.5', 'maxFee=1e6', 'maxFee=001', 'maxFee=10000000000000000000',
     'sort=rating', 'sort=price_desc', 'category=unknown', 'role=admin', 'identity_verification_status=verified',
-    'limit=51', 'page=0', 'format=hybrid', 'areaId=anything',
+    'limit=51', 'page=0', 'format=hybrid', 'areaId=anything', 'maxDistanceKm=0', 'maxDistanceKm=201', 'maxDistanceKm=NaN', `learnerId=${english}`, 'latitude=10',
   ])('rejects invalid or unsupported input %s before calling service', async query => {
     expect((await request(app.getHttpServer()).get(`/api/tutors?${query}`)).status).toBe(400);
     expect(service.list).not.toHaveBeenCalled();
+  });
+  it('passes validated radius and distance ordering with the authenticated actor', async () => {
+    expect((await request(app.getHttpServer()).get('/api/tutors?maxDistanceKm=5.2&sort=distance_asc&page=2')).status).toBe(200);
+    expect(service.list).toHaveBeenCalledWith(expect.objectContaining({ maxDistanceKm: 5.2, sort: 'distance_asc', page: 2 }), math);
   });
 });
 
@@ -68,7 +75,7 @@ describe.runIf(dbEnabled)('Tutor discovery readonly PostgreSQL queries under act
     // Prisma uses the same restricted role; no fixture changes or privileged connection are available.
     const readonly = new URL(value); readonly.searchParams.set('options', '-c default_transaction_read_only=on');
     prisma = new PrismaService(new ConfigService({ DATABASE_URL: readonly.href }));
-    await prisma.$connect(); service = new TutorDiscoveryService(prisma);
+    await prisma.$connect(); service = new TutorDiscoveryService(prisma, offlineDistances());
   });
   afterAll(async () => { await prisma?.$disconnect(); await runtime?.end(); });
 

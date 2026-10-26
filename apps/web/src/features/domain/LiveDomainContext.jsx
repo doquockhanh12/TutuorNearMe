@@ -3,8 +3,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
 import { useLocation } from 'react-router-dom';
 import { apiPage, financeView } from '../../api/page.js';
-import { tutorPages, offeringView, calendarSlot } from '../../api/tutor.js';
-import { invitationPayload } from '../../api/invitations.js';
+import { invitationPayload, loadInvitationOfferings } from '../../api/invitations.js';
 import { financialError } from '../../api/payments.js';
 import { loadLearnerDomain, createLearnerActions, learnerRead, mapClass, mapSlot } from '../../api/learner.js';
 import { loadTutorDomain, createTutorActions } from '../tutor/TutorApiWorkspace.jsx';
@@ -65,7 +64,7 @@ export function LiveDomainProvider({ children }) {
   const location = useLocation(), route = location.pathname + location.search;
   const [state, setState] = useState(empty), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const stateRef = useRef(state), version = useRef(0), operations = useRef(new Map()), pending = useRef(null);
-  const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0);
+  const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0), invitationVersion = useRef(0);
   stateRef.current = state;
   const refresh = useCallback(async (options = {}) => {
     if (!user) return;
@@ -91,7 +90,7 @@ export function LiveDomainProvider({ children }) {
   }, [user?.id, route]);
   refreshRef.current = refresh;
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; operations.current.clear(); setState(empty()); stateRef.current = empty(); }, [user?.id]);
-  useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; }, [location.pathname]);
+  useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; invitationVersion.current++; }, [location.pathname]);
   useEffect(() => { if (user) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, refresh]);
   const setListQuery = useCallback((resource, params) => {
     const previous = queries.current[resource] || {};
@@ -135,13 +134,15 @@ export function LiveDomainProvider({ children }) {
           ...(post ? { classPosts: [post] } : {}), listMeta: { ...previous.listMeta, messages: result.meta } }));
         return result;
       },
-      prepareInvitation: async () => {
-        const from = new Date(), to = new Date(from); to.setDate(to.getDate()+31);
-        const [offerings, slots] = await Promise.all([tutorPages('/api/tutors/me/offerings', { status: 'active' }), apiClient(`/api/tutors/me/availability?${new URLSearchParams({ from: from.toISOString(), to: to.toISOString() })}`)]);
-        if (getState().loadedFor !== user.id) return { ok: false, error: 'Phiên dữ liệu đã thay đổi.' };
-        if (!offerings.ok || !slots.ok) { const error=offerings.error || slots.error; setError(error); return { error }; }
-        setState(previous=>({ ...previous, tutorOfferings: offerings.data.map(offeringView), availability: slots.data.slots.filter(row=>row.status==='available').map(row=>calendarSlot(row,user.tutorId)) }));
-        return { ok: true };
+      prepareInvitation: async (_thread, selectedOfferingId, page = 1) => {
+        const revision = ++invitationVersion.current;
+        setState(previous=>({ ...previous, tutorOfferings: [], invitationOfferingsLoading: true, invitationOfferingsError: '' }));
+        const result = await loadInvitationOfferings({ page, offeringId: selectedOfferingId });
+        if (revision !== invitationVersion.current || getState().loadedFor !== user.id) return { ok: false, error: 'Phiên dữ liệu đã thay đổi.' };
+        setState(previous=>({ ...previous, tutorOfferings: result.ok ? result.data : [], invitationOfferingsLoading: false,
+          invitationOfferingsError: result.ok ? '' : result.error || 'Chưa tải được gói môn dạy.',
+          listMeta: { ...previous.listMeta, ...(result.ok ? { invitationOfferings: result.meta } : {}) } }));
+        return result;
       },
       loadNotifications: async () => {
         const revision = version.current;

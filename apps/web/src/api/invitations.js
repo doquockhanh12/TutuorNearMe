@@ -1,3 +1,18 @@
+import { apiClient } from './client.js';
+import { offeringView, tutorPages } from './tutor.js';
+
+export async function loadInvitationOfferings({ page = 1, offeringId } = {}) {
+  const result = await tutorPages('/api/tutors/me/offerings', { status: 'active', page, limit: 20 });
+  if (!result.ok) return result;
+  const selected = offeringId ? result.data.find(row => row.id === offeringId)
+    : result.data.find(row => row.tutor_offering_formats?.some(item => item.format === 'online'));
+  if (offeringId && !selected) return { ok: false, error: 'Gói môn dạy không thuộc trang đang xem. Hãy chọn lại.' };
+  const detail = selected ? await apiClient(`/api/tutors/me/offerings/${selected.id}`) : null;
+  if (detail && !detail.ok) return detail;
+  return { ok: true, meta: result.meta, selectedOfferingId: selected?.id || '',
+    data: result.data.map(row => offeringView(detail?.data?.id === row.id ? detail.data : row)) };
+}
+
 // Class invitations keep the creator-owned schedule and fee on the server.
 export function invitationPayload(operationId, input, { thread, classPosts = [] } = {}) {
   if (!thread?.id) throw new Error('Không tìm thấy hội thoại.');
@@ -11,7 +26,7 @@ export function invitationPayload(operationId, input, { thread, classPosts = [] 
   }
   const ids = (input.proposals || []).map(row => row.id);
   if (!input.offeringId || !ids.length || ids.some(id => !id) || new Set(ids).size !== ids.length) {
-    throw new Error('Chọn offering đã công bố và các slot lịch rảnh nguyên vẹn.');
+    throw new Error('Chọn offering đã công bố và các khung lịch đề xuất riêng của lớp.');
   }
-  return { ...payload, availabilitySlotIds: ids };
+  return { ...payload, scheduleSlotIds: ids };
 }

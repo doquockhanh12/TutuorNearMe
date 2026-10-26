@@ -15,6 +15,7 @@ export async function loadTutorDomain(user, options = {}) {
   const timeline = path === '/tutor/timetable', classes = path.startsWith('/tutor/classes');
   const classTab = queries.view?.tab || 'all';
   const marketplace = path === '/tutor/find-students';
+  const postClass = path === '/tutor/post-class';
   const applicationTab = marketplace && new URLSearchParams(options.search).get('tab') === 'applications';
   const income = financeView(path, options.search) === 'income';
   const blank = { ok: true, data: [] };
@@ -30,13 +31,14 @@ export async function loadTutorDomain(user, options = {}) {
     profilePage || dashboard ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
     /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classes && ['all','requests'].includes(classTab) ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
     timeline || classes && !['requests','applied','created'].includes(classTab) || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
-    marketplace && !applicationTab ? tutorPages('/api/classes', queries.classes) : blank,
+    marketplace && !applicationTab && queries.classes !== undefined ? tutorPages('/api/classes', queries.classes) : blank,
     applicationTab || classes && ['all','applied'].includes(classTab) ? tutorPages('/api/tutors/me/applications', queries.applications) : blank, blank,
-    timeline ? apiClient(`/api/tutors/me/availability?${new URLSearchParams({ from: availabilityWindow.from, to: availabilityWindow.to })}`) : { ok: true, data: { slots: [] } },
-    marketplace || profilePage ? apiClient('/api/catalog/disciplines') : blank,
-    marketplace || profilePage ? apiClient('/api/catalog/education-levels') : blank,
+    { ok: true, data: { slots: [] } },
+    marketplace || profilePage || postClass ? apiClient('/api/catalog/disciplines') : blank,
+    marketplace || profilePage || postClass ? apiClient('/api/catalog/education-levels') : blank,
+    profilePage || postClass ? apiClient('/api/catalog/skill-levels') : blank,
   ]);
-  const [profileResult, requestResult, lessonResult, classResult, applicationResult, offeringsResult, slotsResult, disciplinesResult, levelsResult] = results;
+  const [profileResult, requestResult, lessonResult, classResult, applicationResult, offeringsResult, slotsResult, disciplinesResult, levelsResult, skillLevelsResult] = results;
   const profile = profileResult.ok ? profileResult.data : null;
   const tutorId = profile?.id || user.tutorId;
   const subjects = disciplinesResult.ok ? disciplinesResult.data : [];
@@ -68,7 +70,7 @@ export async function loadTutorDomain(user, options = {}) {
     proposedFee: feeNumber(row.proposed_fee_minor), submittedAt: row.submitted_at,
     status: row.status === 'submitted' ? 'pending' : row.status }));
   const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
-  return { tutorId, tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
+  return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
     tutorOfferings: (offeringsResult.ok ? offeringsResult.data : []).map(offeringView),
     availabilityMeta: { ...availabilityWindow, revision: slotsResult.data?.availability_revision },
     availability: (slotsResult.ok ? slotsResult.data.slots : []).filter(slot => slot.status === 'available').map(slot => calendarSlot(slot, tutorId)),
@@ -90,21 +92,10 @@ export function createTutorActions({ user, refresh, getState }) {
     decide: async (id, status) => {
       const request = getState().requests.find(item => item.id === id);
       if (status === 'accepted' && !hasRequestFunding(request)) return 'Người học chưa giữ đủ học phí cho toàn bộ yêu cầu. Chưa thể nhận yêu cầu.';
-      if (status === 'accepted' && request?.availabilityWarnings?.length && !window.confirm('Chấp nhận sẽ vô hiệu hóa toàn bộ khung lịch rảnh gốc, kể cả phần dài hơn buổi học. Không tự tạo phần dư. Tiếp tục?')) return 'Chưa xác nhận thay đổi lịch rảnh.';
-      const result = await mutate(`requests/${id}/${status === 'accepted' ? 'accept' : 'reject'}`);
-      return result.ok ? '' : result.error;
+      const result = status === 'accepted' ? await operation('accept-request', { id }, operationId => mutate(`requests/${id}/accept`, { operationId })) : await mutate(`requests/${id}/reject`);
+      return result.ok ? status === 'accepted' ? result.data : '' : result.error;
     },
-    saveAvailability: async ranges => {
-      const state = getState(); const meta = state.availabilityMeta;
-      if (meta?.revision === undefined) return 'Chưa tải được phiên bản lịch rảnh. Hãy tải lại trang.';
-      const slots = ranges.filter(range => range.tutorId === state.tutorId).map(range => {
-        const start = new Date(`${range.date}T00:00:00`); start.setMinutes(range.start);
-        const end = new Date(`${range.date}T00:00:00`); end.setMinutes(range.end);
-        return { startsAt: start.toISOString(), endsAt: end.toISOString() };
-      }).filter(slot => slot.startsAt >= meta.from && slot.endsAt <= meta.to && new Date(slot.startsAt) > new Date());
-      const result = await mutate('tutors/me/availability', { expectedRevision: meta.revision, from: meta.from, to: meta.to, slots }, 'PUT');
-      return result.ok ? '' : result.error;
-    },
+    saveAvailability: async () => 'Thiết lập lịch đề xuất riêng trong từng gói môn dạy.',
     saveTutorProfile: async draft => mutate('tutors/me/profile', { displayName: draft.name, bio: draft.bio,
       educationLevelIds: getState().educationLevels.filter(level => draft.levels.includes(level.name)).map(level => level.id) }, 'PATCH'),
     setSessionMinutes: async () => ({ error: 'Thời lượng thuộc từng gói môn dạy.' }),

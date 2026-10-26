@@ -19,7 +19,7 @@ export default function TutorTierSummary() {
     <p>Phí nền tảng tiêu chuẩn: <strong>{stats.feePercent}%</strong> (áp dụng chung, không phân hạng ưu đãi).</p>
     <dl>
       <div><dt>Buổi đã hoàn tất</dt><dd>{stats.completedCount}</dd></div>
-      <div><dt>Điểm đánh giá</dt><dd>{Number.isFinite(stats.rating) ? `${stats.rating}/5` : 'Chưa có dữ liệu'}</dd></div>
+      <div><dt>Điểm đánh giá</dt><dd>{Number.isFinite(stats.rating) ? `${stats.rating}/${isApiMode() ? 10 : 5}` : 'Chưa có dữ liệu'}</dd></div>
       <div><dt>Tỷ lệ đúng giờ</dt><dd>{Number.isFinite(stats.punctuality) ? `${stats.punctuality}%` : 'Chưa có dữ liệu'}</dd></div>
     </dl>
     <p><ShieldCheck size={17} />{profile?.verified

@@ -1,4 +1,4 @@
-import { Injectable,NotFoundException } from '@nestjs/common';
+import { BadRequestException,Injectable,NotFoundException } from '@nestjs/common';
 import { AdminDataService } from '../admin-data.service.js';
 import { AdminTransactionsQueryDto,AdminEscrowsQueryDto,AdminPayoutsQueryDto } from '../admin-query.dto.js';
 import { PageQueryDto,dateRange,pageResult,pagination } from '../../common/read-api.js';
@@ -28,7 +28,9 @@ export class AdminFinanceService {
     const row=await tx.ledger_transactions.findUnique({where:{id},select:transactionSelect});
     if(!row)throw new NotFoundException('Transaction not found');return row;
   });}
-  entries(actor:AuthPrincipal,id:string,query:PageQueryDto){return this.data.run(actor,async tx=>{
+  entries(actor:AuthPrincipal,id:string,query:PageQueryDto){
+    if(query.from||query.to)throw new BadRequestException('Ledger entries do not support date filters');
+    return this.data.run(actor,async tx=>{
     if(!await tx.ledger_transactions.findUnique({where:{id},select:{id:true}}))throw new NotFoundException('Transaction not found');
     const rows=await tx.ledger_entries.findMany({where:{transaction_id:id},select:{id:true,transaction_id:true,financial_account_id:true,
       amount_minor:true,financial_accounts:{select:{account_type:true,currency:true,owner_user_id:true}}},

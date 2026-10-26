@@ -1,3 +1,4 @@
+import { offlineHere } from './location-fixture.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
@@ -43,7 +44,7 @@ describe.runIf(enabled)('Tutor setup with actual tnm_backend on complete disposa
     expect((await runtime.query(`SELECT current_user AS name, rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user`)).rows)
       .toEqual([{ name: 'tnm_backend', rolsuper: false, rolbypassrls: false }]);
     prisma = new PrismaService(new ConfigService({ DATABASE_URL: database.href }));
-    await prisma.$connect(); service = new TutorsService(prisma);
+    await prisma.$connect(); service = new TutorsService(prisma, offlineHere());
     levels = (await admin.query('SELECT id FROM public.education_levels WHERE is_active ORDER BY id LIMIT 2')).rows.map(row => row.id);
     expect(levels).toHaveLength(2);
   });
@@ -90,32 +91,11 @@ describe.runIf(enabled)('Tutor setup with actual tnm_backend on complete disposa
     expect(preserved.base_address_id).toBe(owned.base_address_id);
     expect(preserved.user_addresses).toEqual(owned.user_addresses);
   });
-  it('publishes exact arbitrary intervals independent of legacy profile duration and preserves history', async () => {
-    const start = Date.now() + 7 * 86400000;
-    const from = new Date(start).toISOString(); const to = new Date(start + 86400000).toISOString();
-    const submitted = [
-      { startsAt: from, endsAt: new Date(start + 1).toISOString() },
-      { startsAt: new Date(start + 1).toISOString(), endsAt: new Date(start + 1 + 137 * 60000).toISOString() },
-      { startsAt: new Date(start + 12 * 3600000).toISOString(), endsAt: new Date(start + 23 * 3600000).toISOString() },
-    ];
-    const saved = await service.updateOwnAvailability(owner, { expectedRevision: '0', from, to, slots: submitted });
-    expect(saved.slots.map(row => ({ startsAt: row.starts_at.toISOString(), endsAt: row.ends_at.toISOString() }))).toEqual(submitted);
-    expect(saved.slots.map(row => row.session_minutes_snapshot)).toEqual([null, 137, 660]);
-    await service.updateOwnProfile(owner, { sessionMinutes: 90 });
-    const unchanged = await service.getOwnAvailability(owner, new Date(from), new Date(to));
-    expect(unchanged).toEqual(saved);
-    expect((await service.getOwnProfile(owner)).session_minutes).toBe(90);
-    const replaced = await service.updateOwnAvailability(owner, { expectedRevision: saved.availability_revision, from, to, slots: [] });
-    expect(replaced.slots.map(row => row.id)).toEqual(saved.slots.map(row => row.id));
-    expect(replaced.slots.every(row => row.status === 'cancelled')).toBe(true);
-    expect(BigInt(replaced.availability_revision)).toBeGreaterThan(BigInt(saved.availability_revision));
-  });
-  it('accepts a slot longer than the legacy snapshot storage limit without splitting', async () => {
-    const start = Date.now() + 7 * 86400000;
-    const from = new Date(start).toISOString(); const to = new Date(start + 31 * 86400000).toISOString();
-    const saved = await service.updateOwnAvailability(owner, { expectedRevision: '0', from, to, slots: [{ startsAt: from, endsAt: to }] });
-    expect(saved.slots).toHaveLength(1);
-    expect(saved.slots[0]).toMatchObject({ starts_at: new Date(from), ends_at: new Date(to), session_minutes_snapshot: null, status: 'available' });
+  it('retires the shared pool without mutating existing history', async () => {
+    const before = (await runtime.query('SELECT * FROM public.tutor_availability_slots WHERE tutor_id=$1 ORDER BY id', [tutorId])).rows;
+    await expect(service.getOwnAvailability(owner, new Date(), new Date())).rejects.toMatchObject({ status: 410 });
+    await expect(service.updateOwnAvailability(owner, { expectedRevision: '0', from: '', to: '', slots: [] })).rejects.toMatchObject({ status: 410 });
+    expect((await runtime.query('SELECT * FROM public.tutor_availability_slots WHERE tutor_id=$1 ORDER BY id', [tutorId])).rows).toEqual(before);
   });
   it('rejects legacy subject PATCH rather than claiming an update succeeded', async () => {
     const subject = (await admin.query('SELECT id FROM public.subjects WHERE is_active ORDER BY id LIMIT 1')).rows[0].id;
@@ -140,36 +120,5 @@ describe.runIf(enabled)('Tutor setup with actual tnm_backend on complete disposa
     await admin.query("UPDATE public.users SET status='active',role='learner' WHERE id=$1", [owner]);
     await expect(service.updateOwnProfile(owner, { formats: ['online'] })).rejects.toMatchObject({ status: 404 });
     expect((await service.getOwnProfile(owner)).tutor_formats).toEqual([]);
-  });
-  it('accepts exactly one concurrent replacement for the same availability revision', async () => {
-    const start = Date.now() + 7 * 86400000;
-    const from = new Date(start - 60000).toISOString(); const to = new Date(start + 86400000).toISOString();
-    const slot = (offset: number) => ({ startsAt: new Date(start + offset).toISOString(), endsAt: new Date(start + offset + 45 * 60000).toISOString() });
-    const current = await service.getOwnAvailability(owner, new Date(from), new Date(to));
-    const outcomes = await Promise.allSettled([0, 3600000].map(offset => service.updateOwnAvailability(owner, {
-      expectedRevision: current.availability_revision, from, to, slots: [slot(offset)],
-    })));
-    expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);
-    const rejected = outcomes.find(result => result.status === 'rejected');
-    expect(rejected?.status === 'rejected' && rejected.reason).toMatchObject({ status: 409 });
-    const saved = await service.getOwnAvailability(owner, new Date(from), new Date(to));
-    expect(saved.slots.filter(row => row.status === 'available')).toHaveLength(1);
-    expect(BigInt(saved.availability_revision)).toBeGreaterThan(BigInt(current.availability_revision));
-  });
-  it('rejects a slot that actually starts while its account lock is held, without inserting anything', async () => {
-    const blocker = await admin.connect(); await blocker.query('BEGIN');
-    await blocker.query('SELECT id FROM public.users WHERE id=$1 FOR UPDATE', [owner]);
-    const start = Date.now() + 1200;
-    const pending = service.updateOwnAvailability(owner, {
-      expectedRevision: '0', from: new Date(start - 60000).toISOString(), to: new Date(start + 3600000).toISOString(),
-      slots: [{ startsAt: new Date(start).toISOString(), endsAt: new Date(start + 45 * 60000).toISOString() }],
-    });
-    const rejection = expect(pending).rejects.toMatchObject({ status: 409 });
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1800));
-      await blocker.query('COMMIT');
-      await rejection;
-      expect((await runtime.query('SELECT id FROM public.tutor_availability_slots WHERE tutor_id=$1', [tutorId])).rows).toEqual([]);
-    } finally { await blocker.query('ROLLBACK'); blocker.release(); }
   });
 });

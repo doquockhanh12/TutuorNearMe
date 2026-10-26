@@ -1,3 +1,4 @@
+import { offlineHere } from '../../test/location-fixture.js';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -10,7 +11,7 @@ function harness() {
     tutor_subjects: { findUnique: vi.fn().mockResolvedValue(null), count: vi.fn().mockResolvedValue(0) },
   };
   const db = { $transaction: vi.fn(async (work: (value: unknown) => unknown) => work(tx)) };
-  return { tx, service: new TutorsService(db as unknown as PrismaService) };
+  return { tx, service: new TutorsService(db as unknown as PrismaService, offlineHere()) };
 }
 
 describe('teaching subject registration without tuition', () => {
@@ -56,7 +57,7 @@ describe('subject ownership under authoritative account lock', () => {
     const deleteMany = vi.fn().mockResolvedValue({ count: 0 });
     const tx = { $queryRaw: vi.fn(async (sql: TemplateStringsArray) => sql.join('').includes('FROM public.users') ? [{ role: 'tutor', status: 'active' }] : [{ id: 'owned-tutor' }]), tutor_subjects: { deleteMany } };
     const db = { $transaction: vi.fn(async (work: (value: unknown) => unknown) => work(tx)) };
-    const service = new TutorsService(db as unknown as PrismaService);
+    const service = new TutorsService(db as unknown as PrismaService, offlineHere());
     await expect(service.deleteOwnSubject('owner', 'someone-elses-subject')).rejects.toMatchObject({ status: 404 });
     expect(deleteMany).toHaveBeenCalledWith({ where: { tutor_id: 'owned-tutor', subject_id: 'someone-elses-subject' } });
   });

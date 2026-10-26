@@ -18,8 +18,8 @@ const file = { buffer: Buffer.from('validated PNG fixture'), mimetype: 'image/pn
 
 function harness() {
   const state = {
-    evidence: { id: evidenceId, lesson_id: lessonId, owner_user_id: actor.userId, object_path: `${lessonId}/${evidenceId}.png`, status: 'pending', sha256: null as string | null },
-    lesson: { ended: true, status: 'scheduled', completion_status: null as string | null },
+    evidence: { id: evidenceId, lesson_id: lessonId, owner_user_id: actor.userId, object_path: `${lessonId}/${evidenceId}.png`, purpose: 'completion', status: 'pending', sha256: null as string | null },
+    lesson: { ended: true, status: 'scheduled', format: 'in_person', completion_status: null as string | null },
     receipt: null as null | { operation_kind: string; payload_hash: string; response: unknown },
     key: 'unit-test-storage-key' as string | undefined,
     url: 'https://storage.invalid' as string | undefined,
@@ -34,6 +34,7 @@ function harness() {
     const sql = parts.join('?');
     if (sql.includes('pg_advisory_xact_lock')) return [];
     if (sql.includes('FROM public.core_api_mutation_receipts')) return state.receipt ? [state.receipt] : [];
+    if (sql.includes('lesson_financial_window')) return [{ data: {} }];
     if (sql.includes('lesson_workflow_access') && !sql.includes('SELECT l.ends_at')) return [{ allowed: state.allowed }];
     if (sql.includes('lesson_workflow_funded')) {
       if (state.fundingError) throw state.fundingError;
@@ -92,6 +93,45 @@ describe('Completion upload side-effect boundary', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+  it('uploads attendance photos before lesson end through the same private immutable storage', async () => {
+    const h = harness(); h.state.evidence.purpose = 'attendance'; h.state.lesson.ended = false;
+    const command = vi.spyOn(h.service, 'command').mockResolvedValue(h.response);
+    await h.service.upload(actor, lessonId, evidenceId, file);
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/object/lesson-evidence-private/'), expect.objectContaining({
+      method: 'POST', body: expect.any(Uint8Array),
+    }));
+    expect(command).toHaveBeenCalledWith(actor, lessonId, 'record', { operationId: evidenceId, evidenceId, sha256, size: file.buffer.length });
+  });
+
+  it('uploads learner no-show photos after lesson end without requiring a tutor completion report', async () => {
+    const h = harness(); h.state.evidence.purpose = 'no_show'; h.state.lesson.completion_status = null;
+    h.state.evidence.owner_user_id = actor.userId;
+    const command = vi.spyOn(h.service, 'command').mockResolvedValue(h.response);
+    await h.service.upload({ ...actor, role: 'learner' }, lessonId, evidenceId, file);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(command).toHaveBeenCalledWith(expect.objectContaining({ role: 'learner' }), lessonId, 'record', expect.objectContaining({ evidenceId }));
+  });
+
+  it('does not upload no-show photos before the server lesson end or for the tutor', async () => {
+    const h = harness(); h.state.evidence.purpose = 'no_show'; h.state.lesson.ended = false;
+    await expect(h.service.upload({ ...actor, role: 'learner' }, lessonId, evidenceId, file)).rejects.toBeInstanceOf(ConflictException);
+    h.state.lesson.ended = true;
+    await expect(h.service.upload(actor, lessonId, evidenceId, file)).rejects.toBeInstanceOf(ConflictException);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['online', 'hybrid'])('does not accept attendance photos for format %s', async format => {
+    const h = harness(); h.state.evidence.purpose = 'attendance'; h.state.lesson.format = format;
+    await expect(h.service.upload(actor, lessonId, evidenceId, file)).rejects.toBeInstanceOf(ConflictException);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects learner attempts to upload attendance photos', async () => {
+    const h = harness(); h.state.evidence.purpose = 'attendance';
+    await expect(h.service.upload({ ...actor, role: 'learner' }, lessonId, evidenceId, file)).rejects.toBeInstanceOf(ConflictException);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('rejects MIME before parsing or calling Storage', async () => {
     const h = harness();
     await expect(h.service.upload(actor, lessonId, evidenceId, { ...file, mimetype: 'text/plain' })).rejects.toBeInstanceOf(BadRequestException);
@@ -104,7 +144,7 @@ describe('Completion upload side-effect boundary', () => {
     { ended: true, status: 'cancelled', completion_status: null },
     { ended: true, status: 'scheduled', completion_status: 'awaiting_learner_confirmation' },
   ])('does not upload frozen tutor evidence: %j', async lesson => {
-    const h = harness(); h.state.lesson = lesson;
+    const h = harness(); h.state.lesson = { ...lesson, format: 'online' };
     await expect(h.service.upload(actor, lessonId, evidenceId, file)).rejects.toBeInstanceOf(ConflictException);
     expect(parseImage).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
@@ -178,7 +218,7 @@ describe('Completion full-fee funding admission', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it.each(['upload-intent', 'record', 'submit', 'review', 'dispute', 'dispute-evidence', 'resolve'])('rejects fresh %s before workflow writes when DB funding validation fails', async action => {
+  it.each(['upload-intent', 'attendance-upload-intent', 'attendance', 'record', 'submit', 'review', 'dispute', 'dispute-evidence', 'resolve'])('rejects fresh %s before workflow writes when DB funding validation fails', async action => {
     const h = harness(); h.state.funded = false;
     await expect(h.service.command(actor, lessonId, action, { operationId })).rejects.toMatchObject({
       response: { code: action==='dispute'?'DISPUTE_NOT_ALLOWED':'LESSON_FUNDING_REQUIRED' },

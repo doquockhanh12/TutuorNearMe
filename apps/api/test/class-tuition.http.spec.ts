@@ -23,7 +23,7 @@ describe('creator-owned tuition HTTP boundary', () => {
       ? { operationId: randomUUID(), ...body } : body,
   );
   const classBody = { disciplineId: OTHER_ID, title: 'Class', learningGoal: 'Learn', sessionMinutes: 45,
-    feePerSessionMinor: '220000', format: 'online', slots: [{ startsAt: '2030-10-15T10:00:00Z', endsAt: '2030-10-15T10:45:00Z' }] };
+    feePerSessionMinor: '220000', format: 'online', schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '10:00' }] } };
   beforeAll(async () => {
     h = await createReadTestApp(); app = h.app;
     const service = app.get(ClassesService);
@@ -57,7 +57,7 @@ describe('creator-owned tuition HTTP boundary', () => {
   });
   it('Tutor cannot create a Learner class', async () => {
     h.identity.role = 'tutor';
-    expect((await post('/api/classes', classBody)).status).toBe(400);
+    expect((await post('/api/classes', classBody)).status).toBe(403);
     expect(createClass).not.toHaveBeenCalled();
   });
   it('Tutor creates a class with its own required tuition', async () => {
@@ -90,7 +90,7 @@ describe('creator-owned tuition HTTP boundary', () => {
     expect(createOffer).toHaveBeenCalledTimes(1);
   });
   it('direct request has no independent fee field', async () => {
-    const body = { offeringId: OTHER_ID, availabilitySlotIds: [TUTOR_ID], format: 'online' };
+    const body = { offeringId: OTHER_ID, scheduleSlotIds: [TUTOR_ID], format: 'online' };
     expect((await post('/api/requests', body)).status).toBe(201);
     expect((await post('/api/requests', { ...body, feePerSessionMinor: '1' })).status).toBe(400);
     expect(createRequest).toHaveBeenCalledTimes(1);
@@ -104,12 +104,12 @@ describe('creator-owned tuition HTTP boundary', () => {
     expect((await post('/api/classes/not-an-id/applications', {})).status).toBe(400);
     expect(apply).not.toHaveBeenCalled();
   });
-  it('direct accept requires the Tutor role and an empty body', async () => {
+  it('direct accept requires the Tutor role and a stable operation ID', async () => {
     expect((await post(`/api/requests/${OTHER_ID}/accept`, {})).status).toBe(403);
     h.identity.role = 'tutor';
     expect((await post(`/api/requests/${OTHER_ID}/accept`, { feePerSessionMinor: '1' })).status).toBe(400);
-    expect((await post(`/api/requests/${OTHER_ID}/accept`, {})).status).toBe(200);
-    expect(acceptRequest).toHaveBeenCalledWith(USER_ID, OTHER_ID);
+    expect((await post(`/api/requests/${OTHER_ID}/accept`, { operationId: OTHER_ID })).status).toBe(200);
+    expect(acceptRequest).toHaveBeenCalledWith(USER_ID, OTHER_ID, OTHER_ID);
   });
   it('application accept derives the Learner identity and disallows repricing', async () => {
     const route = `/api/classes/${OTHER_ID}/applications/${TUTOR_ID}/accept`;

@@ -1,5 +1,9 @@
 {
   "devDependencies": {
     "supabase": "^2.119.0"
+  },
+  "scripts": {
+    "face": "npm --prefix apps/api run face",
+    "docreader": "npm --prefix apps/api run docreader"
   }
 }

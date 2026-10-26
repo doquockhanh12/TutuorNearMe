@@ -1,3 +1,4 @@
+import { offlineHere } from '../../test/location-fixture.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { TutorsService } from './tutors.service.js';
@@ -5,7 +6,7 @@ import { TutorsService } from './tutors.service.js';
 describe('owned Tutor profile and legacy subject response', () => {
   it.each([null, { id: 'address', label: 'Home', address_line: 'Owned home address' }])('preserves nullable address object shape: %j', async address => {
     const findUnique = vi.fn().mockResolvedValue({ id: 'tutor', availability_revision: 9n, user_addresses: address });
-    const service = new TutorsService({ tutor_profiles: { findUnique } } as unknown as PrismaService);
+    const service = new TutorsService({ tutor_profiles: { findUnique } } as unknown as PrismaService, offlineHere());
     expect(await service.getOwnProfile('owner')).toEqual({ id: 'tutor', availability_revision: '9', user_addresses: address });
     expect(findUnique.mock.calls[0][0]).toMatchObject({
       where: { user_id: 'owner' }, select: { user_addresses: { where: { user_id: 'owner' } } },
@@ -20,7 +21,7 @@ describe('owned Tutor profile and legacy subject response', () => {
       tutor_profiles: { findUnique: vi.fn().mockResolvedValue(tutor) },
       tutor_subjects: { findUnique: vi.fn().mockResolvedValue(subject) },
     };
-    const service = new TutorsService(db as unknown as PrismaService);
+    const service = new TutorsService(db as unknown as PrismaService, offlineHere());
     const rejection = expect(service.patchOwnSubject('owner', 'subject', {}));
     if (expected === 400) await rejection.rejects.toMatchObject({ status: 400, response: { code: 'EMPTY_TUTOR_SUBJECT_UPDATE' } });
     else await rejection.rejects.toMatchObject({ status: 404 });

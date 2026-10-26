@@ -14,6 +14,7 @@
  * This module must never decide KYC verification status.
  */
 
+import './cryptoPolyfill.js';
 import 'react-native-url-polyfill/auto';
 
 import { AppState, Platform } from 'react-native';
@@ -24,6 +25,11 @@ import {
 } from './secureSessionStorage.js';
 
 const STORAGE_KEY = 'tnm.auth.session';
+
+// Development-build deep link for Supabase email confirmation. The app scheme is
+// declared in app.json. Keep redirect destinations allowlisted on Supabase.
+const EMAIL_CONFIRM_REDIRECT = 'tutornearme://auth/callback';
+const consumedConfirmationCodes = new Set();
 
 const SUPABASE_URL =
   process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -193,6 +199,55 @@ export async function signInWithEmail(
   }
 
   return data;
+}
+
+/**
+ * Register an Auth identity using the user's own password on-device.
+ * Application Learner role must be separately provisioned by NestJS.
+ * A null session means email confirmation is required before sign-in.
+ */
+export async function signUpWithEmail(email, password) {
+  if (typeof email !== 'string' || !email.trim() ||
+      typeof password !== 'string' || password.length < 8) {
+    throw new Error('INVALID_REGISTRATION_INPUT');
+  }
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: EMAIL_CONFIRM_REDIRECT },
+  });
+  if (error) throw error;
+  return { userCreated: !!data?.user, session: data?.session ?? null };
+}
+
+/**
+ * Exchange a PKCE authorization code received by the installed Android/iOS
+ * development build. A code opened on a different device cannot access the
+ * verifier held in this device's SecureStore.
+ * Returns false for unrelated app links.
+ */
+export async function finishEmailConfirmation(url) {
+  if (typeof url !== 'string' || url.length > 2048) return false;
+  let callback;
+  try { callback = new URL(url); } catch { return false; }
+  if (callback.protocol !== 'tutornearme:' || callback.hostname !== 'auth'
+      || callback.pathname !== '/callback') return false;
+  const code = callback.searchParams.get('code');
+  const errorCode = callback.searchParams.get('error_code');
+  if (errorCode) throw new Error('EMAIL_CONFIRMATION_FAILED');
+  if (!code || !/^[A-Za-z0-9_-]{10,256}$/.test(code)) {
+    throw new Error('EMAIL_CONFIRMATION_CODE_MISSING');
+  }
+  if (consumedConfirmationCodes.has(code)) return true;
+  consumedConfirmationCodes.add(code);
+  try {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw new Error('EMAIL_CONFIRMATION_EXCHANGE_FAILED');
+  } catch (error) {
+    consumedConfirmationCodes.delete(code);
+    throw error;
+  }
+  return true;
 }
 
 /**

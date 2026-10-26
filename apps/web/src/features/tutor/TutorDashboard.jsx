@@ -1,3 +1,4 @@
+import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -48,7 +49,7 @@ function preferredDaysLabel(schedule = '') {
   return schedule.replace(/\s*\([^)]*\)\s*$/, '').trim() || 'Chưa có';
 }
 
-function DashboardRequests({ requests, onDecision, pending }) {
+function DashboardRequests({ requests, onDecision, pending, scheduling }) {
   return (
     <section className="tutor-stitch-card" aria-labelledby="requests-title" style={{ marginTop: '1.5rem' }}>
       <div className="tutor-stitch-card__head">
@@ -124,7 +125,7 @@ function DashboardRequests({ requests, onDecision, pending }) {
                     </Button>
                     <Button
                       size="sm"
-                      disabled={isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
+                      disabled={scheduling?.requestId === request.id || isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
                       title={isApiMode() && request.funding?.fundingStatus !== 'reserved' ? 'Người học cần giữ toàn bộ học phí trước khi gia sư nhận.' : undefined}
                       onClick={() => onDecision(request.id, 'accepted')}
                       style={{ borderRadius: 'var(--radius-full)' }}
@@ -165,6 +166,7 @@ export default function TutorDashboard() {
 
   const requests = allRequests.filter((item) => item.status === 'pending').slice(0, 3);
   const [error, setError] = useState('');
+  const [scheduling, setScheduling] = useState(null);
   const [activeScheduleTab, setActiveScheduleTab] = useState('today');
   const nextLesson = lessons.filter(item => item.status === 'confirmed' && new Date(item.endsAt || `${item.date}T23:59:59`) > new Date()).sort((a,b) => `${a.date}:${a.start}`.localeCompare(`${b.date}:${b.start}`))[0];
   const scheduleDate = new Date(); scheduleDate.setDate(scheduleDate.getDate() + (activeScheduleTab === 'tomorrow' ? 1 : 0));
@@ -346,7 +348,7 @@ export default function TutorDashboard() {
                 </div>
               </div>
               <div className="tutor-stitch-kpi-card__value">
-                {ratingValue} <small style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--on-surface-variant)' }}>/ 5.0</small>
+                {ratingValue} <small style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--on-surface-variant)' }}> / {isApiMode() ? '10' : '5.0'}</small>
               </div>
               <div style={{ display: 'flex', gap: '2px', color: '#fea619' }}>
                 {[1, 2, 3, 4, 5].map((i) => (
@@ -717,12 +719,14 @@ export default function TutorDashboard() {
 
             {/* Pending Requests Component */}
             <DashboardRequests
+              scheduling={scheduling}
               pending={pending}
               requests={requests}
-              onDecision={async (id, status) => setError(await decide(id, status))}
+              onDecision={async (id, status) => { const result = await decide(id, status); if (typeof result === 'string') setError(result); else { setError(''); setScheduling(result); } }}
             />
 
-            {error && <p role="alert" style={{ color: 'var(--error)', marginTop: '0.5rem' }}>{error}</p>}
+            {scheduling && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
+        {error && <p role="alert" style={{ color: 'var(--error)', marginTop: '0.5rem' }}>{error}</p>}
           </div>
 
           {/* ================= RIGHT COLUMN: SIDEBAR WIDGETS (4 COLS) ================= */}
@@ -741,7 +745,7 @@ export default function TutorDashboard() {
                     {profile?.subjects || 'Chưa cập nhật môn dạy'}
                   </p>
                   <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--tertiary)' }}>
-                    {Number.isFinite(profile?.rating) ? `★ ${profile.rating} / 5` : 'Chưa có đánh giá'}
+                    {Number.isFinite(profile?.rating) ? `★ ${profile.rating} / ${isApiMode() ? 10 : 5}` : 'Chưa có đánh giá'}
                   </span>
                 </div>
               </div>

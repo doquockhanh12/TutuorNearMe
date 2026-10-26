@@ -1,9 +1,12 @@
+import { offlineRouting } from './location-fixture.js';
+import { offlineDistances } from './location-fixture.js';
 import 'reflect-metadata';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { SchedulingService } from '../src/scheduling/scheduling.service.js';
 import { ClassesService } from '../src/classes/classes.service.js';
 import { TutorDiscoveryService } from '../src/tutors/discovery/tutor-discovery.service.js';
 import { TutorDiscoveryQueryDto } from '../src/tutors/discovery/tutor-discovery-query.dto.js';
@@ -30,7 +33,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
     [owner, Buffer.from('synthetic-test-ciphertext'), randomBytes(32), '0'.repeat(64)]);
     if (approve) await admin.query("UPDATE public.tutor_profiles SET moderation_status='approved' WHERE id=$1", [tutorId]);
   }
-  function input() { return { operationId: randomUUID(), disciplineId, title: 'Toán cố định', feePerSessionMinor: '250000', sessionMinutes: 45, formats: ['online'], status: 'draft' as const, educationLevelIds: [levels[0]] }; }
+  function input() { return { schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 1, startsAt: '18:00' }] }, operationId: randomUUID(), disciplineId, title: 'Toán cố định', feePerSessionMinor: '250000', sessionMinutes: 45, formats: ['online'], status: 'draft' as const, educationLevelIds: [levels[0]] }; }
 
   beforeAll(async () => {
     const url = new URL(process.env.AUTH02_TEST_RUNTIME_DATABASE_URL!); const operator = new URL(process.env.AUTH02_TEST_DATABASE_URL!);
@@ -40,7 +43,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('Offering lifecycle
     admin = new Pool({ connectionString: operator.href }); runtime = new Pool({ connectionString: url.href });
     expect((await admin.query('SELECT run_id FROM public.auth02_test_environment')).rows).toEqual([{ run_id: process.env.AUTH02_TEST_RUN_ID }]);
     expect((await runtime.query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows).toEqual([{ role: 'tnm_backend', rolsuper: false, rolbypassrls: false }]);
-    prisma = new PrismaService(new ConfigService({ DATABASE_URL: url.href })); await prisma.$connect(); service = new ClassesService(prisma); discovery = new TutorDiscoveryService(prisma);
+    prisma = new PrismaService(new ConfigService({ DATABASE_URL: url.href })); await prisma.$connect(); service = new ClassesService(prisma, new SchedulingService(prisma), offlineRouting()); discovery = new TutorDiscoveryService(prisma, offlineDistances());
     disciplineId = (await admin.query("SELECT id FROM public.disciplines WHERE is_active AND level_scheme IN ('academic','mixed') ORDER BY id LIMIT 1")).rows[0].id;
     levels = (await admin.query('SELECT id FROM public.education_levels WHERE is_active AND is_selectable ORDER BY id LIMIT 2')).rows.map(row => row.id);
     expect(levels).toHaveLength(2);

@@ -35,6 +35,7 @@ export function offeringView(row) {
     sessionMinutes: row.session_minutes, feePerSessionMinor: row.feePerSessionMinor,
     teachingFormats: (row.tutor_offering_formats || []).map(item => item.format),
     educationLevelIds: (row.tutor_offering_education_levels || []).map(item => item.education_level_id),
+    skillLevelIds: (row.tutor_offering_skill_levels || []).map(item => item.skill_level_id),
     published: row.status === 'active' };
 }
 

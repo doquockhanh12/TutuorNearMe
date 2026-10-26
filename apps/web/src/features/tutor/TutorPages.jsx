@@ -1,3 +1,4 @@
+import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -9,8 +10,6 @@ import {
   ChevronRight,
   CheckCircle2,
   Video,
-  ExternalLink,
-  Copy,
   Check,
   MapPin,
   ShieldCheck,
@@ -34,7 +33,6 @@ import useDemoDomain, { useTutorProfile } from '../domain/DemoDomainContext.jsx'
 import { teachingLevels } from '../../data/tutorProfiles.js';
 import TutorVerification from './TutorVerification.jsx';
 import TutorTierSummary from './TutorTierSummary.jsx';
-import TutorOfferingsSection from './TutorOfferingsSection.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorFooter from './TutorFooter.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
@@ -180,7 +178,7 @@ export function TutorProfile() {
           </section>
           <section className="tutor-stitch-card" aria-labelledby="tutor-preview-reviews">
             <div className="tutor-stitch-card__head"><div className="tutor-stitch-card__title-group"><div className="tutor-stitch-card__icon-wrap"><User size={20} /></div><div><h2 id="tutor-preview-reviews" className="tutor-stitch-card__title">Đánh giá & phản hồi</h2><p className="tutor-stitch-card__desc">Chỉ phản hồi công khai đã được duyệt trong dữ liệu demo.</p></div></div><span className="tutor-stitch-badge tutor-stitch-badge--primary">{publicReviews.length} phản hồi</span></div>
-            <div className="tutor-profile-review-grid">{publicReviews.map(review => <article key={review.id}><span className="tutor-stitch-badge tutor-stitch-badge--secondary">★ {review.rating} / 5</span><h3>Phản hồi học viên</h3><p>{review.text}</p><small>{review.date || 'Chưa có ngày đăng'}</small></article>)}</div>
+            <div className="tutor-profile-review-grid">{publicReviews.map(review => <article key={review.id}><span className="tutor-stitch-badge tutor-stitch-badge--secondary">★ {review.rating} / {isApiMode() ? 10 : 5}</span><h3>Phản hồi học viên</h3><p>{review.text}</p><small>{review.date || 'Chưa có ngày đăng'}</small></article>)}</div>
             {!publicReviews.length && <div className="tutor-profile-empty"><User size={26} aria-hidden="true" /><h3>Chưa có phản hồi công khai</h3><p>Đánh giá riêng tư, chưa duyệt hoặc thuộc gia sư khác không hiển thị ở đây.</p></div>}
           </section>
         </div>
@@ -414,10 +412,6 @@ export function TutorProfile() {
               />
             </div>
           </div>
-
-          {/* 3. Offerings & Class Listing Prices (Rule D-07) */}
-          <TutorOfferingsSection />
-
         </div>
 
         {/* ================= RIGHT COLUMN: 5 OF 12 ================= */}
@@ -647,6 +641,7 @@ export function TutorRequestDetail() {
   const { id } = useParams();
   const { requests, decide } = useTutorWorkspace();
   const [error, setError] = useState('');
+  const [scheduling, setScheduling] = useState(null);
 
   const request = requests.find((item) => item.id === id);
 
@@ -734,61 +729,6 @@ export function TutorRequestDetail() {
         <div className="tutor-stitch-grid">
           {/* Main Info */}
           <div className="tutor-stitch-col-main">
-            {/* Online Room Link */}
-            <div className="tutor-stitch-card">
-              <div className="tutor-stitch-card__head">
-                <div className="tutor-stitch-card__title-group">
-                  <div className="tutor-stitch-card__icon-wrap">
-                    <Video size={20} />
-                  </div>
-                  <div>
-                    <h2 className="tutor-stitch-card__title">Phòng Học Trực Tuyến</h2>
-                    <p className="tutor-stitch-card__desc">Dành cho các buổi học qua mạng và ôn luyện cấp tốc</p>
-                  </div>
-                </div>
-                <span className="tutor-stitch-badge tutor-stitch-badge--neutral">Chờ tích hợp</span>
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '1rem',
-                  background: 'var(--surface-container-low)',
-                  borderRadius: 'var(--radius-md)',
-                  flexWrap: 'wrap',
-                  gap: '1rem',
-                }}
-              >
-                <div>
-                  <small style={{ display: 'block', fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--on-surface-variant)', fontWeight: 700 }}>
-                    Đường dẫn phòng học:
-                  </small>
-                  <strong style={{ fontSize: '1rem', color: 'var(--primary)' }}>Chưa được cung cấp trong yêu cầu</strong>
-                </div>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <button
-                    type="button"
-                    disabled
-                    className="tutor-stitch-btn tutor-stitch-btn--white"
-                  >
-                    <Copy size={14} />
-                    <span>Sao chép link</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled
-                    className="tutor-stitch-btn tutor-stitch-btn--primary"
-                  >
-                    <ExternalLink size={14} /> Vào phòng học ngay
-                  </button>
-                </div>
-              </div>
-            </div>
-
             {/* Request Content Card */}
             <div className="tutor-stitch-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
@@ -862,7 +802,8 @@ export function TutorRequestDetail() {
                 {isApiMode() ? 'Chấp nhận sẽ ghi các buổi dạy vào backend và vô hiệu hóa toàn bộ khung rảnh bị ảnh hưởng; không tự tạo phần dư.' : 'Nhận yêu cầu sẽ thêm các buổi dạy vào thời khóa biểu demo trên thiết bị.'} Học phí và lịch được giữ theo yêu cầu đã gửi.
               </p>
 
-              {error && (
+              {scheduling && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
+        {error && (
                 <p role="alert" style={{ color: 'var(--error)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
                   {error}
                 </p>
@@ -873,8 +814,8 @@ export function TutorRequestDetail() {
                   <button
                     type="button"
                     className="tutor-stitch-btn tutor-stitch-btn--primary"
-                    disabled={isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
-                    onClick={async () => setError(await decide(id, 'accepted'))}
+                    disabled={Boolean(scheduling) || isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
+                    onClick={async () => { const result = await decide(id, 'accepted'); if (typeof result === 'string') setError(result); else { setError(''); setScheduling(result); } }}
                   >
                     Nhận yêu cầu
                   </button>

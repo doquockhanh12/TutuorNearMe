@@ -1,0 +1,377 @@
+
+> tutornearme-web@0.1.0 test
+> node --test --test-reporter=junit
+
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="saved free ranges subtract lessons and preserve local date/minute ranges" time="0.055715" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="requires complete proposal coverage on each exact date" time="0.001819" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="adjacent saved ranges can jointly cover a proposal but a gap cannot" time="0.002997" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="booked lesson overlap removes proposal eligibility while exact adjacency remains eligible" time="0.000733" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="filter combines multiple choices with OR within groups and AND across groups" time="0.001156" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="filter applies inclusive fee bounds and rejects cross-group mismatches and handled requests" time="0.001141" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="filter shows no classes when there are no saved free ranges or a request only partially fits" time="0.000619" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="BUG-013 a learner-created request can be discovered without an ID-specific metadata entry" time="0.001011" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorClassSearch.test.js"/>
+	<testcase name="availability is not constrained by admin operating hours; session must end within the date" time="0.009661" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="overlap is strict at adjacent boundaries and scoped by date and tutor" time="0.001016" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="adjacent and overlapping ranges merge while inputs remain unchanged" time="0.093801" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="ranges on different dates or tutor owners remain separate" time="0.000470" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="availability permits valid starts after 22:00 and rejects only slots ending outside the day" time="0.000447" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="subtraction clips an overlapping lesson from either side" time="0.000586" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="subtraction removes equal or fully covered ranges and preserves disjoint ranges" time="0.000415" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="lessons split availability, preserve outside pieces, and ignore cancelled lessons" time="0.011050" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="a 19:00–20:30 lesson subtracts from saved 18:00–21:00 availability" time="0.000943" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="public bookable ranges subtract lessons and expose only allowlisted scheduling fields" time="0.000960" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="v2 migration coalesces adjacent cells, retains gaps, and drops cells occupied by lessons" time="0.001355" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="v2 migration ignores malformed cell keys and defaults unsupported session length to 45" time="0.000564" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="v2 migration subtracts booked cells without mutating source lessons or requests" time="0.000672" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="proposals require exact bookable coverage, selected-time availability, and the chosen 45 or 90 minute duration" time="0.000679" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="a 90-minute proposal is valid after 22:00 if fully bookable and before midnight" time="0.000356" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="public tutor schedule uses canonical saved ranges and configured duration for quoc-bao" time="0.000970" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="non-canonical tutors use their public weekly schedule and fallback session duration" time="0.001061" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="acceptance uses exact request proposals, permits adjacency, and subtracts lesson intervals" time="0.001869" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="acceptance rejects overlapping lessons and proposals without changing input state" time="0.000594" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\data\tutorSchedule.test.js"/>
+	<testcase name="SCHED-004 collision lanes preserve every block and handle chains, adjacent times and short rendered blocks" time="0.007170" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\timelineGeometry.test.js"/>
+	<testcase name="timeline uses 72px collapsed hours and expands one hour to 240px" time="0.001073" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\timelineGeometry.test.js"/>
+	<testcase name="minute-to-y and y-to-minute invert each other in collapsed and expanded layouts" time="0.000586" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\timelineGeometry.test.js"/>
+	<testcase name="expanded hours snap to five minutes while collapsed hours snap to ten" time="0.000402" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\timelineGeometry.test.js"/>
+	<testcase name="session duration must end at or before 24:00 and start no earlier than 06:00" time="0.002572" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\weeklySchedule.test.js"/>
+	<testcase name="weekly schedule validates both lower and upper clock boundaries" time="0.151524" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\weeklySchedule.test.js"/>
+	<testcase name="overlap validation rejects intersecting sessions but allows back-to-back and separate weekdays" time="0.002129" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\weeklySchedule.test.js"/>
+	<testcase name="full weekly validation rejects same-day overlap and permits abutting sessions" time="0.002272" classname="test" file="D:\IE106_tutor_near_me\apps\web\src\features\scheduling\weeklySchedule.test.js"/>
+	<testcase name="Admin logout waits for backend confirmation before navigating" time="0.006283" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\admin-header.test.js"/>
+	<testcase name="Admin logout failure stays on the page and displays only safe text/request ID" time="0.002669" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\admin-header.test.js"/>
+	<testcase name="an expired session can leave the protected Admin page" time="0.002084" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\admin-header.test.js"/>
+	<testcase name="a transport exception cannot produce successful Admin logout navigation" time="0.002287" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\admin-header.test.js"/>
+	<testcase name="F9-T1-01: Active learner minhanh logs in successfully with valid password" time="0.005404" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-02: Active tutor giabao logs in successfully with valid password" time="0.000596" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-03: Active admin logs in successfully with valid password" time="0.000728" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-04: Suspended learner login attempt is rejected with verbatim Vietnamese error" time="0.000687" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-05: Suspended tutor login attempt is rejected with verbatim Vietnamese error" time="0.000645" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-06: Suspended account login rejection prevents session persistence in storage" time="0.000653" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-07: Provider login for active user succeeds and returns user" time="0.000517" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-08: Provider login (Google) for suspended user is rejected with verbatim error" time="0.000400" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-09: Provider login (Facebook) for suspended user is rejected with verbatim error" time="0.004242" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-10: Provider login (Zalo) for suspended user is rejected with verbatim error" time="0.002302" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-11: Phone provider login for suspended user is rejected with verbatim error" time="0.000925" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-12: Unsuspension login recovery: Unlocked account logs in normally" time="0.000398" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-13: Re-suspension: Admin suspending an active user blocks subsequent login" time="0.000414" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T1-14: Consecutive login attempts on suspended account consistently return verbatim error" time="0.000260" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-01: Non-existent account with wrong credentials returns standard invalid message, NOT suspension error" time="0.000444" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-02: Identity matching for suspended check is case-insensitive" time="0.000221" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-03: Identity matching for suspended check ignores leading and trailing spaces" time="0.000185" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-04: Phone number normalization applies to suspension check with +84 international format" time="0.000295" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-05: Verbatim error message character-level verification: diacritics, punctuation, spacing" time="0.000251" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-06: Repeated suspend -> unsuspend -> suspend cycle maintains auth integrity" time="0.000341" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-07: Email identity matching for suspended user rejects login attempt" time="0.000235" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F9-T2-08: Suspended user with linked Google provider cannot login via phone or password either" time="0.000256" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F2-T1-01: Admin user identity displays avatar initials AD and label Quản trị viên" time="0.000266" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F2-T1-02: Logout action clears session from storage" time="0.000189" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminAuthGuard.test.js"/>
+	<testcase name="F7-T1-01: Learner discovery filters out non-approved tutors" time="0.118434" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T1-02: Deterministic pending tutor is absent from learner discovery initially" time="0.003262" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T1-03: Approving pending tutor immediately surfaces them in learner discovery" time="0.004659" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T1-04: Rejecting pending tutor keeps them excluded from learner discovery" time="0.003715" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T1-05: Suspending an approved tutor immediately removes them from learner discovery" time="0.004296" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T1-06: Unsuspending a suspended tutor immediately restores them to learner discovery" time="0.004304" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T2-01: Approving tutor preserves strictly 9 requests in canonical domain" time="0.042665" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T2-02: Approving tutor does not overwrite or mutate bookings of other tutors" time="0.005449" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F7-T2-03: Repeatedly approving an already approved tutor is idempotent" time="0.004018" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T1-01: Public profile reviews selector returns only approved and public reviews" time="0.006798" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T1-02: Pending review is initially absent from public tutor profile" time="0.003010" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T1-03: Approving pending review immediately surfaces it on tutor public profile" time="0.002564" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T1-04: Hiding public review immediately removes it from tutor public profile" time="0.003273" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T1-05: Re-approving hidden review restores it to public tutor profile" time="0.007333" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T2-01: Hiding a review does NOT delete it from canonical domain state" time="0.003850" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T2-02: Public profile average rating calculation updates dynamically with moderation decisions" time="0.000521" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T2-03: Zero-review state displays formatted fallback without division by zero" time="0.000302" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F8-T2-04: Review moderation preserves associated lesson metadata snapshot" time="0.000259" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="T3-01: Pairwise: Tutor Status × Subject Matching Filter in Learner Search" time="0.000527" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="T3-02: Pairwise: Review Status × Star Rating × Public Profile Display" time="0.000422" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="T3-03: Pairwise: User Role × Account Status × Operational Action Eligibility" time="0.000370" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="T3-04: Pairwise: Issue Category × Issue Status × Administrative Handling" time="0.000412" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminCrossRoleSync.test.js"/>
+	<testcase name="F4-T1-01: Canonical storage key is strictly tnm.demo.domain.v1" time="0.004908" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-02: State produced by createDemoState has version 1 and core collections" time="0.093231" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-03: State requests contains strictly 9 items preserving BUG-010 invariant" time="0.003412" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-04: Serialization and restore roundtrip preserves state integrity" time="0.007617" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-05: restoreDemoState does not read or create secondary tnm.admin keys" time="0.006342" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-01: restoreDemoState with corrupted JSON or null gracefully falls back to deterministic state" time="0.004148" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-02: Idempotent restore yields stable identical state across repeated invocations" time="0.014605" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-03: Unknown state version in storage triggers safe recovery" time="0.003366" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-04: Domain state objects are deeply cloned and isolated from fixture mutations" time="0.009650" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-05: Restoring state preserves custom runtime request notes and statuses" time="0.004762" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-01: Deterministic seed contains pending tutors with required drawer verification data" time="0.002853" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-02: Deterministic seed contains canonical approved tutors" time="0.002199" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-03: Deterministic seed contains rejected tutor with rejection reason" time="0.003209" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-04: Deterministic seed contains suspended tutor" time="0.002598" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-05: Deterministic seed contains users across learner, tutor, admin, and suspended accounts" time="0.002667" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-06: Deterministic seed contains reviews with approved, pending, and hidden moderation states" time="0.020987" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T1-07: Deterministic seed contains issues across all 5 required operational categories" time="0.002854" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T2-01: Seed entity IDs are deterministic, unique, and non-random" time="0.011043" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T2-02: Review ratings are integer numbers bounded between 1 and 5" time="0.002434" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F6-T2-03: Tutor hourly fees in seed are positive integers" time="0.002476" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-06: approveTutor updates tutor moderationStatus to approved" time="0.003707" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-07: rejectTutor updates tutor moderationStatus to rejected and saves reason" time="0.003627" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-08: setTutorSuspension toggles tutor moderationStatus between suspended and approved" time="0.002920" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-09: setUserSuspension toggles account status between suspended and active" time="0.003085" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-10: moderateReview toggles review between approved/public and hidden/hidden" time="0.002611" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-11: updateIssueStatus updates issue status and records admin resolution note" time="0.008716" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-12: warnUserIssue increments target user warningCount, appends warning history, and resolves issue" time="0.002894" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-13: warnUserIssue auto-suspends user and linked tutor profile when warnings exceed 3 (>3)" time="0.003280" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T1-14: dismissIssue marks issue dismissed with reporterNotice and does NOT alter target warnings" time="0.002541" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-06: approveTutor on non-existent ID returns safe state without throwing" time="0.002502" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F4-T2-07: Reducer operations are pure and do not mutate original state parameter" time="0.004869" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F5-T1-01: useAdminDomain module exports required hooks" time="0.000231" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="F5-T2-01: Admin overview metrics correctly calculate from domain collections" time="0.005527" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-001 selectAdminStats accurately counts live domain projections" time="0.002574" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-002 selectAdminOverview projects pending tutors with drawer inspection fields" time="0.004151" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-003 selectAdminOverview projects recent reviews and open issues cleanly" time="0.002550" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-004 selectAdminOverview handles empty collections gracefully without exceptions" time="0.000335" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-005 selectAdminTutors computes lesson counts, earnings, and display labels" time="0.006808" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-006 approveTutor transitions tutor to approved and reflects in selectAdminTutors" time="0.002325" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-007 rejectTutor transitions tutor to rejected with specified reason" time="0.006909" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-008 setTutorSuspension toggles suspension and synchronizes linked user status" time="0.003006" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-009 selectAdminUsers computes role translations and canonical activity" time="0.004160" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-010 setUserSuspension toggles user status and syncs tutor profile if applicable" time="0.009183" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-011 selectAdminReviews enriches items with entity names and moderation flags" time="0.004781" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-012 moderateReview toggles review visibility and moderationStatus atomically" time="0.005330" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-013 selectAdminIssues computes workflow flags and Vietnamese categories" time="0.009592" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-014 updateIssueStatus updates status, resolution notes, and timestamps" time="0.004405" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-015 all admin operations strictly preserve the 9 requests invariant (BUG-010)" time="0.002879" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-016 helper functions format minutes and derive initials deterministically" time="0.000387" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-017 pure reducers and selectors guarantee immutability" time="0.006351" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-018 selectAdminIssues projects reporter reportsCount and target warning metrics" time="0.002909" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="ADM-HOOK-019 selectAdminOverview and selectAdminStats exclude dismissed issues from openIssuesCount" time="0.003533" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminDomain.test.js"/>
+	<testcase name="SCENARIO-1: Onboarding New Tutor Workflow" time="0.085894" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminE2EScenarios.test.js"/>
+	<testcase name="SCENARIO-2: Dispute &amp; Suspension Workflow" time="0.005183" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminE2EScenarios.test.js"/>
+	<testcase name="SCENARIO-3: Inappropriate Review Moderation" time="0.007852" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminE2EScenarios.test.js"/>
+	<testcase name="SCENARIO-4: Dashboard Reactive Metric Integrity" time="0.007402" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminE2EScenarios.test.js"/>
+	<testcase name="SCENARIO-5: Full Recovery &amp; Unsuspend" time="0.021987" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminE2EScenarios.test.js"/>
+	<testcase name="ADM-OMNI-001: addDomainSubject creates subject with unique id and active status" time="0.077025" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-002: updateDomainSubject modifies subject attributes purely" time="0.003496" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-003: toggleDomainSubjectStatus flips isActive flag" time="0.004708" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-004: addDomainLocation creates location with unique id and active status" time="0.004394" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-005: updateDomainLocation modifies location attributes purely" time="0.007105" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-006: toggleDomainLocationStatus flips isActive flag" time="0.003972" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-007: updateDomainSystemSettings applies configuration patches immutably" time="0.002564" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-008: recordAuditLog captures administrative actions and timestamps" time="0.004122" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-009: moderateClassPost approves class post and updates moderationStatus" time="0.003079" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-010: moderateClassPost rejects class post and reflects in state" time="0.002948" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-011: ordinary withdrawals complete without an Admin approval queue" time="0.005041" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-012: Admin financial queue counts only open disputes" time="0.016273" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-013: selectAdminStats and selectAdminOverview calculate escrow balance and active class posts accurately" time="0.007079" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-014: Emergency SOS event in safetyLogs triggers activeSosAlert and hasSosAlert flag" time="0.010688" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-015: Emergency SOS event in notifications triggers activeSosAlert detection" time="0.003895" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-016: Multiple SOS events are sorted chronologically with newest prioritized" time="0.003494" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-017: Empty state handles omnichannel stats and SOS events without throwing exceptions" time="0.001720" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="ADM-OMNI-018: Omnichannel admin operations strictly preserve the 9 requests invariant (BUG-010)" time="0.004522" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOmnichannel.test.js"/>
+	<testcase name="F10-T1-01: Record counter strictly formats as &amp;quot;Hiển thị X / Y bản ghi&amp;quot;" time="0.011193" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F10-T1-02: Record counter matches required regex strictly" time="0.000764" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F10-T2-01: Record counter formats properly when zero records are visible" time="0.000320" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F10-T2-02: Record counter formats properly when total dataset is empty" time="0.000301" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F10-T2-03: Record counter formats properly when all records are visible" time="0.000436" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F10-T2-04: Table sticky header configuration requires position sticky and top 0" time="0.000363" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F13-T1-01: Tutor table filters by status tabs correctly" time="0.005493" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F13-T1-02: Tutor table case-insensitive Vietnamese search matches name and university" time="0.001748" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F13-T2-01: Tutor table combines active tab AND search query with boolean AND" time="0.000658" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F14-T1-01: User table filters by role and status tabs correctly" time="0.001103" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F14-T1-02: User table search matches username, email, and phone" time="0.000799" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F15-T1-01: Review table filters by moderation tabs correctly" time="0.001012" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F15-T1-02: Review table search matches review content and author" time="0.001806" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F16-T1-01: Issue table filters by status tabs correctly" time="0.000609" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F16-T1-02: Issue table search matches ticket code and category" time="0.000518" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F11-T1-01: Drawer state preserves background table active tab and search query" time="0.000339" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F11-T1-02: Drawer for pending tutor requires verification documents card references" time="0.000388" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F11-T2-01: Rejecting tutor in drawer requires non-empty reason string" time="0.000304" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F11-T2-02: Resolving issue in drawer requires and persists resolution note" time="0.003179" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F12-T1-01: Breakpoints are defined for desktop (1440px), tablet (1024px), mobile (390px)" time="0.001557" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F12-T2-01: Drawer width adapts according to viewport configuration" time="0.000832" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F3-T1-01: Admin sidebar route items conform to specifications" time="0.000447" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="F3-T2-01: Sidebar reactive badge counts decrement upon administrative action" time="0.000223" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminOperational.test.js"/>
+	<testcase name="ADM-REG-004 dashboard totals match the shared review and issue collections" time="0.105154" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\adminReviewMetrics.test.js"/>
+	<testcase name="transport preserves support request ID from headers even on invalid JSON" time="0.200368" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="transport rejects external and normalized non-API paths before network access" time="0.001895" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="login obtains anonymous CSRF and sends credentials only to same-origin API" time="0.008414" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="an invalid public recovery credential never clears an existing session CSRF or replays the reset" time="0.008755" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="concurrent expired reads refresh once using anonymous CSRF and then retry reads" time="0.069894" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="failed mutations preserve HTTP error contracts and are never replayed or refreshed" time="0.003110" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="network, invalid JSON and server failures fail closed without demo data" time="0.001685" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="expired authenticated CSRF and failed refresh notify auth without sending a mutation" time="0.001855" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\api-contract-transport.test.js"/>
+	<testcase name="loads participant appeals and eligible issues from the API with no demo fallback" time="0.188361" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals-api.test.js"/>
+	<testcase name="reports API failures rather than substituting local appeals" time="0.007683" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals-api.test.js"/>
+	<testcase name="submits only link metadata and uses the authenticated API mutation path" time="0.005564" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals-api.test.js"/>
+	<testcase name="Appeals history resolves account/profile IDs and lists both sent reports and warnings without inventing data" time="0.074614" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals.test.js"/>
+	<testcase name="Appeals require target ownership, substantive content, evidence and truth declaration at the domain boundary" time="0.004372" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals.test.js"/>
+	<testcase name="Appeals share one persisted entity across user/admin, preserve state, reject duplicate pending submissions and require review reasons" time="0.013531" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals.test.js"/>
+	<testcase name="Appeals also accept a real local image evidence payload, reject oversized/unsupported data and retain warning history" time="0.028596" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals.test.js"/>
+	<testcase name="UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections" time="0.003494" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\appeals.test.js"/>
+	<testcase name="attendance sends private PNG and coordinates only through CSRF-authenticated lesson API" time="0.115844" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\attendance-api.test.js"/>
+	<testcase name="lost attendance response retries the same operation without creating or uploading new evidence" time="0.005203" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\attendance-api.test.js"/>
+	<testcase name="invalid photo or coordinates are rejected before an upload intent or mutation" time="0.003633" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\attendance-api.test.js"/>
+	<testcase name="auth errors never render internal exception text and include a valid support request ID" time="0.003167" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\auth-errors.test.js"/>
+	<testcase name="login infrastructure failures identify the failing stage without leaking backend details" time="0.004925" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\auth-errors.test.js"/>
+	<testcase name="password outcomes distinguish no update, confirmed change and uncertainty without unsafe success" time="0.000736" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\auth-errors.test.js"/>
+	<testcase name="recovery send timeout asks the user to check mail without asserting delivery failed" time="0.002179" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\auth-errors.test.js"/>
+	<testcase name="finance tabs load their actual view on either existing route" time="0.002361" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\backend-driven-pages.test.js"/>
+	<testcase name="page readers never follow hasMore or silently drop page metadata" time="0.089863" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\backend-driven-pages.test.js"/>
+	<testcase name="wallet route does not preload discovery, classes, requests, lessons or transcripts" time="0.006216" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\backend-driven-pages.test.js"/>
+	<testcase name="CANCEL-COMP-01 Tutor cancellation at least 24 hours ahead adds no warning or suspension" time="0.102911" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\cancellationCompletion.test.js"/>
+	<testcase name="CANCEL-COMP-02 late Tutor cancellation applies the configured warning threshold" time="0.003059" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\cancellationCompletion.test.js"/>
+	<testcase name="MASTER-NOSHOW confirmed owned attendance resolution pays only the linked allocation exactly once" time="0.009742" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\cancellationCompletion.test.js"/>
+	<testcase name="MASTER-NOSHOW rejects early, unconfirmed, unrelated, learner and ineligible Lesson actions without mutation" time="0.004758" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\cancellationCompletion.test.js"/>
+	<testcase name="MASTER-NOSHOW no linked escrow preserves unknown compensation and leaves wallets untouched" time="0.033563" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\cancellationCompletion.test.js"/>
+	<testcase name="CHAT-001: Sending text message updates conversation history and thread lastMessage preview" time="0.072671" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="CHAT-002: Sending custom offer calculates total escrow amount correctly and initializes pending offer" time="0.062975" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="CHAT-003: Accepting custom offer triggers escrow deposit hold and deducts available balance" time="0.014665" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="CHAT-004: Declining custom offer marks status declined without escrow deduction" time="0.003215" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="CHAT-005: accepted offer preserves nine seed Requests and adds the shared paid Request" time="0.014850" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="CHAT-006: Seed fixture contains initial chat threads and messages with custom offer" time="0.003732" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="CHAT-007: Edge cases: invalid message inputs and non-existent IDs fail safely" time="0.002364" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\chatCommerce.test.js"/>
+	<testcase name="MASTER-L06 atomic offer holds funds, creates shared request/lessons and rejects replay or stranger" time="0.114918" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER-T08 bundled escrow settles only completed allocation and never duplicates credits" time="0.018504" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER cancellation preserves money for 26/5/1 hour windows and rejects wrong owner/replay" time="0.014595" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER no escrow means no invented compensation or profile-price fallback" time="0.002461" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER learning records, real file payload, review and two-sided ownership share one Lesson" time="0.015347" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER reschedule preserves lesson, request, fee and escrow IDs and protects time/ownership" time="0.011789" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER Tutor tier never invents missing punctuality and back-maps current account/profile IDs" time="0.004222" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="UI-COMP-D01 secondary Tutor offer preserves canonical wallet account mapping" time="0.005043" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="UI-COMP-D02 missing reschedule selection returns validation without throwing" time="0.003907" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="UI-COMP-L17 negotiable budget and absent geography remain unknown, not fabricated" time="0.003706" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionCommerce.test.js"/>
+	<testcase name="MASTER-L05 insufficient wallet leaves offer pending and all domain collections unchanged" time="0.100112" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="MASTER-A05 invalid settings cannot persist at domain boundary" time="0.003237" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="MASTER-A09 warning suspension uses configured threshold" time="0.003936" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="MASTER-L03 completed lesson cannot be cancelled or mint compensation" time="0.005885" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="MASTER-T08 completing linked paid lesson disburses once into tutor account wallet" time="0.004502" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="MASTER-L09 learner class post publishes directly without Admin approval" time="0.003452" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="MASTER-L10 choosing candidate awaits deposit and opens the same participants thread" time="0.008408" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\completionDomain.test.js"/>
+	<testcase name="approval gives uploaded two-sided student card the verified badge" time="0.105818" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\configCompletion.test.js"/>
+	<testcase name="approval without uploaded cards cannot invent a verified badge" time="0.002879" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\configCompletion.test.js"/>
+	<testcase name="approved 17 choices survive catalog merge and Admin deactivation/rename wins" time="0.003271" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\configCompletion.test.js"/>
+	<testcase name="No admin-wide operating hours or default duration constrain valid tutor availability" time="0.003256" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\configCompletion.test.js"/>
+	<testcase name="partial, unsupported, or empty uploaded cards do not issue a new badge" time="0.013523" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\configCompletion.test.js"/>
+	<testcase name="SCHED-005 approved demo cleanup removes only Thursday Math and Friday evening free ranges once" time="0.088887" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="SCHED-003 historical reconciliation removes occupied time from legacy availability without losing runtime lessons" time="0.018653" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-001 canonical seed clones immutable data and fixes proposals at seed time" time="0.023001" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-002 learner updates cannot complete requests or edit another owner" time="0.003929" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-001 legacy stores migrate once without deleting or becoming the active source" time="0.006308" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-003 persisted requests use codes and completed lessons do not change accepted code" time="0.010161" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-013 directory is a canonical fixture projection rather than another identity seed" time="0.003568" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-013 public filter options represent the canonical directory without another catalog seed" time="0.001148" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-014 only confirmed/upcoming lessons belonging to the tutor can complete" time="0.014736" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="INCOME seed reconciliation adds missing historical lessons once and preserves runtime records" time="0.040396" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="INCOME fresh state contains absolute historical lessons and hydrates only missing legacy seed fees" time="0.005371" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="INCOME-001 accepted request snapshots its fee into each Lesson without profile fallback" time="0.005538" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="BUG-010 submit rechecks the clock and rejects stale selections without changing state" time="0.005199" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\demoDomain.test.js"/>
+	<testcase name="OMNI-001: Initial state contains all omnichannel collections with non-empty defaults" time="0.065593" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-002: Catalog subjects - add, update, toggleStatus pure actions" time="0.003683" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-003: Catalog locations - add, update, toggleStatus pure actions" time="0.007362" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-004: System settings and audit logs reducers" time="0.003940" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-005: Notification dispatch and read markers" time="0.004356" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-006: Digital wallet deposit and ledger tracking" time="0.004780" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-007: Escrow hold, disburse, and refund lifecycle" time="0.018182" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-008: Learner and tutor withdraw available funds directly without Admin approval" time="0.003469" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-009: Marketplace class posting, bidding, and proposal selection" time="0.004684" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-010: Direct chat message, custom offer, and in-chat acceptance" time="0.052058" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-011: Tutor safety check-in, check-out, and SOS alert" time="0.007226" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-012: Progressive lesson cancellation rules" time="0.006155" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-013: Two-way review submission" time="0.003111" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="OMNI-014: Omnichannel actions strictly preserve the 9 requests invariant (BUG-010)" time="0.006499" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\domainOmnichannel.test.js"/>
+	<testcase name="E2E-J1: Multi-Account Journey 1 – Class Posting, Admin Moderation, Dual Bidding, Chat Negotiation, and In-Chat Escrow Hold" time="0.125844" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\e2eUserJourneys.test.js"/>
+	<testcase name="E2E-J2: Multi-Account Journey 2 – Tutor Safety Shield Tracking, Lesson Completion, Escrow Disbursement, and Bank Payout" time="0.006386" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\e2eUserJourneys.test.js"/>
+	<testcase name="E2E-J3: Multi-Account Journey 3 – Emergency SOS Alert, Progressive Late Cancellation Penalties, and One-Click 100% Refund" time="0.011252" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\e2eUserJourneys.test.js"/>
+	<testcase name="E2E-J4: Multi-Account Journey 4 – End-to-End Mathematical Consistency &amp; BUG-010 Zero Regression Audit" time="0.004416" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\e2eUserJourneys.test.js"/>
+	<testcase name="HERE filters are submitted as server query parameters and survive pagination" time="0.006987" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\here-search.test.js"/>
+	<testcase name="distance labels distinguish online, precise HERE estimates and unknown routes" time="0.102009" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\here-search.test.js"/>
+	<testcase name="search adapters retain server estimates without calculating locations or collapsing offerings" time="0.001573" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\here-search.test.js"/>
+	<testcase name="API income projects exact backend summary without aggregating a limited page" time="0.004972" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\income-api.test.js"/>
+	<testcase name="display adapter never computes a fallback total from client rows" time="0.000442" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\income-api.test.js"/>
+	<testcase name="chart conversion is finite and bounded without rounding money" time="0.001182" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\income-api.test.js"/>
+	<testcase name="Tutor income includes only completed finite-fee lessons owned by the current tutor" time="0.065962" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\incomeSelectors.test.js"/>
+	<testcase name="Tutor income returns six calendar months and groups completed lessons by lesson date" time="0.000940" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\incomeSelectors.test.js"/>
+	<testcase name="Approved fixture produces October summary, subject groups and six-month Income without profile price fallback" time="0.008654" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\incomeSelectors.test.js"/>
+	<testcase name="Income zero states and calendar year rollover are derived from reference date" time="0.000560" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\incomeSelectors.test.js"/>
+	<testcase name="class invitation omits caller price, schedule and availability IDs" time="0.005494" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\invitations-api.test.js"/>
+	<testcase name="class invitation never falls back to generic slot booking" time="0.001515" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\invitations-api.test.js"/>
+	<testcase name="generic invitation keeps complete original slot IDs and no price" time="0.000817" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\invitations-api.test.js"/>
+	<testcase name="invitation offering selector reads the requested server page and exactly one owned detail" time="0.140967" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\invitations-api.test.js"/>
+	<testcase name="failed or stale-page invitation selection provides no sendable offering data" time="0.007096" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\invitations-api.test.js"/>
+	<testsuite name="Learner API adapters" time="0.310191" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-10-22T02:47:04.964Z" hostname="DESKTOP-2PVV6Q2">
+		<testcase name="uses offering-owned fees, duration, discipline and levels rather than tutor profile price" time="0.005274" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="keeps the full shared availability slot id and boundaries" time="0.003670" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="preserves elapsed duration for a slot crossing midnight" time="0.000414" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="keeps immutable lesson fee and exposes no private tutor notes" time="0.000668" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="preserves decimal strings that cannot be safely represented as JS numbers" time="0.000638" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="class creation resolves catalog IDs and sends weekly schedule only, even when a preview contains dated proposals" time="0.148704" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="initial learner load does not fan out per-class applications or duplicate shared wallet reads" time="0.116964" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="loads search catalogs without requesting tutors until a submitted query is provided" time="0.020513" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="propagates tutor search API errors instead of falling back to demo profiles" time="0.005484" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="lazy application mutations refuse a class outside the current account state" time="0.001552" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+		<testcase name="does not invent a slot id or send a request without a real offering" time="0.001450" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-api.test.js"/>
+	</testsuite>
+	<testcase name="class fee accepts only bounded whole positive per-session amounts" time="0.002246" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-class-form.test.js"/>
+	<testcase name="creation operation stays stable for retries and changes with edited payload" time="0.000928" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learner-class-form.test.js"/>
+	<testcase name="wallet metrics use historical amounts and local calendar month boundaries" time="0.081987" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learnerWorkspaceMetrics.test.js"/>
+	<testcase name="empty and malformed records stay zero without invented dates or amounts" time="0.003898" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\learnerWorkspaceMetrics.test.js"/>
+	<testcase name="Marketplace: Posting a class with each of the 4 budget modes" time="0.088675" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\marketplaceBidding.test.js"/>
+	<testcase name="Marketplace: Proposal submission uses configured platform fee without an implicit ranking discount" time="0.004543" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\marketplaceBidding.test.js"/>
+	<testcase name="Marketplace: Proposal selection waits for deposit and connects the same candidate conversation without premature booking" time="0.006671" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\marketplaceBidding.test.js"/>
+	<testcase name="rich detail maps one API response to the existing profile and preserves exact offering price and rating" time="0.033583" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\offering-detail.test.js"/>
+	<testcase name="new profile detail loads a single bound offering endpoint without catalog or availability fan-out" time="0.135319" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\offering-detail.test.js"/>
+	<testcase name="weekly proposal preview keeps its server ID, individual duration and explicit timezone across weeks" time="0.003927" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\offering-detail.test.js"/>
+	<testcase name="overlapping weekly proposals remain independent choices and are not merged into occupancy" time="0.000557" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\offering-detail.test.js"/>
+	<testcase name="Wallet money formatting preserves integers beyond JavaScript safe range" time="0.108534" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\payments-api.test.js"/>
+	<testcase name="Wallet error text maps trusted codes and never exposes backend exceptions" time="0.000774" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\payments-api.test.js"/>
+	<testcase name="Teaching earnings and evidence errors explain restrictions without disclosing internals" time="0.002148" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\payments-api.test.js"/>
+	<testcase name="funding and lesson financial errors remain actionable and retain request IDs" time="0.002768" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\pre-match-funding.test.js"/>
+	<testcase name="whole request funding uses exact decimal money and authoritative statuses" time="0.001827" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\pre-match-funding.test.js"/>
+	<testcase name="funding requires ownership and explicit consent without making a request" time="0.004428" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\pre-match-funding.test.js"/>
+	<testcase name="creating a direct request never invokes a funding or wallet endpoint" time="0.111128" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\pre-match-funding.test.js"/>
+	<testcase name="failed funding preserves operation id, reports insufficient balance, and refreshes only after success" time="0.003589" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\pre-match-funding.test.js"/>
+	<testcase name="application acceptance sends explicit consent and one operation id across retries" time="0.002254" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\pre-match-funding.test.js"/>
+	<testcase name="session choices preserve saved start, use tutor duration and omit incomplete remainder" time="0.005516" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="session choices never bridge unavailable gaps; starts after 22:00 are allowed when they fit" time="0.052416" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="Learner request selection accepts the selected 45 or 90 minute duration inside bookable ranges" time="0.000702" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="Learner request selection rejects gaps and overlaps with already selected proposals" time="0.006192" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="Learner removes a proposal by exact local date, start and end identity" time="0.001330" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="proposal label alias formats a concrete date and local minute interval" time="0.058236" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="BUG-010 concrete sessions reject past dates and elapsed starts with a fixed local clock" time="0.000663" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\profileSelection.test.js"/>
+	<testcase name="MASTER safety report links actual class and both accounts, deduplicates and never declares guilt" time="0.059416" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\safetyCompletion.test.js"/>
+	<testcase name="Tutor search forwards server filters as catalog UUID CSV without client-page data" time="0.005125" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\search-query.test.js"/>
+	<testcase name="Tutor default query omits unsupported rating, availability, location and all sentinels" time="0.000423" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\search-query.test.js"/>
+	<testcase name="Class search forwards exact fees, IDs, sort and canonical format to server" time="0.008591" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\search-query.test.js"/>
+	<testcase name="Filter query replacement defaults back to page one and preserves decimal strings" time="0.001011" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\search-query.test.js"/>
+	<testcase name="Query mapping does not mutate catalog or selections used by explicit DEMO filtering" time="0.001323" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\search-query.test.js"/>
+	<testcase name="offering money preserves decimal strings beyond Number precision" time="0.092890" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-api-adapters.test.js"/>
+	<testcase name="ledger labels never misidentify test funding as a payout" time="0.000420" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-api-adapters.test.js"/>
+	<testcase name="offering mapper keeps own discipline, levels, duration and decimal fee" time="0.002226" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-api-adapters.test.js"/>
+	<testcase name="calendar mapper preserves original slot interval without splitting" time="0.001894" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-api-adapters.test.js"/>
+	<testcase name="uncertain mutation retries preserve operation id; successful operation releases it" time="0.007552" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-api-adapters.test.js"/>
+	<testcase name="calendar mapper keeps end-of-day and cross-midnight durations positive" time="0.004013" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-api-adapters.test.js"/>
+	<testcase name="evaluation reads use scoped server routes and retain private evidence URLs only in returned API data" time="0.138719" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-evaluation-api.test.js"/>
+	<testcase name="decision and appeal payloads preserve operation and revision but never caller-supplied owners or GPS" time="0.015832" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-evaluation-api.test.js"/>
+	<testcase name="no-show uploads use a distinct private evidence purpose and retry the original intent after lost content response" time="0.003297" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-evaluation-api.test.js"/>
+	<testcase name="invalid evidence is rejected before intent creation and failed APIs remain failures without a demo result" time="0.005038" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-evaluation-api.test.js"/>
+	<testcase name="timetable without profile data remains usable and retains next week when paginating" time="0.128608" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-route-loaders.test.js"/>
+	<testcase name="tutor marketplace loads catalogs without classes until an explicit query is submitted" time="0.046902" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-route-loaders.test.js"/>
+	<testcase name="tutor create route loads actual discipline, education and skill catalogs" time="0.004609" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-route-loaders.test.js"/>
+	<testcase name="tutor acceptance retries preserve operation ID and return queued receipt without claiming a match" time="0.004879" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\tutor-route-loaders.test.js"/>
+	<testcase name="WSS-001: Deposit to wallet via VietQR Napas 247 simulation" time="0.092649" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\walletSafetySchedule.test.js"/>
+	<testcase name="WSS-002: self-service DEMO withdrawal validates amount and deducts available balance" time="0.005010" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\walletSafetySchedule.test.js"/>
+	<testcase name="WSS-003: Cancellation progressive penalty calculation across 26h, 5h, 1h" time="0.047565" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\walletSafetySchedule.test.js"/>
+	<testcase name="WSS-004: Safety event logs (moving, checkin, checkout) and SOS alert trigger" time="0.006636" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\walletSafetySchedule.test.js"/>
+	<testcase name="WSS-005: BUG-010 9 requests invariant is strictly preserved across all operations" time="0.008879" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\walletSafetySchedule.test.js"/>
+	<testcase name="weekly schedule validates timezone, boundaries and overlapping sessions" time="0.115699" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<testcase name="two offerings of the same tutor keep separate card IDs and shared profile navigation" time="0.002549" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<testcase name="queued or failed receipts never claim a confirmed match" time="0.000947" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<testcase name="request creation sends offering schedule IDs without shared availability or dated slots" time="0.099999" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<testcase name="bookmarks mutate the offering endpoint and preserve a sibling offering" time="0.001641" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<testcase name="publishing a tutor class sends an active offering with weekly schedule and real catalog IDs" time="0.002123" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<testcase name="attendance guards show actionable text without reporting completion" time="0.000553" classname="test" file="D:\IE106_tutor_near_me\apps\web\tests\weekly-schedule-contract.test.js"/>
+	<!-- tests 360 -->
+	<!-- suites 1 -->
+	<!-- pass 360 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 17054.1401 -->
+</testsuites>

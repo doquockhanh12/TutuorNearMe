@@ -1,12 +1,12 @@
 import { describe,it,expect } from 'vitest';
 import { providerKey,providerSignature,sandboxEnvironment,verifyProviderSignature } from './sandbox-provider.js';
-const auth='https://axluynjbepziayabjlnv.supabase.co',db='postgresql://tnm_backend.axluynjbepziayabjlnv:unused@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres';
+const auth='https://gxplhjprdiomwdrmjwge.supabase.co',db='postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres';
 describe('Staging sandbox trust boundary',()=>{
   it('cannot activate on production or mismatched Auth/database project',()=>{
     expect(sandboxEnvironment('development',auth,db)).toBe(true);
     expect(sandboxEnvironment('production',auth,db)).toBe(false);
-    expect(sandboxEnvironment('development',auth.replace('axluynjbepziayabjlnv','pwvvbcmdgepxetczlbvg'),db)).toBe(false);
-    expect(sandboxEnvironment('development',auth,db.replace('axluynjbepziayabjlnv','pwvvbcmdgepxetczlbvg'))).toBe(false);
+    expect(sandboxEnvironment('development',auth.replace('gxplhjprdiomwdrmjwge','pwvvbcmdgepxetczlbvg'),db)).toBe(false);
+    expect(sandboxEnvironment('development',auth,db.replace('gxplhjprdiomwdrmjwge','pwvvbcmdgepxetczlbvg'))).toBe(false);
     expect(sandboxEnvironment('development',auth,'postgresql://postgres:unused@localhost/postgres')).toBe(false);
     expect(sandboxEnvironment('development',auth,db+'?host=production.example')).toBe(false);
     expect(sandboxEnvironment('development',auth,db+'?user=postgres')).toBe(false);

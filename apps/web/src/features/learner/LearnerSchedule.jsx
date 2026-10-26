@@ -203,6 +203,7 @@ export default function LearnerSchedule() {
             <WeeklyTimeline
               dates={dates}
               blocks={blocks}
+              showLeadInHour
               label="Thời khóa biểu của bạn"
               onBlockClick={(block) => {
                 const found = learnerLessons.find((lesson) => lesson.id === block.id);
@@ -421,7 +422,7 @@ function LearnerLessonDetailModal({
         {isApiMode()&&<LessonCompletionPanel lessonId={lesson.id} role="learner"/>}
         {lesson.status === 'completed' && <section className="lesson-section-box">
           <h3 className="lesson-section-title">Đánh giá & Gia hạn khóa học</h3>
-          <label htmlFor="lesson-rating">Đánh giá gia sư</label><select id="lesson-rating" value={rating} onChange={event => setRating(Number(event.target.value))}>{[5,4,3,2,1].map(value => <option key={value} value={value}>{value} sao</option>)}</select>
+          <label htmlFor="lesson-rating">Đánh giá gia sư</label><select id="lesson-rating" value={rating} onChange={event => setRating(Number(event.target.value))}>{(isApiMode() ? [10,9,8,7,6,5,4,3,2,1] : [5,4,3,2,1]).map(value => <option key={value} value={value}>{value} / {isApiMode() ? 10 : 5}</option>)}</select>
           <label htmlFor="lesson-review">Nhận xét</label><textarea id="lesson-review" value={comment} onChange={event => setComment(event.target.value)} />
           <button className="button button--secondary" type="button" onClick={async () => { reviewOperation.current = classOperation(reviewOperation.current, { rating, comment }); const result = await submitLearnerReview(lesson.id, { rating, comment, operationId: reviewOperation.current.id }); setLessonFeedback(result.error || 'Đã gửi đánh giá.'); }}>Gửi đánh giá buổi học</button>
           <label htmlFor="renew-count">Gia hạn với gia sư {tutor?.name}</label><select id="renew-count" value={renewCount} onChange={event => { setRenewCount(Number(event.target.value)); setRenewSessions([]); }}>{[4,8,12].map(value => <option key={value} value={value}>{value} buổi</option>)}</select>

@@ -130,6 +130,21 @@ describe('exact bounded batch scheduling', () => {
     expectCode(() => solve([candidate('a', 100n, [session(9, null)]), candidate('b', 200n, [session(11, null)])], { travelSeconds: () => 0 }), 'TRAVEL_DATA_UNAVAILABLE');
   });
 
+  it('preserves unrelated existing travel edges when inserting a feasible lesson', () => {
+    const commitments = [session(8, 'a'), session(12, 'a'), session(16, 'b'), session(18, 'c')];
+    const inserted = candidate('new', 100n, [session(10, 'a')]);
+    const routes: string[] = [];
+    const result = solve([inserted], { tutorCommitments: commitments, travelSeconds: (from, to) => { routes.push(`${from}->${to}`); return undefined; } });
+    expect(result.winnerIds).toEqual(['new']);
+    expect(routes).toEqual([]);
+    expect(commitments.map(slot => slot.locationId)).toEqual(['a', 'a', 'b', 'c']);
+  });
+
+  it.each(['before', 'after'])('still fails closed for an unknown %s insertion route', side => {
+    const commitments = [session(8, side === 'before' ? 'b' : 'a'), session(12, side === 'after' ? 'b' : 'a'), session(16, 'c')];
+    expectCode(() => solve([candidate('new', 100n, [session(10, 'a')])], { tutorCommitments: commitments }), 'TRAVEL_DATA_UNAVAILABLE');
+  });
+
   it('evaluates consecutive travel without assuming a metric matrix', () => {
     const a = candidate('a', 10n, [session(9, 'a')]);
     const b = candidate('b', 10n, [session(11, 'b')]);

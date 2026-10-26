@@ -15,7 +15,7 @@ export class CreateInvitationDto {
   @IsUUID('4') operationId!: string;
   @IsOptional() @IsUUID('all') offeringId?: string;
   @IsOptional() @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ArrayUnique()
-  @IsUUID('all', { each: true }) availabilitySlotIds?: string[];
+  @IsUUID('all', { each: true }) scheduleSlotIds?: string[];
   @IsIn(['online', 'in_person']) format!: string;
   @IsOptional() @IsUUID('all') addressId?: string;
 }

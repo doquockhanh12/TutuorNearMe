@@ -29,7 +29,7 @@ export class MessagingController {
     return this.messaging.messages(actor,id,query);
   }
   @Post(':id/messages') @Header('Cache-Control','private, no-store') @Throttle({default:{limit:30,ttl:60000}})
-  send(@CurrentUser() actor:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() input:CreateMessageDto) {
+  send(@CurrentUser() actor:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() input:CreateMessageDto,@Query() _query:NoQueryDto) {
     return this.messaging.send(actor,id,input);
   }
 }

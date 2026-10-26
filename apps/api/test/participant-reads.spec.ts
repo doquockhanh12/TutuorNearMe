@@ -44,16 +44,21 @@ describe.each(['requests', 'lessons'] as const)('Batch B %s read security', (res
     expect(original).toEqual(before);
     expect(model().findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: TUTOR_ID, learner_id: USER_ID } }));
   });
-  if (resource === 'requests') it('shows whole-slot warnings only to the participating Tutor and strips internal source relations', async () => {
+  if (resource === 'requests') it('returns independent request schedules without reading the retired shared availability pool', async () => {
     const source = { id: OTHER_ID, starts_at: new Date('2030-10-11T18:00:00Z'), ends_at: new Date('2030-10-11T20:00:00Z') };
     const value = { ...row(), request_schedule_slots: [{ id: TUTOR_ID, starts_at: source.starts_at,
       ends_at: new Date('2030-10-11T19:00:00Z'), status: 'proposed', tutor_availability_slots: source, offer_session_slots: null }] };
-    model().findFirst.mockResolvedValue(value);
+    model().findFirst.mockImplementation(async ({ select }) => project(value, select));
     h.identity.role = 'tutor';
     const tutorRead = await get(`${route}/${TUTOR_ID}`).expect(200);
-    expect(tutorRead.body.availabilityWarnings).toEqual([expect.objectContaining({ slotId: OTHER_ID,
-      endsAt: '2030-10-11T20:00:00.000Z', lessonEndsAt: '2030-10-11T19:00:00.000Z', code: 'ENTIRE_AVAILABILITY_SLOT_INVALIDATED' })]);
+    expect(tutorRead.body).not.toHaveProperty('availabilityWarnings');
+    expect(tutorRead.body.request_schedule_slots[0]).toMatchObject({ id: TUTOR_ID, status: 'proposed',
+      starts_at: '2030-10-11T18:00:00.000Z', ends_at: '2030-10-11T19:00:00.000Z' });
     expect(tutorRead.body.request_schedule_slots[0]).not.toHaveProperty('tutor_availability_slots');
+    expect(tutorRead.body.request_schedule_slots[0]).not.toHaveProperty('offer_session_slots');
+    const projection = model().findFirst.mock.calls[0][0].select.request_schedule_slots.select;
+    expect(projection).not.toHaveProperty('tutor_availability_slots');
+    expect(projection).not.toHaveProperty('offer_session_slots');
     h.identity.role = 'learner';
     expect((await get(`${route}/${TUTOR_ID}`).expect(200)).body).not.toHaveProperty('availabilityWarnings');
   });

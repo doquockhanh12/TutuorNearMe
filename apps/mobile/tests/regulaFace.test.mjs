@@ -51,7 +51,7 @@ test('Face service parses and guards absent configuration before importing nativ
   assert.ok(parse(source, { sourceType: 'module' }));
   const h = harness(null);
   await assert.rejects(h.api.initializeRegulaFace(), { code: 'FACE_SERVICE_NOT_CONFIGURED' });
-  await assert.rejects(h.api.initializeRegulaFace({ serviceUrl }), { code: 'FACE_SERVICE_NOT_CONFIGURED' });
+  await assert.rejects(h.api.initializeRegulaFace({ serviceUrl }), { code: 'FACE_GATEWAY_AUTH_REQUIRED' });
   await assert.rejects(h.api.startRegulaLiveness(capture), { code: 'FACE_NOT_INITIALIZED' });
   assert.equal(h.imports(), 0);
 });
@@ -82,10 +82,10 @@ test('initialization rejects SDK failures without raw license/provider messages'
 });
 
 test('matching transaction returns only unverified references, never image or trusted evidence', async () => {
-  const h = harness(); await h.api.initializeRegulaFace({ serviceUrl: 'https://injected.example.test' });
-  h.respond({ liveness: 0, transactionId: 'opaque-transaction-reference', tag, image: 'private-face-image', error: null });
+  const h = harness(); await h.api.initializeRegulaFace({ serviceUrl, httpHeaders: { Authorization: 'Bearer unit-test' } });
+  h.respond({ liveness: 0, transactionId: '12345678-1234-4234-8234-123456789abc', tag, image: 'private-face-image', error: null });
   const result = await h.api.startRegulaLiveness(capture);
-  assert.deepEqual(result, { transactionId: 'opaque-transaction-reference', tag, captured: true, verified: false });
+  assert.deepEqual(result, { transactionId: '12345678-1234-4234-8234-123456789abc', tag, captured: true, verified: false });
   assert.equal(h.calls[1].locationTrackingEnabled, false);
   assert.equal(h.calls[1].preventScreenRecording, true);
   assert.equal(h.calls[1].recordingProcess, 1);
@@ -97,7 +97,7 @@ test('matching transaction returns only unverified references, never image or tr
 test('unknown status, absent transaction and mismatched tag fail closed', async () => {
   const h = harness(); await h.api.initializeRegulaFace();
   await assert.rejects(h.api.startRegulaLiveness({ ...capture, tag: 'personal data' }), { code: 'FACE_SESSION_TAG_INVALID' });
-  for (const [response, code] of [[null, 'FACE_LIVENESS_UNCONFIRMED'], [{ liveness: 1 }, 'FACE_LIVENESS_UNCONFIRMED'], [{ liveness: 0, tag }, 'FACE_TRANSACTION_INVALID'], [{ liveness: 0, transactionId: 'reference', tag: 'other-session' }, 'FACE_TRANSACTION_INVALID']]) {
+  for (const [response, code] of [[null, 'FACE_LIVENESS_UNCONFIRMED'], [{ liveness: 1 }, 'FACE_LIVENESS_UNCONFIRMED'], [{ liveness: 0, tag }, 'FACE_TRANSACTION_INVALID'], [{ liveness: 0, transactionId: 'opaque-transaction-reference', tag }, 'FACE_TRANSACTION_INVALID'], [{ liveness: 0, transactionId: '12345678-1234-4234-8234-123456789abc', tag: 'other-session' }, 'FACE_TRANSACTION_INVALID']]) {
     h.respond(response);
     await assert.rejects(h.api.startRegulaLiveness(capture), { code });
     assert.equal(h.api.getRegulaFaceState().running, false);
@@ -115,7 +115,7 @@ test('cancel, timeout and native rejection expose safe codes; concurrent operati
   const first = h.api.startRegulaLiveness(capture);
   await assert.rejects(h.api.startRegulaLiveness(capture), { code: 'FACE_SDK_BUSY' });
   await assert.rejects(h.api.initializeRegulaFace(), { code: 'FACE_SDK_BUSY' });
-  complete({ liveness: 0, transactionId: 'reference', tag });
+  complete({ liveness: 0, transactionId: '12345678-1234-4234-8234-123456789abc', tag });
   await first;
   h.reader.startLiveness = async () => { throw new Error('private-native-error'); };
   await assert.rejects(h.api.startRegulaLiveness(capture), { code: 'FACE_LIVENESS_FAILED', message: 'FACE_LIVENESS_FAILED' });

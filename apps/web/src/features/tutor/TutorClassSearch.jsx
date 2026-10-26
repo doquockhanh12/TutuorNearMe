@@ -20,6 +20,7 @@ import { feeBounds, formatFee } from '../../data/tutorClassSearch.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
 import { classSearchQuery } from '../../api/search-query.js';
+import { distanceLabel } from '../../api/distance.js';
 import { tutorMoney } from '../../api/tutor.js';
 import './class-search.css';
 
@@ -56,7 +57,7 @@ export default function TutorClassSearch() {
   const apiMode = isApiMode();
   const [page, setPage] = useState(1);
   const [applicationPage, setApplicationPage] = useState(1);
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState(null);
   const currentTutorId = user?.id || tutorId;
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab =
@@ -66,6 +67,7 @@ export default function TutorClassSearch() {
   const [query, setQuery] = useState('');
   const [selectedSubjects, setSelectedSubjects] = useState([]);
   const [addressQuery, setAddressQuery] = useState('');
+  const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [minFee, setMinFee] = useState(feeBounds.min);
   const [grade, setGrade] = useState('');
   const [format, setFormat] = useState('');
@@ -101,25 +103,22 @@ export default function TutorClassSearch() {
     : [...new Set(openPosts.map(post => post.subject))].map(value => ({ value, label: value }));
   const gradeChoices = apiMode ? educationLevels.map(item => ({ value: item.id, label: item.name }))
     : [...new Set(openPosts.map(post => post.grade))].map(value => ({ value, label: value }));
-  useEffect(() => {
-    if (!apiMode) return undefined;
-    const timer = setTimeout(() => setDebouncedQuery(query), 300);
-    return () => clearTimeout(timer);
-  }, [query, apiMode]);
-  const serverQueryKey = JSON.stringify(classSearchQuery({ query: debouncedQuery, selectedSubjects, grade, format, minFee, maxFee, sort }, { subjects, educationLevels }));
-  useEffect(() => {
-    if (!apiMode || activeTab !== 'marketplace') return;
+  const submitSearch = event => {
+    event.preventDefault();
+    if (!apiMode) return;
+    const nextQuery = classSearchQuery({ query, selectedSubjects, grade, format, minFee, maxFee, sort, maxDistanceKm }, { subjects, educationLevels });
     setPage(1);
-    setListQuery('classes', JSON.parse(serverQueryKey));
-  }, [apiMode, serverQueryKey, setListQuery, activeTab]);
+    setSubmittedQuery(nextQuery);
+    setListQuery('classes', nextQuery);
+  };
   useEffect(() => {
     if (apiMode && activeTab === 'my-proposals') setListQuery('applications', { page: applicationPage, limit: 20 });
   }, [apiMode, activeTab, applicationPage, setListQuery]);
   const changePage = next => {
     setPage(next);
-    setListQuery('classes', { ...JSON.parse(serverQueryKey), page: next });
+    setListQuery('classes', { ...submittedQuery, page: next });
   };
-  const filteredPosts = apiMode ? openPosts : openPosts
+  const filteredPosts = apiMode ? submittedQuery ? openPosts : [] : openPosts
     .filter((post) => {
       const text =
         `${post.subject} ${post.grade} ${post.learningGoal || ''} ${post.location || ''}`.toLocaleLowerCase(
@@ -145,6 +144,7 @@ export default function TutorClassSearch() {
     setQuery('');
     setSelectedSubjects([]);
     setAddressQuery('');
+    setMaxDistanceKm('');
     setMinFee(feeBounds.min);
     setGrade('');
     setFormat('');
@@ -213,7 +213,7 @@ export default function TutorClassSearch() {
           </div>
           <Link className="tutor-find__secondary" to="/tutor/timetable">
             <CalendarDays size={17} />
-            Lịch rảnh của tôi
+            Lịch dạy của tôi
           </Link>
         </section>
         <div
@@ -248,7 +248,7 @@ export default function TutorClassSearch() {
         )}
         {activeTab === 'marketplace' ? (
           <>
-            <section
+            <form onSubmit={submitSearch}
               className="tutor-find__search-panel"
               aria-label="Bộ lọc tìm lớp"
             >
@@ -363,9 +363,10 @@ export default function TutorClassSearch() {
                         onChange={(event) => setAddressQuery(event.target.value)}
                         placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
                         aria-label="Tìm lớp theo địa chỉ cụ thể" />
-                      {apiMode && <small>Lọc địa chỉ và bán kính đang BLOCKED; chưa có API được duyệt.</small>}
+                      {apiMode && <small>HERE tính khoảng cách đường đi từ địa chỉ gốc trong hồ sơ của bạn. Địa chỉ Learner được giữ riêng tư.</small>}
                     </label>
                   </fieldset>
+                  {apiMode && <label>Bán kính di chuyển<select value={maxDistanceKm} disabled={format==='online'} onChange={e=>setMaxDistanceKm(e.target.value)}><option value="">Không giới hạn</option>{[2,5,10,20,50,100,200].map(km=><option key={km} value={km}>{km} km</option>)}</select></label>}
                   <label className="tutor-find__min-fee">
                     Học phí tối thiểu: {feeLabel(minFee)}
                     <input
@@ -393,7 +394,8 @@ export default function TutorClassSearch() {
                   Xóa bộ lọc
                 </button>
               </div>
-            </section>
+              <Button type="submit"><Search size={17} /> Tìm kiếm</Button>
+            </form>
             <div className="tutor-find__result-heading">
               <h2>
                 Lớp học đang tuyển gia sư{' '}
@@ -406,6 +408,7 @@ export default function TutorClassSearch() {
                   onChange={(event) => setSort(event.target.value)}
                 >
                   <option value="newest">Mới nhất</option>
+                  {apiMode && <option value="distance">Khoảng cách gần nhất</option>}
                   <option value="fee">Học phí cao nhất</option>
                 </select>
               </label>
@@ -463,6 +466,7 @@ export default function TutorClassSearch() {
                       </span>
                     </div>
                     <div className="tutor-find__price">
+                      {apiMode && <span>{distanceLabel(post, ['online','Online'].includes(post.format))}</span>}
                       <span>Học phí cố định</span>
                       <strong>
                         {fee === null
@@ -509,11 +513,11 @@ export default function TutorClassSearch() {
                 );
               })}
             </section>
-            {apiMode && <nav aria-label="Phân trang lớp học"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>Trang trước</Button><span> Trang {listMeta.classes?.page || page} </span><Button variant="secondary" size="sm" disabled={!listMeta.classes?.hasMore} onClick={() => changePage(page + 1)}>Trang sau</Button></nav>}
+            {apiMode && submittedQuery && <nav aria-label="Phân trang lớp học"><Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>Trang trước</Button><span> Trang {listMeta.classes?.page || page} </span><Button variant="secondary" size="sm" disabled={!listMeta.classes?.hasMore} onClick={() => changePage(page + 1)}>Trang sau</Button></nav>}
             {!filteredPosts.length && (
               <div className="tutor-find__empty">
                 <Search size={30} />
-                <h3>Chưa có lớp phù hợp với bộ lọc</h3>
+                <h3>{apiMode && !submittedQuery ? 'Bạn chưa thiết lập bộ lọc lớp học' : 'Chưa có lớp phù hợp với bộ lọc'}</h3>
                 <p>Thử điều chỉnh môn học, cấp học hoặc học phí.</p>
                 <Button variant="secondary" onClick={resetFilters}>
                   Đặt lại bộ lọc

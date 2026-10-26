@@ -27,6 +27,7 @@ export class CatalogService {
         {
           name: 'asc',
         },
+        { id: 'asc' },
       ],
     });
   }
@@ -43,9 +44,7 @@ export class CatalogService {
         sort_order: true,
         is_selectable: true,
         },
-        orderBy: {
-        sort_order: 'asc',
-        },
+        orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
     });
     }
 
@@ -60,9 +59,7 @@ export class CatalogService {
             name: true,
             sort_order: true,
             },
-            orderBy: {
-            sort_order: 'asc',
-            },
+            orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
         });
     }
 }

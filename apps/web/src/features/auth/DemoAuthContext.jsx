@@ -8,7 +8,7 @@ import ApiAuthProvider from './ApiAuthProvider.jsx';
 const STORAGE_KEY = 'tutornearme.demo-auth.v1';
 const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
 export const SUSPENDED_ACCOUNT_ERROR = 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Vui lòng liên hệ hỗ trợ.';
-export const INVALID_CREDENTIALS_ERROR = 'Thông tin đăng nhập chưa chính xác. Tài khoản demo: minhanh / demo1234, giabao / demo1234, admin / demo1234.';
+export const INVALID_CREDENTIALS_ERROR = 'Thông tin đăng nhập chưa chính xác. Tài khoản demo: minhanh / demo1234, giabao / demo1234, admin / demo1234, superadmin / demo1234.';
 const DEMO_USERS = demoReferenceData.accounts;
 export const MOCK_PROVIDER_PAYLOADS = demoReferenceData.providerPayloads;
 

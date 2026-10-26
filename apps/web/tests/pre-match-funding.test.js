@@ -42,7 +42,7 @@ test('creating a direct request never invokes a funding or wallet endpoint', asy
   setSessionCsrf('test-csrf');
   globalThis.fetch = async (path, options) => {
     paths.push(path);
-    assert.deepEqual(JSON.parse(options.body).availabilitySlotIds, ['slot']);
+    assert.deepEqual(JSON.parse(options.body).scheduleSlotIds, ['slot']);
     return new Response(JSON.stringify({ id: 'request', status: 'pending' }), { status: 201 });
   };
   const actions = createLearnerActions({ user: { id: 'learner' }, getState: () => ({}), refresh: async () => {} });

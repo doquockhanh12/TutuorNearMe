@@ -13,4 +13,6 @@ export class PatchOfferingDto {
   @IsIn(['online', 'in_person'], { each: true }) formats?: string[];
   @ValidateIf((_object, value) => value !== undefined) @IsArray() @ArrayMaxSize(30) @ArrayUnique()
   @IsUUID('all', { each: true }) educationLevelIds?: string[];
+  @ValidateIf((_object, value) => value !== undefined) @IsArray() @ArrayMaxSize(30) @ArrayUnique()
+  @IsUUID('all', { each: true }) skillLevelIds?: string[];
 }

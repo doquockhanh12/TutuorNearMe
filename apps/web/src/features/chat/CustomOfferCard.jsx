@@ -8,6 +8,7 @@ import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { proposalLabel } from '../../data/tutorSchedule.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
 
 export default function CustomOfferCard({
   message,
@@ -37,6 +38,7 @@ export default function CustomOfferCard({
   const isLearner = propIsLearner !== undefined ? propIsLearner : (user?.role === 'learner' || !user);
   const [selected, setSelected] = useState([]);
   const [error, setError] = useState('');
+  const [scheduling, setScheduling] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [paymentConsent, setPaymentConsent] = useState(false), [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -51,6 +53,7 @@ export default function CustomOfferCard({
     inFlight.current = true; setBusy(true);
     try {
       const result = await action(msgId, decision, { proposals: offer.proposals?.length ? offer.proposals : selected, paymentConsent });
+      if (isApiMode() && result?.data?.requestId && result.data.batchId) setScheduling(result.data);
       setError(result?.error || '');
       if (!result?.error) { setConfirmOpen(false); setPaymentConsent(false); }
     } finally { inFlight.current = false; setBusy(false); }
@@ -118,11 +121,12 @@ export default function CustomOfferCard({
             {totalAmount.toLocaleString('vi-VN')} đ
           </div>
           <p className="custom-offer-escrow-highlight__note">
-            {isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí từ số dư khả dụng và chốt lịch học trên máy chủ.' : 'Ký quỹ demo được xử lý theo buổi học và chính sách hủy. Không có tiền hoặc giao dịch ngân hàng thật.'}
+            {isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí từ số dư khả dụng và gửi lịch để máy chủ tối ưu. Lịch chính thức xuất hiện sau khi ghép lớp được xác nhận.' : 'Ký quỹ demo được xử lý theo buổi học và chính sách hủy. Không có tiền hoặc giao dịch ngân hàng thật.'}
           </p>
         </div>
 
-        {isLearner && status === 'pending' && (
+        {scheduling && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
+        {isLearner && status === 'pending' && !scheduling && (
           <>
           {!offer.proposals?.length && <OfferSessionPicker tutorId={tutor?.id} availability={domain?.availability} lessons={domain?.lessons} duration={domain?.settings?.[tutor?.id]?.sessionMinutes} selected={selected} onChange={setSelected} limit={sessionsCount} />}
           {error && <p role="alert" className="offer-error">{error} {!isApiMode() && <Link to="/learner/wallet">Mở ví để nạp tiền</Link>}</p>}
@@ -165,7 +169,7 @@ export default function CustomOfferCard({
           </div>
         )}
       </div>
-      {confirmOpen && createPortal(<div className="custom-offer-modal-overlay" onClick={closeConfirm}><div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'} onClick={event => event.stopPropagation()}><div className="custom-offer-modal__form"><h3>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</h3><p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p><strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong><ul>{(offer.proposals?.length ? offer.proposals : selected).map(session => <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>)}</ul><p>{isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí và vô hiệu hóa các khung rảnh liên quan; không tự tạo phần dư. Lịch chỉ được chốt khi giữ tiền thành công.' : 'Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.'}</p><>{isApiMode() && <label><input type="checkbox" checked={paymentConsent} disabled={busy} onChange={event => setPaymentConsent(event.target.checked)} /> Tôi đồng ý giữ {totalAmount.toLocaleString('vi-VN')} đ cho {sessionsCount} buổi học.</label>}{error && <p role="alert">{error} <Link to="/learner/wallet">Mở ví</Link></p>}</><button type="button" disabled={busy} className="button button--secondary" onClick={closeConfirm}>Quay lại</button><button type="button" className="button button--primary" disabled={busy || isApiMode() && !paymentConsent} onClick={() => handleRespond('accepted')}>{busy ? 'Đang xác nhận…' : isApiMode() ? 'Xác nhận giữ học phí & lịch học' : 'Xác nhận đặt cọc'}</button></div></div></div>, document.body)}
+      {confirmOpen && createPortal(<div className="custom-offer-modal-overlay" onClick={closeConfirm}><div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'} onClick={event => event.stopPropagation()}><div className="custom-offer-modal__form"><h3>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</h3><p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p><strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong><ul>{(offer.proposals?.length ? offer.proposals : selected).map(session => <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>)}</ul><p>{isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí và gửi lịch để máy chủ tối ưu. Chờ kết quả ghép lớp trước khi coi lịch là chính thức.' : 'Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.'}</p><>{isApiMode() && <label><input type="checkbox" checked={paymentConsent} disabled={busy} onChange={event => setPaymentConsent(event.target.checked)} /> Tôi đồng ý giữ {totalAmount.toLocaleString('vi-VN')} đ cho {sessionsCount} buổi học.</label>}{error && <p role="alert">{error} <Link to="/learner/wallet">Mở ví</Link></p>}</><button type="button" disabled={busy} className="button button--secondary" onClick={closeConfirm}>Quay lại</button><button type="button" className="button button--primary" disabled={busy || isApiMode() && !paymentConsent} onClick={() => handleRespond('accepted')}>{busy ? 'Đang xác nhận…' : isApiMode() ? 'Xác nhận giữ học phí & lịch học' : 'Xác nhận đặt cọc'}</button></div></div></div>, document.body)}
     </div>
   );
 }

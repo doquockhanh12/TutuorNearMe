@@ -11,7 +11,7 @@ export default function LessonLearningRecord({lesson}) {
   const {saveLessonLearningRecord,submitTutorReview,markLearnerNoShow,cancelLessonWithPenalty,twoWayReviews=[]}=domain;
   const [progress,setProgress]=useState(lesson.progress || '');
   const [materials,setMaterials]=useState(lesson.materials || []);
-  const [rating,setRating]=useState('5'); const [comment,setComment]=useState('');
+  const [rating,setRating]=useState(isApiMode() ? '10' : '5'); const [comment,setComment]=useState('');
   const [message,setMessage]=useState('');const [error,setError]=useState('');
   const reviewed=twoWayReviews.some(r=>r.lessonId===lesson.id && r.reviewerRole==='tutor');
   const [meeting,setMeeting]=useState(false);
@@ -67,7 +67,7 @@ export default function LessonLearningRecord({lesson}) {
       </>}
     </section>}
     {lesson.status==='completed'&&lesson.learnerId&&<section aria-label="Đánh giá hai chiều"><h3>Đánh giá hai chiều</h3>{reviewed?<p>Đã lưu đánh giá người học.</p>:<>
-      <label htmlFor="lesson-learner-rating">Đánh giá người học</label><select id="lesson-learner-rating" value={rating} onChange={e=>setRating(e.target.value)}>{[5,4,3,2,1].map(v=><option key={v} value={v}>{v} sao</option>)}</select>
+      <label htmlFor="lesson-learner-rating">Đánh giá người học</label><select id="lesson-learner-rating" value={rating} onChange={e=>setRating(e.target.value)}>{(isApiMode() ? [10,9,8,7,6,5,4,3,2,1] : [5,4,3,2,1]).map(v=><option key={v} value={v}>{v} / {isApiMode() ? 10 : 5}</option>)}</select>
       <label>Nhận xét về người học<textarea rows={3} value={comment} onChange={e=>setComment(e.target.value)}/></label>
       <Button variant="secondary" onClick={review} disabled={!comment.trim()}>Gửi đánh giá người học</Button>
     </>}</section>}

@@ -17,11 +17,14 @@ import {
 } from 'lucide-react';
 import {
   fetchTutorOfferings,
+  fetchTutorOffering,
   createTutorOffering,
   updateTutorOffering,
   deleteTutorOffering,
 } from '../../api/tutorOfferings.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import WeeklyScheduleFields from '../scheduling/WeeklyScheduleFields.jsx';
+import { emptyWeeklySchedule, weeklyScheduleError } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
 import { tutorFeeInput, tutorMoney } from '../../api/tutor.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -82,8 +85,10 @@ export default function TutorOfferingsSection() {
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (offering) => {
-    setEditingOffering(offering);
+  const handleOpenEdit = async (offering) => {
+    const detail = isApiMode() ? await fetchTutorOffering(offering.id) : { ok: true, data: offering };
+    if (!detail.ok) { setFeedback(detail.error || 'Chưa tải được gói môn dạy để chỉnh sửa.'); return; }
+    setEditingOffering(detail.data);
     setIsModalOpen(true);
   };
 
@@ -310,6 +315,7 @@ export default function TutorOfferingsSection() {
         <OfferingFormModal
           subjects={availableSubjects}
           levels={availableLevels}
+          skillLevels={domain.skillLevels || []}
           offering={editingOffering}
           onClose={() => setIsModalOpen(false)}
           onSave={handleSaveOffering}
@@ -319,8 +325,10 @@ export default function TutorOfferingsSection() {
   );
 }
 
-function OfferingFormModal({ offering, subjects, levels, onClose, onSave }) {
+function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, onSave }) {
   const dialogRef = useDialogFocus(onClose);
+  const [schedule, setSchedule] = useState(() => offering?.schedule ? { timezone: offering.schedule.timezone, slots: offering.schedule.weeklySlots.map(({ weekday, startsAt }) => ({ weekday, startsAt })) } : emptyWeeklySchedule());
+  const [skillLevelIds, setSkillLevelIds] = useState(offering?.skillLevelIds || []);
   const [title, setTitle] = useState(offering?.title || '');
   const [subjectId, setSubjectId] = useState(offering?.subjectId || subjects[0]?.id || '');
   const [sessionMinutes, setSessionMinutes] = useState(offering?.sessionMinutes || 90);
@@ -361,6 +369,7 @@ function OfferingFormModal({ offering, subjects, levels, onClose, onSave }) {
     }
 
     const selectedSubject = subjects.find((s) => s.id === subjectId);
+    if (isApiMode() && weeklyScheduleError(schedule, Number(sessionMinutes))) { setError(weeklyScheduleError(schedule, Number(sessionMinutes))); return; }
     setSaving(true);
     const result = await onSave({
       title: title.trim(),
@@ -369,7 +378,7 @@ function OfferingFormModal({ offering, subjects, levels, onClose, onSave }) {
       sessionMinutes: Number(sessionMinutes),
       feePerSessionMinor: fee,
       teachingFormats,
-      educationLevelIds,
+      educationLevelIds: selectedSubject?.level_scheme === 'skill' ? [] : educationLevelIds, schedule, skillLevelIds: selectedSubject?.level_scheme === 'academic' ? [] : skillLevelIds,
       description: description.trim(),
       published: offering?.published ?? false,
     });
@@ -540,6 +549,7 @@ function OfferingFormModal({ offering, subjects, levels, onClose, onSave }) {
           </div>
 
           <div className="tutor-stitch-form-group">
+{isApiMode() && <><WeeklyScheduleFields value={schedule} onChange={setSchedule} sessionMinutes={Number(sessionMinutes)} />{['skill', 'mixed'].includes(subjects.find(subject => subject.id === subjectId)?.level_scheme) && <label>Cấp độ kỹ năng<select multiple value={skillLevelIds} onChange={event => setSkillLevelIds([...event.target.selectedOptions].map(option => option.value))}>{skillLevels.map(level => <option key={level.id} value={level.id}>{level.name}</option>)}</select></label>}</>}
             <label htmlFor="offering-desc">Mô tả nội dung & phương pháp giảng dạy</label>
             <textarea
               id="offering-desc"

@@ -6,7 +6,7 @@ import { databaseErrorCode } from './database-error.js';
 import { isUUID } from 'class-validator';
 
 const codes: Record<number, string> = {400:'INVALID_INPUT',401:'UNAUTHENTICATED',403:'FORBIDDEN',404:'NOT_FOUND',
-  409:'CONFLICT',413:'PAYLOAD_TOO_LARGE',429:'RATE_LIMITED',500:'INTERNAL_ERROR',502:'UPSTREAM_UNAVAILABLE',503:'SERVICE_UNAVAILABLE'};
+  409:'CONFLICT',413:'PAYLOAD_TOO_LARGE',422:'EVIDENCE_INVALID',429:'RATE_LIMITED',500:'INTERNAL_ERROR',502:'UPSTREAM_UNAVAILABLE',503:'SERVICE_UNAVAILABLE'};
 
 // Only classifications are logged, never provider messages, SQL, stack traces or credentials.
 function diagnostics(error: unknown, depth = 0): Array<{ code?: string; stage?: string }> {
@@ -38,10 +38,17 @@ export class ApiErrorFilter implements ExceptionFilter {
     const suppliedCode = 'code' in payload && typeof payload.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(payload.code)
       ? payload.code : undefined;
     // Only known, intentionally public 5xx classifications may override the generic status code.
-    const safeServerCodes = ['AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING'];
+    const safeServerCodes = ['AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING',
+      'KYC_PROVIDER_TIMEOUT','KYC_PROVIDER_NETWORK_ERROR','KYC_PROVIDER_HTTP_ERROR','KYC_PROVIDER_SCHEMA_INVALID',
+      'KYC_PROVIDER_NOT_CONFIGURED','KYC_PROVIDER_URL_INVALID','KYC_PROVIDER_PATH_INVALID','KYC_PROVIDER_RESPONSE_TOO_LARGE',
+      'KYC_PROVIDER_STORAGE_URL_INVALID','KYC_STORAGE_UNAVAILABLE','KYC_ENCRYPTION_UNAVAILABLE','KYC_POLICY_UNAVAILABLE',
+      'KYC_DATABASE_UNAVAILABLE','KYC_MOBILE_GATEWAY_NOT_CONFIGURED','KYC_UPLOAD_AUTH_NOT_CONFIGURED','KYC_FINALIZATION_DISABLED','KYC_SDK_PROTOCOL_UNVERIFIED',
+      'KYC_NFC_TRUST_NOT_CONFIGURED','KYC_NFC_VERIFIER_UNAVAILABLE','KYC_NFC_VERIFIER_TIMEOUT','KYC_NFC_VERIFIER_BUSY',
+      'KYC_NFC_VERIFIER_INVALID_OUTPUT','KYC_NFC_STORAGE_INTEGRITY'];
     const code = status >= 500
       ? (suppliedCode && safeServerCodes.includes(suppliedCode) ? suppliedCode : codes[status] ?? 'REQUEST_FAILED')
       : suppliedCode ?? codes[status] ?? 'REQUEST_FAILED';
+    response.locals.apiErrorCode = code;
     if(code==='AUTH_SESSION_CLEANUP_UNCONFIRMED') message='Authentication operation may have completed; temporary session revocation was not confirmed';
     if(code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED') message='Provisioning state requires administrator review and reconciliation before retrying';
     if(code==='SANDBOX_PROVIDER_DELIVERY_PENDING') message='Provider result is not confirmed; reload or retry processing the same payment';

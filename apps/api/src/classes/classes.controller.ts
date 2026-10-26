@@ -1,4 +1,4 @@
-import { Body, Controller, Header, HttpCode, Param, ParseUUIDPipe, Post, UseGuards, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, UseGuards, ValidationPipe } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { IsUUID } from 'class-validator';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
@@ -26,13 +26,9 @@ export class ClassesController {
     return this.classes.createOffering(user.userId, body);
   }
 
-  @Header('Cache-Control', 'private, no-store') @Post('classes') @Roles('learner', 'tutor')
+  @Header('Cache-Control', 'private, no-store') @Post('classes') @Roles('learner')
   @UseGuards(ClassCreationGuard)
   async createClass(@CurrentUser() user: AuthPrincipal, @Body() body: unknown) {
-    if (user.role === 'tutor') {
-      const input: CreateOfferingDto = await this.createValidation.transform(body, { type: 'body', metatype: CreateOfferingDto });
-      return this.classes.createOffering(user.userId, input);
-    }
     const input: CreateClassDto = await this.createValidation.transform(body, { type: 'body', metatype: CreateClassDto });
     return this.classes.createClass(user.userId, input);
   }
@@ -68,8 +64,13 @@ export class ClassesController {
 
   @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/accept') @Roles('tutor') @HttpCode(200)
   @UseGuards(IdentityVerificationGuard)
-  acceptRequest(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() _body: AcceptClassDto) {
-    return this.classes.acceptRequest(user.userId, id);
+  acceptRequest(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version: 'all' })) id: string, @Body() body: AcceptClassDto) {
+    return this.classes.acceptRequest(user.userId, id, body.operationId);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Get('requests/:requestId/scheduling') @Roles('learner', 'tutor')
+  schedulingStatus(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version: 'all' })) id: string) {
+    return this.classes.schedulingStatus(user.userId, id);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('commercial-offers') @Roles('tutor')

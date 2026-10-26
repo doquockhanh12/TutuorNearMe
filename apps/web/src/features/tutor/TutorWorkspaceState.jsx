@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
 import { isApiMode } from '../../api/mode.js';
-import { apiClient } from '../../api/client.js';
-import { mapSlot } from '../../api/learner.js';
+import { offeringProposalRanges } from '../learner/profileSelection.js';
 import { normalizeSessionMinutes, selectPublicTutorSchedule, weekDates, isValidProposal, availabilityLabels, rangesSummary } from '../../data/tutorSchedule.js';
 import useDemoDomain, { DemoDomainProvider } from '../domain/DemoDomainContext.jsx';
 import { useMemo } from 'react';
@@ -20,19 +18,8 @@ export function usePublicTutorSchedule(tutor, dates = weekDates()) {
   return selectPublicTutorSchedule(useDemoDomain(), tutor, dates, tutor.sessionMinutes);
 }
 function useApiPublicTutorSchedule(tutor, dates) {
-  const [result, setResult] = useState({ ranges: [], loading: true, error: '' });
-  const from = new Date(dates[0]); from.setHours(0, 0, 0, 0);
-  const to = new Date(dates[dates.length - 1]); to.setHours(0, 0, 0, 0); to.setDate(to.getDate() + 1);
-  const start = from.toISOString(), end = to.toISOString();
-  useEffect(() => {
-    let active = true; setResult({ ranges: [], loading: true, error: '' });
-    if (!tutor?.id) return () => { active = false; };
-    apiClient(`/api/tutors/${tutor.id}/availability?${new URLSearchParams({ from: start, to: end })}`).then(response => {
-      if (active) setResult({ ranges: response.ok ? response.data.slots.map(row => ({ ...mapSlot(row), tutorId: tutor.id })) : [], loading: false, error: response.error || '' });
-    });
-    return () => { active = false; };
-  }, [tutor?.id, start, end]);
-  return { ...result, lessons: [], sessionMinutes: tutor?.selectedOffering?.sessionMinutes || tutor?.offerings?.[0]?.sessionMinutes || null };
+  const sessionMinutes = tutor?.selectedOffering?.sessionMinutes || tutor?.offerings?.[0]?.sessionMinutes || null;
+  return { ranges: offeringProposalRanges(tutor?.selectedOffering?.schedule || tutor?.schedule, dates), loading: false, error: '', lessons: [], sessionMinutes };
 }
 export function useTutorProposalValidation(tutor) {
   if (isApiMode()) return { sessionMinutes: tutor?.selectedOffering?.sessionMinutes || tutor?.offerings?.[0]?.sessionMinutes,

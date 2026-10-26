@@ -1,8 +1,6 @@
-> **HISTORICAL SNAPSHOT — không phải prompt Codex hay quy tắc hiện hành.** Yêu cầu người dùng và [Bản đặc tả API Google Docs](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit) luôn ưu tiên. Mô hình lịch rảnh chung D-07 và các mô tả hoàn tất/giải ngân cũ đã bị thay thế; PASS/DONE/blocked/counts ở dưới chỉ áp dụng tại thời điểm báo cáo, không chứng minh trạng thái hiện tại.
-
 # Current source endpoint inventory
 
-Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Current pre-match funding implementation and pending database gates: [P0/P1 report](PRE_MATCH_FUNDING_IMPLEMENTATION_REPORT.md). Historical evidence: [Wallet Staging completion report](WALLET_STAGING_COMPLETION_REPORT.md) and [Admin Staging report](ADMIN_WALLET_STAGING_REPORT_2026-10-17.md). Other modules were not reverified by those smoke runs.
+Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).
 
 | Method and route | NestJS operation ID | Role | Status |
 |---|---|---|---|
@@ -27,6 +25,32 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `GET /api/users/me/profile` | `UsersController_getProfile` | learner, tutor, admin, super_admin | Source contract only; runtime evidence recorded separately |
 | `POST /api/auth/register/learner` | `ProvisioningController_registerLearner` | See controller/guards | Source contract only; runtime evidence recorded separately |
 | `POST /api/auth/register/tutor` | `ProvisioningController_registerTutor` | See controller/guards | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutors/me/offerings` | `ClassManagementController_ownOfferings` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/tutors/me/offerings` | `ClassesController_createOffering` | tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/classes` | `ClassesReadController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/classes` | `ClassesController_createClass` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/classes/{classId}/applications` | `ClassManagementController_applications` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/classes/{classId}/applications` | `ClassesController_apply` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/classes/{classId}/applications/{applicationId}/accept` | `ClassesController_acceptApplication` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/requests` | `RequestsController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/requests` | `ClassesController_createRequest` | learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/requests/{requestId}/fund` | `ClassesController_fundPendingRequest` | learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/requests/{requestId}/accept` | `ClassesController_acceptRequest` | tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/requests/{requestId}/scheduling` | `ClassesController_schedulingStatus` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/commercial-offers` | `ClassesController_createOffer` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/commercial-offers/{offerId}/accept` | `ClassesController_acceptOffer` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/classes/{classId}` | `ClassesReadController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `PATCH /api/classes/{classId}` | `ClassManagementController_edit` | learner | Source contract only; runtime evidence recorded separately |
+| `DELETE /api/classes/{classId}` | `LearnerClassCancellationController_cancel` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutors/me/applications` | `ClassManagementController_ownApplications` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/classes/{classId}/applications/{applicationId}/reject` | `ClassManagementController_rejectApplication` | learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/classes/{classId}/applications/{applicationId}/withdraw` | `ClassManagementController_withdrawApplication` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/requests/{requestId}/cancel` | `ClassManagementController_cancelRequest` | learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/requests/{requestId}/reject` | `ClassManagementController_rejectRequest` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/tutors/me/offerings/{offeringId}/archive` | `ClassManagementController_archive` | tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutors/me/offerings/{offeringId}` | `OfferingsController_detail` | tutor | Source contract only; runtime evidence recorded separately |
+| `PATCH /api/tutors/me/offerings/{offeringId}` | `OfferingsController_patch` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/tutors/me/offerings/{offeringId}/publish` | `OfferingsController_publish` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/me/profile` | `TutorsController_getProfile` | tutor | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/tutors/me/profile` | `TutorsController_updateOwnProfile` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/me/availability` | `TutorsController_getOwnAvailability` | tutor | Source contract only; runtime evidence recorded separately |
@@ -37,8 +61,7 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `GET /api/tutors` | `TutorDiscoveryController_list` | learner | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/{tutorId}` | `TutorDiscoveryController_detail` | learner | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/{tutorId}/availability` | `TutorDiscoveryController_availability` | learner | Source contract only; runtime evidence recorded separately |
-| `GET /api/requests` | `RequestsController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/requests` | `ClassesController_createRequest` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutors/{tutorId}/offerings/{offeringId}` | `TutorDiscoveryController_offeringDetail` | learner | Source contract only; runtime evidence recorded separately |
 | `GET /api/requests/{requestId}` | `RequestsController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/lessons/{lessonId}/complete` | `LessonsController_complete` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/lessons/{lessonId}/notes` | `LessonsController_notes` | tutor | Source contract only; runtime evidence recorded separately |
@@ -46,6 +69,8 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `GET /api/lessons` | `LessonsController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/lessons/{lessonId}` | `LessonsController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/lessons/{id}/evidence/upload-intent` | `CompletionController_intent` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/lessons/{id}/attendance/evidence/upload-intent` | `CompletionController_attendanceIntent` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/lessons/{id}/attendance` | `CompletionController_attendance` | tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/lessons/{id}/evidence/{evidenceId}/content` | `CompletionController_upload` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/lessons/{id}/evidence/{evidenceId}` | `CompletionController_evidence` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/lessons/{id}/completion-submit` | `CompletionController_submit` | tutor | Source contract only; runtime evidence recorded separately |
@@ -58,6 +83,17 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `GET /api/admin/finance/disputes/{id}` | `FinanceDisputesController_detail` | admin | Source contract only; runtime evidence recorded separately |
 | `POST /api/admin/finance/disputes/{id}/resolve` | `FinanceDisputesController_resolve` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/finance/disputes/{id}/evidence/{evidenceId}` | `FinanceDisputesController_evidence` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/tutor-evaluations/classes/{requestId}/evaluate` | `AdminClassEvaluationController_evaluate` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/lessons/{id}/no-show` | `AttendanceAppealsController_noShowRead` | tutor, learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/lessons/{id}/no-show/evidence/upload-intent` | `AttendanceAppealsController_intent` | learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/lessons/{id}/no-show/appeals` | `AttendanceAppealsController_noShowAppeal` | tutor, learner | Source contract only; runtime evidence recorded separately |
+| `POST /api/lessons/{id}/attendance/{eventId}/appeals` | `AttendanceAppealsController_appeal` | tutor, learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/lessons/{id}/no-show/evidence/{evidenceId}` | `AttendanceDecisionsController_noShowEvidence` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/lessons/{id}/no-show/decisions` | `AttendanceDecisionsController_noShow` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/lessons/{id}/attendance` | `AttendanceDecisionsController_read` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/lessons/{id}/attendance/{eventId}/evidence` | `AttendanceDecisionsController_evidence` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/lessons/{id}/attendance/{eventId}/decisions` | `AttendanceDecisionsController_decide` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutor/classes/{requestId}/evaluation` | `TutorClassEvaluationController_read` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/payments/intents` | `PaymentsController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/payments/intents` | `PaymentsController_create` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/payments/{id}` | `PaymentsController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
@@ -74,38 +110,33 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `GET /api/wallet/me/transactions/{id}` | `WalletController_transaction` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/wallet/me` | `WalletController_getWallet` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/wallet/me/transactions` | `WalletController_getTransactions` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/appeals/issues` | `AppealsController_eligibleIssues` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/appeals` | `AppealsController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/appeals` | `AppealsController_create` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/appeals/{id}` | `AppealsController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/appeals/{id}/responses` | `AppealsController_respond` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/notifications` | `NotificationsController_list` | learner, tutor, admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/notifications/{id}/read` | `NotificationsController_markRead` | learner, tutor, admin | Source contract only; runtime evidence recorded separately |
-| `GET /api/tutors/me/offerings` | `ClassManagementController_ownOfferings` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/tutors/me/offerings` | `ClassesController_createOffering` | tutor | Source contract only; runtime evidence recorded separately |
-| `GET /api/classes` | `ClassesReadController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/classes` | `ClassesController_createClass` | learner, tutor | Source contract only; runtime evidence recorded separately |
-| `GET /api/classes/{classId}/applications` | `ClassManagementController_applications` | learner, tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/classes/{classId}/applications` | `ClassesController_apply` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/classes/{classId}/applications/{applicationId}/accept` | `ClassesController_acceptApplication` | learner | Source contract only; runtime evidence recorded separately |
-| `POST /api/requests/{requestId}/fund` | `ClassesController_fundPendingRequest` | learner | Source contract only; runtime evidence recorded separately |
-| `POST /api/requests/{requestId}/accept` | `ClassesController_acceptRequest` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/commercial-offers` | `ClassesController_createOffer` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/commercial-offers/{offerId}/accept` | `ClassesController_acceptOffer` | learner | Source contract only; runtime evidence recorded separately |
-| `GET /api/classes/{classId}` | `ClassesReadController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
-| `PATCH /api/classes/{classId}` | `ClassManagementController_edit` | learner | Source contract only; runtime evidence recorded separately |
-| `DELETE /api/classes/{classId}` | `LearnerClassCancellationController_cancel` | learner | Source contract only; runtime evidence recorded separately |
-| `GET /api/tutors/me/applications` | `ClassManagementController_ownApplications` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/classes/{classId}/applications/{applicationId}/reject` | `ClassManagementController_rejectApplication` | learner | Source contract only; runtime evidence recorded separately |
-| `POST /api/classes/{classId}/applications/{applicationId}/withdraw` | `ClassManagementController_withdrawApplication` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/requests/{requestId}/cancel` | `ClassManagementController_cancelRequest` | learner | Source contract only; runtime evidence recorded separately |
-| `POST /api/requests/{requestId}/reject` | `ClassManagementController_rejectRequest` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/tutors/me/offerings/{offeringId}/archive` | `ClassManagementController_archive` | tutor | Source contract only; runtime evidence recorded separately |
-| `GET /api/tutors/me/offerings/{offeringId}` | `OfferingsController_detail` | tutor | Source contract only; runtime evidence recorded separately |
-| `PATCH /api/tutors/me/offerings/{offeringId}` | `OfferingsController_patch` | tutor | Source contract only; runtime evidence recorded separately |
-| `POST /api/tutors/me/offerings/{offeringId}/publish` | `OfferingsController_publish` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/learners/me/profile` | `LearnersController_getOwnProfile` | learner | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/learners/me/profile` | `LearnersController_updateOwnProfile` | learner | Source contract only; runtime evidence recorded separately |
 | `GET /api/users/me/saved-tutors` | `SavedTutorsController_list` | learner | Source contract only; runtime evidence recorded separately |
 | `PUT /api/users/me/saved-tutors/{tutorId}` | `SavedTutorsController_save` | learner | Source contract only; runtime evidence recorded separately |
 | `DELETE /api/users/me/saved-tutors/{tutorId}` | `SavedTutorsController_remove` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/users/me/saved-offerings` | `SavedOfferingsController_list` | learner | Source contract only; runtime evidence recorded separately |
+| `PUT /api/users/me/saved-offerings/{offeringId}` | `SavedOfferingsController_save` | learner | Source contract only; runtime evidence recorded separately |
+| `DELETE /api/users/me/saved-offerings/{offeringId}` | `SavedOfferingsController_remove` | learner | Source contract only; runtime evidence recorded separately |
 | `POST /api/identity/verification/start` | `IdentityController_startVerification` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/identity/verification/status` | `IdentityController_getVerificationStatus` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/identity/verification/challenge` | `IdentityController_getChallenge` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/submit` | `IdentityController_submitVerification` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/submit-provider` | `IdentityController_submitProviderEvidence` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/document/start` | `IdentityController_documentStart` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/document/complete` | `IdentityController_documentComplete` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/document/transport-grant` | `IdentityController_documentTransportGrant` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/face/start` | `IdentityController_faceStart` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/face/complete` | `IdentityController_faceComplete` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/nfc/start` | `IdentityController_nfcStart` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/identity/verification/nfc/complete` | `IdentityController_nfcComplete` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/conversations` | `MessagingController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/conversations` | `MessagingController_start` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/conversations/{id}/invitations` | `MessagingController_invite` | tutor | Source contract only; runtime evidence recorded separately |
@@ -128,11 +159,17 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `GET /api/admin/tutors/{id}` | `AdminTutorsController_detail` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/tutors/{id}/history` | `AdminTutorsController_history` | admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/admin/tutors/{id}/moderation` | `AdminTutorsController_decide` | admin | Source contract only; runtime evidence recorded separately |
-| `GET /api/admin/identity` | `AdminIdentityController_list` | admin | Source contract only; runtime evidence recorded separately |
-| `GET /api/admin/identity/{id}` | `AdminIdentityController_detail` | admin | Source contract only; runtime evidence recorded separately |
-| `GET /api/admin/identity/{id}/history` | `AdminIdentityController_history` | admin | Source contract only; runtime evidence recorded separately |
-| `POST /api/admin/identity/{id}/approve` | `AdminIdentityController_approve` | admin | Source contract only; runtime evidence recorded separately |
-| `POST /api/admin/identity/{id}/reject` | `AdminIdentityController_reject` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/identity/reviews/claim-next` | `AdminIdentityController_claimNext` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/identity/reviews/current` | `AdminIdentityController_current` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/identity/reviews/current/evidence/{kind}` | `AdminIdentityController_evidence` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/identity/reviews/current/approve` | `AdminIdentityController_approve` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/identity/reviews/current/reject` | `AdminIdentityController_reject` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/identity` | `AdminIdentityController_legacyRead[0]` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/identity/queue/next` | `AdminIdentityController_legacyRead[1]` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/identity/{id}` | `AdminIdentityController_legacyRead[2]` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/identity/{id}/history` | `AdminIdentityController_legacyRead[3]` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/identity/{id}/approve` | `AdminIdentityController_legacyDecision[0]` | admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/admin/identity/{id}/reject` | `AdminIdentityController_legacyDecision[1]` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/reports` | `AdminReportsController_list` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/reports/{id}` | `AdminReportsController_detail` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/reports/{id}/history` | `AdminReportsController_history` | admin | Source contract only; runtime evidence recorded separately |
@@ -148,7 +185,3 @@ Generated from NestJS/OpenAPI metadata: 142 operations. Generation does not conn
 | `POST /api/super-admin/admins` | `SuperAdminController_create` | super_admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/super-admin/admins/{id}/lock` | `SuperAdminController_lock` | super_admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/super-admin/admins/{id}/unlock` | `SuperAdminController_unlock` | super_admin | Source contract only; runtime evidence recorded separately |
-
-## Live Wallet/funding evidence — 18–19/10/2026
-
-See [STAGING_WALLET_E2E_FINAL_REPORT.md](STAGING_WALLET_E2E_FINAL_REPORT.md), section F, for the exact endpoints called against Staging and their positive/negative coverage. Wallet, whole-request funding, three matching sources, evidence/confirmation, Admin dispute outcomes and earnings-based payout were exercised with real sessions and PostgreSQL. This evidence does not mark unrelated endpoints or every operation in this generated inventory as runtime PASS. Full requested matrix verdict remains **P0 FINANCIAL E2E NOT PASSED** because the report lists outstanding identity, fault-injection and recovery gates.

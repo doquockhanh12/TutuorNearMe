@@ -86,146 +86,17 @@ describe('GET /api/tutors/me/availability', () => {
     expect(findMany).not.toHaveBeenCalled();
   });
 
-  it('returns 404 when the tutor profile is absent', async () => {
-    h.db.tutor_profiles.findUnique.mockResolvedValue(null);
+  it('retired global schedule returns 410 even without a Tutor profile', async () => {h.db.tutor_profiles.findUnique.mockResolvedValue(null); const response=await authenticatedGet(range()); expect(response.status).toBe(410); expect(response.body.code).toBe('GLOBAL_AVAILABILITY_REMOVED'); expect(findMany).not.toHaveBeenCalled();});
 
-    const response = await authenticatedGet(range());
+  it('does not advertise an empty global schedule or a revision', async () => {const response=await authenticatedGet(range());expect(response.status).toBe(410);expect(response.body.code).toBe('GLOBAL_AVAILABILITY_REMOVED');expect(response.body).not.toHaveProperty('slots');expect(response.body).not.toHaveProperty('availability_revision');expect(response.headers['cache-control']).toBe('no-store');expect(findMany).not.toHaveBeenCalled();});
 
-    expect(response.status).toBe(404);
-    expect(findMany).not.toHaveBeenCalled();
-  });
+  it('never reads another account or any legacy global slot after retirement', async () => {findMany.mockResolvedValue([{id:'private-legacy-slot',tutor_id:OTHER_ID}]);const response=await authenticatedGet(range());expect(response.status).toBe(410);expect(JSON.stringify(response.body)).not.toContain('private-legacy-slot');expect(findMany).not.toHaveBeenCalled();});
 
-  it('returns an empty schedule and the exact revision', async () => {
-    const response = await authenticatedGet(range());
+  it('does not serialize legacy available or invalidated slots', async () => {findMany.mockResolvedValue([{id:'old-available',status:'available',starts_at:new Date()},{id:'old-invalidated',status:'invalidated'}]);const response=await authenticatedGet(range());expect(response.status).toBe(410);expect(JSON.stringify(response.body)).not.toMatch(/old-available|old-invalidated/);expect(findMany).not.toHaveBeenCalled();});
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      availability_revision: '12',
-      slots: [],
-    });
+  it('does not resurrect a legacy schedule from a large revision', async () => {h.db.tutor_profiles.findUnique.mockResolvedValue({id:TUTOR_ID,availability_revision:9007199254740993n});const response=await authenticatedGet(range());expect(response.status).toBe(410);expect(response.body.code).toBe('GLOBAL_AVAILABILITY_REMOVED');expect(findMany).not.toHaveBeenCalled();});
 
-    expect(response.headers['cache-control'])
-      .toBe('private, no-store');
-  });
-
-  it('reads only slots belonging to the authenticated tutor', async () => {
-    const response = await authenticatedGet(range());
-
-    expect(response.status).toBe(200);
-
-    expect(h.db.tutor_profiles.findUnique)
-      .toHaveBeenCalledWith({
-        where: { user_id: USER_ID },
-        select: {
-          id: true,
-          availability_revision: true,
-        },
-      });
-
-    expect(findMany).toHaveBeenCalledWith({
-      where: {
-        tutor_id: TUTOR_ID,
-        starts_at: {
-          lt: new Date(VALID_TO),
-        },
-        ends_at: {
-          gt: new Date(VALID_FROM),
-        },
-      },
-      select: {
-        id: true,
-        starts_at: true,
-        ends_at: true,
-        status: true,
-        session_minutes_snapshot: true,
-        invalidated_at: true,
-        invalidated_reason: true,
-      },
-      orderBy: [
-        { starts_at: 'asc' },
-        { id: 'asc' },
-      ],
-    });
-  });
-
-  it('serializes dates and preserves slot statuses', async () => {
-    findMany.mockResolvedValue([
-      {
-        id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-        starts_at: new Date('2026-10-13T11:00:00Z'),
-        ends_at: new Date('2026-10-13T12:30:00Z'),
-        status: 'available',
-        session_minutes_snapshot: 90,
-        invalidated_at: null,
-        invalidated_reason: null,
-      },
-      {
-        id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-        starts_at: new Date('2026-10-14T11:00:00Z'),
-        ends_at: new Date('2026-10-14T12:30:00Z'),
-        status: 'invalidated',
-        session_minutes_snapshot: 90,
-        invalidated_at: new Date('2026-10-12T11:00:00Z'),
-        invalidated_reason: 'booking_conflict',
-      },
-    ]);
-
-    const response = await authenticatedGet(range());
-
-    expect(response.status).toBe(200);
-    expect(response.body.availability_revision).toBe('12');
-    expect(response.body.slots).toHaveLength(2);
-
-    expect(response.body.slots[0]).toMatchObject({
-      status: 'available',
-      starts_at: '2026-10-13T11:00:00.000Z',
-      ends_at: '2026-10-13T12:30:00.000Z',
-      session_minutes_snapshot: 90,
-    });
-
-    expect(response.body.slots[1]).toMatchObject({
-      status: 'invalidated',
-      invalidated_at: '2026-10-12T11:00:00.000Z',
-      invalidated_reason: 'booking_conflict',
-    });
-  });
-
-  it('preserves large BigInt revisions exactly', async () => {
-    h.db.tutor_profiles.findUnique.mockResolvedValue({
-      id: TUTOR_ID,
-      availability_revision: 9007199254740993n,
-    });
-
-    const response = await authenticatedGet(range());
-
-    expect(response.status).toBe(200);
-    expect(response.body.availability_revision)
-      .toBe('9007199254740993');
-  });
-
-  it('supports explicit timezone offsets', async () => {
-    const response = await authenticatedGet(
-      range(
-        '2026-10-12T00:00:00+07:00',
-        '2026-10-19T00:00:00+07:00',
-      ),
-    );
-
-    expect(response.status).toBe(200);
-
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          starts_at: {
-            lt: new Date('2026-10-18T17:00:00Z'),
-          },
-          ends_at: {
-            gt: new Date('2026-10-11T17:00:00Z'),
-          },
-        }),
-      }),
-    );
-  });
+  it('valid timezone offsets still return the explicit retirement contract', async () => {const response=await authenticatedGet(range('2026-10-12T00:00:00+07:00','2026-10-19T00:00:00+07:00'));expect(response.status).toBe(410);expect(response.body.code).toBe('GLOBAL_AVAILABILITY_REMOVED');expect(findMany).not.toHaveBeenCalled();});
 
   it.each([
     'from=2026-10-12T00:00:00Z',
@@ -268,7 +139,7 @@ describe('GET /api/tutors/me/availability', () => {
     });
     const response = await authenticatedGet(range());
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(410);
     expect(create).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();

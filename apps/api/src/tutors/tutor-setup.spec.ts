@@ -1,10 +1,10 @@
+import { offlineLocationProviders } from '../../test/location-fixture.js';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { validate } from 'class-validator';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateTutorProfileDto } from './dto/update-tutor-profile.dto.js';
-import { UpdateTutorAvailabilityDto } from './dto/update-tutor-availability.dto.js';
 import { TutorsService } from './tutors.service.js';
 
 const level = '12345678-1234-4234-8234-123456789abc';
@@ -27,7 +27,7 @@ async function harness() {
     confirmed_schedule_slots: { findFirst: vi.fn().mockResolvedValue(null) },
   };
   const db = { $transaction: vi.fn(async (work: (client: typeof tx) => unknown) => work(tx)) };
-  const module = await Test.createTestingModule({ providers: [TutorsService, { provide: PrismaService, useValue: db }] }).compile();
+  const module = await Test.createTestingModule({ providers: [...offlineLocationProviders(),TutorsService, { provide: PrismaService, useValue: db }] }).compile();
   return { state, tx, db, service: module.get(TutorsService) };
 }
 
@@ -73,23 +73,13 @@ describe('Tutor setup without modifying eligibility or tuition', () => {
   });
 });
 
-describe('availability trust boundary and transaction clock', () => {
-  it('bounds the revision to PostgreSQL bigint before opening a transaction', async () => {
+describe('retired shared availability', () => {
+  it('rejects reads and writes without accessing the shared pool', async () => {
     const h = await harness();
-    for (const expectedRevision of ['9'.repeat(10000), '9223372036854775808']) {
-      await expect(h.service.updateOwnAvailability('owner', { expectedRevision, from: '2035-01-01T00:00:00Z', to: '2035-01-02T00:00:00Z', slots: [] })).rejects.toMatchObject({ status: 400 });
-    }
+    await expect(h.service.getOwnAvailability('owner', new Date(), new Date())).rejects.toMatchObject({ status: 410, response: { code: 'GLOBAL_AVAILABILITY_REMOVED' } });
+    await expect(h.service.updateOwnAvailability('owner', { expectedRevision: '0', from: '', to: '', slots: [] })).rejects.toMatchObject({ status: 410, response: { code: 'GLOBAL_AVAILABILITY_REMOVED' } });
     expect(h.db.$transaction).not.toHaveBeenCalled();
-    expect((await validate(Object.assign(new UpdateTutorAvailabilityDto(), { expectedRevision: '9'.repeat(10000), from: '2035-01-01T00:00:00Z', to: '2035-01-02T00:00:00Z', slots: [] }))).length).toBeGreaterThan(0);
-  });
-  it('does not publish a slot that expires while waiting for the account lock', async () => {
-    const h = await harness(); const start = Date.now() + 60000;
-    vi.spyOn(Date, 'now').mockReturnValue(start + 1);
-    await expect(h.service.updateOwnAvailability('owner', {
-      expectedRevision: '0', from: new Date(start - 60000).toISOString(), to: new Date(start + 3600000).toISOString(),
-      slots: [{ startsAt: new Date(start).toISOString(), endsAt: new Date(start + 45 * 60000).toISOString() }],
-    })).rejects.toMatchObject({ status: 409 });
+    expect(h.tx.tutor_availability_slots.findMany).not.toHaveBeenCalled();
     expect(h.tx.tutor_availability_slots.createMany).not.toHaveBeenCalled();
-    expect(h.tx.tutor_availability_slots.updateMany).not.toHaveBeenCalled();
   });
 });

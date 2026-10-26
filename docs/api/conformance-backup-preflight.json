@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-10-22T03:05:55.735Z",
+  "project": "gxplhjprdiomwdrmjwge",
+  "scope": "read-only backup metadata; no restore performed",
+  "status": "METADATA_READ",
+  "topLevelKeys": [
+    "region",
+    "walg_enabled",
+    "pitr_enabled",
+    "backups",
+    "physical_backup_data",
+    "message"
+  ],
+  "backups": 0,
+  "pitrEnabled": false,
+  "restoreVerified": false
+}

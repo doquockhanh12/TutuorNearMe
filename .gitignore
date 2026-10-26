@@ -36,3 +36,7 @@ tmp/
 
 # Synthetic Supabase staging credentials (NEVER COMMIT)
 /artifacts/staging-test/
+
+# Local-only infrastructure administration keys (NEVER COMMIT OR DEPLOY)
+/apps/api/.local-secrets/
+tnm-regula-key.pem

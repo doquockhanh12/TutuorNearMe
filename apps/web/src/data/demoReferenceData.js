@@ -69,6 +69,21 @@ const baseReferenceData = {
       }
     },
     {
+      "id": "demo-super-admin",
+      "fullName": "Super Administrator",
+      "username": "superadmin",
+      "email": "superadmin@demo.tutornearme.vn",
+      "phone": "0900000000",
+      "role": "super_admin",
+      "status": "active",
+      "password": "demo1234",
+      "linkedProviders": [],
+      "verified": {
+        "email": true,
+        "phone": true
+      }
+    },
+    {
       "id": "user-learner-active-2",
       "fullName": "Lê Hoàng Nam",
       "username": "hoangnam",

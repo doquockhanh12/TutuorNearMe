@@ -1,20 +1,92 @@
 import { readFileSync } from 'node:fs';
 import { describe,expect,it } from 'vitest';
+import { addResponseContracts } from './openapi-responses.mjs';
+
+const addedContracts=[
+  ['AttendanceAppealsController_noShowRead','LessonNoShowSummary'],
+  ['AttendanceAppealsController_intent','LessonNoShowEvidenceIntent'],
+  ['AttendanceAppealsController_noShowAppeal','LessonNoShowAdjudication'],
+  ['AttendanceAppealsController_appeal','LessonAttendanceAdjudication'],
+  ['AttendanceDecisionsController_noShowEvidence','SignedLessonEvidence'],
+  ['AttendanceDecisionsController_noShow','LessonNoShowAdjudication'],
+  ['AttendanceDecisionsController_read','AdminLessonAttendanceCase'],
+  ['AttendanceDecisionsController_evidence','SignedLessonEvidence'],
+  ['AttendanceDecisionsController_decide','LessonAttendanceAdjudication'],
+  ['TutorClassEvaluationController_read','TutorClassEvaluation'],
+  ['AdminClassEvaluationController_evaluate','TutorClassEvaluation'],
+  ['AppealsController_eligibleIssues','EligibleAppealIssues'],
+  ['AppealsController_list','Appeals'],['AppealsController_detail','Appeal'],
+  ['AppealsController_create','CreatedAppeal'],['AppealsController_respond','CreatedAppealResponse'],
+] as const;
+
+describe('Response mapping source helper',()=>{
+  const document={components:{schemas:{} as Record<string,any>},paths:Object.fromEntries(addedContracts.map(([operationId])=>[
+    `/contract/${operationId}`,{get:{operationId,responses:{'200':{description:'Success'}}}},
+  ]))};
+  addResponseContracts(document);
+  it.each(addedContracts)('maps %s to its concrete %s response', (operationId,schema)=>{
+    expect(document.paths[`/contract/${operationId}`].get.responses['200']).toMatchObject({
+      content:{'application/json':{schema:{$ref:`#/components/schemas/${schema}`}}},
+    });
+    expect(document.components.schemas).toHaveProperty(schema);
+  });
+  it('keeps private Admin attendance coordinates out of participant no-show summaries and general Appeals',()=>{
+    const schemas=document.components.schemas;
+    expect(schemas.AdminLessonAttendanceCase.properties.events.items.properties).toHaveProperty('latitude');
+    expect(schemas.AdminLessonAttendanceCase.properties.events.items.properties).toHaveProperty('longitude');
+    for(const name of ['LessonNoShowSummary','Appeal','Appeals','CreatedAppeal','CreatedAppealResponse']) {
+      expect(JSON.stringify(schemas[name])).not.toMatch(/"(?:latitude|longitude|object_path|storage_key|document_number_ciphertext)"/);
+    }
+    expect(schemas.LessonNoShowEvidenceIntent.required).toEqual(['lessonId','evidenceId','objectPath','status']);
+    expect(schemas.CreatedAppealResponse.properties.evidence.items.properties).not.toHaveProperty('id');
+  });
+  it('states the currently unresolved evaluation result without implying a posted penalty or rank decision',()=>{
+    const fields=document.components.schemas.TutorClassEvaluation.properties;
+    expect(fields.evaluationId.nullable).toBe(true);
+    expect(fields.averageRating).toMatchObject({type:'number',nullable:true,minimum:1,maximum:10});
+    expect(fields.evaluationComplete.enum).toEqual([false]);
+    expect(fields.rankEligible.enum).toEqual([null]);
+    expect(fields.penaltyPosted.enum).toEqual([false]);
+    expect(fields.noShowPenaltyNumeratorMinor.type).toBe('string');
+    expect(fields.noShowPenaltyDenominator.enum).toEqual(['10000']);
+    expect(fields.noShowPenaltyBeneficiaryUserId.format).toBe('uuid');
+    expect(fields.noShowPenaltyExactAmountMinor.nullable).toBe(true);
+    expect(fields.rankPolicy.properties.contractWeeks.enum).toEqual([4]);
+    expect(fields.rankPolicy.properties.failureWithProgress.enum).toEqual(['reset_progress']);
+    expect(fields.rankProjection.properties.reconciliationRequired.type).toBe('boolean');
+    expect(fields.rankProjection.properties.annualReward.properties.eligible.enum).toEqual([false]);
+    expect(fields.annualRewardPolicy.properties.incomePeriod.enum).toEqual(['qualified_48_teaching_weeks']);
+    expect(fields.annualRewardPolicy.properties.qualifyingWeeks.enum).toEqual([48]);
+    expect(fields.annualRewardPolicy.properties.wholeCoursesOnly.enum).toEqual([true]);
+    expect(fields.annualRewardPolicy.properties.reviewMonthDays.items.enum).toEqual(['01-01','03-01','06-01','09-01']);
+    expect(fields.unresolvedPolicies.items.enum).toEqual(['penalty_posting_and_fractional_minor_units','reward_funding_and_cycle_receipt']);
+    expect(document.components.schemas.Request.properties).not.toHaveProperty('availabilityWarnings');
+  });
+});
 
 describe('Generated OpenAPI source contract',()=>{
   const api=JSON.parse(readFileSync(new URL('../../../docs/api/openapi.json',import.meta.url),'utf8'));
   it('documents every success/error schema and keeps references resolvable',()=>{
-    let count=0;
-    for(const item of Object.values(api.paths))for(const method of ['get','post','put','patch','delete']) {
+    const rebuilt = structuredClone(api);
+    addResponseContracts(rebuilt);
+    expect(api.components.schemas.TutorClassEvaluation).toEqual(rebuilt.components.schemas.TutorClassEvaluation);
+    const operations:string[]=[];
+    for(const [path,item] of Object.entries(api.paths))for(const method of ['get','post','put','patch','delete']) {
+      // The separate eKYC contract suite covers both application and native SDK routes.
+      if(/^\/api\/(?:identity(?:\/|$)|admin\/identity(?:\/|$)|v2\/(?:transaction|liveness)(?:\/|$))/.test(path))continue;
       if(!item||typeof item!=='object'||!(method in item))continue;
-      const operation=Reflect.get(item,method);count++;
+      const operation=Reflect.get(item,method);operations.push(`${method.toUpperCase()} ${path}`);
       for(const [status,response] of Object.entries(operation.responses)) {
         if(!response||typeof response!=='object')throw new Error('Response metadata missing');
         if(status==='204'){expect(Reflect.get(response,'content')).toBeUndefined();continue;}
         expect(Reflect.get(response,'content')).toBeTruthy();
       }
     }
-    expect(count).toBe(142);
+    const inventory=JSON.parse(readFileSync(new URL('../../../docs/api/full-api-conformance.json',import.meta.url),'utf8'));
+    const controllerRoutes=inventory.endpoints.filter((endpoint:{status:string})=>endpoint.status!=='EXCLUDED_KYC').map((endpoint:{method:string;route:string})=>`${endpoint.method} ${endpoint.route}`);
+    expect(new Set(controllerRoutes).size).toBe(controllerRoutes.length);
+    expect(operations.sort()).toEqual(controllerRoutes.sort());
+    expect(operations).toHaveLength(inventory.counts.endpoints-inventory.counts.excludedKyc);
     const refs=[...JSON.stringify(api).matchAll(/"\$ref":"#\/components\/schemas\/([^"/]+)"/g)].map(match=>match[1]);
     for(const ref of refs)expect(api.components.schemas).toHaveProperty(ref);
   });
@@ -55,7 +127,8 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.components.schemas.ApplyToClassDto.required).toContain('operationId');
     expect(api.components.schemas.CreateClassDto.properties).not.toHaveProperty('allowNegotiation');
     expect(api.components.securitySchemes.cookieAuth.name).toBe('__Host-tnm_access');
-    expect(api.paths['/api/classes'].post.requestBody.content['application/json'].schema.oneOf).toHaveLength(2);
+    expect(api.paths['/api/classes'].post.requestBody.content['application/json'].schema).toEqual({$ref:'#/components/schemas/CreateClassDto'});
+    expect(api.paths['/api/classes'].post['x-roles']).toEqual(['learner']);
     expect(api.components.schemas.CompleteLessonDto.required).toContain('operationId');
     expect(api.components.schemas.UpdateLessonNotesDto.required).toEqual(expect.arrayContaining(['operationId','privateNote','expectedRevision']));
     expect(api.components.schemas.Lesson.properties).not.toHaveProperty('privateNote');
@@ -64,10 +137,78 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.components.schemas.TutorProfile.properties.user_addresses).toMatchObject({ type:'object', nullable:true });
     expect(api.components.schemas.TutorAvailability.properties.slots.items.properties.session_minutes_snapshot.nullable).toBe(true);
     expect(api.components.schemas.Lesson.properties.education_level_ids_snapshot).toMatchObject({type:'array',items:{format:'uuid'}});
-    expect(api.components.schemas.Request.properties).toHaveProperty('availabilityWarnings');
+    expect(api.components.schemas.Request.properties).not.toHaveProperty('availabilityWarnings');
     expect(api.components.schemas.Class.properties.request_id).toMatchObject({type:'string',format:'uuid',nullable:true});
     expect(api.components.schemas.TutorDetail.properties.users_tutor_profiles_user_idTousers.properties.id).toMatchObject({format:'uuid'});
     expect(api.components.schemas.TutorDiscovery.properties.data.items.properties.users_tutor_profiles_user_idTousers.properties).not.toHaveProperty('id');
     expect(api.paths['/api/tutors/me/subjects/{subjectId}'].patch.responses).not.toHaveProperty('200');
+  });
+  it('documents offering detail and bookmarks without private location fields',()=>{
+    expect(api.paths['/api/tutors/{tutorId}/offerings/{offeringId}'].get.responses['200'].content['application/json'].schema)
+      .toEqual({$ref:'#/components/schemas/OfferingDetail'});
+    expect(api.paths['/api/users/me/saved-offerings'].get.responses['200'].content['application/json'].schema)
+      .toEqual({$ref:'#/components/schemas/SavedOfferings'});
+    const discovery=api.components.schemas.TutorDiscovery.properties.data.items;
+    expect(discovery.properties.offeringId).toMatchObject({format:'uuid'});
+    expect(discovery.properties.tutor_offerings).toMatchObject({minItems:1,maxItems:1});
+    expect(api.components.schemas.Offering.properties).toHaveProperty('schedule');
+    expect(api.components.schemas.Offering.properties).toHaveProperty('tutor_offering_skill_levels');
+    expect(api.components.schemas.Class.properties).toHaveProperty('schedule');
+    expect(api.components.schemas.Class.properties).toHaveProperty('class_post_skill_levels');
+    for(const name of ['OfferingDetail','TutorDiscovery','SavedOfferings']) {
+      expect(JSON.stringify(api.components.schemas[name])).not.toMatch(/"(?:latitude|longitude|address_line|storage_key)"/);
+    }
+    expect(api.components.schemas.SavedOfferings.properties.data.items.properties.offeringId).toMatchObject({format:'uuid'});
+  });
+  it('separates queued scheduling receipts from confirmed acceptance and retires shared availability',()=>{
+    for(const path of ['/api/requests/{requestId}/accept','/api/classes/{classId}/applications/{applicationId}/accept']) {
+      expect(api.paths[path].post.responses['200'].content['application/json'].schema).toEqual({$ref:'#/components/schemas/SchedulingReceipt'});
+    }
+    expect(api.paths['/api/requests/{requestId}/scheduling'].get.operationId).toBe('ClassesController_schedulingStatus');
+    expect(api.paths['/api/requests/{requestId}/scheduling'].get.responses['200'].content['application/json'].schema)
+      .toEqual({$ref:'#/components/schemas/SchedulingReceipt'});
+    expect(api.components.schemas.SchedulingReceipt.properties.status.enum).toEqual(['queued','processing','completed','failed']);
+    expect(api.paths['/api/commercial-offers/{offerId}/accept'].post.responses['200'].content['application/json'].schema)
+      .toEqual({$ref:'#/components/schemas/OfferAcceptance'});
+    expect(api.components.schemas.OfferAcceptance.oneOf).toHaveLength(2);
+    for(const path of ['/api/tutors/me/availability','/api/tutors/{tutorId}/availability']) {
+      const operation=api.paths[path].get;
+      expect(operation.deprecated).toBe(true);
+      expect(operation.responses).not.toHaveProperty('200');
+      expect(operation.responses['410'].content['application/json'].schema).toEqual({$ref:'#/components/schemas/ApiError'});
+    }
+    expect(api.components.schemas.CreateClassDto.required).toContain('schedule');
+    expect(api.components.schemas.CreateClassDto.properties).not.toHaveProperty('slots');
+    expect(api.components.schemas.CreateClassRequestDto.properties).toHaveProperty('scheduleSlotIds');
+    expect(api.components.schemas.CreateClassRequestDto.properties).not.toHaveProperty('availabilitySlotIds');
+  });
+  it('documents HERE search limits, null estimates and private location boundaries',()=>{
+    for(const path of ['/api/tutors','/api/classes']) {
+      const operation=api.paths[path].get;
+      const radius=operation.parameters.find((p: {name:string})=>p.name==='maxDistanceKm');
+      expect(radius.schema).toMatchObject({type:'number',minimum:0.1,maximum:200});
+      expect(operation.parameters.find((p: {name:string})=>p.name==='sort').schema.enum).toContain('distance_asc');
+      expect(operation.responses['422'].content['application/json'].schema).toEqual({$ref:'#/components/schemas/ApiError'});
+    }
+    for(const item of [api.components.schemas.TutorDiscovery.properties.data.items,api.components.schemas.Class]) {
+      expect(item.properties.distanceKm).toMatchObject({type:'number',nullable:true});
+      expect(item.properties.travelMinutes).toMatchObject({type:'integer',nullable:true});
+      expect(JSON.stringify(item)).not.toMatch(/"(?:latitude|longitude|address_line|address_id)"/);
+    }
+  });
+  it('documents private attendance capture, class-end financial windows and ten-point ratings',()=>{
+    expect(api.paths['/api/lessons/{id}/attendance'].post.responses['200'].content['application/json'].schema)
+      .toEqual({$ref:'#/components/schemas/LessonAttendance'});
+    expect(api.paths['/api/lessons/{id}/attendance/evidence/upload-intent'].post.responses['201'].content['application/json'].schema)
+      .toEqual({$ref:'#/components/schemas/LessonWorkflow'});
+    expect(api.components.schemas.LessonAttendanceDto.required).toEqual(expect.arrayContaining(['operationId','eventType','evidenceId','latitude','longitude','accuracyM']));
+    const completion=api.components.schemas.LessonCompletion.properties;
+    expect(completion.financialWindow.properties.settlementPolicy.enum).toEqual(['class_end_plus_24_hours']);
+    expect(completion.attendance.properties.events.items.properties.distanceM).toMatchObject({type:'number',nullable:true});
+    expect(completion.attendance.properties).toHaveProperty('lateSeconds');
+    expect(JSON.stringify(completion.attendance)).not.toMatch(/"(?:latitude|longitude|accuracyM|object_path)"/);
+    expect(api.components.schemas.CompletionReviewDto.properties.rating).toMatchObject({minimum:1,maximum:10});
+    expect(api.components.schemas.Reviews.properties.data.items.properties.rating).toMatchObject({minimum:1,maximum:10});
+    expect(completion.assessment.properties.rating).toMatchObject({minimum:1,maximum:10});
   });
 });

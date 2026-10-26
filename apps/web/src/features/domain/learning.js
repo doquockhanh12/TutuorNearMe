@@ -30,7 +30,7 @@ export function saveLearningRecord(state, actor, lessonId, values) {
   if (!lesson || actor?.role !== 'tutor' || accountForTutor(state, lesson.tutorId) !== actor.id || lesson.status === 'cancelled') return { error: 'Không thể cập nhật buổi học này.' };
   if (values.materials?.some(file => !validLocalFile(file)) || (values.materials?.length || 0) > 3) return { error: 'Tối đa 3 tài liệu ảnh/PDF/TXT, mỗi tệp 500 KB.' };
   const patch = {};
-  for (const key of ['progress', 'notes', 'meeting', 'materials']) if (values[key] !== undefined) patch[key] = structuredClone(values[key]);
+  for (const key of ['title', 'topic', 'progress', 'notes', 'meeting', 'materials', 'homeworkList', 'checkInPhoto', 'checkInStatus', 'safetyLogs']) if (values[key] !== undefined) patch[key] = structuredClone(values[key]);
   return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, ...patch } : l) } };
 }
 export function submitLessonReview(state, actor, lessonId, values) {
@@ -73,4 +73,99 @@ export function rescheduleDomainLesson(state, actor, lessonId, proposal, now = n
   const lessons = state.lessons.map(l => l.id === lessonId ? { ...l, date: proposal.date, start: proposal.start, end: proposal.end, rescheduledFrom: { date: lesson.date, start: lesson.start, end: lesson.end } } : l);
   const availability = subtractLessons(mergeAdjacentRanges([...state.availability, { id: `rescheduled-free-${lessonId}`, tutorId: lesson.tutorId, date: lesson.date, start: lesson.start, end: lesson.end }]), lessons);
   return { ok: true, state: { ...state, lessons, availability, requests: state.requests.map(r => r.id === lesson.requestId ? { ...r, proposals: (r.proposals || []).map(p => p.date === lesson.date && p.start === lesson.start && p.end === lesson.end ? { ...p, ...proposal } : p) } : r) } };
+}
+export function createLessonHomework(state, actor, lessonId, homework) {
+  const lesson = state.lessons.find(l => l.id === lessonId);
+  if (!lesson || actor?.role !== 'tutor' || accountForTutor(state, lesson.tutorId) !== actor.id) return { error: 'Không thể tạo bài tập cho buổi học này.' };
+  if (!homework.title?.trim()) return { error: 'Vui lòng nhập tiêu đề bài tập.' };
+  const hw = {
+    id: `hw-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    title: homework.title.trim(),
+    description: homework.description?.trim() || '',
+    startDate: homework.startDate || new Date().toISOString().slice(0, 10),
+    dueDate: homework.dueDate || '',
+    material: homework.material || null,
+    submissions: []
+  };
+  const homeworkList = [...(lesson.homeworkList || []), hw];
+  return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, homeworkList } : l) } };
+}
+
+export function submitLessonHomeworkAssignment(state, actor, lessonId, homeworkId, file) {
+  const lesson = state.lessons.find(l => l.id === lessonId);
+  if (!lesson || actor?.role !== 'learner') return { error: 'Chỉ học viên mới có thể nộp bài tập.' };
+  if (!file?.name) return { error: 'Vui lòng chọn tệp bài nộp hợp lệ.' };
+  const submission = {
+    id: `sub-${Date.now()}`,
+    learnerId: actor.id,
+    learnerName: actor.fullName || 'Học viên',
+    fileName: file.name,
+    fileData: file.dataUrl || file.data || '',
+    submittedAt: new Date().toISOString(),
+    score: null,
+    feedback: ''
+  };
+  const homeworkList = (lesson.homeworkList || []).map(hw => {
+    if (hw.id !== homeworkId) return hw;
+    return { ...hw, submissions: [...(hw.submissions || []), submission] };
+  });
+  return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, homeworkList, submissions: [...(l.submissions || []), { ...submission, name: file.name }] } : l) } };
+}
+
+export function gradeLessonHomeworkSubmission(state, actor, lessonId, homeworkId, submissionId, { score, feedback }) {
+  const lesson = state.lessons.find(l => l.id === lessonId);
+  if (!lesson || actor?.role !== 'tutor' || accountForTutor(state, lesson.tutorId) !== actor.id) return { error: 'Chỉ gia sư mới được chấm điểm.' };
+  const homeworkList = (lesson.homeworkList || []).map(hw => {
+    if (hw.id !== homeworkId) return hw;
+    return {
+      ...hw,
+      submissions: (hw.submissions || []).map(sub => {
+        if (sub.id !== submissionId) return sub;
+        return {
+          ...sub,
+          score: score !== undefined && score !== '' ? Number(score) : sub.score,
+          feedback: feedback !== undefined ? String(feedback).trim() : sub.feedback,
+          gradedAt: new Date().toISOString()
+        };
+      })
+    };
+  });
+  return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, homeworkList } : l) } };
+}
+
+export function checkInLessonSafety(state, actor, lessonId, photoFile, now = new Date()) {
+  const lesson = state.lessons.find(l => l.id === lessonId);
+  if (!lesson || actor?.role !== 'tutor' || accountForTutor(state, lesson.tutorId) !== actor.id) return { error: 'Chỉ gia sư của buổi học mới được check-in.' };
+  
+  const todayStr = now.toISOString().slice(0, 10);
+  const isFuture = lesson.date > todayStr;
+  const isCancelled = lesson.status === 'cancelled';
+  if (isFuture || isCancelled) {
+    return { error: 'Buổi học này chưa mở hoặc chưa tới ngày, không thể check-in.' };
+  }
+  
+  const photo = photoFile ? { name: photoFile.name, dataUrl: photoFile.dataUrl || photoFile.data } : null;
+  const log = {
+    id: `safe-${Date.now()}`,
+    lessonId,
+    tutorId: actor.id,
+    action: 'checkin',
+    timestamp: now.toISOString(),
+    location: lesson.place || lesson.address || 'Điểm dạy',
+    photo,
+    note: 'Gia sư đã check-in an toàn kèm hình ảnh bằng chứng'
+  };
+  return {
+    ok: true,
+    state: {
+      ...state,
+      safetyLogs: [log, ...(state.safetyLogs || [])],
+      lessons: state.lessons.map(l => l.id === lessonId ? {
+        ...l,
+        checkInPhoto: photo,
+        checkInStatus: 'checkin',
+        checkInTime: now.toISOString()
+      } : l)
+    }
+  };
 }

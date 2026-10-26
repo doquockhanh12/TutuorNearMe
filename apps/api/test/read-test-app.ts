@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module.js';
 import { AuthSessionService } from '../src/auth/auth-session.service.js';
 import { SupabaseJwtVerifier } from '../src/auth/supabase-jwt.verifier.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { SchedulingService } from '../src/scheduling/scheduling.service.js';
 
 export const USER_ID = '11111111-1111-4111-8111-111111111111';
 export const OTHER_ID = '22222222-2222-4222-8222-222222222222';
@@ -64,6 +65,8 @@ export async function createReadTestApp() {
       return { authUserId: OTHER_ID, sessionId: TUTOR_ID, expiresAt: 2000000000 };
     }) }).compile();
   const app = module.createNestApplication();
+  // HTTP boundary tests do not claim worker execution; scheduling has its own processor tests.
+  vi.spyOn(module.get(SchedulingService), 'startWorker').mockImplementation(() => {});
   app.use(cookieParser());
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
