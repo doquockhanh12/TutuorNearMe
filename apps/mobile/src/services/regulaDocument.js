@@ -156,11 +156,21 @@ function completion(phase, start) {
 }
 
 function summarizeRfidChecks(results) {
- const status=results?.status?.detailsRFID;
- const check=v=>v===1?'sdk_ok':v===0?'sdk_error':v===2?'not_done':'unknown';
- const fields=[...(results?.rfidSessionData?.dataFields||[])];
- for(const app of results?.rfidSessionData?.applications||[])for(const file of app.files||[])fields.push({fieldType:file.type});
- return {aa:check(status?.aa),ca:check(status?.ca),pa:check(status?.pa),dg14:fields.some(x=>x.fieldType===14),dg15:fields.some(x=>x.fieldType===15)};
+  // Diagnostic-only SDK statuses; never use them as independent PA/AA/CA proof.
+  const status = results?.status?.detailsRFID;
+  const check = value => value === 1 ? 'sdk_ok' : value === 0 ? 'sdk_error' : value === 2 ? 'not_done' : 'unknown';
+  const session = results?.rfidSessionData;
+  const fields = Array.isArray(session?.dataFields) ? session.dataFields : [];
+  const applications = Array.isArray(session?.applications) ? session.applications : [];
+  const present = new Set(fields.map(field => field?.fieldType));
+  for (const app of applications) {
+    if (!Array.isArray(app?.files)) continue;
+    for (const file of app.files) present.add(file?.type);
+  }
+  return {
+    aa: check(status?.AA), ca: check(status?.CA), pa: check(status?.PA),
+    dg14: present.has(14), dg15: present.has(15),
+  };
 }
 function extractNfcEvidence(results) {
   const fields = [...(results.rfidSessionData?.dataFields || [])];
@@ -212,6 +222,7 @@ export async function scanDocumentWithRegula({ nextPage = false } = {}) {
   opticalScanCompleted = false;
   nfcReadCompleted = false;
   lastNfcEvidence = null;
+  lastRfidChecks = null;
   if (!nextPage) lastDocImages = { front: null, back: null, portrait: null };
   else lastDocImages.back = null;
   lastRfidPortrait = null;
@@ -383,7 +394,6 @@ export async function refreshRegulaDocumentUploadGrant({ challengeNonce, service
 }
 
 function clearDocumentPreviews() {
-  lastRfidChecks = null;
   lastRfidChecks = null;
   lastRfidPortrait = null;
   lastDocImages = { front: null, back: null, portrait: null };
