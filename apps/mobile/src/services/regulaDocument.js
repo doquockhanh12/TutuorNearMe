@@ -29,6 +29,7 @@ let activeTag = null;
 let opticalPage = 0;
 let opticalStarted = false;
 let lastNfcEvidence = null;
+let lastRfidChecks = null;
 
 async function loadSdk() {
   if (Platform.OS !== 'android') throw new RegulaDiagnosticError('ANDROID_REQUIRED');
@@ -138,7 +139,7 @@ function completion(phase, start) {
               } catch { lastRfidPortrait = null; }
             }
             if (phase === 'nfc') {
-              try { lastNfcEvidence = extractNfcEvidence(results); }
+              try { lastNfcEvidence = extractNfcEvidence(results); lastRfidChecks = summarizeRfidChecks(results); }
               catch (failure) { reject(failure); return; }
             }
             resolve();
@@ -154,6 +155,13 @@ function completion(phase, start) {
   });
 }
 
+function summarizeRfidChecks(results) {
+ const status=results?.status?.detailsRFID;
+ const check=v=>v===1?'sdk_ok':v===0?'sdk_error':v===2?'not_done':'unknown';
+ const fields=[...(results?.rfidSessionData?.dataFields||[])];
+ for(const app of results?.rfidSessionData?.applications||[])for(const file of app.files||[])fields.push({fieldType:file.type});
+ return {aa:check(status?.aa),ca:check(status?.ca),pa:check(status?.pa),dg14:fields.some(x=>x.fieldType===14),dg15:fields.some(x=>x.fieldType===15)};
+}
 function extractNfcEvidence(results) {
   const fields = [...(results.rfidSessionData?.dataFields || [])];
   for (const application of results.rfidSessionData?.applications || []) {
@@ -241,6 +249,7 @@ export async function readNfcWithRegula() {
   lastRfidPortrait = null;
   nfcReadCompleted = false;
   lastNfcEvidence = null;
+  lastRfidChecks = null;
   try {
     const reader = await loadSdk();
     if (!await reader.isReady()) { initialized = false; opticalScanCompleted = false; throw new RegulaDiagnosticError('NOT_INITIALIZED'); }
@@ -288,7 +297,7 @@ export async function readNfcWithRegula() {
 export function getRegulaDiagnosticState() {
   const licensed = initialized ? sdk?.DocumentReader.instance.license?.isRfidAvailable : undefined;
   return {
-    initialized, opticalScanCompleted, running, capabilities: {
+    initialized, opticalScanCompleted, running, rfidChecks: lastRfidChecks, capabilities: {
       vietnameseCccd: 'unverified',
       nfcLicense: typeof licensed === 'boolean' ? (licensed ? 'licensed' : 'not_licensed') : 'unverified',
       nfcCryptography: 'unverified',
@@ -374,6 +383,8 @@ export async function refreshRegulaDocumentUploadGrant({ challengeNonce, service
 }
 
 function clearDocumentPreviews() {
+  lastRfidChecks = null;
+  lastRfidChecks = null;
   lastRfidPortrait = null;
   lastDocImages = { front: null, back: null, portrait: null };
   opticalScanCompleted = false;

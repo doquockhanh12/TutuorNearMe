@@ -319,3 +319,11 @@ test('refreshing upload credentials retains the native optical session tag', asy
     httpHeaders: { Authorization: 'Bearer other', 'X-Kyc-Verification-Id': challengeNonce } }), { code: 'DOCUMENT_BACKEND_API_UNAVAILABLE' });
   assert.equal(h.reader.processParams.backendProcessingConfig.httpHeaders.Authorization, 'Bearer new');
 });
+
+test('RFID AA CA PA DG diagnostics clear on reset',async()=>{
+ const h=harness();await h.api.initializeRegulaDocument();await scanDone(h);
+ const p=h.api.readNfcWithRegula();await tick();
+ h.nfc(DocReaderAction.COMPLETE,{status:{detailsRFID:{aa:1,ca:2,pa:0}},rfidSessionData:{dataFields:[1,2,14,15,21].map(fieldType=>({fieldType,data:'b3BhcXVl'}))}},null);await p;
+ assert.deepEqual(h.api.getRegulaDiagnosticState().rfidChecks,{aa:'sdk_ok',ca:'not_done',pa:'sdk_error',dg14:true,dg15:true});
+ h.api.resetRegulaDocumentSession();assert.equal(h.api.getRegulaDiagnosticState().rfidChecks,null);
+});

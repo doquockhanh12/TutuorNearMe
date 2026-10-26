@@ -99,6 +99,10 @@ export default function RegulaDiagnostics() {
         </Pressable>
       </View>;
     })}
+    <Text style={s.title}>RFID AA / CA / PA</Text>
+    <Text style={s.message}>AA: {diagnostic.rfidChecks?.aa ?? 'chưa đọc'}; CA: {diagnostic.rfidChecks?.ca ?? 'chưa đọc'}; PA: {diagnostic.rfidChecks?.pa ?? 'chưa đọc'}.</Text>
+    <Text style={s.message}>DG14: {diagnostic.rfidChecks ? (diagnostic.rfidChecks.dg14 ? 'có' : 'không thấy') : 'chưa đọc'}; DG15: {diagnostic.rfidChecks ? (diagnostic.rfidChecks.dg15 ? 'có' : 'không thấy') : 'chưa đọc'}.</Text>
+    <Text style={s.message}>Chỉ là báo cáo SDK, không thay thế xác minh của Backend.</Text>
     <Text style={s.title}>Quyền và bằng chứng hiện có</Text>
     <Text style={s.message}>Vietnamese CCCD: chưa xác minh quyền license và mẫu giấy tờ được hỗ trợ.</Text>
     <Text style={s.message}>License NFC: {diagnostic.capabilities.nfcLicense === 'licensed' ? 'SDK báo có quyền RFID' : diagnostic.capabilities.nfcLicense === 'not_licensed' ? 'SDK báo không có quyền RFID' : 'chưa xác minh'}. Xác thực mật mã chip: chưa xác minh.</Text>
