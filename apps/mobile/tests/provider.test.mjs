@@ -32,6 +32,7 @@ function harness({ failFinalizeOnce = false } = {}) {
     getAuthHeaders: async () => ({ Authorization: 'Bearer fixture' }),
     initializeRegulaDocument: async () => {}, scanDocumentWithRegula: async ({ nextPage }) => { scans++; images[nextPage ? 'back' : 'front'] = 'preview'; }, readNfcWithRegula: async () => {},
     getLastRfidPortrait: () => null, getLastDocImages: () => ({ ...images }),
+    getRegulaDiagnosticState: () => ({ rfidChecks: { aa: 'sdk_ok', ca: 'not_done', pa: 'sdk_ok', dg14: true, dg15: false } }),
     getNfcEvidence: () => ({ sod: 'b3BhcXVl', dataGroups: [{ number: 1, data: 'b3BhcXVl' }, { number: 2, data: 'b3BhcXVl' }] }),
     configureRegulaServerSideVerification: async config => { assert.equal(config.httpHeaders.Authorization, 'Bearer scoped-upload-grant'); assert.equal(config.httpHeaders['X-Kyc-Verification-Id'], verificationId); },
     refreshRegulaDocumentUploadGrant: async config => { calls.push(['sdk/refresh-grant', config]); },
@@ -73,7 +74,10 @@ test('mobile flow forwards raw NFC proof separately, never client verification f
   const h = harness();
   assert.equal((await h.provider.inspectDocumentPhoto({ side: 'front' })).verified, false);
   await h.provider.inspectDocumentPhoto({ side: 'back' });
-  assert.equal((await h.provider.readAndAuthenticateNfc()).verified, false);
+  const nfc = await h.provider.readAndAuthenticateNfc();
+  assert.equal(nfc.verified, false);
+  assert.equal(nfc.sdkChecks.aa, 'sdk_ok');
+  assert.equal(nfc.checks.aa, 'unverified'); // SDK does not override independent backend checks
   await h.provider.checkLivenessAndMatch({ consentAcknowledged: true });
   assert.equal((await h.provider.submitToBackend()).status, 'pending_review');
   const submitted = h.calls.find(([path]) => path.endsWith('/submit-provider'))[1];
