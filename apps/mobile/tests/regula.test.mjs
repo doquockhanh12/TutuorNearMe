@@ -320,10 +320,44 @@ test('refreshing upload credentials retains the native optical session tag', asy
   assert.equal(h.reader.processParams.backendProcessingConfig.httpHeaders.Authorization, 'Bearer new');
 });
 
-test('RFID AA CA PA DG diagnostics clear on reset',async()=>{
- const h=harness();await h.api.initializeRegulaDocument();await scanDone(h);
- const p=h.api.readNfcWithRegula();await tick();
- h.nfc(DocReaderAction.COMPLETE,{status:{detailsRFID:{aa:1,ca:2,pa:0}},rfidSessionData:{dataFields:[1,2,14,15,21].map(fieldType=>({fieldType,data:'b3BhcXVl'}))}},null);await p;
- assert.deepEqual(h.api.getRegulaDiagnosticState().rfidChecks,{aa:'sdk_ok',ca:'not_done',pa:'sdk_error',dg14:true,dg15:true});
- h.api.resetRegulaDocumentSession();assert.equal(h.api.getRegulaDiagnosticState().rfidChecks,null);
+test('Regula native RFID diagnostics use uppercase AA CA PA, never client-authenticate the chip', async () => {
+  const h = harness(); await h.api.initializeRegulaDocument(); await scanDone(h);
+  const read = h.api.readNfcWithRegula(); await tick();
+  h.nfc(DocReaderAction.COMPLETE, {
+    status: { detailsRFID: { AA: 1, CA: 2, PA: 0, aa: 0, ca: 1, pa: 1 } },
+    rfidSessionData: { dataFields: [1, 2, 14, 15, 21].map(fieldType => ({ fieldType, data: 'b3BhcXVl' })) },
+  }, null);
+  await read;
+  assert.deepEqual(h.api.getRegulaDiagnosticState().rfidChecks,
+    { aa: 'sdk_ok', ca: 'not_done', pa: 'sdk_error', dg14: true, dg15: true });
+  const proof = h.api.getNfcEvidence();
+  assert.equal(proof.aa, undefined); assert.equal(proof.ca, undefined); assert.equal(proof.pa, undefined);
+  h.api.resetRegulaDocumentSession();
+  assert.equal(h.api.getRegulaDiagnosticState().rfidChecks, null);
+});
+
+test('SDK diagnostic missing statuses remain unknown instead of assuming PASS', async () => {
+  const h = harness(); await h.api.initializeRegulaDocument(); await scanDone(h);
+  const read = h.api.readNfcWithRegula(); await tick();
+  h.nfc(DocReaderAction.COMPLETE, {
+    status: { detailsRFID: { aa: 1, ca: 1, pa: 1 } }, rfidSessionData: {
+      dataFields: [1, 2, 21].map(fieldType => ({ fieldType, data: 'b3BhcXVl' })),
+    },
+  }, null);
+  await read;
+  assert.deepEqual(h.api.getRegulaDiagnosticState().rfidChecks,
+    { aa: 'unknown', ca: 'unknown', pa: 'unknown', dg14: false, dg15: false });
+});
+
+test('new optical scan invalidates old SDK RFID diagnostics', async () => {
+  const h = harness(); await h.api.initializeRegulaDocument(); await scanDone(h);
+  const read = h.api.readNfcWithRegula(); await tick();
+  h.nfc(DocReaderAction.COMPLETE, { status: { detailsRFID: { AA: 1, CA: 1, PA: 1 } },
+    rfidSessionData: { dataFields: [1, 2, 21].map(fieldType => ({ fieldType, data: 'b3BhcXVl' })) } }, null);
+  await read;
+  assert.equal(h.api.getRegulaDiagnosticState().rfidChecks.aa, 'sdk_ok');
+  const scan = h.api.scanDocumentWithRegula(); await tick();
+  assert.equal(h.api.getRegulaDiagnosticState().rfidChecks, null);
+  h.scan(DocReaderAction.COMPLETE, {}, null); await scan;
+  assert.throws(() => h.api.getNfcEvidence(), { code: 'NFC_RAW_EVIDENCE_UNAVAILABLE' });
 });
