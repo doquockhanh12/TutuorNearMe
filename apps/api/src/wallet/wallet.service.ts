@@ -3,6 +3,7 @@ import { dateRange, pageResult } from '../common/read-api.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WalletTransactionsQueryDto } from './wallet-query.dto.js';
 import { PaymentsService } from '../payments/payments.service.js';
+import { PayosTopupService } from '../payments/payos-topup.service.js';
 
 export interface AccountBalance {
   financial_account_id: string;
@@ -20,7 +21,7 @@ const transactionCategories = {
 
 @Injectable()
 export class WalletService {
-  constructor(private readonly prisma: PrismaService,@Optional() private readonly payments?:PaymentsService) {}
+  constructor(private readonly prisma: PrismaService,@Optional() private readonly payments?:PaymentsService,@Optional() private readonly payos?:PayosTopupService) {}
 
   async getOwnWallet(userId: string) {
     // A provider callback must not split available and pending balances across snapshots.
@@ -39,7 +40,8 @@ export class WalletService {
       // No account is an empty list, not an invented wallet or held-funds balance.
       const sandbox=await this.payments?.summary(userId,tx)??null;
       return { data, held_balance_minor: sandbox?.held??null, pending_balance_minor: sandbox?.payoutPending??null,
-        balance_source: 'posted_ledger', other_balances: sandbox?'staging_sandbox_only':'not_attributable_from_current_ledger',sandbox };
+        balance_source: 'posted_ledger', other_balances: sandbox?'staging_sandbox_only':'not_attributable_from_current_ledger',sandbox,
+        topup: this.payos?.capabilities()??null };
     },{isolationLevel:'RepeatableRead'});
   }
 

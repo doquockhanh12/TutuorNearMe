@@ -20,7 +20,7 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private settlementTimer?:ReturnType<typeof setInterval>;private settling=false;
   private readonly logger=new Logger(PaymentsService.name);
   constructor(private readonly prisma:PrismaService,private readonly config:ConfigService){
-    this.enabled=sandboxEnvironment(config.get('NODE_ENV'),config.get('SUPABASE_URL'),config.get('DATABASE_URL'));
+    this.enabled=config.get('PAYOS_ENABLED')!=='true'&&sandboxEnvironment(config.get('NODE_ENV'),config.get('SUPABASE_URL'),config.get('DATABASE_URL'));
     this.key=providerKey(config.getOrThrow<string>('CSRF_HMAC_KEY'));
     this.callbackPort=Number(config.get('PORT')??3000);
     if(!Number.isInteger(this.callbackPort)||this.callbackPort<1||this.callbackPort>65535)throw new Error('Invalid sandbox callback port');

@@ -56,8 +56,16 @@ try {
     if(path==='/api/auth/refresh')operation.security=[{refreshCookie:[],csrfToken:[]}];
     else if(publicPaths.has(path)&&unsafe)operation.security=[{csrfToken:[]}];
     if(path==='/api/payments/webhooks/provider')operation.security=[{providerTimestamp:[],providerSignature:[]}];
+    if(path==='/api/payments/webhooks/payos') {
+      operation.security=[];
+      operation['x-webhook-signature']='HMAC-SHA256 in JSON body.signature over canonical body.data; verified using the official payOS SDK';
+      operation.requestBody={required:true,content:{'application/json':{schema:{type:'object',required:['code','desc','success','data','signature'],
+        properties:{code:{type:'string'},desc:{type:'string'},success:{type:'boolean'},signature:{type:'string',pattern:'^[a-fA-F0-9]{64}$'},data:{type:'object',additionalProperties:true}}}}}};
+    }
     if(path.startsWith('/api/payments')||path.startsWith('/api/payout-requests')||path.startsWith('/api/wallet/me/escrows'))
       operation.description='STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.';
+    if(['/api/payments/intents','/api/payments/{id}','/api/payments/{id}/reconcile','/api/payments/webhooks/payos'].includes(path))
+      operation.description='Opt-in payOS hosted wallet topups on the reviewed Staging project. Active verified Learner/Tutor only; minimum 10000 VND, zero deposit fee, exact decimal strings and safe integer provider representation. Persist intent before provider I/O; verify HMAC and reconcile the signed provider response before atomic double-entry credit. Duplicate events cannot credit twice. Frontend redirects never authorize money. Sandbox remains separate and is disabled when payOS is selected. Actual payOS is not a sandbox; Production rollout is not enabled.';
     operation.description=[operation.description,
       'Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.',
       path.startsWith('/api/auth/register')?'Application provisioning follows Supabase Auth signup. No public Admin registration or client-assigned KYC.':'',
@@ -76,6 +84,8 @@ try {
     }
     if(path==='/api/requests/{requestId}/fund')operation.description+='\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result.';
     if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.description+='\nHERE road estimates travel from Tutor base to the session-owned Learner default address (Offering search) or the Class Post address (Tutor marketplace only). maxDistanceKm=0.1..200 and sort=distance_asc filter/sort before pagination. Online listings are exempt from radius. Missing coordinates remain null; provider failures never become zero distances. At most200 candidates after SQL prefilter; broader requests return422 DISTANCE_SEARCH_TOO_BROAD. No residential address or private coordinates in search responses. No provider request before user search submission.';
+    if(operation.operationId==='ClassesController_fundPendingRequest'||operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')
+      operation.description+='\nWhen PAYOS_ENABLED=true, the current simulator cannot reserve real-deposit tuition: 503 REAL_TUITION_FUNDING_NOT_ENABLED. No reservation is committed. Real-funded booking is outside this deposit rollout.';
     if(operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')operation.description+='\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.';
     if(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes'))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
     operation.responses??={};

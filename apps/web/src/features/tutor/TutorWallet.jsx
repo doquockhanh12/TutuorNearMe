@@ -29,6 +29,7 @@ import './tutor-wallet-stitch.css';
 import './income.css';
 import { isApiMode } from '../../api/mode.js';
 import WalletSandboxPanel from '../wallet/WalletSandboxPanel.jsx';
+import PayosTopupPanel from '../wallet/PayosTopupPanel.jsx';
 import { tutorTransactionLabel } from '../../api/tutor.js';
 import { incomeChartRatio } from '../../api/income.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
@@ -258,7 +259,7 @@ export default function TutorWallet({ initialTab }) {
             [API: /api/wallet/me]
           </span>
           <span className="tutor-stitch-badge tutor-stitch-badge--primary" style={{ fontSize: '0.75rem' }} title="Mô phỏng VietQR & đối soát nội bộ">
-            {isApiMode() ? 'Chi trả · Sandbox Staging' : '[PAYOUT: DEMO SIMULATION]'}
+            {isApiMode() ? wallet.topup?.enabled ? 'Nạp tiền · payOS' : 'Chi trả · Sandbox Staging' : '[PAYOUT: DEMO SIMULATION]'}
           </span>
         </div>
       </div>
@@ -266,17 +267,17 @@ export default function TutorWallet({ initialTab }) {
       {mainTab === 'wallet' ? (
         <div className="tutor-wallet-stitch">
           <p className="tutor-wallet-demo">
-              <Info size={16} /> {isApiMode() ? 'Số dư từ Ledger. Sandbox Staging dùng TEST MONEY — NO REAL VALUE; không giao dịch ngân hàng thật.' : 'Dữ liệu mô phỏng trong trình duyệt. Rút tiền, đối soát và giải ngân chưa kết nối thanh toán thật.'}
+              <Info size={16} /> {isApiMode() ? wallet.topup?.enabled ? 'Nạp qua payOS; chỉ ghi có sau xác minh từ máy chủ. Tiền nạp không phải thu nhập giảng dạy đủ điều kiện rút.' : 'Số dư từ Ledger. Sandbox Staging dùng TEST MONEY — NO REAL VALUE; không giao dịch ngân hàng thật.' : 'Dữ liệu mô phỏng trong trình duyệt. Rút tiền, đối soát và giải ngân chưa kết nối thanh toán thật.'}
           </p>
           {toastMessage && <p className="tutor-wallet-toast" role="status">{toastMessage}</p>}
 
           <div className="tutor-wallet-balances">
             <section className="tutor-wallet-balance tutor-wallet-balance--primary wallet-card--available">
               <p>
-                <Wallet size={18} /> Số dư khả dụng <span>{isApiMode() ? 'TEST MONEY' : 'Demo'}</span>
+                <Wallet size={18} /> Số dư khả dụng <span>{isApiMode() ? wallet.topup?.enabled ? 'Ledger' : 'TEST MONEY' : 'Demo'}</span>
               </p>
               <strong className="wallet-card-amount">{money(wallet.availableBalance)}</strong>{isApiMode()&&<><p>Thu nhập đủ điều kiện rút: {money(wallet.sandbox?.earnings?.withdrawableEarningsMinor)}</p><small>Tiền nạp/fixture và số dư chưa có nguồn thu nhập hợp lệ: {money(wallet.sandbox?.earnings?.unattributedBalanceMinor)}. Không được rút.</small><p>Đang tranh chấp: {money(wallet.sandbox?.earnings?.disputedMinor)} · Đã chi thu nhập: {money(wallet.sandbox?.earnings?.paidEarningsMinor)}</p></>}
-              <small>Số dư khả dụng từ sổ cái. TEST MONEY — NO REAL VALUE.</small>
+              <small>{wallet.topup?.enabled ? 'Số dư khả dụng từ sổ cái; không đồng nghĩa thu nhập được rút.' : 'Số dư khả dụng từ sổ cái. TEST MONEY — NO REAL VALUE.'}</small>
               <button
                 className="tutor-stitch-btn tutor-stitch-btn--white"
                 type="button"
@@ -287,8 +288,8 @@ export default function TutorWallet({ initialTab }) {
               </button>
               <button className="tutor-stitch-btn tutor-stitch-btn--white" type="button"
                 onClick={() => isApiMode()?setApiAction('deposit'):setIsDepositModalOpen(true)}
-                disabled={isApiMode()&&!wallet.sandbox?.enabled}>
-                <ArrowDownLeft size={16}/> {isApiMode()?'Nạp tiền sandbox':'Nạp tiền DEMO'}
+                disabled={isApiMode()&&!wallet.topup?.enabled&&!wallet.sandbox?.enabled}>
+                <ArrowDownLeft size={16}/> {isApiMode()?wallet.topup?.enabled?'Nạp tiền payOS':'Nạp tiền sandbox':'Nạp tiền DEMO'}
               </button>
             </section>
             <section className="tutor-wallet-balance">
@@ -575,7 +576,8 @@ export default function TutorWallet({ initialTab }) {
         </div>
       )}
 
-      {isApiMode()&&mainTab==='wallet'&&wallet.sandbox?.enabled&&<WalletSandboxPanel action={apiAction} onClose={()=>setApiAction(null)} transactionId={transactionId} onCloseTransaction={()=>setTransactionId(null)}/>}
+      {isApiMode()&&mainTab==='wallet'&&wallet.topup?.enabled&&<PayosTopupPanel action={apiAction} onClose={()=>setApiAction(null)}/>}
+      {isApiMode()&&mainTab==='wallet'&&!wallet.topup?.enabled&&wallet.sandbox?.enabled&&<WalletSandboxPanel action={apiAction} onClose={()=>setApiAction(null)} transactionId={transactionId} onCloseTransaction={()=>setTransactionId(null)}/>}
       {isPayoutModalOpen && <DemoWithdrawalDialog
         availableBalance={wallet.availableBalance || 0}
         initialBank={wallet.bankAccount}

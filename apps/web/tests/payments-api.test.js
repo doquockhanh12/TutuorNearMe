@@ -15,3 +15,11 @@ test('Teaching earnings and evidence errors explain restrictions without disclos
   assert.match(financialError({code:'LEARNER_CONFIRMATION_REQUIRED',status:403}),/Tutor không thể tự giải ngân/);
   assert.doesNotMatch(financialError({status:503,error:'private SQL object path'}),/SQL|object path/);
 });
+
+test('payOS errors preserve retry guidance and KYC restrictions without disclosing provider details',()=>{
+  assert.match(financialError({code:'TOPUP_KYC_REQUIRED',status:403}),/hoàn tất KYC/);
+  assert.match(financialError({code:'PAYOS_RESULT_UNCONFIRMED',status:503}),/cùng lệnh nạp/);
+  assert.match(financialError({code:'PAYOS_RECONCILIATION_REQUIRED',status:409}),/Chưa ghi có/);
+  assert.match(financialError({code:'REAL_TUITION_FUNDING_NOT_ENABLED',status:503}),/Không có học phí nào bị giữ/);
+  assert.doesNotMatch(financialError({code:'PAYOS_NOT_CONFIGURED',status:503,error:'merchant credential or bank account'}),/credential|bank account/);
+});

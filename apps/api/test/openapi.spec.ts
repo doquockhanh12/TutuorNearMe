@@ -119,7 +119,10 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.components.schemas.CompletionSubmitDto.required).toEqual(expect.arrayContaining(['operationId','report','evidenceIds']));
     expect(api.components.schemas.SandboxOperation.properties.amountMinor.type).toBe('string');
     expect(api.components.schemas.SandboxOperation.properties).not.toHaveProperty('providerSecret');
-    expect(api.paths['/api/payments/intents'].post.description).toContain('STAGING SANDBOX ONLY');
+    expect(api.paths['/api/payments/intents'].post.description).toContain('Opt-in payOS');
+    expect(api.paths['/api/payments/webhooks/payos'].post.security).toEqual([]);
+    expect(api.paths['/api/payments/webhooks/payos'].post['x-webhook-signature']).toContain('HMAC-SHA256');
+    expect(api.paths['/api/admin/finance/payments'].get['x-roles']).toEqual(['admin']);
   });
   it('pins strict immutable creation, safe text/review DTOs and real secure-cookie contract',()=>{
     expect(api.components.schemas.CreateMessageDto).toMatchObject({additionalProperties:false,required:['operationId','text']});

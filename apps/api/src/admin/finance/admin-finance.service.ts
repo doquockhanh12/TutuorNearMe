@@ -1,6 +1,6 @@
 import { BadRequestException,Injectable,NotFoundException } from '@nestjs/common';
 import { AdminDataService } from '../admin-data.service.js';
-import { AdminTransactionsQueryDto,AdminEscrowsQueryDto,AdminPayoutsQueryDto } from '../admin-query.dto.js';
+import { AdminTransactionsQueryDto,AdminPaymentsQueryDto,AdminEscrowsQueryDto,AdminPayoutsQueryDto } from '../admin-query.dto.js';
 import { PageQueryDto,dateRange,pageResult,pagination } from '../../common/read-api.js';
 import type { AuthPrincipal } from '../../auth/supabase-auth.guard.js';
 
@@ -9,6 +9,13 @@ const transactionSelect={id:true,transaction_type:true,currency:true,status:true
 @Injectable()
 export class AdminFinanceService {
   constructor(private readonly data:AdminDataService){}
+  payments(actor:AuthPrincipal,query:AdminPaymentsQueryDto){
+    if(query.from||query.to)throw new BadRequestException('Payment intent listing supports status and pagination');
+    return this.data.run(actor,async tx=>{
+      const rows=await tx.$queryRaw<Array<{data:object}>>`SELECT x AS data FROM tnm_private.payos_admin_topups(${actor.userId}::uuid,${query.limit+1},${(query.page-1)*query.limit},${query.status??null},${query.order}) x`;
+      return pageResult(rows.map(r=>r.data),query);
+    });
+  }
   summary(actor:AuthPrincipal){return this.data.run(actor,async tx=>{
     const balances=await tx.$queryRaw<Array<{account_type:string;currency:string;balance_minor:string}>>`
       SELECT account_type,currency,COALESCE(sum(balance_minor),0)::text AS balance_minor

@@ -37,7 +37,7 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
     const wallet = await apiClient('/api/wallet/me');
     if (!wallet.ok) throw Object.assign(new Error(wallet.error), { status: wallet.status });
     result.wallets = { [user.id]: { accountId: user.id, availableBalance: wallet.data.data.find(row => row.currency === 'VND')?.balance_minor ?? null,
-      escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,ledger: [] } };
+      escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,topup:wallet.data.topup,ledger: [] } };
     if (financeView(path, search) === 'wallet') {
       const transactions = await apiPage('/api/wallet/me/transactions', { summary: 'income', ...queries.transactions });
       if (!transactions.ok) throw new Error(transactions.error);

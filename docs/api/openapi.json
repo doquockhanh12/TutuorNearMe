@@ -4417,7 +4417,7 @@
             "csrfToken": []
           }
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.\nWeekly proposals are independent of official lessons. The server expands exactly four consecutive weekly occurrences. Acceptance requires all tuition funded and a durable per-Tutor 1000 ms batch; every Tutor/Learner commitment is revalidated before atomic confirmation. Missing trusted routing fails closed."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.\nWeekly proposals are independent of official lessons. The server expands exactly four consecutive weekly occurrences. Acceptance requires all tuition funded and a durable per-Tutor 1000 ms batch; every Tutor/Learner commitment is revalidated before atomic confirmation. Missing trusted routing fails closed.\nWhen PAYOS_ENABLED=true, the current simulator cannot reserve real-deposit tuition: 503 REAL_TUITION_FUNDING_NOT_ENABLED. No reservation is committed. Real-funded booking is outside this deposit rollout."
       }
     },
     "/api/requests": {
@@ -4987,7 +4987,7 @@
             "csrfToken": []
           }
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result.\nWhen PAYOS_ENABLED=true, the current simulator cannot reserve real-deposit tuition: 503 REAL_TUITION_FUNDING_NOT_ENABLED. No reservation is committed. Real-funded booking is outside this deposit rollout."
       }
     },
     "/api/requests/{requestId}/accept": {
@@ -5620,7 +5620,7 @@
             "csrfToken": []
           }
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.\nWhen PAYOS_ENABLED=true, the current simulator cannot reserve real-deposit tuition: 503 REAL_TUITION_FUNDING_NOT_ENABLED. No reservation is committed. Real-funded booking is outside this deposit rollout."
       }
     },
     "/api/classes/{classId}": {
@@ -14825,7 +14825,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePaymentDto"
+                "$ref": "#/components/schemas/CreateTopupDto"
               }
             }
           }
@@ -14836,7 +14836,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SandboxOperation"
+                  "$ref": "#/components/schemas/PaymentOperation"
                 }
               }
             }
@@ -14968,7 +14968,7 @@
             "csrfToken": []
           }
         ],
-        "description": "STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "description": "Opt-in payOS hosted wallet topups on the reviewed Staging project. Active verified Learner/Tutor only; minimum 10000 VND, zero deposit fee, exact decimal strings and safe integer provider representation. Persist intent before provider I/O; verify HMAC and reconcile the signed provider response before atomic double-entry credit. Duplicate events cannot credit twice. Frontend redirects never authorize money. Sandbox remains separate and is disabled when payOS is selected. Actual payOS is not a sandbox; Production rollout is not enabled.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
       },
       "get": {
         "operationId": "PaymentsController_list",
@@ -14980,9 +14980,11 @@
             "schema": {
               "type": "string",
               "enum": [
+                "created",
                 "pending",
                 "succeeded",
                 "failed",
+                "expired",
                 "held",
                 "disputed",
                 "settled",
@@ -15060,7 +15062,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SandboxOperations"
+                  "$ref": "#/components/schemas/PaymentOperations"
                 }
               }
             }
@@ -15191,7 +15193,7 @@
             "cookieAuth": []
           }
         ],
-        "description": "STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "description": "Opt-in payOS hosted wallet topups on the reviewed Staging project. Active verified Learner/Tutor only; minimum 10000 VND, zero deposit fee, exact decimal strings and safe integer provider representation. Persist intent before provider I/O; verify HMAC and reconcile the signed provider response before atomic double-entry credit. Duplicate events cannot credit twice. Frontend redirects never authorize money. Sandbox remains separate and is disabled when payOS is selected. Actual payOS is not a sandbox; Production rollout is not enabled.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
       }
     },
     "/api/payments/{id}": {
@@ -15213,7 +15215,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SandboxOperation"
+                  "$ref": "#/components/schemas/PaymentOperation"
                 }
               }
             }
@@ -15344,7 +15346,7 @@
             "cookieAuth": []
           }
         ],
-        "description": "STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+        "description": "Opt-in payOS hosted wallet topups on the reviewed Staging project. Active verified Learner/Tutor only; minimum 10000 VND, zero deposit fee, exact decimal strings and safe integer provider representation. Persist intent before provider I/O; verify HMAC and reconcile the signed provider response before atomic double-entry credit. Duplicate events cannot credit twice. Frontend redirects never authorize money. Sandbox remains separate and is disabled when payOS is selected. Actual payOS is not a sandbox; Production rollout is not enabled.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
       }
     },
     "/api/payments/{id}/refund-request": {
@@ -15985,9 +15987,11 @@
             "schema": {
               "type": "string",
               "enum": [
+                "created",
                 "pending",
                 "succeeded",
                 "failed",
+                "expired",
                 "held",
                 "disputed",
                 "settled",
@@ -16372,9 +16376,11 @@
             "schema": {
               "type": "string",
               "enum": [
+                "created",
                 "pending",
                 "succeeded",
                 "failed",
+                "expired",
                 "held",
                 "disputed",
                 "settled",
@@ -30913,6 +30919,561 @@
         ],
         "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
       }
+    },
+    "/api/payments/{id}/reconcile": {
+      "post": {
+        "operationId": "PaymentsController_reconcile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceOperationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayosTopup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Payments"
+        ],
+        "x-roles": [
+          "learner",
+          "tutor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "description": "Opt-in payOS hosted wallet topups on the reviewed Staging project. Active verified Learner/Tutor only; minimum 10000 VND, zero deposit fee, exact decimal strings and safe integer provider representation. Persist intent before provider I/O; verify HMAC and reconcile the signed provider response before atomic double-entry credit. Duplicate events cannot credit twice. Frontend redirects never authorize money. Sandbox remains separate and is disabled when payOS is selected. Actual payOS is not a sandbox; Production rollout is not enabled.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
+    "/api/payments/webhooks/payos": {
+      "post": {
+        "operationId": "PaymentsController_payosWebhook",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayosAcknowledgement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Payments"
+        ],
+        "security": [],
+        "x-webhook-signature": "HMAC-SHA256 in JSON body.signature over canonical body.data; verified using the official payOS SDK",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "desc",
+                  "success",
+                  "data",
+                  "signature"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "desc": {
+                    "type": "string"
+                  },
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Opt-in payOS hosted wallet topups on the reviewed Staging project. Active verified Learner/Tutor only; minimum 10000 VND, zero deposit fee, exact decimal strings and safe integer provider representation. Persist intent before provider I/O; verify HMAC and reconcile the signed provider response before atomic double-entry credit. Duplicate events cannot credit twice. Frontend redirects never authorize money. Sandbox remains separate and is disabled when payOS is selected. Actual payOS is not a sandbox; Production rollout is not enabled.\n\nOwnership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
+    "/api/admin/finance/payments": {
+      "get": {
+        "operationId": "AdminFinanceController_payments",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "pending",
+                "succeeded",
+                "failed",
+                "expired",
+                "refunded"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayments"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminFinance"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
     }
   },
   "info": {
@@ -33898,9 +34459,11 @@
           "status": {
             "type": "string",
             "enum": [
+              "created",
               "pending",
               "succeeded",
               "failed",
+              "expired",
               "held",
               "disputed",
               "settled",
@@ -39181,6 +39744,42 @@
               "enabled",
               "provider",
               "warning"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "topup": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "payos"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "minimumMinor": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "feeMinor": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "enabled",
+              "minimumMinor",
+              "feeMinor",
+              "currency"
             ],
             "additionalProperties": false,
             "nullable": true
@@ -44916,6 +45515,628 @@
           "content",
           "createdAt",
           "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "CreateTopupDto": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9]\\d{0,15}$"
+          },
+          "currency": {
+            "enum": [
+              "VND"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "amountMinor",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPaymentsQueryDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "object",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "limit": {
+            "type": "object",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "order": {
+            "default": "desc",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "pending",
+              "succeeded",
+              "failed",
+              "expired",
+              "refunded"
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "PayosTopup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "payos"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deposit"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact decimal string; never a floating-point amount"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "orderCode": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "description": "Exact decimal string; never a floating-point amount"
+          },
+          "checkoutUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerStatus": {
+            "type": "string"
+          },
+          "reviewCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ledgerTransactionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "sandbox": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "kind",
+          "status",
+          "amountMinor",
+          "currency",
+          "orderCode",
+          "checkoutUrl",
+          "providerStatus",
+          "reviewCode",
+          "createdAt",
+          "paidAt",
+          "ledgerTransactionId",
+          "sandbox"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentOperation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "deposit",
+                  "escrow",
+                  "payout"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "amountMinor": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "lessonId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "sandbox": {
+                "type": "boolean"
+              },
+              "namespace": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "amountMinor",
+              "currency",
+              "lessonId",
+              "sandbox",
+              "namespace"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "payos"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "deposit"
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "amountMinor": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "orderCode": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "checkoutUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "providerStatus": {
+                "type": "string"
+              },
+              "reviewCode": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "paidAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "ledgerTransactionId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "sandbox": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "provider",
+              "kind",
+              "status",
+              "amountMinor",
+              "currency",
+              "orderCode",
+              "checkoutUrl",
+              "providerStatus",
+              "reviewCode",
+              "createdAt",
+              "paidAt",
+              "ledgerTransactionId",
+              "sandbox"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PaymentOperations": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "deposit",
+                        "escrow",
+                        "payout"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "amountMinor": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "description": "Exact decimal string; never a floating-point amount"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "lessonId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "sandbox": {
+                      "type": "boolean"
+                    },
+                    "namespace": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "status",
+                    "amountMinor",
+                    "currency",
+                    "lessonId",
+                    "sandbox",
+                    "namespace"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "payos"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "deposit"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "amountMinor": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "description": "Exact decimal string; never a floating-point amount"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "orderCode": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "description": "Exact decimal string; never a floating-point amount"
+                    },
+                    "checkoutUrl": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "providerStatus": {
+                      "type": "string"
+                    },
+                    "reviewCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "paidAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "ledgerTransactionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "sandbox": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "provider",
+                    "kind",
+                    "status",
+                    "amountMinor",
+                    "currency",
+                    "orderCode",
+                    "checkoutUrl",
+                    "providerStatus",
+                    "reviewCode",
+                    "createdAt",
+                    "paidAt",
+                    "ledgerTransactionId",
+                    "sandbox"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "page",
+              "limit",
+              "hasMore"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "PayosAcknowledgement": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean"
+          },
+          "credited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received",
+          "credited"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPayments": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "payos"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "deposit"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+$",
+                  "description": "Exact decimal string; never a floating-point amount"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "orderCode": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+$",
+                  "description": "Exact decimal string; never a floating-point amount"
+                },
+                "checkoutUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "providerStatus": {
+                  "type": "string"
+                },
+                "reviewCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "paidAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "ledgerTransactionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "sandbox": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "ownerUserId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "pendingReceipts": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "provider",
+                "kind",
+                "status",
+                "amountMinor",
+                "currency",
+                "orderCode",
+                "checkoutUrl",
+                "providerStatus",
+                "reviewCode",
+                "createdAt",
+                "paidAt",
+                "ledgerTransactionId",
+                "sandbox",
+                "ownerUserId",
+                "pendingReceipts"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "page",
+              "limit",
+              "hasMore"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ],
         "additionalProperties": false
       }

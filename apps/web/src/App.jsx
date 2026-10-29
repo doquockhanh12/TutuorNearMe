@@ -49,6 +49,11 @@ import MessagesPage from './features/chat/MessagesPage.jsx';
 import FloatingChatWidget from './features/chat/FloatingChatWidget.jsx';
 
 function Protected({ role, children }) { return <ProtectedRoute role={role}>{children}</ProtectedRoute>; }
+function PaymentReturn() {
+  const { user } = useDemoAuth();
+  // Redirect/query parameters are not payment evidence; the wallet loads authoritative API data.
+  return <Navigate to={user?.role==='tutor'?'/tutor/wallet':user?.role==='learner'?'/learner/wallet':'/'} replace />;
+}
 
 function TutorRegisterRedirect() {
   const location = useLocation();
@@ -84,6 +89,7 @@ export default function App() {
         <Route path="/learner/post-class" element={<Protected role="learner"><LearnerPostClass /></Protected>} />
         <Route path="/learner/my-classes" element={<Protected role="learner"><LearnerMyClasses /></Protected>} />
         <Route path="/learner/classes/:id" element={<Protected role="learner"><LearnerClassDetail /></Protected>} />
+        <Route path="/payments/return" element={<Protected><PaymentReturn /></Protected>} />
         <Route path="/learner/wallet" element={<Protected role="learner"><LearnerWallet /></Protected>} />
         <Route path="/learner/schedule" element={<Protected role="learner"><LearnerSchedule /></Protected>} />
         <Route path="/tutor/timetable" element={<Protected role="tutor"><TutorTimetable /></Protected>} />

@@ -4,6 +4,9 @@ import { PageQueryDto } from '../common/read-api.js';
 export class AdminSearchDto extends PageQueryDto {
   @IsOptional() @IsString() @MaxLength(100) search?: string;
 }
+export class AdminPaymentsQueryDto extends PageQueryDto {
+  @IsOptional() @IsIn(['created','pending','succeeded','failed','expired','refunded']) status?: string;
+}
 export class AdminTutorsQueryDto extends AdminSearchDto {
   @IsOptional() @IsIn(['pending','approved','rejected']) status?: string;
 }

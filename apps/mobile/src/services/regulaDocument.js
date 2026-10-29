@@ -168,7 +168,7 @@ function summarizeRfidChecks(results) {
     for (const file of app.files) present.add(file?.type);
   }
   return {
-    aa: check(status?.AA), ca: check(status?.CA), pa: check(status?.PA),
+    aa: check(status?.aa), ca: check(status?.ca), pa: check(status?.pa),
     dg14: present.has(14), dg15: present.has(15),
   };
 }
@@ -191,8 +191,10 @@ function extractNfcEvidence(results) {
     files.set(field.fieldType, data);
   }
   if (![1, 2, 21].every(type => files.has(type))) throw new RegulaDiagnosticError('NFC_RAW_EVIDENCE_UNAVAILABLE', 'nfc');
-  return { sod: files.get(21), dataGroups: [...files].filter(([number]) => number !== 21)
-    .sort(([a], [b]) => a - b).map(([number, data]) => ({ number, data })) };
+  return {
+    sod: files.get(21), dataGroups: [...files].filter(([number]) => number !== 21)
+      .sort(([a], [b]) => a - b).map(([number, data]) => ({ number, data }))
+  };
 }
 
 function canonicalNfcBytes(value, type) {
@@ -269,8 +271,10 @@ export async function readNfcWithRegula() {
     // Hybrid mode: read/authenticate locally, never ask Document Web Service to reprocess RFID.
     reader.processParams.backendProcessingConfig = null;
     if (!reader.rfidScenario || !sdk.EPassportDataGroups || !sdk.EIDDataGroups) throw new RegulaDiagnosticError('NFC_RAW_EVIDENCE_UNAVAILABLE', 'nfc');
-    Object.assign(reader.rfidScenario, { passiveAuth: true, skipAA: false, authorizedRestrictedIdentification: false,
-      authorizedPrivilegedTerminal: false, universalAccessRights: false });
+    Object.assign(reader.rfidScenario, {
+      passiveAuth: true, skipAA: false, authorizedRestrictedIdentification: false,
+      authorizedPrivilegedTerminal: false, universalAccessRights: false
+    });
     const passport = new sdk.EPassportDataGroups(), eid = new sdk.EIDDataGroups();
     for (let group = 1; group <= 21; group++) {
       const enabled = [1, 2, 14, 15].includes(group);
@@ -355,9 +359,11 @@ export async function configureRegulaServerSideVerification({ challengeNonce, se
   clearDocumentPreviews();
   reader.tag = challengeNonce;
   activeTag = challengeNonce;
-  Object.assign(reader.processParams, { logs: false, debugSaveImages: false, debugSaveLogs: false,
+  Object.assign(reader.processParams, {
+    logs: false, debugSaveImages: false, debugSaveLogs: false,
     debugSaveCroppedImages: false, debugSaveRFIDSession: false, debugSaveBinarySession: false,
-    depersonalizeLog: true, multipageProcessing: false });
+    depersonalizeLog: true, multipageProcessing: false
+  });
   reader.functionality.manualMultipageMode = true;
   reader.processParams.backendProcessingConfig = new sdk.BackendProcessingConfig(url.toString().replace(/\/$/, ''), {
     httpHeaders, rfidServerSideChipVerification: false,
@@ -414,7 +420,7 @@ export function resetRegulaDocumentSession() {
     reader.startNewSession();
     reader.tag = null;
     if (typeof reader.resetConfiguration === 'function') {
-      try { reader.resetConfiguration(); } catch (_) {}
+      try { reader.resetConfiguration(); } catch (_) { }
     }
     if (reader.processParams) {
       delete reader.processParams._backendProcessingConfig;

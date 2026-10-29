@@ -25,6 +25,7 @@ import { learnerWalletMetrics } from './workspaceMetrics.js';
 import './wallet.css';
 import './learner-stitch-workspace.css';
 import WalletSandboxPanel from '../wallet/WalletSandboxPanel.jsx';
+import PayosTopupPanel from '../wallet/PayosTopupPanel.jsx';
 
 const exactMoney = value => value === null || value === undefined ? 'Chưa được API hỗ trợ' : BigInt(String(value)).toLocaleString('vi-VN');
 
@@ -94,7 +95,7 @@ export default function LearnerWallet() {
           <span className="wallet-kicker">HỆ THỐNG VÍ ĐIỆN TỬ & KÝ QUỸ</span>
           <h1 className="wallet-title">Ví của tôi</h1>
           <p className="wallet-subtitle">
-            {isApiMode() ? 'Số dư được xác nhận từ Ledger. Sandbox chỉ dùng TEST MONEY — NO REAL VALUE, không chuyển tiền ngân hàng.' : 'Theo dõi số dư và khoản ký quỹ trong bản demo. Không có giao dịch ngân hàng hoặc tiền thật.'}
+            {isApiMode() ? wallet.topup?.enabled ? 'Nạp qua payOS. Số dư chỉ cập nhật sau khi máy chủ xác minh thanh toán và ghi sổ Ledger.' : 'Số dư được xác nhận từ Ledger. Sandbox chỉ dùng TEST MONEY — NO REAL VALUE, không chuyển tiền ngân hàng.' : 'Theo dõi số dư và khoản ký quỹ trong bản demo. Không có giao dịch ngân hàng hoặc tiền thật.'}
           </p>
         </header>
 
@@ -122,11 +123,11 @@ export default function LearnerWallet() {
               <button
                 type="button"
                 className="wallet-btn-deposit"
-                disabled={isApiMode()&&!wallet.sandbox?.enabled}
-                title={isApiMode() ? 'Nạp tiền thử nghiệm trên Staging' : undefined}
+                disabled={isApiMode()&&!wallet.topup?.enabled&&!wallet.sandbox?.enabled}
+                title={isApiMode() ? wallet.topup?.enabled ? 'Nạp tiền qua payOS' : 'Nạp tiền thử nghiệm trên Staging' : undefined}
                 onClick={() => isApiMode()?setApiAction('deposit'):setIsQrModalOpen(true)}
               >
-                <Wallet size={18} /> {isApiMode()?'Nạp tiền sandbox':'Nạp tiền demo'}
+                <Wallet size={18} /> {isApiMode()?wallet.topup?.enabled?'Nạp tiền payOS':'Nạp tiền sandbox':'Nạp tiền demo'}
               </button>
               {isApiMode() ? <Link className="wallet-btn-deposit" to="/requests">Xác nhận học phí trong yêu cầu học</Link> : <button type="button" className="wallet-btn-deposit" disabled={(wallet.availableBalance || 0) <= 0} onClick={() => setIsWithdrawModalOpen(true)}><ArrowUpRight size={18}/> Rút tiền demo</button>}
             </div>
@@ -287,7 +288,8 @@ export default function LearnerWallet() {
           <ApiPagination resource="transactions" label="Phân trang giao dịch ví" />
         </section>
 
-        {isApiMode()&&wallet.sandbox?.enabled&&<WalletSandboxPanel action={apiAction} onClose={()=>setApiAction(null)} transactionId={transactionId} onCloseTransaction={()=>setTransactionId(null)}/>}
+        {isApiMode()&&wallet.topup?.enabled&&<PayosTopupPanel action={apiAction} onClose={()=>setApiAction(null)}/>}
+        {isApiMode()&&!wallet.topup?.enabled&&wallet.sandbox?.enabled&&<WalletSandboxPanel action={apiAction} onClose={()=>setApiAction(null)} transactionId={transactionId} onCloseTransaction={()=>setTransactionId(null)}/>}
         {/* VietQR Modal */}
         {isQrModalOpen && <DemoDepositDialog onClose={() => setIsQrModalOpen(false)} onSubmit={handleDeposit}/>}
         {isWithdrawModalOpen && <DemoWithdrawalDialog availableBalance={wallet.availableBalance || 0}

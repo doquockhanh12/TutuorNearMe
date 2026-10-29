@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-10-22T03:36:54.350Z",
+  "generatedAt": "2026-10-26T16:36:12.736Z",
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
     "controllers": 43,
-    "endpoints": 167,
+    "endpoints": 170,
     "excludedKyc": 9,
     "metadataOnly": 0,
-    "migrations": 53
+    "migrations": 57
   },
   "reconciliation": {
     "metadataOnly": [],
@@ -1962,6 +1962,175 @@
         "stagingBusiness": "NOT_RUN",
         "production": "NOT_VERIFIED"
       }
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/finance/payments",
+      "module": "admin",
+      "controller": "AdminFinanceController",
+      "handler": "payments",
+      "source": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "services": [
+        {
+          "handler": "AdminFinanceService.payments",
+          "file": "apps/api/src/admin/finance/admin-finance.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "admin"
+        ],
+        "guards": [],
+        "global": "Global JWT/session, RBAC, CSRF and rate limits",
+        "ownership": "Actor-scoped security-definer RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.payos_admin_topups"
+        ],
+        "rlsGrants": "See PAYOS_TOPUP_IMPLEMENTATION.md for actual restricted-role probes; full HTTP business flow remains blocked"
+      },
+      "businessRule": "Wallet topup: active verified Learner/Tutor; minimum 10000 VND; zero deposit fee; exact confirmed amount only",
+      "frontendCallers": [
+        "apps/web/src/features/admin/AdminApiWorkspace.jsx"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "External provider requests occur outside database transactions; representative load unverified"
+      },
+      "security": {
+        "review": "Signature/unit and rollback tests do not establish live provider acceptance"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/payments/payos-provider.spec.ts",
+          "apps/api/src/payments/payos-topup.service.spec.ts"
+        ],
+        "coverage": "See implementation report; source presence is not PASS"
+      },
+      "openapi": "AdminFinanceController_payments",
+      "status": "BLOCKED",
+      "blockers": [
+        "Merchant credentials and verified test accounts unavailable for provider-backed financial HTTP E2E"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      },
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "pending",
+                "succeeded",
+                "failed",
+                "expired",
+                "refunded"
+              ]
+            }
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayments"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ]
     },
     {
       "method": "GET",
@@ -19958,7 +20127,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SandboxOperation"
+                  "$ref": "#/components/schemas/PaymentOperation"
                 }
               }
             }
@@ -20198,6 +20367,116 @@
         "stagingBusiness": "NOT_RUN",
         "production": "NOT_VERIFIED"
       }
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/{id}/reconcile",
+      "module": "payments",
+      "controller": "PaymentsController",
+      "handler": "reconcile",
+      "source": "apps/api/src/payments/payments.controller.ts",
+      "services": [
+        {
+          "handler": "PayosTopupService.refresh",
+          "file": "apps/api/src/payments/payos-topup.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Global JWT/session, RBAC, CSRF and rate limits",
+        "ownership": "Actor-scoped security-definer RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.payos_topup_retry_owned"
+        ],
+        "rlsGrants": "See PAYOS_TOPUP_IMPLEMENTATION.md for actual restricted-role probes; full HTTP business flow remains blocked"
+      },
+      "businessRule": "Wallet topup: active verified Learner/Tutor; minimum 10000 VND; zero deposit fee; exact confirmed amount only",
+      "frontendCallers": [
+        "apps/web/src/features/wallet/PayosTopupPanel.jsx"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "External provider requests occur outside database transactions; representative load unverified"
+      },
+      "security": {
+        "review": "Signature/unit and rollback tests do not establish live provider acceptance"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/payments/payos-provider.spec.ts",
+          "apps/api/src/payments/payos-topup.service.spec.ts"
+        ],
+        "coverage": "See implementation report; source presence is not PASS"
+      },
+      "openapi": "PaymentsController_reconcile",
+      "status": "BLOCKED",
+      "blockers": [
+        "Merchant credentials and verified test accounts unavailable for provider-backed financial HTTP E2E"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      },
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinanceOperationDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "201": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayosTopup"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ]
     },
     {
       "method": "POST",
@@ -20446,9 +20725,11 @@
             "schema": {
               "type": "string",
               "enum": [
+                "created",
                 "pending",
                 "succeeded",
                 "failed",
+                "expired",
                 "held",
                 "disputed",
                 "settled",
@@ -20527,7 +20808,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SandboxOperations"
+                  "$ref": "#/components/schemas/PaymentOperations"
                 }
               }
             }
@@ -20671,7 +20952,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePaymentDto"
+                "$ref": "#/components/schemas/CreateTopupDto"
               }
             }
           }
@@ -20682,7 +20963,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SandboxOperation"
+                  "$ref": "#/components/schemas/PaymentOperation"
                 }
               }
             }
@@ -20742,6 +21023,128 @@
         "stagingBusiness": "NOT_RUN",
         "production": "NOT_VERIFIED"
       }
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/webhooks/payos",
+      "module": "payments",
+      "controller": "PaymentsController",
+      "handler": "payosWebhook",
+      "source": "apps/api/src/payments/payments.controller.ts",
+      "services": [
+        {
+          "handler": "PayosTopupService.webhook",
+          "file": "apps/api/src/payments/payos-topup.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [],
+        "guards": [],
+        "global": "Dedicated public webhook transport; official SDK HMAC verification before persistence",
+        "ownership": "Server-owned order/link/reference binding"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.payos_topup_event"
+        ],
+        "rlsGrants": "See PAYOS_TOPUP_IMPLEMENTATION.md for actual restricted-role probes; full HTTP business flow remains blocked"
+      },
+      "businessRule": "Wallet topup: active verified Learner/Tutor; minimum 10000 VND; zero deposit fee; exact confirmed amount only",
+      "frontendCallers": [],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "External provider requests occur outside database transactions; representative load unverified"
+      },
+      "security": {
+        "review": "Signature/unit and rollback tests do not establish live provider acceptance"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/payments/payos-provider.spec.ts",
+          "apps/api/src/payments/payos-topup.service.spec.ts"
+        ],
+        "coverage": "See implementation report; source presence is not PASS"
+      },
+      "openapi": "PaymentsController_payosWebhook",
+      "status": "BLOCKED",
+      "blockers": [
+        "Merchant credentials and verified test accounts unavailable for provider-backed financial HTTP E2E"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      },
+      "dataContract": {
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "desc",
+                  "success",
+                  "data",
+                  "signature"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "desc": {
+                    "type": "string"
+                  },
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayosAcknowledgement"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ]
     },
     {
       "method": "POST",
@@ -31033,6 +31436,103 @@
         "tnm_private.tutor_class_evaluate",
         "tnm_private.tutor_rank_history",
         "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261026161339",
+      "file": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+      "sha256": "6e86f7e63cd57c1bc1fe888c333262d2cb353f535f5654ae7dc41d36a6374eb0",
+      "functions": [
+        "tnm_private.payos_assert_owner",
+        "tnm_private.payos_topup_result",
+        "tnm_private.payos_topup_prepare",
+        "tnm_private.payos_topup_link",
+        "tnm_private.payos_topup_event",
+        "tnm_private.payos_topup_post",
+        "tnm_private.payos_topup_observe",
+        "tnm_private.payos_topup_read",
+        "tnm_private.payos_topup_list",
+        "tnm_private.payos_topup_pending",
+        "tnm_private.payos_admin_topups"
+      ],
+      "dependencies": [
+        "tnm_private.payos_topups",
+        "public.payment_intents",
+        "public.users",
+        "tnm_private.payos_receipts",
+        "public.payment_provider_events",
+        "tnm_private.payos_assert_owner",
+        "tnm_private.payos_topup_result",
+        "tnm_private.payos_topup_prepare",
+        "public.financial_accounts",
+        "public.audit_logs",
+        "tnm_private.payos_topup_link",
+        "tnm_private.payos_topup_event",
+        "tnm_private.payos_topup_post",
+        "public.ledger_transactions",
+        "public.ledger_entries",
+        "tnm_private.payos_topup_observe",
+        "tnm_private.payos_topup_read",
+        "tnm_private.payos_topup_list",
+        "tnm_private.payos_topup_pending",
+        "tnm_private.payos_admin_topups"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261026161848",
+      "file": "supabase/migrations/20261026161848_payos_receipt_retry_fairness.sql",
+      "sha256": "e58cf00878bea356e818279f091ac43fcf1d6537a018151fc78185d23274b9fd",
+      "functions": [
+        "tnm_private.payos_topup_pending",
+        "tnm_private.payos_topup_retry_owned",
+        "tnm_private.payos_topup_event"
+      ],
+      "dependencies": [
+        "tnm_private.payos_receipts",
+        "public.payment_provider_events",
+        "tnm_private.payos_topup_pending",
+        "tnm_private.payos_topup_retry_owned",
+        "tnm_private.payos_assert_owner",
+        "tnm_private.payos_topup_event",
+        "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261026162735",
+      "file": "supabase/migrations/20261026162735_payos_close_credited_receipts.sql",
+      "sha256": "ce48232a6f2f4b6de43fa7c7683e1441272ec055ed6f5506a3afdb8efc1ec636",
+      "functions": [
+        "tnm_private.payos_topup_post"
+      ],
+      "dependencies": [
+        "tnm_private.payos_topup_post",
+        "tnm_private.payos_topup_result",
+        "public.financial_accounts",
+        "public.ledger_transactions",
+        "public.ledger_entries",
+        "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261026171104",
+      "file": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "sha256": "05874b6d2f0ee987cca69c35dfcd46c1fdecbd8d685717b61c163c438b092960",
+      "functions": [
+        "tnm_private.payos_topup_post",
+        "tnm_private.payos_topup_pending"
+      ],
+      "dependencies": [
+        "tnm_private.payos_topup_post",
+        "public.audit_logs",
+        "tnm_private.payos_topup_result",
+        "public.financial_accounts",
+        "public.ledger_transactions",
+        "public.ledger_entries",
+        "tnm_private.payos_topup_pending"
       ],
       "kycSpecific": false
     }

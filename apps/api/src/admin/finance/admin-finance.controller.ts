@@ -1,7 +1,7 @@
 import { Controller,Get,Header,Param,ParseUUIDPipe,Query } from '@nestjs/common';
 import { CurrentUser,NoQueryDto,PageQueryDto } from '../../common/read-api.js';
 import type { AuthPrincipal } from '../../auth/supabase-auth.guard.js';
-import { AdminTransactionsQueryDto,AdminEscrowsQueryDto,AdminPayoutsQueryDto } from '../admin-query.dto.js';
+import { AdminTransactionsQueryDto,AdminPaymentsQueryDto,AdminEscrowsQueryDto,AdminPayoutsQueryDto } from '../admin-query.dto.js';
 import { Roles } from '../../auth/roles.decorator.js';
 import { AdminFinanceService } from './admin-finance.service.js';
 
@@ -11,6 +11,8 @@ export class AdminFinanceController {
   constructor(private readonly service: AdminFinanceService) {}
   @Get() @Header('Cache-Control','private, no-store')
   summary(@CurrentUser() actor:AuthPrincipal,@Query() _q:NoQueryDto){return this.service.summary(actor);}
+  @Get('payments') @Header('Cache-Control','private, no-store')
+  payments(@CurrentUser() actor:AuthPrincipal,@Query() query:AdminPaymentsQueryDto){return this.service.payments(actor,query);}
   @Get('transactions') @Header('Cache-Control','private, no-store')
   transactions(@CurrentUser() actor:AuthPrincipal,@Query() query:AdminTransactionsQueryDto){return this.service.transactions(actor,query);}
   @Get('transactions/:id') @Header('Cache-Control','private, no-store')

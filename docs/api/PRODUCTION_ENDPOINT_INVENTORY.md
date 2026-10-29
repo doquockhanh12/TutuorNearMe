@@ -1,6 +1,6 @@
 # Current source endpoint inventory
 
-Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).
+Generated from NestJS/OpenAPI metadata: 184 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).
 
 | Method and route | NestJS operation ID | Role | Status |
 |---|---|---|---|
@@ -97,6 +97,8 @@ Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not conn
 | `GET /api/payments/intents` | `PaymentsController_list` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/payments/intents` | `PaymentsController_create` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/payments/{id}` | `PaymentsController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/payments/{id}/reconcile` | `PaymentsController_reconcile` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/payments/webhooks/payos` | `PaymentsController_payosWebhook` | See controller/guards | Source contract only; runtime evidence recorded separately |
 | `POST /api/payments/{id}/refund-request` | `PaymentsController_refund` | learner | Source contract only; runtime evidence recorded separately |
 | `POST /api/payments/{id}/process` | `PaymentsController_process` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/payments/webhooks/provider` | `PaymentsController_webhook` | See controller/guards | Source contract only; runtime evidence recorded separately |
@@ -175,6 +177,7 @@ Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not conn
 | `GET /api/admin/reports/{id}/history` | `AdminReportsController_history` | admin | Source contract only; runtime evidence recorded separately |
 | `PATCH /api/admin/reports/{id}/status` | `AdminReportsController_decide` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/finance` | `AdminFinanceController_summary` | admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/admin/finance/payments` | `AdminFinanceController_payments` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/finance/transactions` | `AdminFinanceController_transactions` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/finance/transactions/{id}` | `AdminFinanceController_transaction` | admin | Source contract only; runtime evidence recorded separately |
 | `GET /api/admin/finance/transactions/{id}/entries` | `AdminFinanceController_entries` | admin | Source contract only; runtime evidence recorded separately |

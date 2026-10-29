@@ -26,7 +26,7 @@ describe('WalletService consistent wallet reads', () => {
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
     expect(payments.summary).toHaveBeenCalledExactlyOnceWith(userId, tx);
     expect(result).toEqual({ data, held_balance_minor: '100', pending_balance_minor: '200',
-      balance_source: 'posted_ledger', other_balances: 'staging_sandbox_only', sandbox });
+      balance_source: 'posted_ledger', other_balances: 'staging_sandbox_only', sandbox,topup:null });
   });
 
   it('binds the actor before the security-invoker ledger read and retains explicit owner scope', async () => {
@@ -47,7 +47,7 @@ describe('WalletService consistent wallet reads', () => {
     const { service, payments } = fixture([]);
     payments.summary.mockResolvedValue(value);
     expect(await service.getOwnWallet(userId)).toEqual({ data: [], held_balance_minor: null, pending_balance_minor: null,
-      balance_source: 'posted_ledger', other_balances: 'not_attributable_from_current_ledger', sandbox: null });
+      balance_source: 'posted_ledger', other_balances: 'not_attributable_from_current_ledger', sandbox: null,topup:null });
   });
 
   it('supports installations without the optional payments provider', async () => {

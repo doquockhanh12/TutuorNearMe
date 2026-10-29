@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isUUID } from 'class-validator';
-import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, type OnModuleInit, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, type OnModuleInit, NotFoundException, Optional, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Prisma } from '../generated/prisma/client.js';
 import { lockVerifiedUser } from '../authorization/identity-verification.policy.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -36,7 +37,7 @@ export function creatorFee(value: string): bigint {
 
 @Injectable()
 export class ClassesService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly scheduling: SchedulingService, private readonly routing: SchedulingRoutingService) {}
+  constructor(private readonly prisma: PrismaService, private readonly scheduling: SchedulingService, private readonly routing: SchedulingRoutingService, @Optional() private readonly config?: ConfigService) {}
 
   onModuleInit() {
     this.scheduling.startWorker({ prepare: batch => this.prepareBatch(batch), commit: (tx, batch, solution, token) => this.commitBatch(tx, batch, solution, token) });
@@ -765,6 +766,10 @@ export class ClassesService implements OnModuleInit {
   }
 
   private async reserveTuition(tx: Tx, requestId: string) {
+    // The current tuition/escrow engine is a simulator, not an approved consumer of real deposits.
+    if (this.config?.get('PAYOS_ENABLED') === 'true') throw new ServiceUnavailableException({
+      code: 'REAL_TUITION_FUNDING_NOT_ENABLED', message: 'Real-funded booking is not enabled in the payOS deposit rollout',
+    });
     // SQL derives fee × every immutable request slot and locks the wallet. Only
     // the Learner actor may authorize a debit; Tutor acceptance never calls this.
     const rows = await tx.$queryRaw<Array<{ result: RequestTuitionFunding }>>`SELECT tnm_private.reserve_request_tuition(${requestId}::uuid) AS result`;

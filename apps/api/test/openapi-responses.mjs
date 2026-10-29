@@ -256,6 +256,15 @@ Object.assign(schemas,{
  CreatedAppealResponse:object({...appealResponse.properties,evidence:array(createdAppealEvidence)}),
 });
 schemas.Wallet.properties.sandbox=nullable(object({held:decimal,reservationHeld:decimal,payoutPending:decimal,incoming:decimal,earnings:nullable(tutorEarnings),enabled:boolean,provider:string,warning:string}));
+schemas.Wallet.properties.topup=nullable(object({provider:{type:'string',enum:['payos']},enabled:boolean,minimumMinor:decimal,feeMinor:decimal,currency:string}));
+const payosTopup=object({id:uuid,provider:{type:'string',enum:['payos']},kind:{type:'string',enum:['deposit']},status:string,
+  amountMinor:decimal,currency:string,orderCode:decimal,checkoutUrl:nullable(string),providerStatus:string,reviewCode:nullable(string),
+  createdAt:date,paidAt:nullable(date),ledgerTransactionId:nullable(uuid),sandbox:{type:'boolean',enum:[false]}});
+schemas.PayosTopup=payosTopup;
+schemas.PaymentOperation={oneOf:[sandboxOperation,payosTopup]};
+schemas.PaymentOperations=page(schemas.PaymentOperation);
+schemas.PayosAcknowledgement=object({received:boolean,credited:boolean});
+schemas.AdminPayments=page(object({...payosTopup.properties,ownerUserId:uuid,pendingReceipts:integer}));
 const routeEstimate={distanceKm:nullable({type:'number',minimum:0}),travelMinutes:nullable({...integer,minimum:0}),distanceStatus:{type:'string',enum:['available','missing_coordinates','unavailable','unreachable','online']}};
 Object.assign(schemas.TutorDiscovery.properties.data.items.properties,routeEstimate);
 Object.assign(classListing.properties,routeEstimate);
@@ -273,8 +282,10 @@ const groups={
   EligibleAppealIssues:['AppealsController_eligibleIssues'],Appeals:['AppealsController_list'],Appeal:['AppealsController_detail'],
   CreatedAppeal:['AppealsController_create'],CreatedAppealResponse:['AppealsController_respond'],
   LessonDisputes:['FinanceDisputesController_list'],TutorEarnings:['WalletController_earnings'],
-  SandboxOperation:['PaymentsController_create','PaymentsController_detail','PaymentsController_process','PaymentsController_refund','PayoutRequestsController_create','PayoutRequestsController_cancel','WalletEscrowsController_hold','WalletEscrowsController_settle'],
-  SandboxOperations:['PaymentsController_list','PayoutRequestsController_list','WalletEscrowsController_list'],
+  PaymentOperation:['PaymentsController_create','PaymentsController_detail'],PaymentOperations:['PaymentsController_list'],
+  PayosTopup:['PaymentsController_reconcile'],PayosAcknowledgement:['PaymentsController_payosWebhook'],AdminPayments:['AdminFinanceController_payments'],
+  SandboxOperation:['PaymentsController_process','PaymentsController_refund','PayoutRequestsController_create','PayoutRequestsController_cancel','WalletEscrowsController_hold','WalletEscrowsController_settle'],
+  SandboxOperations:['PayoutRequestsController_list','WalletEscrowsController_list'],
   ProviderAcknowledgement:['PaymentsController_webhook'],WalletTransaction:['WalletController_transaction'],
   AdminDashboard:['AdminDashboardController_getDashboard'],AdminUsers:['AdminUsersController_getUsers'],AdminUser:['AdminUsersController_getUserDetails'],
   AdminHistory:['AdminUsersController_history','AdminTutorsController_history','AdminIdentityController_history','AdminReportsController_history','AdminRecordsController_audit'],

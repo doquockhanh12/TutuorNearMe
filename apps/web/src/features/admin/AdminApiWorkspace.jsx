@@ -23,9 +23,15 @@ const labels={name:'Họ tên',full_name:'Họ tên',role:'Vai trò',status:'Tr�
   code:'Mã hồ sơ',category:'Loại',priority:'Ưu tiên',created_at:'Ngày tạo',transaction_type:'Loại giao dịch',currency:'Tiền tệ',
   posted_at:'Ngày ghi sổ',total_amount_minor:'Giá trị',amount_minor:'Số tiền',requested_at:'Ngày yêu cầu',title:'Tiêu đề',rating:'Điểm',comment:'Nội dung',reason:'Lý do',
   learners:'Học viên',tutors:'Gia sư',active:'Đang hoạt động',suspended:'Tạm khóa',pending_tutors:'Gia sư chờ duyệt',pending_identity:'Giấy tờ chờ xử lý',
-  open_reports:'Báo cáo đang mở',requests:'Yêu cầu học',classes:'Lớp học',lessons:'Buổi học'};
+  open_reports:'Báo cáo đang mở',requests:'Yêu cầu học',classes:'Lớp học',lessons:'Buổi học',
+  ownerUserId:'Chủ ví',amountMinor:'Số tiền',providerStatus:'Trạng thái payOS',reviewCode:'Lý do đối soát',
+  pendingReceipts:'Biên nhận chờ xử lý',ledgerTransactionId:'Mã bút toán',orderCode:'Mã lệnh payOS',
+  createdAt:'Ngày tạo',paidAt:'Ngày ghi có',checkoutUrl:'Liên kết thanh toán',provider:'Nhà cung cấp'};
 const values={learner:'Học viên/Phụ huynh',tutor:'Gia sư',active:'Hoạt động',suspended:'Tạm khóa',disabled:'Vô hiệu hóa',deactivated:'Ngừng hoạt động',
-  pending:'Chờ xử lý',approved:'Đã duyệt',rejected:'Từ chối',verified:'Đã xác minh',unverified:'Chưa xác minh',superseded:'Đã thay thế',
+  pending:'Chờ xử lý',created:'Đang tạo',succeeded:'Đã ghi có',failed:'Thất bại',expired:'Hết hạn',refunded:'Đã hoàn tiền',
+  PENDING:'Chờ thanh toán',PROCESSING:'Đang xử lý',UNDERPAID:'Chưa thanh toán đủ',PAID:'Đã thanh toán',
+  EXPIRED:'Hết hạn',CANCELLED:'Đã hủy',FAILED:'Thất bại',PAYMENT_AMOUNT_MISMATCH:'Chênh lệch số tiền',PAYMENT_AWAITING_CONFIRMATION:'Chờ xác nhận số tiền',
+  approved:'Đã duyệt',rejected:'Từ chối',verified:'Đã xác minh',unverified:'Chưa xác minh',superseded:'Đã thay thế',
   new:'Mới',in_progress:'Đang xử lý',resolved:'Đã giải quyết',dismissed:'Đã đóng',posted:'Đã ghi sổ',voided:'Đã hủy',
   user_available:'Số dư khả dụng',escrow_liability:'Nghĩa vụ escrow',payout_pending:'Chờ chi trả',platform_revenue:'Doanh thu nền tảng',payment_clearing:'Đối ứng thanh toán'};
 const text=value=>value==null?'Chưa có':Object.hasOwn(values,value)?values[value]:String(value);
@@ -41,16 +47,16 @@ function AdminApiWorkspaceContent({kind}){
   const [detail,setDetail]=useState(null),[history,setHistory]=useState(null),[decision,setDecision]=useState(null),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);
   const operation=useRef(null),detailRequest=useRef(0);
   const finance=kind==='finance';const path=finance&&tab!=='summary'?`finance/${tab}`:screen.path;
-  const statuses=finance?(tab==='transactions'?['pending','posted','voided']:tab==='escrows'?['pending_funding','held','partially_settled','settled','refunded','cancelled']:tab==='payouts'?['pending','approved','processing','paid','rejected','failed']:null):screen.statuses;
-  const columns=finance?(tab==='transactions'?['transaction_type','currency','status','posted_at']:tab==='escrows'?['status','currency','total_amount_minor','created_at']:['status','currency','amount_minor','requested_at']):screen.columns;
+  const statuses=finance?(tab==='payments'?['created','pending','succeeded','failed','expired','refunded']:tab==='transactions'?['pending','posted','voided']:tab==='escrows'?['pending_funding','held','partially_settled','settled','refunded','cancelled']:tab==='payouts'?['pending','approved','processing','paid','rejected','failed']:null):screen.statuses;
+  const columns=finance?(tab==='payments'?['ownerUserId','amountMinor','status','providerStatus','reviewCode','pendingReceipts','ledgerTransactionId']:tab==='transactions'?['transaction_type','currency','status','posted_at']:tab==='escrows'?['status','currency','total_amount_minor','created_at']:['status','currency','amount_minor','requested_at']):screen.columns;
   useEffect(()=>{
     if(screen.blocked)return;let active=true;detailRequest.current++;setLoading(true);setError('');setResult(null);setDetail(null);setHistory(null);setDecision(null);
     const params=kind==='dashboard'||finance&&tab==='summary'?'':`?${new URLSearchParams({page,limit:20,...(query?{search:query}:{}),...(filter?{status:filter}:{})})}`;
     apiClient(`/api/admin/${path}${params}`).then(r=>{if(!active)return;if(r.ok)setResult(r.data);else setError(errorText(r));setLoading(false);});
     return()=>{active=false;};
   },[path,page,query,filter,version,kind]);
-  const open=async row=>{const request=++detailRequest.current;setError('');setDetail(null);setHistory(null);const r=await apiClient(`/api/admin/${path}/${row.id}`);if(request!==detailRequest.current)return;if(r.ok)setDetail(r.data);else setError(errorText(r));};
-  const showHistory=async(nextPage=1)=>{const request=detailRequest.current;const suffix=finance?'entries':'history';const r=await apiClient(`/api/admin/${path}/${detail.id}/${suffix}?page=${nextPage}&limit=20`);if(request!==detailRequest.current)return;if(r.ok)setHistory(r.data);else setError(errorText(r));};
+  const open=async row=>{if(finance&&tab==='payments'){setDetail(row);return;}const request=++detailRequest.current;setError('');setDetail(null);setHistory(null);const r=await apiClient(`/api/admin/${path}/${row.id}`);if(request!==detailRequest.current)return;if(r.ok)setDetail(r.data);else setError(errorText(r));};
+  const showHistory=async(nextPage=1)=>{const request=detailRequest.current;const suffix=finance?'entries':'history';const base=finance&&tab==='payments'?'finance/transactions':path;const id=finance&&tab==='payments'?detail.ledgerTransactionId:detail.id;if(!id){setError('Lệnh nạp chưa có bút toán ghi sổ.');return;}const r=await apiClient(`/api/admin/${base}/${id}/${suffix}?page=${nextPage}&limit=20`);if(request!==detailRequest.current)return;if(r.ok)setHistory(r.data);else setError(errorText(r));};
   const choose=(row,status,scope=kind)=>{setDecision({row,status,scope});setReason('');operation.current=null;};
   const submit=async e=>{
     e.preventDefault();if(busy||reason.trim().length<10)return;setBusy(true);setError('');
@@ -64,7 +70,7 @@ function AdminApiWorkspaceContent({kind}){
   return <AdminShell title={screen.title}><div className={finance?'admin-finance-api':undefined}><div className="admin-page-head"><h1>{screen.title}</h1><p>Dữ liệu được cung cấp bởi máy chủ. Thao tác chỉ hoàn tất sau khi máy chủ xác nhận.</p></div>
     {finance&&<FinanceDisputesPanel onResolved={()=>setVersion(v=>v+1)}/>}
     {screen.blocked?<p role="status">{screen.blocked}</p>:<>
-      {finance&&<div className="admin-section__filter">{[['summary','Tổng quan'],['transactions','Giao dịch'],['escrows','Escrow'],['payouts','Chi trả']].map(([key,label])=><Button key={key} onClick={()=>{setTab(key);setPage(1);setFilter('');}}>{label}</Button>)}<p>Nạp/rút, hoàn tiền và chi trả bên ngoài chưa được mở.</p></div>}
+      {finance&&<div className="admin-section__filter">{[['summary','Tổng quan'],['payments','Nạp payOS'],['transactions','Giao dịch'],['escrows','Escrow'],['payouts','Chi trả']].map(([key,label])=><Button key={key} onClick={()=>{setTab(key);setPage(1);setFilter('');}}>{label}</Button>)}<p>payOS chỉ ghi có sau xác minh phía máy chủ. Trang quản trị không có chức năng tự cộng số dư hay duyệt từng lệnh nạp.</p></div>}
       {(screen.search||statuses)&&<form className="admin-section__filter" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setPage(1);}}>
         {screen.search&&<label>Tìm kiếm <input value={search} maxLength={100} onChange={e=>setSearch(e.target.value)}/></label>}
         {statuses&&<label>Trạng thái <select value={filter} onChange={e=>{setFilter(e.target.value);setPage(1);}}><option value="">Tất cả</option>{statuses.map(s=><option key={s} value={s}>{text(s)}</option>)}</select></label>}
@@ -75,8 +81,8 @@ function AdminApiWorkspaceContent({kind}){
       {loading&&<p role="status">Đang tải dữ liệu…</p>}
       {result&&kind==='dashboard'&&<><div className="admin-section__filter">{Object.entries(result.counts).map(([key,value])=><div key={key}><strong>{labels[key]||key}</strong><p>{value}</p></div>)}</div><h2>Đăng ký theo tháng</h2><table className="admin-table"><thead><tr><th>Tháng</th><th>Học viên</th><th>Gia sư</th></tr></thead><tbody>{result.months.map(m=><tr key={m.month}><td>{m.month}</td><td>{m.learners}</td><td>{m.tutors}</td></tr>)}</tbody></table></>}
       {result&&finance&&tab==='summary'&&<><h2>Số dư theo sổ cái đã ghi nhận</h2>{result.balances.map(b=><p key={`${b.account_type}:${b.currency}`}>{text(b.account_type)} ({b.currency}): {b.currency==='VND'?money(b.balance_minor):b.balance_minor}</p>)}{result.balances.length===0&&<p>Chưa có tài khoản tài chính.</p>}<p>Giao dịch ghi sổ mất cân bằng: {result.reconciliation.unbalanced_posted}. Giao dịch thiếu bút toán đối ứng: {result.reconciliation.empty_posted}.</p></>}
-      {result?.data&&<><div className="admin-table-scroll" tabIndex="0"><table className="admin-table"><thead><tr><th>Mã hồ sơ</th>{columns.map(c=><th key={c}>{labels[c]||c}</th>)}<th>Thao tác</th></tr></thead><tbody>{result.data.map(row=>{const account=row.users_tutor_profiles_user_idTousers;const view={...row,name:account?.display_name||account?.full_name,identity_verification_status:row.identity_verification_status||account?.identity_verification_status};return <tr key={row.id}><td>{row.id}</td>{columns.map(c=><td key={c}>{c.endsWith('_minor')&&row.currency==='VND'?money(view[c]):text(view[c])}</td>)}<td>
-        {['users','tutors','reports'].includes(kind)||finance&&tab==='transactions'?<Button onClick={()=>open(row)}>Xem</Button>:null}
+      {result?.data&&<><div className="admin-table-scroll" tabIndex="0"><table className="admin-table"><thead><tr><th>Mã hồ sơ</th>{columns.map(c=><th key={c}>{labels[c]||c}</th>)}<th>Thao tác</th></tr></thead><tbody>{result.data.map(row=>{const account=row.users_tutor_profiles_user_idTousers;const view={...row,name:account?.display_name||account?.full_name,identity_verification_status:row.identity_verification_status||account?.identity_verification_status};return <tr key={row.id}><td>{row.id}</td>{columns.map(c=><td key={c}>{(c.endsWith('_minor')||c==='amountMinor')&&row.currency==='VND'?money(view[c]):text(view[c])}</td>)}<td>
+        {['users','tutors','reports'].includes(kind)||finance&&['transactions','payments'].includes(tab)?<Button onClick={()=>open(row)}>Xem</Button>:null}
         {kind==='users'&&['active','suspended'].includes(row.status)&&<Button onClick={()=>choose(row,row.status==='active'?'suspended':'active')}>{row.status==='active'?'Tạm khóa':'Mở khóa'}</Button>}
         {kind==='tutors'&&row.moderation_status==='pending'&&<><Button disabled={account?.status!=='active'||account?.identity_verification_status!=='verified'} onClick={()=>choose(row,'approved')}>Phê duyệt</Button><Button onClick={()=>choose(row,'rejected')}>Từ chối</Button></>}
         {kind==='tutors'&&['active','suspended'].includes(account?.status)&&<Button onClick={()=>choose({id:row.user_id},account.status==='active'?'suspended':'active','users')}>{account.status==='active'?'Tạm khóa tài khoản':'Mở khóa tài khoản'}</Button>}
