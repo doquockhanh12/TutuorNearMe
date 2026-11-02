@@ -1,0 +1,662 @@
+[
+  {
+    "filename": "01_01_mathematics.png",
+    "subject": "mathematics",
+    "source": "a_clean_3d_pastel_soft_clay_icon_set_on_transpar.png",
+    "opaque_pct": 45.68,
+    "transparent_pct": 51.42,
+    "bbox_px": [
+      414,
+      432
+    ]
+  },
+  {
+    "filename": "01_02_english.png",
+    "subject": "english",
+    "source": "a_clean_3d_pastel_soft_clay_icon_set_on_transpar.png",
+    "opaque_pct": 45.67,
+    "transparent_pct": 51.85,
+    "bbox_px": [
+      428,
+      432
+    ]
+  },
+  {
+    "filename": "01_03_literature.png",
+    "subject": "literature",
+    "source": "a_clean_3d_pastel_soft_clay_icon_set_on_transpar.png",
+    "opaque_pct": 44.0,
+    "transparent_pct": 53.96,
+    "bbox_px": [
+      437,
+      375
+    ]
+  },
+  {
+    "filename": "01_04_science.png",
+    "subject": "science",
+    "source": "a_clean_3d_pastel_soft_clay_icon_set_on_transpar.png",
+    "opaque_pct": 37.14,
+    "transparent_pct": 58.14,
+    "bbox_px": [
+      375,
+      431
+    ]
+  },
+  {
+    "filename": "01_05_schedule.png",
+    "subject": "schedule",
+    "source": "a_clean_3d_pastel_soft_clay_icon_set_on_transpar.png",
+    "opaque_pct": 52.35,
+    "transparent_pct": 44.88,
+    "bbox_px": [
+      434,
+      413
+    ]
+  },
+  {
+    "filename": "01_06_find_tutor.png",
+    "subject": "find_tutor",
+    "source": "a_clean_3d_pastel_soft_clay_icon_set_on_transpar.png",
+    "opaque_pct": 43.85,
+    "transparent_pct": 54.44,
+    "bbox_px": [
+      427,
+      431
+    ]
+  },
+  {
+    "filename": "02_01_post_class.png",
+    "subject": "post_class",
+    "source": "colorful_3d_clay_icon_collection.png",
+    "opaque_pct": 49.68,
+    "transparent_pct": 47.25,
+    "bbox_px": [
+      432,
+      409
+    ]
+  },
+  {
+    "filename": "02_02_search_filters.png",
+    "subject": "search_filters",
+    "source": "colorful_3d_clay_icon_collection.png",
+    "opaque_pct": 41.81,
+    "transparent_pct": 55.48,
+    "bbox_px": [
+      392,
+      430
+    ]
+  },
+  {
+    "filename": "02_03_compare_tutors.png",
+    "subject": "compare_tutors",
+    "source": "colorful_3d_clay_icon_collection.png",
+    "opaque_pct": 44.55,
+    "transparent_pct": 52.39,
+    "bbox_px": [
+      440,
+      379
+    ]
+  },
+  {
+    "filename": "02_04_favorite.png",
+    "subject": "favorite",
+    "source": "colorful_3d_clay_icon_collection.png",
+    "opaque_pct": 48.44,
+    "transparent_pct": 48.24,
+    "bbox_px": [
+      430,
+      422
+    ]
+  },
+  {
+    "filename": "02_05_success_badge.png",
+    "subject": "success_badge",
+    "source": "colorful_3d_clay_icon_collection.png",
+    "opaque_pct": 40.36,
+    "transparent_pct": 57.0,
+    "bbox_px": [
+      395,
+      430
+    ]
+  },
+  {
+    "filename": "02_06_empty_search.png",
+    "subject": "empty_search",
+    "source": "colorful_3d_clay_icon_collection.png",
+    "opaque_pct": 43.81,
+    "transparent_pct": 53.64,
+    "bbox_px": [
+      424,
+      430
+    ]
+  },
+  {
+    "filename": "03_01_secure_payment.png",
+    "subject": "secure_payment",
+    "source": "coral_bloom_trust_icon_collection.png",
+    "opaque_pct": 45.21,
+    "transparent_pct": 48.15,
+    "bbox_px": [
+      423,
+      432
+    ]
+  },
+  {
+    "filename": "03_02_fixed_price.png",
+    "subject": "fixed_price",
+    "source": "coral_bloom_trust_icon_collection.png",
+    "opaque_pct": 38.39,
+    "transparent_pct": 56.91,
+    "bbox_px": [
+      360,
+      432
+    ]
+  },
+  {
+    "filename": "03_03_receipt_invoice.png",
+    "subject": "receipt_invoice",
+    "source": "coral_bloom_trust_icon_collection.png",
+    "opaque_pct": 47.17,
+    "transparent_pct": 46.9,
+    "bbox_px": [
+      432,
+      417
+    ]
+  },
+  {
+    "filename": "03_04_id_verified.png",
+    "subject": "id_verified",
+    "source": "coral_bloom_trust_icon_collection.png",
+    "opaque_pct": 47.95,
+    "transparent_pct": 46.93,
+    "bbox_px": [
+      432,
+      416
+    ]
+  },
+  {
+    "filename": "03_05_certificate_verified.png",
+    "subject": "certificate_verified",
+    "source": "coral_bloom_trust_icon_collection.png",
+    "opaque_pct": 48.72,
+    "transparent_pct": 46.16,
+    "bbox_px": [
+      431,
+      410
+    ]
+  },
+  {
+    "filename": "03_06_trusted_support.png",
+    "subject": "trusted_support",
+    "source": "coral_bloom_trust_icon_collection.png",
+    "opaque_pct": 43.6,
+    "transparent_pct": 49.15,
+    "bbox_px": [
+      403,
+      431
+    ]
+  },
+  {
+    "filename": "04_01_goal_target.png",
+    "subject": "goal_target",
+    "source": "coral_bloom_clay_icon_collection.png",
+    "opaque_pct": 41.77,
+    "transparent_pct": 54.03,
+    "bbox_px": [
+      394,
+      431
+    ]
+  },
+  {
+    "filename": "04_02_progress_growth.png",
+    "subject": "progress_growth",
+    "source": "coral_bloom_clay_icon_collection.png",
+    "opaque_pct": 31.91,
+    "transparent_pct": 65.43,
+    "bbox_px": [
+      380,
+      432
+    ]
+  },
+  {
+    "filename": "04_03_trophy_reward.png",
+    "subject": "trophy_reward",
+    "source": "coral_bloom_clay_icon_collection.png",
+    "opaque_pct": 43.02,
+    "transparent_pct": 53.83,
+    "bbox_px": [
+      427,
+      430
+    ]
+  },
+  {
+    "filename": "04_04_checklist.png",
+    "subject": "checklist",
+    "source": "coral_bloom_clay_icon_collection.png",
+    "opaque_pct": 48.64,
+    "transparent_pct": 48.5,
+    "bbox_px": [
+      432,
+      434
+    ]
+  },
+  {
+    "filename": "04_05_bookmark_book.png",
+    "subject": "bookmark_book",
+    "source": "coral_bloom_clay_icon_collection.png",
+    "opaque_pct": 46.8,
+    "transparent_pct": 49.59,
+    "bbox_px": [
+      407,
+      431
+    ]
+  },
+  {
+    "filename": "04_06_notification_bell.png",
+    "subject": "notification_bell",
+    "source": "coral_bloom_clay_icon_collection.png",
+    "opaque_pct": 35.92,
+    "transparent_pct": 59.02,
+    "bbox_px": [
+      431,
+      401
+    ]
+  },
+  {
+    "filename": "05_01_create_offering.png",
+    "subject": "create_offering",
+    "source": "pastel_clay_lesson_management_icons.png",
+    "opaque_pct": 41.22,
+    "transparent_pct": 49.69,
+    "bbox_px": [
+      373,
+      432
+    ]
+  },
+  {
+    "filename": "05_02_review_request.png",
+    "subject": "review_request",
+    "source": "pastel_clay_lesson_management_icons.png",
+    "opaque_pct": 49.28,
+    "transparent_pct": 40.94,
+    "bbox_px": [
+      432,
+      409
+    ]
+  },
+  {
+    "filename": "05_03_confirm_lesson.png",
+    "subject": "confirm_lesson",
+    "source": "pastel_clay_lesson_management_icons.png",
+    "opaque_pct": 49.14,
+    "transparent_pct": 44.34,
+    "bbox_px": [
+      432,
+      412
+    ]
+  },
+  {
+    "filename": "05_04_student_message.png",
+    "subject": "student_message",
+    "source": "pastel_clay_lesson_management_icons.png",
+    "opaque_pct": 47.86,
+    "transparent_pct": 42.36,
+    "bbox_px": [
+      428,
+      430
+    ]
+  },
+  {
+    "filename": "05_05_completed_lesson.png",
+    "subject": "completed_lesson",
+    "source": "pastel_clay_lesson_management_icons.png",
+    "opaque_pct": 48.55,
+    "transparent_pct": 42.17,
+    "bbox_px": [
+      417,
+      432
+    ]
+  },
+  {
+    "filename": "05_06_no_applications.png",
+    "subject": "no_applications",
+    "source": "pastel_clay_lesson_management_icons.png",
+    "opaque_pct": 48.78,
+    "transparent_pct": 42.97,
+    "bbox_px": [
+      431,
+      382
+    ]
+  },
+  {
+    "filename": "06_01_history.png",
+    "subject": "history",
+    "source": "coral_bloom_study_icon_sheet.png",
+    "opaque_pct": 46.12,
+    "transparent_pct": 50.06,
+    "bbox_px": [
+      390,
+      431
+    ]
+  },
+  {
+    "filename": "06_02_my_classes.png",
+    "subject": "my_classes",
+    "source": "coral_bloom_tutor_icon_sheet.png",
+    "opaque_pct": 42.68,
+    "transparent_pct": 54.93,
+    "bbox_px": [
+      378,
+      431
+    ]
+  },
+  {
+    "filename": "06_03_geography.png",
+    "subject": "geography",
+    "source": "coral_bloom_study_icon_sheet.png",
+    "opaque_pct": 43.71,
+    "transparent_pct": 52.6,
+    "bbox_px": [
+      432,
+      412
+    ]
+  },
+  {
+    "filename": "06_04_messages.png",
+    "subject": "messages",
+    "source": "coral_bloom_tutor_icon_sheet.png",
+    "opaque_pct": 43.92,
+    "transparent_pct": 51.39,
+    "bbox_px": [
+      430,
+      396
+    ]
+  },
+  {
+    "filename": "06_05_wallet_balance.png",
+    "subject": "wallet_balance",
+    "source": "coral_bloom_tutor_icon_sheet.png",
+    "opaque_pct": 50.36,
+    "transparent_pct": 47.21,
+    "bbox_px": [
+      426,
+      432
+    ]
+  },
+  {
+    "filename": "06_06_profile_settings.png",
+    "subject": "profile_settings",
+    "source": "coral_bloom_tutor_icon_sheet.png",
+    "opaque_pct": 46.73,
+    "transparent_pct": 50.21,
+    "bbox_px": [
+      431,
+      397
+    ]
+  },
+  {
+    "filename": "07_01_classroom_lesson.png",
+    "subject": "classroom_lesson",
+    "source": "pastel_clay_learning_icon_set.png",
+    "opaque_pct": 48.08,
+    "transparent_pct": 48.51,
+    "bbox_px": [
+      432,
+      420
+    ]
+  },
+  {
+    "filename": "07_02_in_person_lesson.png",
+    "subject": "in_person_lesson",
+    "source": "pastel_clay_learning_icon_set.png",
+    "opaque_pct": 45.86,
+    "transparent_pct": 51.45,
+    "bbox_px": [
+      386,
+      430
+    ]
+  },
+  {
+    "filename": "07_03_group_study.png",
+    "subject": "group_study",
+    "source": "pastel_clay_learning_icon_set.png",
+    "opaque_pct": 43.77,
+    "transparent_pct": 53.07,
+    "bbox_px": [
+      432,
+      391
+    ]
+  },
+  {
+    "filename": "07_04_one_on_one_tutoring.png",
+    "subject": "one_on_one_tutoring",
+    "source": "pastel_clay_learning_icon_set.png",
+    "opaque_pct": 40.83,
+    "transparent_pct": 55.69,
+    "bbox_px": [
+      431,
+      393
+    ]
+  },
+  {
+    "filename": "07_05_video_call.png",
+    "subject": "video_call",
+    "source": "pastel_clay_learning_icon_set.png",
+    "opaque_pct": 49.86,
+    "transparent_pct": 47.04,
+    "bbox_px": [
+      409,
+      431
+    ]
+  },
+  {
+    "filename": "07_06_classroom_location.png",
+    "subject": "classroom_location",
+    "source": "pastel_clay_learning_icon_set.png",
+    "opaque_pct": 41.1,
+    "transparent_pct": 56.72,
+    "bbox_px": [
+      376,
+      432
+    ]
+  },
+  {
+    "filename": "08_01_notebook.png",
+    "subject": "notebook",
+    "source": "soft_clay_education_icon_collection.png",
+    "opaque_pct": 44.28,
+    "transparent_pct": 52.12,
+    "bbox_px": [
+      410,
+      430
+    ]
+  },
+  {
+    "filename": "08_02_stationery_cup.png",
+    "subject": "stationery_cup",
+    "source": "soft_clay_education_icon_collection.png",
+    "opaque_pct": 36.33,
+    "transparent_pct": 60.53,
+    "bbox_px": [
+      332,
+      431
+    ]
+  },
+  {
+    "filename": "08_03_backpack.png",
+    "subject": "backpack",
+    "source": "soft_clay_education_icon_collection.png",
+    "opaque_pct": 46.24,
+    "transparent_pct": 49.85,
+    "bbox_px": [
+      420,
+      431
+    ]
+  },
+  {
+    "filename": "08_04_graduation_books.png",
+    "subject": "graduation_books",
+    "source": "soft_clay_education_icon_collection.png",
+    "opaque_pct": 44.42,
+    "transparent_pct": 52.84,
+    "bbox_px": [
+      370,
+      432
+    ]
+  },
+  {
+    "filename": "08_05_test_paper.png",
+    "subject": "test_paper",
+    "source": "soft_clay_education_icon_collection.png",
+    "opaque_pct": 48.8,
+    "transparent_pct": 47.8,
+    "bbox_px": [
+      428,
+      431
+    ]
+  },
+  {
+    "filename": "08_06_desk_lamp.png",
+    "subject": "desk_lamp",
+    "source": "soft_clay_education_icon_collection.png",
+    "opaque_pct": 30.22,
+    "transparent_pct": 65.23,
+    "bbox_px": [
+      378,
+      432
+    ]
+  },
+  {
+    "filename": "09_01_physics.png",
+    "subject": "physics",
+    "source": "coral_bloom_learning_icons.png",
+    "opaque_pct": 32.37,
+    "transparent_pct": 62.4,
+    "bbox_px": [
+      399,
+      430
+    ]
+  },
+  {
+    "filename": "09_02_chemistry.png",
+    "subject": "chemistry",
+    "source": "coral_bloom_learning_icons.png",
+    "opaque_pct": 40.41,
+    "transparent_pct": 55.08,
+    "bbox_px": [
+      407,
+      431
+    ]
+  },
+  {
+    "filename": "09_03_biology.png",
+    "subject": "biology",
+    "source": "coral_bloom_learning_icons.png",
+    "opaque_pct": 38.74,
+    "transparent_pct": 56.93,
+    "bbox_px": [
+      389,
+      432
+    ]
+  },
+  {
+    "filename": "09_04_computer_science.png",
+    "subject": "computer_science",
+    "source": "coral_bloom_learning_icons.png",
+    "opaque_pct": 48.01,
+    "transparent_pct": 48.15,
+    "bbox_px": [
+      432,
+      419
+    ]
+  },
+  {
+    "filename": "09_05_art.png",
+    "subject": "art",
+    "source": "coral_bloom_learning_icons.png",
+    "opaque_pct": 45.37,
+    "transparent_pct": 50.07,
+    "bbox_px": [
+      432,
+      412
+    ]
+  },
+  {
+    "filename": "09_06_music.png",
+    "subject": "music",
+    "source": "coral_bloom_learning_icons.png",
+    "opaque_pct": 41.61,
+    "transparent_pct": 53.93,
+    "bbox_px": [
+      441,
+      376
+    ]
+  },
+  {
+    "filename": "10_01_tutor_dashboard.png",
+    "subject": "tutor_dashboard",
+    "source": "soft_clay_tutor_dashboard_icon_sheet.png",
+    "opaque_pct": 45.26,
+    "transparent_pct": 50.06,
+    "bbox_px": [
+      404,
+      433
+    ]
+  },
+  {
+    "filename": "10_02_offerings.png",
+    "subject": "offerings",
+    "source": "soft_clay_tutor_dashboard_icon_sheet.png",
+    "opaque_pct": 47.98,
+    "transparent_pct": 47.61,
+    "bbox_px": [
+      432,
+      393
+    ]
+  },
+  {
+    "filename": "10_03_applications.png",
+    "subject": "applications",
+    "source": "soft_clay_tutor_dashboard_icon_sheet.png",
+    "opaque_pct": 49.52,
+    "transparent_pct": 44.29,
+    "bbox_px": [
+      430,
+      416
+    ]
+  },
+  {
+    "filename": "10_04_reading_materials.png",
+    "subject": "reading_materials",
+    "source": "coral_bloom_study_icon_sheet.png",
+    "opaque_pct": 45.66,
+    "transparent_pct": 50.9,
+    "bbox_px": [
+      435,
+      397
+    ]
+  },
+  {
+    "filename": "10_05_earnings_wallet.png",
+    "subject": "earnings_wallet",
+    "source": "soft_clay_tutor_dashboard_icon_sheet.png",
+    "opaque_pct": 51.35,
+    "transparent_pct": 43.01,
+    "bbox_px": [
+      431,
+      430
+    ]
+  },
+  {
+    "filename": "10_06_tutor_profile.png",
+    "subject": "tutor_profile",
+    "source": "soft_clay_tutor_dashboard_icon_sheet.png",
+    "opaque_pct": 47.83,
+    "transparent_pct": 46.59,
+    "bbox_px": [
+      411,
+      432
+    ]
+  }
+]

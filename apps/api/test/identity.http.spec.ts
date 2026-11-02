@@ -50,7 +50,7 @@ describe('Identity HTTP with real AuthGuard / CSRF / Roles pipeline', () => {
     const response = await start().send({ operationId });
     expect(response.status).toBe(201);
     expect(response.headers['cache-control']).toBe('no-store');
-    expect(app.service.startVerification).toHaveBeenCalledWith(owner, operationId);
+    expect(app.service.startVerification).toHaveBeenCalledWith(owner, operationId, false, '');
   });
   it.each([{}, { operationId: 'bad' }, { operationId, userId: owner }, { operationId, verified: true }])('rejects invalid or additional client fields %#', async body => {
     expect((await start().send(body)).status).toBe(400);

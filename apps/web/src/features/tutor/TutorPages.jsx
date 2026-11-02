@@ -32,6 +32,7 @@ import TutorHeader from './TutorHeader.jsx';
 import useDemoDomain, { useTutorProfile } from '../domain/DemoDomainContext.jsx';
 import { teachingLevels } from '../../data/tutorProfiles.js';
 import TutorVerification from './TutorVerification.jsx';
+import TutorCredentialsPanel from './TutorCredentialsPanel.jsx';
 import TutorTierSummary from './TutorTierSummary.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorFooter from './TutorFooter.jsx';
@@ -356,6 +357,8 @@ export function TutorProfile() {
               </div>
             </form>
           </div>
+
+          <TutorCredentialsPanel key={tutorId || 'no-tutor'} enabled={isApiMode()} />
 
           {/* 2. Video Introduction Section */}
           <div className="tutor-stitch-card">

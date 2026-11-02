@@ -2,11 +2,11 @@
   "generatedAt": "2026-10-22T03:36:54.350Z",
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
-    "controllers": 43,
-    "endpoints": 167,
+    "controllers": 45,
+    "endpoints": 177,
     "excludedKyc": 9,
     "metadataOnly": 0,
-    "migrations": 53
+    "migrations": 58
   },
   "reconciliation": {
     "metadataOnly": [],
@@ -25282,6 +25282,536 @@
     },
     {
       "method": "GET",
+      "route": "/api/tutors/me/documents",
+      "module": "tutors",
+      "controller": "TutorDocumentsController",
+      "handler": "list",
+      "source": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "services": [
+        {
+          "handler": "TutorDocumentsService",
+          "file": "apps/api/src/tutors/tutor-documents.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Existing authenticated session, active account, role, CSRF and rate guards",
+        "ownership": "Actor-bound private RPC; never client userId"
+      },
+      "db": {
+        "tables": [
+          "public.tutor_verification_documents",
+          "tnm_private.tutor_credential_uploads",
+          "tnm_private.tutor_credential_removals",
+          "tnm_private.tutor_credential_operations"
+        ],
+        "functions": [
+          "tnm_private.tutor_credential_command"
+        ],
+        "rlsGrants": "See scoped credential report"
+      },
+      "businessRule": "Private professional documents, upload completion separate from Admin verification",
+      "frontendCallers": [
+        "apps/web/src/api/tutor-credentials.js"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorCredentials"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "tests": {
+        "candidates": [
+          "apps/api/test/tutor-credentials-contract.spec.ts",
+          "apps/api/src/tutors/tutor-documents.spec.ts",
+          "apps/api/test/tutor-credentials-hard-delete-staging.mjs"
+        ],
+        "coverage": "See credential report for actual evidence"
+      },
+      "status": "STAGING_VERIFIED",
+      "blockers": [
+        "Production readiness is not established; see scoped credential report for unverified TTL, worker restart and Admin race gates."
+      ],
+      "openapi": "TutorDocumentsController_list",
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/tutors/me/documents/{id}",
+      "module": "tutors",
+      "controller": "TutorDocumentsController",
+      "handler": "remove",
+      "source": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "services": [
+        {
+          "handler": "TutorDocumentsService",
+          "file": "apps/api/src/tutors/tutor-documents.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Existing authenticated session, active account, role, CSRF and rate guards",
+        "ownership": "Actor-bound private RPC; never client userId"
+      },
+      "db": {
+        "tables": [
+          "public.tutor_verification_documents",
+          "tnm_private.tutor_credential_uploads",
+          "tnm_private.tutor_credential_removals",
+          "tnm_private.tutor_credential_operations",
+          "tnm_private.tutor_credential_deletions"
+        ],
+        "functions": [
+          "tnm_private.tutor_credential_command",
+          "tnm_private.tutor_credential_cleanup_claim",
+          "tnm_private.tutor_credential_cleanup_complete",
+          "tnm_private.tutor_credential_cleanup_failed"
+        ],
+        "rlsGrants": "See scoped credential report"
+      },
+      "businessRule": "Owned document deletion is a leased Storage/database workflow, including verified credentials. Only status deleted means physically complete; no direct DELETE helper permission for runtime.",
+      "frontendCallers": [
+        "apps/web/src/api/tutor-credentials.js"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorDocumentOperationDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorCredentialDeletion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "tests": {
+        "candidates": [
+          "apps/api/test/tutor-credentials-contract.spec.ts",
+          "apps/api/src/tutors/tutor-documents.spec.ts",
+          "apps/api/test/tutor-credentials-hard-delete-staging.mjs"
+        ],
+        "coverage": "See credential report for actual evidence"
+      },
+      "status": "STAGING_VERIFIED",
+      "blockers": [
+        "Production readiness is not established; see scoped credential report for unverified TTL, worker restart and Admin race gates."
+      ],
+      "openapi": "TutorDocumentsController_remove",
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "method": "GET",
+      "route": "/api/tutors/me/documents/{id}/access",
+      "module": "tutors",
+      "controller": "TutorDocumentsController",
+      "handler": "access",
+      "source": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "services": [
+        {
+          "handler": "TutorDocumentsService",
+          "file": "apps/api/src/tutors/tutor-documents.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Existing authenticated session, active account, role, CSRF and rate guards",
+        "ownership": "Actor-bound private RPC; never client userId"
+      },
+      "db": {
+        "tables": [
+          "public.tutor_verification_documents",
+          "tnm_private.tutor_credential_uploads",
+          "tnm_private.tutor_credential_removals",
+          "tnm_private.tutor_credential_operations"
+        ],
+        "functions": [
+          "tnm_private.tutor_credential_command"
+        ],
+        "rlsGrants": "See scoped credential report"
+      },
+      "businessRule": "Private professional documents, upload completion separate from Admin verification",
+      "frontendCallers": [
+        "apps/web/src/api/tutor-credentials.js"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorCredentialAccess"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "tests": {
+        "candidates": [
+          "apps/api/test/tutor-credentials-contract.spec.ts",
+          "apps/api/src/tutors/tutor-documents.spec.ts",
+          "apps/api/test/tutor-credentials-hard-delete-staging.mjs"
+        ],
+        "coverage": "See credential report for actual evidence"
+      },
+      "status": "STAGING_VERIFIED",
+      "blockers": [
+        "Production readiness is not established; see scoped credential report for unverified TTL, worker restart and Admin race gates."
+      ],
+      "openapi": "TutorDocumentsController_access",
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "method": "POST",
+      "route": "/api/tutors/me/documents/{id}/confirm",
+      "module": "tutors",
+      "controller": "TutorDocumentsController",
+      "handler": "confirm",
+      "source": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "services": [
+        {
+          "handler": "TutorDocumentsService",
+          "file": "apps/api/src/tutors/tutor-documents.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Existing authenticated session, active account, role, CSRF and rate guards",
+        "ownership": "Actor-bound private RPC; never client userId"
+      },
+      "db": {
+        "tables": [
+          "public.tutor_verification_documents",
+          "tnm_private.tutor_credential_uploads",
+          "tnm_private.tutor_credential_removals",
+          "tnm_private.tutor_credential_operations"
+        ],
+        "functions": [
+          "tnm_private.tutor_credential_command"
+        ],
+        "rlsGrants": "See scoped credential report"
+      },
+      "businessRule": "Private professional documents, upload completion separate from Admin verification",
+      "frontendCallers": [
+        "apps/web/src/api/tutor-credentials.js"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorDocumentOperationDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorCredential"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "tests": {
+        "candidates": [
+          "apps/api/test/tutor-credentials-contract.spec.ts",
+          "apps/api/src/tutors/tutor-documents.spec.ts",
+          "apps/api/test/tutor-credentials-hard-delete-staging.mjs"
+        ],
+        "coverage": "See credential report for actual evidence"
+      },
+      "status": "STAGING_VERIFIED",
+      "blockers": [
+        "Production readiness is not established; see scoped credential report for unverified TTL, worker restart and Admin race gates."
+      ],
+      "openapi": "TutorDocumentsController_confirm",
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "method": "POST",
+      "route": "/api/tutors/me/documents/upload-intents",
+      "module": "tutors",
+      "controller": "TutorDocumentsController",
+      "handler": "createUploadIntent",
+      "source": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "services": [
+        {
+          "handler": "TutorDocumentsService",
+          "file": "apps/api/src/tutors/tutor-documents.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Existing authenticated session, active account, role, CSRF and rate guards",
+        "ownership": "Actor-bound private RPC; never client userId"
+      },
+      "db": {
+        "tables": [
+          "public.tutor_verification_documents",
+          "tnm_private.tutor_credential_uploads",
+          "tnm_private.tutor_credential_removals",
+          "tnm_private.tutor_credential_operations"
+        ],
+        "functions": [
+          "tnm_private.tutor_credential_command"
+        ],
+        "rlsGrants": "See scoped credential report"
+      },
+      "businessRule": "Private professional documents, upload completion separate from Admin verification",
+      "frontendCallers": [
+        "apps/web/src/api/tutor-credentials.js"
+      ],
+      "dataContract": {
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorDocumentUploadIntentDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "201": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorCredentialIntent"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "tests": {
+        "candidates": [
+          "apps/api/test/tutor-credentials-contract.spec.ts",
+          "apps/api/src/tutors/tutor-documents.spec.ts",
+          "apps/api/test/tutor-credentials-hard-delete-staging.mjs"
+        ],
+        "coverage": "See credential report for actual evidence"
+      },
+      "status": "STAGING_VERIFIED",
+      "blockers": [
+        "Production readiness is not established; see scoped credential report for unverified TTL, worker restart and Admin race gates."
+      ],
+      "openapi": "TutorDocumentsController_createUploadIntent",
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "method": "GET",
       "route": "/api/tutors/me/offerings",
       "module": "classes",
       "controller": "ClassManagementController",
@@ -29723,6 +30253,421 @@
         "stagingBusiness": "NOT_RUN",
         "production": "NOT_VERIFIED"
       }
+    },
+    {
+      "method": "GET",
+      "route": "/api/users/me/avatar",
+      "module": "avatars.controller.ts",
+      "controller": "AvatarsController",
+      "handler": "own",
+      "source": "apps/api/src/users/avatars.controller.ts",
+      "services": [
+        {
+          "handler": "AvatarsService.read",
+          "file": "apps/api/src/users/avatars.service.ts"
+        }
+      ],
+      "dto": [
+        "NoQueryDto"
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor",
+          "admin"
+        ],
+        "guards": [
+          "SupabaseAuthGuard",
+          "CsrfGuard",
+          "RolesGuard"
+        ]
+      },
+      "db": {
+        "tables": [
+          "tnm_private.user_avatar_uploads",
+          "tnm_private.user_avatar_slots",
+          "tnm_private.user_avatar_operations"
+        ],
+        "functions": [
+          "tnm_private.user_avatar_command",
+          "tnm_private.user_avatar_read"
+        ],
+        "rlsGrants": "Private tables deny direct runtime/browser access; scoped RPC only"
+      },
+      "businessRule": "Learner/Tutor own mutations only. Learner/Tutor/Admin may read any avatar after login. Super Admin excluded. Real PNG/JPEG <=10MiB; atomic versioned replacement and leased cleanup.",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [],
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarAccess"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": "Existing statusCode/error/code/message/requestId contract",
+      "tests": {
+        "candidates": [
+          "apps/api/test/avatars-contract.spec.ts",
+          "apps/api/src/users/avatars.service.spec.ts",
+          "apps/api/test/avatars-db.sql",
+          "apps/api/test/avatars-staging.mjs"
+        ],
+        "coverage": "51 live checks for Learner/Tutor; Admin/Super Admin unit/SQL coverage, no live Admin credentials"
+      },
+      "status": "STAGING_VERIFIED",
+      "implementationStatus": "IMPLEMENTED",
+      "blockers": [
+        "Fresh signed-upload TTL physical purge not yet verified live; frontend deliberately untouched"
+      ],
+      "openapi": "AvatarsController_own"
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/users/me/avatar",
+      "module": "avatars.controller.ts",
+      "controller": "AvatarsController",
+      "handler": "remove",
+      "source": "apps/api/src/users/avatars.controller.ts",
+      "services": [
+        {
+          "handler": "AvatarsService.remove",
+          "file": "apps/api/src/users/avatars.service.ts"
+        }
+      ],
+      "dto": [
+        "AvatarOperationDto"
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor"
+        ],
+        "guards": [
+          "SupabaseAuthGuard",
+          "CsrfGuard",
+          "RolesGuard"
+        ]
+      },
+      "db": {
+        "tables": [
+          "tnm_private.user_avatar_uploads",
+          "tnm_private.user_avatar_slots",
+          "tnm_private.user_avatar_operations"
+        ],
+        "functions": [
+          "tnm_private.user_avatar_command",
+          "tnm_private.user_avatar_read"
+        ],
+        "rlsGrants": "Private tables deny direct runtime/browser access; scoped RPC only"
+      },
+      "businessRule": "Learner/Tutor own mutations only. Learner/Tutor/Admin may read any avatar after login. Super Admin excluded. Real PNG/JPEG <=10MiB; atomic versioned replacement and leased cleanup.",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarOperationDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarDeletion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": "Existing statusCode/error/code/message/requestId contract",
+      "tests": {
+        "candidates": [
+          "apps/api/test/avatars-contract.spec.ts",
+          "apps/api/src/users/avatars.service.spec.ts",
+          "apps/api/test/avatars-db.sql",
+          "apps/api/test/avatars-staging.mjs"
+        ],
+        "coverage": "51 live checks for Learner/Tutor; Admin/Super Admin unit/SQL coverage, no live Admin credentials"
+      },
+      "status": "STAGING_VERIFIED",
+      "implementationStatus": "IMPLEMENTED",
+      "blockers": [
+        "Fresh signed-upload TTL physical purge not yet verified live; frontend deliberately untouched"
+      ],
+      "openapi": "AvatarsController_remove"
+    },
+    {
+      "method": "GET",
+      "route": "/api/users/{userId}/avatar",
+      "module": "avatars.controller.ts",
+      "controller": "AvatarsController",
+      "handler": "read",
+      "source": "apps/api/src/users/avatars.controller.ts",
+      "services": [
+        {
+          "handler": "AvatarsService.read",
+          "file": "apps/api/src/users/avatars.service.ts"
+        }
+      ],
+      "dto": [
+        "NoQueryDto"
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor",
+          "admin"
+        ],
+        "guards": [
+          "SupabaseAuthGuard",
+          "CsrfGuard",
+          "RolesGuard"
+        ]
+      },
+      "db": {
+        "tables": [
+          "tnm_private.user_avatar_uploads",
+          "tnm_private.user_avatar_slots",
+          "tnm_private.user_avatar_operations"
+        ],
+        "functions": [
+          "tnm_private.user_avatar_command",
+          "tnm_private.user_avatar_read"
+        ],
+        "rlsGrants": "Private tables deny direct runtime/browser access; scoped RPC only"
+      },
+      "businessRule": "Learner/Tutor own mutations only. Learner/Tutor/Admin may read any avatar after login. Super Admin excluded. Real PNG/JPEG <=10MiB; atomic versioned replacement and leased cleanup.",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarAccess"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": "Existing statusCode/error/code/message/requestId contract",
+      "tests": {
+        "candidates": [
+          "apps/api/test/avatars-contract.spec.ts",
+          "apps/api/src/users/avatars.service.spec.ts",
+          "apps/api/test/avatars-db.sql",
+          "apps/api/test/avatars-staging.mjs"
+        ],
+        "coverage": "51 live checks for Learner/Tutor; Admin/Super Admin unit/SQL coverage, no live Admin credentials"
+      },
+      "status": "STAGING_VERIFIED",
+      "implementationStatus": "IMPLEMENTED",
+      "blockers": [
+        "Fresh signed-upload TTL physical purge not yet verified live; frontend deliberately untouched"
+      ],
+      "openapi": "AvatarsController_read"
+    },
+    {
+      "method": "POST",
+      "route": "/api/users/me/avatar/upload-intents",
+      "module": "avatars.controller.ts",
+      "controller": "AvatarsController",
+      "handler": "intent",
+      "source": "apps/api/src/users/avatars.controller.ts",
+      "services": [
+        {
+          "handler": "AvatarsService.intent",
+          "file": "apps/api/src/users/avatars.service.ts"
+        }
+      ],
+      "dto": [
+        "AvatarUploadIntentDto"
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor"
+        ],
+        "guards": [
+          "SupabaseAuthGuard",
+          "CsrfGuard",
+          "RolesGuard"
+        ]
+      },
+      "db": {
+        "tables": [
+          "tnm_private.user_avatar_uploads",
+          "tnm_private.user_avatar_slots",
+          "tnm_private.user_avatar_operations"
+        ],
+        "functions": [
+          "tnm_private.user_avatar_command",
+          "tnm_private.user_avatar_read"
+        ],
+        "rlsGrants": "Private tables deny direct runtime/browser access; scoped RPC only"
+      },
+      "businessRule": "Learner/Tutor own mutations only. Learner/Tutor/Admin may read any avatar after login. Super Admin excluded. Real PNG/JPEG <=10MiB; atomic versioned replacement and leased cleanup.",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarUploadIntentDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "201": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarIntent"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": "Existing statusCode/error/code/message/requestId contract",
+      "tests": {
+        "candidates": [
+          "apps/api/test/avatars-contract.spec.ts",
+          "apps/api/src/users/avatars.service.spec.ts",
+          "apps/api/test/avatars-db.sql",
+          "apps/api/test/avatars-staging.mjs"
+        ],
+        "coverage": "51 live checks for Learner/Tutor; Admin/Super Admin unit/SQL coverage, no live Admin credentials"
+      },
+      "status": "STAGING_VERIFIED",
+      "implementationStatus": "IMPLEMENTED",
+      "blockers": [
+        "Fresh signed-upload TTL physical purge not yet verified live; frontend deliberately untouched"
+      ],
+      "openapi": "AvatarsController_intent"
+    },
+    {
+      "method": "POST",
+      "route": "/api/users/me/avatar/{id}/confirm",
+      "module": "avatars.controller.ts",
+      "controller": "AvatarsController",
+      "handler": "confirm",
+      "source": "apps/api/src/users/avatars.controller.ts",
+      "services": [
+        {
+          "handler": "AvatarsService.confirm",
+          "file": "apps/api/src/users/avatars.service.ts"
+        }
+      ],
+      "dto": [
+        "AvatarOperationDto"
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor"
+        ],
+        "guards": [
+          "SupabaseAuthGuard",
+          "CsrfGuard",
+          "RolesGuard"
+        ]
+      },
+      "db": {
+        "tables": [
+          "tnm_private.user_avatar_uploads",
+          "tnm_private.user_avatar_slots",
+          "tnm_private.user_avatar_operations"
+        ],
+        "functions": [
+          "tnm_private.user_avatar_command",
+          "tnm_private.user_avatar_read"
+        ],
+        "rlsGrants": "Private tables deny direct runtime/browser access; scoped RPC only"
+      },
+      "businessRule": "Learner/Tutor own mutations only. Learner/Tutor/Admin may read any avatar after login. Super Admin excluded. Real PNG/JPEG <=10MiB; atomic versioned replacement and leased cleanup.",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarOperationDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avatar"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": "Existing statusCode/error/code/message/requestId contract",
+      "tests": {
+        "candidates": [
+          "apps/api/test/avatars-contract.spec.ts",
+          "apps/api/src/users/avatars.service.spec.ts",
+          "apps/api/test/avatars-db.sql",
+          "apps/api/test/avatars-staging.mjs"
+        ],
+        "coverage": "51 live checks for Learner/Tutor; Admin/Super Admin unit/SQL coverage, no live Admin credentials"
+      },
+      "status": "STAGING_VERIFIED",
+      "implementationStatus": "IMPLEMENTED",
+      "blockers": [
+        "Fresh signed-upload TTL physical purge not yet verified live; frontend deliberately untouched"
+      ],
+      "openapi": "AvatarsController_confirm"
     }
   ],
   "jobs": [
@@ -31033,6 +31978,92 @@
         "tnm_private.tutor_class_evaluate",
         "tnm_private.tutor_rank_history",
         "public.audit_logs"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261030174418",
+      "file": "supabase/migrations/20261030174418_tutor_credential_uploads.sql",
+      "sha256": "8ae4667293b02a9bd237d0443a9cba6702a858df86e7ecf2c073149c81471c13",
+      "functions": [
+        "tnm_private.tutor_credential_owner",
+        "tnm_private.tutor_credential_public",
+        "tnm_private.tutor_credential_list",
+        "tnm_private.tutor_credential_command",
+        "tnm_private.tutor_credential_cleanup_claim",
+        "tnm_private.tutor_credential_cleanup_complete"
+      ],
+      "dependencies": [],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261030222159",
+      "file": "supabase/migrations/20261030222159_tutor_credential_controlled_hard_delete.sql",
+      "sha256": "8248a35168fad8058f2e88e58c4d64d1781ca4cc43800dd0df461fc8b098735a",
+      "functions": [
+        "public.guard_tutor_credential_mutation_v3",
+        "tnm_private.tutor_credential_delete_row",
+        "tnm_private.tutor_credential_deletion_status",
+        "tnm_private.tutor_credential_request_delete",
+        "tnm_private.tutor_credential_public",
+        "tnm_private.tutor_credential_command",
+        "tnm_private.tutor_credential_cleanup_claim",
+        "tnm_private.tutor_credential_cleanup_failed",
+        "tnm_private.tutor_credential_cleanup_complete"
+      ],
+      "dependencies": [
+        "public.tutor_verification_documents",
+        "tnm_private.tutor_credential_uploads",
+        "tnm_private.tutor_credential_removals",
+        "tnm_private.tutor_credential_operations"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261030222627",
+      "file": "supabase/migrations/20261030222627_tutor_credential_finalizer_execute_acl.sql",
+      "sha256": "73fcafe6fb38c5d9eb29fb285634dfd3ee91bd66e7a98fc3679e54b0ac8e83a7",
+      "functions": [],
+      "dependencies": [
+        "public.tutor_verification_documents",
+        "tnm_private.tutor_credential_uploads",
+        "tnm_private.tutor_credential_removals",
+        "tnm_private.tutor_credential_operations"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261101155738",
+      "file": "supabase/migrations/20261101155738_user_avatars_private_uploads.sql",
+      "sha256": "7fe1a01581e546859f006a6f82af7f34080dfddfaad95ba6868754e87723c73c",
+      "functions": [
+        "tnm_private.user_avatar_actor",
+        "tnm_private.user_avatar_public",
+        "tnm_private.user_avatar_removal_status",
+        "tnm_private.user_avatar_read",
+        "tnm_private.user_avatar_command",
+        "tnm_private.user_avatar_cleanup_claim",
+        "tnm_private.user_avatar_cleanup_complete",
+        "tnm_private.user_avatar_cleanup_failed"
+      ],
+      "dependencies": [
+        "public.users",
+        "public.tutor_verification_documents",
+        "tnm_private.tutor_credential_uploads"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261101155740",
+      "file": "supabase/migrations/20261101155740_tutor_certificates_single_category.sql",
+      "sha256": "2f45a474bdb7fad48328ca4299c056baec89c74e1c585a035cbd5e243c801e66",
+      "functions": [
+        "tnm_private.tutor_credential_command"
+      ],
+      "dependencies": [
+        "public.users",
+        "public.tutor_verification_documents",
+        "tnm_private.tutor_credential_uploads"
       ],
       "kycSpecific": false
     }

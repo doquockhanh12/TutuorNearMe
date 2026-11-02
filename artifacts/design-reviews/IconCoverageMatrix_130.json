@@ -1,0 +1,1390 @@
+{
+  "method": "manual audited semantic image touchpoints documented in current source; EXACT = directly relevant dedicated graphic; PROXY = usable near-match; MISSING = no semantically appropriate dedicated icon; excludes tiny UI controls and Admin/SuperAdmin. Not a runtime functionality or UX completeness score.",
+  "date": "2026-11-02",
+  "registryCount": 130,
+  "summary": {
+    "total": 156,
+    "exact": 124,
+    "proxy": 30,
+    "missing": 2,
+    "exactPct": 79.5,
+    "usablePct": 98.7
+  },
+  "nonSubjectSummary": {
+    "total": 140,
+    "exact": 108,
+    "proxy": 30,
+    "missing": 2,
+    "exactPct": 77.1,
+    "usablePct": 98.6
+  },
+  "groups": [
+    {
+      "group": "Xác thực",
+      "total": 10,
+      "exact": 6,
+      "proxy": 3,
+      "missing": 1,
+      "exactPct": 60,
+      "usablePct": 90
+    },
+    {
+      "group": "Hồ sơ",
+      "total": 16,
+      "exact": 11,
+      "proxy": 5,
+      "missing": 0,
+      "exactPct": 68.8,
+      "usablePct": 100
+    },
+    {
+      "group": "Tìm kiếm",
+      "total": 15,
+      "exact": 12,
+      "proxy": 3,
+      "missing": 0,
+      "exactPct": 80,
+      "usablePct": 100
+    },
+    {
+      "group": "Môn học",
+      "total": 16,
+      "exact": 16,
+      "proxy": 0,
+      "missing": 0,
+      "exactPct": 100,
+      "usablePct": 100
+    },
+    {
+      "group": "Đăng tin",
+      "total": 11,
+      "exact": 8,
+      "proxy": 3,
+      "missing": 0,
+      "exactPct": 72.7,
+      "usablePct": 100
+    },
+    {
+      "group": "Ghép lớp",
+      "total": 14,
+      "exact": 10,
+      "proxy": 4,
+      "missing": 0,
+      "exactPct": 71.4,
+      "usablePct": 100
+    },
+    {
+      "group": "Học tập",
+      "total": 23,
+      "exact": 22,
+      "proxy": 1,
+      "missing": 0,
+      "exactPct": 95.7,
+      "usablePct": 100
+    },
+    {
+      "group": "Tài chính",
+      "total": 17,
+      "exact": 13,
+      "proxy": 4,
+      "missing": 0,
+      "exactPct": 76.5,
+      "usablePct": 100
+    },
+    {
+      "group": "An toàn",
+      "total": 13,
+      "exact": 11,
+      "proxy": 2,
+      "missing": 0,
+      "exactPct": 84.6,
+      "usablePct": 100
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "total": 14,
+      "exact": 8,
+      "proxy": 5,
+      "missing": 1,
+      "exactPct": 57.1,
+      "usablePct": 92.9
+    },
+    {
+      "group": "Danh hiệu",
+      "total": 7,
+      "exact": 7,
+      "proxy": 0,
+      "missing": 0,
+      "exactPct": 100,
+      "usablePct": 100
+    }
+  ],
+  "entries": [
+    {
+      "group": "Xác thực",
+      "role": "both",
+      "label": "Đăng nhập",
+      "source": "apps/web/src/features/auth/LoginPage.jsx",
+      "icon": "login_security",
+      "classification": "exact"
+    },
+    {
+      "group": "Xác thực",
+      "role": "learner",
+      "label": "Đăng ký người học",
+      "source": "apps/web/src/features/auth/RegistrationPage.jsx",
+      "icon": "signup_account",
+      "classification": "exact"
+    },
+    {
+      "group": "Xác thực",
+      "role": "tutor",
+      "label": "Đăng ký gia sư",
+      "source": "apps/web/src/features/auth/RegistrationPage.jsx",
+      "icon": "signup_account",
+      "classification": "exact"
+    },
+    {
+      "group": "Xác thực",
+      "role": "both",
+      "label": "Xác minh số điện thoại/OTP",
+      "source": "apps/web/src/features/auth/PhoneAuthModal.jsx",
+      "icon": "otp_verification",
+      "classification": "exact"
+    },
+    {
+      "group": "Xác thực",
+      "role": "both",
+      "label": "Khôi phục mật khẩu",
+      "source": "apps/web/src/features/auth/ResetPasswordPage.jsx",
+      "icon": "forgot_password",
+      "classification": "exact"
+    },
+    {
+      "group": "Xác thực",
+      "role": "both",
+      "label": "Đặt lại mật khẩu sau xác thực",
+      "source": "apps/web/src/features/auth/ResetPasswordPage.jsx",
+      "icon": "forgot_password",
+      "classification": "proxy"
+    },
+    {
+      "group": "Xác thực",
+      "role": "both",
+      "label": "Tài khoản bị khóa",
+      "source": "apps/web/src/features/auth/LoginPage.jsx",
+      "icon": "account_locked",
+      "classification": "exact"
+    },
+    {
+      "group": "Xác thực",
+      "role": "learner",
+      "label": "Đăng xuất Learner",
+      "source": "apps/web/src/features/learner/LearnerHeader.jsx",
+      "icon": "profile_settings",
+      "classification": "proxy"
+    },
+    {
+      "group": "Xác thực",
+      "role": "tutor",
+      "label": "Đăng xuất Tutor",
+      "source": "apps/web/src/features/tutor/TutorSidebar.jsx",
+      "icon": "profile_settings",
+      "classification": "proxy"
+    },
+    {
+      "group": "Xác thực",
+      "role": "both",
+      "label": "Hiển thị lỗi đăng nhập",
+      "source": "apps/web/src/features/auth/LoginPage.jsx",
+      "icon": null,
+      "classification": "missing"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "learner",
+      "label": "Hồ sơ người học",
+      "source": "apps/web/src/features/learner/LearnerAccountPanel.jsx",
+      "icon": "learner_profile",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "learner",
+      "label": "Vai trò phụ huynh",
+      "source": "apps/web/src/features/learner/LearnerAccountPanel.jsx",
+      "icon": "parent_guardian",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "learner",
+      "label": "Cập nhật địa chỉ",
+      "source": "apps/web/src/features/learner/LearnerAccountPanel.jsx",
+      "icon": "classroom_location",
+      "classification": "proxy"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Hồ sơ gia sư",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "tutor_profile",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "learner",
+      "label": "Xem hồ sơ gia sư công khai",
+      "source": "apps/web/src/features/learner/TutorProfilePage.jsx",
+      "icon": "tutor_profile",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Sửa thông tin cá nhân",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "profile_settings",
+      "classification": "proxy"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Video giới thiệu",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "video_call",
+      "classification": "proxy"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Tải bằng cấp",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "credential_upload",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Bằng cấp chờ xét duyệt",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "credential_pending",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Bằng cấp đã xác minh",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "certificate_verified",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Bằng cấp bị từ chối",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "identity_rejected",
+      "classification": "proxy"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Lỗi tải tài liệu",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "document_upload_error",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Yêu cầu xóa tài liệu",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "document_deletion_requested",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Tiến trình xóa tài liệu",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "document_purging",
+      "classification": "exact"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Xem tài liệu xác thực",
+      "source": "apps/web/src/features/tutor/TutorCredentialsPanel.jsx",
+      "icon": "reading_materials",
+      "classification": "proxy"
+    },
+    {
+      "group": "Hồ sơ",
+      "role": "tutor",
+      "label": "Danh tính gia sư đã xác minh",
+      "source": "apps/web/src/features/tutor/TutorVerification.jsx",
+      "icon": "id_verified",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Tìm gia sư",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "find_tutor",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Bộ lọc gia sư",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "search_filters",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lọc môn học",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "search_filters",
+      "classification": "proxy"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lọc trình độ",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "search_filters",
+      "classification": "proxy"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lọc học phí",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "fixed_price",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lọc học trực tuyến",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "video_call",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lọc học trực tiếp",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "in_person_lesson",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lọc bán kính",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "distance_radius",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Sắp xếp kết quả",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "search_filters",
+      "classification": "proxy"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Bản đồ gia sư",
+      "source": "apps/web/src/features/learner/LearnerMapPage.jsx",
+      "icon": "classroom_location",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Lưu gia sư yêu thích",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "favorite",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "So sánh ứng viên gia sư",
+      "source": "apps/web/src/features/learner/LearnerMyClasses.jsx",
+      "icon": "compare_tutors",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Không có kết quả phù hợp",
+      "source": "apps/web/src/features/learner/LearnerSearch.jsx",
+      "icon": "empty_search",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Xem chi tiết gia sư",
+      "source": "apps/web/src/features/learner/TutorProfilePage.jsx",
+      "icon": "tutor_profile",
+      "classification": "exact"
+    },
+    {
+      "group": "Tìm kiếm",
+      "role": "learner",
+      "label": "Xem gói môn dạy",
+      "source": "apps/web/src/features/learner/TutorProfilePage.jsx",
+      "icon": "offering_detail",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Toán học",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "mathematics",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Ngữ văn",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "literature",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Vật lý",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "physics",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Hóa học",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "chemistry",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Sinh học",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "biology",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Lịch sử",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "subject_history",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Địa lý",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "geography",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Tiếng Anh",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "english",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Tin học lập trình",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "computer_science",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Kinh tế kinh doanh",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "economics_business",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Âm nhạc",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "music",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Hội họa",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "art",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Nhảy múa",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "dance",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Thể thao võ thuật",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "sports_martial_arts",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Cờ vua",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "chess",
+      "classification": "exact"
+    },
+    {
+      "group": "Môn học",
+      "role": "learner",
+      "label": "Kỹ năng mềm",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "soft_skills",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "learner",
+      "label": "Đăng tin tìm gia sư",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "post_class",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Gia sư đăng tin tìm lớp",
+      "source": "apps/web/src/features/tutor/TutorPostClass.jsx",
+      "icon": "post_class",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "learner",
+      "label": "Quản lý tin tìm gia sư",
+      "source": "apps/web/src/features/learner/LearnerMyClasses.jsx",
+      "icon": "learner_class_post",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Tạo gói môn dạy",
+      "source": "apps/web/src/features/tutor/TutorOfferingsSection.jsx",
+      "icon": "create_offering",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Công bố gói môn dạy",
+      "source": "apps/web/src/features/tutor/TutorOfferingsSection.jsx",
+      "icon": "offerings",
+      "classification": "proxy"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Lưu trữ gói môn dạy",
+      "source": "apps/web/src/features/tutor/TutorOfferingsSection.jsx",
+      "icon": "offering_archived",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Danh sách gói môn dạy trống",
+      "source": "apps/web/src/features/tutor/TutorOfferingsSection.jsx",
+      "icon": "empty_offerings",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Chỉnh sửa gói môn dạy",
+      "source": "apps/web/src/features/tutor/TutorOfferingsSection.jsx",
+      "icon": "profile_settings",
+      "classification": "proxy"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "learner",
+      "label": "Tin đăng bị ẩn",
+      "source": "apps/web/src/features/learner/LearnerMyClasses.jsx",
+      "icon": "post_hidden",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "tutor",
+      "label": "Báo tin tìm lớp đáng ngờ",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "suspicious_class_post",
+      "classification": "exact"
+    },
+    {
+      "group": "Đăng tin",
+      "role": "learner",
+      "label": "Thiết lập lịch tìm gia sư",
+      "source": "apps/web/src/features/learner/LearnerPostClass.jsx",
+      "icon": "schedule",
+      "classification": "proxy"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Tìm tin học viên",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "search_filters",
+      "classification": "proxy"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Nộp đơn ứng tuyển",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "application_submit",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Rút đơn ứng tuyển",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "application_withdrawn",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Ứng tuyển chờ phản hồi",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "applications",
+      "classification": "proxy"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Ứng tuyển bị từ chối",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "application_rejected",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Ứng tuyển được chọn",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "application_selected",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "learner",
+      "label": "Xem danh sách ứng viên",
+      "source": "apps/web/src/features/learner/LearnerMyClasses.jsx",
+      "icon": "compare_tutors",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "learner",
+      "label": "Chọn gia sư nhận lớp",
+      "source": "apps/web/src/features/learner/LearnerMyClasses.jsx",
+      "icon": "application_selected",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "learner",
+      "label": "Ghép lớp thành công",
+      "source": "apps/web/src/features/learner/LearnerMyClasses.jsx",
+      "icon": "class_matched",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Chưa có ứng tuyển",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "no_applications",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "learner",
+      "label": "Gửi yêu cầu trực tiếp",
+      "source": "apps/web/src/features/learner/TutorRequestForm.jsx",
+      "icon": "direct_tutor_request",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Nhận yêu cầu lớp học",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "review_request",
+      "classification": "exact"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Chấp nhận yêu cầu lớp học",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "success_badge",
+      "classification": "proxy"
+    },
+    {
+      "group": "Ghép lớp",
+      "role": "tutor",
+      "label": "Từ chối yêu cầu lớp học",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "application_rejected",
+      "classification": "proxy"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Lịch học Learner",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "schedule",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Lịch dạy Tutor",
+      "source": "apps/web/src/features/tutor/TutorTimetable.jsx",
+      "icon": "schedule",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Thời khóa biểu trống",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "empty_timetable",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Cảnh báo trùng lịch",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "schedule_conflict",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Buổi học đang diễn ra",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "lesson_in_progress",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Phòng học trực tuyến",
+      "source": "apps/web/src/features/tutor/LessonLearningRecord.jsx",
+      "icon": "video_call",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Buổi học trực tiếp",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "in_person_lesson",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Lớp học nhóm",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "group_study",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Lớp học một kèm một",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "one_on_one_tutoring",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Tài liệu buổi học",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "reading_materials",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Giao bài tập",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "homework_assignment",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Nộp bài tập",
+      "source": "apps/web/src/features/learner/LearnerClassDetail.jsx",
+      "icon": "homework_submission",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Chấm điểm bài tập",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "homework_graded",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Đánh giá tiến độ",
+      "source": "apps/web/src/features/tutor/TutorClassDetail.jsx",
+      "icon": "progress_growth",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Nộp minh chứng hoàn thành",
+      "source": "apps/web/src/features/wallet/LessonCompletionPanel.jsx",
+      "icon": "lesson_evidence",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Xác nhận hoàn thành",
+      "source": "apps/web/src/features/wallet/LessonCompletionPanel.jsx",
+      "icon": "completion_review",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Buổi học hoàn tất",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "completed_lesson",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Đánh giá chất lượng buổi học",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "lesson_rating",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Đổi lịch buổi học",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "lesson_reschedule",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Hủy buổi học",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "lesson_cancelled",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "learner",
+      "label": "Gia hạn khóa học",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "course_renewal",
+      "classification": "exact"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Đính kèm nội dung buổi học",
+      "source": "apps/web/src/features/tutor/LessonLearningRecord.jsx",
+      "icon": "reading_materials",
+      "classification": "proxy"
+    },
+    {
+      "group": "Học tập",
+      "role": "tutor",
+      "label": "Ghi nhận người học vắng",
+      "source": "apps/web/src/features/tutor/LessonLearningRecord.jsx",
+      "icon": "learner_absence",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Ví Learner",
+      "source": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "icon": "wallet_balance",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "tutor",
+      "label": "Ví Tutor",
+      "source": "apps/web/src/features/tutor/TutorWallet.jsx",
+      "icon": "wallet_balance",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Nạp tiền",
+      "source": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "icon": "wallet_deposit",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "tutor",
+      "label": "Rút tiền",
+      "source": "apps/web/src/features/tutor/TutorWallet.jsx",
+      "icon": "wallet_withdraw",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Học phí đã thỏa thuận",
+      "source": "apps/web/src/features/learner/TutorRequestForm.jsx",
+      "icon": "fixed_price",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Giữ học phí yêu cầu học",
+      "source": "apps/web/src/features/wallet/RequestFunding.jsx",
+      "icon": "escrow_held",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Học phí ký quỹ đang giữ",
+      "source": "apps/web/src/features/wallet/LessonCompletionPanel.jsx",
+      "icon": "escrow_held",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Hoàn tiền lớp học",
+      "source": "apps/web/src/features/wallet/LessonCompletionPanel.jsx",
+      "icon": "tuition_refund",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "tutor",
+      "label": "Giải ngân gia sư",
+      "source": "apps/web/src/features/wallet/TutorEarningsPanel.jsx",
+      "icon": "tutor_payout",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "tutor",
+      "label": "Thu nhập gia sư",
+      "source": "apps/web/src/features/wallet/TutorEarningsPanel.jsx",
+      "icon": "earnings_wallet",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Biên nhận giao dịch",
+      "source": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "icon": "receipt_invoice",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Tranh chấp học phí",
+      "source": "apps/web/src/features/wallet/LessonCompletionPanel.jsx",
+      "icon": "finance_dispute",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Khóa ký quỹ do tranh chấp",
+      "source": "apps/web/src/features/wallet/LessonCompletionPanel.jsx",
+      "icon": "finance_dispute",
+      "classification": "proxy"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Không đủ số dư",
+      "source": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "icon": "empty_wallet",
+      "classification": "proxy"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Ví chưa có giao dịch",
+      "source": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "icon": "empty_wallet",
+      "classification": "exact"
+    },
+    {
+      "group": "Tài chính",
+      "role": "learner",
+      "label": "Lịch sử giao dịch",
+      "source": "apps/web/src/features/learner/LearnerWallet.jsx",
+      "icon": "history",
+      "classification": "proxy"
+    },
+    {
+      "group": "Tài chính",
+      "role": "tutor",
+      "label": "Thu nhập chờ đối soát",
+      "source": "apps/web/src/features/wallet/TutorEarningsPanel.jsx",
+      "icon": "escrow_held",
+      "classification": "proxy"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Hành trình tới lớp",
+      "source": "apps/web/src/features/tutor/TutorTimetable.jsx",
+      "icon": "safety_trip",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Chia sẻ hành trình với người thân",
+      "source": "apps/web/src/features/tutor/TutorTimetable.jsx",
+      "icon": "safety_trip",
+      "classification": "proxy"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Check in bằng minh chứng",
+      "source": "apps/web/src/features/wallet/AttendanceCapture.jsx",
+      "icon": "attendance_checkin",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Check out bằng minh chứng",
+      "source": "apps/web/src/features/wallet/AttendanceCapture.jsx",
+      "icon": "attendance_checkout",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Ảnh minh chứng điểm danh",
+      "source": "apps/web/src/features/wallet/AttendanceCapture.jsx",
+      "icon": "lesson_evidence",
+      "classification": "proxy"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Nút SOS khẩn cấp",
+      "source": "apps/web/src/features/tutor/TutorTimetable.jsx",
+      "icon": "emergency_sos",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Học viên vắng mặt",
+      "source": "apps/web/src/features/tutor/LessonLearningRecord.jsx",
+      "icon": "learner_absence",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "learner",
+      "label": "Gia sư vắng mặt",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "tutor_absence",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "learner",
+      "label": "Nộp minh chứng khiếu nại vắng mặt",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "dispute_evidence",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "learner",
+      "label": "Kháng nghị quyết định chuyên cần",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "user_appeal",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "learner",
+      "label": "Báo cáo sự cố buổi học",
+      "source": "apps/web/src/features/learner/LearnerSchedule.jsx",
+      "icon": "report_issue",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Báo cáo lớp đáng ngờ",
+      "source": "apps/web/src/features/tutor/TutorClassSearch.jsx",
+      "icon": "suspicious_class_post",
+      "classification": "exact"
+    },
+    {
+      "group": "An toàn",
+      "role": "tutor",
+      "label": "Cảnh báo xung đột thời khóa biểu",
+      "source": "apps/web/src/features/tutor/TutorTimetable.jsx",
+      "icon": "schedule_conflict",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Hộp thư tin nhắn",
+      "source": "apps/web/src/features/chat/MessagesPage.jsx",
+      "icon": "messages",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Gửi tin nhắn",
+      "source": "apps/web/src/features/chat/MessagesPage.jsx",
+      "icon": "student_message",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Lời mời học trong hội thoại",
+      "source": "apps/web/src/features/chat/CustomOfferCard.jsx",
+      "icon": "custom_offer_chat",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Hộp thư trống",
+      "source": "apps/web/src/features/chat/MessagesPage.jsx",
+      "icon": "empty_messages",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Chuông thông báo",
+      "source": "apps/web/src/components/NotificationBell.jsx",
+      "icon": "notification_bell",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Chưa có thông báo mới",
+      "source": "apps/web/src/components/NotificationBell.jsx",
+      "icon": "notification_bell",
+      "classification": "proxy"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Nộp đơn kháng cáo",
+      "source": "apps/web/src/features/appeals/UserAppealsPage.jsx",
+      "icon": "user_appeal",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Kháng cáo đang xét duyệt",
+      "source": "apps/web/src/features/appeals/UserAppealsPage.jsx",
+      "icon": "user_appeal",
+      "classification": "proxy"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Kháng cáo được chấp nhận",
+      "source": "apps/web/src/features/appeals/UserAppealsPage.jsx",
+      "icon": "success_badge",
+      "classification": "proxy"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Kháng cáo bị từ chối",
+      "source": "apps/web/src/features/appeals/UserAppealsPage.jsx",
+      "icon": "identity_rejected",
+      "classification": "proxy"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Trung tâm trợ giúp",
+      "source": "apps/web/src/features/public/HelpCenterPage.jsx",
+      "icon": "trusted_support",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Báo cáo vấn đề",
+      "source": "apps/web/src/features/public/HelpCenterPage.jsx",
+      "icon": "report_issue",
+      "classification": "exact"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Đính kèm tài liệu trong chat",
+      "source": "apps/web/src/features/chat/MessagesPage.jsx",
+      "icon": "reading_materials",
+      "classification": "proxy"
+    },
+    {
+      "group": "Giao tiếp hỗ trợ",
+      "role": "both",
+      "label": "Tin nhắn gửi lỗi",
+      "source": "apps/web/src/features/chat/MessagesPage.jsx",
+      "icon": null,
+      "classification": "missing"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Huy hiệu thân thiện",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "badge_friendly",
+      "classification": "exact"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Huy hiệu nền nếp",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "badge_orderly",
+      "classification": "exact"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Huy hiệu tận tụy",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "badge_dedicated",
+      "classification": "exact"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Hạng ưu tú",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "rank_elite",
+      "classification": "exact"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Hạng truyền lửa",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "rank_inspiring",
+      "classification": "exact"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Danh hiệu gia sư của năm",
+      "source": "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx",
+      "icon": "rank_tutor_of_the_year",
+      "classification": "exact"
+    },
+    {
+      "group": "Danh hiệu",
+      "role": "tutor",
+      "label": "Xem thành tích chung",
+      "source": "apps/web/src/features/tutor/TutorPages.jsx",
+      "icon": "trophy_reward",
+      "classification": "exact"
+    }
+  ],
+  "byRole": {
+    "learner": {
+      "total": 91,
+      "exact": 74,
+      "proxy": 15,
+      "missing": 2,
+      "exactPct": 81.3,
+      "usablePct": 97.8
+    },
+    "tutor": {
+      "total": 85,
+      "exact": 62,
+      "proxy": 21,
+      "missing": 2,
+      "exactPct": 72.9,
+      "usablePct": 97.6
+    }
+  }
+}

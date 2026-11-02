@@ -1,0 +1,42 @@
+/* No global selectors; these rules apply only to TNMIcon. */
+.tnm-icon{
+ --tnm-icon-size:64px;display:inline-flex;flex:0 0 auto;
+ width:var(--tnm-icon-size);height:var(--tnm-icon-size);
+ align-items:center;justify-content:center;vertical-align:middle;
+ color:var(--lt-primary,#F16F75);line-height:0;
+}
+.tnm-icon__visual{
+ display:flex;width:100%;height:100%;align-items:center;justify-content:center;
+ transform-origin:50% 70%;
+ transition:transform 200ms ease,filter 200ms ease;
+}
+.tnm-icon__visual img{
+ width:100%;height:100%;object-fit:contain;pointer-events:none;
+}
+.tnm-icon[data-motion="lift"]:hover .tnm-icon__visual,
+.tnm-icon[data-motion="lift"]:focus-visible .tnm-icon__visual{
+ transform:translateY(-4px) scale(1.03);
+}
+.tnm-icon[data-motion="float"]:hover .tnm-icon__visual,
+.tnm-icon[data-motion="float"]:focus-visible .tnm-icon__visual{
+ animation:tnm-soft-float 1.25s ease-in-out infinite alternate;
+}
+.tnm-icon[data-motion="pulse"]:hover .tnm-icon__visual,
+.tnm-icon[data-motion="pulse"]:focus-visible .tnm-icon__visual{
+ animation:tnm-soft-pulse 750ms ease-in-out 1;
+}
+@keyframes tnm-soft-float{
+ from{transform:translateY(0) rotate(-2deg)}
+ to{transform:translateY(-6px) rotate(2deg)}
+}
+@keyframes tnm-soft-pulse{
+ 0%,100%{transform:scale(1)}50%{transform:scale(1.07)}
+}
+@media(prefers-reduced-motion:reduce){
+ .tnm-icon__visual{transition:none}
+ .tnm-icon[data-motion] .tnm-icon__visual,
+ .tnm-icon[data-motion]:hover .tnm-icon__visual,
+ .tnm-icon[data-motion]:focus-visible .tnm-icon__visual{
+  animation:none;transform:none
+ }
+}

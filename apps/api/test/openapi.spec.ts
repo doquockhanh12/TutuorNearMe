@@ -3,6 +3,7 @@ import { describe,expect,it } from 'vitest';
 import { addResponseContracts } from './openapi-responses.mjs';
 
 const addedContracts=[
+  ['TutorDocumentsController_remove','TutorCredentialDeletion'],
   ['AttendanceAppealsController_noShowRead','LessonNoShowSummary'],
   ['AttendanceAppealsController_intent','LessonNoShowEvidenceIntent'],
   ['AttendanceAppealsController_noShowAppeal','LessonNoShowAdjudication'],

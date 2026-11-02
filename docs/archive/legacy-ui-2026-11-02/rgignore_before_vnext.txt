@@ -1,0 +1,12 @@
+# Default ripgrep exclusions to avoid importing stale/irrelevant context.
+# Override with rg --no-ignore or an explicit file read for a justified audit.
+/.agents/
+/tmp/
+/artifacts/
+/test-results/
+/apps/web/artifacts/
+/apps/web/test-results/
+/apps/mobile/.expo/
+/docs/api/*REPORT*.md
+/docs/api/*STAGING*.md
+/docs/api/*REMEDIATION*.md

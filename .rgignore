@@ -10,3 +10,6 @@
 /docs/api/*REPORT*.md
 /docs/api/*STAGING*.md
 /docs/api/*REMEDIATION*.md
+
+# Recoverable historical UI refs: excluded from default agent search.
+/docs/archive/legacy-ui-2026-11-02/

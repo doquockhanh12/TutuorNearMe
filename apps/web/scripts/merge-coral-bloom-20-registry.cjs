@@ -1,0 +1,30 @@
+const fs=require('fs');
+const file='apps/web/src/design-system/iconRegistry.js',mapfile='apps/web/public/assets/icons/coral-bloom/icon-locations.json';
+const backup='artifacts/design-reviews/legacy-110-before-20-import';
+if(!fs.existsSync(backup))fs.mkdirSync(backup,{recursive:true});
+const old=fs.readFileSync(file,'utf8'),entries=JSON.parse(fs.readFileSync(mapfile,'utf8')),groups=JSON.parse(process.argv[2]);
+if(entries.length!==130||!old.includes("ICON_PACK_VERSION = '2.0.0'"))throw Error('Unexpected source version or manifest');
+const map=Object.fromEntries(entries.map(x=>[x.id,x.folder]));
+if(Object.keys(map).length!==130)throw Error('Duplicate ids in manifest');
+const subst=(a,b)=>{if(!s.includes(a))throw Error('Source changed: '+a);s=s.replace(a,b);};
+let s=old;
+subst("ICON_PACK_VERSION = '2.0.0'","ICON_PACK_VERSION = '3.0.0'");
+subst('110 multicolor 3D-style PNGs installed','130 multicolor 3D-style PNGs installed');
+const exp=/export const ICON_ASSET_FOLDER_BY_ID=Object.freeze\(\{[^\n]*\}\);/;
+if(!exp.test(s))throw Error('Cannot find map declaration');
+s=s.replace(exp,'export const ICON_ASSET_FOLDER_BY_ID=Object.freeze('+JSON.stringify(map)+');');
+subst('export const ICON_ROUTE_HINTS=Object.freeze({','const supplementalGroups='+JSON.stringify(groups)+';\nexport const ICON_ROUTE_HINTS=Object.freeze({');
+subst(" subjects:['/learner/search'"," auth:['/login','/register','/reset-password'],\n achievements:['/tutor/profile','/tutors/:id','/tutor/classes/:id'],\n subjects:['/learner/search'");
+subst(" subjects:'BookOpen',discovery:'Search'"," auth:'ShieldCheck',achievements:'Crown',\n subjects:'BookOpen',discovery:'Search'");
+subst("empty_search:'SearchX'"," empty_search:'SearchX',subject_history:'BookOpen',learner_absence:'UserRound',\n badge_friendly:'Heart',badge_orderly:'ClipboardList',badge_dedicated:'Heart',\n rank_elite:'Crown',rank_inspiring:'Target',rank_tutor_of_the_year:'Crown',\n login_security:'ShieldCheck',signup_account:'UserRound',otp_verification:'ShieldCheck',\n forgot_password:'ShieldCheck',account_locked:'ShieldCheck',\n document_upload_error:'AlertTriangle',document_deletion_requested:'FileText',\n document_purging:'Inbox',schedule_conflict:'CalendarDays'");
+subst('tutor_dashboard tutor_profile offerings','tutor_dashboard offerings');
+subst('tutor_absence safety_trip emergency_sos attendance_checkin attendance_checkout tutor_payout','safety_trip emergency_sos tutor_payout');
+subst('parent_guardian post_class learner_class_post','parent_guardian learner_class_post');
+subst("tuition_refund tutor_payout identity_rejected'.split(' ')","tuition_refund tutor_payout identity_rejected homework_graded offering_archived account_locked document_upload_error document_deletion_requested document_purging badge_friendly badge_orderly badge_dedicated rank_elite rank_inspiring rank_tutor_of_the_year'.split(' ')");
+subst('export const ICON_CATALOG=Object.freeze([...installedList,...plannedList]);',
+  "const supplementalList=supplementalGroups.flatMap(([group,text])=>rows(text).map(([id,label])=>Object.freeze({...metadata(id,label,group),priority:'addon20',assetStatus:'ready',staticSrc:ICON_ASSET_BASE+'/'+ICON_ASSET_FOLDER_BY_ID[id]+'/'+id+'.png',sourceFile:id+'.png'})));\nexport const ICON_CATALOG=Object.freeze([...installedList,...plannedList,...supplementalList]);");
+subst('ready:ICON_CATALOG.length,pendingImport:0,planned:0,original60:installedList.length,added50:plannedList.length,',
+'ready:ICON_CATALOG.filter(x=>x.assetStatus==="ready").length,pendingImport:0,planned:0,original60:installedList.length,added50:plannedList.length,added20:supplementalList.length,');
+fs.copyFileSync(file,backup+'/iconRegistry_before_20.js');
+fs.writeFileSync(file,s);
+console.log('UPDATED iconRegistry.js; total semantic concepts expected 130');

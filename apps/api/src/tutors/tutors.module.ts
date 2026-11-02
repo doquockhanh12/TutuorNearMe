@@ -5,6 +5,15 @@ import { Module } from '@nestjs/common';
 import { TutorsController } from './tutors.controller.js';
 import { TutorsService } from './tutors.service.js';
 import { LocationModule } from '../common/location.module.js';
+import { TutorDocumentsController } from './tutor-documents.controller.js';
+import { TutorDocumentsService } from './tutor-documents.service.js';
+import { CredentialReviewController, CredentialPublicationController, PublishedCredentialsController } from './credential-review.controller.js';
+import { CredentialReviewService } from './credential-review.service.js';
+import { TutorVideosController, TutorPublishedVideosController, TutorVideoReviewsController } from './tutor-videos.controller.js';
+import { TutorVideosService } from './tutor-videos.service.js';
 
-@Module({ imports: [LocationModule], controllers: [TutorsController, TutorDiscoveryController], providers: [TutorsService, TutorDiscoveryService, IdentityVerificationGuard] })
+@Module({ imports: [LocationModule], controllers: [TutorsController, TutorDiscoveryController, TutorDocumentsController,
+  CredentialReviewController, CredentialPublicationController, PublishedCredentialsController,
+  TutorVideosController, TutorPublishedVideosController, TutorVideoReviewsController],
+  providers: [TutorsService, TutorDiscoveryService, TutorDocumentsService, CredentialReviewService, TutorVideosService, IdentityVerificationGuard] })
 export class TutorsModule {}

@@ -1,6 +1,6 @@
 # Current source endpoint inventory
 
-Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).
+Generated from NestJS/OpenAPI metadata: 191 operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).
 
 | Method and route | NestJS operation ID | Role | Status |
 |---|---|---|---|
@@ -23,6 +23,11 @@ Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not conn
 | `POST /api/auth/email/verify` | `AuthLifecycleController_verify` | See controller/guards | Source contract only; runtime evidence recorded separately |
 | `POST /api/auth/password/change` | `AuthLifecycleController_change` | See controller/guards | Source contract only; runtime evidence recorded separately |
 | `GET /api/users/me/profile` | `UsersController_getProfile` | learner, tutor, admin, super_admin | Source contract only; runtime evidence recorded separately |
+| `GET /api/users/me/avatar` | `AvatarsController_own` | learner, tutor, admin | Source contract only; runtime evidence recorded separately |
+| `DELETE /api/users/me/avatar` | `AvatarsController_remove` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/users/{userId}/avatar` | `AvatarsController_read` | learner, tutor, admin | Source contract only; runtime evidence recorded separately |
+| `POST /api/users/me/avatar/upload-intents` | `AvatarsController_intent` | learner, tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/users/me/avatar/{id}/confirm` | `AvatarsController_confirm` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/auth/register/learner` | `ProvisioningController_registerLearner` | See controller/guards | Source contract only; runtime evidence recorded separately |
 | `POST /api/auth/register/tutor` | `ProvisioningController_registerTutor` | See controller/guards | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/me/offerings` | `ClassManagementController_ownOfferings` | tutor | Source contract only; runtime evidence recorded separately |
@@ -62,6 +67,11 @@ Generated from NestJS/OpenAPI metadata: 181 operations. Generation does not conn
 | `GET /api/tutors/{tutorId}` | `TutorDiscoveryController_detail` | learner | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/{tutorId}/availability` | `TutorDiscoveryController_availability` | learner | Source contract only; runtime evidence recorded separately |
 | `GET /api/tutors/{tutorId}/offerings/{offeringId}` | `TutorDiscoveryController_offeringDetail` | learner | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutors/me/documents` | `TutorDocumentsController_list` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/tutors/me/documents/upload-intents` | `TutorDocumentsController_createUploadIntent` | tutor | Source contract only; runtime evidence recorded separately |
+| `POST /api/tutors/me/documents/{id}/confirm` | `TutorDocumentsController_confirm` | tutor | Source contract only; runtime evidence recorded separately |
+| `GET /api/tutors/me/documents/{id}/access` | `TutorDocumentsController_access` | tutor | Source contract only; runtime evidence recorded separately |
+| `DELETE /api/tutors/me/documents/{id}` | `TutorDocumentsController_remove` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/requests/{requestId}` | `RequestsController_detail` | learner, tutor | Source contract only; runtime evidence recorded separately |
 | `POST /api/lessons/{lessonId}/complete` | `LessonsController_complete` | tutor | Source contract only; runtime evidence recorded separately |
 | `GET /api/lessons/{lessonId}/notes` | `LessonsController_notes` | tutor | Source contract only; runtime evidence recorded separately |

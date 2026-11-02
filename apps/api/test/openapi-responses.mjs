@@ -102,6 +102,18 @@ const incomeMonth=object({key:string,month:integer,year:integer,total:decimal,le
 const incomeSummary=object({currentMonth:incomeMonth,months:array(incomeMonth)});
 incomeSummary.properties.stats=object({activeLessons:integer,completedLessons:integer,eligibleLessons:integer,pendingCount:integer,completionRate:nullable(integer)});
 const schemas={
+  TutorCredential:object({id:uuid,documentType:{type:'string',enum:['certificate'],description:'Chứng chỉ tutor; legacy upload categories are normalized'},fileName:string,
+    issuer:nullable(string),status:{type:'string',enum:['pending_upload','pending_review','verified','rejected','removed','deletion_requested','purging']},
+    reviewStatus:nullable({type:'string',enum:['pending','verified','rejected']}),sizeBytes:nullable(integer),mimeType:nullable(string),createdAt:date,canRemove:boolean,
+    retryAfter:{type:'integer',minimum:0},retryRequired:boolean},['id','documentType','fileName','issuer','status','reviewStatus','sizeBytes','mimeType','createdAt','canRemove']),
+  TutorCredentialIntent:object({id:uuid,status:{type:'string',enum:['pending_upload']},upload:object({url:string,token:string,expiresAt:date})}),
+  TutorCredentialAccess:object({id:uuid,url:string,expiresIn:{type:'integer',enum:[60]}}),
+  TutorCredentialDeletion:object({id:uuid,status:{type:'string',enum:['deletion_requested','purging','deleted']},canRemove:{type:'boolean',enum:[false]},retryAfter:{type:'integer',minimum:0},retryRequired:boolean},['id','status','canRemove']),
+  TutorCredentials:object({data:array({$ref:'#/components/schemas/TutorCredential'}),meta:object({page:integer,limit:integer,hasMore:boolean})}),
+  Avatar:object({id:uuid,status:{type:'string',enum:['active']},mimeType:{type:'string',enum:['image/png','image/jpeg']},sizeBytes:{type:'integer',minimum:1,maximum:10485760},createdAt:date}),
+  AvatarAccess:object({userId:uuid,avatar:nullable(object({id:uuid,status:{type:'string',enum:['active']},mimeType:{type:'string',enum:['image/png','image/jpeg']},sizeBytes:integer,createdAt:date,url:string,expiresIn:{type:'integer',enum:[60]}}))}),
+  AvatarIntent:object({id:uuid,status:{type:'string',enum:['pending_upload']},upload:object({url:string,token:string,expiresAt:date})}),
+  AvatarDeletion:object({id:nullable(uuid),status:{type:'string',enum:['deletion_requested','purging','deleted']},retryAfter:{type:'integer',minimum:0},retryRequired:boolean},['id','status']),
   CsrfToken:object({csrfToken:string}),AuthUser:object({user}),AuthSession:object({user,csrfToken:string}),
   Registration:object({user,identityVerificationRequired:boolean}),ForgotAccepted:object({message:string}),
   LogoutAll:object({localRevocation:string,operationId:uuid,generation:decimal,upstreamRevocation:object({status:string,reason:string})}),
@@ -261,6 +273,13 @@ Object.assign(schemas.TutorDiscovery.properties.data.items.properties,routeEstim
 Object.assign(classListing.properties,routeEstimate);
 for(const schema of [schemas.LearnerProfile,schemas.TutorProfileUpdate])schema.properties.geocodingStatus={type:'string',enum:['resolved','unresolved']};
 const groups={
+  TutorCredentials:['TutorDocumentsController_list'],
+  TutorCredentialIntent:['TutorDocumentsController_createUploadIntent'],
+  TutorCredential:['TutorDocumentsController_confirm'],
+  TutorCredentialDeletion:['TutorDocumentsController_remove'],
+  TutorCredentialAccess:['TutorDocumentsController_access'],
+  AvatarAccess:['AvatarsController_own','AvatarsController_read'],
+  AvatarIntent:['AvatarsController_intent'],Avatar:['AvatarsController_confirm'],AvatarDeletion:['AvatarsController_remove'],
   LessonWorkflow:['LessonsController_complete','CompletionController_intent','CompletionController_attendanceIntent','CompletionController_upload','CompletionController_submit','CompletionController_review','CompletionController_dispute','CompletionController_response','FinanceDisputesController_resolve'],
   LessonAttendance:['CompletionController_attendance'],
   LessonCompletion:['CompletionController_completion','CompletionController_disputes','FinanceDisputesController_detail'],
@@ -315,6 +334,8 @@ const responseNames=new Map(Object.entries(groups).flatMap(([schema,operations])
 for(const item of [review,schemas.CreatedReview,schemas.AdminReviews.properties.data.items])item.properties.rating={...rating,type:'integer'};
 export function addResponseContracts(document) {
   Object.assign(document.components.schemas,schemas);
+  const legacyCategory=document.components.schemas.TutorDocumentUploadIntentDto?.properties?.documentType;
+  if(legacyCategory)Object.assign(legacyCategory,{deprecated:true,default:'certificate',description:'Compatibility input only. All accepted legacy categories are stored and returned as certificate (Chứng chỉ tutor). Omit this field in new clients.'});
   document.components.schemas.StartIdentityDto=object({operationId:uuid,restart:boolean},['operationId']);
   for(const item of Object.values(document.paths))for(const method of ['get','post','put','patch','delete']) {
     const operation=item[method];if(!operation)continue;

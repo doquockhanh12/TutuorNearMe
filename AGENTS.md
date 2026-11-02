@@ -14,3 +14,8 @@
 - Bảo vệ auth, ownership/RBAC, RLS, privacy, escrow/ledger, concurrency, transactions và idempotency. Không làm giả test/production PASS.
 - Không đổi Production DB/migration/grants/provider tiền thật khi chưa được phép; KYC/CCCD/NFC/face ngoài scope nếu user không giao.
 - Multi-agent: **một writer/file**, review và kiểm thử tích hợp; báo DONE/FAIL/BLOCKED đúng bằng chứng.
+
+## Web redesign vNext — active design only (2026-11-02)
+- For any web UI redesign, after this safety file read root DESIGN.md, docs/design/WEB_REDESIGN_BLUEPRINT.md, docs/design/FEATURE_PRESERVATION.md and the 54-route baseline. Actual code/tests remain the functional truth.
+- Historic Figma/Stitch/static mockups and older DESIGN.md plus old API-task prompt are archived under docs/archive/legacy-ui-2026-11-02/: NON-AUTHORITATIVE, do not scan by default. Recover a specific useful layout/behavior only when necessary.
+- User authorizes a visually radical redesign and new supported features, NOT feature removals, API/data/security changes, or losing the protected timetable and class-post interactions. All current uncommitted work remains protected.

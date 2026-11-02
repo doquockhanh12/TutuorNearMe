@@ -1,0 +1,394 @@
+{
+  "schema": "TutorNearMe.LegacyUIArchive.v1",
+  "createdAt": "2026-11-02",
+  "purpose": "Non-destructive removal of obsolete UI reference/spec authority; everything is recoverable",
+  "originalRoots": [
+    "docs/design/LEARNER_STITCH_IMPLEMENTATION_2026-10-12.md",
+    "docs/design/STITCH_VISUAL_DIRECTION_2026-10-12.md",
+    "docs/design/LEARNER_TUTOR_DESIGN.md",
+    "apps/web/src/features/tutor/DESIGN.md",
+    "apps/web/src/features/tutor/.impeccable",
+    "reference/figma",
+    "reference/stitch",
+    "reference/final"
+  ],
+  "archivedFiles": [
+    {
+      "source": "docs/design/LEARNER_STITCH_IMPLEMENTATION_2026-10-12.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/docs/design/LEARNER_STITCH_IMPLEMENTATION_2026-10-12.md",
+      "size": 16947,
+      "sha256": "4be1b9776d67b56e2b3cd9c5a512b3104cb3ad4fa52f3441f93cd141f128a8a6"
+    },
+    {
+      "source": "docs/design/STITCH_VISUAL_DIRECTION_2026-10-12.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/docs/design/STITCH_VISUAL_DIRECTION_2026-10-12.md",
+      "size": 5271,
+      "sha256": "2e81ff4805464d11bba4bea5021a6f617211588db871e1959f970fe50236ac15"
+    },
+    {
+      "source": "docs/design/LEARNER_TUTOR_DESIGN.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/docs/design/LEARNER_TUTOR_DESIGN.md",
+      "size": 19869,
+      "sha256": "58a94a2d18b946e34e16352efff92597218136842ac16ba66e0d9005da5fb6c5"
+    },
+    {
+      "source": "apps/web/src/features/tutor/DESIGN.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/apps/web/src/features/tutor/DESIGN.md",
+      "size": 12641,
+      "sha256": "9a6886fc85196d4b34bef65150d17ac03ff4db7a550518d75b5d16e42a1386a3"
+    },
+    {
+      "source": "apps/web/src/features/tutor/.impeccable/design.json",
+      "archive": "docs/archive/legacy-ui-2026-11-02/apps/web/src/features/tutor/.impeccable/design.json",
+      "size": 21734,
+      "sha256": "164a6d130c29469a5da34de25b3f7f4bbf78f12d7c817bb864a5b085a5ce00fe"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/3714783915157843455.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/3714783915157843455.png",
+      "size": 23442,
+      "sha256": "0a92462f19855815b3c29e4cc5f8dc0c7d8ffcfd706a66da02d1541b79ee2ad9"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/372889455248351157.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/372889455248351157.html",
+      "size": 40123,
+      "sha256": "781816a48284f066df6fde86b965ef3287e4cb1cb7a2b98ac5818719a751c228"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/372889455248351157.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/372889455248351157.png",
+      "size": 35528,
+      "sha256": "24fd8a32f16c999a3e81815cfe248789006644c7b9f7d6d4f6de84ff391880b2"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/4619cf7aa20d4b69b077929d3edd34e0.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/4619cf7aa20d4b69b077929d3edd34e0.html",
+      "size": 41971,
+      "sha256": "7dde2a217157f66512431d709c2d23fd958f0204582cfe4cd98c20307cd5c8f3"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/4619cf7aa20d4b69b077929d3edd34e0.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/4619cf7aa20d4b69b077929d3edd34e0.png",
+      "size": 69625,
+      "sha256": "091d3aadde0568144e2b3bacc5715db3549c00de0d741f0673455a399d00835a"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/65a823f309d54d5399965afb09cd742f.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/65a823f309d54d5399965afb09cd742f.html",
+      "size": 52215,
+      "sha256": "3700b18b2f4dc8c795817c87ba3e7508579a6f151b5aff5d596926f1e89296e3"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/65a823f309d54d5399965afb09cd742f.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/65a823f309d54d5399965afb09cd742f.png",
+      "size": 38311,
+      "sha256": "81f7517b5d26e7e828b36db14bafcf79f9de0fef9f90ce35ee05e8df25000fda"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/6ebc25e0cdac4175a62bf0813fb1f58a.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/6ebc25e0cdac4175a62bf0813fb1f58a.html",
+      "size": 65828,
+      "sha256": "9e439c4c6b0e13819bab95354d48f602d8f0cfe610409ec69260df99d275f554"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/6ebc25e0cdac4175a62bf0813fb1f58a.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/6ebc25e0cdac4175a62bf0813fb1f58a.png",
+      "size": 37460,
+      "sha256": "339929156211cae02e4156c5a496682a2fb4dde1c24c96513d0317f2d12a128c"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/8a12a4e9b720439a9c85d5470f28cc6c.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/8a12a4e9b720439a9c85d5470f28cc6c.html",
+      "size": 58356,
+      "sha256": "816536bbb8c571432c9103e0ba5659caef7e63190a8fe6f03f7f3f39da4bf592"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/8a12a4e9b720439a9c85d5470f28cc6c.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/8a12a4e9b720439a9c85d5470f28cc6c.png",
+      "size": 28903,
+      "sha256": "3c57f07df2265c5c2820fe2380f58ac41c2650d168bc463a54c5ee778e166a1e"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/916dff22ddae4114a73a7510b56c021a.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/916dff22ddae4114a73a7510b56c021a.html",
+      "size": 40123,
+      "sha256": "781816a48284f066df6fde86b965ef3287e4cb1cb7a2b98ac5818719a751c228"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/916dff22ddae4114a73a7510b56c021a.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/916dff22ddae4114a73a7510b56c021a.png",
+      "size": 35528,
+      "sha256": "24fd8a32f16c999a3e81815cfe248789006644c7b9f7d6d4f6de84ff391880b2"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/9f833054fc924adb9f639a7296c828d4.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/9f833054fc924adb9f639a7296c828d4.html",
+      "size": 45952,
+      "sha256": "b498b8941a091a37105078711c9161b1db4bcbc819444ec1927c9e49c9de2db9"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/9f833054fc924adb9f639a7296c828d4.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/9f833054fc924adb9f639a7296c828d4.png",
+      "size": 74188,
+      "sha256": "b3dd84ffa58f47a73bbaae693daad5a38cbb05cfc4384497a638af3fc155483b"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d403a4f5cd8f4e3f858d48d4661e3f60.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d403a4f5cd8f4e3f858d48d4661e3f60.html",
+      "size": 144781,
+      "sha256": "6495982b9d3383891f2c27b99defdcfa5cc2437dfa02ae5c4d27ebf3650821dc"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d5488148dc874576bcd8bf19b3bf515c.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d5488148dc874576bcd8bf19b3bf515c.html",
+      "size": 51987,
+      "sha256": "9d00a72c16ad49e067d2db6ee553520d8ab27a7908f09c885fa60c0061ca832b"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d5488148dc874576bcd8bf19b3bf515c.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d5488148dc874576bcd8bf19b3bf515c.png",
+      "size": 49064,
+      "sha256": "18e52369f3ad9f33e8371dbf5b5a107fe80e8ee7dda127fdb32c69db0865d81d"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d7898bdd0a014566b861d50be60e484b.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d7898bdd0a014566b861d50be60e484b.html",
+      "size": 52825,
+      "sha256": "a92800fbdbe4ddc55b64a4c954f82ceb5eaef1eb0d81fad27c8d798414d48b63"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d7898bdd0a014566b861d50be60e484b.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d7898bdd0a014566b861d50be60e484b.png",
+      "size": 29710,
+      "sha256": "46cbbc1c3e2b4a5fd9176187a46d0926a9322530fb4d8a50c493e4d3fb6a8624"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d901efab68d249cd86aa3332621f7d04.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d901efab68d249cd86aa3332621f7d04.html",
+      "size": 76937,
+      "sha256": "2bffd4a7c40bee815f4f4f78cbd383c77453601da3fbc2fa49ded0f48af034ca"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/d901efab68d249cd86aa3332621f7d04.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/d901efab68d249cd86aa3332621f7d04.png",
+      "size": 60689,
+      "sha256": "15130f9a62735526f73c10283e3d887b5d4fadb0316be00002f8286f8aec47f4"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/f0fd5c8a450341fcb056e4ec9fbf7282.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/f0fd5c8a450341fcb056e4ec9fbf7282.html",
+      "size": 56526,
+      "sha256": "175415ff3e82aac61eaa63ba15544677094acbfce5f46de1eae3b7803fe08da4"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/f0fd5c8a450341fcb056e4ec9fbf7282.png",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/f0fd5c8a450341fcb056e4ec9fbf7282.png",
+      "size": 52010,
+      "sha256": "1d4229cf369e9334bcd99e36773f788bdae9a851de4865db8318ee04070cb76c"
+    },
+    {
+      "source": "reference/stitch/2026-10-12-learner/screens.json",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/stitch/2026-10-12-learner/screens.json",
+      "size": 15911,
+      "sha256": "c8388961b55e95b92e934a56d1d19d43d4e2610bd251c139d5f49e7a5a81b741"
+    },
+    {
+      "source": "reference/final/auth-v4/index.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/index.html",
+      "size": 302,
+      "sha256": "d8384c56676f2a46917bd58df0574870ea48509c10a744b4567a782f99ca2677"
+    },
+    {
+      "source": "reference/final/auth-v4/login.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/login.html",
+      "size": 10215,
+      "sha256": "e5d33ad27488f46710c1b485cc8a9a9e303fe13bfa067a0d15bee9584878d6d2"
+    },
+    {
+      "source": "reference/final/auth-v4/README.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/README.md",
+      "size": 1332,
+      "sha256": "12c5706a64d6d3e832571d578d00c058a7a5f76a42d9a076f2569e26ecfe7bf0"
+    },
+    {
+      "source": "reference/final/auth-v4/register-learner.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/register-learner.html",
+      "size": 12673,
+      "sha256": "4d76e0b3865d92e4a805fa2ac156a2e4a199d25b353cdd567a3bb8c45c6c3c6e"
+    },
+    {
+      "source": "reference/final/auth-v4/register-tutor.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/register-tutor.html",
+      "size": 17826,
+      "sha256": "cd886eedc22e4bfb433a1e4a27df8fddf593a75ef5bc4ad611e131badee99474"
+    },
+    {
+      "source": "reference/final/auth-v4/script.js",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/script.js",
+      "size": 12109,
+      "sha256": "d637454db62d3b4bff72a236ca91a2bfe67267831bb5e371035dfa7905a84271"
+    },
+    {
+      "source": "reference/final/auth-v4/styles.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/styles.css",
+      "size": 17430,
+      "sha256": "64509a0e100244f66cea1d4025c5886002714010b27a2b89776c336988056dbf"
+    },
+    {
+      "source": "reference/final/auth-v4/vercel.json",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/auth-v4/vercel.json",
+      "size": 45,
+      "sha256": "863cbacbc52ac5c8a5f9b674ede19bb876b75b5c5b1be09409154e0cc8e197a9"
+    },
+    {
+      "source": "reference/final/homepage/index.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/homepage/index.html",
+      "size": 31633,
+      "sha256": "789f51137422aad76b6a255c14cde06ede2ee601a0a6231d30df99bf86ab4b95"
+    },
+    {
+      "source": "reference/final/homepage/README.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/homepage/README.md",
+      "size": 1177,
+      "sha256": "d9d5159563d706b5b03c1401b31e29dfde98bb91980f2d5bea7657e9812454f7"
+    },
+    {
+      "source": "reference/final/homepage/script.js",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/homepage/script.js",
+      "size": 4603,
+      "sha256": "e0a19d1a5a41dd66d776bc12ca973785a67b21e85b15086676dad67c30277d77"
+    },
+    {
+      "source": "reference/final/homepage/styles.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/homepage/styles.css",
+      "size": 38443,
+      "sha256": "4cc5aca9799f2b17163b58a49731ebc5560f8123e99a4e52d8e2deae7679288d"
+    },
+    {
+      "source": "reference/final/homepage/theme.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/homepage/theme.css",
+      "size": 19011,
+      "sha256": "fe050e8fe0aa7c786490b6ccdf015789276113d3da514227cf01014afd932a82"
+    },
+    {
+      "source": "reference/final/learner/index.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/learner/index.html",
+      "size": 22229,
+      "sha256": "4950b73f636e9344b8e54e6913a96ac9c56383bca8963e8a089b563665fed253"
+    },
+    {
+      "source": "reference/final/learner/README.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/learner/README.md",
+      "size": 1822,
+      "sha256": "96c0b440fe0507b86477b29ea85ccc5d9742eb3a49d17fb2e911aa66d3ad6643"
+    },
+    {
+      "source": "reference/final/learner/script.js",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/learner/script.js",
+      "size": 4740,
+      "sha256": "819b769424eb03fcc08ad4ef45f539f36d35ffc0e78e0221a06aeee947e218cd"
+    },
+    {
+      "source": "reference/final/learner/styles.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/learner/styles.css",
+      "size": 38443,
+      "sha256": "4cc5aca9799f2b17163b58a49731ebc5560f8123e99a4e52d8e2deae7679288d"
+    },
+    {
+      "source": "reference/final/learner/theme.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/learner/theme.css",
+      "size": 19011,
+      "sha256": "fe050e8fe0aa7c786490b6ccdf015789276113d3da514227cf01014afd932a82"
+    },
+    {
+      "source": "reference/final/learner/v2.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/learner/v2.css",
+      "size": 26747,
+      "sha256": "2e38184db0493092e807d8c5dad4508278f77a94d3e35b208548d10f82c777f2"
+    },
+    {
+      "source": "reference/final/tutor/index.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor/index.html",
+      "size": 19372,
+      "sha256": "dd9a85bccfaef0cefa406d39f1ecbf2e197b3e607b90149b8a6be9602de7718d"
+    },
+    {
+      "source": "reference/final/tutor/README.md",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor/README.md",
+      "size": 1688,
+      "sha256": "51268c8f5849ec277fad7ebe0c0d91f99c2a50b955290aa81a5821d45cafdbc0"
+    },
+    {
+      "source": "reference/final/tutor/script.js",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor/script.js",
+      "size": 5584,
+      "sha256": "1e45fca1d437282afd7686f4543c099a12e355a461af919bbdfb4febeba5746a"
+    },
+    {
+      "source": "reference/final/tutor/styles.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor/styles.css",
+      "size": 29975,
+      "sha256": "60546eaccfbc601aafd7b2728b70ee3896d245577aa2c9897a40f24ec304f0fa"
+    },
+    {
+      "source": "reference/final/tutor-timetable/index.html",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor-timetable/index.html",
+      "size": 5499,
+      "sha256": "854f34ad0f3d32ea0e700335b787f7a230eb947675d8ec037427202301703cfe"
+    },
+    {
+      "source": "reference/final/tutor-timetable/script.js",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor-timetable/script.js",
+      "size": 17245,
+      "sha256": "4ec4a7f9f4810b516d4d086c36b0a878200a003d9d9b475180ccfe1af39a496f"
+    },
+    {
+      "source": "reference/final/tutor-timetable/styles.css",
+      "archive": "docs/archive/legacy-ui-2026-11-02/reference/final/tutor-timetable/styles.css",
+      "size": 8665,
+      "sha256": "fd4f69515192d3e51068a0edcbadce7e92c2ed188d83a86519406309d74c0087"
+    }
+  ],
+  "emptyFigmaDirectories": [
+    "reference/figma/admin",
+    "reference/figma/learner",
+    "reference/figma/tutor"
+  ],
+  "criticalKeptInPlace": [
+    "DESIGN.md",
+    "AGENTS.md",
+    "docs/planning/PRODUCT_SPEC.md",
+    "docs/api/",
+    "apps/web/src/",
+    "apps/web/tests/",
+    "apps/web/public/assets/icons/coral-bloom/",
+    "artifacts/tutor-timetable-restored/"
+  ],
+  "supplementalArchived": [
+    {
+      "archive": "docs/archive/legacy-ui-2026-11-02/DESIGN_2026-11-02_before_vnext.md",
+      "source": "DESIGN.md (pre-vNext snapshot)",
+      "size": 852,
+      "sha256": "c610a7efe9a14f370ceaba3a87d5f6a274d958043dc9165c8f6a82d80049a450"
+    },
+    {
+      "archive": "docs/archive/legacy-ui-2026-11-02/codextask.txt",
+      "source": "codextask.txt",
+      "size": 31285,
+      "sha256": "64a4403c764f29b0073477a06db25820d44f39d5a51ce85e9223876ba0c87633"
+    },
+    {
+      "source": "AGENTS.md (pre-vNext backup)",
+      "archive": "docs/archive/legacy-ui-2026-11-02/AGENTS_before_vnext.md",
+      "size": 2257,
+      "sha256": "5a4a65eb424a1fb409306a257c9f1a2ced4c99ccf6393eccc241e84f360b4e60"
+    },
+    {
+      "source": ".rgignore (pre-vNext backup)",
+      "archive": "docs/archive/legacy-ui-2026-11-02/rgignore_before_vnext.txt",
+      "size": 333,
+      "sha256": "1201a0a9f71c61d4f15eeff1a442cc8bebaaa79ebf28126c6dcae52b2d6125ed"
+    }
+  ]
+}
