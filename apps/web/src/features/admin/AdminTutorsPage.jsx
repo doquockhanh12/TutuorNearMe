@@ -17,6 +17,7 @@ import AdminApiWorkspace from './AdminApiWorkspace.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   useAdminTutors,
   tutorModerationLabels,
@@ -47,13 +48,13 @@ export function formatAdminDate(dateStr, fallback = 'Chưa xác định') {
   return dateStr;
 }
 
-const TABS = ['Tất cả', 'Chờ đối chiếu', 'Đã xác minh', 'Cần bổ sung', 'Tạm khóa'];
+const TABS = ['Tất cả', 'Chờ duyệt', 'Đã xác minh', 'Cần bổ sung', 'Tạm khóa'];
 
 export default function AdminTutorsPage() { return isApiMode() ? <AdminApiWorkspace kind="tutors" /> : <AdminTutorsPageDemo />; }
 function AdminTutorsPageDemo() {
   const { tutors, approveTutor, rejectTutor, setTutorSuspension } = useAdminTutors();
 
-  const [activeTab, setActiveTab] = useState('Chờ đối chiếu');
+  const [activeTab, setActiveTab] = useState('Chờ duyệt');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTutorId, setSelectedTutorId] = useState(null);
   const [rejecting, setRejecting] = useState(false);
@@ -71,9 +72,9 @@ function AdminTutorsPageDemo() {
   const filteredTutors = useMemo(() => {
     return tutors.filter((t) => {
       // Tab filter
-      if (activeTab === 'Chờ đối chiếu' && t.moderationStatus !== 'pending') return false;
-      if (activeTab === 'Đã xác minh' && t.moderationStatus !== 'approved') return false;
-      if (activeTab === 'Cần bổ sung' && t.moderationStatus !== 'rejected') return false;
+      if ((activeTab === 'Chờ duyệt' || activeTab === 'Chờ đối chiếu') && t.moderationStatus !== 'pending') return false;
+      if ((activeTab === 'Đã duyệt' || activeTab === 'Đã xác minh') && t.moderationStatus !== 'approved') return false;
+      if ((activeTab === 'Cần bổ sung' || activeTab === 'Đã từ chối') && t.moderationStatus !== 'rejected') return false;
       if (activeTab === 'Tạm khóa' && t.moderationStatus !== 'suspended') return false;
 
       // Search query filter
@@ -107,7 +108,7 @@ function AdminTutorsPageDemo() {
     const target = tutors.find((t) => t.id === id);
     setFeedback({
       type: 'success',
-      message: `Đã xác nhận giấy tờ của gia sư ${target?.name || ''} thành công!`,
+      message: `Đã phê duyệt hồ sơ của gia sư ${target?.name || ''} thành công!`,
     });
   };
 
@@ -129,14 +130,16 @@ function AdminTutorsPageDemo() {
     const target = tutors.find((t) => t.id === id);
     setFeedback({
       type: 'danger',
-      message: `Đã yêu cầu bổ sung giấy tờ của gia sư ${target?.name || ''}.`,
+      message: `Đã từ chối hồ sơ của gia sư ${target?.name || ''}.`,
     });
   };
 
   const handleToggleSuspend = (id) => {
     const target = tutors.find((t) => t.id === id);
-    setSelectedTutorId(null); setSuspensionTarget(target);
+    setSelectedTutorId(null);
+    setSuspensionTarget(target);
   };
+
   const confirmSuspension = (id, willSuspend, reason) => {
     const result = setTutorSuspension(id, willSuspend, reason);
     if (result?.error) return result;
@@ -153,10 +156,15 @@ function AdminTutorsPageDemo() {
   return (
     <AdminShell title="Quản lý gia sư">
       <div className="admin-page-head">
-        <div>
-          <span className="eyebrow">DANH SÁCH & CHỨNG THỰC</span>
-          <h1>Quản lý Gia sư</h1>
-          <p>Tài khoản gia sư được sử dụng sau khi đăng ký hợp lệ. Admin chỉ đối chiếu CCCD/giấy tờ, xử lý sai sót danh tính hoặc vi phạm và hỗ trợ người dùng gặp lỗi.</p>
+        <div className="admin-page-head__title-group">
+          <div className="admin-page-head__avatar-badge">
+            <TNMIcon name="tutor_profile" size={42} />
+          </div>
+          <div>
+            <span className="eyebrow">DANH SÁCH & PHÊ DUYỆT</span>
+            <h1>Quản lý Gia sư</h1>
+            <p>Duyệt hồ sơ mới đăng ký, quản lý tài liệu chứng chỉ và kiểm soát trạng thái hoạt động.</p>
+          </div>
         </div>
       </div>
 
@@ -265,8 +273,8 @@ function AdminTutorsPageDemo() {
                             <button
                               type="button"
                               onClick={() => handleApprove(tutor.id)}
-                              aria-label={`Đối chiếu giấy tờ ${tutor.name}`}
-                              title="Đối chiếu giấy tờ"
+                              aria-label={`Duyệt hồ sơ ${tutor.name}`}
+                              title="Duyệt hồ sơ"
                             >
                               <Check size={17} />
                             </button>
@@ -277,7 +285,7 @@ function AdminTutorsPageDemo() {
                                 setRejecting(true);
                               }}
                               aria-label={`Từ chối hồ sơ ${tutor.name}`}
-                              title="Giấy tờ cần bổ sung"
+                              title="Từ chối hồ sơ"
                             >
                               <X size={17} />
                             </button>
@@ -311,7 +319,10 @@ function AdminTutorsPageDemo() {
               {filteredTutors.length === 0 && (
                 <tr>
                   <td colSpan="6" className="admin-table__empty">
-                    Không có gia sư nào phù hợp với bộ lọc và từ khóa tìm kiếm.
+                    <div className="admin-empty-wrap">
+                      <TNMIcon name="no_applications" size={48} />
+                      <p>Không có gia sư nào phù hợp với bộ lọc và từ khóa tìm kiếm.</p>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -346,14 +357,14 @@ function AdminTutorsPageDemo() {
                     size="sm"
                     onClick={() => handleApprove(selectedTutor.id)}
                   >
-                    <Check size={16} /> Xác nhận giấy tờ
+                    <Check size={16} /> Phê duyệt hồ sơ
                   </Button>
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={handleStartReject}
                   >
-                    <X size={16} /> Yêu cầu bổ sung
+                    <X size={16} /> Từ chối duyệt
                   </Button>
                 </>
               )}
@@ -395,7 +406,7 @@ function AdminTutorsPageDemo() {
           <div className="admin-drawer-detail">
             {rejecting && (
               <div className="admin-reject-box" role="alert">
-                <h4>Giấy tờ danh tính cần bổ sung</h4>
+                <h4>Từ chối hồ sơ gia sư</h4>
                 <p>Vui lòng ghi rõ lý do để gửi phản hồi cho sinh viên gia sư:</p>
                 <textarea
                   className="admin-textarea"
@@ -404,7 +415,7 @@ function AdminTutorsPageDemo() {
                     setRejectionReason(e.target.value);
                     if (rejectError) setRejectError('');
                   }}
-                  placeholder="Ví dụ: Ảnh CCCD / giấy tờ bị mờ, chứng chỉ chưa hợp lệ..."
+                  placeholder="Ví dụ: Ảnh thẻ sinh viên bị mờ, chứng chỉ chưa hợp lệ..."
                   rows={3}
                 />
                 {rejectError && <p className="admin-form-error">{rejectError}</p>}
@@ -476,21 +487,39 @@ function AdminTutorsPageDemo() {
 
             <div className="admin-detail-group">
               <h3 className="admin-detail-group__title">
-                <FileCheck2 size={16} /> Tài liệu minh chứng & CCCD / giấy tờ
+                <FileCheck2 size={16} /> Tài liệu minh chứng & Thẻ sinh viên
               </h3>
               <div className="admin-verification-docs">
-                {!(selectedTutor.verificationDocuments || []).length && <p>Chưa có tài liệu người dùng tải lên. Không có bằng chứng để xác minh tự động.</p>}
+                {!(selectedTutor.verificationDocuments || []).length && (
+                  <p>Chưa có tài liệu người dùng tải lên. Không có bằng chứng để xác minh tự động.</p>
+                )}
                 {(selectedTutor.verificationDocuments || []).map((doc, idx) => (
-                  <div className="admin-doc-item" key={idx}>
+                  <div className="admin-doc-item" key={doc.id || idx}>
                     <div className="admin-doc-item__icon">
                       <FileCheck2 size={20} />
                     </div>
                     <div className="admin-doc-item__info">
                       <strong>{doc.name || doc.title || 'Tài liệu người dùng cung cấp'}</strong>
-                      <small>{doc.side === 'front' ? 'Mặt trước CCCD / giấy tờ' : doc.side === 'back' ? 'Mặt sau CCCD / giấy tờ' : 'Tài liệu minh chứng'}</small>
-                      {doc.dataUrl?.startsWith('data:image/') && <a href={doc.dataUrl} target="_blank" rel="noreferrer"><img className="admin-document-preview" src={doc.dataUrl} alt={doc.side === 'back' ? 'Mặt sau CCCD / giấy tờ' : 'Mặt trước CCCD / giấy tờ'} /></a>}
+                      <small>
+                        {doc.side === 'front'
+                          ? 'Mặt trước thẻ sinh viên'
+                          : doc.side === 'back'
+                          ? 'Mặt sau thẻ sinh viên'
+                          : 'Tài liệu minh chứng'}
+                      </small>
+                      {doc.dataUrl?.startsWith('data:image/') && (
+                        <a href={doc.dataUrl} target="_blank" rel="noreferrer">
+                          <img
+                            className="admin-document-preview"
+                            src={doc.dataUrl}
+                            alt={doc.side === 'back' ? 'Mặt sau thẻ sinh viên' : 'Mặt trước thẻ sinh viên'}
+                          />
+                        </a>
+                      )}
                     </div>
-                    <Badge tone={doc.verified === true ? 'success' : 'warning'} dot>{doc.verified === true ? 'Đã kiểm tra' : 'Cần đối chiếu'}</Badge>
+                    {doc.verified === true && (
+                      <Badge tone="success" dot>Đã kiểm tra</Badge>
+                    )}
                   </div>
                 ))}
               </div>

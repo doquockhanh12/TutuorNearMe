@@ -8,6 +8,7 @@ import PhoneAuthModal from './PhoneAuthModal.jsx';
 import useDemoAuth, { MOCK_PROVIDER_PAYLOADS } from './DemoAuthContext.jsx';
 import { authPath, normalizePhone } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 export default function RegistrationPage({ role }) {
   const location = useLocation();
@@ -270,7 +271,10 @@ export default function RegistrationPage({ role }) {
     <AuthFrame kind={isTutor ? 'tutor' : 'learner'}>
       <section className="auth-card auth-card--register" aria-labelledby="auth-register-title">
         <header className="auth-card__head">
-          <span>ĐĂNG KÝ TÀI KHOẢN</span>
+          <div className="auth-card__icon-header">
+            <TNMIcon name={isTutor ? "create_offering" : "signup_account"} size={44} animated />
+            <span>ĐĂNG KÝ TÀI KHOẢN</span>
+          </div>
           <h2 id="auth-register-title">
             Tạo tài khoản {isTutor ? 'gia sư' : 'người học'}
           </h2>
@@ -325,7 +329,7 @@ export default function RegistrationPage({ role }) {
                   gap: '8px',
                   background: '#f0fdf4',
                   border: '1px solid #bbf7d0',
-                  borderRadius: '8px',
+                  borderRadius: '10px',
                   padding: '10px 14px',
                   color: '#166534',
                   fontSize: '0.85rem',

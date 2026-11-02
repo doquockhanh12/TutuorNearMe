@@ -1,9 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { accessCredential, confirmCredential, createCredentialIntent, listCredentials, removeCredential, uploadAndConfirm, validStorageUrl } from '../../api/tutor-credentials.js';
+import {
+  accessCredential,
+  confirmCredential,
+  createCredentialIntent,
+  listCredentials,
+  removeCredential,
+  uploadAndConfirm,
+  validStorageUrl,
+} from '../../api/tutor-credentials.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './TutorCredentialsPanel.css';
 
-const labels = { deletion_requested: 'Đang chờ xóa', purging: 'Đang xóa', pending: 'Chờ xét duyệt', pending_upload: 'Chưa tải xong', pending_review: 'Chờ xét duyệt', verified: 'Đã xác minh', rejected: 'Bị từ chối', removed: 'Đã xóa' };
-const types = { student_card: 'Thẻ sinh viên', degree: 'Bằng cấp', certificate: 'Chứng chỉ', other: 'Khác' };
+const labels = {
+  deletion_requested: 'Đang chờ xóa',
+  purging: 'Đang xóa',
+  pending: 'Chờ xét duyệt',
+  pending_upload: 'Chưa tải xong',
+  pending_review: 'Chờ xét duyệt',
+  verified: 'Đã xác minh',
+  rejected: 'Bị từ chối',
+  removed: 'Đã xóa',
+};
+
+const types = {
+  student_card: 'Thẻ sinh viên',
+  degree: 'Bằng cấp',
+  certificate: 'Chứng chỉ',
+  other: 'Khác',
+};
+
 const allowed = ['application/pdf', 'image/png', 'image/jpeg'];
 const newId = () => crypto.randomUUID();
 
@@ -23,6 +48,7 @@ export default function TutorCredentialsPanel({ enabled }) {
   const removeOps = useRef(new Map());
   const loadSequence = useRef(0);
   const mounted = useRef(false);
+
   const load = useCallback(async () => {
     if (!mounted.current) return;
     const sequence = ++loadSequence.current;
@@ -31,50 +57,107 @@ export default function TutorCredentialsPanel({ enabled }) {
     if (!result.ok) { setError(result.error); return; }
     setDocuments(result.data?.data || []); setMeta(result.data?.meta || null); setError('');
   }, [page]);
+
   const loadRef = useRef(load);
   loadRef.current = load;
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; queue.current = []; loadSequence.current += 1; }; }, []);
-  useEffect(() => { if (enabled) load(); return () => { loadSequence.current += 1; }; }, [enabled, load]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      queue.current = [];
+      loadSequence.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (enabled) load();
+    return () => { loadSequence.current += 1; };
+  }, [enabled, load]);
+
   const update = (key, patch) => setJobs(old => old.map(job => job.key === key ? { ...job, ...patch } : job));
+
   const enqueue = job => {
     if (busy.current.has(job.key) || queued.current.has(job.key)) return;
-    queued.current.add(job.key); queue.current.push(job); update(job.key, { state: 'queued', error: '' });
+    queued.current.add(job.key);
+    queue.current.push(job);
+    update(job.key, { state: 'queued', error: '' });
     drain();
   };
+
   const drain = () => {
     while (active.current < 2 && queue.current.length) {
-      const job = queue.current.shift(); queued.current.delete(job.key); active.current += 1;
-      run(job).finally(() => { active.current -= 1; if (mounted.current) drain(); });
+      const job = queue.current.shift();
+      queued.current.delete(job.key);
+      active.current += 1;
+      run(job).finally(() => {
+        active.current -= 1;
+        if (mounted.current) drain();
+      });
     }
   };
+
   const run = async job => {
     if (busy.current.has(job.key)) return;
-    busy.current.add(job.key); update(job.key, { state: 'working', error: '' });
+    busy.current.add(job.key);
+    update(job.key, { state: 'working', error: '' });
     try {
       let intent = job.intent;
       const retry = Boolean(intent);
       if (!intent) {
-        const result = await createCredentialIntent({ operationId: job.intentOp, documentType: job.type, fileName: job.file.name, mimeType: job.file.type, sizeBytes: job.file.size, ...(job.issuer ? { issuer: job.issuer } : {}), ...(job.replaces ? { replacesDocumentId: job.replaces } : {}) });
+        const result = await createCredentialIntent({
+          operationId: job.intentOp,
+          documentType: job.type,
+          fileName: job.file.name,
+          mimeType: job.file.type,
+          sizeBytes: job.file.size,
+          ...(job.issuer ? { issuer: job.issuer } : {}),
+          ...(job.replaces ? { replacesDocumentId: job.replaces } : {}),
+        });
         if (!result.ok) throw new Error(result.error);
-        intent = result.data; job.intent = intent; update(job.key, { intent });
+        intent = result.data;
+        job.intent = intent;
+        update(job.key, { intent });
       }
       const result = await uploadAndConfirm(job, intent, retry, progress => update(job.key, { progress }));
       update(job.key, { uploaded: job.uploaded });
       if (!result.ok) throw new Error(result.error);
       update(job.key, { state: 'done', file: null, intent: null });
       await loadRef.current();
-    } catch (err) { update(job.key, { state: 'error', error: err.message || 'Thao tác thất bại.' }); }
-    finally { busy.current.delete(job.key); }
+    } catch (err) {
+      update(job.key, { state: 'error', error: err.message || 'Thao tác thất bại.' });
+    } finally {
+      busy.current.delete(job.key);
+    }
   };
+
   const select = (event, replaces) => {
-    const files = Array.from(event.target.files || []).slice(0, replaces ? 1 : undefined); event.target.value = '';
-    const next = files.map(file => ({ key: newId(), intentOp: newId(), confirmOp: newId(), file, fileName: file.name, sizeBytes: file.size, type, issuer: issuer.trim(), replaces, progress: 0, state: 'ready', error: '' }));
+    const files = Array.from(event.target.files || []).slice(0, replaces ? 1 : undefined);
+    event.target.value = '';
+    const next = files.map(file => ({
+      key: newId(),
+      intentOp: newId(),
+      confirmOp: newId(),
+      file,
+      fileName: file.name,
+      sizeBytes: file.size,
+      type,
+      issuer: issuer.trim(),
+      replaces,
+      progress: 0,
+      state: 'ready',
+      error: '',
+    }));
     setJobs(old => [...old, ...next]);
     next.forEach(job => {
-      if (!allowed.includes(job.file.type) || !job.file.size || job.file.size > 10 * 1024 * 1024) update(job.key, { state: 'error', error: 'Chỉ nhận PDF, PNG, JPEG có dung lượng từ 1 byte đến 10 MiB.' });
-      else enqueue(job);
+      if (!allowed.includes(job.file.type) || !job.file.size || job.file.size > 10 * 1024 * 1024) {
+        update(job.key, { state: 'error', error: 'Chỉ nhận PDF, PNG, JPEG có dung lượng từ 1 byte đến 10 MiB.' });
+      } else {
+        enqueue(job);
+      }
     });
   };
+
   const remove = async doc => {
     if (busy.current.has(doc.id)) return;
     if (!window.confirm('Xóa vĩnh viễn tài liệu này? Xác minh gắn với tài liệu cũng sẽ mất hiệu lực.')) return;
@@ -85,16 +168,20 @@ export default function TutorCredentialsPanel({ enabled }) {
     try { op ||= sessionStorage.getItem(key); } catch { /* Storage can be unavailable. */ }
     op ||= newId();
     removeOps.current.set(doc.id, op);
-    try { sessionStorage.setItem(key, op); } catch { /* The in-memory ID still supports retry on this page. */ }
+    try { sessionStorage.setItem(key, op); } catch { /* The in-memory ID still supports retry. */ }
     try {
       const result = await removeCredential(doc.id, op);
-      if (!result.ok) { setError(`${result.error} Vui lòng thử lại hoặc làm mới để kiểm tra trạng thái.`); return; }
+      if (!result.ok) {
+        setError(`${result.error} Vui lòng thử lại hoặc làm mới để kiểm tra trạng thái.`);
+        return;
+      }
       if (result.data?.id !== doc.id || !['deletion_requested', 'purging', 'deleted'].includes(result.data?.status)) {
-        setError('Phản hồi xóa không hợp lệ. Vui lòng thử lại hoặc làm mới để kiểm tra trạng thái.'); return;
+        setError('Phản hồi xóa không hợp lệ. Vui lòng thử lại hoặc làm mới để kiểm tra trạng thái.');
+        return;
       }
       if (result.data.status === 'deleted') {
         removeOps.current.delete(doc.id);
-        try { sessionStorage.removeItem(key); } catch { /* No persisted ID to clear. */ }
+        try { sessionStorage.removeItem(key); } catch { /* Cleared */ }
         setDocuments(old => old.filter(item => item.id !== doc.id));
       } else {
         setDocuments(old => old.map(item => item.id === doc.id ? { ...item, status: result.data.status, canRemove: false, retryRequired: result.data.retryRequired === true } : item));
@@ -108,23 +195,167 @@ export default function TutorCredentialsPanel({ enabled }) {
       if (mounted.current) setRemoving(old => { const next = { ...old }; delete next[doc.id]; return next; });
     }
   };
+
   const view = async doc => {
     const result = await accessCredential(doc.id);
     if (!result.ok) { setError(result.error); return; }
     if (!validStorageUrl(result.data?.url, 'access')) { setError('Địa chỉ xem tài liệu không hợp lệ.'); return; }
     window.open(result.data.url, '_blank', 'noopener,noreferrer');
   };
-  return <section className="tutor-stitch-card tutor-credentials" aria-labelledby="credentials-title">
-    <h2 id="credentials-title" className="tutor-stitch-card__title">Bằng cấp & chứng chỉ</h2>
-    {!enabled ? <p>Chế độ demo chưa hỗ trợ quản lý hoặc tải tài liệu.</p> : <>
-      <p>PDF, PNG hoặc JPEG, tối đa 10 MiB mỗi tệp. Tài liệu cần được xét duyệt.</p>
-      <div className="tutor-credentials__inputs"><label>Loại tài liệu<select value={type} onChange={e => setType(e.target.value)}>{Object.entries(types).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>Đơn vị cấp (không bắt buộc)<input value={issuer} maxLength={200} onChange={e => setIssuer(e.target.value)} /></label><label className="tutor-stitch-btn tutor-stitch-btn--secondary">Chọn tệp<input type="file" accept="application/pdf,image/png,image/jpeg" multiple onChange={e => select(e)} /></label></div>
-      {error && <p role="alert">{error}</p>}
-      <ul>{jobs.map(job => <li key={job.key}><strong>{job.fileName}</strong> · {job.sizeBytes} byte — {job.state === 'done' ? 'Đã gửi xét duyệt' : job.state === 'queued' ? 'Đang chờ' : job.state === 'working' ? 'Đang xử lý' : job.error}{job.state === 'working' && <progress aria-label={`Tiến độ ${job.fileName}`} value={job.progress} max={100}>{job.progress}%</progress>}{job.state === 'error' && allowed.includes(job.file.type) && job.file.size > 0 && job.file.size <= 10 * 1024 * 1024 && <button type="button" onClick={() => enqueue(job)}>Thử lại</button>}</li>)}</ul>
-      <ul>{documents.filter(doc => !['deletion_requested', 'purging'].includes(doc.status)).map(doc => <li key={doc.id}><div><strong>{doc.fileName}</strong> · {types[doc.documentType] || doc.documentType} · {doc.sizeBytes} byte · {labels[doc.status] || doc.status}{doc.reviewStatus && doc.reviewStatus !== doc.status && ` · Xét duyệt: ${labels[doc.reviewStatus] || doc.reviewStatus}`}{doc.issuer && ` · ${doc.issuer}`}</div><div className="tutor-credentials__actions">{doc.status !== 'pending_upload' && doc.status !== 'removed' && <button type="button" disabled={removing[doc.id]} onClick={() => view(doc)}>Xem</button>}{doc.canRemove && doc.status !== 'removed' && <>{doc.status !== 'verified' && <label>Thay thế<input type="file" accept="application/pdf,image/png,image/jpeg" disabled={removing[doc.id]} onChange={e => select(e, doc.id)} /></label>}<button type="button" disabled={removing[doc.id]} onClick={() => remove(doc)}>{removing[doc.id] ? 'Đang gửi yêu cầu xóa…' : 'Xóa'}</button></>}</div></li>)}</ul>
-      {!documents.some(doc => !['deletion_requested', 'purging'].includes(doc.status)) && <p>Chưa có tài liệu hiện hành trên trang này.</p>}
-      {documents.some(doc => ['deletion_requested', 'purging'].includes(doc.status)) && <div><h3>Đang xóa</h3><p>Tài liệu không còn được sử dụng hoặc cấp quyền xem mới. Việc xóa vật lý có thể mất hơn 2 giờ để quyền tải lên cũ hết hiệu lực và hoàn tất kiểm tra an toàn; hãy làm mới để kiểm tra.</p><ul>{documents.filter(doc => ['deletion_requested', 'purging'].includes(doc.status)).map(doc => <li key={doc.id}><strong>{doc.fileName}</strong> · {labels[doc.status]}{doc.retryRequired && <> · Cần thử lại <button type="button" disabled={removing[doc.id]} onClick={() => remove(doc)}>{removing[doc.id] ? 'Đang gửi…' : 'Thử lại xóa'}</button></>}</li>)}</ul></div>}
-      <div className="tutor-credentials__actions"><button type="button" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Trang trước</button><span>Trang {page}</span><button type="button" disabled={!meta?.hasMore} onClick={() => setPage(p => p + 1)}>Trang sau</button><button type="button" onClick={load}>Làm mới</button></div>
-    </>}
-  </section>;
+
+  return (
+    <section className="tutor-stitch-card tutor-credentials" aria-labelledby="credentials-title">
+      <div className="tutor-stitch-card__head" style={{ marginBottom: '1rem' }}>
+        <div className="tutor-stitch-card__title-group">
+          <TNMIcon name="credential_upload" size={32} motion="lift" />
+          <div>
+            <h2 id="credentials-title" className="tutor-stitch-card__title">Bằng cấp & chứng chỉ</h2>
+            <p className="tutor-stitch-card__desc">Quản lý hồ sơ năng lực sư phạm và chứng chỉ đã xác thực</p>
+          </div>
+        </div>
+      </div>
+
+      {!enabled ? (
+        <div style={{ padding: '1rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', color: 'var(--on-surface-variant)', fontSize: '0.85rem' }}>
+          <p style={{ margin: 0 }}>Chế độ demo chưa hỗ trợ quản lý hoặc tải tài liệu.</p>
+        </div>
+      ) : (
+        <>
+          <p style={{ fontSize: '0.82rem', color: 'var(--on-surface-variant)', margin: '0 0 1rem' }}>
+            PDF, PNG hoặc JPEG, tối đa 10 MiB mỗi tệp. Tài liệu cần được xét duyệt bởi quản trị viên.
+          </p>
+
+          <div className="tutor-credentials__inputs">
+            <label>
+              Loại tài liệu
+              <select value={type} onChange={e => setType(e.target.value)} className="tutor-stitch-input" style={{ padding: '0.45rem 0.75rem' }}>
+                {Object.entries(types).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Đơn vị cấp (không bắt buộc)
+              <input
+                value={issuer}
+                maxLength={200}
+                onChange={e => setIssuer(e.target.value)}
+                placeholder="Trường ĐH, Viện đào tạo..."
+                className="tutor-stitch-input"
+                style={{ padding: '0.45rem 0.75rem' }}
+              />
+            </label>
+            <label className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ cursor: 'pointer', alignSelf: 'flex-end', marginBottom: '2px' }}>
+              Chọn tệp
+              <input type="file" accept="application/pdf,image/png,image/jpeg" multiple onChange={e => select(e)} style={{ display: 'none' }} />
+            </label>
+          </div>
+
+          {error && <p role="alert" style={{ color: 'var(--error)', fontSize: '0.85rem', fontWeight: 600, margin: '0.5rem 0' }}>{error}</p>}
+
+          {/* Pending upload jobs */}
+          {jobs.length > 0 && (
+            <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.5rem' }}>
+              {jobs.map(job => (
+                <li key={job.key} style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <div>
+                    <strong>{job.fileName}</strong> · {job.sizeBytes} byte —{' '}
+                    <span style={{ color: job.state === 'done' ? 'var(--tertiary)' : job.state === 'error' ? 'var(--error)' : 'var(--primary)' }}>
+                      {job.state === 'done' ? 'Đã gửi xét duyệt' : job.state === 'queued' ? 'Đang chờ' : job.state === 'working' ? 'Đang xử lý' : job.error}
+                    </span>
+                  </div>
+                  {job.state === 'working' && (
+                    <progress aria-label={`Tiến độ ${job.fileName}`} value={job.progress} max={100} style={{ width: '120px' }}>
+                      {job.progress}%
+                    </progress>
+                  )}
+                  {job.state === 'error' && allowed.includes(job.file.type) && job.file.size > 0 && job.file.size <= 10 * 1024 * 1024 && (
+                    <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }} onClick={() => enqueue(job)}>
+                      Thử lại
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* Active documents */}
+          <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.75rem' }}>
+            {documents.filter(doc => !['deletion_requested', 'purging'].includes(doc.status)).map(doc => (
+              <li key={doc.id} style={{ padding: '0.85rem 1rem', borderRadius: 'var(--radius-sm)', background: '#ffffff', border: '1px solid var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div>
+                  <strong style={{ fontSize: '0.9rem' }}>{doc.fileName}</strong> · {types[doc.documentType] || doc.documentType} · {doc.sizeBytes} byte ·{' '}
+                  <span className={`tutor-stitch-badge ${doc.status === 'verified' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`} style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem' }}>
+                    {labels[doc.status] || doc.status}
+                  </span>
+                  {doc.reviewStatus && doc.reviewStatus !== doc.status && ` · Xét duyệt: ${labels[doc.reviewStatus] || doc.reviewStatus}`}
+                  {doc.issuer && ` · ${doc.issuer}`}
+                </div>
+                <div className="tutor-credentials__actions">
+                  {doc.status !== 'pending_upload' && doc.status !== 'removed' && (
+                    <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.3rem 0.75rem', fontSize: '0.8rem' }} disabled={removing[doc.id]} onClick={() => view(doc)}>
+                      Xem
+                    </button>
+                  )}
+                  {doc.canRemove && doc.status !== 'removed' && (
+                    <>
+                      {doc.status !== 'verified' && (
+                        <label className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.3rem 0.75rem', fontSize: '0.8rem', cursor: 'pointer' }}>
+                          Thay thế
+                          <input type="file" accept="application/pdf,image/png,image/jpeg" disabled={removing[doc.id]} onChange={e => select(e, doc.id)} style={{ display: 'none' }} />
+                        </label>
+                      )}
+                      <button type="button" className="tutor-stitch-btn tutor-stitch-btn--danger" style={{ padding: '0.3rem 0.75rem', fontSize: '0.8rem' }} disabled={removing[doc.id]} onClick={() => remove(doc)}>
+                        {removing[doc.id] ? 'Đang gửi yêu cầu xóa…' : 'Xóa'}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {!documents.some(doc => !['deletion_requested', 'purging'].includes(doc.status)) && (
+            <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.85rem' }}>Chưa có tài liệu hiện hành trên trang này.</p>
+          )}
+
+          {/* Purging / Deleting list */}
+          {documents.some(doc => ['deletion_requested', 'purging'].includes(doc.status)) && (
+            <div style={{ marginTop: '1.25rem', padding: '1rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)' }}>
+              <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: 'var(--on-surface)' }}>Đang xóa</h3>
+              <p style={{ margin: '0 0 0.75rem', fontSize: '0.8rem', color: 'var(--on-surface-variant)' }}>
+                Tài liệu không còn được sử dụng hoặc cấp quyền xem mới. Việc xóa vật lý có thể mất hơn 2 giờ để quyền tải lên cũ hết hiệu lực và hoàn tất kiểm tra an toàn; hãy làm mới để kiểm tra.
+              </p>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.5rem' }}>
+                {documents.filter(doc => ['deletion_requested', 'purging'].includes(doc.status)).map(doc => (
+                  <li key={doc.id} style={{ fontSize: '0.82rem' }}>
+                    <strong>{doc.fileName}</strong> · {labels[doc.status]}
+                    {doc.retryRequired && (
+                      <> · Cần thử lại <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }} disabled={removing[doc.id]} onClick={() => remove(doc)}>{removing[doc.id] ? 'Đang gửi…' : 'Thử lại xóa'}</button></>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Pagination & Refresh */}
+          <div className="tutor-credentials__actions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid var(--surface-container-high)' }}>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }} disabled={page === 1} onClick={() => setPage(p => p - 1)}>
+                Trang trước
+              </button>
+              <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }} disabled={!meta?.hasMore} onClick={() => setPage(p => p + 1)}>
+                Trang sau
+              </button>
+            </div>
+            <span style={{ fontSize: '0.8rem', color: 'var(--on-surface-variant)' }}>Trang {page}</span>
+            <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }} onClick={load}>
+              Làm mới
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  );
 }

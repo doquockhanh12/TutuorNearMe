@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { financialError } from '../../api/payments.js';
 import { retryOperation } from '../../api/tutor.js';
@@ -95,11 +96,11 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
   const canSubmit = record && reason.trim().length >= 10 && (!admin || (decision && (event || evidenceIds.length > 0))) && (event || decisions.length > 0 || admin);
 
   return <section className="lesson-section-box" aria-label="Điểm danh, vắng mặt và phản hồi">
-    <h3>Điểm danh & phản hồi vắng mặt</h3>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '0 0 8px' }}><TNMIcon name="dispute_evidence" size={32} /><h3 style={{ margin: 0 }}>Điểm danh & phản hồi vắng mặt</h3></div>
     <p>Quyết định dựa trên hồ sơ của máy chủ. Gửi phản hồi hoặc tải ảnh không tự xác nhận vắng mặt, điểm danh hay thanh toán.</p>
     {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
     {!record ? <p role="status">{error ? 'Chưa tải được hồ sơ xem xét.' : 'Đang tải hồ sơ xem xét…'}</p> : <>
-      <h4>Kết quả xem xét vắng mặt</h4>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '16px 0 8px' }}><TNMIcon name="finance_dispute" size={22} /><h4 style={{ margin: 0 }}>Kết quả xem xét vắng mặt</h4></div>
       {!decisions.length ? <p>Chưa có quyết định xác nhận vắng mặt.</p> : <ul>{decisions.map(row => <li key={row.id}>{decisionLabel(row.decision)} · Lần {row.revision}<p>{row.reason}</p></li>)}</ul>}
       {appeals.length > 0 && <><h4>Phản hồi đã gửi</h4><ul>{appeals.map(row => <li key={row.id}>{row.reason} · {new Date(row.createdAt).toLocaleString('vi-VN')}</li>)}</ul><p>Phản hồi cần được quản trị viên xem xét; không tự ghi đè kết quả.</p></>}
       {role === 'learner' && <div>

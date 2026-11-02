@@ -22,6 +22,7 @@ import ApiPagination from '../../components/ApiPagination.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { DemoDepositDialog, DemoWithdrawalDialog } from '../domain/DemoWalletDialogs.jsx';
 import { learnerWalletMetrics } from './workspaceMetrics.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './wallet.css';
 import './learner-stitch-workspace.css';
 import WalletSandboxPanel from '../wallet/WalletSandboxPanel.jsx';
@@ -91,11 +92,16 @@ export default function LearnerWallet() {
       <main id="main-content" className="learner-container learner-dashboard-main">
         {/* Top Header */}
         <header className="wallet-header">
-          <span className="wallet-kicker">HỆ THỐNG VÍ ĐIỆN TỬ & KÝ QUỸ</span>
-          <h1 className="wallet-title">Ví của tôi</h1>
-          <p className="wallet-subtitle">
-            {isApiMode() ? 'Số dư được xác nhận từ Ledger. Sandbox chỉ dùng TEST MONEY — NO REAL VALUE, không chuyển tiền ngân hàng.' : 'Theo dõi số dư và khoản ký quỹ trong bản demo. Không có giao dịch ngân hàng hoặc tiền thật.'}
-          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <TNMIcon name="wallet_balance" size={56} animated className="wallet-header-icon" />
+            <div>
+              <span className="wallet-kicker">HỆ THỐNG VÍ ĐIỆN TỬ & KÝ QUỸ</span>
+              <h1 className="wallet-title">Ví của tôi</h1>
+              <p className="wallet-subtitle">
+                {isApiMode() ? 'Số dư được xác nhận từ Ledger. Sandbox chỉ dùng TEST MONEY — NO REAL VALUE, không chuyển tiền ngân hàng.' : 'Theo dõi số dư và khoản ký quỹ trong bản demo. Không có giao dịch ngân hàng hoặc tiền thật.'}
+              </p>
+            </div>
+          </div>
         </header>
 
         {/* Balance Cards */}
@@ -108,7 +114,7 @@ export default function LearnerWallet() {
                   <Wallet size={18} /> Số dư khả dụng
                 </span>
                 <div className="wallet-card-icon-wrap">
-                  <Wallet size={24} />
+                  <TNMIcon name="wallet_balance" size={38} />
                 </div>
               </div>
               <div className="wallet-card-amount">
@@ -126,7 +132,7 @@ export default function LearnerWallet() {
                 title={isApiMode() ? 'Nạp tiền thử nghiệm trên Staging' : undefined}
                 onClick={() => isApiMode()?setApiAction('deposit'):setIsQrModalOpen(true)}
               >
-                <Wallet size={18} /> {isApiMode()?'Nạp tiền sandbox':'Nạp tiền demo'}
+                <TNMIcon name="wallet_deposit" size={18} /> {isApiMode()?'Nạp tiền sandbox':'Nạp tiền demo'}
               </button>
               {isApiMode() ? <Link className="wallet-btn-deposit" to="/requests">Xác nhận học phí trong yêu cầu học</Link> : <button type="button" className="wallet-btn-deposit" disabled={(wallet.availableBalance || 0) <= 0} onClick={() => setIsWithdrawModalOpen(true)}><ArrowUpRight size={18}/> Rút tiền demo</button>}
             </div>
@@ -140,7 +146,7 @@ export default function LearnerWallet() {
                   <ShieldCheck size={18} /> Tiền đang tạm giữ Ký quỹ (Escrow)
                 </span>
                 <div className="wallet-card-icon-wrap">
-                  <Lock size={24} />
+                  <TNMIcon name="escrow_held" size={38} />
                 </div>
               </div>
               <div className="wallet-card-amount">
@@ -154,10 +160,10 @@ export default function LearnerWallet() {
               </p>
             </div>
           </div>
-          <div className="wallet-card wallet-card--month"><div className="wallet-card-label"><CalendarDays size={18} /> Ký quỹ tạo trong tháng</div><div className="wallet-card-amount">{isApiMode() ? 'Chưa được API hỗ trợ' : `${monthHeld.toLocaleString('vi-VN')} đ`}</div><p className="wallet-card-desc">Tổng khoản giữ chỗ phát sinh từ lịch sử demo tháng này; gồm cả khoản có thể đã hoàn hoặc giải ngân.</p><span className="stitch-status">Thống kê local</span></div>
+          <div className="wallet-card wallet-card--month"><div className="wallet-card-head"><span className="wallet-card-label"><CalendarDays size={18} /> Ký quỹ tạo trong tháng</span><div className="wallet-card-icon-wrap" style={{ background: '#fef3c7' }}><TNMIcon name="receipt_invoice" size={36} /></div></div><div className="wallet-card-amount">{isApiMode() ? 'Chưa được API hỗ trợ' : `${monthHeld.toLocaleString('vi-VN')} đ`}</div><p className="wallet-card-desc">Tổng khoản giữ chỗ phát sinh từ lịch sử demo tháng này; gồm cả khoản có thể đã hoàn hoặc giải ngân.</p><span className="stitch-status">Thống kê local</span></div>
         </div>
 
-        <section className="stitch-panel stitch-wallet-policy"><ShieldCheck size={28} /><div><h2>Chính sách tài chính minh bạch</h2><p>{isApiMode() ? 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Xem khoản giữ và lịch sử từ máy chủ; xác nhận học phí trong yêu cầu học hoặc khi chọn gia sư.' : 'Người dùng chủ động nạp/rút số dư khả dụng không cần Admin duyệt; ký quỹ không được rút. Admin chỉ giải quyết tranh chấp. Tất cả giao dịch DEMO không có giá trị tiền thật.'}</p></div></section>
+        <section className="stitch-panel stitch-wallet-policy"><TNMIcon name="secure_payment" size={52} /><div><h2>Chính sách tài chính minh bạch</h2><p>{isApiMode() ? 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Xem khoản giữ và lịch sử từ máy chủ; xác nhận học phí trong yêu cầu học hoặc khi chọn gia sư.' : 'Người dùng chủ động nạp/rút số dư khả dụng không cần Admin duyệt; ký quỹ không được rút. Admin chỉ giải quyết tranh chấp. Tất cả giao dịch DEMO không có giá trị tiền thật.'}</p></div></section>
         <section className="stitch-panel stitch-wallet-chart"><h2>{isApiMode() ? 'Các khoản nạp posted theo tháng' : 'Nạp ví demo theo tháng'}</h2><p>{isApiMode() ? 'Chỉ tính giao dịch posted do API trả về; không tạo nạp tiền qua giao diện này.' : 'Thống kê từ lịch sử local của tài khoản này. Tháng không có giao dịch hiển thị 0đ.'}</p><div className="stitch-chart-bars">{depositMonths.map(month => <div key={month.label}><strong title={`${month.amount.toLocaleString('vi-VN')}đ`} aria-label={`${month.amount.toLocaleString('vi-VN')} đồng`}>{new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(month.amount)}đ</strong><div className="stitch-chart-track"><span style={{ height: `${(isApiMode() ? incomeChartRatio(month.amount, maximumDeposit) : month.amount / maximumDeposit) * 100}%` }} /></div><small>{month.label}</small></div>)}</div>{isApiMode() && !wallet.incomeSummary && <p role="status">Chưa có thống kê từ máy chủ.</p>}</section>
         {/* Transaction History Ledger */}
         <section className="wallet-ledger-section">
@@ -203,7 +209,7 @@ export default function LearnerWallet() {
           <div className="wallet-table-wrap" tabIndex={filteredLedger.length ? 0 : undefined} role={filteredLedger.length ? 'region' : undefined} aria-label={filteredLedger.length ? 'Lịch sử giao dịch demo, cuộn ngang' : undefined} aria-describedby={filteredLedger.length ? 'wallet-scroll-hint' : undefined}>
             {filteredLedger.length === 0 ? (
               <div className="wallet-empty-state">
-                <Info size={32} />
+                <TNMIcon name="empty_wallet" size={80} animated />
                 <p>Chưa có giao dịch nào trong danh mục này.</p>
               </div>
             ) : (
@@ -254,8 +260,8 @@ export default function LearnerWallet() {
                             </span>
                           )}
                           {tx.type.includes('refund') && (
-                            <span style={{ color: 'var(--status-info)', fontWeight: 700 }}>
-                              <ArrowDownLeft size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> Hoàn tiền
+                            <span style={{ color: 'var(--status-info)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <TNMIcon name="tuition_refund" confirmed={true} size={16} /> Hoàn tiền
                             </span>
                           )}
                           {!tx.type.includes('deposit') && !tx.type.includes('escrow_hold') && !tx.type.includes('refund') && tx.type !== 'wallet_withdrawal' && tx.type !== 'payout_hold' && (

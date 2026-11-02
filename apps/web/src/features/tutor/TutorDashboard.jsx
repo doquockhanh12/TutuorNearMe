@@ -37,6 +37,7 @@ import { timeLabel } from '../../data/tutorSchedule.js';
 import { isApiMode } from '../../api/mode.js';
 import { incomeChartRatio } from '../../api/income.js';
 import { tutorMoney } from '../../api/tutor.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorHeader from './TutorHeader.jsx';
@@ -55,7 +56,7 @@ function DashboardRequests({ requests, onDecision, pending, scheduling }) {
       <div className="tutor-stitch-card__head">
         <div className="tutor-stitch-card__title-group">
           <div className="tutor-stitch-card__icon-wrap">
-            <UserRound size={20} />
+            <TNMIcon name="applications" size={24} />
           </div>
           <div>
             <h2 id="requests-title" className="tutor-stitch-card__title">
@@ -125,7 +126,7 @@ function DashboardRequests({ requests, onDecision, pending, scheduling }) {
                     </Button>
                     <Button
                       size="sm"
-                      disabled={scheduling?.requestId === request.id || isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
+                      disabled={scheduling?.requestId === request.id || (isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus))}
                       title={isApiMode() && request.funding?.fundingStatus !== 'reserved' ? 'Người học cần giữ toàn bộ học phí trước khi gia sư nhận.' : undefined}
                       onClick={() => onDecision(request.id, 'accepted')}
                       style={{ borderRadius: 'var(--radius-full)' }}
@@ -145,6 +146,12 @@ function DashboardRequests({ requests, onDecision, pending, scheduling }) {
             </div>
           </article>
         ))}
+        {!requests.length && (
+          <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md)' }}>
+            <TNMIcon name="no_applications" size={48} style={{ margin: '0 auto 0.5rem' }} />
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--on-surface-variant)' }}>Bạn đã phản hồi tất cả yêu cầu học mới.</p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -169,7 +176,8 @@ export default function TutorDashboard() {
   const [scheduling, setScheduling] = useState(null);
   const [activeScheduleTab, setActiveScheduleTab] = useState('today');
   const nextLesson = lessons.filter(item => item.status === 'confirmed' && new Date(item.endsAt || `${item.date}T23:59:59`) > new Date()).sort((a,b) => `${a.date}:${a.start}`.localeCompare(`${b.date}:${b.start}`))[0];
-  const scheduleDate = new Date(); scheduleDate.setDate(scheduleDate.getDate() + (activeScheduleTab === 'tomorrow' ? 1 : 0));
+  const scheduleDate = new Date();
+  scheduleDate.setDate(scheduleDate.getDate() + (activeScheduleTab === 'tomorrow' ? 1 : 0));
   const scheduleKey = `${scheduleDate.getFullYear()}-${String(scheduleDate.getMonth()+1).padStart(2,'0')}-${String(scheduleDate.getDate()).padStart(2,'0')}`;
 
   // Interactive to-do micro-state
@@ -226,11 +234,13 @@ export default function TutorDashboard() {
   return (
     <div className="tutor-stitch">
       {/* Mobile Sidebar Drawer */}
-      {sidebarOpen && <TutorSidebar
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        pendingCount={pending}
-      />}
+      {sidebarOpen && (
+        <TutorSidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          pendingCount={pending}
+        />
+      )}
 
       {sidebarOpen && (
         <button
@@ -257,7 +267,10 @@ export default function TutorDashboard() {
         <div className="tutor-stitch-page-head">
           <div className="tutor-stitch-page-head__title-group">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <h1>Bàn làm việc của bạn</h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <TNMIcon name="tutor_dashboard" size={36} />
+                <h1>Bàn làm việc của bạn</h1>
+              </div>
               <h2 className="sr-only">Xin chào, {profile?.name || user?.fullName || 'Trần Gia Bảo'}</h2>
               <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ padding: '0.35rem 0.75rem' }}>
                 <Award size={14} /> Không gian gia sư · {isApiMode() ? 'Local' : 'Demo'}
@@ -293,7 +306,7 @@ export default function TutorDashboard() {
                   Tháng {income?.currentMonth?.key ? `${income.currentMonth.key.slice(5)}/${income.currentMonth.key.slice(0, 4)}` : '10/2026'}
                 </span>
                 <div className="tutor-stitch-kpi-card__icon" style={{ background: 'var(--surface-container)', color: 'var(--primary)' }}>
-                  <DollarSign size={18} />
+                  <TNMIcon name="earnings_wallet" size={24} />
                 </div>
               </div>
               <div className="tutor-stitch-kpi-card__value">
@@ -321,7 +334,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-kpi-card__top">
                 <span className="tutor-stitch-kpi-card__label">Buổi học đang phụ trách</span>
                 <div className="tutor-stitch-kpi-card__icon" style={{ background: 'var(--surface-container-high)', color: 'var(--primary)' }}>
-                  <GraduationCap size={18} />
+                  <TNMIcon name="schedule" size={24} />
                 </div>
               </div>
               <div className="tutor-stitch-kpi-card__value">
@@ -344,7 +357,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-kpi-card__top">
                 <span className="tutor-stitch-kpi-card__label">Đánh giá trung bình</span>
                 <div className="tutor-stitch-kpi-card__icon" style={{ background: 'var(--secondary-fixed)', color: 'var(--secondary)' }}>
-                  <Star size={18} fill="currentColor" />
+                  <TNMIcon name="trophy_reward" size={24} />
                 </div>
               </div>
               <div className="tutor-stitch-kpi-card__value">
@@ -369,7 +382,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-kpi-card__top">
                 <span className="tutor-stitch-kpi-card__label">Tỷ lệ hoàn thành buổi</span>
                 <div className="tutor-stitch-kpi-card__icon" style={{ background: 'var(--surface-container-highest)', color: 'var(--tertiary)' }}>
-                  <CheckCircle2 size={18} />
+                  <TNMIcon name="progress_growth" size={24} />
                 </div>
               </div>
               <div className="tutor-stitch-kpi-card__value" style={{ color: 'var(--tertiary)' }}>
@@ -396,7 +409,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-urgent-banner__inner">
                 <div className="tutor-stitch-urgent-banner__body">
                   <div className="tutor-stitch-urgent-banner__icon">
-                    <Clock size={24} />
+                    <TNMIcon name="classroom_lesson" size={28} />
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
@@ -434,7 +447,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-card__head">
                 <div className="tutor-stitch-card__title-group">
                   <div className="tutor-stitch-card__icon-wrap">
-                    <GraduationCap size={20} />
+                    <TNMIcon name="offerings" size={24} />
                   </div>
                   <div>
                     <h2 className="tutor-stitch-card__title">Tiến Độ Các Lớp Giảng Dạy</h2>
@@ -556,7 +569,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-card__head">
                 <div className="tutor-stitch-card__title-group">
                   <div className="tutor-stitch-card__icon-wrap">
-                    <CalendarCheck2 size={20} />
+                    <TNMIcon name="schedule" size={24} />
                   </div>
                   <div>
                     <h2 className="tutor-stitch-card__title">Thời Khóa Biểu Hôm Nay & Ngày Mai</h2>
@@ -604,7 +617,28 @@ export default function TutorDashboard() {
                 </div>
               </div>
 
-              {isApiMode() ? <div className="tutor-stitch-schedule-list">{lessons.filter(lesson => lesson.date === scheduleKey).map(lesson => <div className="tutor-stitch-schedule-item" key={lesson.id}><div className="tutor-stitch-time-tag"><strong>{timeLabel(lesson.start)}</strong></div><div><strong>{lesson.subject}</strong><p>{lesson.learner} · {lesson.format}</p></div><Link to={`/tutor/classes/${lesson.requestId || lesson.id}`}>Chi tiết</Link></div>)}{!lessons.some(lesson => lesson.date === scheduleKey) && <p>Chưa có buổi dạy trong ngày này.</p>}</div> : activeScheduleTab === 'today' ? (
+              {isApiMode() ? (
+                <div className="tutor-stitch-schedule-list">
+                  {lessons.filter(lesson => lesson.date === scheduleKey).map(lesson => (
+                    <div className="tutor-stitch-schedule-item" key={lesson.id}>
+                      <div className="tutor-stitch-time-tag">
+                        <strong>{timeLabel(lesson.start)}</strong>
+                      </div>
+                      <div>
+                        <strong>{lesson.subject}</strong>
+                        <p>{lesson.learner} · {lesson.format}</p>
+                      </div>
+                      <Link to={`/tutor/classes/${lesson.requestId || lesson.id}`}>Chi tiết</Link>
+                    </div>
+                  ))}
+                  {!lessons.some(lesson => lesson.date === scheduleKey) && (
+                    <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--on-surface-variant)' }}>
+                      <TNMIcon name="empty_classes" size={48} style={{ margin: '0 auto 0.5rem' }} />
+                      <p>Chưa có buổi dạy trong ngày này.</p>
+                    </div>
+                  )}
+                </div>
+              ) : activeScheduleTab === 'today' ? (
                 <div>
                   {/* Schedule Item 1 */}
                   <div className="tutor-stitch-schedule-item">
@@ -682,7 +716,7 @@ export default function TutorDashboard() {
               <div className="tutor-stitch-card__head">
                 <div className="tutor-stitch-card__title-group">
                   <div className="tutor-stitch-card__icon-wrap">
-                    <ListTodo size={20} />
+                    <TNMIcon name="checklist" size={24} />
                   </div>
                   <div>
                     <h2 className="tutor-stitch-card__title">Việc Cần Làm Hôm Nay</h2>
@@ -722,11 +756,18 @@ export default function TutorDashboard() {
               scheduling={scheduling}
               pending={pending}
               requests={requests}
-              onDecision={async (id, status) => { const result = await decide(id, status); if (typeof result === 'string') setError(result); else { setError(''); setScheduling(result); } }}
+              onDecision={async (id, status) => {
+                const result = await decide(id, status);
+                if (typeof result === 'string') setError(result);
+                else {
+                  setError('');
+                  setScheduling(result);
+                }
+              }}
             />
 
             {scheduling && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
-        {error && <p role="alert" style={{ color: 'var(--error)', marginTop: '0.5rem' }}>{error}</p>}
+            {error && <p role="alert" style={{ color: 'var(--error)', marginTop: '0.5rem' }}>{error}</p>}
           </div>
 
           {/* ================= RIGHT COLUMN: SIDEBAR WIDGETS (4 COLS) ================= */}
@@ -783,8 +824,8 @@ export default function TutorDashboard() {
             <div className="tutor-stitch-widget">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--secondary-fixed)', color: 'var(--secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <DollarSign size={18} />
+                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--surface-container-high)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <TNMIcon name="earnings_wallet" size={20} />
                   </div>
                   <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>Ví Thu Nhập Nhanh</h3>
                 </div>
@@ -818,7 +859,9 @@ export default function TutorDashboard() {
             <div className="tutor-stitch-widget" style={{ border: '2px solid rgba(79, 70, 229, 0.25)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
                 <div>
-                  <h3 style={{ margin: '0 0 2px', fontSize: '1.05rem', fontWeight: 700 }}>Yêu Cầu Đặt Lớp Mới</h3>
+                  <h3 style={{ margin: '0 0 2px', fontSize: '1.05rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <TNMIcon name="applications" size={18} /> Yêu Cầu Đặt Lớp Mới
+                  </h3>
                   <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--secondary)' }}>
                     {pending} yêu cầu đang chờ phản hồi
                   </span>
@@ -827,13 +870,15 @@ export default function TutorDashboard() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                {requests.slice(0, 2).map((request) => <Link key={request.id} to={`/tutor/requests/${request.id}`} style={{ padding: '0.75rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)', fontSize: '0.82rem', textDecoration: 'none', color: 'inherit' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '.5rem', flexWrap: 'wrap', fontWeight: 700, marginBottom: '2px' }}>
-                    <span>{request.subject}</span>
-                    <span style={{ color: 'var(--tertiary)' }}>{isApiMode() ? `${tutorMoney(request.feePerSessionMinor)}/buổi` : Number.isFinite(request.sessionFee) ? `${formatFee(request.sessionFee)}/buổi` : 'Chưa có học phí'}</span>
-                  </div>
-                  <p style={{ margin: 0, color: 'var(--on-surface-variant)', fontSize: '0.78rem' }}>{request.learner}</p>
-                </Link>)}
+                {requests.slice(0, 2).map((request) => (
+                  <Link key={request.id} to={`/tutor/requests/${request.id}`} style={{ padding: '0.75rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)', fontSize: '0.82rem', textDecoration: 'none', color: 'inherit' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '.5rem', flexWrap: 'wrap', fontWeight: 700, marginBottom: '2px' }}>
+                      <span>{request.subject}</span>
+                      <span style={{ color: 'var(--tertiary)' }}>{isApiMode() ? `${tutorMoney(request.feePerSessionMinor)}/buổi` : Number.isFinite(request.sessionFee) ? `${formatFee(request.sessionFee)}/buổi` : 'Chưa có học phí'}</span>
+                    </div>
+                    <p style={{ margin: 0, color: 'var(--on-surface-variant)', fontSize: '0.78rem' }}>{request.learner}</p>
+                  </Link>
+                ))}
                 {!requests.length && <p className="tutor-stitch-card__desc">Bạn đã phản hồi tất cả yêu cầu.</p>}
               </div>
 

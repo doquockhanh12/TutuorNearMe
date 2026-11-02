@@ -570,7 +570,9 @@
 
   padding: var(--space-4);
 
-  background: #18213b66;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .schedule-confirm {

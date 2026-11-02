@@ -10,13 +10,4 @@ export function PublicTutorCard({ tutor, saved, onSave, onOpen, to, featured = f
   </article>;
 }
 
-const pins = [
-  { id: 0, left: '30%', top: '30%' }, { id: 1, left: '68%', top: '27%' }, { id: 2, left: '57%', top: '68%' }, { id: 3, left: '22%', top: '70%' },
-];
-export function MapPreview({ tutors, onOpen }) {
-  const [selected, setSelected] = useState(0);
-  const tutor = tutors[selected];
-  return <div className="public-map" aria-label="Bản đồ khu vực minh họa"><div className="public-map__road public-map__road--a"/><div className="public-map__road public-map__road--b"/><div className="public-map__road public-map__road--c"/><div className="public-map__park"/><span className="public-map__area public-map__area--a">BÌNH THẠNH</span><span className="public-map__area public-map__area--b">THỦ ĐỨC</span><span className="public-map__area public-map__area--c">QUẬN 3</span>{pins.map((pin) => <button type="button" key={pin.id} style={{ left: pin.left, top: pin.top }} className={`public-map__pin ${selected === pin.id ? 'is-active' : ''}`} aria-label={`Xem gia sư ${tutors[pin.id].name}`} onClick={() => setSelected(pin.id)}><MapPin size={21} fill="currentColor"/></button>)}<div className="public-map__tooltip"><span className="public-map__tooltip-avatar">{tutor.initials}</span><div><strong>{tutor.name}</strong><small>{tutor.subject} · {tutor.area}</small></div><button type="button" onClick={() => onOpen(tutor)} aria-label={`Xem hồ sơ ${tutor.name}`}><ArrowRight size={17}/></button></div><span className="public-map__notice">Khu vực minh họa · Không hiển thị địa chỉ chính xác</span></div>;
-}
-
 export function DemoLink({ to, children, className = '' }) { return <AuthLink className={`public-btn ${className}`} to={to}>{children} <ArrowRight size={17}/></AuthLink>; }

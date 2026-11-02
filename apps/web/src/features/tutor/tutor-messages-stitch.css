@@ -25,8 +25,8 @@
 .tutor-messages-stitch .btn-send-offer-action { background: var(--surface-container); color: var(--primary); border-radius: 12px; }
 .tutor-messages-stitch .chat-messages-stream { padding: 20px 16px; }
 .tutor-messages-stitch .chat-bubble-row { min-width: 0; }
-.tutor-messages-stitch .chat-bubble { border-radius: 18px; padding: 14px 16px; max-width: 85%; font-size: 13px; background: white; overflow-wrap: anywhere; }
-.tutor-messages-stitch .chat-bubble-row.mine .chat-bubble { background: var(--primary); color: white; }
+.tutor-messages-stitch .chat-bubble { border-radius: 18px; padding: 14px 16px; max-width: 85%; font-size: 13px; background: white; overflow-wrap: anywhere; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.tutor-messages-stitch .chat-bubble-row.mine .chat-bubble { background: var(--primary); color: white; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
 .tutor-messages-stitch .chat-bubble-row.mine .chat-bubble__time { color: #e2dfff; }
 .tutor-messages-stitch .chat-input-area { background: white; border: 0; padding: 14px 16px; }
 .tutor-messages-stitch .chat-input-form { min-width: 0; padding: 4px; background: var(--surface-container-low); border: 0; border-radius: 999px; }

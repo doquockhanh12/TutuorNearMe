@@ -1,42 +1,122 @@
-/* No global selectors; these rules apply only to TNMIcon. */
-.tnm-icon{
- --tnm-icon-size:64px;display:inline-flex;flex:0 0 auto;
- width:var(--tnm-icon-size);height:var(--tnm-icon-size);
- align-items:center;justify-content:center;vertical-align:middle;
- color:var(--lt-primary,#F16F75);line-height:0;
+/**
+ * TutorNearMe — Coral Bloom 3D Icon Animations & Depth Styles
+ * Dimensional layered drop shadows, tactile hover states, and WCAG reduced-motion conformance.
+ * Scoped exclusively to TNMIcon component visuals.
+ */
+
+.tnm-icon {
+  --tnm-icon-size: 64px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--tnm-icon-size);
+  height: var(--tnm-icon-size);
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  color: var(--coral-500, #f26457);
+  line-height: 0;
+  position: relative;
 }
-.tnm-icon__visual{
- display:flex;width:100%;height:100%;align-items:center;justify-content:center;
- transform-origin:50% 70%;
- transition:transform 200ms ease,filter 200ms ease;
+
+.tnm-icon__visual {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 75%;
+  transition: transform var(--motion-fast, 180ms ease), filter var(--motion-fast, 180ms ease);
 }
-.tnm-icon__visual img{
- width:100%;height:100%;object-fit:contain;pointer-events:none;
+
+.tnm-icon__visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(24, 38, 79, 0.12)) drop-shadow(0 1px 3px rgba(24, 38, 79, 0.06));
+  transition: filter var(--motion-fast, 180ms ease);
 }
+
+/* Hover & Focus Depth Lift */
+.tnm-icon:hover .tnm-icon__visual img,
+.tnm-icon:focus-visible .tnm-icon__visual img {
+  filter: drop-shadow(0 10px 22px rgba(24, 38, 79, 0.18)) drop-shadow(0 2px 6px rgba(242, 100, 87, 0.15));
+}
+
+/* Motion Mode: Lift (Default interactive hover) */
 .tnm-icon[data-motion="lift"]:hover .tnm-icon__visual,
-.tnm-icon[data-motion="lift"]:focus-visible .tnm-icon__visual{
- transform:translateY(-4px) scale(1.03);
+.tnm-icon[data-motion="lift"]:focus-visible .tnm-icon__visual {
+  transform: translateY(-5px) scale(1.04);
 }
+
+/* Motion Mode: Float (Looping 3D bobbing motion) */
+.tnm-icon[data-motion="float"] .tnm-icon__visual {
+  animation: tnm-soft-float 2.4s ease-in-out infinite alternate;
+}
+
 .tnm-icon[data-motion="float"]:hover .tnm-icon__visual,
-.tnm-icon[data-motion="float"]:focus-visible .tnm-icon__visual{
- animation:tnm-soft-float 1.25s ease-in-out infinite alternate;
+.tnm-icon[data-motion="float"]:focus-visible .tnm-icon__visual {
+  animation-duration: 1.4s;
 }
+
+/* Motion Mode: Pulse (Spring celebration bounce) */
 .tnm-icon[data-motion="pulse"]:hover .tnm-icon__visual,
-.tnm-icon[data-motion="pulse"]:focus-visible .tnm-icon__visual{
- animation:tnm-soft-pulse 750ms ease-in-out 1;
+.tnm-icon[data-motion="pulse"]:focus-visible .tnm-icon__visual {
+  animation: tnm-soft-pulse 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 1;
 }
-@keyframes tnm-soft-float{
- from{transform:translateY(0) rotate(-2deg)}
- to{transform:translateY(-6px) rotate(2deg)}
+
+/* Motion Mode: Gentle (Subtle ambient breathing for hero illustrations) */
+.tnm-icon[data-motion="gentle"] .tnm-icon__visual {
+  animation: tnm-gentle-breathe 3.2s ease-in-out infinite alternate;
 }
-@keyframes tnm-soft-pulse{
- 0%,100%{transform:scale(1)}50%{transform:scale(1.07)}
+
+@keyframes tnm-soft-float {
+  0% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
 }
-@media(prefers-reduced-motion:reduce){
- .tnm-icon__visual{transition:none}
- .tnm-icon[data-motion] .tnm-icon__visual,
- .tnm-icon[data-motion]:hover .tnm-icon__visual,
- .tnm-icon[data-motion]:focus-visible .tnm-icon__visual{
-  animation:none;transform:none
- }
+
+@keyframes tnm-soft-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.09) translateY(-3px);
+  }
+  70% {
+    transform: scale(0.97) translateY(1px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes tnm-gentle-breathe {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1.03) translateY(-2px);
+  }
+}
+
+/* =====================================================================
+ * Reduced Motion Conformance
+ * ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .tnm-icon__visual {
+    transition: none !important;
+  }
+  .tnm-icon__visual img {
+    transition: none !important;
+  }
+  .tnm-icon[data-motion] .tnm-icon__visual,
+  .tnm-icon[data-motion]:hover .tnm-icon__visual,
+  .tnm-icon[data-motion]:focus-visible .tnm-icon__visual {
+    animation: none !important;
+    transform: none !important;
+  }
 }

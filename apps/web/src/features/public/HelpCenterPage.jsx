@@ -3,28 +3,22 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   HelpCircle,
   Shield,
-  ShieldAlert,
-  DollarSign,
-  AlertTriangle,
-  PhoneCall,
   Search,
   ChevronDown,
   ChevronUp,
-  FileCheck,
-  CheckCircle2,
-  Lock,
-  ArrowRight,
 } from 'lucide-react';
 import Brand from '../../components/Brand.jsx';
 import Button from '../../components/Button.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './help.css';
 
 const FAQ_SECTIONS = [
   {
     id: 'escrow',
-    title: '🛡️ Chính sách Bảo hiểm Hoàn tiền 100% & Ký quỹ Escrow',
+    icon: 'secure_payment',
+    title: 'Chính sách Bảo hiểm Hoàn tiền 100% & Ký quỹ Escrow',
     description: 'Bảo vệ toàn diện học phí của phụ huynh và học viên khỏi rủi ro.',
     items: [
       {
@@ -43,7 +37,8 @@ const FAQ_SECTIONS = [
   },
   {
     id: 'anti-scam',
-    title: '⚠️ Cảnh báo An toàn & Phòng chống Bẫy Lừa đảo Đa cấp',
+    icon: 'report_issue',
+    title: 'Cảnh báo An toàn & Phòng chống Bẫy Lừa đảo Đa cấp',
     description: 'Tuyệt đối không giao dịch ngoài sàn để được bảo hiểm quyền lợi tối đa.',
     items: [
       {
@@ -62,7 +57,8 @@ const FAQ_SECTIONS = [
   },
   {
     id: 'safety',
-    title: '🚨 Lá chắn An toàn Gia sư Sinh viên khi Dạy tại Nhà',
+    icon: 'trusted_support',
+    title: 'Lá chắn An toàn Gia sư Sinh viên khi Dạy tại Nhà',
     description: 'Bảo vệ an toàn thân thể và phòng tránh rủi ro bắt cóc, quấy rối, tống tiền.',
     items: [
       {
@@ -77,7 +73,8 @@ const FAQ_SECTIONS = [
   },
   {
     id: 'wallet',
-    title: '💳 Ví điện tử, Quét VietQR Napas & Rút tiền Thù lao',
+    icon: 'earnings_wallet',
+    title: 'Ví điện tử, Quét VietQR Napas & Rút tiền Thù lao',
     description: 'Người dùng chủ động nạp/rút số dư ví khả dụng; Admin chỉ xử lý tranh chấp tiền.',
     items: [
       {
@@ -93,9 +90,21 @@ const FAQ_SECTIONS = [
 ];
 
 export default function HelpCenterPage() {
-  const navigate=useNavigate();const {user}=useDemoAuth();const {openSupportConversation}=useDemoDomain();
-  const [feedback,setFeedback]=useState('');
-  function support(){if(!user){navigate('/login?redirect=/help');return;}const result=openSupportConversation();if(result.error)setFeedback(result.error);else navigate(`/messages?thread=${encodeURIComponent(result.threadId)}`);}
+  const navigate = useNavigate();
+  const { user } = useDemoAuth();
+  const { openSupportConversation } = useDemoDomain();
+  const [feedback, setFeedback] = useState('');
+
+  function support() {
+    if (!user) {
+      navigate('/login?redirect=/help');
+      return;
+    }
+    const result = openSupportConversation();
+    if (result.error) setFeedback(result.error);
+    else navigate(`/messages?thread=${encodeURIComponent(result.threadId)}`);
+  }
+
   const [search, setSearch] = useState('');
   const [openItems, setOpenItems] = useState({ 'escrow-0': true, 'anti-scam-0': true });
 
@@ -113,158 +122,108 @@ export default function HelpCenterPage() {
   }).filter((sec) => sec.items.length > 0);
 
   return (
-    <div className="help-center" style={{ minHeight: '100vh', background: 'var(--color-canvas)', color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
+    <div className="help-center">
       {/* Top Navbar */}
-      <header style={{ background: '#FFF', borderBottom: '1px solid #E2E8F0', padding: '1rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <header className="help-header">
         <Brand />
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <Link to="/" style={{ color: '#475569', textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem' }}>
+        <div className="help-header__links">
+          <Link to="/" className="help-nav-link">
             Trang chủ
           </Link>
-          <Link to="/login" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 700, fontSize: '0.9rem' }}>
+          <Link to="/login" className="help-nav-link help-nav-link--primary">
             Đăng nhập
           </Link>
         </div>
       </header>
 
       {/* Hero Banner */}
-      <section style={{ background: 'linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)', color: '#FFF', padding: '4rem 1.5rem', textAlign: 'center' }}>
-        <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.15)', padding: '0.4rem 1rem', borderRadius: '9999px', fontSize: '0.85rem', fontWeight: 700, marginBottom: '1.25rem', backdropFilter: 'blur(8px)' }}>
+      <section className="help-hero">
+        <div className="help-hero__wrap">
+          <div className="help-hero__badge">
             <Shield size={16} /> HỆ SINH THÁI NIỀM TIN & AN TOÀN HAI CHIỀU
           </div>
-          <h1 style={{ fontSize: '2.5rem', fontWeight: 800, margin: '0 0 1rem 0', lineHeight: 1.25 }}>
-            Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng
-          </h1>
-          <p style={{ fontSize: '1.1rem', opacity: 0.9, lineHeight: 1.6, margin: '0 0 2rem 0' }}>
+          <h1>Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng</h1>
+          <p>
             Hướng dẫn luồng ký quỹ, hoàn tiền và an toàn trong prototype. Mọi giao dịch, SOS và hỗ trợ đều là mô phỏng trong trình duyệt.
           </p>
 
-          <div style={{ position: 'relative', maxWidth: '580px', margin: '0 auto' }}>
-            <Search size={20} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} />
+          <div className="help-search-box">
+            <Search size={20} className="help-search-icon" />
             <input
               aria-label="Tìm kiếm trợ giúp"
               type="text"
               placeholder="Tìm kiếm câu hỏi, chính sách hoàn tiền, an toàn gia sư..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '1rem 1rem 1rem 3.25rem',
-                borderRadius: '12px',
-                border: 'none',
-                fontSize: '1rem',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-                outline: 'none',
-              }}
             />
           </div>
         </div>
       </section>
 
-      {/* Quick Hotline & Policy Bar */}
-      <section style={{ maxWidth: '1000px', margin: '-2rem auto 3rem auto', padding: '0 1rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
-          <div style={{ background: '#FFF', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.04)', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10B981', flexShrink: 0 }}>
-              <Lock size={24} />
+      {/* Quick Policy Feature Cards */}
+      <section className="help-quick-cards">
+        <div className="help-quick-grid">
+          <div className="help-feature-card">
+            <div className="help-feature-card__icon">
+              <TNMIcon name="secure_payment" size={44} animated />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Hoàn tiền 100% vì Sự cố</h3>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: '#64748B' }}>
-                Két Escrow tạm giữ tiền cho đến khi buổi học hoàn tất tốt đẹp.
-              </p>
+              <h3>Hoàn tiền 100% vì Sự cố</h3>
+              <p>Két Escrow tạm giữ tiền cho đến khi buổi học hoàn tất tốt đẹp.</p>
             </div>
           </div>
 
-          <div style={{ background: '#FFF', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.04)', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706', flexShrink: 0 }}>
-              <AlertTriangle size={24} />
+          <div className="help-feature-card">
+            <div className="help-feature-card__icon">
+              <TNMIcon name="report_issue" size={44} animated />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Miễn phí Nhận lớp cho Gia sư</h3>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: '#64748B' }}>
-                Không đóng tiền cọc, bài trừ triệt để bẫy lừa đảo đa cấp.
-              </p>
+              <h3>Miễn phí Nhận lớp cho Gia sư</h3>
+              <p>Không đóng tiền cọc, bài trừ triệt để bẫy lừa đảo đa cấp.</p>
             </div>
           </div>
 
-          <div style={{ background: '#FFF', borderRadius: '16px', padding: '1.5rem', border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.04)', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
-              <PhoneCall size={24} />
+          <div className="help-feature-card help-feature-card--alert">
+            <div className="help-feature-card__icon">
+              <TNMIcon name="trusted_support" size={44} animated />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Khi có nguy hiểm thật</h3>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: '#DC2626', fontWeight: 700 }}>
-                Chủ động gọi Cảnh sát 113. Prototype không tự gọi.
-              </p>
+              <h3>Khi có nguy hiểm thật</h3>
+              <p>Chủ động gọi Cảnh sát 113. Prototype không tự gọi.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* FAQ Sections */}
-      <main style={{ maxWidth: '900px', margin: '0 auto 5rem auto', padding: '0 1.25rem' }}>
+      <main className="help-faq-main">
         {filteredSections.map((sec) => (
-          <div key={sec.id} style={{ marginBottom: '2.5rem' }}>
-            <div style={{ marginBottom: '1rem' }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 0.35rem 0', color: '#0F172A' }}>
-                {sec.title}
-              </h2>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: '#64748B' }}>
-                {sec.description}
-              </p>
+          <div key={sec.id} className="help-faq-group">
+            <div className="help-faq-group__head">
+              <div className="help-faq-group__title">
+                <TNMIcon name={sec.icon} size={32} animated />
+                <h2>{sec.title}</h2>
+              </div>
+              <p>{sec.description}</p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div className="help-accordion-list">
               {sec.items.map((item, idx) => {
                 const key = `${sec.id}-${idx}`;
                 const isOpen = Boolean(openItems[key]);
                 return (
-                  <div
-                    key={key}
-                    style={{
-                      background: '#FFF',
-                      borderRadius: '12px',
-                      border: '1px solid #E2E8F0',
-                      overflow: 'hidden',
-                      transition: 'border-color 0.2s ease',
-                    }}
-                  >
+                  <div key={key} className={`help-accordion-item ${isOpen ? 'is-open' : ''}`}>
                     <button
                       aria-expanded={isOpen}
                       type="button"
                       onClick={() => toggleItem(key)}
-                      style={{
-                        width: '100%',
-                        padding: '1.1rem 1.25rem',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        background: 'transparent',
-                        border: 'none',
-                        cursor: 'pointer',
-                        textAlign: 'left',
-                        fontWeight: 700,
-                        fontSize: '0.95rem',
-                        color: '#0F172A',
-                      }}
+                      className="help-accordion-trigger"
                     >
                       <span>{item.q}</span>
                       {isOpen ? <ChevronUp size={18} color="#2563EB" /> : <ChevronDown size={18} color="#94A3B8" />}
                     </button>
                     {isOpen && (
-                      <div
-                        style={{
-                          padding: '0 1.25rem 1.25rem 1.25rem',
-                          fontSize: '0.9rem',
-                          color: '#475569',
-                          lineHeight: 1.6,
-                          whiteSpace: 'pre-line',
-                          borderTop: '1px solid #F1F5F9',
-                          paddingTop: '0.85rem',
-                        }}
-                      >
+                      <div className="help-accordion-body">
                         {item.a}
                       </div>
                     )}
@@ -275,24 +234,24 @@ export default function HelpCenterPage() {
           </div>
         ))}
 
-        {/* Contact Support Card */}
-        <div style={{ background: '#EFF6FF', borderRadius: '16px', padding: '2rem', border: '1px solid #BFDBFE', textAlign: 'center', marginTop: '3rem' }}>
-          <HelpCircle size={36} color="#2563EB" style={{ margin: '0 auto 0.75rem auto' }} />
-          <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: 800, color: '#1E40AF' }}>
-            Vẫn chưa tìm thấy câu trả lời?
-          </h3>
-          <p style={{ margin: '0 0 1.25rem 0', color: '#475569', fontSize: '0.95rem', maxWidth: '540px', marginLeft: 'auto', marginRight: 'auto' }}>
+        {/* Contact Support Card with Coral Bloom Icons */}
+        <div className="help-contact-card">
+          <div className="help-contact-card__icon">
+            <TNMIcon name="trusted_support" size={56} animated />
+          </div>
+          <h3>Vẫn chưa tìm thấy câu trả lời?</h3>
+          <p>
             Mở hội thoại hỗ trợ demo với tài khoản Admin. Không phải tổng đài hoặc dịch vụ hỗ trợ trực tiếp 24/7.
           </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Button variant="primary" onClick={support}>
-                Chat hỗ trợ demo
-              </Button>
+          <div className="help-contact-card__actions">
+            <Button variant="primary" onClick={support}>
+              Chat hỗ trợ demo
+            </Button>
             <Link to="/appeals" className="button button--secondary">
-                Gửi Đơn Khiếu nại / Kháng cáo
+              Gửi Đơn Khiếu nại / Kháng cáo
             </Link>
           </div>
-          {feedback&&<p role="alert">{feedback}</p>}
+          {feedback && <p role="alert" className="help-feedback-alert">{feedback}</p>}
         </div>
       </main>
     </div>

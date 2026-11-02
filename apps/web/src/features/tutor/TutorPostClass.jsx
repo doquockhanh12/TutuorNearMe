@@ -21,6 +21,7 @@ import TutorSidebar from './TutorSidebar.jsx';
 import TutorFooter from './TutorFooter.jsx';
 import { createTutorOffering } from '../../api/tutorOfferings.js';
 import TutorOfferingsSection from './TutorOfferingsSection.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -425,7 +426,7 @@ export default function TutorPostClass() {
             {/* 1. Thông tin lớp học */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">1</span> Thông tin lớp học
+                <span className="learner-post-number">1</span><TNMIcon name="tutor_subject_offering" size={24} style={{ margin: '0 0.35rem' }} /> Thông tin lớp học
               </h2>
               <label htmlFor="class-name">Tên lớp học</label>
               <input
@@ -507,7 +508,7 @@ export default function TutorPostClass() {
             {/* 2. Hình thức giảng dạy */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">2</span> Hình thức học tập mong muốn
+                <span className="learner-post-number">2</span><TNMIcon name="classroom_location" size={24} style={{ margin: '0 0.35rem' }} /> Hình thức học tập mong muốn
               </h2>
               <div className="learner-post-formats">
                 {[
@@ -533,7 +534,7 @@ export default function TutorPostClass() {
             {/* 3. Đặt lịch học */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">3</span> Thời khóa biểu giảng dạy
+                <span className="learner-post-number">3</span><TNMIcon name="schedule" size={24} style={{ margin: '0 0.35rem' }} /> Thời khóa biểu giảng dạy
               </h2>
               <p>Lịch giảng dạy lặp lại hàng tuần theo các thứ (T2 – CN). Học viên sẽ theo dõi lịch này để đăng ký học.</p>
 
@@ -579,7 +580,7 @@ export default function TutorPostClass() {
             {/* 4. Học Phí */}
             <section className="learner-class-panel learner-post-fee-panel">
               <h2>
-                <span className="learner-post-number">4</span> Học Phí
+                <span className="learner-post-number">4</span><TNMIcon name="fixed_price" size={24} style={{ margin: '0 0.35rem' }} /> Học Phí
               </h2>
               <p>Bạn quyết định học phí cho mỗi buổi dạy. Học viên đăng ký học theo mức phí này.</p>
               <label htmlFor="class-budget">
@@ -632,7 +633,7 @@ export default function TutorPostClass() {
             {/* 5. Ghi chú cho gia sư & Mục tiêu học tập */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">5</span> Giới thiệu lớp học &amp; Mục tiêu giảng dạy
+                <span className="learner-post-number">5</span><TNMIcon name="create_offering" size={24} style={{ margin: '0 0.35rem' }} /> Giới thiệu lớp học &amp; Mục tiêu giảng dạy
               </h2>
               <label htmlFor="class-goal">
                 Mục tiêu học tập cụ thể <span>*</span>
@@ -660,7 +661,7 @@ export default function TutorPostClass() {
           <aside className="learner-post-sidebar">
             <section className="learner-class-panel learner-post-preview">
               <div className="learner-post-preview-heading">
-                <h2>Bản xem trước tin đăng</h2>
+                <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><TNMIcon name="tutor_subject_offering" size={20} /> Bản xem trước tin đăng</h2>
                 <span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span>
               </div>
               <div className="learner-post-preview-body">
@@ -769,7 +770,7 @@ export default function TutorPostClass() {
                       timezone: 'Asia/Ho_Chi_Minh', slots: draftSlots,
                     }, val);
                     if (draftSlots.length && conflict) {
-                      setScheduleModalError(conflict);
+                      setScheduleModalError(conflict.includes('24:00') ? 'Thời lượng mới làm buổi học vượt quá 24:00 (kết thúc chậm nhất lúc 24:00).' : conflict);
                       return;
                     }
                     setDraftDuration(val);

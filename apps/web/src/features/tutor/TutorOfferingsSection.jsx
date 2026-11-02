@@ -29,6 +29,7 @@ import { isApiMode } from '../../api/mode.js';
 import { tutorFeeInput, tutorMoney } from '../../api/tutor.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 const AVAILABLE_SUBJECTS = [
   { id: 'sub-toan', name: 'Toán học' },
@@ -132,6 +133,7 @@ export default function TutorOfferingsSection() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+            <TNMIcon name="offerings" size={28} />
             <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>
               Gói môn dạy & Học phí (Offerings)
             </h2>
@@ -166,7 +168,7 @@ export default function TutorOfferingsSection() {
         <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.9rem' }}>Đang tải danh sách môn dạy...</p>
       ) : offerings.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md)' }}>
-          <BookOpen size={32} style={{ color: 'var(--outline)', marginBottom: '0.5rem' }} />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}><TNMIcon name="empty_offerings" size={56} /></div>
           <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 700 }}>Chưa có gói môn dạy nào</h3>
           <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--on-surface-variant)' }}>
             Hãy thêm ít nhất một môn dạy để học viên có thể tìm thấy bạn và gửi yêu cầu học.
@@ -195,7 +197,7 @@ export default function TutorOfferingsSection() {
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ fontSize: '0.78rem' }}>
+                    <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><TNMIcon name="tutor_subject_offering" size={16} />
                       <Tag size={12} /> {subject.name}
                     </span>
                     <span
@@ -419,7 +421,8 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <h2 id="offering-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
+          <h2 id="offering-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <TNMIcon name="create_offering" size={26} />
             {offering ? 'Chỉnh sửa gói môn dạy' : 'Thêm gói môn dạy mới'}
           </h2>
           <button

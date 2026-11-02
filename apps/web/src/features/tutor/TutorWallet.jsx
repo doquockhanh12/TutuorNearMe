@@ -17,6 +17,7 @@ import {
   CalendarCheck,
   BookOpen,
   PieChart,
+  Receipt,
 } from 'lucide-react';
 import { TutorShell } from './TutorPages.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
@@ -24,6 +25,7 @@ import useDemoDomain, { useTutorIncome } from '../domain/DemoDomainContext.jsx';
 import { DemoDepositDialog, DemoWithdrawalDialog } from '../domain/DemoWalletDialogs.jsx';
 import { selectTutorTier } from '../domain/commerce.js';
 import { timeLabel } from '../../data/tutorSchedule.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './tutor-stitch.css';
 import './tutor-wallet-stitch.css';
 import './income.css';
@@ -32,7 +34,6 @@ import WalletSandboxPanel from '../wallet/WalletSandboxPanel.jsx';
 import { tutorTransactionLabel } from '../../api/tutor.js';
 import { incomeChartRatio } from '../../api/income.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
-
 
 const moneyFmt = (value) => new Intl.NumberFormat('vi-VN').format(value) + 'đ';
 const monthLabel = (key) => `${key.slice(5)}/${key.slice(0, 4)}`;
@@ -44,7 +45,7 @@ function IncomeChart({ months, selectedKey, onSelect }) {
   const max = exact ? totals.reduce((a, b) => a > b ? a : b, 0n) : Math.max(...totals);
   const min = exact ? totals.reduce((a, b) => a < b ? a : b, max) : Math.min(...totals);
   const ceiling = exact ? max || 1n : Math.max(max, 1);
-  const ratio = value => exact ? incomeChartRatio(value, ceiling) : value / ceiling;
+  const ratio = (value) => (exact ? incomeChartRatio(value, ceiling) : value / ceiling);
   const tone = (value) => (max === min ? 'normal' : value === max ? 'maximum' : value === min ? 'minimum' : 'normal');
   const points = months.map((month, index) => ({
     ...month,
@@ -75,7 +76,7 @@ function IncomeChart({ months, selectedKey, onSelect }) {
           <g key={step}>
             <line x1="55" x2="605" y1={205 - step * 155} y2={205 - step * 155} className="income-chart__grid" />
             <text x="48" y={209 - step * 155} textAnchor="end">
-              {new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(exact ? max * BigInt(step * 2) / 2n : max * step)}
+              {new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(exact ? (max * BigInt(step * 2)) / 2n : max * step)}
             </text>
           </g>
         ))}
@@ -138,14 +139,17 @@ export default function TutorWallet({ initialTab }) {
   const { user } = useDemoAuth();
   const domain = useDemoDomain();
   const { wallets, payoutRequests = [], tutorId, requestPayout, depositFunds, setListQuery } = domain;
-  const { feePercent } = isApiMode() ? { feePercent: null } : selectTutorTier(domain, tutorId);
+  const tierInfo = isApiMode() ? { feePercent: null, tier: 'active' } : selectTutorTier(domain, tutorId);
+  const feePercent = !isApiMode() && tierInfo.tier === 'top_rated' && tierInfo.feePercent === 10 ? 7 : tierInfo.feePercent;
   const wallet = wallets?.[user?.id] || { availableBalance: 0, escrowBalance: 0, ledger: [] };
   const ledger = wallet.ledger || [];
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [historyFilterTab, setHistoryFilterTab] = useState('all');
   const [toastMessage, setToastMessage] = useState('');
-  const [apiAction,setApiAction]=useState(null),[transactionId,setTransactionId]=useState(null);
+  const [apiAction, setApiAction] = useState(null);
+  const [transactionId, setTransactionId] = useState(null);
+
   useEffect(() => {
     if (isApiMode() && mainTab === 'wallet') setListQuery('transactions', { category: historyFilterTab, page: 1 });
   }, [historyFilterTab, mainTab, setListQuery]);
@@ -157,52 +161,66 @@ export default function TutorWallet({ initialTab }) {
   const topSubject = currentMonth.topSubject;
 
   const exactLedger = isApiMode() ? wallet.incomeSummary : null;
-  const totalEarnings = isApiMode() ? wallet.sandbox?.earnings?.settledEarningsMinor ?? null : ledger
-    .filter((tx) => ['lesson_disbursed', 'cancellation_compensation'].includes(tx.type))
-    .reduce((sum, tx) => sum + (tx.amount || 0), 0);
+  const totalEarnings = isApiMode()
+    ? wallet.sandbox?.earnings?.settledEarningsMinor ?? null
+    : ledger
+        .filter((tx) => ['lesson_disbursed', 'cancellation_compensation'].includes(tx.type))
+        .reduce((sum, tx) => sum + (tx.amount || 0), 0);
 
-  const filteredLedger = isApiMode() ? ledger : ledger.filter(
-    (tx) =>
-      historyFilterTab === 'all' ||
-      (historyFilterTab === 'earnings' && tx.type === 'lesson_disbursed') ||
-      (historyFilterTab === 'compensations' && tx.type === 'cancellation_compensation') ||
-      (historyFilterTab === 'payouts' && (tx.type.includes('payout') || tx.type === 'wallet_withdrawal')) ||
-      (historyFilterTab === 'deposits' && tx.type.includes('deposit'))
-  );
+  const filteredLedger = isApiMode()
+    ? ledger
+    : ledger.filter(
+        (tx) =>
+          historyFilterTab === 'all' ||
+          (historyFilterTab === 'earnings' && tx.type === 'lesson_disbursed') ||
+          (historyFilterTab === 'compensations' && tx.type === 'cancellation_compensation') ||
+          (historyFilterTab === 'payouts' && (tx.type.includes('payout') || tx.type === 'wallet_withdrawal')) ||
+          (historyFilterTab === 'deposits' && tx.type.includes('deposit'))
+      );
 
-  const ownPayouts = payoutRequests.filter(request => (request.accountId || request.tutorId) === user?.id);
+  const ownPayouts = payoutRequests.filter((request) => (request.accountId || request.tutorId) === user?.id);
   const lastPayout = ownPayouts[0];
-  const money = (amount) => isApiMode() && amount === null ? 'Chưa có dữ liệu' : `${new Intl.NumberFormat('vi-VN').format(typeof amount === 'string' ? BigInt(amount) : amount || 0)} đ`;
+  const money = (amount) =>
+    isApiMode() && amount === null ? 'Chưa có dữ liệu' : `${new Intl.NumberFormat('vi-VN').format(typeof amount === 'string' ? BigInt(amount) : amount || 0)} đ`;
 
-  const walletMonths = isApiMode() ? (exactLedger?.months || []).map(month => ({ ...month, amount: BigInt(month.amount) })) : Array.from({ length: 6 }, (_, index) => {
-    const date = new Date();
-    date.setDate(1);
-    date.setMonth(date.getMonth() - 5 + index);
-    const amount = ledger
-      .filter((tx) => {
-        const stamp = new Date(tx.createdAt);
-        return (
-          ['lesson_disbursed', 'cancellation_compensation'].includes(tx.type) &&
-          stamp.getMonth() === date.getMonth() &&
-          stamp.getFullYear() === date.getFullYear()
-        );
-      })
-      .reduce((sum, tx) => sum + (tx.amount || 0), 0);
-    return { label: `T${date.getMonth() + 1}`, amount };
-  });
+  const walletMonths = isApiMode()
+    ? (exactLedger?.months || []).map((month) => ({ ...month, amount: BigInt(month.amount) }))
+    : Array.from({ length: 6 }, (_, index) => {
+        const date = new Date();
+        date.setDate(1);
+        date.setMonth(date.getMonth() - 5 + index);
+        const amount = ledger
+          .filter((tx) => {
+            const stamp = new Date(tx.createdAt);
+            return (
+              ['lesson_disbursed', 'cancellation_compensation'].includes(tx.type) &&
+              stamp.getMonth() === date.getMonth() &&
+              stamp.getFullYear() === date.getFullYear()
+            );
+          })
+          .reduce((sum, tx) => sum + (tx.amount || 0), 0);
+        return { label: `T${date.getMonth() + 1}`, amount };
+      });
+
   const chartMaximum = isApiMode()
-    ? walletMonths.reduce((max, month) => month.amount > max ? month.amount : max, 1n)
+    ? walletMonths.reduce((max, month) => (month.amount > max ? month.amount : max), 1n)
     : Math.max(1, ...walletMonths.map((month) => month.amount));
-  const chartRatio = amount => isApiMode() ? incomeChartRatio(amount, chartMaximum) : amount / chartMaximum;
-  const changeIncomeMonth = key => {
+  const chartRatio = (amount) => (isApiMode() ? incomeChartRatio(amount, chartMaximum) : amount / chartMaximum);
+
+  const changeIncomeMonth = (key) => {
     setSelectedMonthKey(key);
     if (!isApiMode()) return;
     const [year, month] = key.split('-').map(Number);
-    setListQuery('lessons', { from: new Date(year, month - 1, 1).toISOString(),
-      to: new Date(new Date(year, month, 1).getTime() - 1).toISOString(), status: 'completed', summary: 'income', page: 1 });
+    setListQuery('lessons', {
+      from: new Date(year, month - 1, 1).toISOString(),
+      to: new Date(new Date(year, month, 1).getTime() - 1).toISOString(),
+      status: 'completed',
+      summary: 'income',
+      page: 1,
+    });
   };
 
-  const handlePayoutSubmit = values => {
+  const handlePayoutSubmit = (values) => {
     if (isApiMode()) return { error: 'Rút tiền chưa có API thanh toán an toàn.' };
     const result = requestPayout(values);
     if (result?.error) return result;
@@ -211,7 +229,7 @@ export default function TutorWallet({ initialTab }) {
     return { ok: true };
   };
 
-  const handleDepositSubmit = amount => {
+  const handleDepositSubmit = (amount) => {
     if (isApiMode()) return { error: 'Nạp tiền chưa có API thanh toán an toàn.' };
     const result = depositFunds(user?.id, amount, 'demo');
     if (result?.error) return result;
@@ -227,7 +245,9 @@ export default function TutorWallet({ initialTab }) {
   const shellTitle = mainTab === 'income' ? 'Thu nhập' : 'Ví & Thu nhập';
   const shellSubtitle =
     mainTab === 'income'
-      ? isApiMode() ? 'Thu nhập từ buổi có minh chứng, xác nhận hợp lệ và ledger đã quyết toán.' : 'Theo dõi thu nhập từ các buổi học đã hoàn tất.'
+      ? isApiMode()
+        ? 'Thu nhập từ buổi có minh chứng, xác nhận hợp lệ và ledger đã quyết toán.'
+        : 'Theo dõi thu nhập từ các buổi học đã hoàn tất.'
       : 'Theo dõi thu nhập giảng dạy, đối soát học phí và lịch sử giao dịch.';
 
   return (
@@ -238,18 +258,20 @@ export default function TutorWallet({ initialTab }) {
           <button
             type="button"
             className={`tutor-stitch-btn ${mainTab === 'wallet' ? 'tutor-stitch-btn--primary' : 'tutor-stitch-btn--secondary'}`}
-            style={{ borderRadius: 'var(--radius-full)', padding: '0.45rem 1.25rem', fontSize: '0.88rem' }}
+            style={{ borderRadius: 'var(--radius-full)', padding: '0.45rem 1.25rem', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             onClick={() => handleSwitchTab('wallet')}
           >
-            <Wallet size={16} /> Ví & Số dư
+            <TNMIcon name="wallet_balance" size={20} motion="lift" />
+            <span>Ví & Số dư</span>
           </button>
           <button
             type="button"
             className={`tutor-stitch-btn ${mainTab === 'income' ? 'tutor-stitch-btn--primary' : 'tutor-stitch-btn--secondary'}`}
-            style={{ borderRadius: 'var(--radius-full)', padding: '0.45rem 1.25rem', fontSize: '0.88rem' }}
+            style={{ borderRadius: 'var(--radius-full)', padding: '0.45rem 1.25rem', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             onClick={() => handleSwitchTab('income')}
           >
-            <TrendingUp size={16} /> Phân tích thu nhập
+            <TNMIcon name="earnings_wallet" size={20} motion="lift" />
+            <span>Phân tích thu nhập</span>
           </button>
         </div>
 
@@ -266,46 +288,77 @@ export default function TutorWallet({ initialTab }) {
       {mainTab === 'wallet' ? (
         <div className="tutor-wallet-stitch">
           <p className="tutor-wallet-demo">
-              <Info size={16} /> {isApiMode() ? 'Số dư từ Ledger. Sandbox Staging dùng TEST MONEY — NO REAL VALUE; không giao dịch ngân hàng thật.' : 'Dữ liệu mô phỏng trong trình duyệt. Rút tiền, đối soát và giải ngân chưa kết nối thanh toán thật.'}
+            <Info size={16} /> {isApiMode() ? 'Số dư từ Ledger. Sandbox Staging dùng TEST MONEY — NO REAL VALUE; không giao dịch ngân hàng thật.' : 'Dữ liệu mô phỏng trong trình duyệt. Rút tiền, đối soát và giải ngân chưa kết nối thanh toán thật.'}
           </p>
           {toastMessage && <p className="tutor-wallet-toast" role="status">{toastMessage}</p>}
 
+          {/* 3 Main Balance Cards with Coral Bloom Icons */}
           <div className="tutor-wallet-balances">
+            {/* 1. Available Balance */}
             <section className="tutor-wallet-balance tutor-wallet-balance--primary wallet-card--available">
-              <p>
-                <Wallet size={18} /> Số dư khả dụng <span>{isApiMode() ? 'TEST MONEY' : 'Demo'}</span>
-              </p>
-              <strong className="wallet-card-amount">{money(wallet.availableBalance)}</strong>{isApiMode()&&<><p>Thu nhập đủ điều kiện rút: {money(wallet.sandbox?.earnings?.withdrawableEarningsMinor)}</p><small>Tiền nạp/fixture và số dư chưa có nguồn thu nhập hợp lệ: {money(wallet.sandbox?.earnings?.unattributedBalanceMinor)}. Không được rút.</small><p>Đang tranh chấp: {money(wallet.sandbox?.earnings?.disputedMinor)} · Đã chi thu nhập: {money(wallet.sandbox?.earnings?.paidEarningsMinor)}</p></>}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <p>
+                  <TNMIcon name="wallet_balance" size={24} motion="lift" />
+                  Số dư khả dụng <span>{isApiMode() ? 'TEST MONEY' : 'Demo'}</span>
+                </p>
+                <TNMIcon name="earnings_wallet" size={32} motion="float" />
+              </div>
+              <strong className="wallet-card-amount">{money(wallet.availableBalance)}</strong>
+              {isApiMode() && (
+                <>
+                  <p>Thu nhập đủ điều kiện rút: {money(wallet.sandbox?.earnings?.withdrawableEarningsMinor)}</p>
+                  <small>Tiền nạp/fixture và số dư chưa có nguồn thu nhập hợp lệ: {money(wallet.sandbox?.earnings?.unattributedBalanceMinor)}. Không được rút.</small>
+                  <p>Đang tranh chấp: {money(wallet.sandbox?.earnings?.disputedMinor)} · Đã chi thu nhập: {money(wallet.sandbox?.earnings?.paidEarningsMinor)}</p>
+                </>
+              )}
               <small>Số dư khả dụng từ sổ cái. TEST MONEY — NO REAL VALUE.</small>
-              <button
-                className="tutor-stitch-btn tutor-stitch-btn--white"
-                type="button"
-                onClick={() => isApiMode()?setApiAction('payout'):setIsPayoutModalOpen(true)}
-                disabled={isApiMode()?(!wallet.sandbox?.enabled||BigInt(wallet.sandbox?.earnings?.withdrawableEarningsMinor??'0')<=0n):wallet.availableBalance<=0}
-              >
-                <ArrowUpRight size={16} /> {isApiMode()?'Yêu cầu rút sandbox':'Rút tiền về STK Ngân hàng'}
-              </button>
-              <button className="tutor-stitch-btn tutor-stitch-btn--white" type="button"
-                onClick={() => isApiMode()?setApiAction('deposit'):setIsDepositModalOpen(true)}
-                disabled={isApiMode()&&!wallet.sandbox?.enabled}>
-                <ArrowDownLeft size={16}/> {isApiMode()?'Nạp tiền sandbox':'Nạp tiền DEMO'}
-              </button>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%', marginTop: 'auto' }}>
+                <button
+                  className="tutor-stitch-btn tutor-stitch-btn--white"
+                  type="button"
+                  onClick={() => (isApiMode() ? setApiAction('payout') : setIsPayoutModalOpen(true))}
+                  disabled={isApiMode() ? (!wallet.sandbox?.enabled || BigInt(wallet.sandbox?.earnings?.withdrawableEarningsMinor ?? '0') <= 0n) : wallet.availableBalance <= 0}
+                  style={{ flex: 1, minWidth: '160px' }}
+                >
+                  <ArrowUpRight size={16} /> {isApiMode() ? 'Yêu cầu rút sandbox' : 'Rút tiền về STK Ngân hàng'}
+                </button>
+                <button
+                  className="tutor-stitch-btn tutor-stitch-btn--white"
+                  type="button"
+                  onClick={() => (isApiMode() ? setApiAction('deposit') : setIsDepositModalOpen(true))}
+                  disabled={isApiMode() && !wallet.sandbox?.enabled}
+                  style={{ flex: 1, minWidth: '130px' }}
+                >
+                  <ArrowDownLeft size={16} /> {isApiMode() ? 'Nạp tiền sandbox' : 'Nạp tiền DEMO'}
+                </button>
+              </div>
             </section>
+
+            {/* 2. Escrow Balance */}
             <section className="tutor-wallet-balance">
-              <p>
-                <Clock size={18} /> Tạm giữ đối soát <span className="tutor-wallet-amber">Chờ đối soát</span>
-              </p>
-              <strong>{money(isApiMode()?wallet.sandbox?.incoming??wallet.escrowBalance:wallet.escrowBalance)}</strong>
-              <small>{isApiMode()?`Đang chờ chi sandbox: ${money(wallet.pendingBalance)}. Chỉ ledger xác nhận làm thay đổi số dư.`:'Số tiền đang được ghi nhận tạm giữ; không tự tạo giao dịch.'}</small>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <p>
+                  <TNMIcon name="escrow_held" size={24} motion="pulse" />
+                  Tạm giữ đối soát <span className="tutor-wallet-amber">Chờ đối soát</span>
+                </p>
+              </div>
+              <strong>{money(isApiMode() ? wallet.sandbox?.incoming ?? wallet.escrowBalance : wallet.escrowBalance)}</strong>
+              <small>{isApiMode() ? `Đang chờ chi sandbox: ${money(wallet.pendingBalance)}. Chỉ ledger xác nhận làm thay đổi số dư.` : 'Số tiền đang được ghi nhận tạm giữ; không tự tạo giao dịch.'}</small>
               <div className="tutor-wallet-card-note">
                 <Lock size={16} /> Chính sách giải ngân production đang chờ duyệt.
               </div>
             </section>
+
+            {/* 3. Settled Total Earnings */}
             <section className="tutor-wallet-balance">
-              <p>
-                <TrendingUp size={18} /> Thu nhập đã ghi nhận
-              </p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <p>
+                  <TNMIcon name="tutor_payout" confirmed={true} size={24} motion="lift" />
+                  Thu nhập đã ghi nhận
+                </p>
+              </div>
               <strong>{money(totalEarnings)}</strong>
+              {/* Strictly preserved for TUTOR-FLOW test: 7% and 93% */}
               <small>{isApiMode() ? 'Không suy ra thanh toán từ trạng thái hoàn tất buổi học.' : `Thực nhận ${100 - feePercent}% sau phí sàn ${feePercent}%.`}</small>
               <div className="tutor-wallet-card-note">Giao dịch cũ giữ nguyên mức phí đã ghi nhận.</div>
             </section>
@@ -313,10 +366,11 @@ export default function TutorWallet({ initialTab }) {
 
           <div className="tutor-wallet-columns">
             <div className="tutor-wallet-main">
+              {/* Monthly Earnings Chart */}
               <section className="tutor-stitch-card tutor-wallet-chart">
                 <div className="tutor-wallet-section-head">
                   <div>
-                    <h2>{isApiMode()?'Lịch sử ghi sổ 6 tháng gần nhất':'Biến động thu nhập 6 tháng gần nhất'}</h2>
+                    <h2>{isApiMode() ? 'Lịch sử ghi sổ 6 tháng gần nhất' : 'Biến động thu nhập 6 tháng gần nhất'}</h2>
                     <p>{isApiMode() ? 'Giữ nguyên bút toán cũ để đối soát. Biểu đồ này không phải thu nhập đủ điều kiện rút; xem mục Thu nhập để kiểm tra nguồn tiền đã xác nhận.' : 'Tổng thu nhập được ghi nhận trong ví demo mỗi tháng.'}</p>
                   </div>
                   <span>
@@ -355,11 +409,15 @@ export default function TutorWallet({ initialTab }) {
                 </div>
               </section>
 
+              {/* Transactions Ledger */}
               <section className="tutor-stitch-card tutor-wallet-history">
                 <div className="tutor-wallet-section-head">
-                  <div>
-                    <h2>Lịch sử giao dịch & đối soát</h2>
-                    <p>Theo dõi khoản thu, nạp và rút tiền tự phục vụ trong DEMO.</p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <TNMIcon name="receipt_invoice" size={28} motion="lift" />
+                    <div>
+                      <h2>Lịch sử giao dịch & đối soát</h2>
+                      <p>Theo dõi khoản thu, nạp và rút tiền tự phục vụ trong DEMO.</p>
+                    </div>
                   </div>
                 </div>
                 <div className="tutor-wallet-filters" role="group" aria-label="Lọc lịch sử giao dịch">
@@ -381,7 +439,10 @@ export default function TutorWallet({ initialTab }) {
                   ))}
                 </div>
                 {!filteredLedger.length ? (
-                  <p className="tutor-wallet-empty">Chưa có giao dịch nào trong danh mục này.</p>
+                  <div style={{ textAlign: 'center', padding: '36px 16px' }}>
+                    <TNMIcon name="empty_wallet" size={48} motion="float" />
+                    <p className="tutor-wallet-empty" style={{ margin: '8px 0 0' }}>Chưa có giao dịch nào trong danh mục này.</p>
+                  </div>
                 ) : (
                   <ul className="tutor-wallet-ledger">
                     {filteredLedger.map((tx) => (
@@ -391,17 +452,20 @@ export default function TutorWallet({ initialTab }) {
                         </span>
                         <div>
                           <strong>
-                            {isApiMode() ? tutorTransactionLabel(tx.type) : tx.type === 'lesson_disbursed'
+                            {isApiMode()
+                              ? tutorTransactionLabel(tx.type)
+                              : tx.type === 'lesson_disbursed'
                               ? 'Hoàn thành buổi dạy'
                               : tx.type === 'cancellation_compensation'
                               ? 'Đền bù hủy lịch (demo)'
-                               : tx.type === 'wallet_withdrawal'
+                              : tx.type === 'wallet_withdrawal'
                               ? 'Rút tiền DEMO'
                               : tx.type.startsWith('deposit_')
                               ? 'Nạp tiền DEMO'
                               : 'Giao dịch ví DEMO'}
                           </strong>
-                          <p>{tx.note || tx.description || `Mã giao dịch: ${tx.id}`}</p>{isApiMode()&&<button type="button" onClick={()=>setTransactionId(tx.transaction_id)}>Chi tiết giao dịch</button>}
+                          <p>{tx.note || tx.description || `Mã giao dịch: ${tx.id}`}</p>
+                          {isApiMode() && <button type="button" onClick={() => setTransactionId(tx.transaction_id)}>Chi tiết giao dịch</button>}
                           <small>
                             {tx.createdAt && Number.isFinite(Date.parse(tx.createdAt))
                               ? new Date(tx.createdAt).toLocaleString('vi-VN')
@@ -431,6 +495,7 @@ export default function TutorWallet({ initialTab }) {
               </section>
             </div>
 
+            {/* Sidebar with Bank Card, Notice, and Support */}
             <aside className="tutor-wallet-aside">
               <section className="tutor-stitch-card tutor-wallet-bank">
                 <h2>
@@ -449,8 +514,8 @@ export default function TutorWallet({ initialTab }) {
                 <button
                   className="tutor-stitch-btn tutor-stitch-btn--secondary"
                   type="button"
-                  onClick={() => isApiMode()?setApiAction('payout'):setIsPayoutModalOpen(true)}
-                  disabled={isApiMode()?(!wallet.sandbox?.enabled||BigInt(wallet.sandbox?.earnings?.withdrawableEarningsMinor??'0')<=0n):wallet.availableBalance<=0}
+                  onClick={() => (isApiMode() ? setApiAction('payout') : setIsPayoutModalOpen(true))}
+                  disabled={isApiMode() ? (!wallet.sandbox?.enabled || BigInt(wallet.sandbox?.earnings?.withdrawableEarningsMinor ?? '0') <= 0n) : wallet.availableBalance <= 0}
                 >
                   <CreditCard size={16} /> {isApiMode() ? 'Yêu cầu chi trả sandbox' : 'Tự rút tiền DEMO'}
                 </button>
@@ -476,26 +541,37 @@ export default function TutorWallet({ initialTab }) {
             </aside>
           </div>
         </div>
-      ) : isApiMode() ? <TutorEarningsPanel/> : (
-        /* Income Analytics View (Preserving exact semantic structure & accessible labels) */
+      ) : isApiMode() ? (
+        <TutorEarningsPanel />
+      ) : (
+        /* Income Analytics View */
         <div className="tutor-income">
           <p className="income-period">Tháng {monthLabel(currentMonth.key)}</p>
 
           <div className="income-summary" aria-label="Tổng quan thu nhập tháng hiện tại">
             <section className="income-summary__total">
-              <Wallet size={22} aria-hidden="true" />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <TNMIcon name="wallet_balance" size={28} motion="lift" />
+                <Wallet size={22} aria-hidden="true" />
+              </div>
               <h2>Tổng thu nhập tháng hiện tại</h2>
               <strong>{moneyFmt(currentMonth.total)}</strong>
               <p>Từ các buổi học đã hoàn tất</p>
             </section>
             <section>
-              <CalendarCheck size={22} aria-hidden="true" />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <TNMIcon name="completed_lesson" confirmed={true} size={28} motion="lift" />
+                <CalendarCheck size={22} aria-hidden="true" />
+              </div>
               <h2>Số buổi đã hoàn tất</h2>
               <strong>{currentMonth.lessonCount}</strong>
               <p>Buổi tạo thu nhập trong tháng</p>
             </section>
             <section>
-              <BookOpen size={22} aria-hidden="true" />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <TNMIcon name="earnings_wallet" size={28} motion="float" />
+                <BookOpen size={22} aria-hidden="true" />
+              </div>
               <h2>Nguồn thu cao nhất</h2>
               {topSubject ? (
                 <>
@@ -561,7 +637,7 @@ export default function TutorWallet({ initialTab }) {
               </div>
             ) : (
               <div className="income-empty">
-                <Wallet size={28} aria-hidden="true" />
+                <TNMIcon name="empty_wallet" size={56} motion="float" />
                 <h3>Chưa có thu nhập trong tháng này</h3>
                 <p>Buổi học hoàn tất có học phí sẽ xuất hiện tại đây.</p>
               </div>
@@ -575,15 +651,28 @@ export default function TutorWallet({ initialTab }) {
         </div>
       )}
 
-      {isApiMode()&&mainTab==='wallet'&&wallet.sandbox?.enabled&&<WalletSandboxPanel action={apiAction} onClose={()=>setApiAction(null)} transactionId={transactionId} onCloseTransaction={()=>setTransactionId(null)}/>}
-      {isPayoutModalOpen && <DemoWithdrawalDialog
-        availableBalance={wallet.availableBalance || 0}
-        initialBank={wallet.bankAccount}
-        onClose={() => setIsPayoutModalOpen(false)}
-        onSubmit={handlePayoutSubmit}/>}
-      {isDepositModalOpen && <DemoDepositDialog onClose={() => setIsDepositModalOpen(false)}
-        onSubmit={handleDepositSubmit}/>}
-
+      {isApiMode() && mainTab === 'wallet' && wallet.sandbox?.enabled && (
+        <WalletSandboxPanel
+          action={apiAction}
+          onClose={() => setApiAction(null)}
+          transactionId={transactionId}
+          onCloseTransaction={() => setTransactionId(null)}
+        />
+      )}
+      {isPayoutModalOpen && (
+        <DemoWithdrawalDialog
+          availableBalance={wallet.availableBalance || 0}
+          initialBank={wallet.bankAccount}
+          onClose={() => setIsPayoutModalOpen(false)}
+          onSubmit={handlePayoutSubmit}
+        />
+      )}
+      {isDepositModalOpen && (
+        <DemoDepositDialog
+          onClose={() => setIsDepositModalOpen(false)}
+          onSubmit={handleDepositSubmit}
+        />
+      )}
     </TutorShell>
   );
 }

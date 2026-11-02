@@ -32,6 +32,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import { proposalLabel } from '../../data/tutorSchedule.js';
 import './learner.css';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './learner-classes.css';
 
 const fee = amount => typeof amount === 'string' && /^\d+$/.test(amount) ? `${BigInt(amount).toLocaleString('vi-VN')} đ / buổi` : Number.isFinite(amount) ? `${amount.toLocaleString('vi-VN')} đ / buổi` : 'Chưa có học phí cố định';
@@ -334,7 +335,7 @@ export default function LearnerClassDetail() {
         <Link className="learner-class-back" to="/learner/my-classes"><ArrowLeft size={16} /> Lớp học của tôi</Link>
         {!post ? (
           <section className="learner-class-panel learner-class-empty">
-            <BookOpen size={40} />
+            <TNMIcon name="empty_classes" size={96} animated className="learner-empty-illustration" />
             <h1>Không tìm thấy lớp học</h1>
             <p>Lớp không tồn tại hoặc không thuộc tài khoản của bạn.</p>
             <Link to="/learner/my-classes" className="button button--primary button--md">Về lớp học của tôi</Link>
@@ -343,6 +344,7 @@ export default function LearnerClassDetail() {
           <>
             <section className="learner-class-detail-summary">
               <div className="learner-class-detail-identity">
+                <TNMIcon name={post.status === 'matched' ? 'class_matched' : 'my_classes'} confirmed={post.status === 'matched'} size={56} animated className="learner-class-avatar-icon" />
                 <Avatar name={tutor?.name || post.subject} initials={(tutor?.name || post.subject).split(' ').slice(-2).map(value => value[0]).join('')} size="lg" />
                 <div>
                   <div className="learner-class-inline-actions">
@@ -393,7 +395,10 @@ export default function LearnerClassDetail() {
                 {/* 1. Thanh trượt tiến độ buổi học (Session Scrubber) */}
                 <section className="session-scrubber-panel">
                   <div className="session-scrubber-header">
-                    <h2>Tiến độ học tập khóa học</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <TNMIcon name="lesson_in_progress" size={26} />
+                      <h2>Tiến độ học tập khóa học</h2>
+                    </div>
                     <span className="session-scrubber-badge">
                       <CheckCircle2 size={16} /> {completedCount} / {totalSessions} buổi hoàn tất
                     </span>
@@ -428,7 +433,7 @@ export default function LearnerClassDetail() {
                           aria-label={`Buổi ${sess.index}`}
                         >
                           <div className="session-milestone-icon">
-                            {isCompleted ? <CheckCircle2 size={16} /> : <Lock size={14} />}
+                            {isCompleted ? <TNMIcon name="completed_lesson" confirmed={true} size={18} /> : <Lock size={14} />}
                           </div>
                           <span className="session-milestone-label">Buổi {sess.index}</span>
                           <span className="session-milestone-status">
@@ -496,7 +501,7 @@ export default function LearnerClassDetail() {
                     {/* Section 1: Học cái gì */}
                     <div className="session-block session-block--learned">
                       <div className="session-block-heading">
-                        <BookOpen size={20} />
+                        <TNMIcon name="reading_materials" size={24} />
                         <h3>Học cái gì</h3>
                       </div>
                       <p className="session-block-sub">Tóm tắt nội dung kiến thức và tiến độ học tập đã đạt được trong buổi học.</p>
@@ -526,7 +531,7 @@ export default function LearnerClassDetail() {
                     {/* Section 2: Bài giảng & Tài liệu */}
                     <div className="session-block session-block--materials">
                       <div className="session-block-heading">
-                        <FileText size={20} />
+                        <TNMIcon name="reading_materials" size={24} />
                         <h3>Bài giảng &amp; Tài liệu</h3>
                       </div>
                       <p className="session-block-sub">Tài liệu, giáo trình và bài giảng do gia sư tải lên cho buổi học này.</p>
@@ -557,7 +562,7 @@ export default function LearnerClassDetail() {
                     {/* Section 3: Bài tập về nhà đã nộp */}
                     <div className="session-block session-block--homework">
                       <div className="session-block-heading">
-                        <FileCheck size={20} />
+                        <TNMIcon name="homework_assignment" size={24} />
                         <h3>Bài tập về nhà đã nộp</h3>
                       </div>
                       <p className="session-block-sub">Danh sách bài tập được giao và tình trạng bài làm nộp về của học viên.</p>

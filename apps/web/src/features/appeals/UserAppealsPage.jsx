@@ -4,11 +4,8 @@ import {
   LogOut,
   ShieldCheck,
   ShieldAlert,
-  Scale,
   Clock,
-  AlertTriangle,
   CheckCircle2,
-  Lock,
 } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
@@ -23,6 +20,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AppealForm from './AppealForm.jsx';
 import AppealEvidence from './AppealEvidence.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './appeals.css';
 import '../learner/learner-stitch-workspace.css';
 
@@ -36,13 +34,13 @@ function AppealAccess() {
     <div className="appeal-access-container">
       <form
         className="appeal-form appeal-access-form"
-        onSubmit={e => {
+        onSubmit={(e) => {
           e.preventDefault();
           setError(loginForAppeal(identity, password).error || '');
         }}
       >
         <div className="appeal-access-icon-badge">
-          <Lock size={26} />
+          <TNMIcon name="account_locked" size={54} animated />
         </div>
         <h2>Xác thực tài khoản</h2>
         <p>
@@ -53,7 +51,7 @@ function AppealAccess() {
           <input
             autoComplete="username"
             value={identity}
-            onChange={e => setIdentity(e.target.value)}
+            onChange={(e) => setIdentity(e.target.value)}
             required
             placeholder="Username / Email / SĐT"
           />
@@ -64,7 +62,7 @@ function AppealAccess() {
             type="password"
             autoComplete="current-password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             required
             placeholder="••••••••"
           />
@@ -89,32 +87,46 @@ export default function UserAppealsPage() {
   const [responseId, setResponseId] = useState(null);
   const [filterTab, setFilterTab] = useState('all');
   const [apiState, setApiState] = useState({ loading: false, error: '', appeals: [], issues: [] });
+
   const refreshApi = useCallback(async () => {
-    setApiState(current => ({ ...current, loading: true, error: '' }));
+    setApiState((current) => ({ ...current, loading: true, error: '' }));
     const result = await loadAppeals();
-    setApiState(result.ok ? { loading: false, error: '', appeals: result.appeals, issues: result.issues }
-      : current => ({ ...current, loading: false, error: result.error }));
+    setApiState(
+      result.ok
+        ? { loading: false, error: '', appeals: result.appeals, issues: result.issues }
+        : (current) => ({ ...current, loading: false, error: result.error })
+    );
     return result;
   }, []);
+
   useEffect(() => {
     if (!apiMode || !user || !['learner', 'tutor'].includes(user.role)) return undefined;
     let active = true;
-    setApiState(current => ({ ...current, loading: true, error: '' }));
-    loadAppeals().then(result => {
-      if (!active) return;
-      setApiState(result.ok ? { loading: false, error: '', appeals: result.appeals, issues: result.issues }
-        : current => ({ ...current, loading: false, error: result.error }));
-    }).catch(error => { if (active) setApiState(current => ({ ...current, loading: false, error: error.message })); });
-    return () => { active = false; };
+    setApiState((current) => ({ ...current, loading: true, error: '' }));
+    loadAppeals()
+      .then((result) => {
+        if (!active) return;
+        setApiState(
+          result.ok
+            ? { loading: false, error: '', appeals: result.appeals, issues: result.issues }
+            : (current) => ({ ...current, loading: false, error: result.error })
+        );
+      })
+      .catch((error) => {
+        if (active) setApiState((current) => ({ ...current, loading: false, error: error.message }));
+      });
+    return () => {
+      active = false;
+    };
   }, [apiMode, user?.id, user?.role]);
 
-  const issues = apiMode ? apiState.issues : domain.issues.filter(i => issueTargetId(domain, i) === user?.id);
+  const issues = apiMode ? apiState.issues : domain.issues.filter((i) => issueTargetId(domain, i) === user?.id);
   const appeals = apiMode ? apiState.appeals : selectAppeals(domain, user);
 
-  const pendingCount = appeals.filter(a => ['pending', 'in_review'].includes(a.status)).length;
-  const resolvedCount = appeals.filter(a => ['accepted', 'rejected'].includes(a.status)).length;
+  const pendingCount = appeals.filter((a) => ['pending', 'in_review'].includes(a.status)).length;
+  const resolvedCount = appeals.filter((a) => ['accepted', 'rejected'].includes(a.status)).length;
 
-  const visibleAppeals = appeals.filter(a => {
+  const visibleAppeals = appeals.filter((a) => {
     if (filterTab === 'pending') return ['pending', 'in_review'].includes(a.status);
     if (filterTab === 'resolved') return ['accepted', 'rejected'].includes(a.status);
     return true;
@@ -139,7 +151,13 @@ export default function UserAppealsPage() {
       )}
 
       {!user ? (
-        apiMode ? <p className="appeal-notice" role="status">Đăng nhập bằng tài khoản đã xác thực để xem và gửi kháng cáo. Tài khoản bị khóa cần quy trình truy cập kháng cáo riêng.</p> : <AppealAccess />
+        apiMode ? (
+          <p className="appeal-notice" role="status">
+            Đăng nhập bằng tài khoản đã xác thực để xem và gửi kháng cáo. Tài khoản bị khóa cần quy trình truy cập kháng cáo riêng.
+          </p>
+        ) : (
+          <AppealAccess />
+        )
       ) : user.role === 'admin' ? (
         <div style={{ padding: '32px 0' }}>
           <Link to="/admin/appeals" className="button button--primary">
@@ -148,11 +166,11 @@ export default function UserAppealsPage() {
         </div>
       ) : (
         <>
-          {/* Summary Metric Cards */}
+          {/* Summary Metric Cards with Coral Bloom Icons */}
           <section className="appeal-stats-grid" aria-label="Thống kê kháng cáo">
             <div className="appeal-stat-card">
-              <div className="appeal-stat-icon-wrap appeal-stat-icon-wrap--warning">
-                <AlertTriangle size={22} />
+              <div className="appeal-stat-icon-wrap">
+                <TNMIcon name="report_issue" size={36} animated />
               </div>
               <div className="appeal-stat-content">
                 <div className="appeal-stat-label">Sự cố liên quan</div>
@@ -162,8 +180,8 @@ export default function UserAppealsPage() {
             </div>
 
             <div className="appeal-stat-card">
-              <div className="appeal-stat-icon-wrap appeal-stat-icon-wrap--brand">
-                <Scale size={22} />
+              <div className="appeal-stat-icon-wrap">
+                <TNMIcon name="user_appeal" size={36} animated />
               </div>
               <div className="appeal-stat-content">
                 <div className="appeal-stat-label">Kháng cáo đã gửi</div>
@@ -173,8 +191,8 @@ export default function UserAppealsPage() {
             </div>
 
             <div className="appeal-stat-card">
-              <div className="appeal-stat-icon-wrap appeal-stat-icon-wrap--info">
-                <Clock size={22} />
+              <div className="appeal-stat-icon-wrap">
+                <TNMIcon name="schedule" size={36} animated />
               </div>
               <div className="appeal-stat-content">
                 <div className="appeal-stat-label">Đang chờ xử lý</div>
@@ -184,8 +202,8 @@ export default function UserAppealsPage() {
             </div>
 
             <div className="appeal-stat-card">
-              <div className="appeal-stat-icon-wrap appeal-stat-icon-wrap--success">
-                <CheckCircle2 size={22} />
+              <div className="appeal-stat-icon-wrap">
+                <TNMIcon name="success_badge" size={36} animated />
               </div>
               <div className="appeal-stat-content">
                 <div className="appeal-stat-label">Đã có kết quả</div>
@@ -199,18 +217,23 @@ export default function UserAppealsPage() {
           <div className="appeal-page-grid">
             {apiMode && apiState.loading && <p role="status">Đang tải kháng cáo…</p>}
             {apiMode && apiState.error && <p role="alert" className="appeal-error">{apiState.error}</p>}
-            <AppealForm issues={issues} allowFiles={!apiMode} onSubmit={async values => {
-              if (!apiMode) {
-                const result = domain.createAppeal(values);
-                if (result.id) setFeedback(`Đã gửi kháng cáo ${result.id}.`);
-                return result;
-              }
-              const result = await createAppealApi(values);
-              if (!result.ok) return { error: result.error };
-              setFeedback(`Đã gửi kháng cáo ${result.data.id}.`);
-              await refreshApi();
-              return {};
-            }} />
+
+            <AppealForm
+              issues={issues}
+              allowFiles={!apiMode}
+              onSubmit={async (values) => {
+                if (!apiMode) {
+                  const result = domain.createAppeal(values);
+                  if (result.id) setFeedback(`Đã gửi kháng cáo ${result.id}.`);
+                  return result;
+                }
+                const result = await createAppealApi(values);
+                if (!result.ok) return { error: result.error };
+                setFeedback(`Đã gửi kháng cáo ${result.data.id}.`);
+                await refreshApi();
+                return {};
+              }}
+            />
 
             <section className="appeal-history">
               <div className="appeal-history-top">
@@ -249,7 +272,10 @@ export default function UserAppealsPage() {
               )}
 
               {!appeals.length && (
-                <p className="appeal-history-empty">Bạn chưa gửi kháng cáo.</p>
+                <div className="appeal-history-empty-wrap">
+                  <TNMIcon name="trusted_support" size={56} animated />
+                  <p className="appeal-history-empty">Bạn chưa gửi kháng cáo.</p>
+                </div>
               )}
 
               {appeals.length > 0 && visibleAppeals.length === 0 && (
@@ -257,7 +283,7 @@ export default function UserAppealsPage() {
               )}
 
               <div className="appeal-records-list">
-                {visibleAppeals.map(a => (
+                {visibleAppeals.map((a) => (
                   <article key={a.id} className="appeal-record">
                     <header>
                       <strong>
@@ -311,7 +337,7 @@ export default function UserAppealsPage() {
                       </div>
                     )}
 
-                    {['pending', 'in_review'].includes(a.status) && !(apiMode && a.responses.some(r => r.accountId === user?.id)) && (
+                    {['pending', 'in_review'].includes(a.status) && !(apiMode && a.responses.some((r) => r.accountId === user?.id)) && (
                       <div style={{ marginTop: '14px' }}>
                         <Button
                           variant="secondary"
@@ -321,21 +347,27 @@ export default function UserAppealsPage() {
                         </Button>
                       </div>
                     )}
-                    {apiMode && a.responses.some(r => r.accountId === user?.id) && <p className="appeal-field-hint">Bạn đã gửi phản hồi cho hồ sơ này.</p>}
+                    {apiMode && a.responses.some((r) => r.accountId === user?.id) && (
+                      <p className="appeal-field-hint">Bạn đã gửi phản hồi cho hồ sơ này.</p>
+                    )}
 
                     {responseId === a.id && (
                       <div className="appeal-response-form-wrap">
                         <AppealForm
                           response
-                          onSubmit={async values => {
+                          onSubmit={async (values) => {
                             if (!apiMode) {
                               const result = domain.submitAppealEvidence(a.id, values);
-                              if (!result?.error) { setFeedback(`Đã bổ sung giải trình cho ${a.id}.`); setResponseId(null); }
+                              if (!result?.error) {
+                                setFeedback(`Đã bổ sung giải trình cho ${a.id}.`);
+                                setResponseId(null);
+                              }
                               return result || {};
                             }
                             const result = await respondToAppeal(a.id, values);
                             if (!result.ok) return { error: result.error };
-                            setFeedback(`Đã bổ sung giải trình cho ${a.id}.`); setResponseId(null);
+                            setFeedback(`Đã bổ sung giải trình cho ${a.id}.`);
+                            setResponseId(null);
                             await refreshApi();
                             return {};
                           }}
@@ -373,10 +405,15 @@ export default function UserAppealsPage() {
       )}
       <main id="main-content" className="learner-container learner-dashboard-main appeal-page">
         <header className="appeal-hero-header">
-          <div className="appeal-hero-kicker">
-            <ShieldCheck size={14} /> BẢO VỆ QUYỀN LỢI TÀI KHOẢN
+          <div className="appeal-hero-header__top">
+            <TNMIcon name="user_appeal" size={48} animated />
+            <div>
+              <div className="appeal-hero-kicker">
+                <ShieldCheck size={14} /> BẢO VỆ QUYỀN LỢI TÀI KHOẢN
+              </div>
+              <h1>Kháng cáo</h1>
+            </div>
           </div>
-          <h1>Kháng cáo</h1>
           <p className="appeal-hero-desc">
             Đề nghị xem xét lại báo cáo khi có hiểu nhầm, tố cáo oan hoặc hoàn cảnh cần được đối chiếu.
           </p>

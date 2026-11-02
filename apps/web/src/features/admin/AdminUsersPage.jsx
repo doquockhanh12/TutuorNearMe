@@ -16,6 +16,7 @@ import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   useAdminUsers,
   userRoleLabels,
@@ -70,8 +71,10 @@ function AdminUsersPageDemo() {
 
   const handleToggleSuspend = (userId, currentStatus) => {
     const target = users.find((u) => u.id === userId);
-    setSelectedUserId(null); setSuspensionTarget(target);
+    setSelectedUserId(null);
+    setSuspensionTarget(target);
   };
+
   const confirmSuspension = (userId, suspended, reason) => {
     const result = setUserSuspension(userId, suspended, reason);
     if (result?.error) return result;
@@ -89,10 +92,15 @@ function AdminUsersPageDemo() {
   return (
     <AdminShell title="Quản lý người dùng">
       <div className="admin-page-head">
-        <div>
-          <span className="eyebrow">TÀI KHOẢN & PHÂN QUYỀN</span>
-          <h1>Quản lý Người dùng</h1>
-          <p>Người dùng đăng ký hợp lệ được sử dụng tài khoản ngay, không cần Admin duyệt. Admin chỉ xử lý sự cố đăng ký, chứng thực CCCD, yêu cầu thay đổi họ tên và các trường hợp vi phạm.</p>
+        <div className="admin-page-head__title-group">
+          <div className="admin-page-head__avatar-badge">
+            <TNMIcon name="learner_profile" size={42} />
+          </div>
+          <div>
+            <span className="eyebrow">TÀI KHOẢN & PHÂN QUYỀN</span>
+            <h1>Quản lý Người dùng</h1>
+            <p>Người dùng đăng ký hợp lệ được sử dụng tài khoản ngay, không cần Admin duyệt. Admin chỉ xử lý sự cố đăng ký, chứng thực CCCD, yêu cầu thay đổi họ tên và các trường hợp vi phạm.</p>
+          </div>
         </div>
       </div>
 
@@ -222,7 +230,10 @@ function AdminUsersPageDemo() {
               {filteredUsers.length === 0 && (
                 <tr>
                   <td colSpan="7" className="admin-table__empty">
-                    Không tìm thấy người dùng phù hợp bộ lọc.
+                    <div className="admin-empty-wrap">
+                      <TNMIcon name="empty_search" size={48} />
+                      <p>Không tìm thấy người dùng phù hợp bộ lọc.</p>
+                    </div>
                   </td>
                 </tr>
               )}

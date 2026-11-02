@@ -552,3 +552,43 @@
   from { transform: translateY(20px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
+
+/* ==================================================
+   CORAL BLOOM WALLET ENHANCEMENTS
+   ================================================== */
+.wallet-header-icon {
+  flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+  .wallet-header-icon {
+    display: none;
+  }
+}
+.wallet-card {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+.wallet-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(53, 37, 205, 0.08);
+}
+.wallet-btn-deposit {
+  box-shadow: 0 4px 14px rgba(53, 37, 205, 0.25);
+  transition: all 0.2s ease;
+}
+.wallet-btn-deposit:hover {
+  box-shadow: 0 6px 20px rgba(53, 37, 205, 0.35);
+}
+.wallet-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+.wallet-empty-state p {
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}

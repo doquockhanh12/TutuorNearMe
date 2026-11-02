@@ -3,7 +3,7 @@
   "capturedOn": "2026-11-02",
   "status": "pre-UI-redesign baseline",
   "source": "apps/web/src/App.jsx",
-  "routeCount": 54,
+  "routeCount": 52,
   "routes": [
     "/",
     "/admin/appeals",
@@ -24,7 +24,7 @@
     "/learner",
     "/learner/classes/:id",
     "/learner/dashboard",
-    "/learner/map",
+
     "/learner/my-classes",
     "/learner/post-class",
     "/learner/schedule",
@@ -49,7 +49,7 @@
     "/tutor/find-students",
     "/tutor/income",
     "/tutor/lessons",
-    "/tutor/map",
+
     "/tutor/post-class",
     "/tutor/profile",
     "/tutor/register",

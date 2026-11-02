@@ -12,7 +12,7 @@ const routes = [
   ['classes', '/tutor/classes'], ['class-detail', `/tutor/classes/${owned[0].id}`],
   ['timetable', '/tutor/timetable'], ['wallet', '/tutor/wallet'],
   ['requests', '/tutor/requests'], ['request-detail', '/tutor/requests/req-3'],
-  ['messages', '/messages'], ['income', '/tutor/income'], ['map', '/tutor/map'],
+  ['messages', '/messages'], ['income', '/tutor/income'],
 ];
 
 for (const width of [1440, 1024, 390, 320]) {

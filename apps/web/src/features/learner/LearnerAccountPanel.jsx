@@ -1,7 +1,19 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { BadgeCheck, MapPin, Pencil, UserRound, CheckCircle2, AlertCircle, X, ShieldCheck, Mail, Phone } from 'lucide-react';
+import {
+  BadgeCheck,
+  MapPin,
+  Pencil,
+  UserRound,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  ShieldCheck,
+  Mail,
+  Phone,
+} from 'lucide-react';
 import Button from '../../components/Button.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -38,14 +50,30 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
   const submit = async (event) => {
     event.preventDefault();
     if (isApiMode()) {
-      if (draft.email !== user.email || draft.phone !== (user.phone || '')) { setError('Thay đổi email/điện thoại cần quy trình xác minh chưa được API hỗ trợ.'); return; }
-      const result = await updateProfile(addressOnly ? { address: draft.address } : { accountType: draft.accountType, ...(draft.address.trim() ? { address: draft.address.trim() } : {}) });
-      if (result?.error) { setError(result.error); return; }
-      await refresh(); setEditing(false); setNotice('Đã cập nhật hồ sơ trên máy chủ.'); return;
+      if (draft.email !== user.email || draft.phone !== (user.phone || '')) {
+        setError('Thay đổi email/điện thoại cần quy trình xác minh chưa được API hỗ trợ.');
+        return;
+      }
+      const result = await updateProfile(
+        addressOnly
+          ? { address: draft.address }
+          : { accountType: draft.accountType, ...(draft.address.trim() ? { address: draft.address.trim() } : {}) }
+      );
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+      await refresh();
+      setEditing(false);
+      setNotice('Đã cập nhật hồ sơ trên máy chủ.');
+      return;
     }
     if (addressOnly) {
       const result = updateProfile({ address: draft.address });
-      if (result.error) { setError(result.error); return; }
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
       setEditing(false);
       setNotice('Đã lưu địa chỉ trong demo local.');
       return;
@@ -101,12 +129,21 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
   };
 
   const startDirectVerify = (type) => {
-    if (isApiMode()) { setError('Xác minh email/điện thoại chưa được API hỗ trợ; không sử dụng OTP demo.'); return; }
+    if (isApiMode()) {
+      setError('Xác minh email/điện thoại chưa được API hỗ trợ; không sử dụng OTP demo.');
+      return;
+    }
     setVerifyChanges({
       [type]: user[type],
     });
     setVerifyOpen(true);
   };
+
+  const iconName = addressOnly
+    ? 'classroom_location'
+    : user.accountType === 'parent'
+    ? 'parent_guardian'
+    : 'learner_profile';
 
   return (
     <section
@@ -120,7 +157,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
             {addressOnly ? 'ĐỊA CHỈ CỦA BẠN' : 'HỒ SƠ TÀI KHOẢN'}
           </span>
           <h2 id={addressOnly ? 'address-title' : 'profile-title'}>
-            {addressOnly ? <MapPin size={21} /> : <UserRound size={21} />}
+            <TNMIcon name={iconName} size={22} decorative />
             {addressOnly ? 'Địa chỉ đang sinh sống' : 'Thông tin cá nhân'}
           </h2>
         </div>
@@ -227,7 +264,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
         </form>
       ) : addressOnly ? (
         <div className="learner-dashboard-address">
-          <MapPin size={26} />
+          <TNMIcon name="classroom_location" size={32} decorative />
           <div>
             <strong>{user.address || 'Bạn chưa cập nhật địa chỉ'}</strong>
             <p>
@@ -283,7 +320,9 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
 
       {!addressOnly && (
         <p className="learner-dashboard-note">
-          {isApiMode() ? 'Tên hiển thị, loại tài khoản học viên/phụ huynh và địa chỉ được lưu qua API. Thay đổi email/điện thoại chưa được API hỗ trợ.' : 'Chỉnh sửa được lưu trong demo trên trình duyệt. Username và Họ và tên được giữ nguyên. Khi thay đổi email hoặc số điện thoại, bạn cần xác thực mã OTP trước khi cập nhật.'}
+          {isApiMode()
+            ? 'Tên hiển thị, loại tài khoản học viên/phụ huynh và địa chỉ được lưu qua API. Thay đổi email/điện thoại chưa được API hỗ trợ.'
+            : 'Chỉnh sửa được lưu trong demo trên trình duyệt. Username và Họ và tên được giữ nguyên. Khi thay đổi email hoặc số điện thoại, bạn cần xác thực mã OTP trước khi cập nhật.'}
         </p>
       )}
 
@@ -379,10 +418,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
   };
 
   return createPortal(
-    <div
-      className="wallet-modal-overlay learner-stitch stitch-workspace-modal"
-      onClick={onClose}
-    >
+    <div className="wallet-modal-overlay learner-stitch stitch-workspace-modal" onClick={onClose}>
       <div
         className="wallet-modal"
         ref={dialogRef}
@@ -403,19 +439,8 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         </button>
 
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <div
-            style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              background: '#eeebff',
-              color: '#5641d8',
-              display: 'grid',
-              placeItems: 'center',
-              margin: '0 auto 12px',
-            }}
-          >
-            <ShieldCheck size={28} />
+          <div style={{ margin: '0 auto 12px', display: 'grid', placeItems: 'center' }}>
+            <TNMIcon name="otp_verification" size={48} animated decorative />
           </div>
           <span className="learner-dashboard-kicker">XÁC THỰC BẢO MẬT</span>
           <h2

@@ -35,6 +35,7 @@ import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import '../tutor/timetable.css';
 import './schedule.css';
 import './learner-stitch-workspace.css';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './wallet.css';
 
 export default function LearnerSchedule() {
@@ -108,17 +109,29 @@ export default function LearnerSchedule() {
       <main id="main-content" className="learner-container learner-dashboard-main">
         {/* Page Header */}
         <header className="schedule-header">
-          <div>
-            <span className="wallet-kicker">LỊCH HỌC & LỚP TRỰC TUYẾN</span>
-            <h1 className="wallet-title">Thời khóa biểu tuần này</h1>
-            <p className="wallet-subtitle">
-              {isApiMode() ? 'Theo dõi lịch học và trạng thái buổi học đã lưu trên máy chủ. Phòng học trực tuyến và thanh toán chưa được hỗ trợ.' : 'Theo dõi lịch học, tài liệu và tiến độ của bạn. Phòng học và thanh toán hiện là demo.'}
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <TNMIcon name="schedule" size={56} animated className="schedule-header-icon" />
+            <div>
+              <span className="wallet-kicker">LỊCH HỌC & LỚP TRỰC TUYẾN</span>
+              <h1 className="wallet-title">Thời khóa biểu tuần này</h1>
+              <p className="wallet-subtitle">
+                {isApiMode() ? 'Theo dõi lịch học và trạng thái buổi học đã lưu trên máy chủ. Phòng học trực tuyến và thanh toán chưa được hỗ trợ.' : 'Theo dõi lịch học, tài liệu và tiến độ của bạn. Phòng học và thanh toán hiện là demo.'}
+              </p>
+            </div>
           </div>
         </header>
 
         <div className="stitch-schedule-metrics"><div><CalendarDays size={20} /><strong>{weekLessons.filter(lesson => lesson.status !== 'cancelled').length}</strong><span>Buổi học tuần này{isApiMode() ? ' (trong trang)' : ''}</span></div><div><Clock size={20} /><strong>{nextLessons.length}</strong><span>{isApiMode() ? 'Buổi học đã tải' : 'Buổi học sắp tới'}{isApiMode() ? ' (trong trang)' : ''}</span></div><div><CheckCircle2 size={20} /><strong>{learnerLessons.filter(lesson => lesson.status === 'completed').length}</strong><span>Buổi đã hoàn tất{isApiMode() ? ' (trong trang)' : ''}</span></div><div><FileText size={20} /><strong>{learnerLessons.filter(lesson => lesson.materials?.length).length}</strong><span>Buổi có tài liệu{isApiMode() ? ' (trong trang)' : ''}</span></div></div>
         <div className="stitch-schedule-notice"><ShieldCheck size={22} /><div><strong>Chủ động lịch học, theo dõi đúng buổi</strong><p>{isApiMode() ? 'Chọn một buổi trong lịch để xem thông tin đã lưu. Các chức năng chưa được API hỗ trợ được ghi rõ trong chi tiết buổi học.' : 'Chọn một buổi trong lịch để xem tiến độ, tài liệu và các thao tác demo liên quan.'}</p></div></div>
+        {activeWeekLessons.length === 0 && (
+          <div className="stitch-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', marginBottom: '16px', background: '#ffffff', borderRadius: '16px', border: '1px solid #eaedff' }}>
+            <TNMIcon name="empty_timetable" size={48} animated />
+            <div>
+              <strong style={{ fontSize: '14px', color: '#131b2e' }}>Tuần này chưa có lịch học</strong>
+              <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#464555' }}>Chọn "Tuần trước" hoặc "Tuần sau" để xem các buổi học khác.</p>
+            </div>
+          </div>
+        )}
         {/* Weekly Timetable */}
         <section className="teaching-timetable" aria-label="Thời khóa biểu lịch học của học viên">
             {/* Timetable Toolbar */}
@@ -371,10 +384,15 @@ function LearnerLessonDetailModal({
         </button>
 
         <header className="lesson-modal-header">
-          <span className="wallet-kicker">CHI TIẾT BUỔI HỌC</span>
-          <h2 id="lesson-modal-title" className="wallet-title" style={{ fontSize: '1.4rem' }}>
-            {lesson.subject}
-          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <TNMIcon name={lesson.status === 'completed' ? 'completed_lesson' : 'schedule'} confirmed={lesson.status === 'completed'} size={40} />
+            <div>
+              <span className="wallet-kicker">CHI TIẾT BUỔI HỌC</span>
+              <h2 id="lesson-modal-title" className="wallet-title" style={{ fontSize: '1.4rem', margin: 0 }}>
+                {lesson.subject}
+              </h2>
+            </div>
+          </div>
           {isCancelled && <Badge tone="danger">Đã hủy</Badge>}
           <div className="lesson-info-meta">
             <span>

@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import LearnerSearch from './features/learner/LearnerSearch.jsx';
-import LearnerMapPage from './features/learner/LearnerMapPage.jsx';
+
 import LearnerDashboard from './features/learner/LearnerDashboard.jsx';
 import LearnerPostClass from './features/learner/LearnerPostClass.jsx';
 import LearnerMyClasses from './features/learner/LearnerMyClasses.jsx';
@@ -79,7 +79,7 @@ export default function App() {
         <Route path="/safety/trip" element={<TutorTripPage />} />
         <Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/register" element={<RegistrationPage />} /><Route path="/tutor/register" element={<TutorRegisterRedirect />} />
         <Route path="/learner/search" element={<Protected role="learner"><LearnerSearch /></Protected>} />
-        <Route path="/learner/map" element={<Protected role="learner"><LearnerMapPage /></Protected>} />
+
         <Route path="/learner/dashboard" element={<Protected role="learner"><LearnerDashboard /></Protected>} />
         <Route path="/learner/post-class" element={<Protected role="learner"><LearnerPostClass /></Protected>} />
         <Route path="/learner/my-classes" element={<Protected role="learner"><LearnerMyClasses /></Protected>} />
@@ -90,7 +90,7 @@ export default function App() {
         <Route path="/tutor/schedule" element={<Protected role="tutor"><Navigate to="/tutor/timetable" replace /></Protected>} />
         <Route path="/tutor/wallet" element={<Protected role="tutor"><TutorWallet /></Protected>} />
         <Route path="/tutor/income" element={<Protected role="tutor"><TutorWallet initialTab="income" /></Protected>} />
-        <Route path="/tutor/map" element={<Protected role="tutor"><Navigate to="/tutor/find-students" replace /></Protected>} />
+
         <Route path="/tutor/find-students" element={<Protected role="tutor"><TutorClassSearch /></Protected>} />
         <Route path="/tutor/classes" element={<Protected role="tutor"><TutorClasses /></Protected>} />
         <Route path="/tutor/post-class" element={<Protected role="tutor"><TutorPostClass /></Protected>} />
@@ -111,8 +111,8 @@ export default function App() {
         <Route path="/admin/subjects" element={<Protected role="admin"><AdminSubjectsPage /></Protected>} />
         <Route path="/admin/locations" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/admin/identity" element={<Protected role="admin"><AdminApiWorkspace kind="identity" /></Protected>} />
-        <Route path="/admin/settings" element={<Navigate to="/admin/dashboard" replace />} />
-        <Route path="/admin/logs" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/admin/settings" element={<Protected role="admin"><AdminSettingsPage /></Protected>} />
+        <Route path="/admin/logs" element={<Protected role="admin"><AdminLogsPage /></Protected>} />
         <Route path="/appeals" element={<UserAppealsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

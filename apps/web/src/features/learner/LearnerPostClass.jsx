@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
@@ -417,8 +418,11 @@ export default function LearnerPostClass() {
           <ArrowLeft size={16} /> Lớp học của tôi
         </Link>
         <div className="learner-class-intro">
-          <h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1>
-          <p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p>
+          <div className="learner-class-intro-content">
+            <h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1>
+            <p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p>
+          </div>
+          <TNMIcon name="learner_class_post" size={68} animated className="learner-post-hero-icon" />
         </div>
         <p className="learner-class-demo">
           <ShieldCheck size={18} />{' '}
@@ -434,7 +438,9 @@ export default function LearnerPostClass() {
             {/* 1. Thông tin lớp học */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">1</span> Thông tin lớp học
+                <span className="learner-post-number">1</span>
+                <TNMIcon name="post_class" size={24} className="learner-panel-icon" />
+                Thông tin lớp học
               </h2>
               <label htmlFor="class-name">Tên lớp học</label>
               <input
@@ -516,7 +522,9 @@ export default function LearnerPostClass() {
             {/* 2. Hình thức học tập mong muốn */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">2</span> Hình thức học tập mong muốn
+                <span className="learner-post-number">2</span>
+                <TNMIcon name="classroom_location" size={24} className="learner-panel-icon" />
+                Hình thức học tập mong muốn
               </h2>
               <div className="learner-post-formats">
                 {[
@@ -542,7 +550,9 @@ export default function LearnerPostClass() {
             {/* 3. Đặt lịch học */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">3</span> Đặt lịch học
+                <span className="learner-post-number">3</span>
+                <TNMIcon name="schedule" size={24} className="learner-panel-icon" />
+                Đặt lịch học
               </h2>
               <p>Lịch học lặp lại hàng tuần theo các thứ (T2 – CN). Gia sư sẽ theo dõi thời khóa biểu này để ứng tuyển.</p>
 
@@ -588,7 +598,9 @@ export default function LearnerPostClass() {
             {/* 4. Học Phí */}
             <section className="learner-class-panel learner-post-fee-panel">
               <h2>
-                <span className="learner-post-number">4</span> Học Phí
+                <span className="learner-post-number">4</span>
+                <TNMIcon name="fixed_price" size={24} className="learner-panel-icon" />
+                Học Phí
               </h2>
               <p>Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.</p>
               <label htmlFor="class-budget">
@@ -641,7 +653,9 @@ export default function LearnerPostClass() {
             {/* 5. Ghi chú cho gia sư & Mục tiêu học tập */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">5</span> Ghi chú cho gia sư &amp; Mục tiêu học tập
+                <span className="learner-post-number">5</span>
+                <TNMIcon name="goal_target" size={24} className="learner-panel-icon" />
+                Ghi chú cho gia sư &amp; Mục tiêu học tập
               </h2>
               <label htmlFor="class-goal">
                 Mục tiêu học tập cụ thể <span>*</span>
@@ -747,9 +761,12 @@ export default function LearnerPostClass() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="learner-schedule-modal-header">
-              <div>
-                <h2 id="learner-schedule-modal-title">Thời khóa biểu học tập</h2>
-                <p>Chọn các buổi học bạn mong muốn trong tuần. Lịch hiển thị theo thứ (T2 – CN).</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <TNMIcon name="schedule" size={42} animated className="learner-modal-icon" />
+                <div>
+                  <h2 id="learner-schedule-modal-title">Thời khóa biểu học tập</h2>
+                  <p>Chọn các buổi học bạn mong muốn trong tuần. Lịch hiển thị theo thứ (T2 – CN).</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -778,7 +795,7 @@ export default function LearnerPostClass() {
                       timezone: 'Asia/Ho_Chi_Minh', slots: draftSlots,
                     }, val);
                     if (draftSlots.length && conflict) {
-                      setScheduleModalError(conflict);
+                      setScheduleModalError(conflict.includes('24:00') ? 'Thời lượng mới làm buổi học vượt quá 24:00 (kết thúc chậm nhất lúc 24:00).' : conflict);
                       return;
                     }
                     setDraftDuration(val);
@@ -937,12 +954,17 @@ export default function LearnerPostClass() {
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="learner-post-confirm-title">Kiểm tra thông tin trước khi đăng tin</h2>
-            <p>
-              {isApiMode()
-                ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.'
-                : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' }}>
+              <TNMIcon name="learner_class_post" size={48} animated />
+              <div>
+                <h2 id="learner-post-confirm-title" style={{ margin: '0 0 4px' }}>Kiểm tra thông tin trước khi đăng tin</h2>
+                <p style={{ margin: 0 }}>
+                  {isApiMode()
+                    ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.'
+                    : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}
+                </p>
+              </div>
+            </div>
             <dl>
               <div>
                 <dt>Tên lớp</dt>

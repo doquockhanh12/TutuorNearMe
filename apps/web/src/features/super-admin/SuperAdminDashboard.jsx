@@ -4,6 +4,7 @@ import { ShieldCheck, UserPlus, LockKeyhole, LockKeyholeOpen, LogOut, Search, Re
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { AdminSettingsContent } from '../admin/AdminSettingsPage.jsx';
 import { AdminLogsContent } from '../admin/AdminLogsPage.jsx';
 import './super-admin.css';
@@ -27,6 +28,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
     else if (tab === 'settings') navigate('/super-admin/settings');
     else if (tab === 'logs') navigate('/super-admin/logs');
   };
+
   const [admins, setAdmins] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: PAGE_SIZE, hasMore: false, total: 0 });
   const [page, setPage] = useState(1);
@@ -62,7 +64,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const createAdmin = async e => {
+  const createAdmin = async (e) => {
     e.preventDefault();
     if (busy) return;
     const password = form.password;
@@ -89,14 +91,13 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
       setNotice('Đã tạo tài khoản Admin thành công. Hãy chuyển mật khẩu ban đầu bằng kênh bảo mật và yêu cầu Admin đổi mật khẩu.');
       await load();
     } else {
-      // Avoid retaining a plaintext password after an ambiguous server result.
       setForm(v => ({ ...v, password: '', confirmPassword: '' }));
       setError(result.error || 'Không thể tạo tài khoản Admin.');
     }
     setBusy(false);
   };
 
-  const changeStatus = async e => {
+  const changeStatus = async (e) => {
     e.preventDefault();
     if (!pending || busy) return;
     setBusy(true);
@@ -125,9 +126,20 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
   return (
     <main className="sa-layout">
       <header className="sa-header">
-        <div className="sa-brand"><div className="sa-brand-icon"><ShieldCheck size={24} /></div><div><strong>TutorNearMe</strong><span>Super Admin Console</span></div></div>
-        <button className="sa-logout" type="button" onClick={signOut} disabled={busy}><LogOut size={17}/> Đăng xuất</button>
+        <div className="sa-brand">
+          <div className="sa-brand-icon">
+            <TNMIcon name="login_security" size={28} />
+          </div>
+          <div>
+            <strong>TutorNearMe</strong>
+            <span>Super Admin Console</span>
+          </div>
+        </div>
+        <button className="sa-logout" type="button" onClick={signOut} disabled={busy}>
+          <LogOut size={17} /> Đăng xuất
+        </button>
       </header>
+
       <div className="sa-main">
         <div className="sa-heading">
           <div>
@@ -145,7 +157,9 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
                 : 'Theo dõi nhật ký bất biến của các quyết định quản trị trên toàn hệ thống.'}
             </p>
           </div>
-          <div className="sa-account"><ShieldCheck size={16}/> Super Admin <span>{user?.email || ''}</span></div>
+          <div className="sa-account">
+            <ShieldCheck size={16} /> Super Admin <span>{user?.email || ''}</span>
+          </div>
         </div>
 
         <nav className="sa-tabs" aria-label="Các phân hệ Super Admin">
@@ -180,71 +194,159 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
             <section className="sa-panel" aria-labelledby="register-heading">
               <div className="sa-panel-heading">
                 <div>
-                  <h2 id="register-heading"><UserPlus size={20}/> Đăng ký tài khoản Admin</h2>
+                  <h2 id="register-heading"><UserPlus size={20} /> Đăng ký tài khoản Admin</h2>
                   <p>Super Admin tạo trực tiếp tài khoản đăng nhập cho quản trị viên. Không cần gửi lời mời.</p>
                 </div>
               </div>
               <form className="sa-register" onSubmit={createAdmin} autoComplete="off">
                 <div className="sa-register-grid">
                   <label>Họ và tên *
-                    <input required maxLength={150} minLength={2} autoComplete="off"
-                      value={form.fullName} onChange={e => setForm(v => ({ ...v, fullName: e.target.value }))}
-                      placeholder="Nguyễn Văn A" />
+                    <input
+                      required
+                      maxLength={150}
+                      minLength={2}
+                      autoComplete="off"
+                      value={form.fullName}
+                      onChange={e => setForm(v => ({ ...v, fullName: e.target.value }))}
+                      placeholder="Nguyễn Văn A"
+                    />
                   </label>
                   <label>Email đăng nhập *
-                    <input required type="email" maxLength={254} autoComplete="off"
-                      value={form.email} onChange={e => setForm(v => ({ ...v, email: e.target.value }))}
-                      placeholder="admin@example.com" />
+                    <input
+                      required
+                      type="email"
+                      maxLength={254}
+                      autoComplete="off"
+                      value={form.email}
+                      onChange={e => setForm(v => ({ ...v, email: e.target.value }))}
+                      placeholder="admin@example.com"
+                    />
                   </label>
                   <label>Mật khẩu ban đầu *
                     <div className="sa-password-field">
-                      <input required type={showPassword ? 'text' : 'password'} minLength={12} maxLength={128}
-                        autoComplete="new-password" value={form.password}
+                      <input
+                        required
+                        type={showPassword ? 'text' : 'password'}
+                        minLength={12}
+                        maxLength={128}
+                        autoComplete="new-password"
+                        value={form.password}
                         onChange={e => setForm(v => ({ ...v, password: e.target.value }))}
-                        placeholder="Nhập mật khẩu mạnh" />
-                      <button type="button" title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                        placeholder="Nhập mật khẩu mạnh"
+                      />
+                      <button
+                        type="button"
+                        title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                         aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                        aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>
-                        {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword(v => !v)}
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
                   </label>
                   <label>Xác nhận mật khẩu *
-                    <input required type={showPassword ? 'text' : 'password'} minLength={12} maxLength={128}
-                      autoComplete="new-password" value={form.confirmPassword}
+                    <input
+                      required
+                      type={showPassword ? 'text' : 'password'}
+                      minLength={12}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={form.confirmPassword}
                       onChange={e => setForm(v => ({ ...v, confirmPassword: e.target.value }))}
-                      placeholder="Nhập lại mật khẩu" />
+                      placeholder="Nhập lại mật khẩu"
+                    />
                   </label>
                 </div>
                 <div className="sa-register-footer">
                   <p>Mật khẩu từ 12 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt. Người quản trị nên đổi mật khẩu khi nhận tài khoản.</p>
                   <button className="sa-primary" type="submit" disabled={busy || !isApiMode()}>
-                    <UserPlus size={17}/> {busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản Admin'}
+                    <UserPlus size={17} /> {busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản Admin'}
                   </button>
                 </div>
               </form>
             </section>
 
             <section className="sa-panel" aria-labelledby="directory-heading">
-              <div className="sa-panel-heading"><div><h2 id="directory-heading">Danh sách Admin</h2><p>{meta.total} tài khoản phù hợp điều kiện tìm kiếm</p></div><button className="sa-refresh" onClick={() => void load()} disabled={loading} type="button"><RefreshCw size={17}/> Làm mới</button></div>
+              <div className="sa-panel-heading">
+                <div>
+                  <h2 id="directory-heading">Danh sách Admin</h2>
+                  <p>{meta.total} tài khoản phù hợp điều kiện tìm kiếm</p>
+                </div>
+                <button className="sa-refresh" onClick={() => void load()} disabled={loading} type="button">
+                  <RefreshCw size={17} /> Làm mới
+                </button>
+              </div>
               <form className="sa-filters" onSubmit={e => { e.preventDefault(); setPage(1); setSearch(searchDraft.trim()); }}>
-                <label className="sa-search"><Search size={17}/><input aria-label="Tìm kiếm Admin" value={searchDraft} onChange={e => setSearchDraft(e.target.value)} placeholder="Tìm theo tên hoặc email" /></label>
-                <select aria-label="Trạng thái" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Mọi trạng thái</option><option value="active">Đang hoạt động</option><option value="suspended">Đã khóa</option></select>
+                <label className="sa-search">
+                  <Search size={17} />
+                  <input
+                    aria-label="Tìm kiếm Admin"
+                    value={searchDraft}
+                    onChange={e => setSearchDraft(e.target.value)}
+                    placeholder="Tìm theo tên hoặc email"
+                  />
+                </label>
+                <select
+                  aria-label="Trạng thái"
+                  value={status}
+                  onChange={e => { setStatus(e.target.value); setPage(1); }}
+                >
+                  <option value="">Mọi trạng thái</option>
+                  <option value="active">Đang hoạt động</option>
+                  <option value="suspended">Đã khóa</option>
+                </select>
                 <button type="submit" className="sa-secondary">Tìm kiếm</button>
               </form>
-              <div className="sa-table-scroll"><table className="sa-table"><thead><tr><th>Người quản trị</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
-                <tbody>{admins.map(admin => <tr key={admin.id}>
-                  <td><strong>{admin.full_name || admin.display_name || 'Admin'}</strong><span>{admin.email || admin.username || '—'}</span></td>
-                  <td><span className={'sa-status ' + (admin.status === 'active' ? 'sa-status--active' : 'sa-status--inactive')}>{admin.status === 'active' ? 'Đang hoạt động' : admin.status === 'suspended' ? 'Đã khóa' : admin.status}</span></td>
-                  <td>{admin.created_at ? new Date(admin.created_at).toLocaleDateString('vi-VN') : '—'}</td>
-                  <td>{['active', 'suspended'].includes(admin.status) && <button type="button" className="sa-action" onClick={() => { setPending(admin); setReason(''); setError(''); }} disabled={busy}>
-                    {admin.status === 'active' ? <><LockKeyhole size={16}/> Khóa</> : <><LockKeyholeOpen size={16}/> Mở khóa</>}
-                  </button>}</td>
-                </tr>)}</tbody></table>
+              <div className="sa-table-scroll">
+                <table className="sa-table">
+                  <thead>
+                    <tr>
+                      <th>Người quản trị</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày tạo</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {admins.map(admin => (
+                      <tr key={admin.id}>
+                        <td>
+                          <strong>{admin.full_name || admin.display_name || 'Admin'}</strong>
+                          <span>{admin.email || admin.username || '—'}</span>
+                        </td>
+                        <td>
+                          <span className={'sa-status ' + (admin.status === 'active' ? 'sa-status--active' : 'sa-status--inactive')}>
+                            {admin.status === 'active' ? 'Đang hoạt động' : admin.status === 'suspended' ? 'Đã khóa' : admin.status}
+                          </span>
+                        </td>
+                        <td>{admin.created_at ? new Date(admin.created_at).toLocaleDateString('vi-VN') : '—'}</td>
+                        <td>
+                          {['active', 'suspended'].includes(admin.status) && (
+                            <button
+                              type="button"
+                              className="sa-action"
+                              onClick={() => { setPending(admin); setReason(''); setError(''); }}
+                              disabled={busy}
+                            >
+                              {admin.status === 'active' ? <><LockKeyhole size={16} /> Khóa</> : <><LockKeyholeOpen size={16} /> Mở khóa</>}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
                 {!loading && admins.length === 0 && <p className="sa-empty">Không tìm thấy tài khoản Admin phù hợp.</p>}
                 {loading && <p className="sa-empty" role="status">Đang tải danh sách…</p>}
               </div>
-              <div className="sa-pagination"><span>Trang {meta.page} · Tối đa {PAGE_SIZE} tài khoản mỗi trang</span><div><button type="button" disabled={page <= 1 || loading} onClick={() => setPage(p => p - 1)}>Trước</button><button type="button" disabled={!meta.hasMore || loading} onClick={() => setPage(p => p + 1)}>Sau</button></div></div>
+              <div className="sa-pagination">
+                <span>Trang {meta.page} · Tối đa {PAGE_SIZE} tài khoản mỗi trang</span>
+                <div>
+                  <button type="button" disabled={page <= 1 || loading} onClick={() => setPage(p => p - 1)}>Trước</button>
+                  <button type="button" disabled={!meta.hasMore || loading} onClick={() => setPage(p => p + 1)}>Sau</button>
+                </div>
+              </div>
             </section>
           </>
         )}
@@ -261,15 +363,32 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
           </section>
         )}
       </div>
-      {pending && <div className="sa-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !busy) setPending(null); }}>
-        <section className="sa-modal" role="dialog" aria-modal="true" aria-labelledby="sa-confirm-heading">
-          <h2 id="sa-confirm-heading">{pending.status === 'active' ? 'Xác nhận khóa Admin' : 'Xác nhận mở khóa Admin'}</h2>
-          <p>Tài khoản: <strong>{pending.full_name}</strong> ({pending.email || pending.username})</p>
-          <form onSubmit={changeStatus}><label>Lý do bắt buộc (10–500 ký tự)<textarea autoFocus required minLength={10} maxLength={500} rows={4} value={reason} onChange={e => setReason(e.target.value)} /></label>
-            <div className="sa-modal-actions"><button type="button" className="sa-secondary" onClick={() => setPending(null)} disabled={busy}>Hủy</button><button className="sa-primary" disabled={busy || reason.trim().length < 10} type="submit">{busy ? 'Đang xử lý…' : 'Xác nhận'}</button></div>
-          </form>
-        </section>
-      </div>}
+
+      {pending && (
+        <div className="sa-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !busy) setPending(null); }}>
+          <section className="sa-modal" role="dialog" aria-modal="true" aria-labelledby="sa-confirm-heading">
+            <h2 id="sa-confirm-heading">{pending.status === 'active' ? 'Xác nhận khóa Admin' : 'Xác nhận mở khóa Admin'}</h2>
+            <p>Tài khoản: <strong>{pending.full_name}</strong> ({pending.email || pending.username})</p>
+            <form onSubmit={changeStatus}>
+              <label>Lý do bắt buộc (10–500 ký tự)
+                <textarea
+                  autoFocus
+                  required
+                  minLength={10}
+                  maxLength={500}
+                  rows={4}
+                  value={reason}
+                  onChange={e => setReason(e.target.value)}
+                />
+              </label>
+              <div className="sa-modal-actions">
+                <button type="button" className="sa-secondary" onClick={() => setPending(null)} disabled={busy}>Hủy</button>
+                <button className="sa-primary" disabled={busy || reason.trim().length < 10} type="submit">{busy ? 'Đang xử lý…' : 'Xác nhận'}</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

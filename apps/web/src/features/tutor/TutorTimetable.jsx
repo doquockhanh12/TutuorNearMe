@@ -5,8 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  Shield,
-  ShieldAlert,
   ShieldCheck,
   Navigation,
   MapPin,
@@ -16,9 +14,8 @@ import {
   Siren,
   X,
   Copy,
-  CheckCircle2,
-  AlertCircle,
-  AlertTriangle,
+  CalendarDays,
+  Info,
 } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
@@ -33,7 +30,9 @@ import {
   weekDates,
 } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
+import LessonDetailModal from './LessonDetailModal.jsx';
 import SosHoldButton from './SosHoldButton.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
 import './timetable.css';
@@ -42,6 +41,8 @@ export function TimetableBoard() {
   const {
     tutorId,
     lessons,
+    saveLessonNotes,
+    completeLesson,
     logSafety,
     triggerSOS,
     safetyLogs,
@@ -49,7 +50,8 @@ export function TimetableBoard() {
   } = useTutorWorkspace();
 
   const [offset, setOffset] = useState(0);
-  // Safety Shield Modal States
+  // Lesson Detail & Safety Shield Modal States
+  const [selectedLesson, setSelectedLesson] = useState(null);
   const [sosModalLesson, setSosModalLesson] = useState(null);
   const [shareTripLesson, setShareTripLesson] = useState(null);
   const [safetyFeedback, setSafetyFeedback] = useState('');
@@ -79,9 +81,14 @@ export function TimetableBoard() {
     subtitle: lesson.learner + (lesson.status === 'completed' ? ' · Hoàn tất' : ''),
     draft: false,
   }));
+
+  // KPI stats for this week
+  const weekCompletedCount = visibleLessons.filter((l) => l.status === 'completed').length;
+  const weekUpcomingCount = visibleLessons.filter((l) => ['confirmed', 'upcoming'].includes(l.status)).length;
+
   // Upcoming lessons for Tutor Safety Shield
   const upcomingSafetyLessons = useMemo(() => {
-    return tutorLessons.filter((l) => ['confirmed','upcoming'].includes(l.status));
+    return tutorLessons.filter((l) => ['confirmed', 'upcoming'].includes(l.status));
   }, [tutorLessons]);
 
   // Safety Shield Handlers
@@ -116,7 +123,56 @@ export function TimetableBoard() {
 
   return (
     <section className="teaching-timetable" aria-label="Thời khóa biểu giảng dạy chính thức">
-      {/* Timetable Toolbar */}
+      {/* 1. Header Highlight / Summary KPI Cards */}
+      <div className="timetable-highlights-grid">
+        <div className="timetable-kpi-card">
+          <div className="timetable-kpi-card__icon">
+            <TNMIcon name="schedule" size={44} motion="lift" />
+          </div>
+          <div className="timetable-kpi-card__body">
+            <span className="timetable-kpi-card__label">Tổng buổi dạy trong tuần</span>
+            <strong className="timetable-kpi-card__value">{visibleLessons.length} buổi</strong>
+            <span className="timetable-kpi-card__meta">Tuần {dates[0].toLocaleDateString('vi-VN')} – {dates[6].toLocaleDateString('vi-VN')}</span>
+          </div>
+        </div>
+
+        <div className="timetable-kpi-card">
+          <div className="timetable-kpi-card__icon">
+            <TNMIcon name="lesson_in_progress" size={44} motion="float" />
+          </div>
+          <div className="timetable-kpi-card__body">
+            <span className="timetable-kpi-card__label">Sắp diễn ra / Đã lên lịch</span>
+            <strong className="timetable-kpi-card__value timetable-kpi-card__value--upcoming">{weekUpcomingCount} buổi</strong>
+            <span className="timetable-kpi-card__meta">Cần chuẩn bị giáo án & di chuyển</span>
+          </div>
+        </div>
+
+        <div className="timetable-kpi-card">
+          <div className="timetable-kpi-card__icon">
+            <TNMIcon name="completed_lesson" confirmed={true} size={44} motion="lift" />
+          </div>
+          <div className="timetable-kpi-card__body">
+            <span className="timetable-kpi-card__label">Đã hoàn thành tuần này</span>
+            <strong className="timetable-kpi-card__value timetable-kpi-card__value--completed">{weekCompletedCount} buổi</strong>
+            <span className="timetable-kpi-card__meta">Đã tính vào thu nhập đối soát</span>
+          </div>
+        </div>
+
+        <div className="timetable-kpi-card">
+          <div className="timetable-kpi-card__icon">
+            <TNMIcon name="safety_trip" size={44} motion="pulse" />
+          </div>
+          <div className="timetable-kpi-card__body">
+            <span className="timetable-kpi-card__label">Khiên An Toàn Gia Sư</span>
+            <strong className="timetable-kpi-card__value timetable-kpi-card__value--safety">
+              {upcomingSafetyLessons.length > 0 ? `${upcomingSafetyLessons.length} buổi sẵn sàng` : 'Bảo vệ chủ động'}
+            </strong>
+            <span className="timetable-kpi-card__meta">Check-in/out & SOS khẩn cấp</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Timetable Toolbar */}
       <div className="teaching-timetable__toolbar">
         <div className="teaching-timetable__week">
           <Button
@@ -144,9 +200,9 @@ export function TimetableBoard() {
             </Button>
           )}
         </div>
-
       </div>
 
+      {/* 3. Timetable Legend */}
       <div className="teaching-timetable__legend">
         <span>
           <i className="legend-lesson" />
@@ -157,6 +213,7 @@ export function TimetableBoard() {
         </p>
       </div>
 
+      {/* 4. Conflict feedback if any */}
       {!!conflicts.length && (
         <div
           className="teaching-timetable__feedback teaching-timetable__feedback--error teaching-timetable__conflicts"
@@ -179,6 +236,8 @@ export function TimetableBoard() {
       )}
 
       <ApiPagination resource="lessons" label="Phân trang buổi học trong tuần" />
+
+      {/* 5. Protected Weekly Timeline (Read-Only) */}
       <WeeklyTimeline
         dates={dates}
         blocks={blocks}
@@ -188,116 +247,149 @@ export function TimetableBoard() {
         label="Lịch dạy chính thức của gia sư"
       />
 
-      {/* 4. Tutor Safety Shield Panel for upcoming lessons */}
-      <details className="safety-shield-panel" open>
-        <summary><ShieldCheck size={20} /> {isApiMode() ? 'An toàn buổi dạy · Chưa kết nối API' : 'An toàn buổi dạy · Bản demo'}</summary>
-        <section aria-label="Khiên an toàn gia sư">
-        <div className="safety-shield-head">
+      {/* Empty week notice if no lessons */}
+      {visibleLessons.length === 0 && (
+        <div className="timetable-empty-banner">
+          <TNMIcon name="empty_timetable" size={56} motion="float" />
           <div>
-            <h2 className="safety-shield-title">
-              <ShieldCheck size={22} color="var(--brand-primary)" /> Khiên An Toàn Gia Sư (Tutor Safety Shield)
-            </h2>
-            <p className="safety-shield-subtitle">
-              {isApiMode() ? 'Check-in/out, chia sẻ hành trình và SOS chưa có API được duyệt; các thao tác đang bị khóa.' : 'Ghi nhận Check-in/out và cảnh báo trong bản demo. Giữ SOS 3 giây; không gửi GPS, SMS hoặc gọi tự động.'}
-            </p>
+            <h3>Tuần này chưa có lịch dạy chính thức</h3>
+            <p>Các buổi học được chấp nhận từ yêu cầu học sẽ tự động hiển thị trên thời khóa biểu này.</p>
           </div>
-          {safetyFeedback && (
-            <div style={{ color: 'var(--status-success)', fontWeight: 700, fontSize: '0.88rem' }}>
-              {safetyFeedback}
+        </div>
+      )}
+
+      {/* 6. Tutor Safety Shield Panel for upcoming lessons */}
+      <details className="safety-shield-panel" open>
+        <summary>
+          <ShieldCheck size={20} /> {isApiMode() ? 'An toàn buổi dạy · Chưa kết nối API' : 'An toàn buổi dạy · Bản demo'}
+        </summary>
+        <section aria-label="Khiên an toàn gia sư">
+          <div className="safety-shield-head">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <TNMIcon name="safety_trip" size={38} motion="pulse" />
+              <div>
+                <h2 className="safety-shield-title">
+                  Khiên An Toàn Gia Sư (Tutor Safety Shield)
+                </h2>
+                <p className="safety-shield-subtitle">
+                  {isApiMode() ? 'Check-in/out, chia sẻ hành trình và SOS chưa có API được duyệt; các thao tác đang bị khóa.' : 'Ghi nhận Check-in/out và cảnh báo trong bản demo. Giữ SOS 3 giây; không gửi GPS, SMS hoặc gọi tự động.'}
+                </p>
+              </div>
+            </div>
+            {safetyFeedback && (
+              <div style={{ color: 'var(--status-success, #005338)', fontWeight: 700, fontSize: '0.88rem' }}>
+                {safetyFeedback}
+              </div>
+            )}
+          </div>
+
+          {upcomingSafetyLessons.length === 0 ? (
+            <p style={{ color: 'var(--text-muted, #64748b)', fontSize: '0.88rem', margin: 0 }}>
+              Hiện không có buổi dạy nào sắp diễn ra để kích hoạt khiên an toàn.
+            </p>
+          ) : (
+            <div className="safety-lessons-list">
+              {upcomingSafetyLessons.map((lesson) => {
+                // Get latest action for this lesson
+                const lessonLogs = (safetyLogs || []).filter((l) => l.lessonId === lesson.id);
+                const latestLog = lessonLogs[0];
+                const currentAction = latestLog?.action || 'idle';
+
+                return (
+                  <article key={lesson.id} className="safety-lesson-card">
+                    <div className="safety-lesson-info">
+                      <div className="safety-lesson-name">
+                        <button
+                          type="button"
+                          className="safety-lesson-name-btn"
+                          onClick={() => setSelectedLesson(lesson)}
+                          title="Nhấn để xem và cập nhật chi tiết buổi học"
+                        >
+                          {lesson.subject} · {lesson.learner}
+                        </button>
+                      </div>
+                      <div className="safety-lesson-meta">
+                        <span>
+                          <Clock size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '3px' }} />
+                          {shortDate(lesson.date)} ({timeLabel(lesson.start)} – {timeLabel(lesson.end)})
+                        </span>
+                        {isSpecificAddress(lesson.place || lesson.address) && (
+                          <span>
+                            <MapPin size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '3px' }} />
+                            {lesson.place || lesson.address}
+                          </span>
+                        )}
+                        {currentAction !== 'idle' && (
+                          <span style={{ color: 'var(--primary, #3525cd)', fontWeight: 700 }}>
+                            Trạng thái: {currentAction === 'moving' ? 'Đang di chuyển' : currentAction === 'checkin' ? 'Đã check-in an toàn' : currentAction === 'checkout' ? 'Đã check-out' : currentAction === 'sos' ? '🚨 ĐÃ BÁO ĐỘNG SOS' : currentAction}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="safety-actions-cluster">
+                      {/* Progressive status buttons */}
+                      <button
+                        type="button"
+                        className={`safety-step-btn ${currentAction === 'moving' ? 'is-active' : ''}`}
+                        disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'moving')}
+                        title="Bắt đầu di chuyển đến điểm dạy"
+                      >
+                        <Navigation size={15} /> Bắt đầu di chuyển
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`safety-step-btn ${currentAction === 'checkin' ? 'is-active' : ''}`}
+                        disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'checkin')}
+                        title="Check-in đã đến nơi an toàn"
+                      >
+                        <ShieldCheck size={15} /> Check-in an toàn
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`safety-step-btn ${currentAction === 'checkout' ? 'is-active' : ''}`}
+                        disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'checkout')}
+                        title="Check-out ra về an toàn"
+                      >
+                        <Check size={15} /> Check-out ra về
+                      </button>
+
+                      {/* Share trip button */}
+                      <button
+                        type="button"
+                        className="btn-share-trip"
+                        disabled={isApiMode()} onClick={() => setShareTripLesson(lesson)}
+                        title="Chia sẻ buổi dạy hôm nay cho người thân"
+                      >
+                        <Share2 size={15} /> Chia sẻ buổi dạy
+                      </button>
+
+                      {/* Prominent Red SOS Emergency Button */}
+                      <SosHoldButton disabled={isApiMode()} onActivate={() => handleTriggerSOS(lesson)} />
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
-        </div>
-
-        {upcomingSafetyLessons.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>
-            Hiện không có buổi dạy nào sắp diễn ra để kích hoạt khiên an toàn.
-          </p>
-        ) : (
-          <div className="safety-lessons-list">
-            {upcomingSafetyLessons.map((lesson) => {
-              // Get latest action for this lesson
-              const lessonLogs = (safetyLogs || []).filter((l) => l.lessonId === lesson.id);
-              const latestLog = lessonLogs[0];
-              const currentAction = latestLog?.action || 'idle';
-
-              return (
-                <article key={lesson.id} className="safety-lesson-card">
-                  <div className="safety-lesson-info">
-                    <div className="safety-lesson-name">
-                      {lesson.subject} · {lesson.learner}
-                    </div>
-                    <div className="safety-lesson-meta">
-                      <span>
-                        <Clock size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '3px' }} />
-                        {shortDate(lesson.date)} ({timeLabel(lesson.start)} – {timeLabel(lesson.end)})
-                      </span>
-                      {isSpecificAddress(lesson.place || lesson.address) && (
-                        <span>
-                          <MapPin size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '3px' }} />
-                          {lesson.place || lesson.address}
-                        </span>
-                      )}
-                      {currentAction !== 'idle' && (
-                        <span style={{ color: 'var(--brand-primary)', fontWeight: 700 }}>
-                          Trạng thái: {currentAction === 'moving' ? 'Đang di chuyển' : currentAction === 'checkin' ? 'Đã check-in an toàn' : currentAction === 'checkout' ? 'Đã check-out' : currentAction === 'sos' ? '🚨 ĐÃ BÁO ĐỘNG SOS' : currentAction}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="safety-actions-cluster">
-                    {/* Progressive status buttons */}
-                    <button
-                      type="button"
-                      className={`safety-step-btn ${currentAction === 'moving' ? 'is-active' : ''}`}
-                      disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'moving')}
-                      title="Bắt đầu di chuyển đến điểm dạy"
-                    >
-                      <Navigation size={15} /> Bắt đầu di chuyển
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`safety-step-btn ${currentAction === 'checkin' ? 'is-active' : ''}`}
-                      disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'checkin')}
-                      title="Check-in đã đến nơi an toàn"
-                    >
-                      <ShieldCheck size={15} /> Check-in an toàn
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`safety-step-btn ${currentAction === 'checkout' ? 'is-active' : ''}`}
-                      disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'checkout')}
-                      title="Check-out ra về an toàn"
-                    >
-                      <Check size={15} /> Check-out ra về
-                    </button>
-
-                    {/* Share trip button */}
-                    <button
-                      type="button"
-                      className="btn-share-trip"
-                      disabled={isApiMode()} onClick={() => setShareTripLesson(lesson)}
-                      title="Chia sẻ buổi dạy hôm nay cho người thân"
-                    >
-                      <Share2 size={15} /> Chia sẻ buổi dạy
-                    </button>
-
-                    {/* Prominent Red SOS Emergency Button */}
-                    <SosHoldButton disabled={isApiMode()} onActivate={() => handleTriggerSOS(lesson)} />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
         </section>
       </details>
 
       <p className="teaching-timetable__note">
         Timeline hiển thị 06:00–24:00 và chỉ bao gồm các buổi giảng dạy chính thức. {isApiMode() ? 'Dữ liệu từ tài khoản local backend hiện tại.' : 'Dữ liệu được mô phỏng trong prototype.'}
       </p>
+
+      {/* Lesson Detail Modal */}
+      {selectedLesson && (
+        <LessonDetailModal
+          lesson={lessons.find((l) => l.id === selectedLesson.id) || selectedLesson}
+          onClose={() => setSelectedLesson(null)}
+          onSaveNotes={saveLessonNotes}
+          onComplete={completeLesson}
+        />
+      )}
 
       {/* SOS Emergency Modal */}
       {sosModalLesson && (
@@ -395,7 +487,7 @@ function TutorShareTripModal({ lesson, tutorId, onClose }) {
       <div
         className="wallet-modal"
         ref={dialogRef}
-        style={{ maxWidth: '520px' }}
+        style={{ maxWidth: '520px', width: '100%' }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-trip-title"
@@ -407,9 +499,9 @@ function TutorShareTripModal({ lesson, tutorId, onClose }) {
 
         <header style={{ marginBottom: '16px', paddingRight: '36px' }}>
           <h2 id="share-trip-title" style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Share2 size={20} color="var(--brand-primary)" /> Chia sẻ hành trình dạy học cho người thân
+            <Share2 size={20} color="var(--brand-primary, #3525cd)" /> Chia sẻ hành trình dạy học cho người thân
           </h2>
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+          <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '0.88rem' }}>
             Liên kết demo đọc buổi học và trạng thái trong trình duyệt này. Không có GPS trực tiếp, mã bảo mật hoặc đồng bộ sang thiết bị khác.
           </p>
         </header>
@@ -447,7 +539,9 @@ function TutorShareTripModal({ lesson, tutorId, onClose }) {
           </div>
         </div>
         {copyError && <p role="alert">{copyError}</p>}
-        <Link to={localPath} className="button button--primary" onClick={onClose}>Xem hành trình demo</Link>
+        <Link to={localPath} className="button button--primary" onClick={onClose} style={{ display: 'block', textAlign: 'center', marginBottom: '10px' }}>
+          Xem hành trình demo
+        </Link>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
             type="button"

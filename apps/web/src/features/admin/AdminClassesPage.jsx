@@ -10,6 +10,7 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { fetchTutorOfferings, updateTutorOffering } from '../../api/tutorOfferings.js';
 import { isApiMode } from '../../api/mode.js';
 import { formatRecordCount } from './AdminTutorsPage.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 const TABS = ['Tất cả', 'Đang hiển thị', 'Đã ẩn', 'Đã đóng'];
 const isHidden = post => post.moderationStatus === 'rejected';
@@ -29,6 +30,7 @@ function AdminClassesPageDemo() {
   const [feedback, setFeedback] = useState('');
   const [tutorOfferings, setTutorOfferings] = useState([]);
   const [offeringsError, setOfferingsError] = useState('');
+
   useEffect(() => {
     if (isApiMode()) return;
     let active = true;
@@ -108,12 +110,17 @@ function AdminClassesPageDemo() {
     <AdminShell title="Giám sát lớp học">
       <div className="admin-page-container">
         <div className="admin-page-header">
-          <div>
-            <h1 className="admin-page-title">Giám sát & xử lý lớp học</h1>
-            <p className="admin-page-subtitle">
-              Học viên đăng tin tìm gia sư và gia sư tạo lớp/gói dạy trực tiếp, không chờ Admin phê duyệt.
-              Admin chỉ ẩn tin hoặc khóa nhận hồ sơ khi có báo cáo, vi phạm hay nguy cơ mất an toàn.
-            </p>
+          <div className="admin-page-head__title-group">
+            <div className="admin-page-head__avatar-badge">
+              <TNMIcon name="my_classes" size={42} />
+            </div>
+            <div>
+              <h1 className="admin-page-title">Giám sát & xử lý lớp học</h1>
+              <p className="admin-page-subtitle">
+                Học viên đăng tin tìm gia sư và gia sư tạo lớp/gói dạy trực tiếp, không chờ Admin phê duyệt.
+                Admin chỉ ẩn tin hoặc khóa nhận hồ sơ khi có báo cáo, vi phạm hay nguy cơ mất an toàn.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -146,7 +153,7 @@ function AdminClassesPageDemo() {
 
         <p style={{ fontSize: '0.875rem', color: '#64748B' }}>{formatRecordCount(filtered.length, classPosts.length)}</p>
 
-        <div className="admin-table-container" style={{ ...cardStyle, padding: 0, overflowX: 'auto' }}>
+        <div className="admin-table-container admin-table-scroll" style={{ ...cardStyle, padding: 0 }} tabIndex="0" role="region" aria-label="Bảng lớp học">
           <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', minWidth: 790 }}>
             <thead style={{ background: '#F8FAFC' }}>
               <tr><th style={cellStyle}>Lớp học</th><th style={cellStyle}>Người đăng</th><th style={cellStyle}>Hình thức / Địa chỉ</th>
@@ -161,7 +168,12 @@ function AdminClassesPageDemo() {
                 <td style={cellStyle}><Badge tone={isHidden(post) ? 'danger' : post.status === 'closed' ? 'neutral' : 'success'}>{visibilityLabel(post)}</Badge></td>
                 <td style={{ ...cellStyle, textAlign: 'right' }}>{actions(post)}</td>
               </tr>)}
-              {!filtered.length && <tr><td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: '#64748B' }}><BookOpen size={24} style={{ display: 'inline-block' }} /> Không có lớp học phù hợp.</td></tr>}
+              {!filtered.length && <tr><td colSpan={5} style={{ padding: '2.5rem', textAlign: 'center', color: '#64748B' }}>
+                <div className="admin-empty-wrap">
+                  <TNMIcon name="empty_classes" size={48} />
+                  <p>Không có lớp học phù hợp.</p>
+                </div>
+              </td></tr>}
             </tbody>
           </table>
         </div>

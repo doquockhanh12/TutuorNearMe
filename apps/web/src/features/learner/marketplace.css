@@ -645,3 +645,13 @@
     width: 100vw;
   }
 }
+
+@media (max-width: 480px) {
+  .marketplace-budget-modes {
+    grid-template-columns: 1fr;
+  }
+  .marketplace-container {
+    width: calc(100% - 24px);
+    padding-block: 20px 48px;
+  }
+}

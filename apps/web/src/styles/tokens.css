@@ -1,42 +1,194 @@
+/**
+ * TutorNearMe — Playful Premium × Modern EdTech Design Tokens (Coral Bloom vNext)
+ * Single authoritative web token layer: vibrant brand palette, tactile depth, WCAG AA contrast.
+ */
 :root {
-  --brand-primary: #2563eb;
-  --brand-primary-deep: #1d4ed8;
+  /* Signature Coral Bloom Palette */
+  --coral-50: #fff5f5;
+  --coral-100: #fff0ed;
+  --coral-200: #fed7d7;
+  --coral-300: #feb2b2;
+  --coral-400: #fc8181;
+  --coral-500: #f26457;
+  --coral-600: #e0483a;
+  --coral-700: #c53030;
+  --coral-800: #9b2c2c;
+  --coral-900: #742a2a;
+
+  /* Peach / Warm Sunlight Accent */
+  --peach-50: #fffaf5;
+  --peach-100: #fff6ed;
+  --peach-200: #feebc8;
+  --peach-300: #fbd38d;
+  --peach-400: #f6ad55;
+  --peach-500: #ed8936;
+
+  /* Mint / Growth Accent */
+  --mint-50: #ecfdf5;
+  --mint-100: #d1fae5;
+  --mint-200: #a7f3d0;
+  --mint-400: #34d399;
+  --mint-500: #10b981;
+  --mint-600: #059669;
+  --mint-700: #047857;
+
+  /* Amber / Energy & Rating Accent */
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+  --amber-400: #f59e0b;
+  --amber-500: #d97706;
+  --amber-600: #b45309;
+
+  /* Indigo / Primary Interactive Brand */
+  --indigo-50: #eef2ff;
+  --indigo-100: #e0e7ff;
+  --indigo-200: #c7d2fe;
+  --indigo-400: #60a5fa;
+  --indigo-500: #3b82f6;
+  --indigo-600: #2563eb;
+  --indigo-700: #1d4ed8;
+  --indigo-800: #1e40af;
+  --indigo-900: #1e3a8a;
+
+  /* Violet / Creativity Accent */
+  --violet-50: #f5f3ff;
+  --violet-100: #ede9fe;
+  --violet-400: #a78bfa;
+  --violet-500: #8b5cf6;
+  --violet-600: #7c3aed;
+
+  /* Cyan / Fresh Focus Accent */
+  --cyan-50: #ecfeff;
+  --cyan-100: #cffafe;
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+  --cyan-600: #0891b2;
+
+  /* Surface & Canvas Tokens (Warm Alabaster Canvas) */
+  --surface-page: #fafbfe;
+  --surface-white: #ffffff;
+  --surface-card: #ffffff;
+  --surface-warm: #fff9f5;
+  --surface-light-blue: #f0f5ff;
+  --surface-card-subtle: #f8faff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass-border: rgba(255, 255, 255, 0.6);
+
+  /* Text & Typography Hierarchy (WCAG AA Tested on #fafbfe and #ffffff) */
+  --text-primary: #18213b;
+  --text-secondary: #4b5874;
+  --text-muted: #5e6d8a;
+  --text-inverse: #ffffff;
+  --text-coral: #c53030;
+
+  /* Crisp Border Tokens */
+  --border-default-color: #e2e8f4;
+  --border-subtle: #edf1f8;
+  --border-strong: #9fb0cf;
+  --border-coral-subtle: #fed7d7;
+  --border-default: 1px solid var(--border-default-color);
+  --border-card: 1px solid rgba(226, 232, 244, 0.85);
+
+  /* Status Colors (Semantic & Factual) */
+  --status-success: #047857;
+  --status-success-bg: #ecfdf5;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-danger: #be123c;
+  --status-danger-bg: #fff1f2;
+  --status-info: #1d4ed8;
+  --status-info-bg: #eff6ff;
+
+  /* Multi-layered Soft Tactile Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(16, 24, 40, 0.08), 0 1px 2px -1px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.08), 0 2px 6px -2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(16, 24, 40, 0.1), 0 4px 10px -3px rgba(16, 24, 40, 0.05);
+  --shadow-xl: 0 20px 32px -6px rgba(16, 24, 40, 0.12), 0 8px 16px -4px rgba(16, 24, 40, 0.06);
+  --shadow-card: 0 2px 8px -2px rgba(24, 38, 79, 0.05), 0 0 0 1px rgba(226, 232, 244, 0.85);
+  --shadow-card-hover: 0 14px 28px -6px rgba(24, 38, 79, 0.11), 0 4px 10px -2px rgba(24, 38, 79, 0.05), 0 0 0 1px rgba(210, 222, 242, 0.95);
+  --shadow-coral-glow: 0 8px 24px -4px rgba(242, 100, 87, 0.32), 0 2px 8px -2px rgba(242, 100, 87, 0.18);
+  --shadow-indigo-glow: 0 8px 24px -4px rgba(37, 99, 235, 0.28), 0 2px 8px -2px rgba(37, 99, 235, 0.14);
+  --shadow-mint-glow: 0 8px 24px -4px rgba(16, 185, 129, 0.28), 0 2px 8px -2px rgba(16, 185, 129, 0.14);
+  --shadow-amber-glow: 0 8px 24px -4px rgba(245, 158, 11, 0.28), 0 2px 8px -2px rgba(245, 158, 11, 0.14);
+  --shadow-tactile-press: 0 1px 2px 0 rgba(16, 24, 40, 0.14) inset;
+
+  /* Tactile Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-base: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Typography Scale */
+  --font-ui: 'Plus Jakarta Sans', 'Nunito Sans', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Nunito', sans-serif;
+  --text-display: clamp(2rem, 3.5vw, 2.75rem);
+  --text-page: clamp(1.6rem, 2.6vw, 2.15rem);
+  --text-section: clamp(1.25rem, 2vw, 1.55rem);
+  --text-subsection: 1.25rem;
+  --text-lead: 1.125rem;
+  --text-body: 1rem;
+  --text-compact: 0.875rem;
+  --text-caption: 0.75rem;
+  --text-micro: 0.6875rem;
+
+  /* Spacing Scale */
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Layout Containers & Sidebars */
+  --container-learner: 1240px;
+  --container-public: 1280px;
+  --sidebar-tutor: 236px;
+  --sidebar-admin: 220px;
+
+  /* Motion Tokens (Reduced-motion respected) */
+  --motion-instant: 80ms ease;
+  --motion-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-normal: 240ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-gentle: 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-spring: 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* =====================================================================
+   * Compatibility Aliases (Preserve 100% existing product screen contracts)
+   * ===================================================================== */
+  --brand-primary: var(--indigo-600);
+  --brand-primary-deep: var(--indigo-700);
   --brand-home-blue: var(--brand-primary);
   --brand-tutor-blue: var(--brand-primary);
   --brand-accent-red: #ef4444;
   --brand-learner-orange: #f26932;
-  --brand-accent-yellow: #f59e0b;
-  --brand-accent-cyan: #06b6d4;
-  --brand-violet: #8b5cf6;
-  --brand-emerald: #10b981;
-  --surface-warm: #fff8e8;
-  --surface-light-blue: #eaf6ff;
-  --surface-white: #fff;
-  --surface-page: #f7f9ff;
-  --text-primary: #18213b;
-  --text-muted: #52617c;
-  --border-default-color: #dce3f0;
-  --status-success: #287957;
-  --status-success-bg: #e7f6ec;
-  --status-warning: #8a5d08;
-  --status-warning-bg: #fff1c7;
-  --status-danger: #b63747;
-  --status-danger-bg: #ffe9eb;
-  --status-info: #185e9f;
-  --status-info-bg: #e7f3ff;
+  --brand-accent-yellow: var(--amber-400);
+  --brand-accent-cyan: var(--cyan-500);
+  --brand-violet: var(--violet-500);
+  --brand-emerald: var(--mint-500);
 
-  /* Compatibility aliases used by the existing product screens. */
   --color-canvas: var(--surface-page);
   --color-surface: var(--surface-white);
   --color-surface-muted: var(--surface-light-blue);
   --color-ink: var(--text-primary);
-  --color-text-secondary: var(--text-muted);
-  --color-text-muted: #69768d;
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
   --color-brand: var(--brand-primary);
   --color-brand-dark: var(--brand-primary-deep);
   --color-brand-light: var(--surface-light-blue);
   --color-border: var(--border-default-color);
-  --color-border-strong: #a8b7d1;
+  --color-border-strong: var(--border-strong);
   --color-success: var(--status-success);
   --color-success-bg: var(--status-success-bg);
   --color-warning: var(--status-warning);
@@ -45,44 +197,12 @@
   --color-danger-bg: var(--status-danger-bg);
   --color-info: var(--status-info);
   --color-info-bg: var(--status-info-bg);
-
-  --font-ui: 'Nunito Sans', 'Nunito', 'Segoe UI', sans-serif;
-  --font-display: 'Nunito', 'Nunito Sans', sans-serif;
-  --text-display: 2.5rem;
-  --text-page: 2rem;
-  --text-section: 1.5rem;
-  --text-subsection: 1.25rem;
-  --text-lead: 1.125rem;
-  --text-body: 1rem;
-  --text-compact: .875rem;
-  --text-caption: .75rem;
-
-  --space-1: .25rem;
-  --space-2: .5rem;
-  --space-3: .75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-
-  --radius-sm: 7px;
-  --radius-md: 11px;
-  --radius-base: 12px;
-  --radius-lg: 18px;
-  --radius-pill: 999px;
-  --border-default: 1px solid var(--color-border);
-  --container-learner: 1240px;
-  --container-public: 1280px;
-  --sidebar-tutor: 228px;
-  --sidebar-admin: 216px;
-  --motion-fast: 160ms ease;
 }
 
+/* Density Profiles */
 .density-comfortable { --page-padding: var(--space-8); --control-height: 48px; --section-gap: var(--space-10); }
-.density-standard { --page-padding: var(--space-6); --control-height: 42px; --section-gap: var(--space-8); }
-.density-compact { --page-padding: 20px; --control-height: 38px; --section-gap: var(--space-6); }
+.density-standard { --page-padding: var(--space-6); --control-height: 44px; --section-gap: var(--space-8); }
+.density-compact { --page-padding: 20px; --control-height: 40px; --section-gap: var(--space-6); }
 
 @media (max-width: 1279px) {
   .density-comfortable { --page-padding: var(--space-6); }
@@ -92,6 +212,5 @@
 
 @media (max-width: 767px) {
   .density-comfortable, .density-standard { --page-padding: var(--space-4); }
-  .density-compact { --page-padding: var(--space-3); }
-  .density-compact { --control-height: 44px; }
+  .density-compact { --page-padding: var(--space-3); --control-height: 44px; }
 }

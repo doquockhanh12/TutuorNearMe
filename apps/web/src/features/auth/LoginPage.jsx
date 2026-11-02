@@ -9,50 +9,193 @@ import useDemoAuth from './DemoAuthContext.jsx';
 import { authPath, registrationPathFor } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 import { authErrorMessage } from './authErrors.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 export default function LoginPage() {
-  const { login, loginProvider, forgotPassword } = useDemoAuth(); const location = useLocation(); const navigate = useNavigate();
-  const [identity, setIdentity] = useState(''); const [password, setPassword] = useState(''); const [remember, setRemember] = useState(true); const [showPassword, setShowPassword] = useState(false); const [error, setError] = useState(''); const [phoneOpen, setPhoneOpen] = useState(false);
+  const { login, loginProvider, forgotPassword } = useDemoAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [identity, setIdentity] = useState('');
+  const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+
   const recoverPassword = async () => {
     if (recovering) return;
-    setError(''); setRecoveryMessage('');
-    if (!isApiMode()) { setError('Đặt lại mật khẩu chưa có trong prototype.'); return; }
+    setError('');
+    setRecoveryMessage('');
+    if (!isApiMode()) {
+      setError('Đặt lại mật khẩu chưa có trong prototype.');
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.trim())) {
-      setError('Nhập email của tài khoản trước khi chọn Quên mật khẩu.'); return;
+      setError('Nhập email của tài khoản trước khi chọn Quên mật khẩu.');
+      return;
     }
     setRecovering(true);
     try {
       const result = await forgotPassword(identity.trim());
       if (result.ok) setRecoveryMessage('Nếu tài khoản đủ điều kiện, hướng dẫn khôi phục sẽ được gửi đến email. Vui lòng kiểm tra cả thư rác.');
       else setError(authErrorMessage(result, 'forgot'));
-    } finally { setRecovering(false); }
+    } finally {
+      setRecovering(false);
+    }
   };
+
   const redirect = new URLSearchParams(location.search).get('redirect');
+
   const submit = async (e) => {
-    e.preventDefault(); if (signingIn) return; setError(''); setRecoveryMessage('');
-    if (!identity.trim() || !password) { setError(isApiMode() ? 'Nhập email và mật khẩu.' : 'Nhập username/email/số điện thoại và mật khẩu.'); return; }
-    if (isApiMode() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.trim())) { setError('Vui lòng nhập địa chỉ email hợp lệ.'); return; }
+    e.preventDefault();
+    if (signingIn) return;
+    setError('');
+    setRecoveryMessage('');
+    if (!identity.trim() || !password) {
+      setError(isApiMode() ? 'Nhập email và mật khẩu.' : 'Nhập username/email/số điện thoại và mật khẩu.');
+      return;
+    }
+    if (isApiMode() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.trim())) {
+      setError('Vui lòng nhập địa chỉ email hợp lệ.');
+      return;
+    }
     setSigningIn(true);
     try {
       const result = await login(identity, password, remember);
-      if (result.error) { setError(isApiMode() ? authErrorMessage(result, 'login') : result.error); return; }
+      if (result.error) {
+        setError(isApiMode() ? authErrorMessage(result, 'login') : result.error);
+        return;
+      }
       navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
-    } finally { setSigningIn(false); }
+    } finally {
+      setSigningIn(false);
+    }
   };
-  const provider = (name) => { const result = loginProvider(name, undefined, remember); if (result.error) { setError(result.error); return; } if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true }); else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.'); else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: name, prefill: result.payload } }); };
-  const phoneVerified = ({ phone, phoneVerified }) => { setPhoneOpen(false); const result = loginProvider('phone', phone, remember); if (result.error) { setError(result.error); return; } if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true }); else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.'); else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: 'phone', prefill: { phone, phoneVerified } } }); };
-  return <AuthFrame kind="login"><section className="auth-card" aria-labelledby="auth-login-title"><header className="auth-card__head"><span>ĐĂNG NHẬP TUTORNEARME</span><h2 id="auth-login-title">Đăng nhập tài khoản</h2><p>Dùng tài khoản đã đăng ký để tiếp tục.</p></header>
-    <form className="auth-form" onSubmit={submit} noValidate><label className="auth-field"><span>{isApiMode() ? "Email *" : "Username / Email / Số điện thoại *"}</span><input autoComplete="username" value={identity} onChange={(e) => setIdentity(e.target.value)} placeholder={isApiMode() ? "Nhập địa chỉ email" : "Nhập thông tin tài khoản"}/></label>
-      <label className="auth-field"><span>Mật khẩu *</span><div className="auth-password"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nhập mật khẩu"/><button type="button" aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div></label>
-      <div className="auth-form__meta"><label className="auth-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)}/> Ghi nhớ đăng nhập trên thiết bị này</label><button type="button" className="auth-text-button" onClick={recoverPassword} disabled={recovering}>{recovering ? 'Đang gửi...' : 'Quên mật khẩu?'}</button></div>
-      {recoveryMessage && <p className="auth-message" role="status">{recoveryMessage}</p>}
-      {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}<button className="auth-button auth-button--primary" type="submit" disabled={signingIn}>{signingIn ? 'Đang đăng nhập...' : 'Đăng nhập'}</button>
-      <p className="auth-form__foot">Tài khoản bị khóa hoặc cần giải trình? <Link to="/appeals">Gửi kháng cáo</Link></p>
-      <div className="auth-divider"><span>Hoặc tiếp tục với</span></div><AuthProviderButtons onProvider={provider} onPhone={() => isApiMode() ? setError('Đăng nhập số điện thoại chưa được hỗ trợ trong môi trường API local.') : setPhoneOpen(true)} compact/>
-      <p className="auth-form__foot">Chưa có tài khoản? <Link to={authPath('/register', redirect)}>Đăng ký người học</Link> · <Link to={authPath('/register?role=tutor', redirect)}>Đăng ký gia sư</Link></p>
-      {!isApiMode() && <p className="auth-demo-account">Demo: <b>minhanh</b>, <b>giabao</b>, <b>admin</b> hoặc <b>superadmin</b> / <b>demo1234</b></p>}
-    </form></section><PhoneAuthModal open={phoneOpen} onClose={() => setPhoneOpen(false)} onVerified={phoneVerified}/></AuthFrame>;
+
+  const provider = (name) => {
+    const result = loginProvider(name, undefined, remember);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+    else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.');
+    else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: name, prefill: result.payload } });
+  };
+
+  const phoneVerified = ({ phone, phoneVerified }) => {
+    setPhoneOpen(false);
+    const result = loginProvider('phone', phone, remember);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+    else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.');
+    else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: 'phone', prefill: { phone, phoneVerified } } });
+  };
+
+  return (
+    <AuthFrame kind="login">
+      <section className="auth-card" aria-labelledby="auth-login-title">
+        <header className="auth-card__head">
+          <div className="auth-card__icon-header">
+            <TNMIcon name="login_security" size={44} animated />
+            <span>ĐĂNG NHẬP TUTORNEARME</span>
+          </div>
+          <h2 id="auth-login-title">Đăng nhập tài khoản</h2>
+          <p>Dùng tài khoản đã đăng ký để tiếp tục.</p>
+        </header>
+
+        <form className="auth-form" onSubmit={submit} noValidate>
+          <label className="auth-field">
+            <span>{isApiMode() ? "Email *" : "Username / Email / Số điện thoại *"}</span>
+            <input
+              autoComplete="username"
+              value={identity}
+              onChange={(e) => setIdentity(e.target.value)}
+              placeholder={isApiMode() ? "Nhập địa chỉ email" : "Nhập thông tin tài khoản"}
+            />
+          </label>
+
+          <label className="auth-field">
+            <span>Mật khẩu *</span>
+            <div className="auth-password">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Nhập mật khẩu"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+              </button>
+            </div>
+          </label>
+
+          <div className="auth-form__meta">
+            <label className="auth-check">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              Ghi nhớ đăng nhập trên thiết bị này
+            </label>
+            <button
+              type="button"
+              className="auth-text-button"
+              onClick={recoverPassword}
+              disabled={recovering}
+            >
+              {recovering ? 'Đang gửi...' : 'Quên mật khẩu?'}
+            </button>
+          </div>
+
+          {recoveryMessage && <p className="auth-message" role="status">{recoveryMessage}</p>}
+          {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
+
+          <button className="auth-button auth-button--primary" type="submit" disabled={signingIn}>
+            {signingIn ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          </button>
+
+          <p className="auth-form__foot">
+            Tài khoản bị khóa hoặc cần giải trình? <Link to="/appeals">Gửi kháng cáo</Link>
+          </p>
+
+          <div className="auth-divider">
+            <span>Hoặc tiếp tục với</span>
+          </div>
+
+          <AuthProviderButtons
+            onProvider={provider}
+            onPhone={() => isApiMode() ? setError('Đăng nhập số điện thoại chưa được hỗ trợ trong môi trường API local.') : setPhoneOpen(true)}
+            compact
+          />
+
+          <p className="auth-form__foot">
+            Chưa có tài khoản? <Link to={authPath('/register', redirect)}>Đăng ký người học</Link> · <Link to={authPath('/register?role=tutor', redirect)}>Đăng ký gia sư</Link>
+          </p>
+
+          {!isApiMode() && (
+            <p className="auth-demo-account">
+              Demo: <b>minhanh</b>, <b>giabao</b>, <b>admin</b> hoặc <b>superadmin</b> / <b>demo1234</b>
+            </p>
+          )}
+        </form>
+      </section>
+
+      <PhoneAuthModal open={phoneOpen} onClose={() => setPhoneOpen(false)} onVerified={phoneVerified}/>
+    </AuthFrame>
+  );
 }

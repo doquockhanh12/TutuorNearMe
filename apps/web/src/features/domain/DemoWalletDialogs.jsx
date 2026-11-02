@@ -1,29 +1,33 @@
 import { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowDownLeft, ArrowUpRight, Info, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Info, Sparkles, Wallet, X } from 'lucide-react';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 const banks = ['Vietcombank', 'MBBank', 'Techcombank', 'ACB', 'VPBank', 'BIDV', 'VietinBank', 'TPBank', 'HDBank', 'Sacombank'];
 const money = value => Number(value || 0).toLocaleString('vi-VN');
 const field = { display: 'grid', gap: 6, fontWeight: 600, fontSize: 14 };
-const input = { width: '100%', borderRadius: 9, padding: '0.75rem', border: '1px solid #CBD5E1', font: 'inherit' };
-const button = { padding: '0.7rem 1.2rem', borderRadius: 9, cursor: 'pointer', border: '1px solid #CBD5E1', fontWeight: 700 };
-const primary = { ...button, background: '#2563EB', color: '#fff', border: '1px solid #2563EB' };
+const input = { width: '100%', borderRadius: 9, padding: '0.75rem', border: '1px solid #CBD5E1', font: 'inherit', boxSizing: 'border-box' };
+const button = { padding: '0.7rem 1.2rem', borderRadius: 9, cursor: 'pointer', border: '1px solid #CBD5E1', fontWeight: 700, background: '#fff', color: '#0F172A' };
+const primary = { ...button, background: 'var(--brand-primary, #FF6B57)', color: '#fff', border: '1px solid var(--brand-primary, #FF6B57)' };
 
-function DemoMoneyDialog({ title, children, onClose }) {
+function DemoMoneyDialog({ title, iconName, children, onClose }) {
   const dialogRef = useDialogFocus(onClose);
   const id = useId();
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 1600, background: 'rgba(15,23,42,.62)',
-      display: 'grid', placeItems: 'center', padding: 16, overflow: 'auto' }}
+      display: 'grid', placeItems: 'center', padding: 12, overflow: 'auto', boxSizing: 'border-box' }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}
-        style={{ background: '#fff', color: '#0F172A', width: 'min(100%, 520px)', borderRadius: 14,
-          padding: '1.5rem', boxShadow: '0 20px 45px rgba(15,23,42,.2)', display: 'grid', gap: 17 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'start' }}>
-          <h2 id={id} style={{ fontSize: '1.2rem', margin: 0 }}>{title}</h2>
-          <button type="button" aria-label="Đóng" onClick={onClose}
-            style={{ background: 'transparent', border: 0, cursor: 'pointer' }}><X size={21}/></button>
+        style={{ background: '#fff', color: '#0F172A', width: 'min(100%, 500px)', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box', borderRadius: 16,
+          padding: '1.25rem', boxShadow: '0 20px 45px rgba(15,23,42,.2)', display: 'grid', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 auto' }}>
+            {iconName && <TNMIcon name={iconName} size={28} style={{ flexShrink: 0 }} />}
+            <h2 id={id} style={{ fontSize: '1.15rem', margin: 0, lineHeight: 1.3 }}>{title}</h2>
+          </div>
+          <button type="button" aria-label="Đóng cửa sổ" onClick={onClose}
+            style={{ background: 'transparent', border: 0, cursor: 'pointer', padding: 4, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><X size={21}/></button>
         </div>
         {children}
       </section>
@@ -34,37 +38,44 @@ function DemoMoneyDialog({ title, children, onClose }) {
 export function DemoDepositDialog({ onClose, onSubmit }) {
   const [amount, setAmount] = useState('500000');
   const [error, setError] = useState('');
+  const numericAmount = Number(amount);
+  const isInvalidAmount = amount !== '' && (!Number.isSafeInteger(numericAmount) || numericAmount < 50000);
   const submit = event => {
     event.preventDefault();
     const value = Number(amount);
-    if (!Number.isSafeInteger(value) || value <= 0) {
-      setError('Số tiền nạp phải là số nguyên VNĐ lớn hơn 0.');
+    if (!Number.isSafeInteger(value) || value < 50000) {
+      setError('Số tiền nạp phải là số nguyên hợp lệ, tối thiểu 50.000 VNĐ.');
       return;
     }
     const result = onSubmit(value);
     if (result?.error) setError(result.error);
   };
-  return <DemoMoneyDialog title="Nạp tiền vào ví DEMO" onClose={onClose}>
-    <p style={{ margin: 0, color: '#475569', lineHeight: 1.6 }}>
-      Nạp trực tiếp vào số dư mô phỏng, không cần Admin duyệt. Không tạo mã QR thật
-      và không thực hiện giao dịch ngân hàng.
+  return <DemoMoneyDialog title="Nạp tiền vào ví DEMO" iconName="wallet_deposit" onClose={onClose}>
+    <p style={{ margin: 0, color: '#475569', lineHeight: 1.55, fontSize: '0.9rem' }}>
+      Chỉ cộng số dư mô phỏng sau khi bạn xác nhận. <strong>Không chuyển tiền thật</strong>, không cần Admin duyệt, không kết nối ngân hàng hoặc Napas.
     </p>
-    <form onSubmit={submit} style={{ display: 'grid', gap: 16 }}>
+    <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 14 }}>
       <label style={field}>Số tiền nạp (VNĐ)
-        <input style={input} inputMode="numeric" type="number" min="1" step="1" required
+        <input style={input} inputMode="numeric" type="number" min="50000" step="50000" required
           value={amount} onChange={event => { setAmount(event.target.value); setError(''); }}/>
       </label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {[100000, 500000, 1000000].map(value => <button type="button" key={value}
-          onClick={() => setAmount(String(value))} style={button}>{money(value)} đ</button>)}
+        {[100000, 200000, 500000, 1000000].map(value => <button type="button" key={value}
+          onClick={() => { setAmount(String(value)); setError(''); }} style={button}>{money(value)} đ</button>)}
       </div>
-      {error && <p role="alert" style={{ margin: 0, color: '#B91C1C' }}>{error}</p>}
-      <small style={{ display: 'flex', gap: 8, color: '#64748B', alignItems: 'start' }}>
-        <Info size={18} /> Số dư cộng ngay chỉ trong môi trường DEMO. Không có tiền thật được nạp.
+      {(error || isInvalidAmount) && (
+        <p role="alert" style={{ margin: 0, color: '#B91C1C', fontSize: '0.88rem', fontWeight: 600 }}>
+          {error || 'Số tiền nạp phải là số hợp lệ, tối thiểu 50.000 VNĐ.'}
+        </p>
+      )}
+      <small style={{ display: 'flex', gap: 8, color: '#64748B', alignItems: 'flex-start', lineHeight: 1.45 }}>
+        <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} /> Số dư cộng ngay chỉ trong môi trường DEMO. Không chuyển tiền thật và không nhập thông tin ngân hàng thật.
       </small>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
         <button type="button" style={button} onClick={onClose}>Hủy</button>
-        <button type="submit" style={primary}><ArrowDownLeft size={16} style={{ display: 'inline', verticalAlign: 'middle' }}/> Nạp tiền DEMO</button>
+        <button type="submit" style={primary} disabled={isInvalidAmount || amount === ''}>
+          <Sparkles size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }}/> Xác nhận nạp tiền demo
+        </button>
       </div>
     </form>
   </DemoMoneyDialog>;
@@ -77,6 +88,7 @@ export function DemoWithdrawalDialog({ availableBalance = 0, onClose, onSubmit, 
   const [accountHolder, setAccountHolder] = useState(initialBank.accountHolder || '');
   const [error, setError] = useState('');
   const available = Number(availableBalance) || 0;
+  const bankOptions = Array.from(new Set([...banks, initialBank.bankName].filter(Boolean)));
   const submit = event => {
     event.preventDefault();
     const value = Number(amount);
@@ -92,35 +104,35 @@ export function DemoWithdrawalDialog({ availableBalance = 0, onClose, onSubmit, 
       accountNumber: accountNumber.trim(), accountHolder: accountHolder.trim() });
     if (result?.error) setError(result.error);
   };
-  return <DemoMoneyDialog title="Rút tiền khỏi ví DEMO" onClose={onClose}>
-    <p style={{ margin: 0, lineHeight: 1.6, color: '#475569' }}>
+  return <DemoMoneyDialog title="Rút tiền khỏi ví DEMO" iconName="wallet_withdraw" onClose={onClose}>
+    <p style={{ margin: 0, lineHeight: 1.55, color: '#475569', fontSize: '0.9rem' }}>
       Bạn tự rút từ số dư khả dụng, không cần Admin phê duyệt. Tiền đang ký quỹ Escrow
-      không thể rút. Đây chỉ là ghi nhận mô phỏng, <strong>không chuyển khoản ngân hàng thật</strong>. Không nhập thông tin tài khoản ngân hàng thật vào môi trường DEMO.
+      không thể rút. Đây chỉ là ghi nhận mô phỏng, <strong>không chuyển tiền thật</strong>.
     </p>
-    <form onSubmit={submit} style={{ display: 'grid', gap: 15 }}>
-      <label style={field}>Số tiền rút (VNĐ)
-        <input style={input} type="number" inputMode="numeric" min="1" max={available} step="1"
-          value={amount} required onChange={event => { setAmount(event.target.value); setError(''); }}/>
-        <small style={{ color: '#64748B' }}>Có thể rút tối đa {money(available)} đ từ số dư khả dụng.</small>
+    <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 13 }}>
+      <label style={field}>Ngân hàng nhận tiền:
+        <select style={input} value={bankName} required onChange={event => setBankName(event.target.value)}>
+          {bankOptions.map(name => <option key={name} value={name}>{name}</option>)}
+        </select>
       </label>
-      <label style={field}>Ngân hàng
-        <input style={input} list="demo-wallet-bank-options" value={bankName} required
-          onChange={event => setBankName(event.target.value)} />
-        <datalist id="demo-wallet-bank-options">{banks.map(name => <option key={name} value={name}/>)}</datalist>
-      </label>
-      <label style={field}>Số tài khoản
+      <label style={field}>Số tài khoản ngân hàng *:
         <input style={input} inputMode="numeric" autoComplete="off" value={accountNumber} required
           placeholder="6–20 chữ số" onChange={event => { setAccountNumber(event.target.value); setError(''); }}/>
       </label>
-      <label style={field}>Tên chủ tài khoản
+      <label style={field}>Tên chủ tài khoản (in hoa không dấu) *:
         <input style={input} autoComplete="name" value={accountHolder} required
           placeholder="Họ tên trên tài khoản ngân hàng" onChange={event => setAccountHolder(event.target.value)}/>
       </label>
-      {error && <p role="alert" style={{ margin: 0, color: '#B91C1C' }}>{error}</p>}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+      <label style={field}>Số tiền muốn rút (VNĐ) *:
+        <input style={input} type="number" inputMode="numeric" min="1" max={available} step="1"
+          value={amount} required onChange={event => { setAmount(event.target.value); setError(''); }}/>
+        <small style={{ color: '#64748B', fontWeight: 400 }}>Có thể rút tối đa {money(available)} đ từ số dư khả dụng.</small>
+      </label>
+      {error && <p role="alert" style={{ margin: 0, color: '#B91C1C', fontSize: '0.88rem', fontWeight: 600 }}>{error}</p>}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
         <button type="button" style={button} onClick={onClose}>Hủy</button>
         <button type="submit" style={primary} disabled={available <= 0}>
-          <ArrowUpRight size={16} style={{ display: 'inline', verticalAlign: 'middle' }}/> Xác nhận rút DEMO
+          <ArrowUpRight size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }}/> Xác nhận rút tiền demo
         </button>
       </div>
     </form>

@@ -28,18 +28,25 @@ import { isApiMode } from '../../api/mode.js';
 export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
   const { logout } = useDemoAuth();
   const navigate = useNavigate();
-  const [loggingOut,setLoggingOut]=useState(false),[logoutError,setLogoutError]=useState('');
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   const handleLogout = async () => {
-    if(loggingOut)return;setLoggingOut(true);setLogoutError('');
-    try{
-      const result=await logout();
-      if(result?.ok===false&&result.status!==401&&result.data?.localRevocation!=='committed'){
-        setLogoutError(`Chưa thể hoàn tất đăng xuất. Vui lòng thử lại.${result.requestId?` Mã yêu cầu: ${result.requestId}`:''}`);return;
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      const result = await logout();
+      if (result?.ok === false && result.status !== 401 && result.data?.localRevocation !== 'committed') {
+        setLogoutError(`Chưa thể hoàn tất đăng xuất. Vui lòng thử lại.${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`);
+        return;
       }
       navigate('/login', { replace: true });
-    }catch{setLogoutError('Chưa thể hoàn tất đăng xuất. Vui lòng thử lại.');}
-    finally{setLoggingOut(false);}
+    } catch {
+      setLogoutError('Chưa thể hoàn tất đăng xuất. Vui lòng thử lại.');
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -62,7 +69,7 @@ export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
       </div>
 
       <div className="admin-topbar__actions">
-        {logoutError&&<p role="alert">{logoutError}</p>}
+        {logoutError && <p role="alert">{logoutError}</p>}
         <NotificationBell />
         <span className="admin-topbar__user">
           <Avatar initials="AD" name="Quản trị viên" tone="slate" size="sm" />
@@ -98,6 +105,8 @@ export function AdminSidebar({ open, onClose }) {
     { label: 'Lớp học', icon: GraduationCap, to: '/admin/classes', badge: overview?.hiddenClassPostsCount || undefined },
     { label: 'Tài chính Escrow', icon: Landmark, to: '/admin/finance', badge: overview?.openFinancialDisputesCount || undefined },
     { label: 'Môn học', icon: BookOpen, to: '/admin/subjects' },
+    { label: 'Cài đặt', icon: Settings, to: '/admin/settings' },
+    { label: 'Nhật ký', icon: ClipboardList, to: '/admin/logs' },
   ];
 
   return (
@@ -126,7 +135,7 @@ export function AdminSidebar({ open, onClose }) {
       </nav>
       <div className="admin-sidebar__footer">
         <span className="admin-sidebar__environment">
-          <span /> {isApiMode()?'Kết nối API':'Bản demo frontend'}
+          <span /> {isApiMode() ? 'Kết nối API' : 'Bản demo frontend'}
         </span>
         <small>TutorNearMe · Admin workspace</small>
       </div>

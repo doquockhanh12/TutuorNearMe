@@ -2,11 +2,14 @@ import { useRef, useState } from 'react';
 import { recordAttendance } from '../../api/attendance.js';
 import { financialError } from '../../api/payments.js';
 import Button from '../../components/Button.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { Camera, MapPin } from 'lucide-react';
 
 export default function AttendanceCapture({ lessonId, disabled, onRecorded }) {
   const [eventType, setEventType] = useState('check_in');
   const [file, setFile] = useState(null), [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [error, setError] = useState('');
   const attempt = useRef(null), inFlight = useRef(false);
+
   async function submit(event) {
     event.preventDefault(); if (inFlight.current || disabled) return;
     inFlight.current = true; setBusy(true); setError(''); setMessage('');
@@ -35,13 +38,57 @@ export default function AttendanceCapture({ lessonId, disabled, onRecorded }) {
       setError(cause?.code === 1 ? 'Bạn chưa cho phép truy cập vị trí. Hãy cấp quyền và thử lại.' : cause?.code === 2 || cause?.code === 3 ? 'Chưa lấy được vị trí hiện tại. Hãy tới nơi có tín hiệu tốt và thử lại.' : cause instanceof DOMException ? 'Không đọc được ảnh. Hãy chọn ảnh hợp lệ và thử lại.' : cause instanceof Error ? cause.message : 'Chưa thể ghi nhận điểm danh. Vui lòng thử lại.');
     } finally { inFlight.current = false; setBusy(false); }
   }
-  return <form onSubmit={submit} aria-label="Điểm danh tại lớp">
-    <h4>Check-in / Check-out</h4>
-    <p>Ảnh bối cảnh học tập và vị trí được lưu riêng tư. Không cần chụp khuôn mặt hoặc giấy tờ. Thời gian do máy chủ ghi nhận; ảnh và GPS không tự chứng minh đã dạy đủ giờ.</p>
-    <label>Thao tác<select value={eventType} disabled={busy || disabled || !!attempt.current} onChange={e => { setEventType(e.target.value); setMessage(''); }}><option value="check_in">Check-in khi đến lớp</option><option value="check_out">Check-out khi kết thúc</option></select></label>
-    <label>Ảnh minh chứng<input type="file" accept="image/png,image/jpeg,image/webp" capture="environment" disabled={busy || disabled || !!attempt.current} onChange={e => { setFile(e.target.files?.[0] || null); setError(''); setMessage(''); }}/></label>
-    {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
-    <Button type="submit" disabled={busy || disabled || (!file && !attempt.current)}>{busy ? 'Đang ghi nhận…' : attempt.current ? 'Thử lại cùng minh chứng' : 'Lấy vị trí và gửi điểm danh'}</Button>
-    {attempt.current && !busy && <Button type="button" variant="quiet" onClick={() => { attempt.current = null; setFile(null); setError(''); setMessage('Hãy tải lại trạng thái trước khi chụp lại để kiểm tra lần gửi trước.'); }}>Chọn minh chứng mới</Button>}
-  </form>;
+
+  return (
+    <form onSubmit={submit} aria-label="Điểm danh tại lớp" style={{ border: '1px solid #e2e8f0', borderRadius: '16px', padding: '20px', background: '#f8fafc', margin: '14px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+        <TNMIcon
+          name={eventType === 'check_in' ? 'attendance_checkin' : 'attendance_checkout'}
+          size={38}
+          confirmed={true}
+        />
+        <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>Check-in / Check-out</h4>
+      </div>
+      <p style={{ margin: '0 0 14px', fontSize: '0.85rem', color: '#475569', lineHeight: 1.5 }}>
+        Ảnh bối cảnh học tập và vị trí được lưu riêng tư. Không cần chụp khuôn mặt hoặc giấy tờ. Thời gian do máy chủ ghi nhận; ảnh và GPS không tự chứng minh đã dạy đủ giờ.
+      </p>
+      <label style={{ display: 'grid', gap: '6px', margin: '10px 0', fontSize: '0.875rem', fontWeight: 600, color: '#334155' }}>
+        Thao tác
+        <select
+          value={eventType}
+          disabled={busy || disabled || !!attempt.current}
+          onChange={e => { setEventType(e.target.value); setMessage(''); }}
+          style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff' }}
+        >
+          <option value="check_in">Check-in khi đến lớp</option>
+          <option value="check_out">Check-out khi kết thúc</option>
+        </select>
+      </label>
+      <label style={{ display: 'grid', gap: '6px', margin: '10px 0', fontSize: '0.875rem', fontWeight: 600, color: '#334155' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <Camera size={14} aria-hidden="true" /> Ảnh minh chứng
+        </span>
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          capture="environment"
+          disabled={busy || disabled || !!attempt.current}
+          onChange={e => { setFile(e.target.files?.[0] || null); setError(''); setMessage(''); }}
+          style={{ padding: '6px', borderRadius: '8px', border: '1px dashed #94a3b8', background: '#fff' }}
+        />
+      </label>
+      {error && <p role="alert" style={{ color: '#dc2626', fontSize: '0.875rem', margin: '8px 0' }}>{error}</p>}
+      {message && <p role="status" style={{ color: '#16a34a', fontSize: '0.875rem', margin: '8px 0', fontWeight: 600 }}>{message}</p>}
+      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '14px', flexWrap: 'wrap' }}>
+        <Button type="submit" disabled={busy || disabled || (!file && !attempt.current)}>
+          {busy ? 'Đang ghi nhận…' : attempt.current ? 'Thử lại cùng minh chứng' : 'Lấy vị trí và gửi điểm danh'}
+        </Button>
+        {attempt.current && !busy && (
+          <Button type="button" variant="quiet" onClick={() => { attempt.current = null; setFile(null); setError(''); setMessage('Hãy tải lại trạng thái trước khi chụp lại để kiểm tra lần gửi trước.'); }}>
+            Chọn minh chứng mới
+          </Button>
+        )}
+      </div>
+    </form>
+  );
 }

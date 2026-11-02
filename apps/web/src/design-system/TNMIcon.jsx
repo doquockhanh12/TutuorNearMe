@@ -25,12 +25,13 @@ const FALLBACKS={
  */
 export default function TNMIcon({
  name,contextRole,size=64,animated=false,decorative=true,
- label,motion,className='',style,...rest
+ label,motion,className='',style,confirmed,...rest
 }){
  const item=getTNMIcon(name);
  const [failed,setFailed]=useState(false);
  useEffect(()=>setFailed(false),[name]);
  if(!item || (contextRole && !item.roles.includes(contextRole)))return null;
+ if(item.requiresConfirmedState && confirmed === false)return null;
  const Fallback=FALLBACKS[item.fallback]||CircleHelp;
  const available=item.assetStatus==='ready'&&!!item.staticSrc&&!failed;
  const dimension=typeof size==='number'?size+'px':size;

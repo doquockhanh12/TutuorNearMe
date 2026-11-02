@@ -2,6 +2,7 @@ import { useEffect,useRef,useState } from 'react';
 import { apiClient } from '../../api/client.js';
 import { financialError,financialMoney } from '../../api/payments.js';
 import Button from '../../components/Button.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import AttendanceCapture from './AttendanceCapture.jsx';
 import LessonAdjudicationPanel from './LessonAdjudicationPanel.jsx';
@@ -40,7 +41,7 @@ export default function LessonCompletionPanel({lessonId,role='learner',adminDisp
  };
  const showImage=async id=>{const r=await apiClient(adminDisputeId?`/api/admin/finance/disputes/${adminDisputeId}/evidence/${id}`:`${base}/evidence/${id}`);if(!r.ok)setError(financialError(r));else setImages(prev=>({...prev,[id]:r.data.url}));};
  return <><section className="lesson-section-box" aria-label="Xác nhận hoàn thành và minh chứng">
-  <h3>Xác nhận hoàn thành & minh chứng</h3>{error&&<p role="alert">{error}</p>}
+  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '0 0 10px' }}><TNMIcon name="completion_review" size={32} confirmed={true} /><h3 style={{ margin: 0 }}>Xác nhận hoàn thành & minh chứng</h3></div>{error&&<p role="alert">{error}</p>}
   {!data?<p role="status">{error?'Chưa tải được trạng thái. Bạn có thể bấm tải lại bên dưới.':'Đang tải trạng thái xác nhận…'}</p>:<>
    <p role="status">{labels[data.status]||data.status}</p>
    {data.attendance?.format==='in_person'&&<>
@@ -49,7 +50,7 @@ export default function LessonCompletionPanel({lessonId,role='learner',adminDisp
     {data.attendance.actualSeconds!=null&&<p>Thời lượng ghi nhận: {Math.floor(data.attendance.actualSeconds/60)} phút · Thiếu: {Math.ceil((data.attendance.missingSeconds||0)/60)} phút.</p>}
     {role==='tutor'&&data.status==='scheduled'&&<AttendanceCapture key={lessonId} lessonId={lessonId} disabled={busy} onRecorded={()=>setVersion(v=>v+1)}/>}
    </>}
-   {data.escrow&&<p>Escrow: {financialMoney(data.escrow.amount_minor)} · {({held:'Đang giữ',disputed:'Bị khóa do tranh chấp',settled:'Đã quyết toán',refunded:'Đã hoàn tiền'})[data.escrow.status]||data.escrow.status}</p>}
+   {data.escrow&&<p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><TNMIcon name="escrow_held" size={20} /><span>Escrow: {financialMoney(data.escrow.amount_minor)}</span> · {({held:'Đang giữ',disputed:'Bị khóa do tranh chấp',settled:'Đã quyết toán',refunded:'Đã hoàn tiền'})[data.escrow.status]||data.escrow.status}</p>}
    {data.report&&<><h4>Báo cáo Tutor</h4><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{data.report}</p></>}
    <ul>{data.evidence.filter(e=>e.status==='ready').map(e=><li key={e.id}><Button variant="secondary" onClick={()=>showImage(e.id)}>Xem ảnh minh chứng {e.id.slice(0,8)}</Button>{images[e.id]&&<img src={images[e.id]} alt="Minh chứng kết quả buổi học" style={{maxWidth:'100%',maxHeight:360,objectFit:'contain'}} onError={()=>{setImages(p=>({...p,[e.id]:null}));setError('Quyền xem ảnh đã hết hạn. Bấm xem ảnh để lấy quyền mới.');}}/>}</li>)}</ul>
    {role==='tutor'&&data.status==='scheduled'&&<form onSubmit={e=>{e.preventDefault();mutate('completion-submit',{report,evidenceIds:data.evidence.filter(e=>e.status==='ready'&&e.purpose==='completion').slice(0,5).map(e=>e.id)});}}>
@@ -60,7 +61,7 @@ export default function LessonCompletionPanel({lessonId,role='learner',adminDisp
    </form>}
    {role==='learner'&&data.status==='awaiting_learner_confirmation'&&<form onSubmit={e=>{e.preventDefault();if(confirmed)mutate('completion-review',{decision:'approve',assessment,...(rating?{rating:Number(rating)}:{})});}}>
     <label>Đánh giá việc hoàn thành<textarea required minLength={10} maxLength={2000} value={assessment} onChange={e=>setAssessment(e.target.value)}/></label>
-    <label>Điểm chất lượng (không bắt buộc)<select value={rating} onChange={e=>setRating(e.target.value)}><option value="">Chưa chấm điểm</option>{[1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{n} / 10</option>)}</select></label>
+    <label style={{ display: 'grid', gap: '4px' }}><span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><TNMIcon name="lesson_rating" size={18} /> Điểm chất lượng (không bắt buộc)</span><select value={rating} onChange={e=>setRating(e.target.value)}><option value="">Chưa chấm điểm</option>{[1,2,3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{n} / 10</option>)}</select></label>
     <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Tôi đã xem báo cáo, minh chứng và xác nhận buổi học đã hoàn thành.</label>
     <Button type="submit" disabled={busy||!confirmed||assessment.trim().length<10}>Xác nhận hoàn thành</Button>
     <Button type="button" variant="secondary" disabled={busy||assessment.trim().length<10} onClick={()=>mutate('completion-review',{decision:'dispute',assessment,...(rating?{rating:Number(rating)}:{})})}>Phản đối · Khóa escrow</Button>

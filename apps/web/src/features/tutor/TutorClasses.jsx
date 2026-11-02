@@ -17,6 +17,7 @@ import { timeLabel } from '../../data/tutorSchedule.js';
 import { isApiMode } from '../../api/mode.js';
 import { tutorMoney } from '../../api/tutor.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './tutor-classes-stitch.css';
 
 export function isSpecificAddress(value) {
@@ -24,7 +25,18 @@ export function isSpecificAddress(value) {
   const lower = value.trim().toLowerCase();
   if (['online', 'trực tuyến', 'học qua google meet'].includes(lower)) return true;
   if (/^(chưa|địa điểm minh họa|khu vực)/i.test(lower)) return false;
-  return /\d+/.test(lower) && (lower.includes('đường') || lower.includes('phố') || lower.includes('hẻm') || lower.includes('p.') || lower.includes('phường') || lower.includes('bà hạt') || lower.includes('lê hồng phong') || lower.includes('điện biên phủ') || lower.includes('võ văn tần'));
+  return (
+    /\d+/.test(lower) &&
+    (lower.includes('đường') ||
+      lower.includes('phố') ||
+      lower.includes('hẻm') ||
+      lower.includes('p.') ||
+      lower.includes('phường') ||
+      lower.includes('bà hạt') ||
+      lower.includes('lê hồng phong') ||
+      lower.includes('điện biên phủ') ||
+      lower.includes('võ văn tần'))
+  );
 }
 
 // Historical lessons without a relationship ID stay separate: grouping by name could merge unrelated learners.
@@ -42,6 +54,7 @@ export function groupTutorLessons(lessons) {
     ),
   }));
 }
+
 const activeLesson = (lesson) =>
   ['confirmed', 'upcoming', 'scheduled'].includes(lesson.status);
 const dateLabel = (date) =>
@@ -57,12 +70,19 @@ function TeachingClassCard({ group }) {
   const done = group.lessons.filter(
     (lesson) => lesson.status === 'completed',
   ).length;
-  const fees = [...new Set(group.lessons.map((lesson) => isApiMode() ? lesson.feePerSessionMinor : lesson.sessionFee))];
+  const fees = [
+    ...new Set(
+      group.lessons.map((lesson) =>
+        isApiMode() ? lesson.feePerSessionMinor : lesson.sessionFee,
+      ),
+    ),
+  ];
+
   return (
     <article className="tutor-classes__card">
       <div className="tutor-classes__card-top">
         <span>
-          <BookOpen size={15} />
+          <TNMIcon name="classroom_lesson" size={18} />
           {first.subject}
         </span>
         <small>Đang giảng dạy</small>
@@ -105,8 +125,11 @@ function TeachingClassCard({ group }) {
       <div className="tutor-classes__fee">
         <span>Học phí / buổi</span>
         <strong>
-          {fees.length === 1 && (isApiMode() ? fees[0] != null : Number.isFinite(fees[0]))
-            ? isApiMode() ? tutorMoney(fees[0]) : formatFee(fees[0])
+          {fees.length === 1 &&
+          (isApiMode() ? fees[0] != null : Number.isFinite(fees[0]))
+            ? isApiMode()
+              ? tutorMoney(fees[0])
+              : formatFee(fees[0])
             : 'Theo từng buổi'}
         </strong>
       </div>
@@ -133,29 +156,46 @@ export default function TutorClasses() {
   const [tab, setTab] = useState('all');
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+
   useEffect(() => {
     if (!isApiMode()) return undefined;
     const timer = setTimeout(() => setDebouncedQuery(query), 300);
     return () => clearTimeout(timer);
   }, [query]);
+
   useEffect(() => {
     if (!isApiMode()) return;
     setListQuery('view', { tab });
-    if (tab === 'requests') setListQuery('requests', { q: debouncedQuery.trim() || undefined, status: 'pending', page: 1 });
-    else if (tab === 'applied') setListQuery('applications', { status: 'submitted', page: 1 });
-    else if (tab !== 'created') setListQuery('lessons', { q: debouncedQuery.trim() || undefined,
-      status: tab === 'teaching' ? 'scheduled' : undefined,
-      statuses: tab === 'history' ? 'completed,cancelled,no_show' : undefined, page: 1 });
+    if (tab === 'requests')
+      setListQuery('requests', {
+        q: debouncedQuery.trim() || undefined,
+        status: 'pending',
+        page: 1,
+      });
+    else if (tab === 'applied')
+      setListQuery('applications', { status: 'submitted', page: 1 });
+    else if (tab !== 'created')
+      setListQuery('lessons', {
+        q: debouncedQuery.trim() || undefined,
+        status: tab === 'teaching' ? 'scheduled' : undefined,
+        statuses: tab === 'history' ? 'completed,cancelled,no_show' : undefined,
+        page: 1,
+      });
   }, [tab, debouncedQuery, setListQuery]);
+
   const groups = groupTutorLessons(lessons);
   const current = groups.filter((group) => group.lessons.some(activeLesson));
   const history = groups.filter((group) => !group.lessons.some(activeLesson));
-  const pending = isApiMode() ? requests : requests.filter((request) => request.status === 'pending');
-  const applications = isApiMode() ? proposals : proposals.filter(
-    (proposal) =>
-      proposal.tutorId === (user?.id || tutorId) &&
-      proposal.status === 'pending',
-  );
+  const pending = isApiMode()
+    ? requests
+    : requests.filter((request) => request.status === 'pending');
+  const applications = isApiMode()
+    ? proposals
+    : proposals.filter(
+        (proposal) =>
+          proposal.tutorId === (user?.id || tutorId) &&
+          proposal.status === 'pending',
+      );
   const matchesQuery = (group) =>
     group.lessons.some((lesson) =>
       `${lesson.subject} ${lesson.learner || ''}`
@@ -168,6 +208,7 @@ export default function TutorClasses() {
   const completed = lessons.filter(
     (lesson) => lesson.status === 'completed',
   ).length;
+
   return (
     <TutorShell
       title="Quản lý lớp dạy & Tiến độ"
@@ -181,24 +222,26 @@ export default function TutorClasses() {
             <p>
               Lịch học và học phí đã xác nhận được giữ nguyên. Dữ liệu dưới đây
               được tải từ tài khoản hiện tại.
-              {isApiMode() && ' Các số lượng và tiến độ bên dưới chỉ phản ánh các buổi đã tải trong trang hiện tại.'}
+              {isApiMode() &&
+                ' Các số lượng và tiến độ bên dưới chỉ phản ánh các buổi đã tải trong trang hiện tại.'}
             </p>
           </div>
           <div className="tutor-classes__stats">
             <div>
-              <BookOpen />
+              <TNMIcon name="classroom_lesson" size={32} />
               <span>
                 Đang giảng dạy<strong>{current.length} lớp</strong>
               </span>
             </div>
             <div>
-              <CheckCircle2 />
+              <TNMIcon name="completed_lesson" size={32} />
               <span>
                 Đã hoàn tất<strong>{completed} buổi</strong>
               </span>
             </div>
           </div>
         </section>
+
         <div
           className="tutor-classes__tabs"
           role="tablist"
@@ -225,6 +268,7 @@ export default function TutorClasses() {
             </button>
           ))}
         </div>
+
         {tab !== 'created' && (
           <div className="tutor-classes__filter-bar">
             <span>Theo dõi yêu cầu, đơn ứng tuyển và tiến độ lớp dạy</span>
@@ -241,6 +285,7 @@ export default function TutorClasses() {
             </label>
           </div>
         )}
+
         {show('requests') && (
           <section
             className="tutor-classes__group is-pending"
@@ -275,6 +320,7 @@ export default function TutorClasses() {
               ))}
               {!pending.length && (
                 <div className="tutor-classes__empty">
+                  <TNMIcon name="no_applications" size={48} style={{ margin: '0 auto 0.5rem' }} />
                   <h3>Không có yêu cầu đang chờ</h3>
                   <p>Các yêu cầu mới sẽ xuất hiện tại đây.</p>
                 </div>
@@ -282,6 +328,7 @@ export default function TutorClasses() {
             </div>
           </section>
         )}
+
         {show('applied') && (
           <section
             className="tutor-classes__group is-applications"
@@ -326,6 +373,7 @@ export default function TutorClasses() {
               })}
               {!applications.length && (
                 <div className="tutor-classes__empty">
+                  <TNMIcon name="empty_offerings" size={48} style={{ margin: '0 auto 0.5rem' }} />
                   <h3>Chưa có đơn ứng tuyển đang chờ</h3>
                   <Link to="/tutor/find-students">Tìm lớp mới</Link>
                 </div>
@@ -333,6 +381,7 @@ export default function TutorClasses() {
             </div>
           </section>
         )}
+
         {show('teaching') && (
           <section
             className="tutor-classes__group"
@@ -351,7 +400,7 @@ export default function TutorClasses() {
               ))}
               {!visibleCurrent.length && (
                 <div className="tutor-classes__empty">
-                  <BookOpen size={32} />
+                  <TNMIcon name="empty_classes" size={48} style={{ margin: '0 auto 0.5rem' }} />
                   <h3>Chưa có lớp phù hợp</h3>
                   <p>
                     {query
@@ -364,6 +413,7 @@ export default function TutorClasses() {
             </div>
           </section>
         )}
+
         {show('history') && (
           <section
             className="tutor-classes__group"
@@ -442,6 +492,7 @@ export default function TutorClasses() {
               </div>
             ) : (
               <div className="tutor-classes__empty">
+                <TNMIcon name="empty_classes" size={48} style={{ margin: '0 auto 0.5rem' }} />
                 <h3>Chưa có lớp phù hợp</h3>
                 <p>
                   {query
@@ -452,9 +503,10 @@ export default function TutorClasses() {
             )}
           </section>
         )}
+
         {tab === 'created' && (
           <section className="tutor-classes__empty">
-            <BookOpen size={32} />
+            <TNMIcon name="offerings" size={54} style={{ margin: '0 auto 0.5rem' }} />
             <h2>Lớp do gia sư mở</h2>
             <p>
               Đang chờ kết nối API offering. Không tạo lớp hoặc danh sách học
@@ -465,9 +517,22 @@ export default function TutorClasses() {
             </button>
           </section>
         )}
-        {tab !== 'created' && <ApiPagination resource={tab === 'requests' ? 'requests' : tab === 'applied' ? 'applications' : 'lessons'} label="Phân trang lớp dạy" />}
+
+        {tab !== 'created' && (
+          <ApiPagination
+            resource={
+              tab === 'requests'
+                ? 'requests'
+                : tab === 'applied'
+                  ? 'applications'
+                  : 'lessons'
+            }
+            label="Phân trang lớp dạy"
+          />
+        )}
+
         <aside className="tutor-classes__notice">
-          <CalendarDays size={24} />
+          <TNMIcon name="schedule" size={28} />
           <div>
             <strong>Lịch dạy đồng bộ từ những buổi đã xác nhận</strong>
             <p>

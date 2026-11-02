@@ -177,3 +177,12 @@
   .quick-view { padding: 23px 18px; }
   .quick-view__heading .avatar { width: 58px; height: 58px; font-size: 1rem; }
 }
+
+@media (max-width: 480px) {
+  .learner-container {
+    width: calc(100% - 24px);
+  }
+  .tutor-card {
+    padding: 16px;
+  }
+}

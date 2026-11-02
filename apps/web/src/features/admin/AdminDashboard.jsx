@@ -26,6 +26,7 @@ import AdminShell from './AdminShell.jsx';
 import AdminApiWorkspace from './AdminApiWorkspace.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { formatAdminDate } from './AdminTutorsPage.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   useAdminOverview,
   useAdminTutors,
@@ -38,6 +39,10 @@ import {
   issueStatusLabels,
   issueStatusTones,
 } from '../domain/useAdminDomain.js';
+
+const createStatIcon = (name) => () => (
+  <TNMIcon name={name} size={28} className="admin-stat-icon" />
+);
 
 function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search }) {
   const visible = tutors.filter((item) => {
@@ -153,7 +158,10 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
             {!visible.length && (
               <tr>
                 <td colSpan="5" className="admin-table__empty">
-                  Không có hồ sơ phù hợp bộ lọc.
+                  <div className="admin-empty-wrap">
+                    <TNMIcon name="certificate_verified" size={44} />
+                    <p>Không có hồ sơ phù hợp bộ lọc.</p>
+                  </div>
                 </td>
               </tr>
             )}
@@ -196,6 +204,12 @@ function LiveClassesSection({ liveClasses }) {
             </Badge>
           </div>
         ))}
+        {!liveClasses.length && (
+          <div className="admin-empty-panel">
+            <TNMIcon name="classroom_lesson" size={40} />
+            <p>Không có lớp học nào đang diễn ra hôm nay.</p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -244,6 +258,12 @@ function ReviewSection({ reviews, onApprove, onHide }) {
             )}
           </article>
         ))}
+        {!reviews.length && (
+          <div className="admin-empty-panel">
+            <TNMIcon name="completion_review" size={40} />
+            <p>Chưa có đánh giá cần xem.</p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -281,6 +301,12 @@ function IssueSection({ issues }) {
             </Badge>
           </div>
         ))}
+        {!issues.length && (
+          <div className="admin-empty-panel">
+            <TNMIcon name="trusted_support" size={40} />
+            <p>Không có sự cố nào cần theo dõi.</p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -323,10 +349,15 @@ function AdminDashboardDemo() {
       )}
 
       <div className="admin-page-head">
-        <div>
-          <span className="eyebrow">VẬN HÀNH TUTORNEARME</span>
-          <h1>Tổng quan hệ thống</h1>
-          <p>Theo dõi hoạt động thực tế trên nền tảng và xử lý những mục đang cần chú ý.</p>
+        <div className="admin-page-head__title-group">
+          <div className="admin-page-head__avatar-badge">
+            <TNMIcon name="trusted_support" size={42} />
+          </div>
+          <div>
+            <span className="eyebrow">VẬN HÀNH TUTORNEARME</span>
+            <h1>Tổng quan hệ thống</h1>
+            <p>Theo dõi hoạt động thực tế trên nền tảng và xử lý những mục đang cần chú ý.</p>
+          </div>
         </div>
         <span className="admin-page-head__date">
           {new Intl.DateTimeFormat('vi-VN', {
@@ -343,40 +374,62 @@ function AdminDashboardDemo() {
           value={overview?.stats?.totalTutors ?? 0}
           note={`${overview?.pendingTutorsCount ?? 0} bộ giấy tờ cần đối chiếu`}
           tone={overview?.pendingTutorsCount > 0 ? 'warning' : 'neutral'}
+          icon={createStatIcon('tutor_profile')}
         />
         <StatItem
           label="Người dùng hoạt động"
           value={overview?.stats?.activeUsers ?? 0}
           note={`${overview?.stats?.suspendedUsers ?? 0} tài khoản bị khóa`}
           tone="neutral"
+          icon={createStatIcon('learner_profile')}
         />
         <StatItem
           label="Đánh giá gửi về"
           value={overview?.stats?.totalReviews ?? 0}
           note={`${overview?.pendingReviewsCount ?? 0} cần kiểm duyệt`}
           tone={overview?.pendingReviewsCount > 0 ? 'warning' : 'neutral'}
+          icon={createStatIcon('completion_review')}
         />
         <StatItem
           label="Sự cố & khiếu nại"
           value={overview?.stats?.totalIssues ?? 0}
           note={`${overview?.openIssuesCount ?? 0} mục cần xử lý`}
           tone={overview?.openIssuesCount > 0 ? 'danger' : 'neutral'}
+          icon={createStatIcon('report_issue')}
         />
         <StatItem
           label="Số dư Ký quỹ Escrow"
           value={`${(overview?.escrowBalance ?? overview?.stats?.escrowBalance ?? 0).toLocaleString('vi-VN')} đ`}
           note={`${overview?.openFinancialDisputesCount ?? overview?.stats?.openFinancialDisputesCount ?? 0} tranh chấp tiền cần xử lý`}
-          icon={Landmark}
+          icon={createStatIcon('escrow_held')}
         />
         <StatItem
           label="Tin đăng tìm gia sư"
           value={overview?.activeClassPostsCount ?? overview?.stats?.activeClassPostsCount ?? 0}
           note={`${overview?.hiddenClassPostsCount ?? overview?.stats?.hiddenClassPostsCount ?? 0} tin bị Admin ẩn`}
-          icon={GraduationCap}
+          icon={createStatIcon('my_classes')}
         />
-        <StatItem label="Doanh thu phí sàn" value={`${(overview?.stats?.platformRevenue || 0).toLocaleString('vi-VN')} đ`} note="Từ các khoản ký quỹ đã quyết toán" tone="neutral" />
-        <StatItem label="Kháng cáo đang mở" value={overview?.stats?.openAppeals || 0} note="Chờ đối chiếu và xét duyệt" tone="warning" />
-        <StatItem label="Cảnh báo SOS" value={overview?.stats?.sosAlertsCount || 0} note="Mỗi sự cố được tính một lần" tone={overview?.stats?.hasSosAlert ? 'danger' : 'neutral'} />
+        <StatItem
+          label="Doanh thu phí sàn"
+          value={`${(overview?.stats?.platformRevenue || 0).toLocaleString('vi-VN')} đ`}
+          note="Từ các khoản ký quỹ đã quyết toán"
+          tone="neutral"
+          icon={createStatIcon('earnings_wallet')}
+        />
+        <StatItem
+          label="Kháng cáo đang mở"
+          value={overview?.stats?.openAppeals || 0}
+          note="Chờ đối chiếu và xét duyệt"
+          tone="warning"
+          icon={createStatIcon('user_appeal')}
+        />
+        <StatItem
+          label="Cảnh báo SOS"
+          value={overview?.stats?.sosAlertsCount || 0}
+          note="Mỗi sự cố được tính một lần"
+          tone={overview?.stats?.hasSosAlert ? 'danger' : 'neutral'}
+          icon={createStatIcon('emergency_sos')}
+        />
       </div>
 
       <div className="admin-grid">

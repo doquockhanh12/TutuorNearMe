@@ -855,3 +855,39 @@
 .flow-form .tutor-level-options label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-3); border: var(--border-default); border-radius: var(--radius-sm); cursor: pointer; }
 .flow-form .tutor-level-options input { width: 18px; min-height: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--brand-primary); }
 .tutor-level-options label:has(input:checked) { background: var(--surface-light-blue); border-color: var(--brand-primary); color: var(--brand-primary); }
+
+/* ==================================================
+   CORAL BLOOM & RESPONSIVE FLOWS
+   ================================================== */
+.learner-flow__band-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.learner-flow__band-text {
+  flex: 1;
+  min-width: 0;
+}
+.learner-flow__hero-icon {
+  flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+  .learner-flow__hero-icon {
+    display: none;
+  }
+}
+.flow-row {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.flow-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(23, 72, 169, 0.08);
+  border-color: #b9d5ff;
+}
+@media (max-width: 768px) {
+  .flow-detail-panel,
+  .learner-flow__detail {
+    grid-template-columns: 1fr !important;
+  }
+}

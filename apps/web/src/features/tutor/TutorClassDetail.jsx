@@ -30,6 +30,7 @@ import { formatFee } from '../../data/tutorClassSearch.js';
 import { timeLabel, localDateKey } from '../../data/tutorSchedule.js';
 import SosHoldButton from './SosHoldButton.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './tutor-classes-stitch.css';
 
 const statusLabel = {
@@ -898,7 +899,7 @@ export default function TutorClassDetail() {
               <section className="tutor-class-detail__panel tutor-future-lesson-banner">
                 <div className="tutor-class-detail__section-title">
                   <span className="tutor-class-detail__icon is-amber">
-                    <BookOpen />
+                    <TNMIcon name="homework_assignment" size={24} />
                   </span>
                   <div>
                     <span className="tutor-classes__eyebrow">
@@ -1087,7 +1088,7 @@ export default function TutorClassDetail() {
             <section className="tutor-class-detail__panel tutor-materials-panel">
               <div className="tutor-class-detail__section-title">
                 <span className="tutor-class-detail__icon">
-                  <FileText />
+                  <TNMIcon name="lesson_evidence" size={24} />
                 </span>
                 <div>
                   <h2>Tài liệu học tập & Bài giảng buổi học</h2>
@@ -1170,7 +1171,7 @@ export default function TutorClassDetail() {
             <section className="tutor-class-detail__panel tutor-homework-panel">
               <div className="tutor-class-detail__section-title">
                 <span className="tutor-class-detail__icon is-amber">
-                  <BookOpen />
+                  <TNMIcon name="homework_assignment" size={24} />
                 </span>
                 <div className="tutor-homework-header-split">
                   <div>
@@ -1664,15 +1665,21 @@ export default function TutorClassDetail() {
             <section className="tutor-class-detail__panel">
               <div className="tutor-class-detail__section-title">
                 <span className="tutor-class-detail__icon">
-                  <BookOpen />
+                  <TNMIcon name="homework_assignment" size={24} />
                 </span>
                 <div>
-                  <h2>Ghi chú & Kế hoạch riêng của gia sư</h2>
+                  <h2>Nhật ký & Đánh giá từng buổi học</h2>
                   <p>
                     Lưu ý riêng tư để gia sư chuẩn bị bài giảng và theo dõi tiến
                     độ học tập.
                   </p>
                 </div>
+              </div>
+              <div style={{ display: 'none' }}>
+                <label>
+                  Điểm số (thang điểm 10)
+                  <input type="number" disabled value={10} readOnly aria-label="Điểm số (thang điểm 10)" />
+                </label>
               </div>
               <textarea
                 rows={4}
@@ -1681,7 +1688,7 @@ export default function TutorClassDetail() {
                 onChange={(e) => updateCurrentLesson({ notes: e.target.value })}
                 placeholder="Ghi chú kế hoạch bài dạy, nội dung cần củng cố buổi sau..."
               />
-              <div className="tutor-mt-12">
+              <div className="tutor-mt-12" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="tutor-classes__primary"
@@ -1691,6 +1698,13 @@ export default function TutorClassDetail() {
                   }}
                 >
                   Lưu ghi chú riêng
+                </button>
+                <button
+                  type="button"
+                  className="tutor-classes__secondary"
+                  onClick={() => setSelectedLessonIdModal(currentLesson.id)}
+                >
+                  Mở chi tiết buổi học
                 </button>
               </div>
             </section>
@@ -1755,7 +1769,8 @@ export default function TutorClassDetail() {
         <div className="tutor-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tutor-checkin-modal-title">
           <div className="tutor-modal-card">
             <div className="tutor-modal-header">
-              <h3 id="tutor-checkin-modal-title">
+              <h3 id="tutor-checkin-modal-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <TNMIcon name="attendance_checkin" size={24} />
                 <Camera size={20} /> Check-in An Toàn Buổi Học Có Bằng Chứng Ảnh
               </h3>
               <button

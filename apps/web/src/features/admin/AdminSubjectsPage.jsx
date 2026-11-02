@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Plus, Search, Check, X, Edit2, Layers, BookOpen } from 'lucide-react';
+import { Plus, Search, Check, X, Edit2, BookOpen } from 'lucide-react';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminApiWorkspace from './AdminApiWorkspace.jsx';
 import { isApiMode } from '../../api/mode.js';
@@ -11,7 +12,10 @@ import { formatRecordCount } from './AdminTutorsPage.jsx';
 
 const TABS = ['Tất cả', 'Đang áp dụng', 'Tạm dừng'];
 
-export default function AdminSubjectsPage() { return isApiMode() ? <AdminApiWorkspace kind="subjects" /> : <AdminSubjectsPageDemo />; }
+export default function AdminSubjectsPage() {
+  return isApiMode() ? <AdminApiWorkspace kind="subjects" /> : <AdminSubjectsPageDemo />;
+}
+
 function AdminSubjectsPageDemo() {
   const { subjects = [], addSubject, updateSubject, toggleSubjectStatus } = useDemoDomain();
 
@@ -92,11 +96,16 @@ function AdminSubjectsPageDemo() {
     <AdminShell title="Danh mục Môn học (A07)">
       <div className="admin-page-container">
         <div className="admin-page-header">
-          <div>
-            <h1 className="admin-page-title">Quản lý Danh mục Môn học</h1>
-            <p className="admin-page-subtitle">
-              Chuẩn hóa danh mục môn học, phân loại học thuật và đồng bộ trực tiếp với bộ lọc tìm kiếm toàn sàn.
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div className="admin-header-icon-box" style={{ width: 44, height: 44, borderRadius: 12, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <TNMIcon name="graduation_books" size={32} />
+            </div>
+            <div>
+              <h1 className="admin-page-title">Quản lý Danh mục Môn học</h1>
+              <p className="admin-page-subtitle">
+                Chuẩn hóa danh mục môn học, phân loại học thuật và đồng bộ trực tiếp với bộ lọc tìm kiếm toàn sàn.
+              </p>
+            </div>
           </div>
           <Button variant="primary" icon={Plus} onClick={handleOpenCreate}>
             Thêm môn học mới
@@ -104,50 +113,37 @@ function AdminSubjectsPageDemo() {
         </div>
 
         {feedback && (
-          <div className={`admin-feedback-banner ${feedback.type === 'success' ? 'is-success' : 'is-info'}`} style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderRadius: '8px', background: feedback.type === 'success' ? '#ECFDF5' : '#EFF6FF', color: feedback.type === 'success' ? '#065F46' : '#1E40AF', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div
+            className={`admin-feedback-banner ${feedback.type === 'success' ? 'admin-feedback-banner--success' : 'admin-feedback-banner--info'}`}
+            style={{ marginBottom: '1rem', padding: '0.75rem 1rem', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
             <Check size={18} />
             <span>{feedback.message}</span>
           </div>
         )}
 
-        <div className="admin-controls-card" style={{ background: '#fff', borderRadius: '12px', padding: '1rem', marginBottom: '1.25rem', border: '1px solid #E2E8F0', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+        <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
           <div className="admin-tabs" style={{ display: 'flex', gap: '0.5rem' }}>
             {TABS.map((tab) => (
               <button
                 key={tab}
                 type="button"
-                className={`admin-tab-btn ${activeTab === tab ? 'is-active' : ''}`}
+                className={`admin-tab ${activeTab === tab ? 'is-active' : ''}`}
                 onClick={() => setActiveTab(tab)}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: '9999px',
-                  border: activeTab === tab ? '1px solid #2563EB' : '1px solid #E2E8F0',
-                  background: activeTab === tab ? '#2563EB' : '#F8FAFC',
-                  color: activeTab === tab ? '#FFF' : '#475569',
-                  fontWeight: 600,
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                }}
               >
                 {tab}
               </button>
             ))}
           </div>
 
-          <div className="admin-search-wrap" style={{ position: 'relative', minWidth: '280px' }}>
+          <div className="admin-filter-bar__search" style={{ position: 'relative', minWidth: '280px' }}>
             <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
             <input
-              type="text"
+              type="search"
               placeholder="Tìm kiếm môn học, phân loại..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.5rem 0.75rem 0.5rem 2.25rem',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '0.875rem',
-              }}
+              style={{ width: '100%', paddingLeft: '2.25rem' }}
             />
           </div>
         </div>
@@ -156,8 +152,8 @@ function AdminSubjectsPageDemo() {
           {formatRecordCount(filteredSubjects.length, subjects.length)}
         </div>
 
-        <div className="admin-table-container" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflowX: 'auto' }}>
-          <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
+        <div className="admin-table-container admin-table-scroll" tabIndex={0} role="region" aria-label="Bảng môn học" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflowX: 'auto' }}>
+          <table className="admin-table admin-table--subjects" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
             <thead>
               <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontWeight: 700 }}>
                 <th style={{ padding: '0.875rem 1rem' }}>Môn học</th>
@@ -171,8 +167,10 @@ function AdminSubjectsPageDemo() {
               {filteredSubjects.length === 0 ? (
                 <tr>
                   <td colSpan={5} style={{ padding: '3rem 1rem', textAlign: 'center', color: '#94A3B8' }}>
-                    <BookOpen size={36} style={{ margin: '0 auto 0.5rem auto', opacity: 0.5 }} />
-                    <p>Không tìm thấy môn học nào phù hợp.</p>
+                    <div className="admin-empty-wrap" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                      <TNMIcon name="empty_search" size={48} />
+                      <p>Không tìm thấy môn học nào phù hợp.</p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -180,10 +178,10 @@ function AdminSubjectsPageDemo() {
                   <tr key={sub.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                     <td style={{ padding: '0.875rem 1rem', fontWeight: 600, color: '#0F172A' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB' }}>
+                        <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0 }}>
                           <BookOpen size={16} />
                         </div>
-                        {sub.name}
+                        <span>{sub.name}</span>
                       </div>
                     </td>
                     <td style={{ padding: '0.875rem 1rem', color: '#475569' }}>
@@ -207,6 +205,7 @@ function AdminSubjectsPageDemo() {
                           className="icon-button"
                           style={{ padding: '0.35rem', borderRadius: '6px', border: '1px solid #CBD5E1', background: '#FFF', cursor: 'pointer' }}
                           title="Chỉnh sửa môn học"
+                          aria-label={`Chỉnh sửa môn học ${sub.name}`}
                         >
                           <Edit2 size={15} color="#475569" />
                         </button>
@@ -222,6 +221,7 @@ function AdminSubjectsPageDemo() {
                             cursor: 'pointer',
                           }}
                           title={sub.isActive ? 'Tạm dừng áp dụng' : 'Kích hoạt áp dụng'}
+                          aria-label={sub.isActive ? `Tạm dừng áp dụng môn ${sub.name}` : `Kích hoạt áp dụng môn ${sub.name}`}
                         >
                           {sub.isActive ? <X size={15} color="#DC2626" /> : <Check size={15} color="#16A34A" />}
                         </button>

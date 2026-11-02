@@ -1,4 +1,4 @@
-﻿.tutor-stitch .tutor-find {
+.tutor-stitch .tutor-find {
   color: #131b2e;
 }
 .tutor-stitch .tutor-find__hero {
@@ -515,5 +515,11 @@
   }
   .tutor-stitch .tutor-find__advanced fieldset label {
     min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tutor-stitch .tutor-find__filter-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
