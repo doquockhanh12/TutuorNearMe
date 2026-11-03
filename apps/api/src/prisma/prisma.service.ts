@@ -1,8 +1,40 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
+import { performance } from 'node:perf_hooks';
+import { LatencyHistogram } from '../common/latency-histogram.js';
 
 import { PrismaClient } from '../generated/prisma/client.js';
+
+function boundedInteger(config: ConfigService, key: string, fallback: number, minimum: number, maximum: number) {
+  const raw = config.get<string | number>(key) ?? fallback;
+  const value = typeof raw === 'number' ? raw : /^\d+$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) throw new Error(`Invalid ${key} configuration`);
+  return value;
+}
+
+export function databasePoolOptions(config: ConfigService) {
+  return { max: boundedInteger(config, 'DB_POOL_MAX', 10, 1, 30),
+    connectionTimeoutMillis: boundedInteger(config, 'DB_POOL_CONNECTION_TIMEOUT_MS', 5000, 100, 60_000),
+    idleTimeoutMillis: 30_000 };
+}
+
+type Queryable = Pick<Awaited<ReturnType<PrismaPg['connect']>>, 'queryRaw' | 'executeRaw'>;
+export function measureDatabaseQueries(driver: Queryable, histogram: LatencyHistogram): void {
+  for (const method of ['queryRaw', 'executeRaw'] as const) {
+    const query = driver[method].bind(driver);
+    // Both driver methods share a query input; preserve their respective result types.
+    const timed = async (input: Parameters<typeof query>[0]) => {
+      const started = performance.now();
+      let failed = true;
+      try { const result = await query(input); failed = false; return result; }
+      finally { histogram.observe(performance.now() - started, failed); }
+    };
+    if (method === 'queryRaw') driver.queryRaw = timed as Queryable['queryRaw'];
+    else driver.executeRaw = timed as Queryable['executeRaw'];
+  }
+}
 export function validateProductionDatabaseUrl(connectionString:string) {
   let url:URL;
   try{url=new URL(connectionString);}catch{throw new Error('Invalid database configuration');}
@@ -23,17 +55,41 @@ export function validateProductionDatabaseUrl(connectionString:string) {
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
+  implements OnModuleInit, OnApplicationShutdown
 {
   private readonly production:boolean;
+  private readonly pool: Pool;
+  private readonly databaseLatency: LatencyHistogram;
   constructor(configService: ConfigService) {
     const connectionString = configService.getOrThrow<string>('DATABASE_URL');
     const production=configService.get<string>('NODE_ENV')==='production';
     if(production)validateProductionDatabaseUrl(connectionString);
-    const adapter = new PrismaPg({ connectionString });
+    const pool = new Pool({ connectionString, ...databasePoolOptions(configService) });
+    const databaseLatency = new LatencyHistogram();
+    // The adapter uses this single pool and owns its shutdown, including in-flight work.
+    const adapter = new PrismaPg(pool, { disposeExternalPool: true });
+    const connect = adapter.connect.bind(adapter);
+    adapter.connect = async () => {
+      const driver = await connect();
+      measureDatabaseQueries(driver, databaseLatency);
+      const startTransaction = driver.startTransaction.bind(driver);
+      driver.startTransaction = async (...args) => {
+        const transaction = await startTransaction(...args);
+        measureDatabaseQueries(transaction, databaseLatency);
+        return transaction;
+      };
+      return driver;
+    };
 
     super({ adapter });
     this.production=production;
+    this.pool=pool;
+    this.databaseLatency=databaseLatency;
+  }
+
+  takeDatabaseMetrics() {
+    return { ...this.databaseLatency.take(), pool: { total: this.pool.totalCount, idle: this.pool.idleCount,
+      waiting: this.pool.waitingCount, maximum: this.pool.options.max } };
   }
 
   async onModuleInit() {
@@ -67,7 +123,7 @@ export class PrismaService
     }
   }
 
-  async onModuleDestroy() {
+  async onApplicationShutdown() {
     await this.$disconnect();
   }
 }

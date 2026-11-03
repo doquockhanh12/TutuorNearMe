@@ -1,13 +1,14 @@
-import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, Optional, ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHash } from 'node:crypto';
 import { databaseErrorCode } from '../common/database-error.js';
 import { PrivateUploadStorage } from '../common/private-upload-storage.js';
 import { dateRange, pageResult, type PageQueryDto } from '../common/read-api.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { TutorVideoReviewDto, TutorVideoUploadIntentDto } from './dto/tutor-video.dto.js';
-import { videoContent, videoMaximumBytes } from './video-content.js';
+import { VideoProcessingService } from './video-processing.service.js';
+import { privateVideoStream } from './private-video-stream.js';
+import { ResourceBulkhead } from '../common/resource-bulkhead.js';
 
 const bucket = 'tutor-videos-private';
 const opaqueKey = /^[a-f0-9-]{36}\/[a-f0-9-]{36}$/;
@@ -15,7 +16,7 @@ export interface TutorVideo {
   id: string; title?: string | null; status: string; mimeType: string | null; sizeBytes: number | null;
   durationSeconds?: number | null; published?: boolean; [key: string]: unknown;
 }
-interface InternalVideo { video: TutorVideo; storageKey: string | null; state: string; expiresAt: string; sha256?: string | null }
+interface InternalVideo { video: TutorVideo; storageKey: string | null; state: string; expiresAt: string; sha256?: string | null; storageEtag?: string | null }
 interface CleanupReference { id: string; storageKey: string; lease: string }
 
 @Injectable()
@@ -23,7 +24,8 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
   private readonly logger = new Logger(TutorVideosService.name);
   private timer?: ReturnType<typeof setInterval>;
   private cleaning = false;
-  constructor(private readonly prisma: PrismaService, config: ConfigService) { super(config, bucket, 'VIDEO'); }
+  private readonly playback = new ResourceBulkhead(8, 32, 5000);
+  constructor(private readonly prisma: PrismaService, config: ConfigService, @Optional() private readonly processing?: VideoProcessingService) { super(config, bucket, 'VIDEO'); }
   onModuleInit() {
     this.timer = setInterval(() => { void this.cleanup().catch(() => this.logger.error('Video deletion requires retry')); }, 60_000);
     this.timer.unref();
@@ -67,27 +69,27 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
     return { id: record.video.id, status: record.video.status, upload: await this.uploadGrant(this.key(record), record.expiresAt) };
   }
   async confirm(userId: string, id: string, operationId: string) {
+    if (!this.processing) throw new ServiceUnavailableException({ code: 'VIDEO_PROCESSOR_UNAVAILABLE', message: 'Video processing is temporarily unavailable' });
     const record = await this.command<InternalVideo>(userId, 'inspect', id, null, {});
-    if (!['pending_upload', 'processing'].includes(record.state)) return this.command<TutorVideo>(userId, 'confirm', id, operationId,
-      { mimeType: record.video.mimeType, sizeBytes: record.video.sizeBytes, sha256: record.sha256, durationSeconds: record.video.durationSeconds });
-    await this.assertPrivateBucket();
-    const response = await this.request(`/storage/v1/object/${bucket}/${this.key(record)}`);
-    if (!response.ok) {
-      if (await this.objectMissing(response)) throw new ConflictException({ code: 'VIDEO_OBJECT_MISSING', message: 'Upload has not arrived; retry the upload' });
-      throw this.unavailable();
+    if (record.state === 'pending_upload') {
+      await this.assertPrivateBucket();
+      const exists = await this.request(`/storage/v1/object/${bucket}/${this.key(record)}`, { method: 'HEAD' });
+      if (!exists.ok) {
+        if (await this.objectMissing(exists)) throw new ConflictException({ code: 'VIDEO_OBJECT_MISSING', message: 'Upload has not arrived; retry the upload' });
+        throw this.unavailable();
+      }
+      await exists.body?.cancel();
     }
-    const bytes = await this.bounded(response, videoMaximumBytes);
-    const actual = await videoContent(bytes, record.video.mimeType ?? '', record.video.sizeBytes ?? 0,
-      { ffprobePath: this.config.get<string>('FFPROBE_PATH'), ffmpegPath: this.config.get<string>('FFMPEG_PATH') });
-    return this.command<TutorVideo>(userId, 'confirm', id, operationId, actual);
+    return this.processing.enqueueAndWait(userId, id, operationId);
   }
-  async access(userId: string, id: string, tutorId?: string, range?: string) {
+  async access(userId: string, id: string, tutorId?: string, range?: string, signal?: AbortSignal) {
     const action = tutorId ? 'learner_access' : 'access';
     const payload = tutorId ? { tutorId } : {};
     const record = await this.command<InternalVideo>(userId, action, id, null, payload);
-    const bytes = await this.readVideo(record);
-    await this.command<InternalVideo>(userId, action, id, null, payload);
-    return this.range(bytes, record.video.mimeType ?? '', range);
+    return this.stream(record, range, signal, async () => {
+      const current = await this.command<InternalVideo>(userId, action, id, null, payload);
+      if (current.storageKey !== record.storageKey || current.storageEtag !== record.storageEtag) throw this.unavailable();
+    });
   }
   async published(userId: string, tutorId: string, query: PageQueryDto) {
     dateRange(query);
@@ -117,18 +119,19 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
       return row?.data ?? null;
     });
   }
-  async reviewAccess(userId: string, taskId: string, leaseToken: string, range?: string) {
-    const record = await this.run(userId, async tx => {
-      const [row] = await tx.$queryRaw<Array<{ data: { storageKey: string; sha256: string; mimeType: string; sizeBytes: number } }>>`SELECT tnm_private.tutor_video_moderation_command('access'::text,${taskId}::uuid,NULL::uuid,${JSON.stringify({ leaseToken })}::jsonb) AS data`;
+  async reviewAccess(userId: string, taskId: string, leaseToken: string, range?: string, signal?: AbortSignal) {
+    const authorize = () => this.run(userId, async tx => {
+      const [row] = await tx.$queryRaw<Array<{ data: { storageKey: string; sha256: string; mimeType: string; sizeBytes: number; storageEtag: string | null } }>>`SELECT tnm_private.tutor_video_moderation_command('access'::text,${taskId}::uuid,NULL::uuid,${JSON.stringify({ leaseToken })}::jsonb) AS data`;
       if (!row?.data) throw this.unavailable();
       return { video: { id: taskId, status: 'pending_review', mimeType: row.data.mimeType, sizeBytes: row.data.sizeBytes },
-        storageKey: row.data.storageKey, sha256: row.data.sha256, state: 'pending_review', expiresAt: '' };
+        storageKey: row.data.storageKey, sha256: row.data.sha256, storageEtag: row.data.storageEtag, state: 'pending_review', expiresAt: '' };
     });
-    const bytes = await this.readVideo(record);
-    const result = this.range(bytes, record.video.mimeType ?? '', range);
-    // Revalidate assignment after Storage I/O before returning any private bytes.
-    await this.moderation(userId, 'viewed', taskId, null, { leaseToken });
-    return result;
+    const record = await authorize();
+    return this.stream(record, range, signal, async () => {
+      const current = await authorize();
+      if (current.storageKey !== record.storageKey || current.storageEtag !== record.storageEtag) throw this.unavailable();
+      await this.moderation(userId, 'viewed', taskId, null, { leaseToken });
+    });
   }
   async decide(userId: string, taskId: string, body: TutorVideoReviewDto) {
     const result = await this.moderation(userId, 'decide', taskId, body.operationId,
@@ -145,27 +148,13 @@ export class TutorVideosService extends PrivateUploadStorage implements OnModule
     if (!record.storageKey || !opaqueKey.test(record.storageKey)) throw this.unavailable();
     return record.storageKey;
   }
-  private async readVideo(record: InternalVideo) {
-    await this.assertPrivateBucket();
-    const response = await this.request(`/storage/v1/object/${bucket}/${this.key(record)}`);
-    if (!response.ok) { await response.body?.cancel(); throw this.unavailable(); }
-    const bytes = await this.bounded(response, videoMaximumBytes);
-    if (!record.sha256 || createHash('sha256').update(bytes).digest('hex') !== record.sha256
-      || bytes.length !== record.video.sizeBytes || !['video/mp4', 'video/webm'].includes(record.video.mimeType ?? '')) throw this.unavailable();
-    return bytes;
-  }
-  private range(bytes: Buffer, mimeType: string, requested?: string) {
-    let start = 0; let end = bytes.length - 1;
-    if (requested) {
-      const match = /^bytes=(\d*)-(\d*)$/.exec(requested);
-      if (!match || (!match[1] && !match[2])) throw new HttpException({ code: 'VIDEO_RANGE_INVALID', message: 'Invalid byte range', sizeBytes: bytes.length }, 416);
-      if (!match[1]) start = Math.max(0, bytes.length - Number(match[2]));
-      else { start = Number(match[1]); if (match[2]) end = Math.min(Number(match[2]), end); }
-      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= bytes.length
-        || (!match[1] && Number(match[2]) === 0)) throw new HttpException({ code: 'VIDEO_RANGE_INVALID', message: 'Invalid byte range', sizeBytes: bytes.length }, 416);
-    }
-    return { buffer: bytes.subarray(start, end + 1), mimeType, status: requested ? 206 : 200,
-      ...(requested ? { contentRange: `bytes ${start}-${end}/${bytes.length}` } : {}) };
+  private async stream(record: InternalVideo, range: string | undefined, signal: AbortSignal | undefined, authorize: () => Promise<unknown>) {
+    return privateVideoStream({ size: record.video.sizeBytes ?? 0, mimeType: record.video.mimeType ?? '',
+      etag: record.storageEtag, range, signal, authorize, slots: this.playback,
+      open: async (headers, abort) => {
+        await this.assertPrivateBucket(abort);
+        return this.request(`/storage/v1/object/${bucket}/${this.key(record)}`, { headers, signal: abort }, 600_000);
+      } });
   }
   async cleanup(id: string | null = null): Promise<boolean> {
     if (this.cleaning) return false;

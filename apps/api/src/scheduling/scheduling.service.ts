@@ -31,7 +31,12 @@ export interface SchedulingProcessor {
 @Injectable()
 export class SchedulingService implements OnModuleDestroy {
   private readonly logger = new Logger(SchedulingService.name);
-  private timer?: ReturnType<typeof setInterval>;
+  private timer?: ReturnType<typeof setTimeout>;
+  private timerAt = 0;
+  private wakeAt?: number;
+  private idleDelay = 250;
+  private processor?: SchedulingProcessor;
+  private worker?: Promise<void>;
   private draining = false;
   private stopped = false;
 
@@ -42,6 +47,12 @@ export class SchedulingService implements OnModuleDestroy {
     const rows = await tx.$queryRaw<Array<{ result: SchedulingReceipt }>>`
       SELECT tnm_private.enqueue_scheduling_candidate(${actorId}::uuid,${requestId}::uuid,${operationId}::uuid) AS result`;
     if (!rows[0]?.result) throw new Error('Scheduling admission returned no receipt');
+    const closesAt = Date.parse(rows[0].result.closesAt);
+    if (this.processor && !this.stopped && rows[0].result.status === 'queued' && Number.isFinite(closesAt)) {
+      this.idleDelay = 250;
+      this.wakeAt = Math.min(this.wakeAt ?? Infinity, Math.max(Date.now(), closesAt));
+      if (!this.draining && (!this.timer || this.wakeAt < this.timerAt)) this.schedule(this.wakeAt - Date.now());
+    }
     return rows[0].result;
   }
 
@@ -59,16 +70,45 @@ export class SchedulingService implements OnModuleDestroy {
   }
 
   startWorker(processor: SchedulingProcessor): void {
-    if (this.timer) return;
+    if (this.processor) return;
     this.stopped = false;
-    this.timer = setInterval(() => { void this.drainOne(processor).catch(() => this.logger.error('Scheduling worker database operation failed')); }, 250);
+    this.processor = processor;
+    this.schedule(250);
+  }
+
+  private schedule(delay: number): void {
+    if (this.stopped) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.timerAt = Date.now() + Math.max(0, delay);
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      if (this.wakeAt !== undefined && this.wakeAt <= Date.now()) this.wakeAt = undefined;
+      this.worker = this.poll();
+    }, Math.max(0, delay));
     this.timer.unref();
   }
 
-  onModuleDestroy(): void {
+  private async poll(): Promise<void> {
+    try {
+      const worked = await this.drainOne(this.processor!);
+      this.idleDelay = worked ? 250 : Math.min(this.idleDelay * 2, 2000);
+    } catch {
+      this.idleDelay = Math.min(this.idleDelay * 2, 2000);
+      this.logger.error('Scheduling worker database operation failed');
+    } finally {
+      // Idle polling never changes the persisted batch window or claim ordering.
+      const delay = Math.round(this.idleDelay * (0.9 + Math.random() * 0.1));
+      this.schedule(this.wakeAt === undefined ? delay : Math.min(delay, Math.max(0, this.wakeAt - Date.now())));
+    }
+  }
+
+  async onModuleDestroy(): Promise<void> {
     this.stopped = true;
-    if (this.timer) clearInterval(this.timer);
+    if (this.timer) clearTimeout(this.timer);
     this.timer = undefined;
+    this.wakeAt = undefined;
+    await this.worker;
+    this.processor = undefined;
   }
 
   /** One durable claim; process restarts recover it only after its lease expires. */

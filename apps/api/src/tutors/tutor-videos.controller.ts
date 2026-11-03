@@ -1,19 +1,40 @@
-import { Body, Controller, Delete, Get, Header, Headers, HttpCode, Param, ParseUUIDPipe, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Headers, HttpCode, HttpException, Param, ParseUUIDPipe, Post, Query, Req, Res, StreamableFile, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
 import { TutorVideoOperationDto, TutorVideoPublicationDto, TutorVideoReviewDto, TutorVideoReviewLeaseDto, TutorVideoUploadIntentDto } from './dto/tutor-video.dto.js';
 import { TutorVideosService } from './tutor-videos.service.js';
+import type { PrivateVideoStream } from './private-video-stream.js';
 
-function streamVideo(result: { buffer: Buffer; mimeType: string; status: number; contentRange?: string }, response: Response) {
+function streamVideo(result: PrivateVideoStream, response: Response) {
   response.status(result.status);
   response.setHeader('Accept-Ranges', 'bytes');
   response.setHeader('X-Content-Type-Options', 'nosniff');
   if (result.contentRange) response.setHeader('Content-Range', result.contentRange);
-  return new StreamableFile(result.buffer, { type: result.mimeType, disposition: 'inline', length: result.buffer.length });
+  return new StreamableFile(result.stream, { type: result.mimeType, disposition: 'inline', length: result.contentLength });
+}
+
+async function playback(request: Request, response: Response, work: (signal: AbortSignal) => Promise<PrivateVideoStream>) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const closed = () => { if (!response.writableFinished) abort(); dispose(); };
+  const dispose = () => { request.off('aborted', abort); response.off('close', closed); response.off('finish', dispose); };
+  request.once('aborted', abort); response.once('close', closed); response.once('finish', dispose);
+  if (request.aborted || response.destroyed) abort();
+  try { return streamVideo(await work(controller.signal), response); }
+  catch (error) {
+    dispose(); abort();
+    if (error instanceof HttpException && error.getStatus() === 416) {
+      const body = error.getResponse();
+      if (typeof body === 'object' && 'sizeBytes' in body && typeof body.sizeBytes === 'number' && Number.isSafeInteger(body.sizeBytes)) {
+        response.setHeader('Content-Range', `bytes */${body.sizeBytes}`);
+      }
+    }
+    throw error;
+  }
 }
 
 @Controller('tutors/me/videos')
@@ -30,9 +51,10 @@ export class TutorVideosController {
     return this.videos.confirm(user.userId, id, body.operationId);
   }
   @Get(':id/access') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 180, ttl: 60_000 } })
   async access(@CurrentUser() user: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto,
-    @Headers('range') range: string | undefined, @Res({ passthrough: true }) response: Response) {
-    return streamVideo(await this.videos.access(user.userId, id, undefined, range), response);
+    @Headers('range') range: string | undefined, @Res({ passthrough: true }) response: Response, @Req() request: Request) {
+    return playback(request, response, signal => this.videos.access(user.userId, id, undefined, range, signal));
   }
   @Post(':id/publication') @HttpCode(200) @Header('Cache-Control', 'private, no-store')
   publish(@CurrentUser() user: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: TutorVideoPublicationDto) {
@@ -55,10 +77,11 @@ export class TutorPublishedVideosController {
     return this.videos.published(user.userId, tutorId, query);
   }
   @Get(':id/access') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 180, ttl: 60_000 } })
   async access(@CurrentUser() user: AuthPrincipal, @Param('tutorId', new ParseUUIDPipe()) tutorId: string,
     @Param('id', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto,
-    @Headers('range') range: string | undefined, @Res({ passthrough: true }) response: Response) {
-    return streamVideo(await this.videos.access(user.userId, id, tutorId, range), response);
+    @Headers('range') range: string | undefined, @Res({ passthrough: true }) response: Response, @Req() request: Request) {
+    return playback(request, response, signal => this.videos.access(user.userId, id, tutorId, range, signal));
   }
 }
 
@@ -75,9 +98,10 @@ export class TutorVideoReviewsController {
   @Get('current') @Header('Cache-Control', 'private, no-store')
   current(@CurrentUser() user: AuthPrincipal, @Query() _query: NoQueryDto) { return this.videos.moderation(user.userId, 'current', null, null, {}); }
   @Get(':taskId/access') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 180, ttl: 60_000 } })
   async access(@CurrentUser() user: AuthPrincipal, @Param('taskId', new ParseUUIDPipe()) id: string, @Query() query: TutorVideoReviewLeaseDto,
-    @Headers('range') range: string | undefined, @Res({ passthrough: true }) response: Response) {
-    return streamVideo(await this.videos.reviewAccess(user.userId, id, query.leaseToken, range), response);
+    @Headers('range') range: string | undefined, @Res({ passthrough: true }) response: Response, @Req() request: Request) {
+    return playback(request, response, signal => this.videos.reviewAccess(user.userId, id, query.leaseToken, range, signal));
   }
   @Post(':taskId/decide') @HttpCode(200) @Header('Cache-Control', 'private, no-store')
   decide(@CurrentUser() user: AuthPrincipal, @Param('taskId', new ParseUUIDPipe()) id: string, @Body() body: TutorVideoReviewDto) {

@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { ApiErrorFilter } from './common/api-error.filter.js';
+import { RuntimeMetricsService } from './common/runtime-metrics.service.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 
@@ -54,6 +55,6 @@ import { AppealsModule } from './appeals/appeals.module.js';
     SuperAdminModule,
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_FILTER, useClass: ApiErrorFilter }],
+  providers: [AppService, RuntimeMetricsService, { provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
 export class AppModule {}

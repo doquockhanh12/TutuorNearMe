@@ -1,10 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TutorVideosService } from './tutor-videos.service.js';
-import { videoContent } from './video-content.js';
-vi.mock('./video-content.js', () => ({ videoMaximumBytes: 50_000_000, videoContent: vi.fn() }));
+import { VideoProcessingService } from './video-processing.service.js';
 
 const id = '11111111-1111-4111-8111-111111111111';
 const operationId = '22222222-2222-4222-8222-222222222222';
@@ -15,13 +14,28 @@ function setup() {
   const raw = vi.fn(); const execute = vi.fn();
   const transaction = vi.fn(async (work: (tx: unknown) => Promise<unknown>) => work({ $queryRaw: raw, $executeRaw: execute }));
   const config = new ConfigService({ SUPABASE_URL: 'https://project.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-secret' });
-  const service = new TutorVideosService({ $transaction: transaction } as unknown as PrismaService, config);
-  const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
-  const internal = { video, storageKey: key, state: 'pending_upload', sha256, expiresAt: new Date(Date.now() + 7_260_000).toISOString() };
+  const processing = { enqueueAndWait: vi.fn().mockResolvedValue({ ...video, status: 'pending_review' }) };
+  const service = new TutorVideosService({ $transaction: transaction } as unknown as PrismaService, config, processing as unknown as VideoProcessingService);
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', async (url: URL, init: RequestInit) => {
+    const response: Response = await fetch(url, init);
+    if (!url.pathname.includes('/object/tutor-videos-private/') || !response.ok || init.method === 'HEAD') return response;
+    const body = Buffer.from(await response.arrayBuffer()); const range = new Headers(init.headers).get('Range');
+    const match = range ? /^bytes=(\d+)-(\d+)$/.exec(range) : null;
+    const selected = match ? body.subarray(Number(match[1]), Number(match[2]) + 1) : body;
+    return new Response(selected, { status: match ? 206 : 200, headers: {
+      'Content-Type': 'video/mp4', 'Content-Length': String(selected.length), ETag: body.toString() === 'other' ? '"changed"' : '"sealed"',
+      ...(match ? { 'Content-Range': `bytes ${match[1]}-${match[2]}/${body.length}` } : {}),
+    } });
+  });
+  const internal = { video, storageKey: key, storageEtag: '"sealed"', state: 'pending_upload', sha256, expiresAt: new Date(Date.now() + 7_260_000).toISOString() };
   const bucket = () => new Response(JSON.stringify({ id: 'tutor-videos-private', public: false }));
-  return { service, raw, execute, fetch, internal, bucket };
+  return { service, raw, execute, fetch, internal, bucket, processing };
 }
-beforeEach(() => vi.mocked(videoContent).mockReset().mockResolvedValue({ mimeType: 'video/mp4', sizeBytes: 5, sha256, durationSeconds: 30 }));
+async function consume(result: Awaited<ReturnType<TutorVideosService['access']>>) {
+  const parts: Uint8Array[] = []; for await (const chunk of result.stream) parts.push(chunk);
+  return { ...result, buffer: Buffer.concat(parts) };
+}
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Tutor video private lifecycle', () => {
@@ -50,22 +64,24 @@ describe('Tutor video private lifecycle', () => {
     await expect(service.confirm('owner', id, operationId)).rejects.toMatchObject({ status: 409, response: { code: 'VIDEO_OBJECT_MISSING' } });
     expect(raw).toHaveBeenCalledTimes(1);
   });
-  it('never finalizes invalid bytes', async () => {
-    const { service, raw, fetch, internal, bucket } = setup(); raw.mockResolvedValue([{ data: internal }]);
+  it('preserves the worker validation failure without pretending confirmation succeeded', async () => {
+    const { service, raw, fetch, internal, bucket, processing } = setup(); raw.mockResolvedValue([{ data: internal }]);
     fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('hello'));
-    vi.mocked(videoContent).mockRejectedValueOnce(new Error('invalid video'));
+    processing.enqueueAndWait.mockRejectedValueOnce(new Error('invalid video'));
     await expect(service.confirm('owner', id, operationId)).rejects.toThrow('invalid video');
     expect(raw).toHaveBeenCalledTimes(1);
   });
-  it('queues only server-validated metadata for blind review', async () => {
-    const { service, raw, fetch, internal, bucket } = setup();
+  it('delegates validation to durable processing without passing client metadata', async () => {
+    const { service, raw, fetch, internal, bucket, processing } = setup();
     raw.mockResolvedValueOnce([{ data: internal }]).mockResolvedValueOnce([{ data: { ...video, status: 'pending_review' } }]);
     fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('hello'));
     expect(await service.confirm('owner', id, operationId)).toMatchObject({ status: 'pending_review' });
-    expect(JSON.parse(raw.mock.calls[1].at(-1))).toEqual({ mimeType: 'video/mp4', sizeBytes: 5, sha256, durationSeconds: 30 });
+    expect(processing.enqueueAndWait).toHaveBeenCalledExactlyOnceWith('owner', id, operationId);
+    expect(raw).toHaveBeenCalledTimes(1);
   });
   it('replays finalized confirms without storage or processing', async () => {
-    const { service, raw, fetch, internal } = setup(); raw.mockResolvedValueOnce([{ data: { ...internal, state: 'approved' } }]).mockResolvedValueOnce([{ data: { ...video, status: 'approved' } }]);
+    const { service, raw, fetch, internal, processing } = setup(); raw.mockResolvedValueOnce([{ data: { ...internal, state: 'approved' } }]);
+    processing.enqueueAndWait.mockResolvedValueOnce({ ...video, status: 'approved' });
     expect(await service.confirm('owner', id, operationId)).toMatchObject({ status: 'approved' });
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -77,7 +93,7 @@ describe('Tutor video private lifecycle', () => {
   it('rechecks publication after private storage I/O and supports ranged playback', async () => {
     const { service, raw, fetch, internal, bucket } = setup(); raw.mockResolvedValue([{ data: internal }]);
     fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('hello'));
-    expect(await service.access('learner', id, operationId, 'bytes=1-3')).toMatchObject({ buffer: Buffer.from('ell'), status: 206, contentRange: 'bytes 1-3/5', mimeType: 'video/mp4' });
+    expect(await consume(await service.access('learner', id, operationId, 'bytes=1-3'))).toMatchObject({ buffer: Buffer.from('ell'), status: 206, contentRange: 'bytes 1-3/5', mimeType: 'video/mp4' });
     expect(raw.mock.calls).toHaveLength(2);
     expect(raw.mock.calls[0].slice(1, 3)).toEqual(['learner_access', id]);
     expect(JSON.parse(raw.mock.calls[0].at(-1))).toEqual({ tutorId: operationId });
@@ -95,7 +111,7 @@ describe('Tutor video private lifecycle', () => {
   it('supports suffix ranges and end clamping', async () => {
     const { service, raw, fetch, internal, bucket } = setup(); raw.mockResolvedValue([{ data: internal }]);
     fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('hello'));
-    expect(await service.access('owner', id, undefined, 'bytes=-2')).toMatchObject({ buffer: Buffer.from('lo'), status: 206, contentRange: 'bytes 3-4/5' });
+    expect(await consume(await service.access('owner', id, undefined, 'bytes=-2'))).toMatchObject({ buffer: Buffer.from('lo'), status: 206, contentRange: 'bytes 3-4/5' });
   });
   it('rejects modified objects even if Storage still returns success', async () => {
     const { service, raw, fetch, internal, bucket } = setup(); raw.mockResolvedValue([{ data: internal }]);
@@ -109,11 +125,11 @@ describe('Tutor video private lifecycle', () => {
   });
   it('streams blind assigned review evidence and records viewed only after validation', async () => {
     const { service, raw, fetch, bucket } = setup();
-    raw.mockResolvedValueOnce([{ data: { storageKey: key, sha256, mimeType: 'video/mp4', sizeBytes: 5 } }]).mockResolvedValueOnce([{ data: { taskId: id } }]);
+    raw.mockResolvedValue([{ data: { storageKey: key, storageEtag: '"sealed"', sha256, mimeType: 'video/mp4', sizeBytes: 5 } }]);
     fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('hello'));
-    expect(await service.reviewAccess('admin', id, operationId)).toMatchObject({ buffer: Buffer.from('hello'), status: 200 });
-    expect(raw.mock.calls[1].slice(1, 3)).toEqual(['viewed', id]);
-    expect(JSON.parse(raw.mock.calls[1].at(-1))).toEqual({ leaseToken: operationId });
+    expect(await consume(await service.reviewAccess('admin', id, operationId))).toMatchObject({ buffer: Buffer.from('hello'), status: 200 });
+    expect(raw.mock.calls[2].slice(1, 3)).toEqual(['viewed', id]);
+    expect(JSON.parse(raw.mock.calls[2].at(-1))).toEqual({ leaseToken: operationId });
   });
   it('forwards decision reason and lease to the assigned review transaction', async () => {
     const { service, raw } = setup(); raw.mockResolvedValue([{ data: { status: 'approved' } }]);

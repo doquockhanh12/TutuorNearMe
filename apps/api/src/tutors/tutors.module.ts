@@ -11,9 +11,10 @@ import { CredentialReviewController, CredentialPublicationController, PublishedC
 import { CredentialReviewService } from './credential-review.service.js';
 import { TutorVideosController, TutorPublishedVideosController, TutorVideoReviewsController } from './tutor-videos.controller.js';
 import { TutorVideosService } from './tutor-videos.service.js';
+import { VideoProcessingService } from './video-processing.service.js';
 
 @Module({ imports: [LocationModule], controllers: [TutorsController, TutorDiscoveryController, TutorDocumentsController,
   CredentialReviewController, CredentialPublicationController, PublishedCredentialsController,
   TutorVideosController, TutorPublishedVideosController, TutorVideoReviewsController],
-  providers: [TutorsService, TutorDiscoveryService, TutorDocumentsService, CredentialReviewService, TutorVideosService, IdentityVerificationGuard] })
+  providers: [TutorsService, TutorDiscoveryService, TutorDocumentsService, CredentialReviewService, TutorVideosService, VideoProcessingService, IdentityVerificationGuard] })
 export class TutorsModule {}

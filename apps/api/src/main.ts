@@ -8,9 +8,11 @@ import { ekycNfcBodyParser } from './identity/ekyc-nfc-body-parser.js';
 import { AppModule } from './app.module.js';
 import { httpLogging } from './common/http-logging.middleware.js';
 import { applicationCorsOptions, trustedProxyConfig } from './auth/auth-security.config.js';
+import { RuntimeMetricsService } from './common/runtime-metrics.service.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule,{rawBody:true});
+  app.enableShutdownHooks();
   const config = app.get(ConfigService);
   const isProduction = config.get('NODE_ENV') === 'production';
   // Fail closed until the deployment supplies its exact trusted proxy IPs/CIDRs.
@@ -23,6 +25,8 @@ async function bootstrap() {
   }));
   app.use(cookieParser());
   app.use(httpLogging);
+  const metrics = app.get(RuntimeMetricsService);
+  app.use(metrics.observeRequest.bind(metrics));
 
   app.enableCors(applicationCorsOptions(config));
 

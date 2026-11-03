@@ -33,7 +33,7 @@ function harness() {
   return { service: new SchedulingService(prisma as unknown as PrismaService), prisma, tx, processor, events };
 }
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('durable microbatch worker boundary', () => {
   it('binds the actor before SQL admission and returns its persisted receipt', async () => {
@@ -111,7 +111,67 @@ describe('durable microbatch worker boundary', () => {
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
     release({ input, snapshotToken: 'snapshot' });
     await work;
-    service.onModuleDestroy();
+    await service.onModuleDestroy();
     expect(await service.drainOne(processor)).toBe(false);
+  });
+
+  it('reduces idle claim round trips over a measured fake minute with a two-second ceiling', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(1);
+    const { service, processor, prisma } = harness();
+    prisma.$queryRaw.mockResolvedValue([{ result: null }] as never);
+    const baseline = vi.fn();
+    const oldTimer = setInterval(baseline, 250);
+    service.startWorker(processor);
+    service.startWorker(processor);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(baseline).toHaveBeenCalledTimes(240);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(32);
+    expect(processor.prepare).not.toHaveBeenCalled();
+    clearInterval(oldTimer);
+    await service.onModuleDestroy();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(32);
+  });
+
+  it('wakes a locally admitted batch at its persisted close time while GET status remains read-only', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(1);
+    const { service, processor, prisma, tx } = harness();
+    prisma.$queryRaw.mockResolvedValue([{ result: null }] as never);
+    service.startWorker(processor);
+    await vi.advanceTimersByTimeAsync(10_000);
+    const claims = prisma.$queryRaw.mock.calls.length;
+    await service.status('actor', 'request');
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(claims);
+    tx.$queryRaw.mockResolvedValueOnce([{ result: { requestId: 'request', batchId: 'batch', status: 'queued',
+      openedAt: new Date().toISOString(), closesAt: new Date(Date.now() + 1000).toISOString() } }] as never);
+    await service.enqueueInTransaction(tx as never, 'actor', 'request', 'operation');
+    await vi.advanceTimersByTimeAsync(999);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(claims);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(claims + 1);
+    await service.onModuleDestroy();
+  });
+
+  it('waits for an active preparation on shutdown and retries without confirming or restarting polling', async () => {
+    vi.useFakeTimers();
+    const { service, processor, prisma } = harness();
+    let release!: (value: { input: typeof input; snapshotToken: string }) => void;
+    processor.prepare = vi.fn(() => new Promise<Awaited<ReturnType<SchedulingProcessor['prepare']>>>(resolve => { release = resolve; }));
+    service.startWorker(processor);
+    await vi.advanceTimersByTimeAsync(250);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    let stopped = false;
+    const stop = service.onModuleDestroy().then(() => { stopped = true; });
+    await Promise.resolve();
+    expect(stopped).toBe(false);
+    release({ input, snapshotToken: 'snapshot' });
+    await stop;
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(1);
+    expect(processor.commit).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
   });
 });

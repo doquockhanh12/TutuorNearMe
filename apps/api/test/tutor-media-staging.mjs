@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import cookieParser from 'cookie-parser';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -33,7 +34,7 @@ try{
  const cfg=new ConfigService({...env,...(decoder?{FFMPEG_PATH:path.join(decoder,'ffmpeg.exe'),FFPROBE_PATH:path.join(decoder,'ffprobe.exe')}:{})});cfg.skipProcessEnv=true;
  const module=await Test.createTestingModule({imports:[AppModule]}).overrideProvider(ConfigService).useValue(cfg).compile();
  for(const [path,name]of[['users/avatars.service','AvatarsService'],['tutors/tutor-documents.service','TutorDocumentsService'],['tutors/tutor-videos.service','TutorVideosService'],['payments/payments.service','PaymentsService'],['classes/classes.service','ClassesService'],['identity/ekyc-evidence.service','EkycEvidenceService']])module.get((await import(`../dist/${path}.js`))[name]).onModuleInit=()=>{};
- app=module.createNestApplication({logger:false});app.setGlobalPrefix('api');app.use(cookieParser());
+ app=module.createNestApplication({logger:videoOnly?['error','warn']:false});app.setGlobalPrefix('api');app.use(cookieParser());
  app.useGlobalPipes(new ValidationPipe({whitelist:true,forbidNonWhitelisted:true,transform:true}));
  await app.listen(0,'127.0.0.1');
  const base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`;
@@ -52,6 +53,12 @@ try{
   assert.ok(process.env.TNM_MEDIA_VIDEO_FIXTURES,'Set exact synthetic video fixture manifest');
   const media=JSON.parse(fs.readFileSync(process.env.TNM_MEDIA_VIDEO_FIXTURES));
   assert.ok(media.directory.startsWith(path.resolve('../../artifacts/staging-test')+path.sep));
+  const extraWorkers=[];let peakWorkers=0;let sample;let sampling;
+  if(process.env.TNM_MEDIA_PARALLEL_WORKERS==='yes'){
+   const {VideoProcessingService}=await import('../dist/tutors/video-processing.service.js');
+   for(let n=0;n<2;n++){const worker=new VideoProcessingService(prisma,cfg);worker.onModuleInit();extraWorkers.push(worker);}
+   sample=setInterval(()=>{if(!sampling)sampling=extraWorkers[0].metrics().then(m=>{peakWorkers=Math.max(peakWorkers,m.running);}).catch(()=>{evidence.metricSampleFailures=(evidence.metricSampleFailures||0)+1;}).finally(()=>{sampling=undefined;});},250);
+  }
   const upload=async(f,extra={})=>{
    const bytes=fs.readFileSync(f.file);assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256);
    const r=await api('tutor','POST','/tutors/me/videos/upload-intents',{operationId:randomUUID(),fileName:`${run}-${f.name}.${f.mimeType==='video/mp4'?'mp4':'webm'}`,mimeType:f.mimeType,sizeBytes:bytes.length,title:run,...extra});
@@ -65,10 +72,19 @@ try{
    return {status:r.status,bytes:Buffer.from(await r.arrayBuffer()),range:r.headers.get('content-range'),cache:r.headers.get('cache-control')};
   };
   try{
+   const confirm=async(id,operationId)=>{
+    for(let attempt=0;attempt<4;attempt++){
+     const r=await api('tutor','POST',`/tutors/me/videos/${id}/confirm`,{operationId});
+     if(r.status!==503||r.data?.code!=='VIDEO_PROCESSING_PENDING')return r;
+     evidence.checks.push({name:'bounded queued confirmation retry uses same operationId',actual:r.data.code,result:'OBSERVED'});save();
+     await delay(2000);
+    }
+    throw Error('Video processing failed to complete within bounded retries');
+   };
    let original;
-   for(const f of media.fixtures){
+   const processFixture=async(f)=>{
     const current=await upload(f);const op=randomUUID();
-    const results=await Promise.all([api('tutor','POST',`/tutors/me/videos/${current.id}/confirm`,{operationId:op}),api('tutor','POST',`/tutors/me/videos/${current.id}/confirm`,{operationId:op})]);
+    const results=await Promise.all([confirm(current.id,op),confirm(current.id,op)]);
     for(const r of results)check(`actual decode ${f.name}`,r.status,f.expectedStatus);
     if(f.expectedStatus===200){
      check('confirmed remains private',results[0].data.published,false);
@@ -84,12 +100,17 @@ try{
      check('unreviewed cannot publish',(await api('tutor','POST',`/tutors/me/videos/${current.id}/publication`,{operationId:randomUUID(),published:true})).status,409);
      if(!original)original=current.id;
     }
-   }
+   };
+   if(extraWorkers.length)await Promise.all(media.fixtures.map(processFixture));
+   else for(const f of media.fixtures)await processFixture(f);
    const f=media.fixtures.find(f=>f.name==='webm-short');const replacement=await upload(f,{replacesVideoId:original});
-   check('actual replacement confirm',(await api('tutor','POST',`/tutors/me/videos/${replacement.id}/confirm`,{operationId:randomUUID()})).status,200);
+   check('actual replacement confirm',(await confirm(replacement.id,randomUUID())).status,200);
    check('replaced source access revoked',(await read('tutor',original)).status,404);
    check('replacement bytes valid',(await read('tutor',replacement.id)).status,200);
   }finally{
+   if(sample)clearInterval(sample);await sampling;
+   await Promise.all(extraWorkers.map(worker=>worker.onModuleDestroy()));
+   if(extraWorkers.length){evidence.workerConcurrency={independentWorkers:3,observedRunningMaximum:peakWorkers};check('multiple workers respect global decoder cap',peakWorkers<=2,true);}
    for(const id of evidence.createdVideoIds)check('delete exact real-video fixture',(await api('tutor','DELETE',`/tutors/me/videos/${id}`,{operationId:randomUUID()})).status,200);
    for(const id of evidence.createdVideoIds)check('deleted fixture access revoked',(await read('tutor',id)).status,404);
   }

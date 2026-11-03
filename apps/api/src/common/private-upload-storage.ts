@@ -52,11 +52,13 @@ export class PrivateUploadStorage {
     if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash || !secret) throw this.unavailable();
     return { url, secret };
   }
-  protected async request(path: string, init: RequestInit = {}) {
+  protected async request(path: string, init: RequestInit = {}, timeoutMs = 20000) {
     const { url, secret } = this.storage();
     const headers = new Headers(init.headers);
     headers.set('apikey', secret); headers.set('Authorization', `Bearer ${secret}`);
-    try { return await fetch(new URL(path, url), { ...init, headers, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(20000) }); }
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+    try { return await fetch(new URL(path, url), { ...init, headers, redirect: 'error', cache: 'no-store', signal }); }
     catch { throw this.unavailable(); }
   }
   protected signedUrl(path: unknown, expectedPath: string) {
@@ -70,8 +72,8 @@ export class PrivateUploadStorage {
       || !url.searchParams.get('token') || [...url.searchParams.keys()].some(key => key !== 'token')) throw this.unavailable();
     return url;
   }
-  protected async assertPrivateBucket() {
-    const response = await this.request(`/storage/v1/bucket/${this.uploadBucket}`);
+  protected async assertPrivateBucket(signal?: AbortSignal) {
+    const response = await this.request(`/storage/v1/bucket/${this.uploadBucket}`, { signal });
     if (!response.ok) { await response.body?.cancel(); throw this.unavailable(); }
     const info: unknown = await response.json().catch(() => null);
     if (!info || typeof info !== 'object' || Reflect.get(info, 'id') !== this.uploadBucket || Reflect.get(info, 'public') !== false) throw this.unavailable();

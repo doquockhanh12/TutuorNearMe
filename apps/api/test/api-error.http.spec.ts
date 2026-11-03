@@ -71,6 +71,13 @@ describe('Safe unified API errors over HTTP',()=>{
     expect(result.body.code).toBe(code); expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
     expect(JSON.stringify(result.body)).not.toMatch(/canary|certificate-path|sealed/);
   });
+  it.each(['VIDEO_PROCESSING_PENDING','VIDEO_PLAYBACK_CAPACITY','VIDEO_PROCESSING_FAILED'])('preserves bounded media recovery code %s without technical details', async code => {
+    const result = await request(app.getHttpServer()).get('/errors/nfc/' + code).expect(503);
+    expect(result.body.code).toBe(code);
+    expect(JSON.stringify(result.body)).not.toMatch(/canary|certificate-path|sealed/);
+    if(code!=='VIDEO_PROCESSING_FAILED')expect(result.headers['retry-after']).toBe('2');
+    if(code==='VIDEO_PROCESSING_PENDING')expect(result.body.message).toContain('same operationId');
+  });
   it('exposes the allowlisted provisioning reconciliation contract without arbitrary 5xx details', async () => {
     const result = await request(app.getHttpServer()).get('/errors/provisioning-reconciliation').expect(503);
     expect(result.body).toMatchObject({

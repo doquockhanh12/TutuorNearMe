@@ -39,6 +39,7 @@ export class ApiErrorFilter implements ExceptionFilter {
       ? payload.code : undefined;
     // Only known, intentionally public 5xx classifications may override the generic status code.
     const safeServerCodes = ['AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING',
+      'VIDEO_PROCESSING_PENDING', 'VIDEO_PROCESSING_FAILED', 'VIDEO_PLAYBACK_CAPACITY',
       'KYC_PROVIDER_TIMEOUT','KYC_PROVIDER_NETWORK_ERROR','KYC_PROVIDER_HTTP_ERROR','KYC_PROVIDER_SCHEMA_INVALID',
       'KYC_PROVIDER_NOT_CONFIGURED','KYC_PROVIDER_URL_INVALID','KYC_PROVIDER_PATH_INVALID','KYC_PROVIDER_RESPONSE_TOO_LARGE',
       'KYC_PROVIDER_STORAGE_URL_INVALID','KYC_STORAGE_UNAVAILABLE','KYC_ENCRYPTION_UNAVAILABLE','KYC_POLICY_UNAVAILABLE',
@@ -52,6 +53,9 @@ export class ApiErrorFilter implements ExceptionFilter {
     if(code==='AUTH_SESSION_CLEANUP_UNCONFIRMED') message='Authentication operation may have completed; temporary session revocation was not confirmed';
     if(code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED') message='Provisioning state requires administrator review and reconciliation before retrying';
     if(code==='SANDBOX_PROVIDER_DELIVERY_PENDING') message='Provider result is not confirmed; reload or retry processing the same payment';
+    if(code==='VIDEO_PROCESSING_PENDING') { message='Video processing is pending; retry confirmation with the same operationId'; response.setHeader('Retry-After','2'); }
+    if(code==='VIDEO_PLAYBACK_CAPACITY') { message='Video playback is temporarily at capacity; retry shortly'; response.setHeader('Retry-After','2'); }
+    if(code==='VIDEO_PROCESSING_FAILED') message='Video processing could not be completed after bounded retries';
     const retryable = code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED' ? false : undefined;
     const localRevocation = 'localRevocation' in payload && ['committed','not_enabled'].includes(String(payload.localRevocation)) ? payload.localRevocation : undefined;
     const upstream = 'upstreamRevocation' in payload && payload.upstreamRevocation && typeof payload.upstreamRevocation === 'object' ? payload.upstreamRevocation : {};
