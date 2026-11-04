@@ -26,9 +26,13 @@ if (process.argv[2] === 'child') {
 } else {
   const baseline = (await execute('git', ['show', 'HEAD:apps/api/src/tutors/video-content.ts'], { cwd: root, windowsHide: true })).stdout;
   const current = await fs.readFile(path.join(root, 'apps/api/src/tutors/video-content.ts'), 'utf8');
+  const isolated = await fs.readFile(path.join(root, 'apps/api/src/tutors/isolated-file-parser.ts'), 'utf8');
+  await fs.writeFile(path.join(output, 'isolated-file-parser.mjs'), ts.transpileModule(isolated,
+    { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 } }).outputText);
   for (const [mode, source] of [['baseline', baseline], ['file', current]]) {
     const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 } }).outputText
-      .replace(/(['"])@nestjs\/common\1/g, JSON.stringify(import.meta.resolve('@nestjs/common')));
+      .replace(/(['"])@nestjs\/common\1/g, JSON.stringify(import.meta.resolve('@nestjs/common')))
+      .replace('./isolated-file-parser.js', './isolated-file-parser.mjs');
     await fs.writeFile(path.join(output, `${mode}.mjs`), compiled);
   }
   const file = path.join(output, 'synthetic-49mb.mp4');

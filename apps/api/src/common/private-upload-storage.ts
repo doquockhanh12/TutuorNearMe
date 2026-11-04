@@ -1,5 +1,10 @@
 import { BadRequestException, HttpException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createHash } from 'node:crypto';
+import { ResourceBulkhead } from './resource-bulkhead.js';
+
+// Shared across document/avatar/review services for bounded download and verification work.
+const privateReads = new ResourceBulkhead(4, 16, 3000);
 
 // Shared transport only; each domain keeps its own authorization and database lifecycle.
 export class PrivateUploadStorage {
@@ -18,18 +23,32 @@ export class PrivateUploadStorage {
     let expiresAt: number;
     try { expiresAt = Number(JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).exp) * 1000; }
     catch { throw this.unavailable(); }
-    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() || expiresAt > Date.parse(horizon)) throw this.unavailable();
+    const upperBound = Date.parse(horizon);
+    if (!Number.isFinite(expiresAt) || !Number.isFinite(upperBound) || expiresAt <= Date.now() || expiresAt > upperBound) throw this.unavailable();
     return { url: url.toString(), token, expiresAt: new Date(expiresAt).toISOString() };
   }
 
-  protected async accessGrant(key: string) {
-    const response = await this.request(`/storage/v1/object/sign/${this.uploadBucket}/${key}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }),
-    });
-    if (!response.ok) { await response.body?.cancel(); throw this.unavailable(); }
-    const result: unknown = await response.json().catch(() => null);
-    const path = result && typeof result === 'object' ? Reflect.get(result, 'signedURL') : null;
-    return { url: this.signedUrl(path, `/storage/v1/object/sign/${this.uploadBucket}/${key}`).toString(), expiresIn: 60 as const };
+  protected async boundedFileWork<T>(work: () => Promise<T>, signal?: AbortSignal) {
+    let release: () => void;
+    try { release = await privateReads.acquire(signal); } catch { throw this.unavailable(); }
+    try { return await work(); } finally { release(); }
+  }
+
+  protected async verifiedContent(key: string, mimeType: string, sizeBytes: number, sha256: string,
+    authorize: () => Promise<void>, signal?: AbortSignal) {
+    if (!['application/pdf', 'image/png', 'image/jpeg'].includes(mimeType)
+      || !Number.isSafeInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > 10 * 1024 * 1024
+      || !/^[a-f0-9]{64}$/.test(sha256 ?? '')) throw this.unavailable();
+    return this.boundedFileWork(async () => {
+      await this.assertPrivateBucket(signal);
+      const response = await this.request(`/storage/v1/object/${this.uploadBucket}/${this.storagePath(key)}`, { signal });
+      if (!response.ok) { await response.body?.cancel(); throw this.unavailable(); }
+      const buffer = await this.bounded(response, sizeBytes).catch(() => { throw this.unavailable(); });
+      if (buffer.length !== sizeBytes || createHash('sha256').update(buffer).digest('hex') !== sha256) throw this.unavailable();
+      await authorize();
+      if (signal?.aborted) throw this.unavailable();
+      return { buffer, mimeType };
+    }, signal);
   }
 
   protected async deleteObjectAndVerify(key: string) {

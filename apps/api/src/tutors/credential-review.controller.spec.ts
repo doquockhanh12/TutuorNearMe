@@ -59,7 +59,7 @@ describe('Credential HTTP authorization and trust boundary (service doubles)', (
     await call('get', `admin/tutor-credentials/reviews/${id}/evidence`).expect(400);
     await call('get', `admin/tutor-credentials/reviews/${id}/evidence?leaseToken=${lease}`).expect(200)
       .expect('Cache-Control', 'private, no-store').expect('X-Content-Type-Options', 'nosniff').expect('Content-Type', 'image/png');
-    expect(reviews.evidence).toHaveBeenCalledWith(id, id, lease);
+    expect(reviews.evidence).toHaveBeenCalledWith(id, id, lease, expect.any(AbortSignal));
   });
   it('requires learner role and existing KYC before published certificate metadata or bytes', async () => {
     await call('get', `tutors/${id}/documents`).expect(403);

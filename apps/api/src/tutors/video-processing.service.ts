@@ -9,7 +9,7 @@ import { databaseErrorCode } from '../common/database-error.js';
 import { PrivateUploadStorage } from '../common/private-upload-storage.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { videoContentFile, videoMaximumBytes } from './video-content.js';
+import { prepareVideoFile, videoMaximumBytes } from './video-content.js';
 
 interface Job { id: string; videoId: string; userId: string; operationId: string; rawKey: string; canonicalKey: string; mimeType: string; sizeBytes: number; lease: string }
 interface JobStatus { state: string; result?: Record<string, unknown>; errorCode?: string }
@@ -87,7 +87,7 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
     if (status?.state === 'succeeded' && status.result) return status.result;
     if (status?.state === 'dead') {
       if (status.errorCode === 'VIDEO_TOO_LARGE') throw new BadRequestException({ code: status.errorCode });
-      if (status.errorCode === 'VIDEO_CONTENT_INVALID') throw new UnprocessableEntityException({ code: status.errorCode, message: 'Upload must contain a valid MP4 or WebM video, at most five minutes long' });
+      if (status.errorCode === 'VIDEO_CONTENT_INVALID') throw new UnprocessableEntityException({ code: status.errorCode, message: 'Upload must contain a valid MP4, WebM or MOV video, at most five minutes long' });
       throw new ServiceUnavailableException({ code: 'VIDEO_PROCESSING_FAILED', message: 'Video processing failed after bounded retries' });
     }
     throw pending();
@@ -123,6 +123,8 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
 
   private async process(job: Job) {
     let directory: string | undefined;
+    // Include pre-decode I/O and reserve upload/HEAD/commit time inside the five-minute lease.
+    const deadline = Date.now() + 225_000;
     try {
       if (!keyPattern.test(job.rawKey) || !keyPattern.test(job.canonicalKey) || job.rawKey === job.canonicalKey) throw this.unavailable();
       await this.assertPrivateBucket();
@@ -132,13 +134,14 @@ export class VideoProcessingService extends PrivateUploadStorage implements OnMo
       const response = await this.request(`/storage/v1/object/${bucket}/${job.rawKey}`);
       if (!response.ok) { await response.body?.cancel(); throw this.unavailable(); }
       await this.download(response, path, Number(job.sizeBytes));
-      const actual = await videoContentFile(path, job.mimeType, Number(job.sizeBytes), {
+      const { path: canonicalPath, ...actual } = await prepareVideoFile(path, job.mimeType, Number(job.sizeBytes), {
         ffprobePath: this.config.get<string>('FFPROBE_PATH'), ffmpegPath: this.config.get<string>('FFMPEG_PATH'),
+        deadline,
       });
       // Upload the exact decoded local snapshot to a key never included in a client grant.
       const upload: RequestInit & { duplex: 'half' } = {
         method: 'POST', headers: { 'Content-Type': actual.mimeType, 'Content-Length': String(actual.sizeBytes), 'x-upsert': 'false' },
-        body: createReadStream(path) as unknown as BodyInit, duplex: 'half',
+        body: createReadStream(canonicalPath) as unknown as BodyInit, duplex: 'half',
       };
       const uploaded = await this.request(`/storage/v1/object/${bucket}/${job.canonicalKey}`, upload);
       await uploaded.body?.cancel();

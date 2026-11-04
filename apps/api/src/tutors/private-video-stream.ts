@@ -2,7 +2,7 @@ import { HttpException, ServiceUnavailableException } from '@nestjs/common';
 import { Readable } from 'node:stream';
 import { ResourceBulkhead } from '../common/resource-bulkhead.js';
 
-export interface PrivateVideoStream { stream: Readable; mimeType: string; status: number; contentLength: number; contentRange?: string }
+export interface PrivateVideoStream { stream: Readable; mimeType: string; status: number; contentLength: number; contentRange?: string; etag?: string }
 interface Input {
   size: number; mimeType: string; etag: string | null | undefined; range?: string; signal?: AbortSignal;
   slots: ResourceBulkhead;
@@ -82,7 +82,7 @@ export async function privateVideoStream(input: Input): Promise<PrivateVideoStre
     stream.once('close', finish);
     // The HTTP adapter attaches its handler after this method returns; an early disconnect must not crash Node.
     stream.on('error', () => undefined);
-    return { stream, mimeType: input.mimeType, status: range.status, contentLength: range.length,
+    return { stream, mimeType: input.mimeType, status: range.status, contentLength: range.length, etag: input.etag,
       ...(range.status === 206 ? { contentRange: range.contentRange } : {}) };
   } catch (error) {
     cancel.abort(); await response?.body?.cancel().catch(() => undefined); release(); throw error;

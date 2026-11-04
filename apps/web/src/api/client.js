@@ -9,7 +9,32 @@ async function request(endpoint, options = {}) {
   try {
     const response = await fetch(endpoint, { ...options, credentials: 'include', headers: { Accept: 'application/json', ...options.headers } });
     const requestId = response.headers.get('X-Request-Id') || undefined;
-    if (response.ok && options.responseType === 'blob') return { ok: true, data: await response.blob(), status: response.status, source: 'API' };
+    if (response.ok && options.responseType === 'blob') {
+      const maximum = options.maxResponseBytes;
+      if (!maximum) return { ok: true, data: await response.blob(), status: response.status, source: 'API' };
+      const length = response.headers.get('Content-Length');
+      if (length && (!/^\d+$/.test(length) || Number(length) > maximum)) {
+        await response.body?.cancel();
+        return { ok: false, status: 502, code: 'FILE_TOO_LARGE', error: 'Tệp vượt giới hạn xem an toàn.' };
+      }
+      const reader = response.body?.getReader();
+      if (!reader) return { ok: false, status: 502, code: 'INVALID_RESPONSE', error: 'Không nhận được nội dung tệp.' };
+      const parts = [];
+      let size = 0;
+      try {
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          size += chunk.value.byteLength;
+          if (size > maximum) {
+            await reader.cancel();
+            return { ok: false, status: 502, code: 'FILE_TOO_LARGE', error: 'Tệp vượt giới hạn xem an toàn.' };
+          }
+          parts.push(chunk.value);
+        }
+      } finally { reader.releaseLock(); }
+      return { ok: true, data: new Blob(parts, { type: response.headers.get('Content-Type') || '' }), status: response.status, source: 'API' };
+    }
     const text = await response.text();
     let data = null;
     if (text) { try { data = JSON.parse(text); } catch { return { ok: false, status: response.status, requestId, error: 'Phản hồi API không đúng JSON.', code: 'INVALID_RESPONSE' }; } }
@@ -59,7 +84,7 @@ export async function apiClient(endpoint, options = {}) {
   }
   let result = await request(endpoint, { ...options, method, headers, body });
   // Retry reads only; mutation outcomes must never be guessed or replayed here.
-  if (result.status === 401 && !mutable && options.refresh !== false && !endpoint.startsWith('/api/auth/csrf')) {
+  if (result.status === 401 && !mutable && !options.signal?.aborted && options.refresh !== false && !endpoint.startsWith('/api/auth/csrf')) {
     if ((await refreshSession()).ok) result = await request(endpoint, { ...options, method, headers });
   }
   if (result.status === 403 && result.data?.message === 'Invalid CSRF token') sessionCsrf = null;

@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { privateFileResponse } from '../common/private-file-response.js';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
@@ -40,5 +42,14 @@ export class TutorDocumentsController {
   @HttpCode(200)
   remove(@CurrentUser() user: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: TutorDocumentOperationDto) {
     return this.documents.remove(user.userId, id, body.operationId);
+  }
+
+  @Get(':id/content')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Content-Security-Policy', "default-src 'none'; sandbox")
+  async content(@CurrentUser() user: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto,
+    @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    return privateFileResponse(request, response, signal => this.documents.content(user.userId, id, signal));
   }
 }

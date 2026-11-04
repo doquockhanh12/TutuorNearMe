@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { privateFileResponse } from '../common/private-file-response.js';
 import { ApiOperation } from '@nestjs/swagger';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -10,6 +12,22 @@ import { AvatarOperationDto, AvatarUploadIntentDto } from './dto/avatar.dto.js';
 @Roles('learner', 'tutor', 'admin')
 export class AvatarsController {
   constructor(private readonly avatars: AvatarsService) {}
+
+  @Get('me/avatar/content')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async ownContent(@CurrentUser() actor: AuthPrincipal, @Query() _query: NoQueryDto,
+    @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    return privateFileResponse(request, response, signal => this.avatars.content(actor.userId, actor.userId, signal));
+  }
+
+  @Get(':userId/avatar/content')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async content(@CurrentUser() actor: AuthPrincipal, @Param('userId', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto,
+    @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    return privateFileResponse(request, response, signal => this.avatars.content(actor.userId, id, signal));
+  }
 
   @Get('me/avatar')
   @Header('Cache-Control', 'private, no-store')

@@ -23,7 +23,7 @@ export interface TutorDocumentDeletion {
   id: string; status: 'deletion_requested' | 'purging' | 'deleted'; canRemove: false;
   retryAfter?: number; retryRequired?: boolean;
 }
-interface InternalDocument { document: TutorDocument; storageKey: string | null; state: string | null; expiresAt: string }
+interface InternalDocument { document: TutorDocument; storageKey: string | null; state: string | null; expiresAt: string; sha256?: string }
 interface CleanupReference { id: string; storageKey: string; lease: string }
 
 @Injectable()
@@ -88,26 +88,33 @@ export class TutorDocumentsService extends PrivateUploadStorage implements OnMod
     const record = await this.command<InternalDocument>(userId, 'inspect', id, null, {});
     if (record.state === 'confirmed') return this.command<TutorDocument>(userId, 'confirm', id, operationId, {});
     if (record.state !== 'pending_upload') throw new ConflictException({ code: 'DOCUMENT_STATE_CONFLICT', message: 'Upload is closed' });
-    await this.assertPrivateBucket();
-    const response = await this.request(`/storage/v1/object/${bucket}/${this.key(record)}`);
-    if (!response.ok) {
-      if (await this.objectMissing(response)) throw new ConflictException({ code: 'CREDENTIAL_OBJECT_MISSING', message: 'Upload has not arrived; retry the upload' });
-      throw this.unavailable();
-    }
-    const bytes = await this.bounded(response);
-    const actual = await credentialContent(bytes, record.document.mimeType ?? '', record.document.sizeBytes ?? 0);
-    // Re-lock the intent and replacement target after I/O; a concurrent remove wins safely.
-    return this.command<TutorDocument>(userId, 'confirm', id, operationId, actual);
+    return this.boundedFileWork(async () => {
+      await this.assertPrivateBucket();
+      const response = await this.request(`/storage/v1/object/${bucket}/${this.key(record)}`);
+      if (!response.ok) {
+        if (await this.objectMissing(response)) throw new ConflictException({ code: 'CREDENTIAL_OBJECT_MISSING', message: 'Upload has not arrived; retry the upload' });
+        throw this.unavailable();
+      }
+      const bytes = await this.bounded(response);
+      const actual = await credentialContent(bytes, record.document.mimeType ?? '', record.document.sizeBytes ?? 0);
+      // Re-lock the intent and replacement target after I/O; a concurrent remove wins safely.
+      return this.command<TutorDocument>(userId, 'confirm', id, operationId, actual);
+    });
   }
 
   async access(userId: string, id: string) {
-    const record = await this.command<InternalDocument>(userId, 'access', id, null, {});
-    await this.assertPrivateBucket();
-    const key = this.key(record);
-    const capability = await this.accessGrant(key);
-    // A deletion committed during Storage I/O must win before any capability is returned.
     await this.command<InternalDocument>(userId, 'access', id, null, {});
-    return { id, ...capability };
+    // Keep the URL response shape while requiring fresh session/ownership checks on every read.
+    return { id, url: `/api/tutors/me/documents/${id}/content`, expiresIn: 60 as const };
+  }
+
+  async content(userId: string, id: string, signal?: AbortSignal) {
+    const record = await this.command<InternalDocument>(userId, 'access', id, null, {});
+    return this.verifiedContent(this.key(record), record.document.mimeType ?? '', record.document.sizeBytes ?? 0,
+      record.sha256 ?? '', async () => {
+        const current = await this.command<InternalDocument>(userId, 'access', id, null, {});
+        if (current.storageKey !== record.storageKey || current.sha256 !== record.sha256) throw this.unavailable();
+      }, signal);
   }
 
   async remove(userId: string, id: string, operationId: string) {

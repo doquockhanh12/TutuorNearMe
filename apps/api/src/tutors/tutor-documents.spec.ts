@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import sharp from 'sharp';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -80,6 +81,22 @@ describe('Tutor credential storage and owner RPC', () => {
     await expect(service.confirm('owner', id, operationId)).rejects.toMatchObject({ status: 422 });
     expect(raw).toHaveBeenCalledTimes(1);
   });
+  it('bounds download buffers before parser admission, including concurrent confirms', async () => {
+    const { service, raw, fetch, internal, bucket } = setup();
+    raw.mockResolvedValue([{ data: { ...internal, document: { ...document, sizeBytes: 5, mimeType: 'invalid' } } }]);
+    let resume!: () => void;
+    const hold = new Promise<void>(resolve => { resume = resolve; });
+    fetch.mockImplementation(async (url: URL) => {
+      if (url.pathname.includes('/bucket/')) return bucket();
+      await hold; return new Response('hello');
+    });
+    const pending = Array.from({ length: 20 }, () => service.confirm('owner', id, operationId).catch(error => error));
+    try {
+      await vi.waitFor(() => expect(fetch.mock.calls.filter(call => !call[0].pathname.includes('/bucket/'))).toHaveLength(4));
+      await expect(service.confirm('owner', id, operationId)).rejects.toMatchObject({ status: 503 });
+    } finally { resume(); }
+    expect((await Promise.all(pending)).every(error => error.status === 422)).toBe(true);
+  });
   it('bounds streamed bytes even when Content-Length lies', async () => {
     const { service, raw, fetch, internal, bucket } = setup(); raw.mockResolvedValue([{ data: internal }]);
     const stream = new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(credentialMaximumBytes)); controller.enqueue(new Uint8Array(1)); controller.close(); } });
@@ -104,11 +121,26 @@ describe('Tutor credential storage and owner RPC', () => {
     expect(await service.confirm('owner', id, operationId)).toMatchObject({ status: 'verified' });
     expect(fetch).not.toHaveBeenCalled();
   });
-  it('access signs only an owner-authorized internal reference for60seconds', async () => {
-    const { service, raw, fetch, internal, bucket } = setup(); raw.mockResolvedValue([{ data: internal }]);
-    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response(JSON.stringify({ signedURL: `/object/sign/tutor-credentials-private/${key}?token=short` })));
-    expect(await service.access('owner', id)).toEqual({ id, url: `https://project.supabase.co/storage/v1/object/sign/tutor-credentials-private/${key}?token=short`, expiresIn: 60 });
-    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ expiresIn: 60 });
+  it('returns an authenticated content URL without a bearer Storage capability', async () => {
+    const { service, raw, fetch, internal } = setup(); raw.mockResolvedValue([{ data: internal }]);
+    expect(await service.access('owner', id)).toEqual({ id, url: `/api/tutors/me/documents/${id}/content`, expiresIn: 60 });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('owner delivery verifies the persisted digest and reauthorizes after download', async () => {
+    const { service, raw, fetch, internal, bucket } = setup();
+    const bytes = Buffer.from('synthetic image');
+    raw.mockResolvedValue([{ data: { ...internal, document: { ...document, sizeBytes: bytes.length },
+      sha256: createHash('sha256').update(bytes).digest('hex') } }]);
+    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response(bytes));
+    expect(await service.content('owner', id)).toEqual({ buffer: bytes, mimeType: 'image/png' });
+    expect(raw).toHaveBeenCalledTimes(2);
+  });
+  it('rejects substituted owner bytes without returning a URL or marking validation', async () => {
+    const { service, raw, fetch, internal, bucket } = setup();
+    raw.mockResolvedValue([{ data: { ...internal, sha256: 'a'.repeat(64), document: { ...document, sizeBytes: 1 } } }]);
+    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('x'));
+    await expect(service.content('owner', id)).rejects.toMatchObject({ status: 503 });
+    expect(raw).toHaveBeenCalledTimes(1);
   });
   it('sanitizes SQL permission errors and ownership denials', async () => {
     const { service, raw } = setup(); raw.mockRejectedValueOnce({ code: 'TC003', message: 'private storage key' });
@@ -147,11 +179,12 @@ describe('Tutor credential storage and owner RPC', () => {
     expect(execute.mock.calls.some(call => call[0].join('').includes('tutor_credential_cleanup_failed'))).toBe(true);
     expect(raw).toHaveBeenCalledTimes(1);
   });
-  it('does not return a signed capability when deletion wins during Storage signing', async () => {
-    const { service, raw, fetch, internal, bucket } = setup();
-    raw.mockResolvedValueOnce([{ data: internal }]).mockRejectedValueOnce({ code: 'TC003' });
-    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response(JSON.stringify({ signedURL: `/object/sign/tutor-credentials-private/${key}?token=short` })));
-    await expect(service.access('owner', id)).rejects.toMatchObject({ status: 404 });
+  it('deletion during content I/O wins before any bytes are returned', async () => {
+    const { service, raw, fetch, internal, bucket } = setup(); const bytes = Buffer.from('x');
+    raw.mockResolvedValueOnce([{ data: { ...internal, sha256: createHash('sha256').update(bytes).digest('hex') } }])
+      .mockRejectedValueOnce({ code: 'TC003' });
+    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response(bytes));
+    await expect(service.content('owner', id)).rejects.toMatchObject({ status: 404 });
   });
   it('targets an explicit delete even with orphan cleanup disabled, then reports current state', async () => {
     const { raw, fetch } = setup();

@@ -12,7 +12,7 @@ export interface AvatarRecord {
   mimeType: string; sizeBytes: number; createdAt: string;
 }
 export interface AvatarDeletion { id: string | null; status: 'deletion_requested' | 'purging' | 'deleted'; retryAfter?: number; retryRequired?: boolean }
-interface AvatarReference { avatar: AvatarRecord; storageKey: string; expiresAt: string }
+interface AvatarReference { avatar: AvatarRecord; storageKey: string; expiresAt: string; sha256?: string }
 interface AvatarClaim { id: string; storageKey: string; lease: string }
 
 @Injectable()
@@ -66,34 +66,44 @@ export class AvatarsService extends PrivateUploadStorage implements OnModuleInit
     const reference = await this.command<AvatarReference>(actor, 'inspect', id, null, {});
     if (reference.avatar.status === 'active') return this.command<AvatarRecord>(actor, 'confirm', id, operation, {});
     if (reference.avatar.status !== 'pending_upload') throw new ConflictException({ code: 'AVATAR_STATE_CONFLICT', message: 'Avatar upload is closed' });
-    await this.assertPrivateBucket();
-    const response = await this.request(`/storage/v1/object/${this.uploadBucket}/${this.key(reference)}`);
-    if (!response.ok) {
-      if (await this.objectMissing(response)) throw new ConflictException({ code: 'AVATAR_OBJECT_MISSING', message: 'Avatar upload has not arrived; retry upload' });
-      throw this.unavailable();
-    }
-    const bytes = await this.bounded(response);
-    if (!['image/png', 'image/jpeg'].includes(reference.avatar.mimeType)) throw new UnprocessableEntityException({ code: 'AVATAR_INVALID_CONTENT', message: 'Use a valid PNG or JPEG image' });
-    let actual;
-    try { actual = await credentialContent(bytes, reference.avatar.mimeType, reference.avatar.sizeBytes); }
-    catch (error) {
-      if (error instanceof ServiceUnavailableException) throw new ServiceUnavailableException({ code: 'AVATAR_VALIDATION_BUSY', message: 'Avatar validation is busy; retry shortly' });
-      throw new UnprocessableEntityException({ code: 'AVATAR_INVALID_CONTENT', message: 'Use a valid PNG or JPEG image' });
-    }
-    return this.command<AvatarRecord>(actor, 'confirm', id, operation, actual);
+    return this.boundedFileWork(async () => {
+      await this.assertPrivateBucket();
+      const response = await this.request(`/storage/v1/object/${this.uploadBucket}/${this.key(reference)}`);
+      if (!response.ok) {
+        if (await this.objectMissing(response)) throw new ConflictException({ code: 'AVATAR_OBJECT_MISSING', message: 'Avatar upload has not arrived; retry upload' });
+        throw this.unavailable();
+      }
+      const bytes = await this.bounded(response);
+      if (!['image/png', 'image/jpeg'].includes(reference.avatar.mimeType)) throw new UnprocessableEntityException({ code: 'AVATAR_INVALID_CONTENT', message: 'Use a valid PNG or JPEG image' });
+      let actual;
+      try { actual = await credentialContent(bytes, reference.avatar.mimeType, reference.avatar.sizeBytes); }
+      catch (error) {
+        if (error instanceof ServiceUnavailableException) throw new ServiceUnavailableException({ code: 'AVATAR_VALIDATION_BUSY', message: 'Avatar validation is busy; retry shortly' });
+        throw new UnprocessableEntityException({ code: 'AVATAR_INVALID_CONTENT', message: 'Use a valid PNG or JPEG image' });
+      }
+      return this.command<AvatarRecord>(actor, 'confirm', id, operation, actual);
+    });
   }
   async read(actor: string, user: string) {
-    const lookup = () => this.run(actor, async tx => {
+    const reference = await this.lookup(actor, user);
+    if (!reference) return { userId: user, avatar: null };
+    return { userId: user, avatar: { ...reference.avatar, url: `/api/users/${user}/avatar/content`, expiresIn: 60 as const } };
+  }
+  private lookup(actor: string, user: string) {
+    return this.run(actor, async tx => {
       const [row] = await tx.$queryRaw<Array<{ data: AvatarReference | null }>>`SELECT tnm_private.user_avatar_read(${user}::uuid) AS data`;
       return row?.data ?? null;
     });
-    const reference = await lookup();
-    if (!reference) return { userId: user, avatar: null };
-    await this.assertPrivateBucket();
-    const capability = await this.accessGrant(this.key(reference));
-    const current = await lookup();
-    if (!current || current.avatar.id !== reference.avatar.id) throw new ConflictException({ code: 'AVATAR_STATE_CONFLICT', message: 'Avatar changed; refresh before retrying' });
-    return { userId: user, avatar: { ...reference.avatar, ...capability } };
+  }
+  async content(actor: string, user: string, signal?: AbortSignal) {
+    const reference = await this.lookup(actor, user);
+    if (!reference) throw new NotFoundException({ code: 'AVATAR_NOT_FOUND', message: 'Avatar not found' });
+    if (!['image/png', 'image/jpeg'].includes(reference.avatar.mimeType)) throw this.unavailable();
+    return this.verifiedContent(this.key(reference), reference.avatar.mimeType, reference.avatar.sizeBytes, reference.sha256 ?? '', async () => {
+      const current = await this.lookup(actor, user);
+      if (!current || current.avatar.id !== reference.avatar.id || current.storageKey !== reference.storageKey
+        || current.sha256 !== reference.sha256) throw new ConflictException({ code: 'AVATAR_STATE_CONFLICT', message: 'Avatar changed; refresh before retrying' });
+    }, signal);
   }
   async remove(actor: string, operation: string) {
     const state = await this.command<AvatarDeletion>(actor, 'remove', null, operation, {});

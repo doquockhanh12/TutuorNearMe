@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { uploadCredential, validStorageUrl, uploadAndConfirm } from '../src/api/tutor-credentials.js';
+import { uploadCredential, validStorageUrl, validCredentialContentUrl, uploadAndConfirm, credentialContent } from '../src/api/tutor-credentials.js';
 const url = 'https://project.supabase.co/storage/v1/object/upload/sign/tutor-credentials-private/opaque/file?token=abc';
 test('accepts only HTTPS private bucket URLs and matching upload token', () => {
   assert.equal(validStorageUrl(url, 'upload', 'abc'), true);
@@ -31,4 +31,49 @@ test('retry confirms uncertain upload before deciding whether to resend', async 
   operations.confirm = async () => { calls.push(['confirm']); return { ok: false, code: 'DOCUMENT_STATE_CONFLICT' }; };
   assert.equal((await uploadAndConfirm(job, intent, true, () => {}, operations)).ok, false);
   assert.deepEqual(calls, [['confirm']]);
+});
+
+test('preview accepts only the authenticated route for the selected document', () => {
+  assert.equal(validCredentialContentUrl('/api/tutors/me/documents/doc/content', 'doc'), true);
+  for (const value of ['https://evil.test/api/tutors/me/documents/doc/content', '/api/tutors/me/documents/other/content', '/api/tutors/me/documents/doc/content?token=x']) {
+    assert.equal(validCredentialContentUrl(value, 'doc'), false);
+  }
+});
+
+test('content fetch uses session cookies and bounds bytes even without Content-Length', async () => {
+  const original = globalThis.fetch;
+  let canceled = false;
+  try {
+    globalThis.fetch = async (target, options) => {
+      assert.equal(target, '/api/tutors/me/documents/doc/content');
+      assert.equal(options.credentials, 'include');
+      return new Response(new ReadableStream({
+        pull(controller) { controller.enqueue(new Uint8Array(6 * 1024 * 1024)); },
+        cancel() { canceled = true; },
+      }), { headers: { 'Content-Type': 'application/pdf' } });
+    };
+    const result = await credentialContent('doc');
+    assert.equal(result.ok, false);
+    assert.equal(result.code, 'FILE_TOO_LARGE');
+    assert.equal(canceled, true);
+    globalThis.fetch = async () => new Response('png', { headers: { 'Content-Type': 'image/png' } });
+    const valid = await credentialContent('doc');
+    assert.equal(valid.ok, true);
+    assert.equal(valid.data.type, 'image/png');
+    assert.equal(valid.data.size, 3);
+  } finally { globalThis.fetch = original; }
+});
+
+test('canceling an upload aborts the transport and prevents confirm after upload', async () => {
+  const controller = new AbortController();
+  const xhr = { upload: {}, open() {}, setRequestHeader() {}, send() {}, abort() { this.onabort(); } };
+  const work = uploadCredential({ type: 'image/png' }, { url, token: 'abc' }, () => {}, () => xhr, controller.signal);
+  controller.abort();
+  await assert.rejects(work, /đã bị hủy/);
+  let confirmed = false;
+  const second = new AbortController();
+  await assert.rejects(uploadAndConfirm({ file: {}, signal: second.signal }, {}, false, () => {}, {
+    upload: async () => second.abort(), confirm: async () => { confirmed = true; },
+  }), /đã bị hủy/);
+  assert.equal(confirmed, false);
 });

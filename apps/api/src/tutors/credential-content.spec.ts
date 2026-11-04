@@ -9,7 +9,7 @@ async function pdfBytes(mutate?: (doc: PDFDocument) => Promise<void> | void) {
   return Buffer.from(await pdf.save());
 }
 
-describe('credential content trust boundary', () => {
+describe('credential content trust boundary', { timeout: 15000 }, () => {
   it.each(['png', 'jpeg'] as const)('fully decodes %s and computes actual SHA256', async format => {
     const bytes = await sharp({ create: { width: 2, height: 3, channels: 3, background: '#fff' } }).toFormat(format).toBuffer();
     expect(await credentialContent(bytes, `image/${format}`, bytes.length)).toEqual({
@@ -51,5 +51,22 @@ describe('credential content trust boundary', () => {
   it('rejects PDFs over bounded page count', async () => {
     const bytes = await pdfBytes(pdf => { for (let i = 0; i < 200; i++) pdf.addPage(); });
     await expect(credentialContent(bytes, 'application/pdf', bytes.length)).rejects.toMatchObject({ status: 422 });
+  });
+  it('accepts the exact 200-page PDF limit', async () => {
+    const bytes = await pdfBytes(pdf => { for (let i = 1; i < 200; i++) pdf.addPage(); });
+    expect(await credentialContent(bytes, 'application/pdf', bytes.length)).toMatchObject({ mimeType: 'application/pdf', sizeBytes: bytes.length });
+  });
+  it('rejects truncated image payloads even when their header is valid', async () => {
+    const bytes = await sharp({ create: { width: 100, height: 100, channels: 3, background: '#fff' } }).png().toBuffer();
+    const truncated = bytes.subarray(0, bytes.length - 40);
+    await expect(credentialContent(truncated, 'image/png', truncated.length)).rejects.toMatchObject({ status: 422 });
+  });
+  it('bounds simultaneous parser processes and recovers slots after they finish', async () => {
+    const bytes = await pdfBytes();
+    const first = credentialContent(bytes, 'application/pdf', bytes.length);
+    const second = credentialContent(bytes, 'application/pdf', bytes.length);
+    await expect(credentialContent(bytes, 'application/pdf', bytes.length)).rejects.toMatchObject({ status: 503 });
+    await Promise.all([first, second]);
+    expect(await credentialContent(bytes, 'application/pdf', bytes.length)).toMatchObject({ mimeType: 'application/pdf' });
   });
 });

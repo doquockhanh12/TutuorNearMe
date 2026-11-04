@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import sharp from 'sharp';
+import { createHash } from 'node:crypto';
 import { AvatarsService, type AvatarRecord } from './avatars.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 
@@ -25,18 +26,26 @@ describe('Avatar validation, access and recoverable deletion', () => {
     expect(await service.read('viewer', 'owner')).toEqual({ userId: 'owner', avatar: null });
     expect(fetch).not.toHaveBeenCalled();
   });
-  it('any authenticated principal gets only public avatar metadata after post-sign revalidation', async () => {
+  it('any authenticated principal gets only public avatar metadata through authenticated delivery', async () => {
     const { service, raw, fetch, bucket } = setup(); raw.mockResolvedValue([{ data: { ...reference, avatar: { ...avatar, status: 'active' } } }]);
     fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response(JSON.stringify({ signedURL: `/object/sign/user-avatars-private/${key}?token=short` })));
     const result = await service.read('viewer', 'owner');
     expect(result).toMatchObject({ userId: 'owner', avatar: { id, status: 'active', expiresIn: 60 } });
-    expect(result.avatar).not.toHaveProperty('storageKey'); expect(raw).toHaveBeenCalledTimes(2);
+    expect(result.avatar).not.toHaveProperty('storageKey'); expect(raw).toHaveBeenCalledTimes(1);
+    expect(result.avatar?.url).toBe('/api/users/owner/avatar/content'); expect(fetch).not.toHaveBeenCalled();
   });
-  it('does not return a stale avatar when removal wins during Storage signing', async () => {
+  it('does not return stale bytes when removal wins during download', async () => {
     const { service, raw, fetch, bucket } = setup();
-    raw.mockResolvedValueOnce([{ data: reference }]).mockResolvedValueOnce([{ data: null }]);
-    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response(JSON.stringify({ signedURL: `/object/sign/user-avatars-private/${key}?token=short` })));
-    await expect(service.read('viewer','owner')).rejects.toMatchObject({ status: 409, response: { code: 'AVATAR_STATE_CONFLICT' } });
+    raw.mockResolvedValueOnce([{ data: { ...reference, sha256: createHash('sha256').update('x').digest('hex') } }]).mockResolvedValueOnce([{ data: null }]);
+    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('x'));
+    await expect(service.content('viewer','owner')).rejects.toMatchObject({ status: 409, response: { code: 'AVATAR_STATE_CONFLICT' } });
+  });
+  it('rejects changed avatar bytes against persisted SHA-256', async () => {
+    const { service, raw, fetch, bucket } = setup();
+    raw.mockResolvedValue([{ data: { ...reference, sha256: 'a'.repeat(64) } }]);
+    fetch.mockResolvedValueOnce(bucket()).mockResolvedValueOnce(new Response('x'));
+    await expect(service.content('viewer', 'owner')).rejects.toMatchObject({ status: 503 });
+    expect(raw).toHaveBeenCalledTimes(1);
   });
   it('missing upload never reaches confirmation or changes the active pointer', async () => {
     const { service, raw, fetch, bucket } = setup(); raw.mockResolvedValue([{ data: reference }]);

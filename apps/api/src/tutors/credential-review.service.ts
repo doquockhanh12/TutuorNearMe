@@ -1,6 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHash } from 'node:crypto';
 import { databaseErrorCode } from '../common/database-error.js';
 import { PrivateUploadStorage } from '../common/private-upload-storage.js';
 import { dateRange, pageResult, type PageQueryDto } from '../common/read-api.js';
@@ -49,11 +48,10 @@ export class CredentialReviewService extends PrivateUploadStorage {
   claim(actor: string, operationId: string) { return this.command(actor, 'claim', null, operationId, {}); }
   current(actor: string) { return this.command(actor, 'current', null, null, {}); }
 
-  async evidence(actor: string, taskId: string, leaseToken: string) {
+  async evidence(actor: string, taskId: string, leaseToken: string, signal?: AbortSignal) {
     const authorize = () => this.command<EvidenceReference>(actor, 'access', taskId, null, { leaseToken });
     const reference = await authorize();
-    const evidence = await this.download(reference);
-    await authorize();
+    const evidence = await this.download(reference, async () => this.sameReference(reference, await authorize()), signal);
     await this.command(actor, 'viewed', taskId, null, { leaseToken });
     return evidence;
   }
@@ -85,21 +83,20 @@ export class CredentialReviewService extends PrivateUploadStorage {
     const rows = await this.published<unknown[]>(actor, tutorId, null, query);
     return pageResult(rows ?? [], query);
   }
-  async readPublished(actor: string, tutorId: string, documentId: string) {
+  async readPublished(actor: string, tutorId: string, documentId: string, signal?: AbortSignal) {
     const authorize = () => this.published<EvidenceReference>(actor, tutorId, documentId);
-    const evidence = await this.download(await authorize());
-    await authorize();
-    return evidence;
+    const reference = await authorize();
+    return this.download(reference, async () => this.sameReference(reference, await authorize()), signal);
   }
 
-  private async download(reference: EvidenceReference | null) {
+  private sameReference(original: EvidenceReference | null, current: EvidenceReference | null) {
+    if (!original || !current || original.storageKey !== current.storageKey || original.sha256 !== current.sha256
+      || original.document.mimeType !== current.document.mimeType || original.document.sizeBytes !== current.document.sizeBytes) throw this.unavailable();
+  }
+
+  private async download(reference: EvidenceReference | null, authorize: () => Promise<void>, signal?: AbortSignal) {
     if (!reference?.document || !/^[a-f0-9-]{36}\/[a-f0-9-]{36}$/.test(reference.storageKey)
       || !/^[a-f0-9]{64}$/.test(reference.sha256) || !['application/pdf', 'image/png', 'image/jpeg'].includes(reference.document.mimeType)) throw this.unavailable();
-    await this.assertPrivateBucket();
-    const response = await this.request(`/storage/v1/object/${this.uploadBucket}/${reference.storageKey}`);
-    if (!response.ok) { await response.body?.cancel(); throw this.unavailable(); }
-    const buffer = await this.bounded(response);
-    if (buffer.length !== reference.document.sizeBytes || createHash('sha256').update(buffer).digest('hex') !== reference.sha256) throw this.unavailable();
-    return { buffer, mimeType: reference.document.mimeType };
+    return this.verifiedContent(reference.storageKey, reference.document.mimeType, reference.document.sizeBytes, reference.sha256, authorize, signal);
   }
 }

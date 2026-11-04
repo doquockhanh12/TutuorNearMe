@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { UnprocessableEntityException } from '@nestjs/common';
 import { randomUUID, createHash } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 const { validateFile } = vi.hoisted(() => ({ validateFile: vi.fn() }));
-vi.mock('./video-content.js', () => ({ videoContentFile: validateFile, videoMaximumBytes: 50_000_000 }));
+vi.mock('./video-content.js', () => ({ prepareVideoFile: validateFile, videoMaximumBytes: 50_000_000 }));
 import { VideoProcessingService } from './video-processing.service.js';
 const queryResult = vi.fn();
 const query = vi.fn((statement: TemplateStringsArray, ...values: unknown[]) => {
@@ -95,7 +97,8 @@ describe('Durable video processing HTTP boundary', () => {
     const job = { id: randomUUID(), lease: randomUUID(), userId: randomUUID(), videoId: randomUUID(), operationId: randomUUID(),
       rawKey: `${randomUUID()}/${randomUUID()}`, canonicalKey: `${randomUUID()}/${randomUUID()}`, mimeType: 'video/mp4', sizeBytes: bytes.length };
     queryResult.mockResolvedValueOnce([{ data: job }]).mockResolvedValueOnce([]);
-    validateFile.mockResolvedValueOnce({ mimeType: 'video/mp4', sizeBytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), durationSeconds: 2 });
+    validateFile.mockImplementationOnce(async (path: string) => ({ path, mimeType: 'video/mp4', sizeBytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), durationSeconds: 2,
+      sourceMimeType: 'video/mp4', sourceSizeBytes: bytes.length, sourceSha256: createHash('sha256').update(bytes).digest('hex'), sourceDurationSeconds: 2, transcoded: false }));
     const request = vi.spyOn(worker as unknown as { request: (path: string, init?: RequestInit) => Promise<Response> }, 'request');
     request.mockResolvedValueOnce(Response.json({ id: 'tutor-videos-private', public: false }));
     request.mockResolvedValueOnce(new Response(bytes));
@@ -118,6 +121,8 @@ describe('Durable video processing HTTP boundary', () => {
     if (cleanupSucceeds) request.mockResolvedValueOnce(new Response(null, { status: 404 }));
     await worker.tick();
     expect(validateFile).toHaveBeenCalledTimes(1);
+    expect(validateFile.mock.calls[0][3].deadline).toBeGreaterThan(Date.now() + 200_000);
+    expect(validateFile.mock.calls[0][3].deadline).toBeLessThanOrEqual(Date.now() + 225_000);
     expect(query.mock.calls[1][3]).toContain('"storageEtag":"\\"immutable-version\\""');
     expect(request).toHaveBeenCalledTimes(cleanupSucceeds ? 7 : 6);
     expect(committedBeforeCleanup).toBe(true);
@@ -147,6 +152,43 @@ describe('Durable video processing HTTP boundary', () => {
     expect(query).toHaveBeenCalledTimes(1);
     const failed = executeMock.mock.calls.find(call => call[0].join('').includes('tutor_video_processing_failed'));
     expect(failed?.slice(1)).toEqual([job.id, job.lease, 'VIDEO_CONTENT_INVALID', false]);
+  });
+  it('uploads only the canonical MP4 and commits both original and canonical byte identities for MOV', async () => {
+    const worker = service();
+    const original = Buffer.from('synthetic mov bytes');
+    const canonical = Buffer.from('independently validated synthetic mp4 bytes');
+    const job = { id: randomUUID(), lease: randomUUID(), userId: randomUUID(), videoId: randomUUID(), operationId: randomUUID(),
+      rawKey: `${randomUUID()}/${randomUUID()}`, canonicalKey: `${randomUUID()}/${randomUUID()}`, mimeType: 'video/quicktime', sizeBytes: original.length };
+    queryResult.mockResolvedValueOnce([{ data: job }]).mockResolvedValueOnce([]);
+    validateFile.mockImplementationOnce(async (path: string) => {
+      const canonicalPath = join(dirname(path), 'canonical.mp4');
+      await writeFile(canonicalPath, canonical);
+      return { path: canonicalPath, mimeType: 'video/mp4', sizeBytes: canonical.length,
+        sha256: createHash('sha256').update(canonical).digest('hex'), durationSeconds: 2,
+        sourceMimeType: 'video/quicktime', sourceSizeBytes: original.length,
+        sourceSha256: createHash('sha256').update(original).digest('hex'), sourceDurationSeconds: 2, transcoded: true };
+    });
+    vi.spyOn(worker as unknown as { assertPrivateBucket: () => Promise<void> }, 'assertPrivateBucket').mockResolvedValue(undefined);
+    vi.spyOn(worker as unknown as { deleteObjectAndVerify: (key: string) => Promise<void> }, 'deleteObjectAndVerify').mockResolvedValue(undefined);
+    const request = vi.spyOn(worker as unknown as { request: (path: string, init?: RequestInit) => Promise<Response> }, 'request')
+      .mockResolvedValueOnce(new Response(original))
+      .mockImplementationOnce(async (_path, init) => {
+        expect(new Headers(init?.headers).get('content-type')).toBe('video/mp4');
+        expect(new Headers(init?.headers).get('content-length')).toBe(String(canonical.length));
+        if (!init?.body) throw new Error('Missing canonical upload body');
+        const parts: Uint8Array[] = [];
+        for await (const part of init.body as unknown as AsyncIterable<Uint8Array>) parts.push(part);
+        expect(Buffer.concat(parts)).toEqual(canonical);
+        return new Response('{}');
+      })
+      .mockResolvedValueOnce(new Response(null, { headers: { etag: '"canonical-version"', 'content-length': String(canonical.length) } }));
+    await worker.tick();
+    expect(request).toHaveBeenCalledTimes(3);
+    const metadata = JSON.parse(query.mock.calls[1][3] as string);
+    expect(metadata).toMatchObject({ mimeType: 'video/mp4', sizeBytes: canonical.length,
+      sourceMimeType: 'video/quicktime', sourceSizeBytes: original.length, transcoded: true });
+    expect(metadata.path).toBeUndefined();
+    expect(metadata.sha256).not.toBe(metadata.sourceSha256);
   });
   it('completes verified orphan deletion through executeRaw without deserializing a void query result', async () => {
     const worker = service(); const key = `${randomUUID()}/${randomUUID()}`; const lease = randomUUID();

@@ -8,7 +8,7 @@ export class TutorVideoUploadIntentDto extends TutorVideoOperationDto {
   @IsString() @MinLength(1) @MaxLength(200)
   // oxlint-disable-next-line no-control-regex -- Reject hidden controls and path separators.
   @Matches(/^[^\x00-\x1f\x7f/\\]+$/) fileName!: string;
-  @IsIn(['video/mp4', 'video/webm']) mimeType!: string;
+  @IsIn(['video/mp4', 'video/webm', 'video/quicktime']) mimeType!: string;
   @IsInt() @Min(1) @Max(50_000_000) sizeBytes!: number;
   @IsOptional() @IsString() @MaxLength(200)
   // oxlint-disable-next-line no-control-regex -- Prevent hidden text in moderation metadata.

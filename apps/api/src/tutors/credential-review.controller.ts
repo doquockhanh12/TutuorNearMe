@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, StreamableFile, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { privateFileResponse } from '../common/private-file-response.js';
 import { Throttle } from '@nestjs/throttler';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -21,9 +23,10 @@ export class CredentialReviewController {
   @Get('current') @Header('Cache-Control', 'private, no-store')
   current(@CurrentUser() actor: AuthPrincipal, @Query() _query: NoQueryDto) { return this.reviews.current(actor.userId); }
   @Get(':taskId/evidence') @Header('Cache-Control', 'private, no-store') @Header('X-Content-Type-Options', 'nosniff')
-  async evidence(@CurrentUser() actor: AuthPrincipal, @Param('taskId', new ParseUUIDPipe()) id: string, @Query() query: CredentialReviewAccessDto) {
-    const evidence = await this.reviews.evidence(actor.userId, id, query.leaseToken);
-    return new StreamableFile(evidence.buffer, { type: evidence.mimeType, disposition: 'inline' });
+  @Header('Content-Security-Policy', "default-src 'none'; sandbox")
+  async evidence(@CurrentUser() actor: AuthPrincipal, @Param('taskId', new ParseUUIDPipe()) id: string, @Query() query: CredentialReviewAccessDto,
+    @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    return privateFileResponse(request, response, signal => this.reviews.evidence(actor.userId, id, query.leaseToken, signal));
   }
   @Post(':taskId/decide') @HttpCode(200) @Header('Cache-Control', 'private, no-store')
   decide(@CurrentUser() actor: AuthPrincipal, @Param('taskId', new ParseUUIDPipe()) id: string, @Body() body: CredentialReviewDecisionDto,
@@ -51,9 +54,10 @@ export class PublishedCredentialsController {
     return this.reviews.listPublished(actor.userId, tutorId, query);
   }
   @Get(':id/content') @Header('Cache-Control', 'private, no-store') @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Content-Security-Policy', "default-src 'none'; sandbox")
   async content(@CurrentUser() actor: AuthPrincipal, @Param('tutorId', new ParseUUIDPipe()) tutorId: string,
-    @Param('id', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto) {
-    const evidence = await this.reviews.readPublished(actor.userId, tutorId, id);
-    return new StreamableFile(evidence.buffer, { type: evidence.mimeType, disposition: 'inline' });
+    @Param('id', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto,
+    @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    return privateFileResponse(request, response, signal => this.reviews.readPublished(actor.userId, tutorId, id, signal));
   }
 }

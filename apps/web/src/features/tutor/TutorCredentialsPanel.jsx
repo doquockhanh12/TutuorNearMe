@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { accessCredential, confirmCredential, createCredentialIntent, listCredentials, removeCredential, uploadAndConfirm, validStorageUrl } from '../../api/tutor-credentials.js';
+import { accessCredential, credentialContent, createCredentialIntent, listCredentials, removeCredential, uploadAndConfirm, validCredentialContentUrl } from '../../api/tutor-credentials.js';
+import CredentialPreview from '../../components/CredentialPreview.jsx';
 import './TutorCredentialsPanel.css';
 
 const labels = { deletion_requested: 'Đang chờ xóa', purging: 'Đang xóa', pending: 'Chờ xét duyệt', pending_upload: 'Chưa tải xong', pending_review: 'Chờ xét duyệt', verified: 'Đã xác minh', rejected: 'Bị từ chối', removed: 'Đã xóa' };
@@ -16,6 +17,14 @@ export default function TutorCredentialsPanel({ enabled }) {
   const [issuer, setIssuer] = useState('');
   const [jobs, setJobs] = useState([]);
   const [removing, setRemoving] = useState({});
+  const [preview, setPreview] = useState(null);
+  const previewRequest = useRef(null);
+  const uploadRequests = useRef(new Set());
+  const closePreview = useCallback(() => {
+    previewRequest.current?.abort();
+    previewRequest.current = null;
+    setPreview(null);
+  }, []);
   const busy = useRef(new Set());
   const queue = useRef([]);
   const active = useRef(0);
@@ -33,7 +42,12 @@ export default function TutorCredentialsPanel({ enabled }) {
   }, [page]);
   const loadRef = useRef(load);
   loadRef.current = load;
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; queue.current = []; loadSequence.current += 1; }; }, []);
+  useEffect(() => { mounted.current = true; return () => {
+    mounted.current = false; queue.current = []; loadSequence.current += 1;
+    previewRequest.current?.abort();
+    for (const controller of uploadRequests.current) controller.abort();
+    uploadRequests.current.clear();
+  }; }, []);
   useEffect(() => { if (enabled) load(); return () => { loadSequence.current += 1; }; }, [enabled, load]);
   const update = (key, patch) => setJobs(old => old.map(job => job.key === key ? { ...job, ...patch } : job));
   const enqueue = job => {
@@ -50,6 +64,9 @@ export default function TutorCredentialsPanel({ enabled }) {
   const run = async job => {
     if (busy.current.has(job.key)) return;
     busy.current.add(job.key); update(job.key, { state: 'working', error: '' });
+    const controller = new AbortController();
+    job.signal = controller.signal;
+    uploadRequests.current.add(controller);
     try {
       let intent = job.intent;
       const retry = Boolean(intent);
@@ -64,7 +81,7 @@ export default function TutorCredentialsPanel({ enabled }) {
       update(job.key, { state: 'done', file: null, intent: null });
       await loadRef.current();
     } catch (err) { update(job.key, { state: 'error', error: err.message || 'Thao tác thất bại.' }); }
-    finally { busy.current.delete(job.key); }
+    finally { busy.current.delete(job.key); uploadRequests.current.delete(controller); }
   };
   const select = (event, replaces) => {
     const files = Array.from(event.target.files || []).slice(0, replaces ? 1 : undefined); event.target.value = '';
@@ -99,6 +116,7 @@ export default function TutorCredentialsPanel({ enabled }) {
       } else {
         setDocuments(old => old.map(item => item.id === doc.id ? { ...item, status: result.data.status, canRemove: false, retryRequired: result.data.retryRequired === true } : item));
       }
+      if (preview?.id === doc.id) closePreview();
       setError('');
       await loadRef.current();
     } catch {
@@ -109,12 +127,47 @@ export default function TutorCredentialsPanel({ enabled }) {
     }
   };
   const view = async doc => {
-    const result = await accessCredential(doc.id);
+    closePreview();
+    const controller = new AbortController();
+    previewRequest.current = controller;
+    const result = await accessCredential(doc.id, controller.signal);
+    if (controller.signal.aborted) return;
     if (!result.ok) { setError(result.error); return; }
-    if (!validStorageUrl(result.data?.url, 'access')) { setError('Địa chỉ xem tài liệu không hợp lệ.'); return; }
-    window.open(result.data.url, '_blank', 'noopener,noreferrer');
+    if (!validCredentialContentUrl(result.data?.url, doc.id)) { setError('Địa chỉ xem tài liệu không hợp lệ.'); return; }
+    const content = await credentialContent(doc.id, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!content.ok) { setError(content.error); return; }
+    if (!allowed.includes(content.data.type) || !content.data.size || content.data.size > 10 * 1024 * 1024) {
+      setError('Nội dung tài liệu không hợp lệ.'); return;
+    }
+    setPreview({ id: doc.id, fileName: doc.fileName, blob: content.data });
   };
+  useEffect(() => {
+    if (!preview) return;
+    const controller = new AbortController();
+    let running = false;
+    const check = async () => {
+      if (running) return;
+      running = true;
+      try {
+        const result = await accessCredential(preview.id, controller.signal);
+        if (!controller.signal.aborted && (!result.ok || !validCredentialContentUrl(result.data?.url, preview.id))) {
+          closePreview(); setError('Quyền xem tài liệu đã thay đổi. Vui lòng mở lại.');
+        }
+      } finally { running = false; }
+    };
+    const timer = setInterval(check, 5000);
+    const hide = () => { if (document.hidden) closePreview(); };
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('tnm:unauthorized', closePreview);
+    return () => {
+      clearInterval(timer); controller.abort();
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('tnm:unauthorized', closePreview);
+    };
+  }, [preview, closePreview]);
   return <section className="tutor-stitch-card tutor-credentials" aria-labelledby="credentials-title">
+    {preview && <CredentialPreview blob={preview.blob} fileName={preview.fileName} onClose={closePreview} />}
     <h2 id="credentials-title" className="tutor-stitch-card__title">Bằng cấp & chứng chỉ</h2>
     {!enabled ? <p>Chế độ demo chưa hỗ trợ quản lý hoặc tải tài liệu.</p> : <>
       <p>PDF, PNG hoặc JPEG, tối đa 10 MiB mỗi tệp. Tài liệu cần được xét duyệt.</p>

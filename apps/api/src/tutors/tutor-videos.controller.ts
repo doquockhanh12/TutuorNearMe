@@ -13,6 +13,7 @@ function streamVideo(result: PrivateVideoStream, response: Response) {
   response.status(result.status);
   response.setHeader('Accept-Ranges', 'bytes');
   response.setHeader('X-Content-Type-Options', 'nosniff');
+  if (result.etag) response.setHeader('ETag', result.etag);
   if (result.contentRange) response.setHeader('Content-Range', result.contentRange);
   return new StreamableFile(result.stream, { type: result.mimeType, disposition: 'inline', length: result.contentLength });
 }
