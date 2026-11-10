@@ -215,6 +215,14 @@ const dispute=object({id:uuid,lesson_id:uuid,status:string,reason:string,created
 const decision=object({outcome:string,reason:string,created_at:date});
 const attendanceEvent=object({attendanceId:uuid,eventType:{type:'string',enum:['check_in','check_out']},evidenceId:uuid,
   recordedAt:date,verificationResult:{type:'string',enum:['verified','review_required','rejected']},distanceM:nullable({type:'number'}),anomalyFlags:array(string)});
+const attendanceGpsAttempt=object({attemptNumber:integer,outcome:{type:'string',enum:['measured','timeout','unavailable']},latitude:nullable({type:'number'}),longitude:nullable({type:'number'}),accuracyM:nullable({type:'number'}),distanceM:nullable({type:'number'}),passed:boolean,receivedAt:date});
+const attendanceCaptureResult=object({lessonId:uuid,captureId:uuid,evidenceId:uuid,...attendanceEvent.properties,
+  accuracyM:nullable({type:'number'}),status:{type:'string',enum:['pending','verified']},watermarkVersion:{type:'integer',enum:[1]},evidenceStatus:{type:'string',enum:['ready']}});
+const attendanceCapture=object({captureId:uuid,lessonId:uuid,evidenceId:uuid,eventType:{type:'string',enum:['check_in','check_out']},expiresAt:date,
+  state:{type:'string',enum:['open','processing','completed','expired']},attemptCount:{type:'integer',minimum:0,maximum:3},gpsReady:boolean,geofencePassed:boolean,gpsAttempts:array(attendanceGpsAttempt),
+  captureNonce:{...uuid,description:'Sensitive, one capture only, expires after five minutes. Returned only by intent; send in X-Capture-Nonce for photo/status.'},result:attendanceCaptureResult},
+  ['captureId','lessonId','evidenceId','eventType','expiresAt','state','attemptCount','gpsReady','geofencePassed','gpsAttempts']);
+const attendanceAdminCapture=object({captureId:uuid,processingStatus:string,attemptCount:integer,watermarkVersion:integer,originalSha256:string,watermarkSha256:string,originalSizeBytes:integer,watermarkSizeBytes:integer,gpsAttempts:array(attendanceGpsAttempt)});
 const attendanceSummary=object({format:{type:'string',enum:['online','in_person']},startsAt:date,endsAt:date,
   events:array(attendanceEvent),lateSeconds:nullable(integer),actualSeconds:nullable(integer),missingSeconds:nullable(integer)});
 const adjudicationDecision={type:'string',enum:['verified','rejected']};
@@ -228,7 +236,10 @@ const appeal=object({id:uuid,issueId:uuid,issueCode:string,issueCategory:string,
 Object.assign(schemas,{
  TutorEarnings:object({...tutorEarnings.properties,...page(object({id:uuid,lesson_id:uuid,amount_minor:decimal,created_at:date,lesson_starts_at:date,subject:nullable(string),confirmation_status:string})).properties}),
  LessonWorkflow:object({lessonId:uuid,status:nullable(string),evidenceId:nullable(uuid),evidenceStatus:nullable(string),disputeId:nullable(uuid)},['lessonId']),
- LessonAttendance:object({lessonId:uuid,...Object.fromEntries(Object.entries(attendanceEvent.properties).filter(([key])=>key!=='evidenceId'))}),
+ LessonAttendance:attendanceCaptureResult,
+ AttendanceCapture:attendanceCapture,
+ AttendancePhotoUpload:object({lessonId:uuid,captureId:uuid,evidenceId:uuid,evidenceStatus:{type:'string',enum:['pending']},processingStatus:{type:'string',enum:['original_uploaded']}}),
+ LessonEvidenceUpload:{oneOf:[{$ref:'#/components/schemas/LessonWorkflow'},{$ref:'#/components/schemas/AttendancePhotoUpload'}]},
  LessonAttendanceSummary:attendanceSummary,
  LessonCompletion:object({lessonId:uuid,status:string,report:nullable(string),submittedAt:nullable(date),evidence:array(completionEvidence),assessment:nullable(assessment),
   dispute:nullable(object({id:uuid,status:string,reason:string,created_at:date,decision:nullable(decision)})),escrow:nullable(object({id:uuid,status:string,amount_minor:decimal})),
@@ -242,9 +253,9 @@ Object.assign(schemas,{
  AdminLessonAttendanceCase:object({lessonId:uuid,requestId:uuid,noShowEvidence:array(object({id:uuid,status:string})),
    noShowDecisions:array(adjudicationRecord),noShowAppeals:array(appealRecord),
    events:array(object({id:uuid,eventType:{type:'string',enum:['check_in','check_out']},evidenceId:uuid,recordedAt:date,
-     latitude:{type:'number'},longitude:{type:'number'},accuracyM:{type:'number'},distanceM:nullable({type:'number'}),
+     latitude:nullable({type:'number'}),longitude:nullable({type:'number'}),accuracyM:nullable({type:'number'}),distanceM:nullable({type:'number'}),
      capturedResult:{type:'string',enum:['verified','review_required','rejected']},anomalyFlags:array(string),
-     decisions:array(adjudicationRecord),appeals:array(appealRecord)}))}),
+     decisions:array(adjudicationRecord),appeals:array(appealRecord),capture:nullable(attendanceAdminCapture)}))}),
  TutorClassEvaluation:object({requestId:uuid,evaluationId:nullable(uuid),revision:integer,persisted:boolean,teachingEnded:boolean,
    rankProjection:tutorRankProjection,
    totalLessons:integer,earlyLessons:integer,lateLessons:integer,materialsPoints:integer,materialsMaxPoints:integer,
@@ -280,8 +291,9 @@ const groups={
   TutorCredentialAccess:['TutorDocumentsController_access'],
   AvatarAccess:['AvatarsController_own','AvatarsController_read'],
   AvatarIntent:['AvatarsController_intent'],Avatar:['AvatarsController_confirm'],AvatarDeletion:['AvatarsController_remove'],
-  LessonWorkflow:['LessonsController_complete','CompletionController_intent','CompletionController_attendanceIntent','CompletionController_upload','CompletionController_submit','CompletionController_review','CompletionController_dispute','CompletionController_response','FinanceDisputesController_resolve'],
+  LessonWorkflow:['LessonsController_complete','CompletionController_intent','CompletionController_submit','CompletionController_review','CompletionController_dispute','CompletionController_response','FinanceDisputesController_resolve'],
   LessonAttendance:['CompletionController_attendance'],
+  AttendanceCapture:['CompletionController_attendanceIntent','CompletionController_gps','CompletionController_capture'],LessonEvidenceUpload:['CompletionController_upload'],
   LessonCompletion:['CompletionController_completion','CompletionController_disputes','FinanceDisputesController_detail'],
   SignedLessonEvidence:['CompletionController_evidence','FinanceDisputesController_evidence','AttendanceDecisionsController_noShowEvidence','AttendanceDecisionsController_evidence'],
   LessonNoShowEvidenceIntent:['AttendanceAppealsController_intent'],LessonNoShowSummary:['AttendanceAppealsController_noShowRead'],

@@ -63,7 +63,7 @@ describe('Admin attendance adjudication and private class evaluation HTTP contra
   it('provides a private Admin case and signs only the photo belonging to its requested event', async () => {
     await get(`/api/admin/lessons/${OTHER_ID}/attendance`).expect(200).expect('Cache-Control', 'private, no-store');
     await get(`/api/admin/lessons/${OTHER_ID}/attendance/${eventId}/evidence`).expect(200).expect('Cache-Control', 'private, no-store');
-    expect(h.app.get(CompletionService).signedEvidence).toHaveBeenCalledWith(expect.objectContaining({ role: 'admin' }), OTHER_ID, evidenceId);
+    expect(h.app.get(CompletionService).signedEvidence).toHaveBeenCalledWith(expect.objectContaining({ role: 'admin' }), OTHER_ID, evidenceId, 'watermark');
     await get(`/api/admin/lessons/${OTHER_ID}/attendance/${randomUUID()}/evidence`).expect(404);
     expect(h.app.get(CompletionService).signedEvidence).toHaveBeenCalledTimes(1);
   });

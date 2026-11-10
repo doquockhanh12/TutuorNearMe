@@ -9,7 +9,7 @@ import { CompletionService } from './completion.service.js';
 describe('Private attendance HTTP admission', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
   let command: MockInstance<CompletionService['command']>;
-  const body = () => ({ operationId: randomUUID(), eventType: 'check_in', evidenceId: randomUUID(), latitude: 10.8, longitude: 106.7, accuracyM: 15 });
+  const body = () => ({ operationId: randomUUID(), captureId: randomUUID(), captureNonce: randomUUID() });
   const post = (input: object, path = `lessons/${OTHER_ID}/attendance`) =>
     request(h.app.getHttpServer()).post(`/api/${path}`).set('Authorization', 'Bearer valid').send(input);
 
@@ -37,7 +37,7 @@ describe('Private attendance HTTP admission', () => {
     const input = body();
     const response = await post(input).expect(404);
     expect(command).toHaveBeenCalledWith(expect.objectContaining({ role: 'tutor' }), OTHER_ID, 'attendance', input);
-    expect(JSON.stringify(response.body)).not.toContain(input.evidenceId);
+    expect(JSON.stringify(response.body)).not.toContain(input.captureNonce);
   });
 
   it('rejects client verification and timestamps before the RPC', async () => {

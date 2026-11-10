@@ -42,7 +42,7 @@ export async function createReadTestApp() {
   };
   const values: Record<string, string> = {
     NODE_ENV: 'development', FRONTEND_URL: 'http://localhost:5173',
-    VIDEO_PROCESSING_WORKER_ENABLED: 'false',
+    VIDEO_PROCESSING_WORKER_ENABLED: 'false', ATTENDANCE_CLEANUP_ENABLED: 'false',
     CSRF_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url'),
   };
   const module = await Test.createTestingModule({ imports: [AppModule] })

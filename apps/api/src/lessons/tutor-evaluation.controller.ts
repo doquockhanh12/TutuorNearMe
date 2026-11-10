@@ -5,6 +5,7 @@ import { CurrentUser, NoQueryDto } from '../common/read-api.js';
 import { FinanceOperationDto } from '../payments/dto/payment.dto.js';
 import { AttendanceAppealDto, AttendanceDecisionDto, NoShowDecisionDto } from './tutor-evaluation.dto.js';
 import { TutorEvaluationService } from './tutor-evaluation.service.js';
+import { AttendanceEvidenceQueryDto } from './completion.dto.js';
 import { CompletionService } from './completion.service.js';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 
@@ -53,11 +54,11 @@ export class AttendanceDecisionsController {
   }
   @Get(':id/attendance/:eventId/evidence') @Header('Cache-Control', 'private, no-store')
   async evidence(@CurrentUser() actor: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string,
-    @Param('eventId', new ParseUUIDPipe()) eventId: string, @Query() _query: NoQueryDto) {
+    @Param('eventId', new ParseUUIDPipe()) eventId: string, @Query() query: AttendanceEvidenceQueryDto) {
     const record = await this.service.attendanceCase(actor, id);
     const event = record.events.find(row => row.id === eventId);
     if (!event) throw new NotFoundException('Attendance event not found');
-    return this.completion.signedEvidence(actor, id, event.evidenceId);
+    return this.completion.signedEvidence(actor, id, event.evidenceId, query.variant);
   }
   @Post(':id/attendance/:eventId/decisions') @HttpCode(200) @Header('Cache-Control', 'private, no-store')
   decide(@CurrentUser() actor: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string,

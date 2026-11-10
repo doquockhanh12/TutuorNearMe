@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import type { PaymentsService } from '../payments/payments.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { AttendanceCaptureService } from './attendance-capture.service.js';
 import { CompletionService } from './completion.service.js';
 
 const { parseImage } = vi.hoisted(() => ({ parseImage: vi.fn() }));
@@ -64,8 +65,9 @@ function harness() {
   const payments = { assertEnabled: vi.fn(), run: vi.fn((work: () => Promise<unknown>) => work()) };
   const config = { get: vi.fn((name: string) => name === 'SUPABASE_SERVICE_ROLE_KEY' ? state.key : state.url),
     getOrThrow: vi.fn(() => state.url) };
-  const service = new CompletionService(prisma as unknown as PrismaService, payments as unknown as PaymentsService, config as unknown as ConfigService);
-  return { service, state, query, execute, response, prisma };
+  const captures={upload:vi.fn().mockResolvedValue(response)};
+  const service = new CompletionService(prisma as unknown as PrismaService, payments as unknown as PaymentsService, config as unknown as ConfigService,captures as unknown as AttendanceCaptureService);
+  return { service, state, query, execute, response, prisma, captures };
 }
 
 describe('Private evidence authorization transaction budget', () => {
@@ -93,14 +95,13 @@ describe('Completion upload side-effect boundary', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it('uploads attendance photos before lesson end through the same private immutable storage', async () => {
+  it('delegates fresh attendance photos to capture validation without marking evidence ready', async () => {
     const h = harness(); h.state.evidence.purpose = 'attendance'; h.state.lesson.ended = false;
-    const command = vi.spyOn(h.service, 'command').mockResolvedValue(h.response);
-    await h.service.upload(actor, lessonId, evidenceId, file);
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/object/lesson-evidence-private/'), expect.objectContaining({
-      method: 'POST', body: expect.any(Uint8Array),
-    }));
-    expect(command).toHaveBeenCalledWith(actor, lessonId, 'record', { operationId: evidenceId, evidenceId, sha256, size: file.buffer.length });
+    const command = vi.spyOn(h.service, 'command');
+    await h.service.upload(actor, lessonId, evidenceId, file, operationId);
+    expect(h.captures.upload).toHaveBeenCalledWith(actor, lessonId, evidenceId, file, operationId);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(command).not.toHaveBeenCalled();
   });
 
   it('uploads learner no-show photos after lesson end without requiring a tutor completion report', async () => {

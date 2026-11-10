@@ -35,7 +35,7 @@ export class TutorEvaluationService {
     return this.payments.run(() => this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
       const authorize = async () => {
-        await tx.$queryRaw`SELECT tnm_private.lesson_adjudication_access(${actor.userId}::uuid,${lessonId}::uuid,${action})`;
+        await tx.$queryRaw`SELECT tnm_private.lesson_adjudication_access(${actor.userId}::uuid,${lessonId}::uuid,${action})::text`;
       };
       const receiptInput = { ...input, lessonId, eventId };
       return withMutationReceipt(tx, { userId: actor.userId, kind: `lesson.${action}`, input: receiptInput }, authorize, async () => {

@@ -1,4 +1,4 @@
-import { BadRequestException,ConflictException,Injectable,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException,ConflictException,Injectable,Optional,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -7,6 +7,7 @@ import { PaymentsService } from '../payments/payments.service.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { dateRange,pageResult } from '../common/read-api.js';
 import { DisputesQueryDto } from './completion.dto.js';
+import { AttendanceCaptureService } from './attendance-capture.service.js';
 import { evidenceImage } from './evidence-image.js';
 type EvidenceRow={id:string;lesson_id:string;object_path:string;purpose:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
 export interface CompletionCommandResult {
@@ -17,9 +18,14 @@ export interface CompletionCommandResult {
 @Injectable()
 export class CompletionService {
  private readonly bucket='lesson-evidence-private';
- constructor(private readonly prisma:PrismaService,private readonly payments:PaymentsService,private readonly config:ConfigService){}
+ constructor(private readonly prisma:PrismaService,private readonly payments:PaymentsService,private readonly config:ConfigService,@Optional() private readonly attendance?:AttendanceCaptureService){}
  private bind(tx:Prisma.TransactionClient,actor:AuthPrincipal){return tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;}
  async command<T extends {operationId:string}>(actor:AuthPrincipal,id:string,action:string,input:T){
+  if(action==='attendance-upload-intent'||action==='attendance'){
+   this.payments.assertEnabled();
+   await this.payments.run(()=>this.prisma.$transaction(async tx=>{await this.bind(tx,actor);await this.assertFunded(tx,actor,id);}));
+   return action==='attendance-upload-intent'?this.attendanceService().intent(actor,id,input):this.attendanceService().submit(actor,id,input);
+  }
   this.payments.assertEnabled();
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{
    await this.bind(tx,actor);
@@ -119,10 +125,11 @@ export class CompletionService {
     headers,signal:AbortSignal.timeout(10000)});}catch{throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNCONFIRMED',message:'Evidence storage outcome is not confirmed; retry the same evidence'});}
   return response;
  }
- async upload(actor:AuthPrincipal,id:string,evidenceId:string,file?:{buffer:Buffer;mimetype:string}){
+ async upload(actor:AuthPrincipal,id:string,evidenceId:string,file?:{buffer:Buffer;mimetype:string},captureNonce?:string){
   if(!file)throw new BadRequestException('Image file required');
   const row=await this.evidence(actor,id,evidenceId);
   if(row.owner_user_id!==actor.userId)throw new NotFoundException('Evidence not found');
+  if(row.purpose==='attendance'){await this.assertUploadOpen(actor,id,row.purpose);return this.attendanceService().upload(actor,id,evidenceId,file,captureNonce);}
   if(file.mimetype!=='image/png')throw new BadRequestException({code:'INVALID_EVIDENCE_IMAGE',message:'PNG content type required'});
   if(row.status!=='ready')await this.assertUploadOpen(actor,id,row.purpose);
   const image=evidenceImage(file.buffer);
@@ -140,11 +147,13 @@ export class CompletionService {
   }
   return this.command(actor,id,'record',{operationId:evidenceId,evidenceId,sha256:image.sha256,size:image.size});
  }
- async signedEvidence(actor:AuthPrincipal,id:string,evidenceId:string){
+ async signedEvidence(actor:AuthPrincipal,id:string,evidenceId:string,variant:'original'|'watermark'='watermark'){
   this.payments.assertEnabled();
   const row=await this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);const [r]=await tx.$queryRaw<Array<{data:{object_path:string}}>>`
-    SELECT tnm_private.lesson_evidence_access(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid) AS data`;return r.data;
+   await this.bind(tx,actor);const [r]=await tx.$queryRaw<Array<{data:{object_path:string;watermark_object_path?:string|null}}>>`
+    SELECT tnm_private.lesson_evidence_access(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid) AS data`;
+    if(variant==='watermark'&&r.data.watermark_object_path)r.data.object_path=r.data.watermark_object_path;
+    return r.data;
   },{maxWait:5000,timeout:15000}));
   const response=await this.storage(`object/sign/${this.bucket}/${row.object_path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:60})});
   if(!response.ok)throw new ServiceUnavailableException({code:'EVIDENCE_STORAGE_UNAVAILABLE',message:'Evidence access is unavailable'});
@@ -152,6 +161,7 @@ export class CompletionService {
   if(!result||typeof result!=='object'||!('signedURL' in result)||typeof result.signedURL!=='string'||!result.signedURL.startsWith('/object/sign/'))throw new ServiceUnavailableException('Invalid evidence storage response');
   return {id:evidenceId,url:`${this.config.getOrThrow<string>('SUPABASE_URL')}/storage/v1${result.signedURL}`,expiresIn:60};
  }
+ private attendanceService(){if(!this.attendance)throw new ServiceUnavailableException('Attendance capture service is unavailable');return this.attendance;}
  async disputes(actor:AuthPrincipal,q:DisputesQueryDto){
   const range=dateRange(q);
   this.payments.assertEnabled();return this.payments.run(()=>this.prisma.$transaction(async tx=>{
