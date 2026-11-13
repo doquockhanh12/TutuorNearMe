@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppealsService } from '../src/appeals/appeals.service.js';
 import { MessagingService } from '../src/messaging/messaging.service.js';
 import { NotificationsService } from '../src/notifications/notifications.service.js';
-import { createReadTestApp, OTHER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 describe('Appeals private HTTP contract and mutation query validation (mocked business adapters)', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -26,7 +26,7 @@ describe('Appeals private HTTP contract and mutation query validation (mocked bu
       ['get', 'appeals', undefined], ['get', 'appeals/issues', undefined], ['get', `appeals/${OTHER_ID}`, undefined],
       ['post', 'appeals', input], ['post', `appeals/${OTHER_ID}/responses`, response],
     ] as const) {
-      const call = request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization', 'Bearer valid');
+      const call = request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
       const result = await (payload ? call.send(payload) : call);
       expect(result.status).toBe(method === 'get' ? 200 : 201);
       expect(result.headers['cache-control']).toBe('private, no-store');
@@ -36,7 +36,7 @@ describe('Appeals private HTTP contract and mutation query validation (mocked bu
   it('rejects client role, owner and outcome fields before appeal creation', async () => {
     const create = vi.spyOn(h.app.get(AppealsService), 'create');
     for (const extra of [{ appellantId: OTHER_ID }, { role: 'admin' }, { status: 'approved' }, { reviewedAt: new Date().toISOString() }]) {
-      await request(h.app.getHttpServer()).post('/api/appeals').set('Authorization', 'Bearer valid').send({ ...body(), ...extra }).expect(400);
+      await request(h.app.getHttpServer()).post('/api/appeals').set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send({ ...body(), ...extra }).expect(400);
     }
     expect(create).not.toHaveBeenCalled();
   });
@@ -45,9 +45,9 @@ describe('Appeals private HTTP contract and mutation query validation (mocked bu
     const send = vi.spyOn(h.app.get(MessagingService), 'send');
     const read = vi.spyOn(h.app.get(NotificationsService), 'markRead');
     await request(h.app.getHttpServer()).post(`/api/conversations/${OTHER_ID}/messages?senderId=${OTHER_ID}`)
-      .set('Authorization', 'Bearer valid').send({ operationId: randomUUID(), text: 'Private message' }).expect(400);
+      .set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send({ operationId: randomUUID(), text: 'Private message' }).expect(400);
     await request(h.app.getHttpServer()).patch(`/api/notifications/${OTHER_ID}/read?recipientId=${OTHER_ID}`)
-      .set('Authorization', 'Bearer valid').send({}).expect(400);
+      .set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send({}).expect(400);
     expect(send).not.toHaveBeenCalled(); expect(read).not.toHaveBeenCalled();
   });
 
@@ -55,9 +55,9 @@ describe('Appeals private HTTP contract and mutation query validation (mocked bu
     const service = h.app.get(AppealsService);
     const detail = vi.spyOn(service, 'detail'); const create = vi.spyOn(service, 'create'); const respond = vi.spyOn(service, 'respond');
     const { issueId: _issueId, reason: _reason, ...response } = body();
-    await request(h.app.getHttpServer()).get(`/api/appeals/${OTHER_ID}?accountId=${OTHER_ID}`).set('Authorization', 'Bearer valid').expect(400);
-    await request(h.app.getHttpServer()).post(`/api/appeals?accountId=${OTHER_ID}`).set('Authorization', 'Bearer valid').send(body()).expect(400);
-    await request(h.app.getHttpServer()).post(`/api/appeals/${OTHER_ID}/responses?accountId=${OTHER_ID}`).set('Authorization', 'Bearer valid').send(response).expect(400);
+    await request(h.app.getHttpServer()).get(`/api/appeals/${OTHER_ID}?accountId=${OTHER_ID}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).expect(400);
+    await request(h.app.getHttpServer()).post(`/api/appeals?accountId=${OTHER_ID}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(body()).expect(400);
+    await request(h.app.getHttpServer()).post(`/api/appeals/${OTHER_ID}/responses?accountId=${OTHER_ID}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(response).expect(400);
     expect(detail).not.toHaveBeenCalled(); expect(create).not.toHaveBeenCalled(); expect(respond).not.toHaveBeenCalled();
   });
 });

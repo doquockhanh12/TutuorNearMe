@@ -370,6 +370,7 @@ export function addResponseContracts(document) {
     }
     for(const [status,response] of Object.entries(operation.responses))if(/^2\d\d$/.test(status)) {
       if(status==='204'){delete response.content;response.description='No response body';continue;}
+      if(/^(?:Auth(?:Lifecycle)?Controller|SupabaseSmsHookController)_/.test(operationId)&&response.content?.['application/json']?.schema){response.description='Auth V5 source-contract response';continue;}
       const schema=responseNames.get(operationId);
       if(!schema&&operation.operationId!=='AppController_getHello')throw new Error(`Missing success response contract ${operation.operationId}`);
       response.description='Successful source-contract response';

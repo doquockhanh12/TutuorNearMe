@@ -1,4 +1,3 @@
-
 import {
   CanActivate,
   ExecutionContext,
@@ -7,21 +6,15 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import type {
-  AuthenticatedRequest,
-} from './supabase-auth.guard.js';
+import type { AuthenticatedRequest } from './supabase-auth.guard.js';
 import { CsrfService } from './csrf.service.js';
 import { applicationOrigin } from './auth-security.config.js';
 import { PROVIDER_WEBHOOK_KEY } from '../payments/sandbox-provider.js';
-import type {
-  CsrfBinding,
-} from './csrf.service.js';
+import { NATIVE_AUTH_KEY } from './native-auth.decorator.js';
+import { SIGNED_SMS_HOOK_KEY } from './otp/sms-hook-signature.js';
+import type { CsrfBinding } from './csrf.service.js';
 
-const SAFE_METHODS = new Set([
-  'GET',
-  'HEAD',
-  'OPTIONS',
-]);
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 @Injectable()
 export class CsrfGuard implements CanActivate {
@@ -34,22 +27,25 @@ export class CsrfGuard implements CanActivate {
     this.allowedOrigin = applicationOrigin(config);
   }
 
-  canActivate(
-    context: ExecutionContext,
-  ): boolean {
+  canActivate(context: ExecutionContext): boolean {
     if (context.getType() !== 'http') {
-      throw new ForbiddenException(
-        'Unsupported request context',
-      );
+      throw new ForbiddenException('Unsupported request context');
     }
 
-    const request = context
-      .switchToHttp()
-      .getRequest<AuthenticatedRequest>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
     const method = request.method.toUpperCase();
     // Only this decorated provider route uses a raw-body signature guard instead of cookie CSRF.
-    if(method==='POST'&&Reflect.getMetadata(PROVIDER_WEBHOOK_KEY,context.getHandler())===true)return true;
+    if (
+      method === 'POST' &&
+      Reflect.getMetadata(PROVIDER_WEBHOOK_KEY, context.getHandler()) === true
+    )
+      return true;
+    if (
+      method === 'POST' &&
+      Reflect.getMetadata(SIGNED_SMS_HOOK_KEY, context.getHandler()) === true
+    )
+      return true;
 
     // Safe HTTP methods do not require CSRF tokens.
     // Controllers must not mutate state through GET.
@@ -60,14 +56,22 @@ export class CsrfGuard implements CanActivate {
     const principal = request.auth ?? request.provisioningAuth;
     const origin = request.get('origin');
     const fetchSite = request.get('sec-fetch-site');
+    if (
+      Reflect.getMetadata(NATIVE_AUTH_KEY, context.getHandler()) === true &&
+      request.get('x-tnm-client') === 'native' &&
+      request.get('cookie') === undefined &&
+      origin === undefined &&
+      fetchSite === undefined &&
+      request.get('sec-fetch-mode') === undefined &&
+      request.get('sec-fetch-dest') === undefined
+    )
+      return true;
 
     // Reject explicitly cross-site requests.
     // Native applications normally do not send
     // browser Fetch Metadata headers.
     if (fetchSite === 'cross-site') {
-      throw new ForbiddenException(
-        'Cross-site request denied',
-      );
+      throw new ForbiddenException('Cross-site request denied');
     }
 
     /**
@@ -83,21 +87,14 @@ export class CsrfGuard implements CanActivate {
       // A Bearer-authenticated request must not
       // contain browser cookies.
       if (request.get('cookie') !== undefined) {
-        throw new ForbiddenException(
-          'Mixed authentication credentials',
-        );
+        throw new ForbiddenException('Mixed authentication credentials');
       }
 
       // Native clients may omit Origin.
       // If Origin is supplied, restrict it to
       // the trusted application origin.
-      if (
-        origin !== undefined &&
-        origin !== this.allowedOrigin
-      ) {
-        throw new ForbiddenException(
-          'Invalid request origin',
-        );
+      if (origin !== undefined && origin !== this.allowedOrigin) {
+        throw new ForbiddenException('Invalid request origin');
       }
 
       return true;
@@ -111,43 +108,25 @@ export class CsrfGuard implements CanActivate {
      * This branch also covers public endpoints
      * such as login, refresh and logout.
      */
-    if (
-      !origin ||
-      origin !== this.allowedOrigin
-    ) {
-      throw new ForbiddenException(
-        'Invalid request origin',
-      );
+    if (!origin || origin !== this.allowedOrigin) {
+      throw new ForbiddenException('Invalid request origin');
     }
 
-    const nonce =
-      request.cookies?.[
-        this.csrfService.cookieName
-      ];
+    const nonce = request.cookies?.[this.csrfService.cookieName];
 
-    const token =
-      request.get('x-csrf-token');
+    const token = request.get('x-csrf-token');
 
-    const binding: CsrfBinding =
-      principal
-        ? {
-            kind: 'authenticated',
-            sessionId: principal.sessionId,
-          }
-        : {
-            kind: 'anonymous',
-          };
+    const binding: CsrfBinding = principal
+      ? {
+          kind: 'authenticated',
+          sessionId: principal.sessionId,
+        }
+      : {
+          kind: 'anonymous',
+        };
 
-    if (
-      !this.csrfService.verify(
-        nonce,
-        token,
-        binding,
-      )
-    ) {
-      throw new ForbiddenException(
-        'Invalid CSRF token',
-      );
+    if (!this.csrfService.verify(nonce, token, binding)) {
+      throw new ForbiddenException('Invalid CSRF token');
     }
 
     return true;

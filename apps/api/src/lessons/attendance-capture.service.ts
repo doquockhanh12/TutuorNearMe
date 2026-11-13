@@ -1,3 +1,4 @@
+import { authRequestScope, lockScopedSession } from '../auth/auth-scope.js';
 import {
   BadRequestException,
   ConflictException,
@@ -100,11 +101,20 @@ export class AttendanceCaptureService
   private async run<T>(
     actor: string,
     work: (tx: Prisma.TransactionClient) => Promise<T>,
+    lesson?: string,
   ) {
     try {
       return await this.prisma.$transaction(
         async (tx) => {
           await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor},true)`;
+          if (lesson && authRequestScope.getStore()) {
+            // Attendance SQL locks Tutor and Learner in UUID order before the lesson row.
+            await tx.$queryRaw`SELECT u.id FROM public.users u WHERE u.id=${actor}::uuid OR u.id IN (
+              SELECT l.learner_id FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+              WHERE l.id=${lesson}::uuid AND t.user_id=${actor}::uuid
+            ) ORDER BY u.id FOR UPDATE OF u`;
+          }
+          await lockScopedSession(tx, actor);
           return work(tx);
         },
         { maxWait: 5000, timeout: 15000 },
@@ -219,6 +229,7 @@ export class AttendanceCaptureService
   ) {
     return this.run(actor, (tx) =>
       this.rpc(tx, actor, lesson, action, id, nonce, operation, body),
+      lesson,
     );
   }
   private async authorize(
@@ -278,6 +289,7 @@ export class AttendanceCaptureService
             true,
           ),
       ),
+      lesson,
     );
   }
   async gps(actor: AuthPrincipal, lesson: string, input: CaptureInput) {
@@ -306,6 +318,7 @@ export class AttendanceCaptureService
             ),
           ),
       ),
+      lesson,
     );
   }
   async status(
@@ -520,6 +533,7 @@ export class AttendanceCaptureService
               return completed.result;
             },
           ),
+          lesson,
         );
       });
     } catch (error) {

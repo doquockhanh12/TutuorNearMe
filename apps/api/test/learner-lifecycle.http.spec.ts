@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { ClassesService } from '../src/classes/classes.service.js';
 import { ClassesReadService } from '../src/classes/classes-read.service.js';
 import { SavedTutorsService } from '../src/learners/saved-tutors.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 describe('Learner/Tutor lifecycle HTTP contracts (boundary adapters; not production evidence)', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -28,7 +28,7 @@ describe('Learner/Tutor lifecycle HTTP contracts (boundary adapters; not product
   beforeEach(() => {
     vi.clearAllMocks(); Object.assign(h.identity, { role: 'learner', status: 'active', identity_verification_status: 'verified' });
   });
-  const send = (method: 'post' | 'patch' | 'put' | 'delete', path: string, body = {}) => request(h.app.getHttpServer())[method](path).set('Authorization', 'Bearer valid').send(body);
+  const send = (method: 'post' | 'patch' | 'put' | 'delete', path: string, body = {}) => request(h.app.getHttpServer())[method](path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(body);
   const transitions = [
     { role: 'learner', path: `/api/requests/${OTHER_ID}/cancel`, call: cancel, args: [USER_ID, 'learner', OTHER_ID] },
     { role: 'tutor', path: `/api/requests/${OTHER_ID}/reject`, call: cancel, args: [USER_ID, 'tutor', OTHER_ID] },
@@ -57,7 +57,7 @@ describe('Learner/Tutor lifecycle HTTP contracts (boundary adapters; not product
   });
   it.each(transitions)('$path retains cookie CSRF boundary', async item => {
     h.identity.role = item.role;
-    expect((await request(h.app.getHttpServer()).post(item.path).set('Cookie', 'tnm_access_dev=valid').set('Origin', 'http://localhost:5173').send({})).status).toBe(403);
+    expect((await request(h.app.getHttpServer()).post(item.path).set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS).set('Origin', 'http://localhost:5173').send({})).status).toBe(403);
     expect(item.call).not.toHaveBeenCalled();
   });
   it('text edit rejects immutable fee/slots, whitespace, unknown queries and empty update reaches service for rejection', async () => {
@@ -82,10 +82,10 @@ describe('Learner/Tutor lifecycle HTTP contracts (boundary adapters; not product
   });
   it('applicant reads validate pagination and reject cross-account filters', async () => {
     const path = `/api/classes/${OTHER_ID}/applications`;
-    expect((await request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid')).status).toBe(200);
+    expect((await request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS)).status).toBe(200);
     expect(apps).toHaveBeenCalledWith(expect.objectContaining({ userId: USER_ID }), expect.objectContaining({ limit: 20 }), OTHER_ID);
-    for (const query of ['limit=51', `learnerId=${TUTOR_ID}`]) expect((await request(h.app.getHttpServer()).get(`${path}?${query}`).set('Authorization', 'Bearer valid')).status).toBe(400);
-    h.identity.role = 'admin'; expect((await request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid')).status).toBe(403);
+    for (const query of ['limit=51', `learnerId=${TUTOR_ID}`]) expect((await request(h.app.getHttpServer()).get(`${path}?${query}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS)).status).toBe(400);
+    h.identity.role = 'admin'; expect((await request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS)).status).toBe(403);
   });
   it('application creation requires UUIDv4 operationId before service', async () => {
     h.identity.role = 'tutor';

@@ -5,6 +5,7 @@ import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { databaseErrorCode } from '../common/database-error.js';
+import { lockActiveActor } from '../common/active-actor.js';
 import { PageQueryDto,pageResult,dateRange } from '../common/read-api.js';
 import { FinanceQueryDto,ProviderEventDto } from './dto/payment.dto.js';
 import { payloadHash,providerKey,providerSignature,sandboxEnvironment,verifyProviderSignature } from './sandbox-provider.js';
@@ -51,14 +52,27 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
       throw error;
     }
   }
-  private async bind(tx:Prisma.TransactionClient,actor:AuthPrincipal){
+  private async bind(tx:Prisma.TransactionClient,actor:AuthPrincipal,action?:string,input?:object){
     await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+    if(action&&input){
+      const body=JSON.stringify(input);
+      // Existing finance procedures lock counterparties in UUID order before operations/accounts.
+      await tx.$queryRaw`SELECT u.id FROM public.users u WHERE u.id=${actor.userId}::uuid OR u.id IN (
+        SELECT o.owner_user_id FROM tnm_private.wallet_sandbox_operations o
+          WHERE o.id=(${body}::jsonb->>'id')::uuid AND (o.owner_user_id=${actor.userId}::uuid OR o.beneficiary_user_id=${actor.userId}::uuid)
+        UNION SELECT o.beneficiary_user_id FROM tnm_private.wallet_sandbox_operations o
+          WHERE o.id=(${body}::jsonb->>'id')::uuid AND (o.owner_user_id=${actor.userId}::uuid OR o.beneficiary_user_id=${actor.userId}::uuid)
+        UNION SELECT t.user_id FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+          WHERE ${action}='hold' AND l.id=(${body}::jsonb->>'lessonId')::uuid AND l.learner_id=${actor.userId}::uuid
+      ) ORDER BY u.id FOR UPDATE OF u`;
+    }
+    await lockActiveActor(tx,actor);
   }
   async command<T extends {operationId:string}>(actor:AuthPrincipal,action:string,input:T){
     this.assertEnabled();
     if(action==='settle')throw new ForbiddenException({code:'LEARNER_CONFIRMATION_REQUIRED',message:'Settlement requires a verified learner confirmation or dispute decision'});
     return this.run(()=>this.prisma.$transaction(async tx=>{
-      await this.bind(tx,actor);
+      await this.bind(tx,actor,action,input);
       return withMutationReceipt(tx,{userId:actor.userId,kind:`sandbox.finance.${action}`,input},
         async()=>{await tx.$queryRaw`SELECT tnm_private.wallet_sandbox_authorize(${actor.userId}::uuid)::text`;},async()=>{
           const [row]=await tx.$queryRaw<Array<{data:SandboxOperation}>>`

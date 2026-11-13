@@ -1,3 +1,4 @@
+import { lockScopedSession } from '../auth/auth-scope.js';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger, NotFoundException, ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { databaseErrorCode } from '../common/database-error.js';
@@ -45,6 +46,7 @@ export class TutorDocumentsService extends PrivateUploadStorage implements OnMod
     try {
       return await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
+        await lockScopedSession(tx, userId);
         return work(tx);
       }, { maxWait: 3000, timeout: 15000 });
     } catch (error) {

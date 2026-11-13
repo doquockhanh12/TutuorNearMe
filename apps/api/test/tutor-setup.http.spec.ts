@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { TutorsService } from '../src/tutors/tutors.service.js';
-import { createReadTestApp, OTHER_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 describe('existing Tutor profile setup HTTP contract', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -14,7 +14,7 @@ describe('existing Tutor profile setup HTTP contract', () => {
     vi.clearAllMocks(); Object.assign(h.identity, { role: 'tutor', status: 'active', identity_verification_status: 'unverified' });
   });
   afterAll(async () => { await h.app.close(); vi.restoreAllMocks(); });
-  const patch = (body: object, token = 'valid') => request(h.app.getHttpServer()).patch('/api/tutors/me/profile').set('Authorization', `Bearer ${token}`).send(body);
+  const patch = (body: object, token = 'valid') => request(h.app.getHttpServer()).patch('/api/tutors/me/profile').set('Authorization', `Bearer ${token}`).set(READ_CONTEXT_HEADERS).send(body);
 
   it('passes only validated setup fields and authoritative caller ID before KYC', async () => {
     const body = { formats: ['online'], educationLevelIds: [OTHER_ID], experienceMonths: 24 };
@@ -32,7 +32,7 @@ describe('existing Tutor profile setup HTTP contract', () => {
   it('denies invalid sessions, cross-role callers and restricted accounts', async () => {
     await patch({ formats: ['online'] }, 'invalid').expect(401);
     h.identity.role = 'learner'; await patch({ formats: ['online'] }).expect(403);
-    Object.assign(h.identity, { role: 'tutor', status: 'suspended' }); await patch({ formats: ['online'] }).expect(403);
+    Object.assign(h.identity, { role: 'tutor', status: 'suspended' }); await patch({ formats: ['online'] }).expect(401);
     expect(update).not.toHaveBeenCalled();
   });
 });

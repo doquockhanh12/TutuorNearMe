@@ -3,7 +3,7 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { CsrfService } from '../src/auth/csrf.service.js';
 import { TutorDocumentsService, type TutorDocument, type TutorDocumentDeletion } from '../src/tutors/tutor-documents.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 const DOCUMENT_ID = '44444444-4444-4444-8444-444444444444';
 const OPERATION_ID = '55555555-5555-4555-8555-555555555555';
@@ -49,7 +49,7 @@ describe('Tutor credential HTTP contract (service adapter mocked)', () => {
 
   const auth = (r: request.Test) => {
     const csrf = h.app.get(CsrfService).issue({ kind: 'authenticated', sessionId: TUTOR_ID });
-    return r.set('Cookie', `tnm_access_dev=valid; tnm_csrf_dev=${csrf.nonce}`)
+    return r.set('Cookie', `tnm_access_dev=valid; tnm_csrf_dev=${csrf.nonce}`).set(READ_CONTEXT_HEADERS)
       .set('Origin', 'http://localhost:5173').set('X-CSRF-Token', csrf.token);
   };
   const uploadBody = (overrides: Record<string, unknown> = {}) => ({
@@ -135,7 +135,7 @@ describe('Tutor credential HTTP contract (service adapter mocked)', () => {
     h.identity.role = 'learner';
     await auth(request(h.app.getHttpServer()).get(ENDPOINT)).expect(403);
     Object.assign(h.identity, { role: 'tutor', status: 'suspended' });
-    await auth(request(h.app.getHttpServer()).post(`${ENDPOINT}/upload-intents`).send(uploadBody())).expect(403);
+    await auth(request(h.app.getHttpServer()).post(`${ENDPOINT}/upload-intents`).send(uploadBody())).expect(401);
     expect(list).not.toHaveBeenCalled();
     expect(createUploadIntent).not.toHaveBeenCalled();
   });

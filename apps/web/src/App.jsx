@@ -35,6 +35,9 @@ import { TutorWorkspaceProvider } from './features/tutor/TutorWorkspaceState.jsx
 import { DemoDomainProvider } from './features/domain/DemoDomainContext.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
+import AuthCallbackPage from './features/auth/AuthCallbackPage.jsx';
+import OnboardingPage from './features/auth/OnboardingPage.jsx';
+import AccountSecurityPage from './features/auth/AccountSecurityPage.jsx';
 import AdminApiWorkspace from './features/admin/AdminApiWorkspace.jsx';
 import { isApiMode } from './api/mode.js';
 import RegistrationPage from './features/auth/RegistrationPage.jsx';
@@ -67,6 +70,9 @@ export default function App() {
         <Route path="/super-admin/settings" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="settings" /></Protected>} />
         <Route path="/super-admin/logs" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="logs" /></Protected>} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route path="/auth/onboarding" element={<OnboardingPage />} />
+        <Route path="/account/security" element={<Protected><AccountSecurityPage /></Protected>} />
         <Route path="*" element={<Navigate to="/super-admin" replace />} />
       </Routes>
     </DemoDomainProvider>
@@ -78,6 +84,7 @@ export default function App() {
         <Route path="/help" element={<HelpCenterPage />} />
         <Route path="/safety/trip" element={<TutorTripPage />} />
         <Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/register" element={<RegistrationPage />} /><Route path="/tutor/register" element={<TutorRegisterRedirect />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} /><Route path="/auth/onboarding" element={<OnboardingPage />} /><Route path="/account/security" element={<Protected><AccountSecurityPage /></Protected>} />
         <Route path="/learner/search" element={<Protected role="learner"><LearnerSearch /></Protected>} />
         <Route path="/learner/map" element={<Protected role="learner"><LearnerMapPage /></Protected>} />
         <Route path="/learner/dashboard" element={<Protected role="learner"><LearnerDashboard /></Protected>} />

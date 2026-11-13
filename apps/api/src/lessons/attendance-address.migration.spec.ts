@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 
 describe('Existing private address owner trigger regression', () => {
+  let db:PGlite;
+  beforeAll(async()=>{
+    db=new PGlite();
+    // Initialize the embedded PostgreSQL engine in setup, outside the assertion deadline.
+    await db.exec('SELECT 1');
+  },60000);
   it('uses the correct record field for every table and still denies another owner', async () => {
-    const db = new PGlite();
     try {
       await db.exec(`CREATE TABLE public.user_addresses(id uuid,user_id uuid);
         CREATE TABLE public.class_posts(address_id uuid,learner_id uuid);

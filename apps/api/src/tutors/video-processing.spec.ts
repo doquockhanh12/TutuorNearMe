@@ -39,12 +39,14 @@ describe('Durable video processing HTTP boundary', () => {
   });
   it('shares one bounded confirmation wait for simultaneous same-operation retries', async () => {
     let release!: (rows: unknown) => void;
-    queryResult.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    let started!: () => void;
+    const claimed = new Promise<void>(resolve => { started = resolve; });
+    queryResult.mockImplementationOnce(() => new Promise(resolve => { release = resolve; started(); }));
     const worker = service();
     const first = worker.enqueueAndWait('user', 'video', 'operation', 0);
     const second = worker.enqueueAndWait('user', 'video', 'operation', 0);
     expect(first).toBe(second);
-    await Promise.resolve();
+    await claimed;
     release([{ data: { state: 'succeeded', result: { id: 'video', status: 'pending_review' } } }]);
     await expect(first).resolves.toMatchObject({ id: 'video' });
     expect(transaction).toHaveBeenCalledTimes(1);

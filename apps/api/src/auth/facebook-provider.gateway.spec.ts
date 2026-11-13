@@ -20,7 +20,7 @@ function setup() {
     user: {
       id: uid,
       identities: [
-        { provider: 'facebook', id: '87654321', identity_id: identityId },
+        { provider: 'facebook', id: '87654321', identity_id: identityId, user_id: uid },
       ],
     },
   };

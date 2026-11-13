@@ -85,6 +85,7 @@ export default function TutorHeader({ onOpen }) {
           </NavLink>
 
           <NotificationBell />
+          {isApiMode() && <Link to="/account/security" className="tutor-stitch-post-link">Bảo mật</Link>}
 
           <Link to="/tutor/profile" className="tutor-stitch-profile-link" title="Quản lý hồ sơ gia sư">
             <div className="tutor-stitch-avatar">

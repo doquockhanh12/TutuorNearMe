@@ -8,7 +8,7 @@ import { AppModule } from '../src/app.module.js';
 import { IS_PUBLIC_KEY } from '../src/auth/public.decorator.js';
 import { IS_PROVISIONING_KEY } from '../src/auth/provisioning/provisioning.decorator.js';
 import { ROLES_KEY } from '../src/auth/roles.decorator.js';
-import { createReadTestApp, OTHER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 // Discover mounted controllers, including nested modules; no generated-report dependency.
 const modules = new Set<Function>();
@@ -47,25 +47,25 @@ describe('Mounted non-identity endpoint authentication boundaries (real guards, 
       return request(h.app.getHttpServer())[route.method](route.path);
     };
     await call().expect(401);
-    await call().set('Authorization', 'Bearer invalid').expect(401);
+    await call().set('Authorization', 'Bearer invalid').set(READ_CONTEXT_HEADERS).expect(401);
     h.db.sessions.findUnique.mockResolvedValueOnce(null);
-    await call().set('Authorization', 'Bearer valid').expect(401);
+    await call().set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).expect(401);
     h.db.sessions.findUnique.mockResolvedValueOnce({ user_id: OTHER_ID, not_after: new Date(0) });
-    await call().set('Authorization', 'Bearer valid').expect(401);
+    await call().set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).expect(401);
     h.db.sessions.findUnique.mockResolvedValueOnce({ user_id: '44444444-4444-4444-8444-444444444444', not_after: null });
-    await call().set('Authorization', 'Bearer valid').expect(401);
+    await call().set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).expect(401);
     h.identity.status = 'suspended';
-    await call().set('Authorization', 'Bearer valid').expect(403);
+    await call().set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).expect(401);
     h.identity.status = 'active';
     if (route.roles) {
       for (const role of ['learner', 'tutor', 'admin', 'super_admin'].filter(role => !route.roles!.includes(role))) {
         h.identity.role = role;
-        await call().set('Authorization', 'Bearer valid').expect(403);
+        await call().set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).expect(403);
       }
     }
     if (route.method !== 'get') {
       h.identity.role = route.roles?.[0] ?? 'learner';
-      await call().set('Cookie', 'tnm_access_dev=valid').set('Origin', 'http://localhost:5173').send({}).expect(403);
+      await call().set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS).set('Origin', 'http://localhost:5173').send({}).expect(403);
     }
     expect(h.db.$queryRaw).not.toHaveBeenCalled();
     expect(h.db.$executeRaw).not.toHaveBeenCalled();

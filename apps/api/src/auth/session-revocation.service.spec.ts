@@ -26,7 +26,7 @@ describe('SessionValidityService restricted authoritative session access', () =>
   it('stays staged until admission is explicitly ready', async () => {
     const { service, prisma } = setup();
     expect(service.registryEnforced).toBe(false);
-    await service.assertSession(identity);
+    await service.assertActiveSession(identity);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
     expect(prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('auth02_session_lookup');
   });
@@ -40,7 +40,7 @@ describe('SessionValidityService restricted authoritative session access', () =>
   it('enforced path requires registry validation without admitting a session', async () => {
     const { service, prisma } = setup({ AUTH_SESSION_REGISTRY_MODE: 'enforced', AUTH_SESSION_ADMISSION_READY: 'true' });
     prisma.$queryRaw.mockReset().mockResolvedValueOnce([authoritative]).mockResolvedValueOnce([]);
-    await expect(service.assertSession(identity)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.assertRegisteredSession(identity)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
   });
 

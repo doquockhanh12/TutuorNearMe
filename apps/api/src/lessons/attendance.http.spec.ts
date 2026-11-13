@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import { createReadTestApp, OTHER_ID } from '../../test/read-test-app.js';
+import { createReadTestApp, OTHER_ID , READ_CONTEXT_HEADERS} from '../../test/read-test-app.js';
 import { CompletionService } from './completion.service.js';
 
 // HTTP contracts use adapter doubles; authoritative ownership and evidence checks live in the DB RPC.
@@ -11,7 +11,7 @@ describe('Private attendance HTTP admission', () => {
   let command: MockInstance<CompletionService['command']>;
   const body = () => ({ operationId: randomUUID(), captureId: randomUUID(), captureNonce: randomUUID() });
   const post = (input: object, path = `lessons/${OTHER_ID}/attendance`) =>
-    request(h.app.getHttpServer()).post(`/api/${path}`).set('Authorization', 'Bearer valid').send(input);
+    request(h.app.getHttpServer()).post(`/api/${path}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(input);
 
   beforeAll(async () => {
     h = await createReadTestApp();

@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
+import { lockActiveActor } from '../common/active-actor.js';
 import { dateRange,pageResult } from '../common/read-api.js';
 import { DisputesQueryDto } from './completion.dto.js';
 import { AttendanceCaptureService } from './attendance-capture.service.js';
@@ -19,16 +20,29 @@ export interface CompletionCommandResult {
 export class CompletionService {
  private readonly bucket='lesson-evidence-private';
  constructor(private readonly prisma:PrismaService,private readonly payments:PaymentsService,private readonly config:ConfigService,@Optional() private readonly attendance?:AttendanceCaptureService){}
- private bind(tx:Prisma.TransactionClient,actor:AuthPrincipal){return tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;}
+ private async bind(tx:Prisma.TransactionClient,actor:AuthPrincipal,lessonId?:string){
+  await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+  if(lessonId){
+   // Match the workflow's complete participant lock order; never lock the Tutor before the Learner.
+   await tx.$queryRaw`SELECT u.id FROM public.users u WHERE u.id=${actor.userId}::uuid OR u.id IN (
+    SELECT l.learner_id FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+      WHERE l.id=${lessonId}::uuid AND (l.learner_id=${actor.userId}::uuid OR t.user_id=${actor.userId}::uuid OR ${actor.role}='admin')
+    UNION
+    SELECT t.user_id FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+      WHERE l.id=${lessonId}::uuid AND (l.learner_id=${actor.userId}::uuid OR t.user_id=${actor.userId}::uuid OR ${actor.role}='admin')
+   ) ORDER BY u.id FOR UPDATE OF u`;
+  }
+  await lockActiveActor(tx,actor);
+ }
  async command<T extends {operationId:string}>(actor:AuthPrincipal,id:string,action:string,input:T){
   if(action==='attendance-upload-intent'||action==='attendance'){
    this.payments.assertEnabled();
-   await this.payments.run(()=>this.prisma.$transaction(async tx=>{await this.bind(tx,actor);await this.assertFunded(tx,actor,id);}));
+   await this.payments.run(()=>this.prisma.$transaction(async tx=>{await this.bind(tx,actor,id);await this.assertFunded(tx,actor,id);}));
    return action==='attendance-upload-intent'?this.attendanceService().intent(actor,id,input):this.attendanceService().submit(actor,id,input);
   }
   this.payments.assertEnabled();
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);
+   await this.bind(tx,actor,id);
    // Fail closed on an older database that would settle immediately at review.
    await tx.$queryRaw`SELECT tnm_private.lesson_financial_window(${actor.userId}::uuid,${id}::uuid)`;
    const authorize=async()=>{const [r]=await tx.$queryRaw<Array<{allowed:boolean}>>`SELECT tnm_private.lesson_workflow_access(${actor.userId}::uuid,${id}::uuid) AS allowed`;if(!r?.allowed)throw new NotFoundException('Lesson not found');};
@@ -49,7 +63,7 @@ export class CompletionService {
  async completion(actor:AuthPrincipal,id:string){
   this.payments.assertEnabled();
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);
+   await this.bind(tx,actor,id);
    const [access]=await tx.$queryRaw<Array<{allowed:boolean}>>`SELECT tnm_private.lesson_workflow_access(${actor.userId}::uuid,${id}::uuid) AS allowed`;
    if(!access?.allowed)throw new NotFoundException('Lesson not found');
    const [c]=await tx.$queryRaw<Array<{status:string;report:string;submitted_at:Date}>>`SELECT status,report,submitted_at FROM tnm_private.lesson_completions WHERE lesson_id=${id}::uuid`;
@@ -69,7 +83,7 @@ export class CompletionService {
  }
  private async evidence(actor:AuthPrincipal,id:string,evidenceId:string){
   return this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);const [row]=await tx.$queryRaw<EvidenceRow[]>`SELECT id,lesson_id,object_path,purpose,status,owner_user_id,sha256,size_bytes,mime_type,uploaded_at FROM tnm_private.lesson_evidence WHERE id=${evidenceId}::uuid AND lesson_id=${id}::uuid`;
+   await this.bind(tx,actor,id);const [row]=await tx.$queryRaw<EvidenceRow[]>`SELECT id,lesson_id,object_path,purpose,status,owner_user_id,sha256,size_bytes,mime_type,uploaded_at FROM tnm_private.lesson_evidence WHERE id=${evidenceId}::uuid AND lesson_id=${id}::uuid`;
    if(!row)throw new NotFoundException('Evidence not found');return row;
   }));
  }
@@ -90,7 +104,7 @@ export class CompletionService {
  private async assertUploadOpen(actor:AuthPrincipal,id:string,purpose:string){
   if(actor.role!=='tutor'&&actor.role!=='learner')throw new NotFoundException('Evidence not found');
   await this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);
+   await this.bind(tx,actor,id);
    // Recheck current eligibility before crossing the privileged Storage boundary.
    await tx.$queryRaw`SELECT tnm_private.wallet_sandbox_authorize(${actor.userId}::uuid)::text`;
    const [lesson]=await tx.$queryRaw<Array<{ended:boolean;status:string;format:string;completion_status:string|null}>>`
@@ -150,7 +164,7 @@ export class CompletionService {
  async signedEvidence(actor:AuthPrincipal,id:string,evidenceId:string,variant:'original'|'watermark'='watermark'){
   this.payments.assertEnabled();
   const row=await this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor);const [r]=await tx.$queryRaw<Array<{data:{object_path:string;watermark_object_path?:string|null}}>>`
+   await this.bind(tx,actor,id);const [r]=await tx.$queryRaw<Array<{data:{object_path:string;watermark_object_path?:string|null}}>>`
     SELECT tnm_private.lesson_evidence_access(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid) AS data`;
     if(variant==='watermark'&&r.data.watermark_object_path)r.data.object_path=r.data.watermark_object_path;
     return r.data;

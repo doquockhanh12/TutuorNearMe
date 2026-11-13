@@ -112,4 +112,14 @@ describe('Express forwarding boundary and canonical CORS', () => {
     expect(response.headers['access-control-allow-origin']).toBe('https://app.example.test');
     expect(response.headers['access-control-allow-credentials']).toBe('true');
   });
+
+  it('allows the two V5 account context headers without allowing a browser to claim native transport', async () => {
+    const server = await probe(config({ FRONTEND_URL: 'http://127.0.0.1:5173' }));
+    const response = await server.options('/probe').set('Origin', 'http://127.0.0.1:5173')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'x-account-id,x-account-context,x-csrf-token').expect(204);
+    const allowed = String(response.headers['access-control-allow-headers']).toLowerCase().split(',');
+    expect(allowed).toContain('x-account-id'); expect(allowed).toContain('x-account-context');
+    expect(allowed).not.toContain('x-tnm-client');
+  });
 });

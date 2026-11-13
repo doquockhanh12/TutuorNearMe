@@ -1,11 +1,11 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReadTestApp, OTHER_ID, USER_ID, TUTOR_ID, project } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, USER_ID, TUTOR_ID, project , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 let h: Awaited<ReturnType<typeof createReadTestApp>>;
 beforeEach(async () => { h = await createReadTestApp(); });
 afterEach(async () => { await h.app.close(); });
-const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cookie', 'tnm_access_dev=valid');
+const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS);
 
 describe('Batch C wallet/notifications HTTP (real guards/services; DB mocked)', () => {
   it.each(['/api/wallet/me', '/api/wallet/me/transactions', '/api/notifications'])('%s requires authentication', async (path) => {

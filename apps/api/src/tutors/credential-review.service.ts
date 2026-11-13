@@ -1,3 +1,4 @@
+import { lockScopedSession } from '../auth/auth-scope.js';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { databaseErrorCode } from '../common/database-error.js';
@@ -23,6 +24,7 @@ export class CredentialReviewService extends PrivateUploadStorage {
     try {
       return await this.prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor},true)`;
+        await lockScopedSession(tx, actor);
         return work(tx);
       }, { maxWait: 3000, timeout: 15000 });
     } catch (error) {

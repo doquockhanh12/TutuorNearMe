@@ -24,7 +24,7 @@ export function applicationCorsOptions(config: ConfigService): CorsOptions {
     origin: applicationOrigin(config),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization', 'Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization', 'Idempotency-Key', 'X-Account-Id', 'X-Account-Context'],
     exposedHeaders: ['X-Request-Id'],
   };
 }

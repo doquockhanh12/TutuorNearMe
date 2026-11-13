@@ -1,11 +1,11 @@
 
 /**
  * TutorNearMe native client -> NestJS API.
- * Supabase Auth supplies credentials. NestJS remains authoritative for
+ * Account-bound Auth V5 credentials. NestJS remains authoritative for
  * user status, roles, KYC, and all business mutations.
  * No token logging, cookie transport, or implicit request retry.
  */
-import { supabase } from '../auth/supabaseClient.js';
+import { accountSession, requestSession } from '../auth/accountSession.js';
 
 const rawBaseUrl = process.env.EXPO_PUBLIC_API_URL;
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -58,18 +58,22 @@ function apiOrigin() {
 const BASE_URL = apiOrigin();
 
 /** SDK requests may carry the user JWT only to this application's authenticated gateway. */
-export async function getAuthHeaders(targetUrl = BASE_URL) {
+export async function getAuthHeaders(targetUrl = BASE_URL, capturedSession) {
   let target;
   try { target = new URL(targetUrl); } catch { throw new ApiError('KYC_MOBILE_GATEWAY_NOT_CONFIGURED', 'Cổng xác minh chưa được cấu hình.'); }
   if (target.origin !== BASE_URL || target.username || target.password || target.search || target.hash) {
     throw new ApiError('KYC_MOBILE_GATEWAY_NOT_CONFIGURED', 'Cổng xác minh phải thuộc cùng máy chủ ứng dụng.');
   }
-  const { data, error } = await supabase.auth.getSession();
-  if (error) throw new ApiError('AUTH_SESSION_ERROR', 'Không thể khôi phục phiên đăng nhập.');
-  const token = data.session?.access_token;
+  const captured = capturedSession ?? await requestSession();
+  const token = captured.session?.tokens?.accessToken;
   if (typeof token !== 'string' || !token) throw new ApiError('AUTH_REQUIRED', 'Bạn cần đăng nhập để tiếp tục.', 401);
-  return { Authorization: `Bearer ${token}` };
+  if (!accountSession.isCurrent(captured.generation)) throw new ApiError('AUTH_ACCOUNT_CONTEXT_CHANGED', 'Tài khoản đang hoạt động đã thay đổi.', 409);
+  return { Authorization: `Bearer ${token}`, 'X-Account-Id': captured.session.context.accountId,
+    'X-Account-Context': captured.session.context.context };
 }
+
+const publicAuthPath = /^\/api\/auth\/(?:login|refresh|signup(?:\/(?:verify|phone|complete))?|password\/(?:forgot|reset)|providers\/(?:google|facebook)\/start|providers\/callback|account\/select|primary\/verify)$/;
+const publicFlowPath = /^\/api\/auth\/flows\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
 function validatePath(path) {
   if (
@@ -136,8 +140,8 @@ function safeErrorCode(payload, fallback) {
  * Send an authenticated request to NestJS.
  *
  * No automatic 401 replay, including GET, because auth may have changed.
- * Supabase's getSession() will normally refresh an expired access token;
- * the server independently validates every supplied JWT.
+ * Refresh is serialized through the account coordinator before capture. Never
+ * replay a request under another account, including a late GET response.
  *
  * `json` is for JSON-serializable request bodies, not document uploads.
  */
@@ -148,6 +152,10 @@ export async function apiRequest(path, options = {}) {
     json,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     signal,
+    authentication = 'session',
+    sessionSnapshot,
+    allowTransition = false,
+    flowProof,
   } = options;
 
   if (
@@ -166,7 +174,7 @@ export async function apiRequest(path, options = {}) {
 
   if (
     json !== undefined &&
-    (method === 'GET' || method === 'DELETE')
+    method === 'GET'
   ) {
     throw new TypeError(
       'Request body not supported for this method',
@@ -175,7 +183,14 @@ export async function apiRequest(path, options = {}) {
 
   const url = endpoint(path, query);
 
-  const authHeaders = await getAuthHeaders();
+  const flowRequest = method === 'GET' && publicFlowPath.test(path) && typeof flowProof === 'string' && /^[A-Za-z0-9_-]{43}$/.test(flowProof);
+  if (flowProof !== undefined && !flowRequest) throw new TypeError('Flow proof is restricted to an exact flow-status request');
+  if (!['none','session'].includes(authentication) || (authentication === 'none' && !publicAuthPath.test(path) && !flowRequest)) {
+    throw new TypeError('Anonymous transport is restricted to explicit Auth endpoints');
+  }
+  const captured = sessionSnapshot ?? (authentication === 'session' ? await requestSession() : await accountSession.snapshot({ allowTransition }));
+  if (!accountSession.isCurrent(captured.generation)) throw new ApiError('AUTH_ACCOUNT_CONTEXT_CHANGED', 'Tài khoản đang hoạt động đã thay đổi.', 409);
+  const authHeaders = authentication === 'session' ? await getAuthHeaders(BASE_URL, captured) : {};
 
   const controller = new AbortController();
   const timer = setTimeout(
@@ -203,6 +218,8 @@ export async function apiRequest(path, options = {}) {
       method,
       headers: {
         Accept: 'application/json',
+        'X-TNM-Client': 'native',
+        ...(flowRequest ? { 'X-Auth-Flow-Nonce': flowProof } : {}),
         ...authHeaders,
         ...(json !== undefined
           ? { 'Content-Type': 'application/json' }
@@ -217,6 +234,7 @@ export async function apiRequest(path, options = {}) {
       signal: controller.signal,
     });
 
+    if (!accountSession.isCurrent(captured.generation)) throw new ApiError('AUTH_ACCOUNT_CONTEXT_CHANGED', 'Phản hồi thuộc phiên tài khoản cũ.', 409);
     // Avoid parsing arbitrary non-JSON responses as business data.
     const contentType =
       response.headers.get('content-type') || '';
@@ -257,6 +275,8 @@ export async function apiRequest(path, options = {}) {
       );
     }
 
+    if (!accountSession.isCurrent(captured.generation)) throw new ApiError('AUTH_ACCOUNT_CONTEXT_CHANGED', 'Phản hồi thuộc phiên tài khoản cũ.', 409);
+
     if (!response.ok) {
       const fallback =
         response.status === 401
@@ -277,7 +297,7 @@ export async function apiRequest(path, options = {}) {
               ? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau.'
               : 'Yêu cầu không thành công. Vui lòng thử lại sau.';
 
-      throw new ApiError(
+      const failure = new ApiError(
         safeErrorCode(payload, fallback),
         message,
         response.status,
@@ -292,6 +312,11 @@ export async function apiRequest(path, options = {}) {
             }))].slice(0, 8) : [],
         },
       );
+      if (response.status === 401 && authentication === 'session' && accountSession.isCurrent(captured.generation)) {
+        try { await accountSession.clear(captured.generation); }
+        catch { throw new ApiError('AUTH_STORAGE_UNAVAILABLE', 'Không thể xóa an toàn phiên trên thiết bị.', 503); }
+      }
+      throw failure;
     }
 
     return payload;

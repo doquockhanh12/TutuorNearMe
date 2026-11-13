@@ -4,14 +4,14 @@ import { afterAll,beforeAll,beforeEach,describe,expect,it,vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { getStorageToken,ThrottlerStorageService } from '@nestjs/throttler';
 import { CompletionService } from '../src/lessons/completion.service.js';
-import { createReadTestApp,OTHER_ID } from './read-test-app.js';
+import { createReadTestApp,OTHER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 describe('Completion, dispute and earnings HTTP boundary contracts',()=>{
  let h:Awaited<ReturnType<typeof createReadTestApp>>;
  const command=vi.fn().mockRejectedValue(new NotFoundException());
  beforeAll(async()=>{h=await createReadTestApp();vi.spyOn(h.app.get(CompletionService),'command').mockImplementation(command);});
  afterAll(async()=>{vi.restoreAllMocks();await h?.app.close();});
  beforeEach(()=>{h.identity.role='learner';h.identity.identity_verification_status='verified';h.identity.status='active';vi.clearAllMocks();h.app.get<ThrottlerStorageService>(getStorageToken()).onApplicationShutdown();});
- const post=(path:string,body:object)=>request(h.app.getHttpServer()).post(`/api/${path}`).set('Authorization','Bearer valid').send(body);
+ const post=(path:string,body:object)=>request(h.app.getHttpServer()).post(`/api/${path}`).set('Authorization','Bearer valid').set(READ_CONTEXT_HEADERS).send(body);
  it.each(['learner','tutor','super_admin'])('does not imply adjudication permission for %s',async role=>{h.identity.role=role;await post(`admin/finance/disputes/${OTHER_ID}/resolve`,{operationId:randomUUID(),outcome:'release',reason:'A complete but unauthorized decision'}).expect(403);expect(command).not.toHaveBeenCalled();});
  it.each([
   {},{operationId:randomUUID(),report:'A detailed lesson report for validation',evidenceIds:[]},

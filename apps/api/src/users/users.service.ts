@@ -34,11 +34,13 @@ export class UsersService {
     return profile;
   }
 
-  async findByAuthUserId(
+  async findAccountByAuthUserId(
+    accountId: string,
     authUserId: string,
   ): Promise<AuthUserRecord | null> {
-    return this.prisma.public_users.findUnique({
+    return this.prisma.public_users.findFirst({
       where: {
+        id: accountId,
         auth_user_id: authUserId,
       },
       select: {

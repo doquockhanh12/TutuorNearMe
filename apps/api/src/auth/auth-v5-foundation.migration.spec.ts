@@ -2,13 +2,6 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
-import { ConfigService } from '@nestjs/config';
-import {
-  AccountSessionService,
-  type AccountSessionResult,
-} from './account-session.service.js';
-import { hashAccountPassword } from './account-password.js';
-import type { PrismaService } from '../prisma/prisma.service.js';
 
 const migration = readFileSync(
   new URL(
@@ -366,21 +359,17 @@ describe('Auth V5 foundation on embedded PostgreSQL (not Cloud E2E)', () => {
         cipher,
       ]),
     ).rejects.toMatchObject({ code: 'TA409' });
-    await expect(
-      rpc('auth_v5_session_refresh', [
-        session.sessionId,
-        op,
-        next,
-        digest(),
-        cipher,
-      ]),
-    ).rejects.toMatchObject({ code: 'TA409' });
+    expect(await rpc('auth_v5_session_refresh', [session.sessionId,op,next,digest(),cipher]))
+      .toEqual({replayed:true,ciphertext:cipher});
+    await expect(rpc('auth_v5_session_refresh',[session.sessionId,op,digest(),digest(),cipher])).rejects.toMatchObject({code:'TA409'});
     expect(
       await query(
         'SELECT refresh_revision FROM tnm_private.account_session_contexts WHERE session_id=$1',
         [session.sessionId],
       ),
     ).toEqual([{ refresh_revision: 1 }]);
+    await rpc('auth_v5_session_refresh',[session.sessionId,randomUUID(),next,digest(),'c'.repeat(80)]);
+    await expect(rpc('auth_v5_session_refresh',[session.sessionId,op,next,digest(),cipher])).rejects.toMatchObject({code:'TA409'});
   });
   it('rolls refresh back when receipt persistence fails', async () => {
     const a = await account(),
@@ -502,106 +491,6 @@ describe('Auth V5 foundation on embedded PostgreSQL (not Cloud E2E)', () => {
     expect(await lookup(target)).toHaveLength(1);
     expect(await lookup(otherDevice.sessionId)).toHaveLength(1);
   });
-  it('runs the password service against SQL RPCs: role-password isolation, context, refresh, switch and revocation', async () => {
-    const a = await account(),
-      sibling = await account('tutor', a.uid);
-    const tutorPassword = 'Tutor riêng 123!',
-      learnerPassword = 'Learner riêng 456!';
-    await db.query(
-      'UPDATE tnm_private.account_auth_state SET password_record=$1,credential_revision=credential_revision+1 WHERE account_id=$2',
-      [await hashAccountPassword(learnerPassword), a.id],
-    );
-    await db.query(
-      'UPDATE tnm_private.account_auth_state SET password_record=$1,credential_revision=credential_revision+1 WHERE account_id=$2',
-      [await hashAccountPassword(tutorPassword), sibling.id],
-    );
-    const prisma = {
-      $queryRaw: async (
-        strings: TemplateStringsArray,
-        ...values: unknown[]
-      ) => {
-        const statement = strings.reduce(
-          (sql, part, index) =>
-            sql + part + (index < values.length ? `$${index + 1}` : ''),
-          '',
-        );
-        await db.exec('SET ROLE tnm_backend');
-        try {
-          return (await db.query(statement, values)).rows;
-        } finally {
-          await db.exec('RESET ROLE');
-        }
-      },
-    } as unknown as PrismaService;
-    const service = new AccountSessionService(
-      prisma,
-      new ConfigService({
-        CSRF_HMAC_KEY: Buffer.alloc(32, 1).toString('base64url'),
-      }),
-    );
-    const email = `${a.uid}@example.test`;
-    await expect(
-      service.login({ email, password: learnerPassword, role: 'tutor' }),
-    ).rejects.toMatchObject({ status: 401 });
-    const login = await service.login({ email, password: learnerPassword });
-    expect(login.state).toBe('authenticated');
-    const learner = login as AccountSessionResult;
-    expect(learner.user.id).toBe(a.id);
-    const verified = await service.authenticate(
-      learner.tokens.accessToken,
-      learner.context,
-    );
-    await expect(
-      service.authenticate(learner.tokens.accessToken, {
-        accountId: sibling.id,
-        context: learner.context.context,
-      }),
-    ).rejects.toMatchObject({ status: 409 });
-    await expect(
-      service.switchAccount(verified, sibling.id, learnerPassword),
-    ).rejects.toMatchObject({ status: 401 });
-    const operation = randomUUID();
-    const refreshed = await service.refresh(
-      learner.tokens.refreshToken,
-      operation,
-      learner.context,
-    );
-    expect(refreshed.tokens.refreshToken).not.toBe(learner.tokens.refreshToken);
-    expect(
-      await service.refresh(
-        learner.tokens.refreshToken,
-        operation,
-        learner.context,
-      ),
-    ).toEqual(refreshed);
-    await expect(
-      service.refresh(
-        learner.tokens.refreshToken,
-        randomUUID(),
-        learner.context,
-      ),
-    ).rejects.toMatchObject({ status: 409 });
-    const switched = await service.switchAccount(
-      verified,
-      sibling.id,
-      tutorPassword,
-    );
-    expect(switched.user.id).toBe(sibling.id);
-    await expect(
-      service.authenticate(learner.tokens.accessToken, learner.context),
-    ).rejects.toMatchObject({ status: 401 });
-    const tutor = await service.authenticate(
-      switched.tokens.accessToken,
-      switched.context,
-    );
-    await service.revoke(tutor, true, randomUUID());
-    await expect(
-      service.authenticate(switched.tokens.accessToken, switched.context),
-    ).rejects.toMatchObject({ status: 401 });
-    await expect(
-      service.authenticate('untrusted.raw.jwt'),
-    ).rejects.toMatchObject({ status: 401 });
-  }, 60000);
   it('allows independent sibling eKYC records with the same document but blocks another UID', async () => {
     const a = await account(),
       sibling = await account('tutor', a.uid),

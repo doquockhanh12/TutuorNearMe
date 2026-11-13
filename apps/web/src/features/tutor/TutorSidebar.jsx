@@ -18,6 +18,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import SidebarItem from '../../components/SidebarItem.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
+import { isApiMode } from '../../api/mode.js';
 
 const navigation = [
   { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
@@ -63,8 +64,9 @@ export default function TutorSidebar({ open, onClose, pendingCount }) {
           />
         ))}
         <Link to="/tutor/income" className="sr-only" onClick={onClose}>Thu nhập</Link>
+        {isApiMode() && <SidebarItem label="Bảo mật tài khoản" icon={Settings} to="/account/security" onClose={onClose} />}
       </nav>
-      <button type="button" className="tutor-sidebar__logout" onClick={() => { logout(); onClose?.(); navigate('/login', { replace: true }); }}><LogOut size={18} />Đăng xuất</button>
+      <button type="button" className="tutor-sidebar__logout" onClick={async () => { const result = await logout(); if (!result || result.ok || result.status === 401) { onClose?.(); navigate('/login', { replace: true }); } }}><LogOut size={18} />Đăng xuất</button>
     </aside>
   );
 }

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockIns
 import { MessagingService } from '../src/messaging/messaging.service.js';
 import { LessonsService } from '../src/lessons/lessons.service.js';
 import { getStorageToken, ThrottlerStorageService } from '@nestjs/throttler';
-import { createReadTestApp, OTHER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 // HTTP unit contracts; real ownership, SQL rollback and concurrency use disposable DB tests.
 describe('Phase 1–2 conversation, invitation and private-note HTTP contracts',()=>{
@@ -21,7 +21,7 @@ describe('Phase 1–2 conversation, invitation and private-note HTTP contracts',
   const inviteInput=()=>({operationId:randomUUID(),offeringId:OTHER_ID,format:'online',scheduleSlotIds:[OTHER_ID]});
   const noteInput=()=>({operationId:randomUUID(),privateNote:'Private tutor observation',expectedRevision:'0'});
   const call=(method:'post'|'patch'|'get',path:string,input?:object)=>{
-    const req=request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization','Bearer valid');
+    const req=request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization','Bearer valid').set(READ_CONTEXT_HEADERS);
     return input===undefined ? req : req.send(input);
   };
   beforeAll(async()=>{

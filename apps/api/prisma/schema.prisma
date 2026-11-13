@@ -572,7 +572,7 @@ model auth_users {
   sessions                    sessions[]
   webauthn_challenges         webauthn_challenges[]
   webauthn_credentials        webauthn_credentials[]
-  users                       public_users?
+  users                       public_users[]
 
   @@index([created_at(sort: Desc)], map: "idx_users_created_at_desc")
   @@index([email], map: "idx_users_email")
@@ -2122,10 +2122,10 @@ model public_users {
   tutor_pair_conversations   conversations[] @relation("conversation_tutor_pair")
   learner_pair_conversations conversations[] @relation("conversation_learner_pair")
   id                                                                 String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  auth_user_id                                                       String                         @unique @db.Uuid
+  auth_user_id                                                       String                         @db.Uuid
   username                                                           String?                        @db.VarChar(50)
   email                                                              String?                        @db.VarChar(254)
-  phone_e164                                                         String?                        @unique(map: "users_phone_uq", where: raw("(phone_e164 IS NOT NULL)")) @db.VarChar(20)
+  phone_e164                                                         String?                        @db.VarChar(20)
   full_name                                                          String                         @db.VarChar(150)
   role                                                               String                         @db.VarChar(20)
   status                                                             String                         @default("active") @db.VarChar(20)
@@ -2203,6 +2203,7 @@ model public_users {
   users                                                              auth_users                     @relation(fields: [auth_user_id], references: [id], onUpdate: NoAction)
   user_addresses_users_default_address_idTouser_addresses            user_addresses?                @relation("users_default_address_idTouser_addresses", fields: [default_address_id], references: [id], onUpdate: NoAction)
 
+  @@unique([auth_user_id, role], map: "users_auth_uid_role_key")
   @@index([role, status])
   @@map("users")
   @@schema("public")

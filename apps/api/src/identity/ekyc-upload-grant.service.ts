@@ -9,6 +9,7 @@ import { UsersService } from '../users/users.service.js';
 import { IdentityService } from './identity.service.js';
 import { RegulaVerificationService } from './regula-verification.service.js';
 import { RegulaTransportService } from './regula-transport.service.js';
+import { bindRequestPrincipal } from '../auth/auth-scope.js';
 
 interface DocumentGrant extends JWTPayload {
   authSub: string;
@@ -22,6 +23,7 @@ interface DocumentGrant extends JWTPayload {
 const grantIssuer = 'tutornearme-ekyc-upload';
 const grantAudience = 'regula-document-upload-proxy';
 const grantScope = 'document:start document:upload';
+const uuidClaim = (value:unknown):value is string => typeof value==='string' && isUUID(value);
 const uuidPath = /^\/api\/v2\/transaction\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 function invalidCredentials(): never {
@@ -128,9 +130,10 @@ export class EkycUploadGrantService {
       || claims.exp! <= claims.iat! || claims.exp! - claims.iat! > 600 || claims.nbf !== claims.iat
       || claims.verificationId !== headers.verificationId?.toLowerCase()) invalidCredentials();
 
-    // Verify the Supabase session and the current application-account status on every request.
-    await this.sessions.assertSession({ authUserId: claims.authSub, sessionId: claims.sessionId });
-    const account = await this.users.findByAuthUserId(claims.authSub);
+    // The signed subject pins this upload to one V5 account, including after role switches.
+    bindRequestPrincipal(await this.sessions.resolveAccountPrincipal(
+      { accountId: claims.sub!, authUserId: claims.authSub, sessionId: claims.sessionId }, claims.exp!));
+    const account = await this.users.findAccountByAuthUserId(claims.sub!, claims.authSub);
     if (!account || account.id.toLowerCase() !== claims.sub!.toLowerCase()
       || account.status !== 'active' || !['learner', 'tutor'].includes(account.role)) {
       throw new ForbiddenException({ code: 'KYC_UPLOAD_ACCESS_DENIED', message: 'Upload not authorized' });
@@ -177,12 +180,13 @@ export class EkycUploadGrantService {
     let claims:JWTPayload&Record<string,unknown>;
     try {claims=(await jwtVerify(token[1]!,this.signingKey(),{issuer:grantIssuer,audience:'regula-face-upload-proxy',algorithms:['HS256'],typ:'JWT',requiredClaims:['sub','jti','iat','nbf','exp'],maxTokenAge:600,clockTolerance:0})).payload;}
     catch{return invalidCredentials();}
-    if(!isUUID(String(claims.sub??''))||!isUUID(String(claims.authSub??''))||!isUUID(String(claims.sessionId??''))||!isUUID(String(claims.verificationId??''))||!isUUID(String(claims.challengeNonce??''))||!isUUID(String(claims.jti??''))||claims.phase!=='face'||claims.scope!=='face:start face:upload'||!Number.isSafeInteger(claims.iat)||!Number.isSafeInteger(claims.nbf)||!Number.isSafeInteger(claims.exp)||claims.exp!<=claims.iat!||claims.exp!-claims.iat!>600||claims.nbf!==claims.iat||claims.verificationId!==headers.verificationId?.toLowerCase()) invalidCredentials();
-    await this.sessions.assertSession({authUserId:String(claims.authSub),sessionId:String(claims.sessionId)});
-    const account=await this.users.findByAuthUserId(String(claims.authSub));
-    if(!account||account.id.toLowerCase()!==String(claims.sub).toLowerCase()||account.status!=='active'||!['learner','tutor'].includes(account.role)) throw new ForbiddenException({code:'KYC_UPLOAD_ACCESS_DENIED',message:'Face access denied'});
-    const challenge=await this.identity.getVerificationChallenge(String(claims.sub));
+    if(!uuidClaim(claims.sub)||!uuidClaim(claims.authSub)||!uuidClaim(claims.sessionId)||!uuidClaim(claims.verificationId)||!uuidClaim(claims.challengeNonce)||!uuidClaim(claims.jti)||claims.phase!=='face'||claims.scope!=='face:start face:upload'||!Number.isSafeInteger(claims.iat)||!Number.isSafeInteger(claims.nbf)||!Number.isSafeInteger(claims.exp)||claims.exp!<=claims.iat!||claims.exp!-claims.iat!>600||claims.nbf!==claims.iat||claims.verificationId!==headers.verificationId?.toLowerCase()) invalidCredentials();
+    bindRequestPrincipal(await this.sessions.resolveAccountPrincipal(
+      {accountId:claims.sub,authUserId:claims.authSub,sessionId:claims.sessionId},claims.exp!));
+    const account=await this.users.findAccountByAuthUserId(claims.sub,claims.authSub);
+    if(!account||account.id.toLowerCase()!==claims.sub.toLowerCase()||account.status!=='active'||!['learner','tutor'].includes(account.role)) throw new ForbiddenException({code:'KYC_UPLOAD_ACCESS_DENIED',message:'Face access denied'});
+    const challenge=await this.identity.getVerificationChallenge(claims.sub);
     if(challenge.verificationId!==claims.verificationId||challenge.challengeNonce!==claims.challengeNonce) throw new ForbiddenException({code:'KYC_UPLOAD_SESSION_CHANGED',message:'Face session changed'});
-    await this.verification.captureIntent(String(claims.sub),String(claims.verificationId),'face');
+    await this.verification.captureIntent(claims.sub,claims.verificationId,'face');
   }
 }

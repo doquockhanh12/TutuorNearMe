@@ -51,6 +51,7 @@ export class IdentityProviderGateway {
   private readonly authOrigin: string;
   private readonly publishableKey: string;
   private readonly webOrigin: string;
+  private readonly nativeRedirect: string;
   private readonly facebookAppId?: string;
   private readonly facebookAppSecret?: string;
   constructor(
@@ -81,6 +82,8 @@ export class IdentityProviderGateway {
     }
     this.authOrigin = auth.origin;
     this.webOrigin = frontend.origin;
+    this.nativeRedirect = config.get<string>('AUTH_NATIVE_REDIRECT_URL') || 'tutornearme://auth/callback';
+    if (this.nativeRedirect !== 'tutornearme://auth/callback') throw new Error('Invalid native identity callback');
     this.publishableKey = config.getOrThrow<string>('SUPABASE_PUBLISHABLE_KEY');
     this.facebookAppId = config.get<string>('FACEBOOK_APP_ID');
     this.facebookAppSecret = config.get<string>('FACEBOOK_APP_SECRET');
@@ -89,27 +92,34 @@ export class IdentityProviderGateway {
   async startGoogle(
     flowId: string,
     channel: 'web' | 'native' = 'web',
+    identityAccessToken?: string,
   ): Promise<ProviderAuthorization> {
-    return this.start('google', flowId, channel);
+    return this.start('google', flowId, channel, identityAccessToken);
   }
   async startFacebook(
     flowId: string,
     channel: 'web' | 'native' = 'web',
+    identityAccessToken?: string,
   ): Promise<ProviderAuthorization> {
-    return this.start('facebook', flowId, channel);
+    return this.start('facebook', flowId, channel, identityAccessToken);
   }
   private async start(
     provider: Provider,
     flowId: string,
     channel: 'web' | 'native',
+    identityAccessToken?: string,
   ): Promise<ProviderAuthorization> {
-    // A native callback must be configured and reviewed separately; never invent a URI scheme.
-    if (!uuid.test(flowId) || channel !== 'web') throw unconfigured();
+    if (!uuid.test(flowId) || !['web', 'native'].includes(channel)) throw unconfigured();
+    if (identityAccessToken !== undefined && (!identityAccessToken || identityAccessToken.length > 8192)) throw invalid();
+    if (identityAccessToken) {
+      const identity = await this.verifier.verifyAccessToken(identityAccessToken);
+      await this.validity.assertRegisteredSession(identity);
+    }
     await this.assertProviderReady(provider);
     const codeVerifier = randomBytes(32).toString('base64url');
-    const redirect = new URL('/auth/callback', this.webOrigin);
+    const redirect = channel === 'native' ? new URL(this.nativeRedirect) : new URL('/auth/callback', this.webOrigin);
     redirect.searchParams.set('flow', flowId);
-    const url = new URL('/auth/v1/authorize', this.authOrigin);
+    const url = new URL(identityAccessToken ? '/auth/v1/user/identities/authorize' : '/auth/v1/authorize', this.authOrigin);
     url.searchParams.set('provider', provider);
     url.searchParams.set('redirect_to', redirect.toString());
     url.searchParams.set(
@@ -121,8 +131,22 @@ export class IdentityProviderGateway {
       'scopes',
       provider === 'google' ? 'openid email profile' : 'email public_profile',
     );
+    let authorizationUrl = url.toString();
+    if (identityAccessToken) {
+      url.searchParams.set('skip_http_redirect', 'true');
+      const result = await this.request(url, { method: 'GET', headers: { apikey: this.publishableKey,
+        Authorization: `Bearer ${identityAccessToken}` } });
+      let target: URL;
+      try { if (!object(result) || typeof result.url !== 'string' || result.url.length > 16384) throw new Error(); target = new URL(result.url); }
+      catch { throw invalid(); }
+      const providerOrigin = provider === 'google' ? 'https://accounts.google.com' : 'https://www.facebook.com';
+      if (target.origin !== providerOrigin || target.username || target.password || target.hash ||
+        target.searchParams.getAll('redirect_uri').length !== 1 ||
+        target.searchParams.get('redirect_uri') !== `${this.authOrigin}/auth/v1/callback`) throw invalid();
+      authorizationUrl = target.toString();
+    }
     return {
-      authorizationUrl: url.toString(),
+      authorizationUrl,
       codeVerifier,
       redirectTo: redirect.toString(),
     };
@@ -215,6 +239,7 @@ export class IdentityProviderGateway {
             (entry: unknown) =>
               object(entry) &&
               entry.provider === provider &&
+              entry.user_id === identity!.authUserId &&
               entry.id === subject &&
               typeof entry.identity_id === 'string' &&
               uuid.test(entry.identity_id),
@@ -232,21 +257,17 @@ export class IdentityProviderGateway {
     }
     // Retire the identity-only session BEFORE a caller can issue an account-bound session.
     // A cleanup failure must never hide the original provider verification failure.
-    let cleanupConfirmed = false;
-    try {
-      if (identity) await this.revocations.revokeSession(identity);
-      cleanupConfirmed =
-        (await this.sessions.revokeSessionWithOutcome(accessToken)).status ===
-        'confirmed';
-    } catch {
-      /* Return a stable, secret-free result below. */
-    }
-    if (failure) throw failure;
+    let localConfirmed = false, cleanupConfirmed = false;
+    try { if (identity) { await this.revocations.revokeSession(identity); localConfirmed = true; } }
+    catch { /* Upstream cleanup must still run if durable local cleanup is uncertain. */ }
+    try { cleanupConfirmed = (await this.sessions.revokeSessionWithOutcome(accessToken)).status === 'confirmed' && localConfirmed; }
+    catch { /* Return a stable, secret-free result below. */ }
+    if (failure && cleanupConfirmed) throw failure;
     if (!cleanupConfirmed || !proof)
       throw new ServiceUnavailableException({
         code: 'AUTH_PROVIDER_CLEANUP_UNCONFIRMED',
         message: 'Provider session cleanup could not be confirmed',
-      });
+      }, failure ? { cause: failure } : undefined);
     return proof;
   }
 

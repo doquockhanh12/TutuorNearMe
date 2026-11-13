@@ -1,9 +1,17 @@
 import { isApiMode } from './mode.js';
+import { adoptAccountContext, clearAccountContext, contextError, contextHeaders, contextSnapshot,
+  invalidateAccountContext, serializeSessionMutation, snapshotCurrent } from './session-context.js';
 // Same-origin cookies only. No JWT/password persistence and no demo fallback.
 let sessionCsrf = null;
 let refreshInFlight = null;
-export const clearApiSession = () => { sessionCsrf = null; };
+let refreshOperation = null;
+export const clearApiSession = (broadcast = false) => { sessionCsrf = null; refreshOperation = null; clearAccountContext(broadcast); };
 export const setSessionCsrf = token => { sessionCsrf = typeof token === 'string' ? token : null; };
+export { adoptAccountContext, contextSnapshot } from './session-context.js';
+const sessionMutation = /^\/api\/auth\/(?:login|refresh|logout(?:-all)?|accounts|account\/(?:switch|select)|methods\/[^/]+(?:\/link)?|providers\/(?:callback|(?:google|facebook)\/start)|signup(?:\/(?:verify|phone|complete))?|flows\/[^/]+|password\/(?:forgot|change|reset)|primary\/(?:start|consent|verify))(?:[/?]|$)/;
+const anonymousPath = /^\/api\/auth\/(?:login|refresh|signup(?:\/(?:verify|phone|complete))?|flows\/[^/]+|account\/select|password\/(?:forgot|reset)|primary\/verify|email\/verify|providers\/callback)(?:[/?]|$)/;
+const explicitAuthentication = /^\/api\/auth\/(?:login|signup|providers\/callback|account\/select)(?:[/?]|$)/;
+if (typeof window !== 'undefined') window.addEventListener('tnm:context-stale', () => { sessionCsrf = null; });
 
 async function request(endpoint, options = {}) {
   try {
@@ -44,24 +52,39 @@ async function request(endpoint, options = {}) {
   } catch { return { ok: false, status: 0, code: 'NETWORK_ERROR', error: 'Không kết nối được API. Vui lòng thử lại.' }; }
 }
 
-async function csrf(anonymous) {
+async function scopedRequest(endpoint, options, snapshot) {
+  const result = await request(endpoint, { ...options, headers: { ...options?.headers, ...contextHeaders(snapshot) } });
+  return snapshotCurrent(snapshot) ? result : contextError();
+}
+async function csrf(anonymous, snapshot) {
   if (!anonymous && sessionCsrf) return { ok: true, token: sessionCsrf };
-  const result = await request(anonymous ? '/api/auth/csrf' : '/api/auth/csrf/session');
+  const result = await scopedRequest(anonymous ? '/api/auth/csrf' : '/api/auth/csrf/session', {}, snapshot);
   if (!result.ok) return result;
   if (typeof result.data?.csrfToken !== 'string') return { ok: false, status: 502, error: 'API không trả CSRF token hợp lệ.' };
   if (!anonymous) setSessionCsrf(result.data.csrfToken);
   return { ok: true, token: result.data.csrfToken };
 }
 
-export async function refreshSession() {
+export async function refreshSession(expected = contextSnapshot()) {
   if (refreshInFlight) return refreshInFlight;
-  refreshInFlight = (async () => {
-    const nonce = await csrf(true);
+  refreshInFlight = serializeSessionMutation(async () => {
+    if (!snapshotCurrent(expected)) return contextError();
+    const nonce = await csrf(true, expected);
     if (!nonce.ok) return nonce;
-    const result = await request('/api/auth/refresh', { method: 'POST', headers: { 'X-CSRF-Token': nonce.token } });
+    if (refreshOperation?.generation !== expected.generation) refreshOperation = { generation: expected.generation, id: crypto.randomUUID() };
+    const result = await scopedRequest('/api/auth/refresh', { method: 'POST', headers: { 'X-CSRF-Token': nonce.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operationId: refreshOperation.id }) }, expected);
+    if (result.ok && expected.context && !result.data?.context) {
+      setSessionCsrf(null);
+      return { ok: false, status: 502, code: 'AUTH_SESSION_CONTRACT_INVALID' };
+    }
+    if (result.ok && result.data?.context && expected.context && (result.data.context.accountId !== expected.context.accountId || result.data.context.context !== expected.context.context)) {
+      invalidateAccountContext(); return contextError();
+    }
     setSessionCsrf(result.ok ? result.data?.csrfToken : null);
+    if (result.ok || result.status >= 400 && result.status < 500) refreshOperation = null;
     return result;
-  })();
+  });
   try { return await refreshInFlight; } finally { refreshInFlight = null; }
 }
 
@@ -69,12 +92,23 @@ export async function apiClient(endpoint, options = {}) {
   if (!isApiMode()) return { ok: false, status: 0, code: 'DEMO_MODE', error: 'API không hoạt động trong DEMO mode.' };
   if (typeof endpoint !== 'string' || !endpoint.startsWith('/api/') || endpoint.includes('\\') || !new URL(endpoint, 'http://local.test').pathname.startsWith('/api/')) return { ok: false, status: 0, code: 'INVALID_API_URL', error: 'API chỉ được gọi qua đường dẫn cùng nguồn /api/.' };
   const method = (options.method || 'GET').toUpperCase();
+  const snapshot = options._snapshot || contextSnapshot();
+  if (snapshot.stale && !explicitAuthentication.test(endpoint)) return contextError();
+  if (sessionMutation.test(endpoint) && (method !== 'GET'||endpoint.startsWith('/api/auth/flows/')) && !options._serialized) {
+    return serializeSessionMutation(() => apiClient(endpoint, { ...options, _serialized: true, _snapshot: snapshot }));
+  }
+  if (!snapshotCurrent(snapshot) && !explicitAuthentication.test(endpoint)) return contextError();
+  // Explicit credentials/flow proof may replace a stale session; ordinary reads never may.
+  const activeSnapshot = (snapshot.stale||!snapshotCurrent(snapshot)) && explicitAuthentication.test(endpoint) ? (clearApiSession(), contextSnapshot()) : snapshot;
   const mutable = !['GET', 'HEAD', 'OPTIONS'].includes(method);
-  const anonymous = /^\/api\/auth\/(?:login|refresh|password\/forgot|password\/reset|email\/verify)(?:[/?]|$)/.test(endpoint);
+  const anonymous = anonymousPath.test(endpoint) || /^\/api\/auth\/providers\/(?:google|facebook)\/start$/.test(endpoint) && options.body?.intent !== 'link';
   let headers = { ...options.headers }, body = options.body;
   if (mutable) {
-    let token = await csrf(anonymous);
-    if (!token.ok && token.status === 401 && !anonymous && (await refreshSession()).ok) token = await csrf(false);
+    let token = await csrf(anonymous, activeSnapshot);
+    if (!token.ok && token.status === 401 && !anonymous && !sessionMutation.test(endpoint)) {
+      const refreshed = await refreshSession(activeSnapshot);
+      token = refreshed.ok ? await csrf(false, activeSnapshot) : refreshed;
+    }
     if (!token.ok) {
       if (token.status === 401 && !anonymous) { clearApiSession(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('tnm:unauthorized')); }
       return token;
@@ -82,13 +116,27 @@ export async function apiClient(endpoint, options = {}) {
     headers['X-CSRF-Token'] = token.token;
     if (body !== undefined && typeof body === 'object' && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
   }
-  let result = await request(endpoint, { ...options, method, headers, body });
+  if (!snapshotCurrent(activeSnapshot)) return contextError();
+  let result = await scopedRequest(endpoint, { ...options, method, headers, body }, activeSnapshot);
   // Retry reads only; mutation outcomes must never be guessed or replayed here.
-  if (result.status === 401 && !mutable && !options.signal?.aborted && options.refresh !== false && !endpoint.startsWith('/api/auth/csrf')) {
-    if ((await refreshSession()).ok) result = await request(endpoint, { ...options, method, headers });
+  if (result.status === 401 && !anonymous && !mutable && !options.signal?.aborted && options.refresh !== false && !endpoint.startsWith('/api/auth/csrf')) {
+    const refreshed = await refreshSession(activeSnapshot);
+    if (refreshed.ok && snapshotCurrent(activeSnapshot)) result = await scopedRequest(endpoint, { ...options, method, headers }, activeSnapshot);
+    else if (!refreshed.ok) result = refreshed;
   }
   if (result.status === 403 && result.data?.message === 'Invalid CSRF token') sessionCsrf = null;
-  if (result.ok && endpoint === '/api/auth/login') setSessionCsrf(result.data?.csrfToken);
+  if (result.code === 'AUTH_ACCOUNT_CONTEXT_CHANGED' && snapshotCurrent(activeSnapshot)) invalidateAccountContext();
+  if (result.ok && result.data?.context && (endpoint === '/api/auth/me' || sessionMutation.test(endpoint))) {
+    if (endpoint === '/api/auth/me' && activeSnapshot.context && (activeSnapshot.context.accountId !== result.data.context.accountId || activeSnapshot.context.context !== result.data.context.context)) {
+      invalidateAccountContext(); return contextError();
+    }
+    if (!adoptAccountContext(result.data.context, endpoint !== '/api/auth/me' && endpoint !== '/api/auth/refresh')) return contextError();
+  }
+  if (result.ok && sessionMutation.test(endpoint) && typeof result.data?.csrfToken === 'string') setSessionCsrf(result.data.csrfToken);
+  if (result.ok && result.data?.state === 'reauthentication_required') {
+    clearApiSession(true);
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('tnm:unauthorized'));
+  }
   if (result.status === 401 && !anonymous) {
     clearApiSession(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('tnm:unauthorized'));
   }

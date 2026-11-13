@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { SignJWT } from 'jose';
 import { EkycUploadGrantService } from './ekyc-upload-grant.service.js';
+import { authRequestScope } from '../auth/auth-scope.js';
 
 const id = '11111111-1111-4111-8111-111111111111';
 const authId = '22222222-2222-4222-8222-222222222222';
@@ -26,8 +27,8 @@ function harness() {
       session: { verificationId, documentCompleted: false } }) };
   const verification = { bindTransaction: vi.fn().mockResolvedValue(undefined), captureIntent: vi.fn().mockResolvedValue({}) };
   const transport = { request: vi.fn().mockResolvedValue({ transactionId, tag: nonce }) };
-  const sessions = { assertSession: vi.fn().mockResolvedValue(undefined) };
-  const users = { findByAuthUserId: vi.fn().mockResolvedValue({ id, role: 'learner', status: 'active' }) };
+  const sessions = { resolveAccountPrincipal: vi.fn(async (_identity:unknown,expiresAt:number)=>({...active,expiresAt,context:transactionId,grantId:nonce,loginMethod:'email_password',credentialRevision:'1',grantRevision:'1'})) };
+  const users = { findAccountByAuthUserId: vi.fn().mockResolvedValue({ id, role: 'learner', status: 'active' }) };
   const service = new EkycUploadGrantService(config as never, identity as never,
     verification as never, transport as never, sessions as never, users as never);
   return { service, entries, identity, verification, transport, sessions, users };
@@ -47,10 +48,22 @@ function headers(token: string, path = '/api/v2/transaction/start') {
 }
 
 describe('Document upload auth, source-only', () => {
+  it('binds the exact canonical account principal inside a verified internal proxy request for transactional revalidation', async () => {
+    const h=harness(),token=await grant(h);
+    await authRequestScope.run({},async()=>{
+      await h.service.authorize(headers(token));
+      const principal=authRequestScope.getStore()?.principal;
+      expect(principal).toMatchObject({userId:id,authUserId:authId,sessionId,context:transactionId,grantId:nonce});
+      expect(principal?.expiresAt).toBeLessThanOrEqual(Math.floor(Date.now()/1000)+300);
+      expect(principal).not.toHaveProperty('authTransport');
+    });
+    expect(authRequestScope.getStore()).toBeUndefined();
+  });
   it('issues a short-lived dedicated grant and authenticates start without parsing a package', async () => {
     const h = harness(); const token = await grant(h);
     await expect(h.service.authorize(headers(token))).resolves.toBeUndefined();
-    expect(h.sessions.assertSession).toHaveBeenCalledWith({ authUserId: authId, sessionId });
+    expect(h.sessions.resolveAccountPrincipal).toHaveBeenCalledWith({ accountId: id, authUserId: authId, sessionId },expect.any(Number));
+    expect(h.users.findAccountByAuthUserId).toHaveBeenCalledWith(id, authId);
     expect(h.verification.bindTransaction).not.toHaveBeenCalled();
     expect(h.transport.request).not.toHaveBeenCalled();
     expect(token).not.toContain('app-jwt');
@@ -60,6 +73,13 @@ describe('Document upload auth, source-only', () => {
     await h.service.authorize(headers(token, `/api/v2/transaction/${transactionId}`));
     expect(h.transport.request).toHaveBeenCalledWith('REGULA_DOCUMENT_URL', `/api/v2/transaction/${transactionId}`);
     expect(h.verification.bindTransaction).toHaveBeenCalledWith(id, verificationId, 'document', transactionId);
+  });
+  it('does not authorize the other role of the same Auth UID', async () => {
+    const h = harness(), token = await grant(h);
+    h.users.findAccountByAuthUserId.mockResolvedValue({ id: randomUUID(), role: 'tutor', status: 'active' });
+    await expect(h.service.authorize(headers(token))).rejects.toMatchObject({ status: 403 });
+    expect(h.verification.bindTransaction).not.toHaveBeenCalled();
+    expect(h.identity.getVerificationChallenge).not.toHaveBeenCalled();
   });
   it('rejects cross-transaction substitution and leaves binding untouched', async () => {
     const h = harness(); const token = await grant(h);
@@ -77,9 +97,9 @@ describe('Document upload auth, source-only', () => {
   });
   it('rejects logged-out sessions, suspended accounts and a rotated challenge', async () => {
     const h = harness(); const token = await grant(h);
-    h.sessions.assertSession.mockRejectedValueOnce(new Error('revoked'));
+    h.sessions.resolveAccountPrincipal.mockRejectedValueOnce(new Error('revoked'));
     await expect(h.service.authorize(headers(token))).rejects.toThrow('revoked');
-    h.users.findByAuthUserId.mockResolvedValueOnce({ id, role: 'learner', status: 'locked' });
+    h.users.findAccountByAuthUserId.mockResolvedValueOnce({ id, role: 'learner', status: 'locked' });
     await expect(h.service.authorize(headers(token))).rejects.toMatchObject({ status: 403 });
     h.identity.getVerificationChallenge.mockResolvedValueOnce({ verificationId, challengeNonce: randomUUID() });
     await expect(h.service.authorize(headers(token))).rejects.toMatchObject({ status: 403 });
@@ -128,12 +148,21 @@ describe('Document upload auth, source-only', () => {
     if (mode !== 'missing_exp') jwt.setExpirationTime(mode === 'expired' ? now - 1 : now + (mode === 'overlong' ? 601 : 300));
     const token = await jwt.sign(mode === 'bad_signature' ? randomBytes(32) : Buffer.from(key, 'base64'));
     await expect(h.service.authorize(headers(`Bearer ${token}`))).rejects.toMatchObject({ status: 401 });
-    expect(h.sessions.assertSession).not.toHaveBeenCalled();
+    expect(h.sessions.resolveAccountPrincipal).not.toHaveBeenCalled();
     expect(h.transport.request).not.toHaveBeenCalled();
   });
 });
 
 describe('Scoped Face gateway grant',()=>{
+  it('rejects structured identity claims rather than coercing arrays into UUID strings',async()=>{
+    const h=harness(),now=Math.floor(Date.now()/1000);
+    const token=await new SignJWT({authSub:[authId],sessionId,verificationId,challengeNonce:nonce,phase:'face',scope:'face:start face:upload'})
+      .setProtectedHeader({alg:'HS256',typ:'JWT'}).setIssuer('tutornearme-ekyc-upload').setAudience('regula-face-upload-proxy')
+      .setSubject(id).setJti(randomUUID()).setIssuedAt(now).setNotBefore(now).setExpirationTime(now+300).sign(Buffer.from(key,'base64'));
+    await expect(h.service.authorizeFace(headers(`Bearer ${token}`,'/api/v2/liveness'))).rejects.toMatchObject({status:401});
+    expect(h.sessions.resolveAccountPrincipal).not.toHaveBeenCalled();
+    expect(h.verification.captureIntent).not.toHaveBeenCalled();
+  });
   it('isolates Face and Document JWTs and verifies active challenge',async()=>{
     const h=harness(), g=await h.service.issueFace(active as never,verificationId,nonce,new Date(Date.now()+600000).toISOString());
     const req=headers(g.httpHeaders.Authorization,'/api/v2/liveness');

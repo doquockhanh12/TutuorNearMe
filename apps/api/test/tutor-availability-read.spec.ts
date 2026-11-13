@@ -13,8 +13,7 @@ import {
   createReadTestApp,
   OTHER_ID,
   TUTOR_ID,
-  USER_ID,
-} from './read-test-app.js';
+  USER_ID, READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 type TestApp = Awaited<ReturnType<typeof createReadTestApp>>;
 
@@ -33,7 +32,7 @@ describe('GET /api/tutors/me/availability', () => {
   const authenticatedGet = (url: string) =>
     request(h.app.getHttpServer())
       .get(url)
-      .set('Cookie', 'tnm_access_dev=valid');
+      .set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS);
 
   beforeEach(async () => {
     h = await createReadTestApp();
@@ -82,7 +81,7 @@ describe('GET /api/tutors/me/availability', () => {
 
     const response = await authenticatedGet(range());
 
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(401);
     expect(findMany).not.toHaveBeenCalled();
   });
 

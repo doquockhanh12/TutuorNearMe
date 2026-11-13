@@ -1,15 +1,15 @@
 import { offlineLocationProviders } from './location-fixture.js';
 import 'reflect-metadata';
-import { type INestApplication, UnauthorizedException, ValidationPipe } from '@nestjs/common';
+import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RolesGuard } from '../src/auth/roles.guard.js';
-import { SessionValidityService } from '../src/auth/session-validity.service.js';
 import { SupabaseAuthGuard } from '../src/auth/supabase-auth.guard.js';
-import { SupabaseJwtVerifier } from '../src/auth/supabase-jwt.verifier.js';
+import { AccountSessionService } from '../src/auth/account-session.service.js';
+import { AppSessionTokenCodec } from '../src/auth/app-session-token.js';
 import { IdentityVerificationGuard } from '../src/authorization/identity-verification.guard.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TutorDiscoveryController } from '../src/tutors/discovery/tutor-discovery.controller.js';
@@ -21,6 +21,10 @@ const AUTH = '22222222-2222-4222-8222-222222222222';
 const TUTOR = '33333333-3333-4333-8333-333333333333';
 const SUBJECT = '44444444-4444-4444-8444-444444444444';
 const LEVEL = '55555555-5555-4555-8555-555555555555';
+const CONTEXT='66666666-6666-4666-8666-666666666666',GRANT='77777777-7777-4777-8777-777777777777';
+const accountHeaders={'X-Account-Id':USER,'X-Account-Context':CONTEXT};
+const config=new ConfigService({NODE_ENV:'development',FRONTEND_URL:'http://localhost:5173',CSRF_HMAC_KEY:Buffer.alloc(32,7).toString('base64url')});
+let accessToken:string;
 const identity = { id: USER, role: 'learner', status: 'active', identity_verification_status: 'unverified' };
 const fixture = {
   id: TUTOR, public_slug: 'public-tutor', experience_months: 24,
@@ -64,25 +68,22 @@ const db = {
     findMany: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? [project(fixture, select)] : []),
     findFirst: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? project(fixture, select) : null),
   },
-  $queryRaw: vi.fn(async (parts: TemplateStringsArray) => parts.join('').includes('auth02_session_lookup')
-    ? sessionActive ? [{ auth_user_id: AUTH, not_after: null }] : []
+  $queryRaw: vi.fn(async (parts: TemplateStringsArray) => parts.join('').includes('auth_v5_session_lookup')
+    ? sessionActive && identity.status==='active' ? [{ account_id:USER,auth_user_id:AUTH,role:identity.role,grant_id:GRANT,method:'email_password',context_id:CONTEXT,credential_revision:'1',grant_revision:'1',expires_at:new Date(Date.now()+300000) }] : []
     : [{ id: SUBJECT, starts_at: new Date('2030-10-15T10:00:00Z'), ends_at: new Date('2030-10-15T10:45:00Z'), session_minutes_snapshot: 45 }]),
 };
 
-describe('phase2 discovery HTTP authorization and projection', () => {
+describe('phase2 discovery HTTP authorization and projection (real V5 app JWT, isolated DB)', () => {
   let app: INestApplication;
-  const get = (path: string) => request(app.getHttpServer()).get(path).set('Authorization', 'Bearer valid');
+  const get = (path: string) => request(app.getHttpServer()).get(path).set(accountHeaders).set('Authorization', `Bearer ${accessToken}`);
   const availability = '/api/tutors/' + TUTOR + '/availability?from=2030-10-15T00:00:00Z&to=2030-10-16T00:00:00Z';
   beforeAll(async () => {
+    accessToken=await new AppSessionTokenCodec(config.getOrThrow<string>('CSRF_HMAC_KEY')).issue({accountId:USER,authUserId:AUTH,sessionId:SUBJECT,grantId:GRANT,context:CONTEXT,loginMethod:'email_password',credentialRevision:'1',grantRevision:'1'},300);
     const module = await Test.createTestingModule({
       controllers: [TutorDiscoveryController],
-      providers: [...offlineLocationProviders(),TutorDiscoveryService, IdentityVerificationGuard, UsersService, SessionValidityService, SupabaseAuthGuard, RolesGuard,
+      providers: [...offlineLocationProviders(),TutorDiscoveryService, IdentityVerificationGuard, UsersService, AccountSessionService, SupabaseAuthGuard, RolesGuard,
         { provide: PrismaService, useValue: db },
-        { provide: ConfigService, useValue: { get: () => undefined } },
-        { provide: SupabaseJwtVerifier, useValue: { verifyAccessToken: (token: string) => {
-          if (token !== 'valid') throw new UnauthorizedException();
-          return { authUserId: AUTH, sessionId: SUBJECT, expiresAt: 2000000000 };
-        } } },
+        { provide: ConfigService, useValue: config },
       ],
     }).compile();
     app = module.createNestApplication();
@@ -121,7 +122,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
       expect(result.body.code).toBe('IDENTITY_VERIFICATION_REQUIRED');
     }
     expect(db.tutor_profiles.findFirst).not.toHaveBeenCalled();
-    expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth02_session_lookup'))).toBe(true);
+    expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth_v5_session_lookup'))).toBe(true);
   });
 
   it('returns verified detail allowlist and keeps retired availability private', async () => {
@@ -139,7 +140,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
 
   it('requires authenticated learner and active session', async () => {
     expect((await request(app.getHttpServer()).get('/api/tutors')).status).toBe(401);
-    expect((await request(app.getHttpServer()).get('/api/tutors').set('Authorization', 'Bearer invalid')).status).toBe(401);
+    expect((await request(app.getHttpServer()).get('/api/tutors').set(accountHeaders).set('Authorization', 'Bearer invalid')).status).toBe(401);
     sessionActive = false;
     expect((await get('/api/tutors')).status).toBe(401);
     sessionActive = true;
@@ -148,7 +149,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
       expect((await get('/api/tutors')).status).toBe(403);
     }
     identity.role = 'learner'; identity.status = 'suspended';
-    expect((await get('/api/tutors')).status).toBe(403);
+    expect((await get('/api/tutors')).status).toBe(401);
     expect(db.tutor_offerings.findMany).not.toHaveBeenCalled();
   });
 
@@ -162,7 +163,7 @@ describe('phase2 discovery HTTP authorization and projection', () => {
     expect((await get('/api/tutors')).body.data).toEqual([]);
     expect((await get('/api/tutors/' + TUTOR)).status).toBe(404);
     expect((await get(availability)).status).toBe(410);
-    expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth02_session_lookup'))).toBe(true);
+    expect(db.$queryRaw.mock.calls.every(([parts]) => parts.join('').includes('auth_v5_session_lookup'))).toBe(true);
   });
 
   it.each(['limit=51', 'page=0', 'page=10001', 'limit=1.5', 'order=random', 'subjectId=bad', 'disciplineId=bad', 'educationLevelId=bad', 'format=hybrid', 'q=a&q=b', 'q=' + 'a'.repeat(101), 'areaId=' + SUBJECT, 'include=private', 'userId=' + AUTH])('rejects invalid or unapproved filter %s', async query => {

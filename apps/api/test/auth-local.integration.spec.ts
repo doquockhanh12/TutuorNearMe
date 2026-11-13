@@ -109,7 +109,7 @@ describe.runIf(enabled)('AUTH-02 real GoTrue + PostgreSQL + Nest integration (di
     ownerId = user.id;
     await admin.query('INSERT INTO public.users (auth_user_id, role, full_name, display_name, email) VALUES ($1, $2, $3, $3, $4)',
       [ownerId, 'learner', 'Auth integration test', email]);
-    expect(await prisma.public_users.findUnique({ where: { auth_user_id: ownerId }, select: { role: true, status: true } }))
+    expect(await prisma.public_users.findUnique({ where: { auth_user_id_role: { auth_user_id: ownerId, role: 'learner' } }, select: { role: true, status: true } }))
       .toEqual({ role: 'learner', status: 'active' });
   });
 

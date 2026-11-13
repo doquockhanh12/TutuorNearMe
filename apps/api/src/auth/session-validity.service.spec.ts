@@ -23,10 +23,47 @@ function setup(config: Record<string, string> = {}) {
 }
 
 describe('SessionValidityService restricted authoritative session access', () => {
+  it('business sessions require an exact Account ID even when the UID has another role', async () => {
+    const { service, prisma } = setup();
+    const accountId = '44444444-4444-4444-8444-444444444444';
+    prisma.$queryRaw.mockReset().mockResolvedValue([{ account_id: accountId, auth_user_id: identity.authUserId }]);
+    await expect(service.assertSession({ ...identity, accountId })).resolves.toBeUndefined();
+    expect(prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('auth_v5_session_lookup');
+    await expect(service.assertSession({ ...identity, accountId: 'another-account' })).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.assertSession({ ...identity, accountId: '' })).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('business session lookup never falls back to upstream identity sessions on outage', async () => {
+    const { service, prisma } = setup();
+    prisma.$queryRaw.mockReset().mockRejectedValue(new Error('database offline'));
+    await expect(service.assertSession({ ...identity, accountId: identity.authUserId })).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves an internal upload principal only from the exact V5 binding, capped by the signed grant', async () => {
+    const { service, prisma } = setup();
+    const accountId='44444444-4444-4444-8444-444444444444',deadline=Math.floor(Date.now()/1000)+300;
+    const row={account_id:accountId,auth_user_id:identity.authUserId,role:'tutor',grant_id:accountId,
+      method:'google',context_id:accountId,credential_revision:'2',grant_revision:'3',expires_at:new Date(Date.now()+3600000)};
+    prisma.$queryRaw.mockReset().mockResolvedValue([row]);
+    expect(await service.resolveAccountPrincipal({...identity,accountId},deadline)).toEqual({
+      userId:accountId,authUserId:identity.authUserId,sessionId:identity.sessionId,role:'tutor',grantId:accountId,
+      loginMethod:'google',context:accountId,credentialRevision:'2',grantRevision:'3',expiresAt:deadline,
+    });
+    await expect(service.resolveAccountPrincipal({...identity,accountId:'other'},deadline)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.resolveAccountPrincipal({...identity,accountId},deadline+601)).rejects.toBeInstanceOf(UnauthorizedException);
+    prisma.$queryRaw.mockResolvedValue([{...row,role:'admin'}]);
+    await expect(service.resolveAccountPrincipal({...identity,accountId},deadline)).rejects.toBeInstanceOf(UnauthorizedException);
+    prisma.$queryRaw.mockResolvedValue([{...row,expires_at:new Date(0)}]);
+    await expect(service.resolveAccountPrincipal({...identity,accountId},deadline)).rejects.toBeInstanceOf(UnauthorizedException);
+    prisma.$queryRaw.mockRejectedValue(new Error('offline'));
+    await expect(service.resolveAccountPrincipal({...identity,accountId},deadline)).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+
   it('stays staged until admission is explicitly ready', async () => {
     const { service, prisma } = setup();
     expect(service.registryEnforced).toBe(false);
-    await service.assertSession(identity);
+    await service.assertActiveSession(identity);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
     expect(prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('auth02_session_lookup');
   });
@@ -42,7 +79,7 @@ describe('SessionValidityService restricted authoritative session access', () =>
   it('enforced path requires registry validation without admitting a session', async () => {
     const { service, prisma } = setup({ AUTH_SESSION_REGISTRY_MODE: 'enforced', AUTH_SESSION_ADMISSION_READY: 'true' });
     prisma.$queryRaw.mockReset().mockResolvedValueOnce([authoritative]).mockResolvedValueOnce([]);
-    await expect(service.assertSession(identity)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.assertRegisteredSession(identity)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
   });
 

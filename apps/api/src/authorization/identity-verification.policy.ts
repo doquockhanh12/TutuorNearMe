@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { assertScopedSession } from '../auth/auth-scope.js';
 
 export function assertIdentityVerified(
   status: string | null | undefined,
@@ -39,5 +40,6 @@ export async function lockVerifiedUser(
   if (user.status !== 'active')
     throw new ForbiddenException('Account is not active');
   if (expectedRole && user.role !== expectedRole) throw new ForbiddenException('Account role changed');
+  await assertScopedSession(tx, userId);
   assertIdentityVerified(user.identity_verification_status);
 }

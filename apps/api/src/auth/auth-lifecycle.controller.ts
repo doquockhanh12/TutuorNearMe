@@ -1,58 +1,114 @@
-import { Body, Controller, Header, HttpCode, HttpStatus, Post, Query, Req, Res, ValidationPipe, UnauthorizedException } from '@nestjs/common';
-import type { Response } from 'express';
+import {
+  Body,
+  Controller,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { NoQueryDto } from '../common/read-api.js';
+import type { Response } from 'express';
+import { AccountSessionService } from './account-session.service.js';
 import { AuthCookieService } from './auth-cookie.service.js';
-import { AuthLifecycleService } from './auth-lifecycle.service.js';
-import { ChangePasswordDto, EmailTokenDto, ForgotPasswordDto, ResetPasswordDto } from './dto/lifecycle.dto.js';
+import { AuthFlowService } from './auth-flow.service.js';
+import { AuthTransportService } from './auth-transport.service.js';
+import {
+  AuthForgotDto,
+  AuthPasswordChangeDto,
+  AuthProofDto,
+  AuthResetDto,
+} from './dto/auth-v5.dto.js';
+import { NativeAuth } from './native-auth.decorator.js';
 import { Public } from './public.decorator.js';
 import type { AuthenticatedRequest } from './supabase-auth.guard.js';
-
-const strict = new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true });
+import { NoQueryDto } from '../common/read-api.js';
 
 @Controller('auth')
 export class AuthLifecycleController {
-  constructor(private readonly lifecycle: AuthLifecycleService, private readonly cookies: AuthCookieService) {}
+  constructor(
+    private readonly flows: AuthFlowService,
+    private readonly sessions: AccountSessionService,
+    private readonly cookies: AuthCookieService,
+    private readonly transport: AuthTransportService,
+  ) {}
 
   @Public()
+  @NativeAuth()
   @Post('password/forgot')
   @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.ACCEPTED)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  async forgot(@Body(strict) input: ForgotPasswordDto, @Query(strict) _query: NoQueryDto) {
-    await this.lifecycle.forgotPassword(input.email);
-    return { message: 'If the account is eligible, password recovery instructions will be sent' };
+  forgot(
+    @Body() input: AuthForgotDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+    @Query() _query: NoQueryDto = {},
+  ) {
+    return this.transport.flow(
+      this.flows.forgotPassword(input, this.transport.client(request)),
+      request,
+      response,
+    );
   }
 
   @Public()
+  @NativeAuth()
   @Post('password/reset')
   @Header('Cache-Control', 'no-store')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  reset(@Body(strict) input: ResetPasswordDto, @Query(strict) _query: NoQueryDto) {
-    return this.lifecycle.resetPassword(input.tokenHash, input.newPassword, input.recoveryAccessToken);
+  reset(
+    @Body() input: AuthResetDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+    @Query() _query: NoQueryDto = {},
+  ) {
+    // Recovery revokes only its fixed target account; never clear an unrelated sibling's cookies.
+    return this.transport.flow(
+      this.flows.resetPassword(input, this.transport.client(request, input)),
+      request,
+      response,
+    );
   }
 
   @Public()
+  @NativeAuth()
   @Post('email/verify')
   @Header('Cache-Control', 'no-store')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  verify(@Body(strict) input: EmailTokenDto, @Query(strict) _query: NoQueryDto) {
-    return this.lifecycle.verifyEmail(input.tokenHash);
+  verify(
+    @Body() input: AuthProofDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+    @Query() _query: NoQueryDto = {},
+  ) {
+    return this.transport.flow(
+      this.flows.verify(input, this.transport.client(request, input)),
+      request,
+      response,
+    );
   }
 
   @Post('password/change')
   @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  async change(@Body(strict) input: ChangePasswordDto, @Query(strict) _query: NoQueryDto, @Req() request: AuthenticatedRequest,
-    @Res({ passthrough: true }) response: Response) {
-    if (!request.auth) throw new UnauthorizedException();
-    const token = request.auth.authTransport === 'bearer'
-      ? request.get('authorization')?.replace(/^Bearer /i, '') : this.cookies.readAuthCookie(request.cookies, 'access');
-    if (!token) throw new UnauthorizedException();
-    await this.lifecycle.changePassword(request.auth, token, input.currentPassword, input.newPassword);
+  async change(
+    @Body() input: AuthPasswordChangeDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+    @Query() _query: NoQueryDto = {},
+  ) {
+    await this.sessions.changePassword(
+      this.transport.claims(request),
+      input.currentPassword,
+      input.newPassword,
+      input.operationId,
+    );
     this.cookies.clearSession(response);
   }
 }

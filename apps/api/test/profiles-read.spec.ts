@@ -13,8 +13,7 @@ import {
   OTHER_ID,
   TUTOR_ID,
   USER_ID,
-  project,
-} from './read-test-app.js';
+  project, READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 let h: Awaited<ReturnType<typeof createReadTestApp>>;
 
@@ -29,7 +28,7 @@ afterEach(async () => {
 const get = (path: string) =>
   request(h.app.getHttpServer())
     .get(path)
-    .set('Cookie', 'tnm_access_dev=valid');
+    .set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS);
 
 describe(
   'Batch A profile GETs (real guards/services; database adapter mocked)',
@@ -220,7 +219,7 @@ describe(
           (
             await get('/api/users/me/profile')
           ).status,
-        ).toBe(403);
+        ).toBe(401);
 
         h.identity.role = 'learner';
         h.identity.status = 'suspended';
@@ -229,7 +228,7 @@ describe(
           (
             await get('/api/users/me/profile')
           ).status,
-        ).toBe(403);
+        ).toBe(401);
       },
     );
 

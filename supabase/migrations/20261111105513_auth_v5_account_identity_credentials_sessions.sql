@@ -25,7 +25,7 @@ CREATE TABLE tnm_private.account_login_grants (
   revision bigint NOT NULL DEFAULT 1 CHECK (revision > 0),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  UNIQUE(account_id,method), UNIQUE(account_id,id),
+  UNIQUE NULLS NOT DISTINCT(account_id,method,provider_identity_id), UNIQUE(account_id,id),
   CHECK ((method IN ('google','facebook')) = (provider_identity_id IS NOT NULL))
 );
 CREATE TABLE tnm_private.account_secondary_contacts (
@@ -68,6 +68,8 @@ CREATE TABLE tnm_private.account_refresh_receipts (
   session_id uuid NOT NULL REFERENCES tnm_private.account_session_contexts(session_id) ON DELETE RESTRICT,
   operation_id uuid NOT NULL,
   used_refresh_hash text NOT NULL CHECK (used_refresh_hash ~ '^[a-f0-9]{64}$'),
+  next_refresh_hash text NOT NULL CHECK (next_refresh_hash ~ '^[a-f0-9]{64}$'),
+  refresh_revision bigint NOT NULL CHECK(refresh_revision>0),
   result_ciphertext text NOT NULL CHECK (length(result_ciphertext) BETWEEN 60 AND 16384),
   expires_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -370,14 +372,15 @@ BEGIN
   END IF;
   SELECT * INTO receipt FROM tnm_private.account_refresh_receipts WHERE session_id=p_session AND operation_id=p_operation;
   IF FOUND THEN
-    IF receipt.used_refresh_hash<>p_used_hash OR receipt.expires_at<=clock_timestamp() THEN
+    IF c.refresh_revision<>receipt.refresh_revision OR receipt.expires_at<=clock_timestamp()
+      OR (receipt.used_refresh_hash<>p_used_hash AND receipt.next_refresh_hash<>p_used_hash) THEN
       RAISE EXCEPTION 'AUTH_REFRESH_REPLAY' USING ERRCODE='TA409';
     END IF;
     RETURN jsonb_build_object('replayed',true,'ciphertext',receipt.result_ciphertext);
   END IF;
   IF c.refresh_hash<>p_used_hash THEN RAISE EXCEPTION 'AUTH_REFRESH_REPLAY' USING ERRCODE='TA409'; END IF;
-  INSERT INTO tnm_private.account_refresh_receipts(session_id,operation_id,used_refresh_hash,result_ciphertext,expires_at)
-    VALUES(p_session,p_operation,p_used_hash,p_ciphertext,clock_timestamp()+interval '2 minutes');
+  INSERT INTO tnm_private.account_refresh_receipts(session_id,operation_id,used_refresh_hash,next_refresh_hash,refresh_revision,result_ciphertext,expires_at)
+    VALUES(p_session,p_operation,p_used_hash,p_next_hash,c.refresh_revision+1,p_ciphertext,clock_timestamp()+interval '2 minutes');
   UPDATE tnm_private.account_session_contexts SET refresh_hash=p_next_hash,refresh_revision=refresh_revision+1 WHERE session_id=p_session;
   INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id)
     VALUES(account,'auth.v5.refresh','account',account);

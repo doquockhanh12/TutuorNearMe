@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { ConflictException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { PaymentsService } from './payments.service.js';
+import { authRequestScope } from '../auth/auth-scope.js';
+import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 
 const userId = '10000000-0000-4000-8000-000000000001';
 const operationId = '20000000-0000-4000-8000-000000000001';
@@ -19,6 +21,29 @@ function fixture(enabled = true) {
 const actor = { userId } as never;
 
 describe('Pre-match funding compatibility boundary', () => {
+  it('locks the complete participant set in UUID order and rejects a revoked V5 session before any financial command', async () => {
+    const { service, prisma } = fixture();
+    const principal: AuthPrincipal = { userId, authUserId: operationId, sessionId: operationId,
+      role: 'tutor', expiresAt: Math.floor(Date.now()/1000)+60, context: operationId, grantId: operationId,
+      loginMethod: 'email_password', credentialRevision: '1', grantRevision: '1' };
+    const queries: string[] = [];
+    const tx = { $executeRaw: vi.fn().mockResolvedValue(1), $queryRaw: vi.fn(async (parts:TemplateStringsArray) => {
+      const sql=parts.join('?'); queries.push(sql);
+      if(sql.includes('SELECT u.id FROM public.users')) return [{id:userId}];
+      if(sql.includes('SELECT role, status FROM public.users')) return [{role:'tutor',status:'active'}];
+      if(sql.includes('auth_v5_session_lookup')) return [];
+      throw new Error('Financial command must not be reached');
+    }) };
+    prisma.$transaction.mockImplementation(async work => work(tx));
+    await expect(authRequestScope.run({principal},()=>service.command(principal,'payout',{operationId,amountMinor:'10000',currency:'VND'})))
+      .rejects.toMatchObject({status:401,response:{code:'AUTH_SESSION_INVALID'}});
+    expect(queries[0]).toContain('ORDER BY u.id FOR UPDATE OF u');
+    expect(queries[0]).toContain('o.beneficiary_user_id');
+    expect(queries).toHaveLength(3);
+    expect(queries.some(sql=>sql.includes('wallet_sandbox_command('))).toBe(false);
+    expect(tx.$executeRaw.mock.calls.every(([parts])=>parts.join('?').includes('set_config'))).toBe(true);
+  });
+
   it.each([
     { code: 'TF008' },
     { code: 'P2010', meta: { driverAdapterError: { cause: { originalCode: 'TF008' } } } },

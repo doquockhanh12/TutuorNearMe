@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { AvatarsService } from '../src/users/avatars.service.js';
 import { CsrfService } from '../src/auth/csrf.service.js';
-import { createReadTestApp, USER_ID, OTHER_ID, TUTOR_ID } from './read-test-app.js';
+import { createReadTestApp, USER_ID, OTHER_ID, TUTOR_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 describe('Avatar HTTP contract with service adapter mocked', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -24,7 +24,7 @@ describe('Avatar HTTP contract with service adapter mocked', () => {
   afterAll(async () => { await h.app.close(); vi.restoreAllMocks(); });
   const auth = (r: request.Test) => {
     const csrf = h.app.get(CsrfService).issue({kind:'authenticated',sessionId:TUTOR_ID});
-    return r.set('Cookie',`tnm_access_dev=valid; tnm_csrf_dev=${csrf.nonce}`).set('Origin','http://localhost:5173').set('X-CSRF-Token',csrf.token);
+    return r.set('Cookie',`tnm_access_dev=valid; tnm_csrf_dev=${csrf.nonce}`).set(READ_CONTEXT_HEADERS).set('Origin','http://localhost:5173').set('X-CSRF-Token',csrf.token);
   };
   const body = (extra = {}) => ({operationId:op,fileName:'avatar.png',mimeType:'image/png',sizeBytes:128,...extra});
   it('rejects anonymous read and write', async () => {
@@ -61,7 +61,7 @@ describe('Avatar HTTP contract with service adapter mocked', () => {
     expect(intent).not.toHaveBeenCalled();
   });
   it('requires valid CSRF on cookie mutations', async () => {
-    await request(h.app.getHttpServer()).delete('/api/users/me/avatar').set('Cookie','tnm_access_dev=valid').set('Origin','http://localhost:5173').send({operationId:op}).expect(403);
+    await request(h.app.getHttpServer()).delete('/api/users/me/avatar').set('Cookie','tnm_access_dev=valid').set(READ_CONTEXT_HEADERS).set('Origin','http://localhost:5173').send({operationId:op}).expect(403);
     expect(remove).not.toHaveBeenCalled();
   });
   it('forwards only the authenticated owner for confirmation and deletion', async () => {

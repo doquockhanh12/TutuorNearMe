@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SavedOfferingsService } from '../src/learners/saved-offerings.service.js';
-import { createReadTestApp, OTHER_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 describe('Offering bookmark HTTP ownership and validation', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -12,7 +12,7 @@ describe('Offering bookmark HTTP ownership and validation', () => {
   const remove = vi.fn().mockResolvedValue(undefined);
   const call = (method: 'get' | 'put' | 'delete', path: string, body?: object, authenticated = true) => {
     const req = request(h.app.getHttpServer())[method](path);
-    if (authenticated) req.set('Authorization', 'Bearer valid');
+    if (authenticated) req.set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
     return body === undefined ? req : req.send(body);
   };
   beforeAll(async () => {
@@ -47,7 +47,7 @@ describe('Offering bookmark HTTP ownership and validation', () => {
       await call(method, path, body).expect(403);
     }
     h.identity.role = 'learner'; h.identity.status = 'suspended';
-    await call(method, path, body).expect(403);
+    await call(method, path, body).expect(401);
     expect(list).not.toHaveBeenCalled(); expect(save).not.toHaveBeenCalled(); expect(remove).not.toHaveBeenCalled();
   });
 

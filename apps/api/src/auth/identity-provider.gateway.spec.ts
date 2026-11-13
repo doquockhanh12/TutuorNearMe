@@ -19,7 +19,7 @@ function setup({ enabled = true } = {}) {
     user: {
       id: uid,
       identities: [
-        { id: '12345678', identity_id: identityId, provider: 'google' },
+        { id: '12345678', identity_id: identityId, user_id: uid, provider: 'google' },
       ],
     },
   };
@@ -95,7 +95,7 @@ describe('Google identity gateway (provider doubles; not live OAuth)', () => {
     );
     expect(a.authorizationUrl).not.toContain(a.codeVerifier);
   });
-  it('keeps unconfigured Google and native redirect flows closed', async () => {
+  it('keeps an unconfigured Google provider closed in both browser and native channels', async () => {
     const h = setup({ enabled: false });
     await expect(h.service.startGoogle(uid)).rejects.toMatchObject({
       response: { code: 'AUTH_PROVIDER_NOT_CONFIGURED' },
@@ -103,6 +103,34 @@ describe('Google identity gateway (provider doubles; not live OAuth)', () => {
     await expect(h.service.startGoogle(uid, 'native')).rejects.toMatchObject({
       status: 503,
     });
+  });
+  it('uses the configured app callback for native OAuth without exposing server PKCE', async () => {
+    const h = setup(); const started = await h.service.startGoogle(uid, 'native');
+    expect(started.redirectTo).toBe(`tutornearme://auth/callback?flow=${uid}`);
+    expect(new URL(started.authorizationUrl).searchParams.get('redirect_to')).toBe(started.redirectTo);
+    expect(started.authorizationUrl).not.toContain(started.codeVerifier);
+  });
+  it('links through the authenticated identities endpoint with PKCE instead of starting another signin', async () => {
+    const h = setup();
+    h.upstream.mockResolvedValueOnce(Response.json({ external: { google: true } })).mockResolvedValueOnce(Response.json({
+      url: 'https://accounts.google.com/o/oauth2/v2/auth?redirect_uri=' + encodeURIComponent('https://fixture.supabase.co/auth/v1/callback') + '&state=provider-state' }));
+    const started = await h.service.startGoogle(uid, 'native', 'temporary-identity-fixture');
+    expect(h.jwt.verifyAccessToken).toHaveBeenCalledWith('temporary-identity-fixture');
+    expect(h.validity.assertRegisteredSession).toHaveBeenCalled();
+    const [input, init] = h.upstream.mock.calls[1]; const url = new URL(String(input));
+    expect(url.pathname).toBe('/auth/v1/user/identities/authorize');
+    expect(url.searchParams.get('skip_http_redirect')).toBe('true');
+    expect(url.searchParams.get('code_challenge_method')).toBe('s256');
+    expect(url.searchParams.get('redirect_to')).toBe(`tutornearme://auth/callback?flow=${uid}`);
+    expect(init?.headers).toMatchObject({ Authorization: 'Bearer temporary-identity-fixture', apikey: 'public-fixture' });
+    expect(started.authorizationUrl).toContain('https://accounts.google.com/');
+    expect(started.authorizationUrl).not.toContain('temporary-identity-fixture');
+  });
+  it.each(['https://attacker.example/authorize', 'https://accounts.google.com/authorize?redirect_uri=https://attacker.example/callback',
+    'https://accounts.google.com/authorize?redirect_uri=https://fixture.supabase.co/auth/v1/callback&redirect_uri=https://attacker.test'])('rejects a linking redirect outside the exact provider callback: %s', async target => {
+    const h = setup(); h.upstream.mockResolvedValueOnce(Response.json({ external: { google: true } }))
+      .mockResolvedValueOnce(Response.json({ url: target }));
+    await expect(h.service.startGoogle(uid, 'web', 'temporary-identity-fixture')).rejects.toMatchObject({ status: 401 });
   });
   it('verifies the actual Google subject and retires the upstream session before returning proof', async () => {
     const h = setup();
@@ -135,6 +163,7 @@ describe('Google identity gateway (provider doubles; not live OAuth)', () => {
     'unverified-email',
     'missing-provider-token',
     'wrong-uid',
+    'wrong-identity-owner',
   ])(
     'does not confuse %s with valid current method proof',
     async (scenario) => {
@@ -145,6 +174,7 @@ describe('Google identity gateway (provider doubles; not live OAuth)', () => {
       if (scenario === 'unverified-email') h.google.email_verified = false;
       if (scenario === 'missing-provider-token') h.payload.provider_token = '';
       if (scenario === 'wrong-uid') h.payload.user.id = sid;
+      if (scenario === 'wrong-identity-owner') h.payload.user.identities[0].user_id = sid;
       await expect(
         h.service.verifyGoogleCode(code, verifier),
       ).rejects.toMatchObject({
@@ -177,17 +207,15 @@ describe('Google identity gateway (provider doubles; not live OAuth)', () => {
       response: { code: 'AUTH_PROVIDER_CLEANUP_UNCONFIRMED' },
     });
   });
-  it('preserves the original verification error when cleanup also fails', async () => {
+  it('preserves failed verification as the cause while reporting uncertain cleanup accurately', async () => {
     const h = setup();
     h.google.sub = 'invalid';
     h.sessions.revokeSessionWithOutcome.mockRejectedValueOnce(
       new Error('internal-only'),
     );
-    await expect(
-      h.service.verifyGoogleCode(code, verifier),
-    ).rejects.toMatchObject({
-      response: { code: 'AUTH_PROVIDER_PROOF_INVALID' },
-    });
+    const error = await h.service.verifyGoogleCode(code, verifier).catch(error => error);
+    expect(error).toMatchObject({ response: { code: 'AUTH_PROVIDER_CLEANUP_UNCONFIRMED' },
+      cause: { response: { code: 'AUTH_PROVIDER_PROOF_INVALID' } } });
   });
   it('bounds provider responses without returning bodies or upstream URLs', async () => {
     const h = setup();

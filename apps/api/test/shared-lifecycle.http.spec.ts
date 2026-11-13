@@ -6,7 +6,7 @@ import { SavedTutorsService } from '../src/learners/saved-tutors.service.js';
 import { MessagingService } from '../src/messaging/messaging.service.js';
 import { ReviewsService } from '../src/reviews/reviews.service.js';
 import { NotificationsService } from '../src/notifications/notifications.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 // Unit HTTP contract only: JWT/Prisma adapters are test doubles. Real DB coverage is separate.
 describe('shared lifecycle HTTP validation, RBAC and KYC contracts (unit)', () => {
@@ -18,7 +18,7 @@ describe('shared lifecycle HTTP validation, RBAC and KYC contracts (unit)', () =
   const message = () => ({ operationId: randomUUID(), text: 'Hello tutor' });
   const reviewInput = () => ({ operationId: randomUUID(), rating: 5, comment: 'Clear lesson' });
   const call = (method: 'post' | 'put' | 'patch' | 'get', path: string, body?: object) => {
-    const req = request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization', 'Bearer valid');
+    const req = request(h.app.getHttpServer())[method](`/api/${path}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
     return body === undefined ? req : req.send(body);
   };
 
@@ -49,7 +49,7 @@ describe('shared lifecycle HTTP validation, RBAC and KYC contracts (unit)', () =
     }
     expect(send).toHaveBeenCalledTimes(2); send.mockClear();
     h.identity.role = 'admin'; await call('post', `conversations/${OTHER_ID}/messages`, message()).expect(403);
-    h.identity.role = 'learner'; h.identity.status = 'suspended'; await call('post', `conversations/${OTHER_ID}/messages`, message()).expect(403);
+    h.identity.role = 'learner'; h.identity.status = 'suspended'; await call('post', `conversations/${OTHER_ID}/messages`, message()).expect(401);
     expect(send).not.toHaveBeenCalled();
   });
 

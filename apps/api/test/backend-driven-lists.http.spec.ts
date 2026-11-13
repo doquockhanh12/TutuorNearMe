@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReadTestApp, OTHER_ID, USER_ID, TUTOR_ID, project } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, USER_ID, TUTOR_ID, project , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 let h: Awaited<ReturnType<typeof createReadTestApp>>;
 const conversations = { findMany: vi.fn().mockResolvedValue([]) };
@@ -8,7 +8,7 @@ beforeEach(async () => {
   h = await createReadTestApp(); Object.assign(h.db, { conversations }); conversations.findMany.mockReset().mockResolvedValue([]);
 });
 afterEach(async () => { await h.app.close(); });
-const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cookie', 'tnm_access_dev=valid');
+const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS);
 
 describe('Backend driven request search/completion', () => {
   it('keeps Tutor ownership outside keyword OR and completion predicates before pagination', async () => {

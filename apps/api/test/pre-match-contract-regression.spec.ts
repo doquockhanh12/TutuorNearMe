@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassesService } from '../src/classes/classes.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 const routes = [
   { path: `/api/requests/${OTHER_ID}/fund`, method: 'fundPendingRequest', consent: false },
@@ -26,7 +26,7 @@ describe('Pre-match financial command payload regression', () => {
   afterAll(async () => { vi.restoreAllMocks(); await h?.app.close(); });
 
   const post = (path: string, body: object) => request(h.app.getHttpServer()).post(path)
-    .set('Authorization', 'Bearer valid').send(body);
+    .set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(body);
 
   it.each(routes.flatMap(route => injectedFields.map(([field, value]) => ({ ...route, field, value }))))(
     '$method rejects forged $field before mutation', async route => {

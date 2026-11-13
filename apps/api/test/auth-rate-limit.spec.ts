@@ -1,6 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { createAuthTestApp, FRONTEND_ORIGIN } from './auth-test-app.js';
 
@@ -12,7 +12,7 @@ describe('Auth rate limiting over HTTP', () => {
   afterAll(async () => { await harness?.app.close(); });
 
   it('limits repeated failed password attempts to 5/minute per IP', async () => {
-    harness.sessions.signInWithPassword.mockRejectedValue(
+    const login = vi.spyOn(harness.accounts,'login').mockRejectedValue(
       new UnauthorizedException('Authentication failed'),
     );
 
@@ -37,6 +37,7 @@ describe('Auth rate limiting over HTTP', () => {
 
     const blocked = await postLogin();
     expect(blocked.status).toBe(429);
-    expect(harness.sessions.signInWithPassword).toHaveBeenCalledTimes(5);
+    expect(login).toHaveBeenCalledTimes(5);
+    expect(harness.sessions.signInWithPassword).not.toHaveBeenCalled();
   });
 });

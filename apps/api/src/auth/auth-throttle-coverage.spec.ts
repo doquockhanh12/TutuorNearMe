@@ -6,15 +6,26 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthAdmissionGuard } from './auth-admission.guard.js';
 import { AuthController } from './auth.controller.js';
 import { AuthLifecycleController } from './auth-lifecycle.controller.js';
-import { ProvisioningController } from './provisioning/provisioning.controller.js';
 
 const routes = [
   { route: 'login', controller: AuthController, handler: AuthController.prototype.login, limit: 5 },
   { route: 'forgot', controller: AuthLifecycleController, handler: AuthLifecycleController.prototype.forgot, limit: 5 },
   { route: 'reset', controller: AuthLifecycleController, handler: AuthLifecycleController.prototype.reset, limit: 5 },
   { route: 'change', controller: AuthLifecycleController, handler: AuthLifecycleController.prototype.change, limit: 5 },
-  { route: 'register learner', controller: ProvisioningController, handler: ProvisioningController.prototype.registerLearner, limit: 10 },
-  { route: 'register tutor', controller: ProvisioningController, handler: ProvisioningController.prototype.registerTutor, limit: 10 },
+  { route: 'signup', controller: AuthController, handler: AuthController.prototype.signup, limit: 5 },
+  { route: 'signup verify', controller: AuthController, handler: AuthController.prototype.verify, limit: 5 },
+  { route: 'signup phone', controller: AuthController, handler: AuthController.prototype.setPhone, limit: 5 },
+  { route: 'signup complete', controller: AuthController, handler: AuthController.prototype.complete, limit: 5 },
+  { route: 'provider start', controller: AuthController, handler: AuthController.prototype.providerStart, limit: 5 },
+  { route: 'provider callback', controller: AuthController, handler: AuthController.prototype.providerCallback, limit: 10 },
+  { route: 'account selection', controller: AuthController, handler: AuthController.prototype.selectAccount, limit: 10 },
+  { route: 'account creation', controller: AuthController, handler: AuthController.prototype.createAccount, limit: 5 },
+  { route: 'account switch', controller: AuthController, handler: AuthController.prototype.switchAccount, limit: 10 },
+  { route: 'method link', controller: AuthController, handler: AuthController.prototype.linkMethod, limit: 5 },
+  { route: 'method revoke', controller: AuthController, handler: AuthController.prototype.unlinkMethod, limit: 5 },
+  { route: 'primary start', controller: AuthController, handler: AuthController.prototype.primaryStart, limit: 5 },
+  { route: 'primary consent', controller: AuthController, handler: AuthController.prototype.primaryConsent, limit: 5 },
+  { route: 'primary verify', controller: AuthController, handler: AuthController.prototype.primaryVerify, limit: 5 },
 ];
 
 function fixture() {

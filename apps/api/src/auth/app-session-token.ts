@@ -48,6 +48,7 @@ export interface VerifiedAppSession extends AppSessionClaims {
 export type AuthV5KeyPurpose =
   | 'account-access-token'
   | 'account-rotation-receipt'
+  | 'account-identity-flow'
   | 'account-password-operation';
 
 export class AppSessionTokenError extends Error {
@@ -70,6 +71,7 @@ export function deriveAuthV5Key(
     ![
       'account-access-token',
       'account-rotation-receipt',
+      'account-identity-flow',
       'account-password-operation',
     ].includes(purpose)
   ) {

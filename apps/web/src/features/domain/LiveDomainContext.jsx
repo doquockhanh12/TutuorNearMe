@@ -87,11 +87,11 @@ export function LiveDomainProvider({ children }) {
       return { ok: !data.loadErrors?.length };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
-  }, [user?.id, route]);
+  }, [user?.id, user?.context, route]);
   refreshRef.current = refresh;
-  useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; operations.current.clear(); setState(empty()); stateRef.current = empty(); }, [user?.id]);
+  useEffect(() => { version.current++; queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; invitationVersion.current++; operations.current.clear(); pending.current = null; setState(empty()); stateRef.current = empty(); }, [user?.id, user?.context]);
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; invitationVersion.current++; }, [location.pathname]);
-  useEffect(() => { if (user) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, refresh]);
+  useEffect(() => { if (user) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, user?.context, refresh]);
   const setListQuery = useCallback((resource, params) => {
     const previous = queries.current[resource] || {};
     const next = typeof params === 'function' ? params(previous) : Object.keys(params).every(key => key === 'page') ? { ...previous, ...params } : params;

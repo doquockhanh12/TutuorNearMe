@@ -1,230 +1,45 @@
-import { ConflictException, ServiceUnavailableException } from '@nestjs/common';
+import { ConflictException,ServiceUnavailableException } from '@nestjs/common';
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
+import { ACCOUNT_HEADERS,ACCOUNT_ID,AUTH_USER_ID,CONTEXT_ID,FRONTEND_ORIGIN,NEW_TOKENS,SESSION_ID,createAuthTestApp,validAccountRow,verified } from './auth-test-app.js';
 
-import { AUTH_USER_ID, SESSION_ID, FRONTEND_ORIGIN, createAuthTestApp } from './auth-test-app.js';
+type Harness=Awaited<ReturnType<typeof createAuthTestApp>>;
+let h:Harness;
+const operationId='66666666-6666-4666-8666-666666666666';
+const partialContexts:Record<string,string>[]=[{'X-Account-Id':ACCOUNT_ID},{'X-Account-Context':CONTEXT_ID}];
+const server=()=>h.app.getHttpServer();
+const me=(transport:'cookie'|'bearer'='bearer')=>request(server()).get('/api/auth/me').set(transport==='cookie'?{Cookie:'tnm_access_dev=valid-access'}:{Authorization:'Bearer valid-access'});
+const post=(path:string)=>request(server()).post(path).set('Authorization','Bearer valid-access').set(ACCOUNT_HEADERS);
+async function csrf(){const r=await request(server()).get('/api/auth/csrf');return{cookie:r.headers['set-cookie'][0].split(';')[0],token:r.body.csrfToken};}
+async function refresh(headers:Record<string,string>=ACCOUNT_HEADERS){const p=await csrf();return request(server()).post('/api/auth/refresh').set(headers).set('Origin',FRONTEND_ORIGIN).set('X-CSRF-Token',p.token).set('Cookie',`${p.cookie}; tnm_refresh_dev=${NEW_TOKENS.refreshToken}`).send({operationId});}
 
-type Harness = Awaited<ReturnType<typeof createAuthTestApp>>;
-let harness: Harness;
-const operationId = '33333333-3333-4333-8333-333333333333';
-const record = {
-  auth_user_id: AUTH_USER_ID, admission_generation: 0n,
-  min_generation: 0n, generation: 0n, revoked_at: null as Date | null,
-};
-
-describe('AUTH-02 admitted Web/Mobile HTTP security (database adapter mocked)', () => {
-  beforeEach(async () => { harness = await createAuthTestApp(true); });
-  afterEach(async () => { await harness?.app.close(); });
-
-  function getMe(transport: 'cookie' | 'bearer') {
-    return request(harness.app.getHttpServer()).get('/api/auth/me')
-      .set(transport === 'cookie' ? 'Cookie' : 'Authorization', transport === 'cookie' ? 'tnm_access_dev=valid-access' : 'Bearer valid-access');
-  }
-
-  it.each(['cookie', 'bearer'] as const)('accepts admitted %s credentials without any admission write', async (transport) => {
-    expect((await getMe(transport)).status).toBe(200);
-    expect(harness.prisma.$queryRaw).toHaveBeenCalledOnce();
-    expect(harness.prisma.$transaction).not.toHaveBeenCalled();
-  });
-
-  it.each(['cookie', 'bearer'] as const)('rejects unknown %s session instead of enrolling it', async (transport) => {
-    harness.prisma.$queryRaw.mockResolvedValue([]);
-    expect((await getMe(transport)).status).toBe(401);
-    expect(harness.users.findByAuthUserId).not.toHaveBeenCalled();
-    expect(harness.prisma.$transaction).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    { revoked_at: new Date(0) },
-    { admission_generation: null, revoked_at: new Date(0) },
-    { admission_generation: 0n, min_generation: 1n, generation: 1n },
-    { auth_user_id: operationId },
-  ])('rejects revoked/old/wrong-owner bindings (case %#)', async (overrides) => {
-    harness.prisma.$queryRaw.mockResolvedValue([{ ...record, ...overrides }]);
-    expect((await getMe('bearer')).status).toBe(401);
-    expect((await getMe('cookie')).status).toBe(401);
-    expect(harness.users.findByAuthUserId).not.toHaveBeenCalled();
-  });
-
-  it('fails closed with 503 on registry outage without disclosing the database error', async () => {
-    harness.prisma.$queryRaw.mockRejectedValue(new Error('private database connection details'));
-    const response = await getMe('bearer');
-    expect(response.status).toBe(503);
-    expect(JSON.stringify(response.body)).not.toContain('private');
-    expect(harness.users.findByAuthUserId).not.toHaveBeenCalled();
-  });
-
-  it('fails closed with 503 if application account verification is unavailable', async () => {
-    harness.users.findByAuthUserId.mockRejectedValue(new Error('private database configuration'));
-    const response = await getMe('bearer');
-    expect(response.status).toBe(503);
-    expect(JSON.stringify(response.body)).not.toContain('private');
-  });
-
-  it('revoked session cannot regain cookies after successful upstream token rotation', async () => {
-    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
-    const cookie = csrf.headers['set-cookie'][0].split(';')[0];
-    harness.prisma.$queryRaw.mockResolvedValue([{ ...record, revoked_at: new Date(0) }]);
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/refresh')
-      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
-      .set('Cookie', `${cookie}; tnm_refresh_dev=valid-refresh`).send({});
-    expect(response.status).toBe(401);
-    expect(harness.sessions.refreshSession).toHaveBeenCalledWith('valid-refresh');
-    const cookies = String(response.headers['set-cookie']);
-    expect(cookies).toContain('tnm_refresh_dev=;');
-    expect(cookies).not.toContain('new-refresh-test-token');
-    expect(harness.prisma.$transaction).not.toHaveBeenCalled();
-  });
-
-  it('refresh cannot issue credentials when revocation commits during account lookup', async () => {
-    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
-    harness.users.findByAuthUserId.mockImplementation(async () => {
-      harness.prisma.$queryRaw.mockResolvedValue([{ ...record, revoked_at: new Date(0) }]);
-      return { id: 'user-id', role: 'learner', status: 'active' };
-    });
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/refresh')
-      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
-      .set('Cookie', `${csrf.headers['set-cookie'][0].split(';')[0]}; tnm_refresh_dev=valid-refresh`).send({});
-    expect(response.status).toBe(401);
-    expect(String(response.headers['set-cookie'])).not.toContain('new-refresh-test-token');
-  });
-
-  it.each([409,503])('preserves refresh cookies on retryable upstream/JWKS failure %s without authorizing', async status => {
-    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
-    if (status === 409) harness.sessions.refreshSession.mockRejectedValue(new ConflictException('Authentication request conflicted; retry'));
-    else harness.verifier.verifyAccessToken.mockRejectedValue(new ServiceUnavailableException('Authentication verification unavailable'));
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/refresh')
-      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
-      .set('Cookie', `${csrf.headers['set-cookie'][0].split(';')[0]}; tnm_refresh_dev=valid-refresh`).send({});
-    expect(response.status).toBe(status);
-    expect(response.headers['set-cookie']).toBeUndefined();
-    expect(harness.users.findByAuthUserId).not.toHaveBeenCalled();
-  });
-
-  it('login cannot auto-enroll an unknown returned JWT', async () => {
-    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
-    harness.prisma.$queryRaw.mockResolvedValue([]);
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/login')
-      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
-      .set('Cookie', csrf.headers['set-cookie'][0].split(';')[0])
-      .send({ email: 'learner@example.com', password: 'example-password' });
-    expect(response.status).toBe(401);
-    const cookies=response.headers['set-cookie'];
-    expect(cookies).toHaveLength(3);
-    for(const cookie of cookies){
-      expect(cookie).toMatch(/^tnm_(access|refresh|csrf)_dev=;/);
-      expect(cookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
-    }
-    expect(harness.prisma.$transaction).not.toHaveBeenCalled();
-  });
-
-  // The service and global guards are real; only SQL execution is replaced by this test adapter.
-  function revocationTransaction(onCommit?: () => void) {
-    const revokedAt = new Date('2026-10-11T10:00:00Z');
-    const tx = { $queryRaw: vi.fn(async (parts: TemplateStringsArray) => {
-      const sql = parts.join('?');
-      if (sql.includes('UNION')) return [{ auth_user_id: AUTH_USER_ID }];
-      if (sql.includes('FROM public.app_session_generation')) return [{ generation: 0n }];
-      if (sql.includes('SELECT min_generation')) return [{ min_generation: 0n }];
-      if (sql.includes('UPDATE public.app_session_generation')) return [{ generation: 1n }];
-      if (sql.includes('UPDATE public.app_session_user_barriers')) return [{ auth_user_id: AUTH_USER_ID }];
-      if (sql.includes('RETURNING revoked_at')) return [{ revoked_at: revokedAt }];
-      if (sql.includes('INSERT INTO public.app_session_revoke_all_operations')) return [{ operation_id: operationId }];
-      return [];
-    }) };
-    harness.prisma.$transaction.mockImplementation(async (action: (client: typeof tx) => Promise<unknown>) => {
-      const result = await action(tx);
-      if (onCommit) onCommit();
-      else harness.prisma.$queryRaw.mockResolvedValue([{ ...record, revoked_at: revokedAt }]);
-      return result;
-    });
-    return tx;
-  }
-
-  it('Mobile logout commits local revocation before upstream; the same JWT is denied afterward', async () => {
-    const tx = revocationTransaction();
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout')
-      .set('Authorization', 'Bearer valid-access').send({});
-    expect(response.status).toBe(204);
-    expect(tx.$queryRaw).toHaveBeenCalled();
-    expect(harness.sessions.revokeSessionWithOutcome).toHaveBeenCalledWith('valid-access');
-    expect(harness.sessions.refreshSession).not.toHaveBeenCalled();
-    expect((await getMe('bearer')).status).toBe(401);
-  });
-
-  it('revoke-one denies device A while admitted device B for the same owner remains valid', async () => {
-    const secondSession = '44444444-4444-4444-8444-444444444444';
-    let revoked = false;
-    harness.verifier.verifyAccessToken.mockImplementation(async (token) => ({
-      authUserId: AUTH_USER_ID, sessionId: token === 'device-b' ? secondSession : SESSION_ID,
-      expiresAt: Math.floor(Date.now() / 1000) + 300,
-    }));
-    harness.prisma.$queryRaw.mockImplementation(async (_parts, sessionId) => [{
-      ...record, revoked_at: revoked && sessionId === SESSION_ID ? new Date(0) : null,
-    }]);
-    revocationTransaction(() => { revoked = true; });
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout')
-      .set('Authorization', 'Bearer valid-access').send({});
-    expect(response.status).toBe(204);
-    expect((await getMe('bearer')).status).toBe(401);
-    const second = await request(harness.app.getHttpServer()).get('/api/auth/me')
-      .set('Authorization', 'Bearer device-b');
-    expect(second.status).toBe(200);
-  });
-
-  it('upstream failure never restores locally revoked JWT access', async () => {
-    revocationTransaction();
-    harness.sessions.revokeSessionWithOutcome.mockRejectedValue(new ServiceUnavailableException());
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout')
-      .set('Authorization', 'Bearer valid-access').send({});
-    expect(response.status).toBe(503);
-    expect(response.body.localRevocation).toBe('committed');
-    expect(response.body.upstreamRevocation.status).toBe('not_confirmed');
-    expect((await getMe('bearer')).status).toBe(401);
-  });
-
-  it('cookie logout requires session CSRF before any local or upstream revocation', async () => {
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout')
-      .set('Origin', FRONTEND_ORIGIN).set('Cookie', 'tnm_access_dev=valid-access').send({});
-    expect(response.status).toBe(403);
-    expect(harness.prisma.$transaction).not.toHaveBeenCalled();
-    expect(harness.sessions.revokeSessionWithOutcome).not.toHaveBeenCalled();
-  });
-
-  it('cookie logout with session CSRF succeeds and clears HttpOnly cookies', async () => {
-    const csrf = await request(harness.app.getHttpServer()).get('/api/auth/csrf/session').set('Cookie', 'tnm_access_dev=valid-access');
-    revocationTransaction();
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout')
-      .set('Origin', FRONTEND_ORIGIN).set('X-CSRF-Token', csrf.body.csrfToken)
-      .set('Cookie', `tnm_access_dev=valid-access; ${csrf.headers['set-cookie'][0].split(';')[0]}`).send({});
-    expect(response.status).toBe(204);
-    expect(String(response.headers['set-cookie'])).toContain('HttpOnly');
-    expect((await getMe('cookie')).status).toBe(401);
-  });
-
-  it('logout-all returns an explicit partial upstream outcome and rejects the older JWT', async () => {
-    revocationTransaction();
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout-all')
-      .set('Authorization', 'Bearer valid-access').send({ operationId });
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ localRevocation: 'committed', operationId, generation: '1',
-      upstreamRevocation: { status: 'not_confirmed', reason: 'bounded_revocation_unsupported' } });
-    expect(harness.sessions.revokeSessionWithOutcome).not.toHaveBeenCalled();
-    expect(harness.sessions.refreshSession).not.toHaveBeenCalled();
-    expect((await getMe('bearer')).status).toBe(401);
-  });
-
-  it.each([{}, { operationId: 'bad' }, { operationId, userId: AUTH_USER_ID }])('validates operation ID and rejects target identity from clients (%#)', async (body) => {
-    const response = await request(harness.app.getHttpServer()).post('/api/auth/logout-all')
-      .set('Authorization', 'Bearer valid-access').send(body);
-    expect(response.status).toBe(400);
-    expect(harness.prisma.$transaction).not.toHaveBeenCalled();
-  });
-
-  it('rejects mixed cookie and Bearer credentials before registry lookup', async () => {
-    const response = await request(harness.app.getHttpServer()).get('/api/auth/me')
-      .set('Authorization', 'Bearer valid-access').set('Cookie', 'tnm_access_dev=valid-access');
-    expect(response.status).toBe(401);
-    expect(harness.prisma.$queryRaw).not.toHaveBeenCalled();
-  });
+// HTTP guards and account binding checks are real. JWT decoder and database execution are adapters, not Cloud E2E.
+describe('V5 account-session registry HTTP security',()=>{
+ beforeEach(async()=>{h=await createAuthTestApp(true);});
+ afterEach(async()=>{await h?.app.close();vi.restoreAllMocks();});
+ it.each(['cookie','bearer'] as const)('accepts admitted %s credentials without enrolling a session',async transport=>{
+  expect((await me(transport)).status).toBe(200);expect(h.prisma.$queryRaw).toHaveBeenCalledOnce();expect(h.prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('auth_v5_session_lookup');expect(h.prisma.$transaction).not.toHaveBeenCalled();expect(h.users.findAccountByAuthUserId).not.toHaveBeenCalled();
+ });
+ it.each(['cookie','bearer'] as const)('rejects an unknown %s session instead of enrolling it',async transport=>{h.prisma.$queryRaw.mockResolvedValue([]);expect((await me(transport)).status).toBe(401);expect(h.prisma.$transaction).not.toHaveBeenCalled();});
+ it.each([{account_id:AUTH_USER_ID},{auth_user_id:operationId},{credential_revision:'2'},{grant_revision:'2'},{grant_id:operationId},{context_id:operationId},{method:'facebook'}])('rejects stale/revoked/wrong-owner account bindings (%#)',async overrides=>{
+  h.prisma.$queryRaw.mockResolvedValue([{...validAccountRow,...overrides}]);expect((await me()).status).toBe(401);expect((await me('cookie')).status).toBe(401);expect(h.prisma.$transaction).not.toHaveBeenCalled();
+ });
+ it('fails closed with 503 on registry outage without disclosing database errors',async()=>{h.prisma.$queryRaw.mockRejectedValue(new Error('private database details'));const r=await me();expect(r.status).toBe(503);expect(JSON.stringify(r.body)).not.toContain('private');expect(h.prisma.$transaction).not.toHaveBeenCalled();});
+ it('fails closed when account grant lookup is unavailable without a legacy account fallback',async()=>{h.prisma.$queryRaw.mockRejectedValue(new Error('private account configuration'));expect((await me()).status).toBe(503);expect(h.users.findAccountByAuthUserId).not.toHaveBeenCalled();});
+ it('raw Supabase JWTs cannot access business data even if upstream sessions are valid',async()=>{expect((await request(server()).get('/api/auth/me').set('Authorization','Bearer raw-supabase-access')).status).toBe(401);expect(h.prisma.$queryRaw).not.toHaveBeenCalled();});
+ it('revoked sessions cannot regain cookies through refresh',async()=>{h.prisma.$queryRaw.mockResolvedValue([]);const r=await refresh();expect(r.status).toBe(401);expect(String(r.headers['set-cookie'])).not.toContain(NEW_TOKENS.accessToken);expect(h.sessions.refreshSession).not.toHaveBeenCalled();});
+ it('refresh cannot issue credentials after a grant changed during rotation',async()=>{h.prisma.$queryRaw.mockResolvedValue([{...validAccountRow,grant_revision:'99'}]);const r=await refresh();expect(r.status).toBe(401);expect(String(r.headers['set-cookie'])).not.toContain(NEW_TOKENS.accessToken);});
+ it.each([409,503])('preserves refresh cookies on retryable failure %s without authorizing',async status=>{vi.mocked(h.accounts.refresh).mockRejectedValue(status===409?new ConflictException('Rotation conflict'):new ServiceUnavailableException('Lookup unavailable'));const r=await refresh();expect(r.status).toBe(status);expect(r.headers['set-cookie']).toBeUndefined();expect(h.sessions.refreshSession).not.toHaveBeenCalled();});
+ it('both-absent refresh bootstrap remains pinned to the cookie SID rather than choosing an account by UID',async()=>{const r=await refresh({});expect(r.status).toBe(200);expect(h.accounts.refresh).toHaveBeenCalledWith(NEW_TOKENS.refreshToken,operationId,undefined);expect(r.body.context).toEqual({accountId:ACCOUNT_ID,context:CONTEXT_ID});expect(h.flows.accounts).not.toHaveBeenCalled();});
+ it.each(partialContexts)('rejects partial refresh context (%#)',async headers=>{expect((await refresh(headers)).status).toBe(401);expect(h.accounts.refresh).not.toHaveBeenCalled();});
+ it('rejects a known stale refresh context after account switching',async()=>{const r=await refresh({...ACCOUNT_HEADERS,'X-Account-Context':operationId});expect(r.status).toBe(409);expect(r.headers['set-cookie']).toBeUndefined();});
+ it('login cannot admit an unknown application session and cleans up the just-issued session',async()=>{const p=await csrf();h.prisma.$queryRaw.mockResolvedValue([]);const r=await request(server()).post('/api/auth/login').set('Origin',FRONTEND_ORIGIN).set('X-CSRF-Token',p.token).set('Cookie',p.cookie).send({email:'learner@example.com',password:'example-password'});expect(r.status).toBe(401);expect(h.accounts.revokeIssued).toHaveBeenCalledOnce();expect(String(r.headers['set-cookie'])).not.toContain(NEW_TOKENS.accessToken);expect(h.prisma.$transaction).not.toHaveBeenCalled();});
+ it('Mobile logout revokes the app session and the same JWT is denied afterward',async()=>{vi.mocked(h.accounts.revoke).mockImplementation(async()=>{h.prisma.$queryRaw.mockResolvedValue([]);return[];});expect((await post('/api/auth/logout').send({})).status).toBe(204);expect((await me()).status).toBe(401);expect(h.sessions.revokeSessionWithOutcome).not.toHaveBeenCalled();expect(h.sessions.refreshSession).not.toHaveBeenCalled();});
+ it('revoke-one denies device A while device B of the same account remains valid',async()=>{const second='77777777-7777-4777-8777-777777777777';let revoked=false;h.verifier.verifyAccessToken.mockImplementation(async token=>({...verified,sessionId:token==='device-b'?second:SESSION_ID}));h.prisma.$queryRaw.mockImplementation(async(_parts:TemplateStringsArray,sid:unknown)=>revoked&&sid===SESSION_ID?[]:[validAccountRow]);vi.mocked(h.accounts.revoke).mockImplementation(async()=>{revoked=true;return[];});expect((await post('/api/auth/logout').send({})).status).toBe(204);expect((await me()).status).toBe(401);expect((await request(server()).get('/api/auth/me').set('Authorization','Bearer device-b')).status).toBe(200);});
+ it('a failed response cannot restore revocation already committed in the database',async()=>{vi.mocked(h.accounts.revoke).mockImplementation(async()=>{h.prisma.$queryRaw.mockResolvedValue([]);throw new ServiceUnavailableException('Outcome unconfirmed');});expect((await post('/api/auth/logout').send({})).status).toBe(503);expect((await me()).status).toBe(401);});
+ it('cookie logout requires session CSRF before any revocation',async()=>{expect((await request(server()).post('/api/auth/logout').set(ACCOUNT_HEADERS).set('Origin',FRONTEND_ORIGIN).set('Cookie','tnm_access_dev=valid-access').send({})).status).toBe(403);expect(h.accounts.revoke).not.toHaveBeenCalled();});
+ it('cookie logout with session CSRF clears HttpOnly cookies',async()=>{const c=await request(server()).get('/api/auth/csrf/session').set(ACCOUNT_HEADERS).set('Cookie','tnm_access_dev=valid-access');vi.mocked(h.accounts.revoke).mockImplementation(async()=>{h.prisma.$queryRaw.mockResolvedValue([]);return[];});const r=await request(server()).post('/api/auth/logout').set(ACCOUNT_HEADERS).set('Origin',FRONTEND_ORIGIN).set('X-CSRF-Token',c.body.csrfToken).set('Cookie',`tnm_access_dev=valid-access; ${c.headers['set-cookie'][0].split(';')[0]}`).send({});expect(r.status).toBe(204);expect(String(r.headers['set-cookie'])).toContain('HttpOnly');expect((await me('cookie')).status).toBe(401);});
+ it('logout-all targets only the current account even if its UID owns two roles',async()=>{vi.mocked(h.accounts.revoke).mockImplementation(async()=>{h.prisma.$queryRaw.mockResolvedValue([]);return[];});const r=await post('/api/auth/logout-all').send({operationId});expect(r.status).toBe(200);expect(r.body).toEqual({state:'signed_out',operationId});expect(h.accounts.revoke).toHaveBeenCalledWith(expect.objectContaining({accountId:ACCOUNT_ID,authUserId:AUTH_USER_ID}),true,operationId);expect((await me()).status).toBe(401);expect(h.sessions.revokeSessionWithOutcome).not.toHaveBeenCalled();});
+ it.each([{}, {operationId:'bad'},{operationId,userId:AUTH_USER_ID}])('validates operation ID and rejects client-selected identities (%#)',async body=>{expect((await post('/api/auth/logout-all').send(body)).status).toBe(400);expect(h.accounts.revoke).not.toHaveBeenCalled();});
+ it('rejects mixed Cookie/Bearer before registry lookup',async()=>{expect((await request(server()).get('/api/auth/me').set('Authorization','Bearer valid-access').set('Cookie','tnm_access_dev=valid-access')).status).toBe(401);expect(h.prisma.$queryRaw).not.toHaveBeenCalled();});
 });

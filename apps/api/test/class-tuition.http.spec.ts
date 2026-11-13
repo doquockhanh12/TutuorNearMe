@@ -4,7 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassesService } from '../src/classes/classes.service.js';
 import { TutorsService } from '../src/tutors/tutors.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 describe('creator-owned tuition HTTP boundary', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -18,7 +18,7 @@ describe('creator-owned tuition HTTP boundary', () => {
   const acceptApplication = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'accepted', feePerSessionMinor: '220000' });
   const acceptOffer = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'accepted', feePerSessionMinor: '220000' });
   const subject = vi.fn().mockResolvedValue({ subjectId: OTHER_ID });
-  const post = (path: string, body: object) => request(app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').send(
+  const post = (path: string, body: object) => request(app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(
     (['/api/classes', '/api/tutors/me/offerings', '/api/requests', '/api/commercial-offers'].includes(path) || /^\/api\/classes\/[^/]+\/applications$/.test(path))
       ? { operationId: randomUUID(), ...body } : body,
   );
@@ -72,7 +72,7 @@ describe('creator-owned tuition HTTP boundary', () => {
     expect((await post('/api/tutors/me/subjects', { subjectId: OTHER_ID })).status).toBe(201);
     expect(subject).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ subjectId: OTHER_ID }));
     expect((await post('/api/tutors/me/subjects', { subjectId: OTHER_ID, feePerSessionMinor: '220000' })).status).toBe(400);
-    expect((await request(app.getHttpServer()).patch(`/api/tutors/me/subjects/${OTHER_ID}`).set('Authorization', 'Bearer valid').send({ feePerSessionMinor: '220000' })).status).toBe(400);
+    expect((await request(app.getHttpServer()).patch(`/api/tutors/me/subjects/${OTHER_ID}`).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send({ feePerSessionMinor: '220000' })).status).toBe(400);
   });
   it('application cannot supply an independent fee or currency', async () => {
     h.identity.role = 'tutor';

@@ -29,10 +29,16 @@ function harness() {
     funded: true as boolean | null,
     fundingRows: true,
     fundingError: null as Error | null,
+    actorRole: 'tutor',
   };
   const response = { lessonId, evidenceId, evidenceStatus: 'pending' };
-  const query = vi.fn(async (parts: TemplateStringsArray) => {
+  const query = vi.fn(async (parts: TemplateStringsArray, ...values: unknown[]) => {
     const sql = parts.join('?');
+    if (sql.includes('SELECT u.id FROM public.users')) {
+      state.actorRole = values.find(v => ['learner','tutor','admin'].includes(String(v))) as string;
+      return [{ id: actor.userId }];
+    }
+    if (sql.includes('SELECT role, status FROM public.users')) return [{ role: state.actorRole, status: 'active' }];
     if (sql.includes('pg_advisory_xact_lock')) return [];
     if (sql.includes('FROM public.core_api_mutation_receipts')) return state.receipt ? [state.receipt] : [];
     if (sql.includes('lesson_financial_window')) return [{ data: {} }];

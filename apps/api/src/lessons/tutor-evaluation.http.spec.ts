@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReadTestApp, OTHER_ID } from '../../test/read-test-app.js';
+import { createReadTestApp, OTHER_ID , READ_CONTEXT_HEADERS} from '../../test/read-test-app.js';
 import { CompletionService } from './completion.service.js';
 import { TutorEvaluationService } from './tutor-evaluation.service.js';
 
@@ -14,8 +14,8 @@ describe('Admin attendance adjudication and private class evaluation HTTP contra
   const decisions = `/api/admin/lessons/${OTHER_ID}/attendance/${eventId}/decisions`;
   const evaluation = `/api/admin/tutor-evaluations/classes/${OTHER_ID}/evaluate`;
   const appeal = `/api/lessons/${OTHER_ID}/attendance/${eventId}/appeals`;
-  const post = (path: string, body: object) => request(h.app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').send(body);
-  const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid');
+  const post = (path: string, body: object) => request(h.app.getHttpServer()).post(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(body);
+  const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
   beforeAll(async () => {
     h = await createReadTestApp(); service = h.app.get(TutorEvaluationService);
     vi.spyOn(service, 'command'); vi.spyOn(service, 'evaluation'); vi.spyOn(service, 'attendanceCase'); vi.spyOn(service, 'noShowSummary');

@@ -3,8 +3,8 @@ import { Alert, Image, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Te
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { STEPS, STATUS, VERIFICATION_MESSAGES, createFlow, mayStart, maySubmit, setFlowResult, stepMessage } from './src/domain/kyc';
 import { provider } from './src/services/provider';
-import { finishEmailConfirmation, getSupabaseSession, signInWithEmail, signUpWithEmail, signOutCurrentDevice, subscribeToAuthChanges } from './src/auth/supabaseClient';
-import { api } from './src/services/apiClient';
+import { accountAuth, authenticationMessage } from './src/auth/accountAuth';
+import { AccountSecurity, AuthScreen } from './src/auth/AuthScreens';
 
 const C = {
   background: '#F8FAF8', card: '#FFFFFF', ink: '#1F2E26', subtle: '#64746B', line: '#E3EBE6',
@@ -238,16 +238,14 @@ function StepAccordionCard({
 export default function App() {
   const [flow, setFlow] = useState(createFlow);
   const [authReady, setAuthReady] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [session, setSession] = useState(null);
+  const [transitioning, setTransitioning] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
+  const [callbackRevision, setCallbackRevision] = useState(0);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authNotice, setAuthNotice] = useState('');
-  const [authMode, setAuthMode] = useState('login');
-  const [displayName, setDisplayName] = useState('Learner kiểm thử');
   const [profileReady, setProfileReady] = useState(false);
-  const [profileBusy, setProfileBusy] = useState(false);
   const [profileError, setProfileError] = useState('');
   const [expandedStep, setExpandedStep] = useState('front');
   const [busy, setBusy] = useState(false);
@@ -258,19 +256,23 @@ export default function App() {
   const [documentSdk, setDocumentSdk] = useState({status:'idle',code:null,sdkCode:null});
   const [sdkRetry, setSdkRetry] = useState(0);
   const active = useRef(false);
+  const authenticated = session?.validated === true;
+  const businessAccount = ['learner', 'tutor'].includes(session?.user?.role);
   const progress = STEPS.filter(s => flow[s.id].status === STATUS.PASS).length;
   const locked = ['verified', 'pending_review', 'processing', 'retry_required', 'failed'].includes(verificationStatus);
-  const sdkEligible = authReady && authenticated && profileReady && !locked && !resumeBlocked;
+  const sdkEligible = authReady && authenticated && businessAccount && profileReady && !locked && !resumeBlocked;
 
   function mark(id, status, message = '', evidence = null) {
     setFlow(old => setFlowResult(old, id, status, message, evidence));
   }
   async function refreshStatus() {
     if (active.current) return;
+    const expectedGeneration = accountAuth.publicState().generation;
     active.current = true;
     setBusy(true);
     try {
       const result = await provider.getStatus();
+      if (accountAuth.publicState().generation !== expectedGeneration) return;
       setVerificationStatus(result.status);
       setStatusError('');
       setProfileReady(true); setProfileError('');
@@ -286,40 +288,46 @@ export default function App() {
       }
       if (result.status === 'verified' || result.status === 'pending_review') setFlow(createFlow());
     } catch (error) {
+      if (accountAuth.publicState().generation !== expectedGeneration) return;
       if ([403, 404].includes(error?.status)) setProfileReady(false);
       setStatusError(stepMessage('finish', error?.code || 'NETWORK_ERROR'));
-    } finally { active.current = false; setBusy(false); }
+    } finally { if (accountAuth.publicState().generation === expectedGeneration) { active.current = false; setBusy(false); } }
   }
   useEffect(() => {
     let mounted = true;
-    const unsubscribe = subscribeToAuthChanges((_event, session) => {
-      if (mounted) { setAuthenticated(!!session); setAuthReady(true); }
+    const unsubscribe = accountAuth.subscribe((event, state) => {
+      if (!mounted) return;
+      if (['context-changing', 'context-changed', 'signed-out'].includes(event)) {
+        provider.resetAccount(); active.current = false;
+        setFlow(createFlow()); setConsentAccepted(false); setVerificationStatus('not_started');
+        setProfileReady(false); setProfileError(''); setStatusError(''); setResumeBlocked(false);
+        setExpandedStep('front'); setDocumentSdk({status:'idle',code:null,sdkCode:null}); setBusy(false);
+      }
+      setSession(state.session); setTransitioning(state.transitioning); setAuthReady(true);
     });
-    getSupabaseSession().then(session => {
-      if (mounted) { setAuthenticated(!!session); setAuthReady(true); }
-    }).catch(() => {
-      if (mounted) { setAuthenticated(false); setAuthReady(true); }
+    accountAuth.restore().then(restored => {
+      if (mounted) { setSession(restored); setAuthReady(true); }
+    }).catch(error => {
+      if (mounted) { setSession(null); setAuthReady(true); setAuthError(authenticationMessage(error)); }
     });
     return () => { mounted = false; unsubscribe(); };
   }, []);
 
-  // Only process native Supabase email confirmation links for this application.
+  // Native callback proves only a pending server flow; never accepts raw JWTs as business sessions.
   // Never log the link: it may carry a short-lived PKCE authorization code.
   useEffect(() => {
     let mounted = true;
     const accept = async (url) => {
       try {
-        const accepted = await finishEmailConfirmation(url);
+        const accepted = await accountAuth.finishCallback(url);
         if (accepted && mounted) {
-          setAuthNotice('Đã xử lý liên kết xác nhận email.');
+          setAuthNotice(accepted.state === 'linked' ? 'Backend đã xử lý liên kết phương thức cho vai trò hiện tại.' : 'Đã xử lý liên kết xác minh. Tiếp tục các bước được máy chủ yêu cầu.');
           setAuthError('');
+          setCallbackRevision(value => value + 1);
         }
       } catch (error) {
         if (mounted) {
-          setAuthError('Không hoàn tất liên kết email trên thiết bị này: ' +
-            (['EMAIL_CONFIRMATION_FAILED', 'EMAIL_CONFIRMATION_CODE_MISSING',
-              'EMAIL_CONFIRMATION_EXCHANGE_FAILED'].includes(error?.message)
-              ? error.message : 'EMAIL_CALLBACK_ERROR') + '. Hãy đăng nhập bằng email và mật khẩu.');
+          setAuthError(authenticationMessage(error));
         }
       }
     };
@@ -329,8 +337,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (authReady && authenticated) void refreshStatus();
-  }, [authReady, authenticated]);
+    if (authReady && authenticated && businessAccount) void refreshStatus();
+  }, [authReady, authenticated, businessAccount, session?.context?.context]);
 
   useEffect(() => {
     if (!sdkEligible) return;
@@ -344,61 +352,13 @@ export default function App() {
     return () => { mounted = false; };
   }, [sdkEligible,sdkRetry]);
 
-  async function createAuthAccount() {
-    if (authBusy || !email.trim() || password.length < 8) return;
-    setAuthBusy(true); setAuthError(''); setAuthNotice('');
-    try {
-      const result = await signUpWithEmail(email.trim(), password);
-      setPassword('');
-      if (!result.userCreated) throw new Error('SIGNUP_NOT_CONFIRMED');
-      if (result.session) {
-        setAuthenticated(true);
-        setAuthNotice('Đã tạo phiên đăng nhập. Tiếp tục hoàn thiện hồ sơ Learner.');
-      } else {
-        setAuthMode('login');
-        setAuthNotice('Yêu cầu đăng ký đã gửi. Nếu Supabase yêu cầu xác nhận email, hãy mở thư rồi đăng nhập.');
-      }
-    } catch (error) {
-      setAuthError('Đăng ký Supabase thất bại: ' + (typeof error?.code === 'string' && /^[a-z_]{3,64}$/.test(error.code) ? error.code : 'UNKNOWN_SIGNUP_ERROR') + '. Kiểm tra cấu hình Staging và email.');
-    } finally { setAuthBusy(false); }
-  }
-
-  async function registerLearner() {
-    if (profileBusy || busy || displayName.trim().length < 2 || displayName.trim().length > 150) return;
-    setProfileBusy(true); setProfileError('');
-    try {
-      const result = await api.post('/api/auth/register/learner', { displayName: displayName.trim() });
-      if (result?.user?.role !== 'learner') throw new Error('ROLE_UNCONFIRMED');
-      setProfileReady(true);
-      await refreshStatus();
-    } catch (error) {
-      setProfileError(error?.code === 'AUTH_SESSION_INVALID'
-        ? 'Phiên Supabase hợp lệ nhưng AUTH-02 chưa chấp nhận. Cần bật Custom Access Token Hook cho Staging, rồi đăng xuất và đăng nhập lại.'
-        : 'Chưa tạo được hồ sơ Learner: ' + (error?.code || 'REGISTRATION_UNAVAILABLE') + '. Kiểm tra session Staging.');
-    } finally { setProfileBusy(false); }
-  }
-
-  async function login() {
-    if (authBusy || !email.trim() || !password) return;
-    setAuthBusy(true); setAuthError(''); setAuthNotice('');
-    try {
-      const result = await signInWithEmail(email.trim(), password);
-      setPassword('');
-      if (!result?.session) throw new Error('SESSION_NOT_AVAILABLE');
-      setAuthenticated(true);
-    } catch (error) {
-      setAuthError('Đăng nhập không thành công: ' + (typeof error?.code === 'string' && /^[a-z_]{3,64}$/.test(error.code) ? error.code : 'LOGIN_FAILED') + '. Kiểm tra email và tài khoản Staging.');
-    } finally { setAuthBusy(false); }
-  }
-
   async function logout() {
     if (busy || authBusy) return;
     setAuthBusy(true); setAuthError('');
     try {
-      await signOutCurrentDevice();
-      provider.restart();
+      await accountAuth.logout();
       setFlow(createFlow()); setConsentAccepted(false);
-      setVerificationStatus('not_started'); setAuthenticated(false);
+      setVerificationStatus('not_started'); setSession(null);
       setProfileReady(false); setProfileError(''); setAuthNotice('');
     } catch {
       setAuthError('Không thể đăng xuất khỏi thiết bị. Vui lòng thử lại.');
@@ -407,6 +367,7 @@ export default function App() {
 
   async function handleExecute(stepId) {
     if (active.current || locked || documentSdk.status !== 'ready' || !mayStart(flow, stepId)) return;
+    const expectedGeneration = accountAuth.publicState().generation;
     active.current = true;
     setBusy(true);
     mark(stepId, STATUS.RUNNING);
@@ -416,11 +377,13 @@ export default function App() {
       const stepIndex = STEPS.findIndex(s => s.id === stepId);
       if (stepId === 'front' || stepId === 'back') {
         result = await provider.inspectDocumentPhoto({ side: stepId });
+        if (accountAuth.publicState().generation !== expectedGeneration) return;
         if (result?.captured !== true) throw new Error('UNTRUSTED_RESULT');
         mark(stepId, STATUS.PASS, 'Ảnh đã chụp; chờ máy chủ kiểm tra.', { uri: result.uri });
         setVerificationStatus('in_progress');
       } else if (stepId === 'nfc') {
         result = await provider.readAndAuthenticateNfc();
+        if (accountAuth.publicState().generation !== expectedGeneration) return;
         if (!result?.transactionId) throw new Error('UNTRUSTED_RESULT');
         mark('nfc', STATUS.PASS, result.antiCloningVerified
           ? 'Máy chủ đã kiểm tra bằng chứng chip; chờ Liveness và quyết định danh tính.'
@@ -429,6 +392,7 @@ export default function App() {
         });
       } else if (stepId === 'face') {
         result = await provider.checkLivenessAndMatch({ consentAcknowledged: consentAccepted });
+        if (accountAuth.publicState().generation !== expectedGeneration) return;
         if (!result?.transactionId) throw new Error('UNTRUSTED_RESULT');
         mark('face', STATUS.PASS, 'Đã tiếp nhận giao dịch Liveness; chờ quyết định của máy chủ.', {
           transactionId: result.transactionId,
@@ -437,6 +401,7 @@ export default function App() {
         if (!maySubmit(flow)) throw new Error('UNTRUSTED_RESULT');
         setVerificationStatus('processing');
         result = await provider.submitToBackend();
+        if (accountAuth.publicState().generation !== expectedGeneration) return;
         setVerificationStatus(result.status);
         if (result.status === 'verified' || result.status === 'pending_review') {
           setFlow(createFlow());
@@ -449,6 +414,7 @@ export default function App() {
       }
       setExpandedStep(STEPS[stepIndex + 1]?.id || null);
     } catch (error) {
+      if (accountAuth.publicState().generation !== expectedGeneration) return;
       const code = typeof error?.code === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(error.code) ? error.code : 'PROVIDER_UNAVAILABLE';
       const extra = Number.isInteger(error?.sdkCode) ? `; SDK ${error.sdkCode}` : '';
       const fields = __DEV__ && error?.status === 400 && Array.isArray(error.validationFields) && error.validationFields.length
@@ -460,12 +426,13 @@ export default function App() {
       if (stepId === 'finish') {
         try {
           const current = await provider.getStatus();
+          if (accountAuth.publicState().generation !== expectedGeneration) return;
           setVerificationStatus(current.status);
           if (['verified', 'pending_review'].includes(current.status)) { setFlow(createFlow()); setStatusError(''); }
         } catch { setVerificationStatus('processing'); }
       }
       if (['SESSION_EXPIRED', 'KYC_RESTART_REQUIRED'].includes(error?.code)) setVerificationStatus('failed');
-    } finally { active.current = false; setBusy(false); }
+    } finally { if (accountAuth.publicState().generation === expectedGeneration) { active.current = false; setBusy(false); } }
   }
   function restart() {
     if (active.current) return;
@@ -485,26 +452,13 @@ export default function App() {
     ]);
   }
   if (!authReady) return <SafeAreaView style={styles.safe}><Text style={styles.lead}>Đang kiểm tra phiên đăng nhập…</Text></SafeAreaView>;
-  if (!authenticated) return <SafeAreaView style={styles.safe}>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
-      <Text style={styles.brand}>TutorNearMe Verify</Text>
-      <Text style={styles.headline}>{authMode === 'signup' ? 'Tạo tài khoản Learner' : 'Đăng nhập để kiểm thử eKYC'}</Text>
-      <Text style={styles.lead}>Chỉ sử dụng tài khoản Supabase Staging. Mật khẩu được gửi trực tiếp tới Supabase Auth, không ghi vào source code hoặc log ứng dụng.</Text>
-      <TextInput accessibilityLabel="Email" autoCapitalize="none" keyboardType="email-address"
-        autoComplete="email" value={email} onChangeText={setEmail}
-        placeholder="Email" style={styles.authInput} editable={!authBusy} />
-      <TextInput accessibilityLabel="Mật khẩu" autoCapitalize="none" secureTextEntry
-        autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChangeText={setPassword}
-        placeholder="Mật khẩu" style={styles.authInput} editable={!authBusy} />
-      {!!authError && <Text role="alert" style={styles.errorText}>{authError}</Text>}
-      {!!authNotice && <Text role="status" style={styles.photoSuccessHint}>{authNotice}</Text>}
-      <ActionButton label={authMode === 'signup' ? 'Tạo tài khoản trên Staging' : 'Đăng nhập Staging'}
-        disabled={authBusy || !email.trim() || password.length < (authMode === 'signup' ? 8 : 1)}
-        loading={authBusy} onPress={authMode === 'signup' ? createAuthAccount : login} />
-      <ActionButton label={authMode === 'login' ? 'Chưa có tài khoản? Đăng ký Learner' : 'Đã có tài khoản? Đăng nhập'}
-        subtle disabled={authBusy} onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); setAuthNotice(''); }} />
-    </ScrollView>
-  </SafeAreaView>;
+  if (transitioning) return <SafeAreaView style={styles.safe}><Text style={styles.lead}>Đang thay đổi phiên tài khoản…</Text></SafeAreaView>;
+  if (!authenticated) return <SafeAreaView style={styles.safe}><AuthScreen notice={authNotice} externalError={authError} callbackRevision={callbackRevision}/></SafeAreaView>;
+  if (!businessAccount) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.page}>
+    <Text style={styles.brand}>TutorNearMe Verify</Text><Text style={styles.lead}>Phiên quản trị đã được xác minh. Quy trình eKYC trong ứng dụng này dành cho Learner/Tutor.</Text>
+    <ActionButton label="Đăng xuất thiết bị" onPress={logout} disabled={authBusy}/>
+    <AccountSecurity session={session} onClose={() => setSecurityOpen(false)} callbackRevision={callbackRevision}/>
+  </ScrollView></SafeAreaView>;
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
@@ -513,16 +467,14 @@ export default function App() {
         <ActionButton label="Đăng xuất thiết bị" onPress={logout} disabled={busy || authBusy}
           subtle loading={authBusy} />
         <Text style={styles.headline}>Xác minh danh tính</Text>
+        <ActionButton label={securityOpen ? 'Đóng tài khoản và bảo mật' : 'Tài khoản và bảo mật'} subtle disabled={busy || authBusy} onPress={() => setSecurityOpen(value => !value)}/>
+        {securityOpen && <AccountSecurity session={session} onClose={() => setSecurityOpen(false)} callbackRevision={callbackRevision}/>}
+        {!!authError && <Text accessibilityRole="alert" style={styles.errorText}>{authError}</Text>}
+        {!!authNotice && <Text accessibilityLiveRegion="polite" style={styles.photoSuccessHint}>{authNotice}</Text>}
         {!profileReady && !busy && <View style={styles.guideBox}>
-          <Text style={styles.stepTitle}>Hoàn thiện hồ sơ Learner trên Staging</Text>
-          <Text style={styles.guideText}>Lần đầu đăng nhập, bạn phải đăng ký vai trò Learner trước khi sử dụng eKYC. Nếu đã có hồ sơ, hãy thử tải lại trạng thái.</Text>
-          <TextInput accessibilityLabel="Tên hiển thị Learner" value={displayName}
-            onChangeText={setDisplayName} editable={!profileBusy} maxLength={150}
-            placeholder="Tên hiển thị" style={styles.authInput} />
-          {!!profileError && <Text role="alert" style={styles.errorText}>{profileError}</Text>}
-          <ActionButton label="Hoàn thiện hồ sơ Learner" onPress={registerLearner}
-            disabled={profileBusy || displayName.trim().length < 2 || displayName.trim().length > 150}
-            loading={profileBusy} />
+          <Text style={styles.stepTitle}>Chưa tải được trạng thái xác minh của tài khoản hiện tại</Text>
+          {!!profileError && <Text accessibilityRole="alert" style={styles.errorText}>{profileError}</Text>}
+          <ActionButton label="Thử tải lại trạng thái" onPress={refreshStatus} disabled={busy} subtle/>
         </View>}
         <Text style={styles.lead}>Quét CCCD, đọc chip NFC và thực hiện Active Liveness. Máy chủ kiểm chứng và trả trạng thái xác minh.</Text>
         <View style={styles.guideBox}>

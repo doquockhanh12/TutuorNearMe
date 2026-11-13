@@ -3,7 +3,7 @@ export const LEARNER_HOME_PATH = '/learner/search';
 export function safeRedirect(value) {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return null;
   if (/^[\w+.-]+:/.test(value) || /[\r\n\\]/.test(value)) return null;
-  if (/^\/(login|register|tutor\/register)(?:[?#]|$)/.test(value)) return null;
+  if (/^\/(login|register|tutor\/register|auth\/callback|auth\/onboarding)(?:[?#]|$)/.test(value)) return null;
   return value;
 }
 

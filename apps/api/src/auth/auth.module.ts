@@ -1,10 +1,7 @@
-
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
-import {
-  ThrottlerModule,
-} from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 import { UsersModule } from '../users/users.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
@@ -14,7 +11,12 @@ import { AuthAdmissionGuard } from './auth-admission.guard.js';
 
 import { AuthController } from './auth.controller.js';
 import { AuthLifecycleController } from './auth-lifecycle.controller.js';
-import { AuthLifecycleService } from './auth-lifecycle.service.js';
+import { AccountSessionService } from './account-session.service.js';
+import { AuthFlowService } from './auth-flow.service.js';
+import { AuthTransportService } from './auth-transport.service.js';
+import { IdentityProviderGateway } from './identity-provider.gateway.js';
+import { IdentitySessionGateway } from './identity-session.gateway.js';
+import { OtpDeliveryModule } from './otp/otp-delivery.module.js';
 import { AuthCookieService } from './auth-cookie.service.js';
 import { AuthSessionService } from './auth-session.service.js';
 import { CsrfGuard } from './csrf.guard.js';
@@ -28,24 +30,30 @@ import { SupabaseJwtVerifier } from './supabase-jwt.verifier.js';
 @Module({
   imports: [
     UsersModule,
+    PrismaModule,
+    OtpDeliveryModule,
 
     ThrottlerModule.forRootAsync({
-      imports: [PrismaModule], inject: [ConfigService, PrismaService],
+      imports: [PrismaModule],
+      inject: [ConfigService, PrismaService],
       useFactory: (config: ConfigService, prisma: PrismaService) => ({
         throttlers: [{ ttl: 60_000, limit: 120 }],
-        ...(config.get<string>('NODE_ENV') === 'production' ? { storage: new PostgresThrottlerStorage(prisma) } : {}),
+        ...(config.get<string>('NODE_ENV') === 'production'
+          ? { storage: new PostgresThrottlerStorage(prisma) }
+          : {}),
       }),
     }),
   ],
 
-  controllers: [
-    AuthController,
-    AuthLifecycleController,
-  ],
+  controllers: [AuthController, AuthLifecycleController],
 
   providers: [
     AuthSessionService,
-    AuthLifecycleService,
+    AccountSessionService,
+    AuthFlowService,
+    AuthTransportService,
+    IdentityProviderGateway,
+    IdentitySessionGateway,
     SupabaseJwtVerifier,
     SessionValidityService,
     SessionRevocationService,
@@ -76,6 +84,7 @@ import { SupabaseJwtVerifier } from './supabase-jwt.verifier.js';
     SupabaseJwtVerifier,
     SessionValidityService,
     SessionRevocationService,
+    AccountSessionService,
   ],
 })
 export class AuthModule {}

@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { databaseErrorCode } from '../common/database-error.js';
 import {
   AccountPasswordUnavailableError,
@@ -29,7 +30,7 @@ import {
   type VerifiedAppSession,
 } from './app-session-token.js';
 
-interface PasswordCandidate {
+export interface PasswordCandidate {
   account_id: string;
   auth_user_id: string;
   role: string;
@@ -230,11 +231,20 @@ export class AccountSessionService {
   }
 
   async switchAccount(
-    source: VerifiedAppSession,
+    source: AppSessionClaims,
     target: string,
     password?: string,
+    operationId?: string,
   ): Promise<AccountSessionResult> {
-    if (!uuid.test(target)) throw denied();
+    if (!uuid.test(target) || !operationId || !uuid.test(operationId))
+      throw denied();
+    const payload = this.switchDigest(source.sessionId, target, password);
+    const replay = await this.switchReceipt(
+      source.sessionId,
+      operationId,
+      payload,
+    );
+    if (replay) return replay.result;
     const rows = await this.database(
       () => this.prisma.$queryRaw<PasswordCandidate[]>`
       SELECT * FROM tnm_private.auth_v5_switch_candidate(${source.sessionId}::uuid,${target}::uuid)`,
@@ -257,20 +267,94 @@ export class AccountSessionService {
     const sid = randomUUID(),
       context = randomUUID(),
       refresh = this.refreshToken(sid);
-    const rowsOpened = await this.database(
-      () => this.prisma.$queryRaw<
-        Array<{ result: AppSessionClaims & { role: string } }>
-      >`
+    return this.database(() =>
+      this.prisma.$transaction(async (tx) => {
+        // Serialize exact source retries before touching either account's ordered lock set.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`auth-switch:${source.sessionId}`}::text,5))::text`;
+        const repeated = await this.switchReceipt(
+          source.sessionId,
+          operationId,
+          payload,
+          tx,
+        );
+        if (repeated) return repeated.result;
+        const rowsOpened = await tx.$queryRaw<
+          Array<{ result: AppSessionClaims & { role: string } }>
+        >`
       SELECT tnm_private.auth_v5_session_switch(${source.sessionId}::uuid,${target}::uuid,${candidate.grant_id}::uuid,
         ${candidate.credential_revision}::bigint,${candidate.grant_revision}::bigint,${sid}::uuid,${context}::uuid,
-        ${digest(refresh)}::text,${replacement ?? null}::text) AS result`,
+        ${digest(refresh)}::text,${replacement ?? null}::text) AS result`;
+        const confirmed = rowsOpened[0]?.result;
+        if (!confirmed) throw this.unavailable();
+        const result = await this.result(confirmed, confirmed.role, refresh);
+        const sealed = this.seal(result, source.sessionId, operationId);
+        await tx.$queryRaw`SELECT tnm_private.auth_v5_switch_receipt_store(${source.sessionId}::uuid,${operationId}::uuid,
+      ${payload}::text,${sid}::uuid,${sealed}::text)`;
+        return result;
+      }),
     );
-    const confirmed = rowsOpened[0]?.result;
-    if (!confirmed) throw this.unavailable();
-    return this.result(confirmed, confirmed.role, refresh);
   }
 
-  async revoke(session: VerifiedAppSession, all = false, operationId?: string) {
+  /** The only revoked-session retry: same signed context + exact switch receipt, never a business grant. */
+  async authenticateSwitchRetry(
+    token: string,
+    operationId: string,
+    target: string,
+    password: string | undefined,
+    expected: { accountId: string; context: string },
+  ) {
+    let claims: VerifiedAppSession;
+    try {
+      claims = await this.codec.verify(token);
+    } catch {
+      throw denied();
+    }
+    if (
+      claims.accountId !== expected.accountId ||
+      claims.context !== expected.context ||
+      !uuid.test(operationId) ||
+      !uuid.test(target)
+    )
+      throw denied();
+    const receipt = await this.switchReceipt(
+      claims.sessionId,
+      operationId,
+      this.switchDigest(claims.sessionId, target, password),
+    );
+    if (!receipt || receipt.result.user.id !== target) throw denied();
+    return { ...claims, role: receipt.role };
+  }
+  private switchDigest(source: string, target: string, password?: string) {
+    return createHmac('sha256', this.operationKey)
+      .update(
+        JSON.stringify({
+          operation: 'account-switch',
+          source,
+          target,
+          password: password ?? null,
+        }),
+      )
+      .digest('hex');
+  }
+  private async switchReceipt(
+    source: string,
+    operation: string,
+    payload: string,
+    tx?: Prisma.TransactionClient,
+  ) {
+    const rows = await this.database(
+      () => (tx ?? this.prisma).$queryRaw<
+        Array<{ receipt: { ciphertext: string; role: string } | null }>
+      >`
+      SELECT tnm_private.auth_v5_switch_receipt(${source}::uuid,${operation}::uuid,${payload}::text) AS receipt`,
+    );
+    if (!rows[0]?.receipt) return undefined;
+    const result = this.unseal(rows[0].receipt.ciphertext, source, operation);
+    await this.authenticate(result.tokens.accessToken, result.context);
+    return { result, role: rows[0].receipt.role };
+  }
+
+  async revoke(session: AppSessionClaims, all = false, operationId?: string) {
     if (all && (!operationId || !uuid.test(operationId))) throw denied();
     return this.database(
       () => this.prisma.$queryRaw`
@@ -279,8 +363,19 @@ export class AccountSessionService {
     );
   }
 
+  /** Retire our own freshly issued binding even if the separate admission lookup is unavailable. */
+  async revokeIssued(result: AccountSessionResult): Promise<void> {
+    const claims = await this.codec.verify(result.tokens.accessToken);
+    if (
+      claims.accountId !== result.user.id ||
+      claims.context !== result.context.context
+    )
+      throw denied();
+    await this.revoke(claims);
+  }
+
   async changePassword(
-    session: VerifiedAppSession,
+    session: AppSessionClaims,
     currentPassword: string,
     newPassword: string,
     operationId: string,
@@ -326,15 +421,16 @@ export class AccountSessionService {
     );
   }
 
-  private async open(
+  async open(
     candidate: PasswordCandidate,
     replacement?: string,
+    transaction?: Prisma.TransactionClient,
   ): Promise<AccountSessionResult> {
     const sid = randomUUID(),
       context = randomUUID(),
       refresh = this.refreshToken(sid);
     const rows = await this.database(
-      () => this.prisma.$queryRaw<
+      () => (transaction ?? this.prisma).$queryRaw<
         Array<{ result: AppSessionClaims & { role: string } }>
       >`
       SELECT tnm_private.auth_v5_session_open(${candidate.account_id}::uuid,${candidate.grant_id}::uuid,

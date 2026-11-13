@@ -10,7 +10,6 @@ import {
   getClearAuthCookieOptions,
   type AuthCookieType,
 } from './session-cookie.config.js';
-import type { VerifiedSupabaseToken } from './supabase-jwt.verifier.js';
 
 @Injectable()
 export class AuthCookieService {
@@ -55,7 +54,7 @@ export class AuthCookieService {
   establishSession(
     response: Response,
     tokens: AuthSessionTokens,
-    verified: VerifiedSupabaseToken,
+    verified: {sessionId:string;expiresAt:number},
   ): string {
     const remainingMs = Math.min(
       verified.expiresAt * 1000 - Date.now(),

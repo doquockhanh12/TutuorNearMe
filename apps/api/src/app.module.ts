@@ -1,5 +1,5 @@
 
-import { Module } from '@nestjs/common';
+import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { ApiErrorFilter } from './common/api-error.filter.js';
@@ -12,7 +12,7 @@ import { AppService } from './app.service.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
-import { ProvisioningModule } from './auth/provisioning/provisioning.module.js';
+import { AuthScopeMiddleware } from './auth/auth-scope.js';
 import { AuthModule } from './auth/auth.module.js';
 import { TutorsModule } from './tutors/tutors.module.js';
 import { RequestsModule } from './requests/requests.module.js';
@@ -37,7 +37,6 @@ import { AppealsModule } from './appeals/appeals.module.js';
     PrismaModule,
     CatalogModule,
     AuthModule,
-    ProvisioningModule,
     // Static /tutors/me/offerings/:id must precede public /tutors/:tutorId/offerings/:id.
     ClassesModule,
     TutorsModule,
@@ -57,4 +56,8 @@ import { AppealsModule } from './appeals/appeals.module.js';
   controllers: [AppController],
   providers: [AppService, RuntimeMetricsService, { provide: APP_FILTER, useClass: ApiErrorFilter }],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(AuthScopeMiddleware).forRoutes('{*path}');
+  }
+}

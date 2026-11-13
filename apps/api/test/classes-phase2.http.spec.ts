@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassesService } from '../src/classes/classes.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 const learnerBody = { operationId: randomUUID(), disciplineId: OTHER_ID, title: 'Class', learningGoal: 'Learn', feePerSessionMinor: '220000',
   sessionMinutes: 45, format: 'online', schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '10:00' }] } };
@@ -15,7 +15,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
   let app: INestApplication;
   const learnerCreate = vi.fn().mockResolvedValue({ id: OTHER_ID, status: 'open', moderation_status: 'pending', feePerSessionMinor: '220000', currency: 'VND' });
   const tutorCreate = vi.fn().mockResolvedValue({ id: TUTOR_ID, status: 'active', feePerSessionMinor: '220000', currency: 'VND' });
-  const post = (body: object) => request(app.getHttpServer()).post(h.identity.role === 'tutor' ? '/api/tutors/me/offerings' : '/api/classes').set('Authorization', 'Bearer valid').send(body);
+  const post = (body: object) => request(app.getHttpServer()).post(h.identity.role === 'tutor' ? '/api/tutors/me/offerings' : '/api/classes').set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(body);
 
   beforeAll(async () => {
     h = await createReadTestApp(); app = h.app;
@@ -49,7 +49,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
 
   it('preserves the Tutor offering compatibility route', async () => {
     h.identity.role = 'tutor';
-    const response = await request(app.getHttpServer()).post('/api/tutors/me/offerings').set('Authorization', 'Bearer valid').send(tutorBody);
+    const response = await request(app.getHttpServer()).post('/api/tutors/me/offerings').set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(tutorBody);
     expect(response.status).toBe(201);
     expect(tutorCreate).toHaveBeenCalledExactlyOnceWith(USER_ID, expect.objectContaining(tutorBody));
   });
@@ -82,7 +82,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
       expect(denied.body.code).toBe('IDENTITY_VERIFICATION_REQUIRED');
     }
     h.identity.identity_verification_status = 'verified'; h.identity.status = 'suspended';
-    expect((await post(body)).status).toBe(403);
+    expect((await post(body)).status).toBe(401);
     expect(learnerCreate).not.toHaveBeenCalled(); expect(tutorCreate).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
     h.identity.role = role;
     const body = role === 'learner' ? learnerBody : tutorBody;
     expect((await request(app.getHttpServer()).post('/api/classes').send(body)).status).toBe(401);
-    expect((await request(app.getHttpServer()).post('/api/classes').set('Authorization', 'Bearer invalid').send(body)).status).toBe(401);
+    expect((await request(app.getHttpServer()).post('/api/classes').set('Authorization', 'Bearer invalid').set(READ_CONTEXT_HEADERS).send(body)).status).toBe(401);
     h.db.sessions.findUnique.mockResolvedValueOnce(null);
     expect((await post(body)).status).toBe(401);
     expect(learnerCreate).not.toHaveBeenCalled(); expect(tutorCreate).not.toHaveBeenCalled();
@@ -105,7 +105,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
 
   it.each(['learner', 'tutor'])('%s cookie-auth creation retains CSRF validation', async (role) => {
     h.identity.role = role;
-    expect((await request(app.getHttpServer()).post('/api/classes').set('Cookie', 'tnm_access_dev=valid')
+    expect((await request(app.getHttpServer()).post('/api/classes').set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS)
       .set('Origin', 'http://localhost:5173').send(role === 'learner' ? learnerBody : tutorBody)).status).toBe(403);
     expect(learnerCreate).not.toHaveBeenCalled(); expect(tutorCreate).not.toHaveBeenCalled();
   });
@@ -143,7 +143,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
       ];
       for (const item of endpoints) {
         h.identity.role = item.role;
-        const send = (operationId: unknown) => request(app.getHttpServer()).post(item.path).set('Authorization', 'Bearer valid').send({ ...item.body, operationId });
+        const send = (operationId: unknown) => request(app.getHttpServer()).post(item.path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send({ ...item.body, operationId });
         expect((await send(OTHER_ID)).status).toBe(201);
         expect(item.spy).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ operationId: OTHER_ID }));
         expect((await send(undefined)).status).toBe(400);

@@ -8,7 +8,7 @@ import { LearnersService } from '../src/learners/learners.service.js';
 import { TutorDiscoveryService } from '../src/tutors/discovery/tutor-discovery.service.js';
 import { TutorsService } from '../src/tutors/tutors.service.js';
 import { WalletService } from '../src/wallet/wallet.service.js';
-import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID } from './read-test-app.js';
+import { createReadTestApp, OTHER_ID, TUTOR_ID, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 type IdentityState = 'unverified' | 'pending' | 'rejected' | 'verified';
 type Role = 'learner' | 'tutor' | 'admin';
@@ -45,7 +45,7 @@ describe('core phase identity HTTP gates', () => {
   const spies: Record<string, CallSpy> = {};
 
   const call = (method: HttpMethod, path: string, body?: object) => {
-    const req = request(app.getHttpServer())[method](path).set('Authorization', 'Bearer valid');
+    const req = request(app.getHttpServer())[method](path).set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
     return body === undefined ? req : req.send(body);
   };
   const route = (name: string, method: HttpMethod, path: string, role: Role, body?: object, status = 201) =>
@@ -160,7 +160,7 @@ describe('core phase identity HTTP gates', () => {
 
   it('requires authentication and a live session before KYC-gated mutations', async () => {
     const missing = await request(app.getHttpServer()).post('/api/classes').send(classBody);
-    const invalid = await request(app.getHttpServer()).post('/api/classes').set('Authorization', 'Bearer invalid').send(classBody);
+    const invalid = await request(app.getHttpServer()).post('/api/classes').set('Authorization', 'Bearer invalid').set(READ_CONTEXT_HEADERS).send(classBody);
     expect(missing.status).toBe(401);
     expect(invalid.status).toBe(401);
     expect(spies.createClass).not.toHaveBeenCalled();

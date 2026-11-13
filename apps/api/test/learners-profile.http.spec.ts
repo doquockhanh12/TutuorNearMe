@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LearnersService } from '../src/learners/learners.service.js';
-import { createReadTestApp, USER_ID } from './read-test-app.js';
+import { createReadTestApp, USER_ID , READ_CONTEXT_HEADERS} from './read-test-app.js';
 
 type Harness = Awaited<ReturnType<typeof createReadTestApp>>;
 
@@ -15,12 +15,12 @@ describe('Learner profile HTTP boundary', () => {
   const get = () =>
     request(h.app.getHttpServer())
       .get('/api/learners/me/profile')
-      .set('Authorization', 'Bearer valid');
+      .set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
 
   const patch = (body: Record<string, unknown>) =>
     request(h.app.getHttpServer())
       .patch('/api/learners/me/profile')
-      .set('Authorization', 'Bearer valid')
+      .set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS)
       .send(body);
 
   beforeEach(async () => {
@@ -82,7 +82,7 @@ describe('Learner profile HTTP boundary', () => {
   it('GET rejects unknown query parameters', async () => {
     const response = await request(h.app.getHttpServer())
       .get('/api/learners/me/profile?userId=someone-else')
-      .set('Authorization', 'Bearer valid');
+      .set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS);
 
     expect(response.status).toBe(400);
     expect(service.getOwnProfile).not.toHaveBeenCalled();

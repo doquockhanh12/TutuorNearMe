@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { AppModule } from '../dist/app.module.js';
 import { ROLES_KEY } from '../dist/auth/roles.decorator.js';
 import { addResponseContracts } from './openapi-responses.mjs';
+import { addAuthV5Contracts } from './openapi-auth-v5.mjs';
 
 const attendanceOnly=process.argv.includes('--attendance-only');
+const authOnly=process.argv.includes('--auth-only');
 const dist=new URL('../dist/',import.meta.url);
 const models=[];
 for(const file of readdirSync(dist,{recursive:true}).filter(file=>file.endsWith('dto.js')||file.endsWith('read-api.js'))) {
@@ -30,8 +32,8 @@ try {
     .addApiKey({type:'apiKey',in:'header',name:'X-Provider-Signature'},'providerSignature')
     .addApiKey({type:'apiKey',in:'header',name:'X-CSRF-Token'},'csrfToken').build();
   const document=SwaggerModule.createDocument(app,config,{extraModels:models});
-  if(attendanceOnly){
-    const controllers=new Set(['CompletionController','AttendanceAppealsController','AttendanceDecisionsController']);
+  if(attendanceOnly||authOnly){
+    const controllers=new Set(authOnly?['AuthController','AuthLifecycleController','SupabaseSmsHookController']:['CompletionController','AttendanceAppealsController','AttendanceDecisionsController']);
     document.paths=Object.fromEntries(Object.entries(document.paths).map(([path,item])=>[path,Object.fromEntries(Object.entries(item).filter(([,operation])=>controllers.has(operation.operationId?.split('_')[0]))) ]).filter(([,item])=>Object.keys(item).length));
   }
   document.components.schemas.ApiError={type:'object',required:['statusCode','error','code','message','requestId'],properties:{
@@ -109,13 +111,14 @@ try {
   for(const schema of Object.values(document.components.schemas))if(schema.type==='object'&&schema.properties)schema.additionalProperties=false;
   if(document.components.schemas.LearnerFundingConsentDto?.properties?.paymentConsent)
     document.components.schemas.LearnerFundingConsentDto.properties.paymentConsent={type:'boolean',enum:[true]};
+  addAuthV5Contracts(document);
   addResponseContracts(document);
-  if(attendanceOnly){
+  if(attendanceOnly||authOnly){
     const used=new Set();
     const visit=value=>{if(!value||typeof value!=='object')return;for(const [key,item] of Object.entries(value)){if(key==='$ref'&&typeof item==='string'&&item.startsWith('#/components/schemas/')){const name=item.split('/').at(-1);if(!used.has(name)){used.add(name);visit(document.components.schemas[name]);}}else visit(item);}};
     visit(document.paths);document.components.schemas=Object.fromEntries(Object.entries(document.components.schemas).filter(([name])=>used.has(name)));
   }
-  const output=new URL(attendanceOnly?'../../../docs/api/attendance.openapi.json':'../../../docs/api/openapi.json',import.meta.url);
+  const output=new URL(authOnly?'../../../docs/api/auth-v5.openapi.json':attendanceOnly?'../../../docs/api/attendance.openapi.json':'../../../docs/api/openapi.json',import.meta.url);
   mkdirSync(new URL('../../../docs/api/',import.meta.url),{recursive:true});
   writeFileSync(output,JSON.stringify(document,null,2)+'\n');
   const rows=[];
@@ -123,7 +126,7 @@ try {
     const operation=item[method];if(!operation)continue;
     rows.push(`| \`${method.toUpperCase()} ${path}\` | \`${operation.operationId}\` | ${(operation['x-roles']||[]).join(', ')||'See controller/guards'} | Source contract only; runtime evidence recorded separately |`);
   }
-  if(!attendanceOnly)writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
+  if(!attendanceOnly&&!authOnly)writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
     `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
   console.log(`OpenAPI exported: ${operations} operations, ${Object.keys(document.components.schemas).length} schemas; ${fileURLToPath(output)}`);
 } finally {await app.close();}

@@ -1,72 +1,271 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { UnauthorizedException } from '@nestjs/common';
 import request from 'supertest';
-import { AuthLifecycleService } from '../src/auth/auth-lifecycle.service.js';
-import { createAuthTestApp, FRONTEND_ORIGIN } from './auth-test-app.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createAuthTestApp,
+  FRONTEND_ORIGIN,
+  ACCOUNT_HEADERS,
+  ACCOUNT_ID,
+} from './auth-test-app.js';
 
-describe('Auth lifecycle HTTP contract, real guards with isolated upstream', () => {
-  let harness: Awaited<ReturnType<typeof createAuthTestApp>>;
-  let lifecycle: AuthLifecycleService;
+const flowId = '66666666-6666-4666-8666-666666666666';
+const operationId = '77777777-7777-4777-8777-777777777777';
+const proof = 'a'.repeat(43);
+describe('Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters', () => {
+  let h: Awaited<ReturnType<typeof createAuthTestApp>>;
   beforeEach(async () => {
-    harness = await createAuthTestApp(); lifecycle = harness.app.get(AuthLifecycleService);
-    vi.spyOn(lifecycle, 'forgotPassword').mockResolvedValue();
-    vi.spyOn(lifecycle, 'resetPassword').mockResolvedValue();
-    vi.spyOn(lifecycle, 'verifyEmail').mockResolvedValue();
-    vi.spyOn(lifecycle, 'changePassword').mockResolvedValue();
+    h = await createAuthTestApp();
   });
-  afterEach(async () => { await harness?.app.close(); vi.restoreAllMocks(); });
-  async function anonymous(path: string, body: object) {
-    const bootstrap = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
+  afterEach(async () => {
+    await h?.app.close();
+    vi.restoreAllMocks();
+  });
+  async function anonymous(path: string, body: object, extraCookies = '') {
+    const bootstrap = await request(h.app.getHttpServer()).get(
+      '/api/auth/csrf',
+    );
     const header: unknown = bootstrap.headers['set-cookie'];
-    if (!Array.isArray(header) || typeof header[0] !== 'string') throw new Error('Missing CSRF cookie');
-    return request(harness.app.getHttpServer()).post(`/api/auth/${path}`).set('Origin', FRONTEND_ORIGIN)
-      .set('Cookie', header[0].split(';')[0]).set('X-CSRF-Token', bootstrap.body.csrfToken).send(body);
+    if (!Array.isArray(header) || typeof header[0] !== 'string')
+      throw new Error('Missing CSRF cookie');
+    return request(h.app.getHttpServer())
+      .post(`/api/auth/${path}`)
+      .set('Origin', FRONTEND_ORIGIN)
+      .set(
+        'Cookie',
+        `${header[0].split(';')[0]}${extraCookies ? `; ${extraCookies}` : ''}`,
+      )
+      .set('X-CSRF-Token', bootstrap.body.csrfToken)
+      .send(body);
   }
-  it('returns identical forgot responses without raw tokens or account existence', async () => {
-    const first = await anonymous('password/forgot', { email: 'exists@example.test' });
-    const second = await anonymous('password/forgot', { email: 'absent@example.test' });
-    expect(first.status).toBe(202); expect(second.status).toBe(202); expect(first.body).toEqual(second.body);
-    expect(first.headers['cache-control']).toBe('no-store'); expect(first.headers['set-cookie']).toBeUndefined();
+  it('returns the same forgot contract without exposing account existence, tokens, or the Auth UID', async () => {
+    const first = await anonymous('password/forgot', {
+      email: 'exists@example.test',
+      role: 'learner',
+    });
+    const second = await anonymous('password/forgot', {
+      email: 'absent@example.test',
+      role: 'learner',
+    });
+    expect(first.status).toBe(202);
+    expect(second.status).toBe(202);
+    expect(first.body).toEqual(second.body);
+    expect(first.headers['cache-control']).toBe('no-store');
+    expect(first.body).not.toHaveProperty('tokens');
+    expect(first.body).not.toHaveProperty('authUserId');
   });
   it('bootstraps an existing nonce without invalidating the token held by another tab', async () => {
-    const first = await request(harness.app.getHttpServer()).get('/api/auth/csrf');
-    const headers: unknown = first.headers['set-cookie'];
-    if (!Array.isArray(headers) || typeof headers[0] !== 'string') throw new Error('Missing CSRF cookie');
-    const cookie = headers[0].split(';')[0];
-    const second = await request(harness.app.getHttpServer()).get('/api/auth/csrf').set('Cookie', cookie);
+    const first = await request(h.app.getHttpServer()).get('/api/auth/csrf');
+    const cookie = first.headers['set-cookie'][0].split(';')[0];
+    const second = await request(h.app.getHttpServer())
+      .get('/api/auth/csrf')
+      .set('Cookie', cookie);
     expect(second.body.csrfToken).toBe(first.body.csrfToken);
     expect(second.headers['set-cookie']).toBeUndefined();
-    expect((await request(harness.app.getHttpServer()).post('/api/auth/password/forgot').set('Origin', FRONTEND_ORIGIN)
-      .set('Cookie', cookie).set('X-CSRF-Token', first.body.csrfToken).send({ email: 'owner@example.test' })).status).toBe(202);
+    expect(
+      (
+        await request(h.app.getHttpServer())
+          .post('/api/auth/password/forgot')
+          .set('Origin', FRONTEND_ORIGIN)
+          .set('Cookie', cookie)
+          .set('X-CSRF-Token', first.body.csrfToken)
+          .send({ email: 'owner@example.test', role: 'learner' })
+      ).status,
+    ).toBe(202);
   });
-  it.each(['password/forgot', 'password/reset', 'email/verify'])('requires origin and CSRF on %s even with an unverified Authorization header', async path => {
-    const response = await request(harness.app.getHttpServer()).post(`/api/auth/${path}`)
-      .set('Authorization', 'Bearer valid-access').send({});
-    expect(response.status).toBe(403);
+  it.each([
+    'password/forgot',
+    'password/reset',
+    'email/verify',
+    'signup',
+    'providers/google/start',
+  ])(
+    'requires browser origin/CSRF on %s despite an unverified bearer header',
+    async (path) => {
+      expect(
+        (
+          await request(h.app.getHttpServer())
+            .post(`/api/auth/${path}`)
+            .set('Authorization', 'Bearer raw-provider-access')
+            .send({})
+        ).status,
+      ).toBe(403);
+    },
+  );
+  it.each([
+    { email: 'invalid', role: 'learner' },
+    { email: 'a@example.test', role: 'owner' },
+    {
+      email: 'a@example.test',
+      role: 'learner',
+      redirectTo: 'https://attacker.test',
+    },
+    { email: 'a@example.test', phone: '+12025550177', role: 'learner' },
+  ])('rejects malformed/mass-assigned recovery input %#', async (body) => {
+    expect((await anonymous('password/forgot', body)).status).toBe(400);
+    expect(h.flows.forgotPassword).not.toHaveBeenCalled();
   });
-  it.each([{ email: 'invalid' }, { email: 'a@example.test', role: 'admin' }, { email: 'a@example.test', redirectTo: 'https://attacker.test' }])(
-    'rejects malformed/privileged forgot input %j', async body => { expect((await anonymous('password/forgot', body)).status).toBe(400); });
-  it('accepts recovery credentials and bounded passwords, never client identities', async () => {
-    expect((await anonymous('password/reset', { tokenHash: 'a'.repeat(64), newPassword: 'new-password' })).status).toBe(204);
-    expect((await anonymous('password/reset', { tokenHash: 'a'.repeat(64), newPassword: '', userId: 'foreign' })).status).toBe(400);
-    expect((await anonymous('password/reset', { recoveryAccessToken: 'header.payload.signature', newPassword: 'new-password' })).status).toBe(204);
-    expect((await anonymous('password/reset', { newPassword: 'new-password' })).status).toBe(400);
-    expect((await anonymous('password/reset', { recoveryAccessToken: null, newPassword: 'new-password' })).status).toBe(400);
-    expect((await anonymous('email/verify', { tokenHash: 'b'.repeat(64) })).status).toBe(204);
-    expect((await anonymous('email/verify', { tokenHash: 'bad', verified: true })).status).toBe(400);
+  it('accepts only flow-bound recovery credentials with a strong new password and operation ID', async () => {
+    const body = {
+      flowId,
+      operationId,
+      tokenHash: 'a'.repeat(64),
+      newPassword: 'new-password-strong',
+    };
+    expect(
+      (
+        await anonymous(
+          'password/reset',
+          body,
+          `tnm_auth_flow_${flowId.replaceAll('-', '')}=${proof}`,
+        )
+      ).status,
+    ).toBe(200);
+    expect(h.flows.resetPassword).toHaveBeenCalledWith(
+      body,
+      expect.objectContaining({ native: false, proof }),
+    );
+    expect(
+      (await anonymous('password/reset', { ...body, userId: ACCOUNT_ID }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await anonymous('password/reset', { ...body, newPassword: 'short' }))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await anonymous('password/reset', {
+          flowId,
+          tokenHash: body.tokenHash,
+          newPassword: body.newPassword,
+        })
+      ).status,
+    ).toBe(400);
   });
-  it('requires authenticated owner before password change and passes only verified principal', async () => {
-    const endpoint = '/api/auth/password/change';
-    expect((await request(harness.app.getHttpServer()).post(endpoint).send({ currentPassword: 'old', newPassword: 'new' })).status).toBe(401);
-    const response = await request(harness.app.getHttpServer()).post(endpoint).set('Authorization', 'Bearer valid-access')
-      .send({ currentPassword: 'old', newPassword: 'new' });
+  it('does not accept two recovery proofs or a null/missing proof', async () => {
+    const base = { flowId, operationId, newPassword: 'new-password-strong' };
+    expect(
+      (
+        await anonymous('password/reset', {
+          ...base,
+          tokenHash: 'a'.repeat(64),
+          recoveryAccessToken: 'header.payload.signature',
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await anonymous('password/reset', {
+          ...base,
+          recoveryAccessToken: null,
+        })
+      ).status,
+    ).toBe(400);
+    expect((await anonymous('password/reset', base)).status).toBe(400);
+    expect(h.flows.resetPassword).not.toHaveBeenCalled();
+  });
+  it('reset responses never clear unrelated role cookies', async () => {
+    const response = await anonymous('password/reset', {
+      flowId,
+      operationId,
+      tokenHash: 'a'.repeat(64),
+      newPassword: 'new-password-strong',
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers['set-cookie']).toBeUndefined();
+  });
+  it('requires the authenticated account before password change and never forwards a client owner/role', async () => {
+    const changePassword = vi.spyOn(h.accounts, 'changePassword');
+    const body = {
+      currentPassword: 'old',
+      newPassword: 'new-password-strong',
+      operationId,
+    };
+    expect(
+      (
+        await request(h.app.getHttpServer())
+          .post('/api/auth/password/change')
+          .send(body)
+      ).status,
+    ).toBe(401);
+    const response = await request(h.app.getHttpServer())
+      .post('/api/auth/password/change')
+      .set('Authorization', 'Bearer valid-access')
+      .set(ACCOUNT_HEADERS)
+      .send(body);
     expect(response.status).toBe(204);
-    expect(vi.spyOn(lifecycle,'changePassword')).toHaveBeenCalledWith(expect.objectContaining({ role: 'learner', userId: 'user-id' }), 'valid-access', 'old', 'new');
-    expect(String(response.headers['set-cookie'])).toContain('tnm_access_dev=;');
-    expect((await request(harness.app.getHttpServer()).post(endpoint).set('Authorization', 'Bearer valid-access')
-      .send({ currentPassword: 'old', newPassword: 'new', role: 'admin' })).status).toBe(400);
+    expect(changePassword).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId: ACCOUNT_ID }),
+      body.currentPassword,
+      body.newPassword,
+      operationId,
+    );
+    expect(String(response.headers['set-cookie'])).toContain(
+      'tnm_access_dev=;',
+    );
+    expect(
+      (
+        await request(h.app.getHttpServer())
+          .post('/api/auth/password/change')
+          .set('Authorization', 'Bearer valid-access')
+          .set(ACCOUNT_HEADERS)
+          .send({ ...body, role: 'admin' })
+      ).status,
+    ).toBe(400);
   });
-  it('rejects unknown query fields for lifecycle endpoints', async () => {
-    const response = await anonymous('password/forgot?userId=foreign', { email: 'a@example.test' });
-    expect(response.status).toBe(400); expect(vi.spyOn(lifecycle,'forgotPassword')).not.toHaveBeenCalled();
+  it('rejects unknown lifecycle query fields before invoking recovery', async () => {
+    expect(
+      (
+        await anonymous('password/forgot?userId=foreign', {
+          email: 'a@example.test',
+          role: 'learner',
+        })
+      ).status,
+    ).toBe(400);
+    expect(h.flows.forgotPassword).not.toHaveBeenCalled();
+  });
+  it('native recovery receives nonce proof in the body but browsers only get an HttpOnly flow cookie', async () => {
+    h.flows.forgotPassword.mockResolvedValue({
+      body: { flowId, state: 'verification_required' },
+      flow: { id: flowId, nonce: proof },
+    });
+    const native = await request(h.app.getHttpServer())
+      .post('/api/auth/password/forgot')
+      .set('X-TNM-Client', 'native')
+      .send({ email: 'a@example.test', role: 'learner' });
+    expect(native.status).toBe(202);
+    expect(native.body.flowNonce).toBe(proof);
+    expect(native.headers['set-cookie']).toBeUndefined();
+    const web = await anonymous('password/forgot', {
+      email: 'a@example.test',
+      role: 'learner',
+    });
+    expect(web.body).not.toHaveProperty('flowNonce');
+    expect(String(web.headers['set-cookie'])).toContain('HttpOnly');
+  });
+  it('a UUID without nonce proof cannot authorize a flow mutation', async () => {
+    h.flows.resetPassword.mockImplementation(async (_input, client) => {
+      if (!client.proof)
+        throw new UnauthorizedException({ code: 'AUTH_FLOW_INVALID' });
+      return { body: { state: 'password_changed' } };
+    });
+    const response = await anonymous('password/reset', {
+      flowId,
+      operationId,
+      tokenHash: 'a'.repeat(64),
+      newPassword: 'new-password-strong',
+    });
+    expect(response.status).toBe(401);
+    expect(response.headers['set-cookie']).toBeUndefined();
+  });
+  it('the old raw-Supabase provisioning route is not mounted', async () => {
+    expect(
+      (
+        await request(h.app.getHttpServer())
+          .post('/api/auth/register/learner')
+          .set('Authorization', 'Bearer raw-provider-access')
+          .send({})
+      ).status,
+    ).toBe(404);
   });
 });
