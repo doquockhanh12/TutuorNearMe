@@ -312,6 +312,12 @@ try {
         200,
       );
     }
+  } else if (process.argv.includes('--concurrency-only')) {
+    const { verifyAuthConcurrency } = await import('./auth-v5-staging-concurrency.mjs');
+    await verifyAuthConcurrency({ account, state: privateState, call, check });
+  } else if (process.argv.includes('--account-security-only')) {
+    const { verifyAccountSecurity } = await import('./auth-v5-staging-account-security.mjs');
+    await verifyAccountSecurity({ account, state: privateState, persist, call, check, phoneFixture });
   } else if (process.argv.includes('--browser-only')) {
     const { verifyBrowserSession } =
       await import('./auth-v5-staging-browser.mjs');

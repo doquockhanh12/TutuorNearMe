@@ -4524,7 +4524,10 @@
                   "type": "object",
                   "properties": {
                     "state": {
-                      "const": "password_changed"
+                      "type": "string",
+                      "enum": [
+                        "password_changed"
+                      ]
                     }
                   },
                   "required": [

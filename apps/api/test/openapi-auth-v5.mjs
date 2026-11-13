@@ -57,7 +57,7 @@ export function addAuthV5Contracts(document) {
         else if (path === '/api/auth/refresh' || path === '/api/auth/account/switch') schema = session;
         else if (/\/api\/auth\/(?:signup|flows|providers|account\/select|accounts$|methods\/[^/]+\/link|primary|email\/verify)/.test(path) && !(path === '/api/auth/accounts' && method === 'get')) schema = flow;
         else if (path === '/api/auth/password/forgot') schema = ref('AuthV5Flow');
-        else if (path === '/api/auth/password/reset') schema = object({ state: { const: 'password_changed' } });
+        else if (path === '/api/auth/password/reset') schema = object({ state: { type: 'string', enum: ['password_changed'] } });
         if (schema) response.content = { 'application/json': { schema } };
       }
     }

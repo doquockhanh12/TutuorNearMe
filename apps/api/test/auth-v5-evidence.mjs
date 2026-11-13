@@ -22,14 +22,15 @@ assert.ok(reconciliationFile);
 const reconciliation = read(reconciliationFile);
 assert.equal(reconciliation.project, project);
 assert.ok(reconciliation.checks.every(row => row.result === 'PASS'));
-const tests = ['backend-full-final-20261113.json','provider-cors-final.json','switch-void-regression.json','cors-context-final.json']
+const tests = ['backend-full-final-20261113.json','provider-cors-final.json','switch-void-regression.json','cors-context-final.json','openapi-compatibility-final.json','final-cutover-helpers.json']
   .map(file => { const result = read(file); return { file, total: result.numTotalTests, passed: result.numPassedTests, failed: result.numFailedTests, skipped: result.numPendingTests }; });
 assert.ok(tests.every(row => row.failed === 0));
 const results = [...latest.values()]; assert.ok(results.length > 0 && results.every(row => row.result === 'PASS'));
-const report = { project, capturedAt: new Date().toISOString(), scope: 'Auth V5 Staging; never real SMS delivery or OAuth consent proof',
+const report = { project, sourceHead: execFileSync('git', ['rev-parse','HEAD'], { cwd: root, encoding: 'utf8' }).trim(), capturedAt: new Date().toISOString(), scope: 'Auth V5 Staging; never real SMS delivery or OAuth consent proof',
   latestChecks: results, attempts, tests, reconciliation: { file: reconciliationFile, ...reconciliation },
   commandsConfirmedInExecution: [
     { command: 'api: npm run build', exitCode: 0, session: 13561 },
+    { command: 'api: npx tsc --noEmit --incremental false', exitCode: 0, session: 95922 },
     { command: 'api: npm run lint', exitCode: 0, session: 22704, note: 'Warnings remain; zero errors.' },
     { command: 'web: npm test', exitCode: 0, session: 68827, passed: 397 },
     { command: 'web: npm run build', exitCode: 0, session: 68196 },
