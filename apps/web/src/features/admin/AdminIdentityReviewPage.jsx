@@ -26,8 +26,8 @@ function AssignedReview({ review, onDecided, onExpired, onBusy }) {
   const [pending, setPending] = useState(null);
   const inFlight = useRef(false);
   const [expired, setExpired] = useState(() => !Number.isFinite(Date.parse(review.expiresAt)) || Date.parse(review.expiresAt) <= Date.now());
-  const allImagesLoaded = identityEvidenceKinds.every(kind => loaded[kind]);
   const availableKinds = useMemo(() => identityEvidenceKinds.filter(kind => review.evidenceKinds?.includes(kind)), [review.evidenceKinds]);
+  const allImagesLoaded = availableKinds.length > 0 && availableKinds.every(kind => loaded[kind]);
   const checksPassed = review.hybridProofReady === true && ['documentAuthenticity', 'nfc', 'liveness', 'binding'].every(key => review.checks?.[key] === true);
 
   useEffect(() => {
@@ -57,8 +57,9 @@ function AssignedReview({ review, onDecided, onExpired, onBusy }) {
   }, [expired, imageVersion, review.assignmentId, availableKinds]);
 
   const submit = async decision => {
-    if (inFlight.current || expired || (decision === 'approve' && (!allImagesLoaded || !confirmed || !checksPassed)) || reason.trim().length < 10) return;
-    const attempt = pending || { decision, input: { operationId: crypto.randomUUID(), expectedAssignmentId: review.assignmentId, reason: reason.trim(), evidenceReviewed: confirmed && allImagesLoaded } };
+    const trimmedReason = reason.trim();
+    if (inFlight.current || expired || (decision === 'approve' && (!allImagesLoaded || !confirmed || !checksPassed)) || trimmedReason.length < 10 || trimmedReason.length > 500) return;
+    const attempt = pending || { decision, input: { operationId: crypto.randomUUID(), expectedAssignmentId: review.assignmentId, reason: trimmedReason, evidenceReviewed: confirmed && allImagesLoaded } };
     if (attempt.decision !== decision) return;
     inFlight.current = true;
     setBusy(true);
@@ -111,6 +112,18 @@ function AssignedReview({ review, onDecided, onExpired, onBusy }) {
           <dt>Độ tương đồng</dt>
           <dd>{Number.isFinite(review.similarityPercent) ? `${review.similarityPercent}%` : 'Chưa xác định'}</dd>
         </div>
+        {review.verificationMode && (
+          <div>
+            <dt>Chế độ xác thực</dt>
+            <dd>{review.verificationMode}</dd>
+          </div>
+        )}
+        {review.reasonCode && (
+          <div>
+            <dt>Mã trạng thái</dt>
+            <dd>{review.reasonCode}</dd>
+          </div>
+        )}
         {[['documentAuthenticity', 'Tài liệu'], ['nfc', 'NFC'], ['liveness', 'Liveness'], ['binding', 'Liên kết giao dịch']].map(([key, label]) => (
           <div key={key}>
             <dt>{label}</dt>
@@ -139,7 +152,7 @@ function AssignedReview({ review, onDecided, onExpired, onBusy }) {
             disabled={!allImagesLoaded || busy || !!pending}
             onChange={event => setConfirmed(event.target.checked)}
           />
-          Tôi đã xem đầy đủ bốn ảnh chứng cứ và kiểm tra kết quả xác thực.
+          Tôi đã xem đầy đủ {availableKinds.length === 4 ? 'bốn ảnh chứng cứ' : `${availableKinds.length} ảnh chứng cứ hiện có`} và kiểm tra kết quả xác thực.
         </label>
         {pending && !busy && <p role="status">Kết quả chưa được xác nhận. Thử lại quyết định đang chờ với cùng nội dung.</p>}
         <div className="identity-review__actions">
@@ -147,7 +160,7 @@ function AssignedReview({ review, onDecided, onExpired, onBusy }) {
             <Button
               key={decision}
               variant={decision === 'approve' ? 'primary' : 'secondary'}
-              disabled={busy || (decision === 'approve' && (!allImagesLoaded || !confirmed || !checksPassed)) || reason.trim().length < 10 || (!!pending && pending.decision !== decision)}
+              disabled={busy || (decision === 'approve' && (!allImagesLoaded || !confirmed || !checksPassed)) || reason.trim().length < 10 || reason.trim().length > 500 || (!!pending && pending.decision !== decision)}
               onClick={() => submit(decision)}
             >
               {busy && pending?.decision === decision

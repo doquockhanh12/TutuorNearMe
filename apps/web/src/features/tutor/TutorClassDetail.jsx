@@ -26,11 +26,20 @@ import {
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { groupTutorLessons, isSpecificAddress } from './TutorClasses.jsx';
+import { isApiMode } from '../../api/mode.js';
+import { tutorMoney } from '../../api/tutor.js';
+import LessonCompletionPanel from '../wallet/LessonCompletionPanel.jsx';
 import { formatFee } from '../../data/tutorClassSearch.js';
 import { timeLabel, localDateKey } from '../../data/tutorSchedule.js';
+import { canonicalShortFallbackPdfDataUrl } from '../../data/canonicalDemoData.js';
 import SosHoldButton from './SosHoldButton.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import {
+  ScrollReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '../../design-system/motion/MotionSystem.jsx';
 import './tutor-classes-stitch.css';
 
 const statusLabel = {
@@ -71,214 +80,12 @@ const readFileAsDataUrl = (file) => {
   });
 };
 
-function buildStandardLessons(group, todayStr) {
-  const base = group.lessons[0] || {};
-  const currentLessons = [...group.lessons];
-
-  if (currentLessons.length >= 5) {
-    return currentLessons;
-  }
-
-  const d1 = offsetDate(todayStr, -3);
-  const d2 = todayStr;
-  const d3 = offsetDate(todayStr, 2);
-  const d4 = offsetDate(todayStr, 4);
-  const d5 = offsetDate(todayStr, 6);
-
-  const l1 = {
-    id: `${group.id}-l1`,
-    tutorId: base.tutorId || 'quoc-bao',
-    learnerId: base.learnerId || 'learner-1',
-    learner: base.learner || 'Học viên',
-    subject: base.subject || 'Toán',
-    level: base.level || 'Lớp 10',
-    place: base.place || 'Tại nhà học viên',
-    format: base.format || 'offline',
-    sessionFee: base.sessionFee || 220000,
-    start: 420,
-    end: 465,
-    date: d1,
-    status: 'completed',
-    title: 'Buổi 1: Khảo sát năng lực & Ôn tập kiến thức nền tảng',
-    topic: 'Khảo sát năng lực & Ôn tập kiến thức nền tảng',
-    progress: 'Đã hoàn thành khảo sát đầu giờ và củng cố các chuyên đề cơ bản.',
-    notes: 'Học viên tiếp thu nhanh, cần rèn luyện thêm kỹ năng làm bài tự luận.',
-    materials: [
-      {
-        name: 'Tai-lieu-on-tap-buoi-1.pdf',
-        type: 'application/pdf',
-        size: 102400,
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQK',
-      },
-    ],
-    homeworkList: [
-      {
-        id: 'hw-seed-1',
-        title: 'Bài tập ôn tập nền tảng số 1',
-        description: 'Giải các bài tập từ bài 1 đến bài 8 trong phiếu bài tập.',
-        startDate: d1,
-        dueDate: offsetDate(todayStr, -1),
-        material: {
-          name: 'De-bai-tap-so-1.pdf',
-          type: 'application/pdf',
-          dataUrl: 'data:application/pdf;base64,JVBERi0xLjQK',
-        },
-        submissions: [
-          {
-            id: 'sub-seed-1',
-            learnerId: base.learnerId || 'learner-1',
-            learnerName: base.learner || 'Học viên',
-            fileName: 'Bai-lam-buoi-1-HocVien.pdf',
-            fileData: 'data:application/pdf;base64,JVBERi0xLjQK',
-            submittedAt: offsetDate(todayStr, -2),
-            score: 9.5,
-            feedback: 'Bài làm rất tốt, cách trình bày khoa học và logic!',
-            gradedAt: offsetDate(todayStr, -1),
-          },
-        ],
-      },
-    ],
-    checkInStatus: 'checkin',
-    checkInTime: `${d1}T07:05:00.000Z`,
-  };
-
-  const l2 = {
-    ...base,
-    id: base.id || `${group.id}-l2`,
-    tutorId: base.tutorId || 'quoc-bao',
-    learnerId: base.learnerId || 'learner-1',
-    learner: base.learner || 'Học viên',
-    subject: base.subject || 'Toán',
-    level: base.level || 'Lớp 10',
-    place: base.place || 'Tại nhà học viên',
-    format: base.format || 'offline',
-    sessionFee: base.sessionFee || 220000,
-    start: base.start || 420,
-    end: base.end || 465,
-    date: d2,
-    status: 'ongoing',
-    title: base.title || 'Buổi 2: Phương pháp giải bài tập chuyên sâu & Thực hành',
-    topic: base.topic || 'Phương pháp giải bài tập chuyên sâu & Thực hành',
-    progress:
-      base.progress || 'Đang hướng dẫn phương pháp giải các dạng bài tập nâng cao.',
-    notes: base.notes || 'Học viên chủ động tương tác và đặt câu hỏi.',
-    materials:
-      base.materials && base.materials.length
-        ? base.materials
-        : [
-            {
-              name: 'Giao-trinh-chuyen-sau-buoi-2.pdf',
-              type: 'application/pdf',
-              size: 153600,
-              dataUrl: 'data:application/pdf;base64,JVBERi0xLjQK',
-            },
-          ],
-    homeworkList:
-      base.homeworkList && base.homeworkList.length
-        ? base.homeworkList
-        : [
-            {
-              id: 'hw-seed-2',
-              title: 'Bài tập rèn luyện dạng nâng cao',
-              description:
-                'Vận dụng các phương pháp đã học để hoàn thành phiếu bài tập.',
-              startDate: d2,
-              dueDate: offsetDate(todayStr, 2),
-              material: null,
-              submissions: [
-                {
-                  id: 'sub-seed-2',
-                  learnerId: base.learnerId || 'learner-1',
-                  learnerName: base.learner || 'Học viên',
-                  fileName: 'Bai-tap-ve-nha-b2-NguyenVanA.pdf',
-                  fileData: 'data:application/pdf;base64,JVBERi0xLjQK',
-                  submittedAt: `${d2}T08:30:00.000Z`,
-                  score: null,
-                  feedback: '',
-                },
-              ],
-            },
-          ],
-    checkInStatus: base.checkInStatus || null,
-    checkInPhoto: base.checkInPhoto || null,
-  };
-
-  const l3 = {
-    id: `${group.id}-l3`,
-    tutorId: base.tutorId || 'quoc-bao',
-    learnerId: base.learnerId || 'learner-1',
-    learner: base.learner || 'Học viên',
-    subject: base.subject || 'Toán',
-    level: base.level || 'Lớp 10',
-    place: base.place || 'Tại nhà học viên',
-    format: base.format || 'offline',
-    sessionFee: base.sessionFee || 220000,
-    start: 420,
-    end: 465,
-    date: d3,
-    status: 'upcoming',
-    title: 'Buổi 3: Chuyên đề hình học không gian & Ứng dụng thực tế',
-    topic: 'Chuyên đề hình học không gian & Ứng dụng thực tế',
-    progress: '',
-    notes: 'Kế hoạch: Chuẩn bị mô hình 3D và phiếu kiểm tra.',
-    materials: [],
-    homeworkList: [],
-    checkInStatus: null,
-  };
-
-  const l4 = {
-    id: `${group.id}-l4`,
-    tutorId: base.tutorId || 'quoc-bao',
-    learnerId: base.learnerId || 'learner-1',
-    learner: base.learner || 'Học viên',
-    subject: base.subject || 'Toán',
-    level: base.level || 'Lớp 10',
-    place: base.place || 'Tại nhà học viên',
-    format: base.format || 'offline',
-    sessionFee: base.sessionFee || 220000,
-    start: 420,
-    end: 465,
-    date: d4,
-    status: 'upcoming',
-    title: 'Buổi 4: Luyện đề tổng hợp & Kỹ năng làm bài nhanh',
-    topic: 'Luyện đề tổng hợp & Kỹ năng làm bài nhanh',
-    progress: '',
-    notes: '',
-    materials: [],
-    homeworkList: [],
-    checkInStatus: null,
-  };
-
-  const l5 = {
-    id: `${group.id}-l5`,
-    tutorId: base.tutorId || 'quoc-bao',
-    learnerId: base.learnerId || 'learner-1',
-    learner: base.learner || 'Học viên',
-    subject: base.subject || 'Toán',
-    level: base.level || 'Lớp 10',
-    place: base.place || 'Tại nhà học viên',
-    format: base.format || 'offline',
-    sessionFee: base.sessionFee || 220000,
-    start: 420,
-    end: 465,
-    date: d5,
-    status: 'upcoming',
-    title: 'Buổi 5: Đánh giá định kỳ & Tổng kết lộ trình',
-    topic: 'Đánh giá định kỳ & Tổng kết lộ trình',
-    progress: '',
-    notes: '',
-    materials: [],
-    homeworkList: [],
-    checkInStatus: null,
-  };
-
-  return [l1, l2, l3, l4, l5];
-}
-
 export default function TutorClassDetail() {
   const { id } = useParams();
+  const apiMode = isApiMode();
   const {
     lessons,
+    loadLessonNotes,
     saveLessonNotes,
     completeLesson,
     saveLessonLearningRecord,
@@ -295,7 +102,11 @@ export default function TutorClassDetail() {
       (item) =>
         item.id === id ||
         item.lessons.some(
-          (lesson) => lesson.id === id || lesson.requestId === id,
+          (lesson) =>
+            lesson.id === id ||
+            lesson.requestId === id ||
+            lesson.courseId === id ||
+            lesson.classPostId === id,
         ),
     );
   }, [lessons, id]);
@@ -304,39 +115,31 @@ export default function TutorClassDetail() {
     return new Date().toISOString().slice(0, 10);
   }, []);
 
-  const [customLessons, setCustomLessons] = useState(() => {
-    if (!group) return [];
-    const storageKey = `tnm.tutor.lessons.${group.id}`;
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return buildStandardLessons(group, todayStr);
-  });
+  const customLessons = useMemo(() => group?.lessons || [], [group]);
 
-  // Sync when group id changes
+  const resolveDefaultLessonIndex = (list, routeId) => {
+    if (!list.length) return 0;
+    const exactIdx = list.findIndex((l) => l.id === routeId);
+    if (exactIdx >= 0) return exactIdx;
+    const activeIdx = list.findIndex((l) =>
+      ['ongoing', 'in_progress', 'started', 'confirmed', 'upcoming'].includes(l.status),
+    );
+    return activeIdx >= 0 ? activeIdx : 0;
+  };
+
+  const [selectedLessonIndex, setSelectedLessonIndex] = useState(() =>
+    resolveDefaultLessonIndex(group?.lessons || [], id),
+  );
   useEffect(() => {
-    if (!group) return;
-    const storageKey = `tnm.tutor.lessons.${group.id}`;
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      try {
-        setCustomLessons(JSON.parse(saved));
-        return;
-      } catch {
-        // fallback
-      }
-    }
-    setCustomLessons(buildStandardLessons(group, todayStr));
-  }, [group?.id, todayStr]);
+    setSelectedLessonIndex(resolveDefaultLessonIndex(group?.lessons || [], id));
+  }, [id, group?.id]);
 
-  // Default to lesson index 1 (Buổi 2 - Ongoing)
-  const [selectedLessonIndex, setSelectedLessonIndex] = useState(1);
   const [selectedLessonIdModal, setSelectedLessonIdModal] = useState(null);
+  const [draftNotes, setDraftNotes] = useState('');
+  const [apiNote, setApiNote] = useState('');
+  const [apiNoteRevision, setApiNoteRevision] = useState(null);
+  const [apiNoteLoading, setApiNoteLoading] = useState(false);
+  const [apiNoteBusy, setApiNoteBusy] = useState(false);
 
   // Editing lesson title state
   const [editTitle, setEditTitle] = useState('');
@@ -375,18 +178,56 @@ export default function TutorClassDetail() {
   // Safety shield notices
   const [safetyActionNotice, setSafetyActionNotice] = useState('');
 
-  const currentLesson =
-    customLessons[selectedLessonIndex] || customLessons[0] || null;
+  const safeLessonIndex = Math.min(Math.max(0, selectedLessonIndex), Math.max(0, customLessons.length - 1));
+  const currentLesson = customLessons[safeLessonIndex] || customLessons[0] || null;
 
-  // Sync title input when switching lessons
+  // Sync title input, draft notes and load server lesson notes when switching lessons
   useEffect(() => {
-    if (currentLesson) {
-      setEditTitle(currentLesson.title || currentLesson.topic || '');
-      setEditingTitleInline(false);
-      setStatusMessage('');
-      setErrorMessage('');
+    if (!currentLesson) return;
+    setEditTitle(currentLesson.title || currentLesson.topic || '');
+    setDraftNotes(currentLesson.notes || '');
+    setEditingTitleInline(false);
+    setStatusMessage('');
+    setErrorMessage('');
+    if (!apiMode || !loadLessonNotes) return;
+    let active = true;
+    setApiNoteLoading(true);
+    setApiNote('');
+    setApiNoteRevision(null);
+    loadLessonNotes(currentLesson.id).then((res) => {
+      if (!active) return;
+      setApiNoteLoading(false);
+      if (res?.ok && res.data) {
+        setApiNote(res.data.private_note || '');
+        setApiNoteRevision(res.data.notes_revision ?? 0);
+      } else if (res?.error) {
+        setErrorMessage(res.error);
+      }
+    }).catch((err) => {
+      if (active) {
+        setApiNoteLoading(false);
+        setErrorMessage(err?.message || 'Không tải được ghi chú từ máy chủ.');
+      }
+    });
+    return () => { active = false; };
+  }, [apiMode, safeLessonIndex, currentLesson?.id]);
+
+  const handleSaveApiNotes = async () => {
+    if (!apiMode || !currentLesson || !saveLessonNotes) return;
+    setApiNoteBusy(true);
+    setErrorMessage('');
+    setStatusMessage('');
+    const result = await saveLessonNotes(currentLesson.id, apiNote, apiNoteRevision);
+    setApiNoteBusy(false);
+    if (!result?.ok) {
+      setErrorMessage(result?.error || 'Không lưu được ghi chú lên máy chủ.');
+      return;
     }
-  }, [selectedLessonIndex, currentLesson?.id]);
+    if (result.data?.notes_revision !== undefined) {
+      setApiNoteRevision(result.data.notes_revision);
+    }
+    setStatusMessage('Đã lưu ghi chú riêng lên máy chủ.');
+  };
 
   if (!group || !currentLesson) {
     return (
@@ -409,34 +250,29 @@ export default function TutorClassDetail() {
     currentLesson.format || currentLesson.place || '',
   );
 
-  // Helper to update current lesson in customLessons & localStorage & domain
-  const updateCurrentLesson = (patch) => {
-    setCustomLessons((prev) => {
-      const next = prev.map((item, idx) =>
-        idx === selectedLessonIndex ? { ...item, ...patch } : item,
-      );
-      try {
-        localStorage.setItem(
-          `tnm.tutor.lessons.${group.id}`,
-          JSON.stringify(next),
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+  // Keep notes draft synced if updated from LessonDetailModal or other view
+  useEffect(() => {
+    if (!currentLesson) return;
+    setDraftNotes(currentLesson.notes || '');
+  }, [currentLesson?.id, currentLesson?.notes]);
+
+  // Write lesson updates directly to DemoDomainContext (SSOT, zero private localStorage)
+  const updateCurrentLesson = async (patch) => {
+    if (!currentLesson || apiMode || !saveLessonLearningRecord) return;
+    await saveLessonLearningRecord(currentLesson.id, patch);
   };
 
-  // Check if current lesson is future / not opened yet
   const isFutureLesson =
-    currentLesson.status === 'upcoming' ||
-    currentLesson.status === 'scheduled' ||
-    (currentLesson.status !== 'ongoing' &&
-      currentLesson.status !== 'completed' &&
+    ['upcoming', 'scheduled', 'pending'].includes(currentLesson.status) ||
+    (!['ongoing', 'in_progress', 'started', 'completed', 'confirmed'].includes(
+      currentLesson.status,
+    ) &&
       currentLesson.date > todayStr);
 
   const isOngoingLesson =
-    currentLesson.status === 'ongoing' ||
+    ['ongoing', 'in_progress', 'started', 'confirmed'].includes(
+      currentLesson.status,
+    ) ||
     (!isFutureLesson &&
       currentLesson.status !== 'completed' &&
       currentLesson.date <= todayStr);
@@ -448,17 +284,7 @@ export default function TutorClassDetail() {
       setErrorMessage('Vui lòng nhập tiêu đề cho buổi học.');
       return;
     }
-    updateCurrentLesson({ title: trimmed, topic: trimmed });
-    try {
-      if (saveLessonLearningRecord) {
-        await saveLessonLearningRecord(currentLesson.id, {
-          title: trimmed,
-          topic: trimmed,
-        });
-      }
-    } catch {
-      // ignore
-    }
+    await updateCurrentLesson({ title: trimmed, topic: trimmed });
     setEditingTitleInline(false);
     setStatusMessage('Đã lưu tiêu đề buổi học thành công!');
   };
@@ -466,48 +292,41 @@ export default function TutorClassDetail() {
   const handleUploadMaterial = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const dataUrl = await readFileAsDataUrl(file);
+    const rawDataUrl = await readFileAsDataUrl(file);
+    const allowedTypes = [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'application/pdf',
+      'text/plain',
+    ];
+    const safeType = allowedTypes.includes(file.type)
+      ? file.type
+      : 'application/pdf';
     const newMaterial = {
       name: file.name,
-      type: file.type || 'application/pdf',
+      type: safeType,
       dataUrl:
-        typeof dataUrl === 'string' && dataUrl.startsWith('data:')
-          ? dataUrl
-          : 'data:application/pdf;base64,JVBERi0xLjQK',
+        typeof rawDataUrl === 'string' &&
+        rawDataUrl.startsWith(`data:${safeType};base64,`)
+          ? rawDataUrl
+          : canonicalShortFallbackPdfDataUrl,
       size: file.size || 102400,
     };
     const updatedMaterials = [
       ...(currentLesson.materials || []),
       newMaterial,
     ];
-    updateCurrentLesson({ materials: updatedMaterials });
-    try {
-      if (saveLessonLearningRecord) {
-        await saveLessonLearningRecord(currentLesson.id, {
-          materials: updatedMaterials,
-        });
-      }
-    } catch {
-      // ignore
-    }
+    await updateCurrentLesson({ materials: updatedMaterials });
     setStatusMessage(`Đã tải lên tài liệu học tập: "${file.name}"!`);
     e.target.value = '';
   };
 
-  const handleDeleteMaterial = (matIndex) => {
+  const handleDeleteMaterial = async (matIndex) => {
     const updatedMaterials = (currentLesson.materials || []).filter(
       (_, i) => i !== matIndex,
     );
-    updateCurrentLesson({ materials: updatedMaterials });
-    try {
-      if (saveLessonLearningRecord) {
-        saveLessonLearningRecord(currentLesson.id, {
-          materials: updatedMaterials,
-        });
-      }
-    } catch {
-      // ignore
-    }
+    await updateCurrentLesson({ materials: updatedMaterials });
     setStatusMessage('Đã xóa tài liệu khỏi buổi học.');
   };
 
@@ -527,19 +346,7 @@ export default function TutorClassDetail() {
       submissions: [],
     };
     const updatedHwList = [...(currentLesson.homeworkList || []), newHw];
-    updateCurrentLesson({ homeworkList: updatedHwList });
-    try {
-      if (addLessonHomework) {
-        await addLessonHomework(currentLesson.id, newHw);
-      }
-      if (saveLessonLearningRecord) {
-        await saveLessonLearningRecord(currentLesson.id, {
-          homeworkList: updatedHwList,
-        });
-      }
-    } catch {
-      // ignore
-    }
+    await updateCurrentLesson({ homeworkList: updatedHwList });
     setNewHwTitle('');
     setNewHwDescription('');
     setNewHwFile(null);
@@ -580,16 +387,7 @@ export default function TutorClassDetail() {
         material: editHwFile,
       };
     });
-    updateCurrentLesson({ homeworkList: updatedHwList });
-    try {
-      if (saveLessonLearningRecord) {
-        await saveLessonLearningRecord(currentLesson.id, {
-          homeworkList: updatedHwList,
-        });
-      }
-    } catch {
-      // ignore
-    }
+    await updateCurrentLesson({ homeworkList: updatedHwList });
     setEditingHwId(null);
     setStatusMessage(`Đã cập nhật bài tập "${editHwTitle.trim()}" thành công!`);
   };
@@ -597,44 +395,35 @@ export default function TutorClassDetail() {
   const handleSaveGrade = async (hwId, submissionId) => {
     const scoreVal = gradingScores[submissionId];
     const feedbackVal = gradingFeedbacks[submissionId];
-    const updatedHwList = (currentLesson.homeworkList || []).map((hw) => {
-      if (hw.id !== hwId) return hw;
-      return {
-        ...hw,
-        submissions: (hw.submissions || []).map((sub) => {
-          if (sub.id !== submissionId) return sub;
-          return {
-            ...sub,
-            score:
-              scoreVal !== undefined && scoreVal !== ''
-                ? Number(scoreVal)
-                : sub.score !== null
-                  ? sub.score
-                  : 10,
-            feedback:
-              feedbackVal !== undefined
-                ? String(feedbackVal).trim()
-                : sub.feedback || 'Đã hoàn thành tốt bài tập.',
-            gradedAt: new Date().toISOString(),
-          };
-        }),
-      };
-    });
-    updateCurrentLesson({ homeworkList: updatedHwList });
-    try {
-      if (gradeAssignmentHomework) {
-        await gradeAssignmentHomework(currentLesson.id, hwId, submissionId, {
-          score: scoreVal,
-          feedback: feedbackVal,
-        });
-      }
-      if (saveLessonLearningRecord) {
-        await saveLessonLearningRecord(currentLesson.id, {
-          homeworkList: updatedHwList,
-        });
-      }
-    } catch {
-      // ignore
+    const resolvedScore =
+      scoreVal !== undefined && scoreVal !== '' ? Number(scoreVal) : 10;
+    const resolvedFeedback =
+      feedbackVal !== undefined
+        ? String(feedbackVal).trim()
+        : 'Đã hoàn thành tốt bài tập.';
+    if (gradeAssignmentHomework) {
+      await gradeAssignmentHomework(currentLesson.id, hwId, submissionId, {
+        score: resolvedScore,
+        feedback: resolvedFeedback,
+      });
+    } else {
+      const updatedHwList = (currentLesson.homeworkList || []).map((hw) => {
+        if (hw.id !== hwId) return hw;
+        return {
+          ...hw,
+          submissions: (hw.submissions || []).map((sub) =>
+            sub.id === submissionId
+              ? {
+                  ...sub,
+                  score: resolvedScore,
+                  feedback: resolvedFeedback,
+                  gradedAt: new Date().toISOString(),
+                }
+              : sub,
+          ),
+        };
+      });
+      await updateCurrentLesson({ homeworkList: updatedHwList });
     }
     setStatusMessage('Đã lưu điểm và nhận xét cho bài làm của học viên thành công!');
   };
@@ -681,7 +470,7 @@ export default function TutorClassDetail() {
         // ignore
       }
     }
-    updateCurrentLesson({
+    await updateCurrentLesson({
       checkInStatus: 'checkin',
       checkInPhoto: photo,
       checkInTime: new Date().toISOString(),
@@ -781,8 +570,8 @@ export default function TutorClassDetail() {
         )}
 
         {/* Metrics Bar */}
-        <div className="tutor-class-detail__metrics">
-          <article>
+        <StaggerGroup as="div" className="tutor-class-detail__metrics">
+          <StaggerItem as="article">
             <span>Tiến độ khóa học</span>
             <strong>
               {doneCount}/{customLessons.length} buổi
@@ -792,57 +581,63 @@ export default function TutorClassDetail() {
               value={doneCount}
               max={customLessons.length}
             />
-          </article>
-          <article>
+          </StaggerItem>
+          <StaggerItem as="article">
             <span>Hình thức học</span>
             <strong>{isOnline ? 'Trực tuyến' : 'Trực tiếp'}</strong>
             <small>{currentLesson.place || 'Chưa có địa điểm'}</small>
-          </article>
-          <article>
+          </StaggerItem>
+          <StaggerItem as="article">
             <span>Học phí buổi học</span>
             <strong>
-              {Number.isFinite(currentLesson.sessionFee)
-                ? formatFee(currentLesson.sessionFee)
-                : 'Theo từng buổi'}
+              {apiMode
+                ? tutorMoney(currentLesson.feePerSessionMinor ?? currentLesson.sessionFee)
+                : Number.isFinite(currentLesson.sessionFee)
+                  ? formatFee(currentLesson.sessionFee)
+                  : 'Theo từng buổi'}
             </strong>
             <small>Học phí đã chốt trong thỏa thuận</small>
-          </article>
-          <article>
+          </StaggerItem>
+          <StaggerItem as="article">
             <span>Buổi đang chọn</span>
-            <strong>Buổi {selectedLessonIndex + 1}</strong>
+            <strong>Buổi {safeLessonIndex + 1}</strong>
             <small>
               {currentLesson.status === 'completed'
                 ? 'Đã hoàn tất'
-                : isFutureLesson
-                  ? 'Chưa mở / Soạn bài'
-                  : 'Đang diễn ra (Hôm nay)'}
+                : apiMode
+                  ? (statusLabel[currentLesson.status] || currentLesson.status || 'Đã lên lịch')
+                  : isFutureLesson
+                    ? 'Chưa mở / Soạn bài'
+                    : 'Đang diễn ra (Hôm nay)'}
             </small>
-          </article>
-        </div>
+          </StaggerItem>
+        </StaggerGroup>
 
         {/* Main Layout */}
         <div className="tutor-class-detail__layout">
           <div className="tutor-class-detail__content">
             {/* Thanh tiến độ kéo thả và mốc buổi học */}
-            <section className="tutor-class-detail__panel tutor-lesson-timeline-panel">
+            <ScrollReveal as="section" className="tutor-class-detail__panel tutor-lesson-timeline-panel">
               <div className="tutor-lesson-timeline__header">
                 <div>
                   <span className="tutor-classes__eyebrow">
                     TIẾN ĐỘ BUỔI HỌC KHÓA HỌC
                   </span>
                   <h2>
-                    Buổi {selectedLessonIndex + 1} / {customLessons.length}:{' '}
+                    Buổi {safeLessonIndex + 1} / {customLessons.length}:{' '}
                     {currentLesson.title || currentLesson.subject}
                   </h2>
                 </div>
                 <span
-                  className={`tutor-lesson-timeline__badge ${currentLesson.status === 'completed' ? 'is-completed' : isOngoingLesson ? 'is-ongoing' : 'is-future'}`}
+                  className={`tutor-lesson-timeline__badge ${currentLesson.status === 'completed' ? 'is-completed' : (apiMode || isOngoingLesson) ? 'is-ongoing' : 'is-future'}`}
                 >
                   {currentLesson.status === 'completed'
                     ? 'Đã hoàn tất'
-                    : isOngoingLesson
-                      ? 'Đang diễn ra'
-                      : 'Chưa mở · Xem trước'}
+                    : apiMode
+                      ? (statusLabel[currentLesson.status] || currentLesson.status || 'Đã xác nhận')
+                      : isOngoingLesson
+                        ? 'Đang diễn ra'
+                        : 'Chưa mở · Xem trước'}
                 </span>
               </div>
 
@@ -851,8 +646,8 @@ export default function TutorClassDetail() {
                 <input
                   type="range"
                   min="1"
-                  max={customLessons.length}
-                  value={selectedLessonIndex + 1}
+                  max={Math.max(1, customLessons.length)}
+                  value={safeLessonIndex + 1}
                   onChange={(e) =>
                     setSelectedLessonIndex(Number(e.target.value) - 1)
                   }
@@ -864,11 +659,12 @@ export default function TutorClassDetail() {
               {/* Dãy mốc buổi học trực quan */}
               <div className="tutor-lesson-milestones" role="tablist">
                 {customLessons.map((lesson, idx) => {
-                  const isSel = idx === selectedLessonIndex;
+                  const isSel = idx === safeLessonIndex;
                   const isComp = lesson.status === 'completed';
-                  const isOng =
-                    lesson.status === 'ongoing' ||
-                    (!isComp && lesson.date <= todayStr && idx === 1);
+                  const isOng = apiMode
+                    ? !isComp && lesson.status !== 'cancelled'
+                    : ['ongoing', 'in_progress', 'started', 'confirmed'].includes(lesson.status) ||
+                      (!isComp && lesson.date <= todayStr);
                   return (
                     <button
                       key={lesson.id || idx}
@@ -886,20 +682,85 @@ export default function TutorClassDetail() {
                         Buổi {idx + 1}
                       </strong>
                       <span className="tutor-lesson-milestone-status">
-                        {isComp ? 'Hoàn tất' : isOng ? 'Hôm nay' : 'Chưa mở'}
+                        {isComp ? 'Hoàn tất' : apiMode ? (statusLabel[lesson.status] || 'Đã lên lịch') : isOng ? 'Hôm nay' : 'Chưa mở'}
                       </span>
                     </button>
                   );
                 })}
               </div>
-            </section>
+            </ScrollReveal>
 
+            {apiMode ? (
+              <>
+                <section className="tutor-class-detail__panel">
+                  <div className="tutor-class-detail__section-title">
+                    <span className="tutor-class-detail__icon">
+                      <TNMIcon name="classroom_lesson" size={32} />
+                    </span>
+                    <div>
+                      <span className="tutor-classes__eyebrow">DỮ LIỆU BUỔI HỌC TỪ MÁY CHỦ</span>
+                      <h2>{currentLesson.title || `Buổi ${safeLessonIndex + 1}: ${currentLesson.subject}`}</h2>
+                      <p>
+                        {dateLabel(currentLesson.date)} · {timeLabel(currentLesson.start)}–{timeLabel(currentLesson.end)} · {currentLesson.place || 'Chưa có địa điểm'}
+                      </p>
+                    </div>
+                  </div>
+                  {currentLesson.meetingUrl && (
+                    <p className="tutor-class-detail__record">
+                      <strong>Phòng học từ máy chủ:</strong>{' '}
+                      <a href={currentLesson.meetingUrl} target="_blank" rel="noopener noreferrer">{currentLesson.meetingUrl}</a>
+                    </p>
+                  )}
+                  <LessonCompletionPanel key={currentLesson.id} lessonId={currentLesson.id} role="tutor" />
+                </section>
+
+                <section className="tutor-class-detail__panel">
+                  <div className="tutor-class-detail__section-title">
+                    <span className="tutor-class-detail__icon">
+                      <TNMIcon name="homework_assignment" size={24} />
+                    </span>
+                    <div>
+                      <h2>Ghi chú riêng của gia sư (máy chủ)</h2>
+                      <p>Lưu ghi chú chuyên môn riêng tư cho buổi học này (bảo vệ xung đột theo revision).</p>
+                    </div>
+                  </div>
+                  {apiNoteLoading ? (
+                    <p role="status">Đang tải ghi chú buổi học…</p>
+                  ) : (
+                    <>
+                      <textarea
+                        rows={4}
+                        className="tutor-notes-textarea"
+                        value={apiNote}
+                        disabled={apiNoteBusy}
+                        onChange={(e) => setApiNote(e.target.value)}
+                        placeholder="Ghi chú kế hoạch bài dạy, nội dung cần củng cố buổi sau..."
+                      />
+                      <div className="tutor-mt-12" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          className="tutor-classes__primary"
+                          disabled={apiNoteBusy || apiNoteRevision === null}
+                          onClick={handleSaveApiNotes}
+                        >
+                          {apiNoteBusy ? 'Đang lưu…' : 'Lưu ghi chú riêng'}
+                        </button>
+                        {apiNoteRevision !== null && (
+                          <small style={{ color: '#64748b' }}>Phiên bản ghi chú: #{apiNoteRevision}</small>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </section>
+              </>
+            ) : (
+              <>
             {/* Buổi chưa mở: Tùy chỉnh tiêu đề & Thông báo cho gia sư */}
             {isFutureLesson ? (
-              <section className="tutor-class-detail__panel tutor-future-lesson-banner">
+              <ScrollReveal as="section" className="tutor-class-detail__panel tutor-future-lesson-banner">
                 <div className="tutor-class-detail__section-title">
                   <span className="tutor-class-detail__icon is-amber">
-                    <TNMIcon name="homework_assignment" size={24} />
+                    <TNMIcon name="homework_assignment" size={32} animated />
                   </span>
                   <div>
                     <span className="tutor-classes__eyebrow">
@@ -934,12 +795,12 @@ export default function TutorClassDetail() {
                     </button>
                   </div>
                 </div>
-              </section>
+              </ScrollReveal>
             ) : (
-              <section className="tutor-class-detail__panel tutor-active-lesson-panel">
+              <ScrollReveal as="section" className="tutor-class-detail__panel tutor-active-lesson-panel">
                 <div className="tutor-class-detail__section-title">
                   <span className="tutor-class-detail__icon">
-                    <Video />
+                    <TNMIcon name="classroom_lesson" size={32} animated />
                   </span>
                   <div>
                     <span className="tutor-classes__eyebrow">
@@ -988,14 +849,14 @@ export default function TutorClassDetail() {
                     <strong>Nội dung đã dạy:</strong> {currentLesson.progress}
                   </div>
                 )}
-              </section>
+              </ScrollReveal>
             )}
 
             {/* KHIÊN AN TOÀN GIA SƯ (TUTOR SAFETY SHIELD) */}
-            <section className="tutor-class-detail__panel tutor-safety-shield">
+            <ScrollReveal as="section" className="tutor-class-detail__panel tutor-safety-shield">
               <div className="tutor-safety-shield__header">
                 <div className="tutor-safety-shield__title">
-                  <ShieldCheck size={26} className="tutor-safety-shield__icon" />
+                  <TNMIcon name="safety_shield" size={36} animated />
                   <div>
                     <h2>Khiên An Toàn Gia Sư</h2>
                     <p>Bảo vệ an toàn của bạn suốt hành trình giảng dạy.</p>
@@ -1082,13 +943,13 @@ export default function TutorClassDetail() {
                     </div>
                   </div>
                 )}
-            </section>
+            </ScrollReveal>
 
             {/* KHO TÀI LIỆU HỌC TẬP (MATERIALS) */}
-            <section className="tutor-class-detail__panel tutor-materials-panel">
+            <ScrollReveal as="section" className="tutor-class-detail__panel tutor-materials-panel">
               <div className="tutor-class-detail__section-title">
                 <span className="tutor-class-detail__icon">
-                  <TNMIcon name="lesson_evidence" size={24} />
+                  <TNMIcon name="lesson_evidence" size={32} animated />
                 </span>
                 <div>
                   <h2>Tài liệu học tập & Bài giảng buổi học</h2>
@@ -1165,13 +1026,13 @@ export default function TutorClassDetail() {
                   </p>
                 )}
               </div>
-            </section>
+            </ScrollReveal>
 
             {/* QUẢN LÝ BÀI TẬP VỀ NHÀ & CHẤM ĐIỂM (HOMEWORK & GRADING) */}
-            <section className="tutor-class-detail__panel tutor-homework-panel">
+            <ScrollReveal as="section" className="tutor-class-detail__panel tutor-homework-panel">
               <div className="tutor-class-detail__section-title">
                 <span className="tutor-class-detail__icon is-amber">
-                  <TNMIcon name="homework_assignment" size={24} />
+                  <TNMIcon name="homework_assignment" size={32} animated />
                 </span>
                 <div className="tutor-homework-header-split">
                   <div>
@@ -1233,7 +1094,7 @@ export default function TutorClassDetail() {
                     />
                     {newHwFile ? (
                       <div className="tutor-hw-file-preview-card">
-                        <FileText size={22} color="#3525cd" />
+                        <FileText size={22} color="var(--brand-primary, #FF6B5B)" />
                         <div className="tutor-hw-file-details">
                           <strong>{newHwFile.name}</strong>
                           <small>
@@ -1275,7 +1136,7 @@ export default function TutorClassDetail() {
                         htmlFor="tutor-new-hw-file"
                         className="tutor-hw-dropzone"
                       >
-                        <Upload size={22} color="#3525cd" />
+                        <Upload size={22} color="var(--brand-primary, #FF6B5B)" />
                         <div>
                           <strong>Bấm vào đây để tải lên tệp bài tập</strong>
                           <p>Gia sư có thể thêm file bài tập (PDF, Word, Ảnh đề bài, Text...)</p>
@@ -1393,7 +1254,7 @@ export default function TutorClassDetail() {
                             />
                             {editHwFile ? (
                               <div className="tutor-hw-file-preview-card">
-                                <FileText size={20} color="#3525cd" />
+                                <FileText size={20} color="var(--brand-primary, #FF6B5B)" />
                                 <div className="tutor-hw-file-details">
                                   <strong>{editHwFile.name}</strong>
                                   <small>
@@ -1432,7 +1293,7 @@ export default function TutorClassDetail() {
                                 htmlFor={`tutor-edit-hw-file-${hw.id}`}
                                 className="tutor-hw-dropzone"
                               >
-                                <Upload size={20} color="#3525cd" />
+                                <Upload size={20} color="var(--brand-primary, #FF6B5B)" />
                                 <div>
                                   <strong>Thêm tệp bài tập</strong>
                                   <p>Bấm để tải tệp đề bài mới cho bài tập này</p>
@@ -1508,7 +1369,7 @@ export default function TutorClassDetail() {
                       {/* Xem lại tệp bài tập của gia sư đã giao */}
                       {hw.material && (
                         <div className="tutor-hw-attached-box">
-                          <FileText size={18} color="#3525cd" />
+                          <FileText size={18} color="var(--brand-primary, #FF6B5B)" />
                           <div className="tutor-hw-attached-info">
                             <span>Tệp đề bài đã giao: <strong>{hw.material.name}</strong></span>
                           </div>
@@ -1568,7 +1429,7 @@ export default function TutorClassDetail() {
                                 <a
                                   href={
                                     sub.fileData ||
-                                    'data:application/pdf;base64,JVBERi0xLjQK'
+                                    canonicalShortFallbackPdfDataUrl
                                   }
                                   download={
                                     sub.fileName || 'bai-tap-hoc-vien.pdf'
@@ -1651,15 +1512,59 @@ export default function TutorClassDetail() {
                 );
               })}
 
+                {Array.isArray(currentLesson.submissions) &&
+                  currentLesson.submissions.length > 0 && (
+                    <div
+                      className="tutor-submissions-list"
+                      aria-label="Bài làm học viên đã nộp"
+                    >
+                      {currentLesson.submissions.map((sub, sIdx) => {
+                        const fileName =
+                          sub.name || sub.fileName || `bai-lam-${sIdx + 1}`;
+                        const fileHref =
+                          sub.dataUrl ||
+                          sub.fileData ||
+                          canonicalShortFallbackPdfDataUrl;
+                        return (
+                          <div
+                            key={sub.id || `${fileName}-${sIdx}`}
+                            className="tutor-submission-item"
+                          >
+                            <div className="tutor-submission-item__header">
+                              <div>
+                                <span>{fileName}</span>
+                                <small>
+                                  {sub.submittedBy
+                                    ? ` · Học viên: ${sub.submittedBy}`
+                                    : ' · Bài làm học viên đã nộp'}
+                                </small>
+                              </div>
+
+                              <a
+                                href={fileHref}
+                                download={fileName}
+                                className="tutor-btn-download"
+                              >
+                                <Download size={15} aria-hidden="true" /> Tải bài làm
+                              </a>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
                 {(!currentLesson.homeworkList ||
-                  currentLesson.homeworkList.length === 0) && (
-                  <p className="tutor-class-detail__hint">
-                    Chưa có bài tập về nhà nào cho buổi học này. Bấm &quot;Tạo bài
-                    tập mới&quot; để giao bài tập có hạn nộp riêng.
-                  </p>
-                )}
+                  currentLesson.homeworkList.length === 0) &&
+                  (!Array.isArray(currentLesson.submissions) ||
+                    currentLesson.submissions.length === 0) && (
+                    <p className="tutor-class-detail__hint">
+                      Chưa có bài tập về nhà nào cho buổi học này. Bấm &quot;Tạo bài
+                      tập mới&quot; để giao bài tập có hạn nộp riêng.
+                    </p>
+                  )}
               </div>
-            </section>
+            </ScrollReveal>
 
             {/* GHI CHÚ RIÊNG CỦA GIA SƯ */}
             <section className="tutor-class-detail__panel">
@@ -1684,16 +1589,21 @@ export default function TutorClassDetail() {
               <textarea
                 rows={4}
                 className="tutor-notes-textarea"
-                value={currentLesson.notes || ''}
-                onChange={(e) => updateCurrentLesson({ notes: e.target.value })}
+                value={draftNotes}
+                onChange={(e) => setDraftNotes(e.target.value)}
                 placeholder="Ghi chú kế hoạch bài dạy, nội dung cần củng cố buổi sau..."
               />
+              {currentLesson.notes && (
+                <p className="tutor-class-detail__record tutor-mt-12">
+                  <strong>Ghi chú đã lưu:</strong> {currentLesson.notes}
+                </p>
+              )}
               <div className="tutor-mt-12" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="tutor-classes__primary"
                   onClick={() => {
-                    saveLessonNotes(currentLesson.id, currentLesson.notes || '');
+                    saveLessonNotes(currentLesson.id, draftNotes);
                     setStatusMessage('Đã lưu ghi chú buổi học thành công!');
                   }}
                 >
@@ -1708,6 +1618,8 @@ export default function TutorClassDetail() {
                 </button>
               </div>
             </section>
+              </>
+            )}
           </div>
 
           {/* Sidebar */}
@@ -1750,12 +1662,14 @@ export default function TutorClassDetail() {
 
             <section className="tutor-class-detail__panel">
               <h2>Tác vụ & Trợ giúp nhanh</h2>
-              <Link className="tutor-class-detail__quick" to="/messages">
-                Hộp thư lớp học →
-              </Link>
               <Link className="tutor-class-detail__quick" to="/tutor/wallet">
-                Xem ví thu nhập demo →
+                {apiMode ? 'Xem ví thu nhập →' : 'Xem ví thu nhập demo →'}
               </Link>
+              {apiMode && (
+                <Link className="tutor-class-detail__quick" to="/appeals">
+                  Kháng cáo & giải trình →
+                </Link>
+              )}
               <Link className="tutor-class-detail__quick" to="/help">
                 Trung tâm trợ giúp →
               </Link>
@@ -1770,7 +1684,7 @@ export default function TutorClassDetail() {
           <div className="tutor-modal-card">
             <div className="tutor-modal-header">
               <h3 id="tutor-checkin-modal-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <TNMIcon name="attendance_checkin" size={24} />
+                <TNMIcon name="attendance_checkin" size={36} animated />
                 <Camera size={20} /> Check-in An Toàn Buổi Học Có Bằng Chứng Ảnh
               </h3>
               <button

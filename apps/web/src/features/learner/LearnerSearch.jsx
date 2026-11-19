@@ -5,6 +5,7 @@ import Button from '../../components/Button.jsx';
 import Brand from '../../components/Brand.jsx';
 import SearchInput from '../../components/SearchInput.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { CheckboxFilter } from './SearchFilters.jsx';
 import TutorCard from './TutorCard.jsx';
@@ -13,48 +14,31 @@ import useDemoDomain, { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
 import { tutorSearchQuery } from '../../api/search-query.js';
+import {
+  canonicalAvailabilityOptions,
+  canonicalCategoryPills,
+  canonicalFilterLabels,
+  canonicalTutorOfferings,
+} from '../../data/canonicalDemoData.js';
 import './search.css';
 import './learner-stitch.css';
 
-const availabilityOptions = ['Mọi khung giờ', 'Buổi sáng', 'Buổi chiều', 'Buổi tối', 'Cuối tuần'];
+const availabilityOptions = canonicalAvailabilityOptions;
 
-export const CATEGORY_OPTIONS = [
-  { id: 'all', name: 'Tất cả danh mục', keywords: [] },
-  { id: 'toan', name: 'Toán', keywords: ['toán'] },
-  { id: 'vat-ly', name: 'Vật lý', keywords: ['vật lý', 'vật lí', 'lý'] },
-  { id: 'hoa-hoc', name: 'Hóa học', keywords: ['hóa học', 'hoá học', 'hóa'] },
-  { id: 'sinh-hoc', name: 'Sinh học', keywords: ['sinh học', 'sinh'] },
-  { id: 'ngu-van', name: 'Ngữ văn', keywords: ['ngữ văn', 'văn'] },
-  { id: 'lich-su', name: 'Lịch sử', keywords: ['lịch sử', 'sử'] },
-  { id: 'dia-ly', name: 'Địa lý', keywords: ['địa lý', 'địa lí', 'địa'] },
-  { id: 'tin-hoc', name: 'Tin học', keywords: ['tin học', 'lập trình python', 'python', 'cấu trúc dữ liệu', 'lập trình', 'tin'] },
-  { id: 'ngoai-ngu', name: 'Ngoại ngữ', keywords: ['tiếng anh', 'ielts', 'toeic', 'tiếng trung', 'tiếng nhật', 'tiếng hàn', 'sat', 'ngoại ngữ'] },
-  { id: 'kt-pl', name: 'Giáo dục Kinh tế & Pháp luật', keywords: ['kinh tế & pháp luật', 'kinh tế', 'pháp luật', 'gdcd'] },
-  { id: 'am-nhac', name: 'Âm nhạc', keywords: ['âm nhạc', 'guitar', 'piano', 'thanh nhạc', 'nhạc'] },
-  { id: 'nhay', name: 'Nhảy', keywords: ['nhảy', 'dance', 'kpop dance', 'zumba'] },
-  { id: 'khac', name: 'Khác', keywords: ['khác'] },
-];
+export const CATEGORY_OPTIONS = canonicalCategoryPills;
 
-export const CATEGORY_ICONS = {
-  all: 'find_tutor',
-  toan: 'mathematics',
-  'vat-ly': 'physics',
-  'hoa-hoc': 'chemistry',
-  'sinh-hoc': 'biology',
-  'ngu-van': 'literature',
-  'lich-su': 'subject_history',
-  'dia-ly': 'geography',
-  'tin-hoc': 'computer_science',
-  'ngoai-ngu': 'english',
-  'kt-pl': 'economics_business',
-  'am-nhac': 'music',
-  nhay: 'dance',
-  khac: 'find_tutor',
-};
+export const CATEGORY_ICONS = Object.fromEntries(
+  canonicalCategoryPills.map((cat) => [cat.id, cat.iconName || 'find_tutor'])
+);
 
 export default function LearnerSearch() {
-  const tutors = useScheduledTutors();
-  const { subjects, educationLevels = [], setListQuery, listMeta = {}, loading } = useDemoDomain();
+  const apiTutors = useScheduledTutors();
+  const { subjects, educationLevels = [], tutorOfferings = [], setListQuery, listMeta = {}, loading } = useDemoDomain();
+  const tutors = isApiMode()
+    ? apiTutors
+    : tutorOfferings.length
+      ? tutorOfferings
+      : canonicalTutorOfferings;
   const apiMode = isApiMode();
   const [page, setPage] = useState(1);
   const [submittedQuery, setSubmittedQuery] = useState(null);
@@ -70,7 +54,7 @@ export default function LearnerSearch() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useSavedTutors();
   const filterRef = useDialogFocus(() => setFiltersOpen(false), filtersOpen);
-  const subjectOptions = ['Tất cả môn', ...subjects.filter((item) => item.isActive !== false).map((item) => item.name)];
+  const subjectOptions = [canonicalFilterLabels.allSubjects, ...subjects.filter((item) => item.isActive !== false).map((item) => item.name)];
   const levelOptions = [
     'Tất cả cấp độ',
     ...(apiMode ? educationLevels.map((level) => level.name) : new Set(tutors.flatMap((tutor) => tutor.levels || []))),
@@ -105,6 +89,7 @@ export default function LearnerSearch() {
         const matchesQuery =
           !q ||
           tutor.name.toLocaleLowerCase('vi-VN').includes(q) ||
+          (tutor.classTitle || '').toLocaleLowerCase('vi-VN').includes(q) ||
           (tutor.subjects || []).some((subject) => subject.toLocaleLowerCase('vi-VN').includes(q)) ||
           (tutor.intro || '').toLocaleLowerCase('vi-VN').includes(q);
 
@@ -189,132 +174,138 @@ export default function LearnerSearch() {
       <LearnerHeader stitch />
       <main id="main-content" className="stitch-search-main learner-container">
         {/* Playful Premium Discovery Hero */}
-        <section className="stitch-discovery-hero" aria-label="Giới thiệu tìm gia sư">
-          <div className="stitch-discovery-hero__text">
-            <div className="stitch-discovery-hero__kicker">
-              <TNMIcon name="find_tutor" size={24} animated />
-              <span>Gia sư gần bạn · Học tập tận tâm</span>
+        <ScrollReveal variant="fade-up" delay={0.04}>
+          <section className="stitch-discovery-hero" aria-label="Giới thiệu tìm gia sư">
+            <div className="stitch-discovery-hero__text">
+              <div className="stitch-discovery-hero__kicker">
+                <TNMIcon name="find_tutor" size={32} animated />
+                <span>Gia sư gần bạn · Học tập tận tâm</span>
+              </div>
+              <h1>Khám phá gia sư giỏi, nâng tầm kết quả học tập</h1>
+              <p>
+                Tìm kiếm theo môn học, cấp độ, khu vực và khung thời gian phù hợp nhất với kế hoạch của bạn.
+              </p>
             </div>
-            <h1>Khám phá gia sư giỏi, nâng tầm kết quả học tập</h1>
-            <p>
-              Tìm kiếm theo môn học, cấp độ, khu vực và khung thời gian phù hợp nhất với kế hoạch của bạn.
-            </p>
-          </div>
-          <div className="stitch-discovery-hero__badges">
-            <div className="stitch-hero-badge">
-              <TNMIcon name="certificate_verified" size={28} />
-              <div>
-                <strong>100% Hồ sơ</strong>
-                <span>Chứng chỉ đối chiếu</span>
+            <div className="stitch-discovery-hero__badges">
+              <div className="stitch-hero-badge">
+                <TNMIcon name="certificate_verified" size={36} confirmed={true} animated decorative />
+                <div>
+                  <strong>100% Hồ sơ</strong>
+                  <span>Chứng chỉ đối chiếu</span>
+                </div>
+              </div>
+              <div className="stitch-hero-badge">
+                <TNMIcon name="fixed_price" size={36} animated decorative />
+                <div>
+                  <strong>Học phí cố định</strong>
+                  <span>Minh bạch từng buổi</span>
+                </div>
               </div>
             </div>
-            <div className="stitch-hero-badge">
-              <TNMIcon name="fixed_price" size={28} />
-              <div>
-                <strong>Học phí cố định</strong>
-                <span>Minh bạch từng buổi</span>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        </ScrollReveal>
 
         {/* Search Bar Form */}
-        <form className="stitch-search-bar" role="search" aria-label="Tìm kiếm gia sư" onSubmit={submitSearch}>
-          <label className="stitch-search-query">
-            Tên môn học
-            <SearchInput
-              id="tutor-search"
-              value={query}
-              onChange={setQuery}
-              placeholder="Nhập tên môn học cần tìm..."
-            />
-          </label>
-          <label className="stitch-search-category">
-            Danh mục
-            <select
-              id="category-select"
-              value={category}
-              onChange={(event) => selectCategoryPill(event.target.value)}
-            >
-              {CATEGORY_OPTIONS.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Bán kính
-            <select
-              value={maxDistanceKm}
-              onChange={(event) => setMaxDistanceKm(event.target.value)}
-              disabled={!apiMode || ['online', 'Trực tuyến'].includes(format)}
-              aria-describedby="area-blocked"
-            >
-              <option value="">Không giới hạn</option>
-              {[2, 5, 10, 20, 50, 100, 200].map((km) => (
-                <option key={km} value={km}>
-                  {km} km
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Hình thức
-            <select value={format} onChange={(event) => setFormat(event.target.value)}>
-              <option value="all">Tất cả hình thức</option>
-              {(apiMode
-                ? ['Trực tuyến', 'Tại nhà']
-                : [...new Set(tutors.flatMap((tutor) => tutor.formats || []))]
-              ).map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </label>
-          <label className="stitch-search-price">
-            Học phí / buổi
-            <input
-              type="number"
-              id="max-price-input"
-              className="stitch-price-input"
-              value={maxPrice === 'all' ? '' : maxPrice}
-              onChange={(event) =>
-                setMaxPrice(
-                  event.target.value === '' ? 'all' : apiMode ? event.target.value : Number(event.target.value)
-                )
-              }
-              placeholder="Mức tối đa (VNĐ)..."
-              min="0"
-              step="10000"
-            />
-          </label>
-          <Button type="submit" aria-label="Tìm gia sư">
-            <Search size={20} />
-            <span>Tìm kiếm</span>
-          </Button>
-        </form>
+        <ScrollReveal variant="fade-up" delay={0.08}>
+          <form className="stitch-search-bar" role="search" aria-label="Tìm kiếm gia sư" onSubmit={submitSearch}>
+            <label className="stitch-search-query">
+              Tên môn học
+              <SearchInput
+                id="tutor-search"
+                value={query}
+                onChange={setQuery}
+                placeholder="Nhập tên môn học cần tìm..."
+              />
+            </label>
+            <label className="stitch-search-category">
+              Danh mục
+              <select
+                id="category-select"
+                value={category}
+                onChange={(event) => selectCategoryPill(event.target.value)}
+              >
+                {CATEGORY_OPTIONS.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bán kính
+              <select
+                value={maxDistanceKm}
+                onChange={(event) => setMaxDistanceKm(event.target.value)}
+                disabled={!apiMode || ['online', 'Trực tuyến'].includes(format)}
+                aria-describedby="area-blocked"
+              >
+                <option value="">Không giới hạn</option>
+                {[2, 5, 10, 20, 50, 100, 200].map((km) => (
+                  <option key={km} value={km}>
+                    {km} km
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Hình thức
+              <select value={format} onChange={(event) => setFormat(event.target.value)}>
+                <option value="all">Tất cả hình thức</option>
+                {(apiMode
+                  ? ['Trực tuyến', 'Tại nhà']
+                  : [...new Set(tutors.flatMap((tutor) => tutor.formats || []))]
+                ).map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label className="stitch-search-price">
+              Học phí / buổi
+              <input
+                type="number"
+                id="max-price-input"
+                className="stitch-price-input"
+                value={maxPrice === 'all' ? '' : maxPrice}
+                onChange={(event) =>
+                  setMaxPrice(
+                    event.target.value === '' ? 'all' : apiMode ? event.target.value : Number(event.target.value)
+                  )
+                }
+                placeholder="Mức tối đa (VNĐ)..."
+                min="0"
+                step="10000"
+              />
+            </label>
+            <Button type="submit" aria-label="Tìm gia sư">
+              <Search size={20} />
+              <span>Tìm kiếm</span>
+            </Button>
+          </form>
+        </ScrollReveal>
 
         {/* Coral Bloom Subject Pills Rail */}
-        <div className="stitch-category-rail" role="region" aria-label="Danh mục môn học">
-          <div className="stitch-category-track">
-            {CATEGORY_OPTIONS.map((cat) => {
-              const isSelected = category === cat.id;
-              const iconName = CATEGORY_ICONS[cat.id] || 'find_tutor';
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`stitch-category-pill ${isSelected ? 'is-selected' : ''}`}
-                  onClick={() => selectCategoryPill(cat.id)}
-                  aria-pressed={isSelected}
-                >
-                  <TNMIcon name={iconName} size={26} animated={isSelected} />
-                  <span>{cat.name}</span>
-                </button>
-              );
-            })}
+        <ScrollReveal variant="fade-up" delay={0.12}>
+          <div className="stitch-category-rail" role="region" aria-label="Danh mục môn học">
+            <div className="stitch-category-track">
+              {CATEGORY_OPTIONS.map((cat) => {
+                const isSelected = category === cat.id;
+                const iconName = CATEGORY_ICONS[cat.id] || 'find_tutor';
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`stitch-category-pill ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => selectCategoryPill(cat.id)}
+                    aria-pressed={isSelected}
+                  >
+                    <TNMIcon name={iconName} size={32} animated={isSelected} />
+                    <span>{cat.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         <p className="stitch-demo-notice">
           {isApiMode()
@@ -360,30 +351,34 @@ export default function LearnerSearch() {
         ) : loading && apiMode ? (
           <p role="status">Đang tìm gia sư…</p>
         ) : results.length ? (
-          <section
+          <StaggerGroup
+            as="section"
             className="tutor-results-grid"
             aria-label={apiMode ? 'Kết quả tìm gói dạy' : 'Kết quả tìm gia sư'}
           >
             {results.map((tutor) => (
-              <TutorCard
-                key={tutor.id}
-                tutor={tutor}
-                saved={savedIds.includes(
-                  apiMode ? tutor.selectedOffering?.id || tutor.offerings?.[0]?.id : tutor.id
-                )}
-                onSave={toggleSave}
-              />
+              <StaggerItem key={tutor.id} className="tutor-grid-cell">
+                <TutorCard
+                  tutor={tutor}
+                  saved={savedIds.includes(
+                    apiMode ? tutor.selectedOffering?.id || tutor.offerings?.[0]?.id : tutor.id
+                  )}
+                  onSave={toggleSave}
+                />
+              </StaggerItem>
             ))}
-          </section>
+          </StaggerGroup>
         ) : (
-          <section className="learner-empty">
-            <TNMIcon name="empty_search" size={72} animated decorative />
-            <h2>Chưa tìm thấy gia sư phù hợp</h2>
-            <p>Thử tên khác hoặc bỏ bớt bộ lọc.</p>
-            <Button variant="secondary" onClick={clearFilters}>
-              Đặt lại bộ lọc
-            </Button>
-          </section>
+          <ScrollReveal variant="scale-up">
+            <section className="learner-empty">
+              <TNMIcon name="empty_search" size={120} animated decorative />
+              <h2>Chưa tìm thấy gia sư phù hợp</h2>
+              <p>Thử tên khác hoặc bỏ bớt bộ lọc.</p>
+              <Button variant="secondary" onClick={clearFilters}>
+                Đặt lại bộ lọc
+              </Button>
+            </section>
+          </ScrollReveal>
         )}
 
         {apiMode && submittedQuery && (
@@ -404,23 +399,25 @@ export default function LearnerSearch() {
         )}
 
         {/* Feature / Banner */}
-        <section className="stitch-search-banner">
-          <div className="stitch-search-banner__content">
-            <TNMIcon name="post_class" size={56} animated className="stitch-search-banner__icon" />
-            <div>
-              <h2>Tìm người đồng hành cho mục tiêu học tập</h2>
-              <p>
-                Đăng lớp với một mức học phí cố định mỗi buổi.{' '}
-                {isApiMode()
-                  ? 'Gia sư có thể ứng tuyển khi lớp đủ điều kiện trên máy chủ.'
-                  : 'Gia sư sẽ ứng tuyển trong bản demo.'}
-              </p>
+        <ScrollReveal variant="fade-up" delay={0.1}>
+          <section className="stitch-search-banner">
+            <div className="stitch-search-banner__content">
+              <TNMIcon name="goal_target" size={128} animated className="stitch-search-banner__icon" />
+              <div>
+                <h2>Tìm người đồng hành cho mục tiêu học tập</h2>
+                <p>
+                  Đăng lớp với một mức học phí cố định mỗi buổi.{' '}
+                  {isApiMode()
+                    ? 'Gia sư có thể ứng tuyển khi lớp đủ điều kiện trên máy chủ.'
+                    : 'Gia sư sẽ ứng tuyển trong bản demo.'}
+                </p>
+              </div>
             </div>
-          </div>
-          <Link className="button button--secondary" to="/learner/post-class">
-            Đăng tin tìm gia sư <ArrowRight size={17} />
-          </Link>
-        </section>
+            <Link className="button button--secondary" to="/learner/post-class">
+              Đăng tin tìm gia sư <ArrowRight size={17} />
+            </Link>
+          </section>
+        </ScrollReveal>
 
         <p className="stitch-area-notice" id="area-blocked">
           <MapPin size={18} /> Khoảng cách đường đi Tutor → địa chỉ mặc định của bạn được tính bằng HERE khi có tọa độ
@@ -455,7 +452,7 @@ export default function LearnerSearch() {
           >
             <div className="filter-panel__heading">
               <div className="filter-panel__heading-title">
-                <TNMIcon name="search_filters" size={26} />
+                <TNMIcon name="search_filters" size={32} animated decorative />
                 <h2>Bộ lọc gia sư</h2>
               </div>
               <Button variant="ghost" aria-label="Đóng bộ lọc" onClick={() => setFiltersOpen(false)}>

@@ -44,18 +44,19 @@
 }
 
 .help-nav-link:hover {
-  color: #2563eb;
+  color: var(--brand-primary);
 }
 
 .help-nav-link--primary {
-  color: #2563eb;
+  color: var(--brand-primary);
   font-weight: 800;
 }
 
-/* Hero */
+/* Hero (Flat Light Coral Surface — Zero Dark Navy Blocks) */
 .help-hero {
-  background: linear-gradient(135deg, #1e40af 0%, #2563eb 60%, #3b82f6 100%);
-  color: #ffffff;
+  background: #fff0ed;
+  border-bottom: 1.5px solid #f2dcd6;
+  color: #18213b;
   padding: 4.5rem 1.5rem;
   text-align: center;
 }
@@ -63,32 +64,42 @@
 .help-hero__wrap {
   max-width: 780px;
   margin: 0 auto;
+  position: relative;
+}
+
+.help-hero__focal {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 1.5rem auto;
 }
 
 .help-hero__badge {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.15);
+  background: #ffffff;
+  border: 1px solid #f26457;
+  color: #b82f22;
   padding: 0.45rem 1.1rem;
   border-radius: 9999px;
   font-size: 0.85rem;
   font-weight: 800;
   margin-bottom: 1.25rem;
-  backdrop-filter: blur(8px);
   letter-spacing: 0.05em;
+  box-shadow: 0 4px 12px rgba(24, 33, 59, 0.06);
 }
 
 .help-hero h1 {
   font-size: clamp(28px, 4vw, 42px);
   font-weight: 850;
+  color: #18213b;
   margin: 0 0 1rem 0;
   line-height: 1.25;
 }
 
 .help-hero p {
   font-size: 1.05rem;
-  opacity: 0.92;
+  color: #4b5874;
   line-height: 1.6;
   margin: 0 0 2rem 0;
 }
@@ -142,20 +153,22 @@
 }
 
 .help-feature-card {
+  position: relative;
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: 18px;
   padding: 1.5rem;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  border: 1px solid #f2dcd6;
   display: flex;
   gap: 1.1rem;
   align-items: center;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 4px 16px rgba(24, 33, 59, 0.05);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 0.2s ease;
 }
 
 .help-feature-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 24px -6px rgba(24, 33, 59, 0.1);
+  border-color: rgba(216, 61, 46, 0.28);
 }
 
 .help-feature-card__icon {
@@ -223,15 +236,18 @@
 }
 
 .help-accordion-item {
+  position: relative;
   background: #ffffff;
   border-radius: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #f2dcd6;
   overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 12px rgba(24, 33, 59, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.2s ease;
 }
 
 .help-accordion-item:hover {
-  border-color: #cbd5e1;
+  border-color: rgba(216, 61, 46, 0.32);
+  box-shadow: 0 8px 20px -4px rgba(24, 33, 59, 0.08);
 }
 
 .help-accordion-item.is-open {
@@ -271,13 +287,28 @@
 
 /* Contact Support Card */
 .help-contact-card {
-  background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+  position: relative;
+  background: #fff0ed;
   border-radius: 24px;
   padding: 2.5rem 1.5rem;
-  border: 1px solid #bfdbfe;
+  border: 1.5px solid #f26457;
   text-align: center;
   margin-top: 3.5rem;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+  box-shadow: 0 8px 24px rgba(24, 33, 59, 0.06);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.help-contact-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(24, 33, 59, 0.1);
+}
+
+.help-contact-card .help-contact-card__icon .tnm-icon {
+  transition: transform 240ms ease;
+}
+
+.help-contact-card:hover .help-contact-card__icon .tnm-icon {
+  transform: translateY(-3px);
 }
 
 .help-contact-card__icon {
@@ -288,7 +319,7 @@
   margin: 0 0 0.5rem 0;
   font-size: 1.35rem;
   font-weight: 850;
-  color: #1e3a8a;
+  color: #18213b;
 }
 
 .help-contact-card p {

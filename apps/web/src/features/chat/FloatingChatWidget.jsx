@@ -46,7 +46,7 @@ export default function FloatingChatWidget() {
   const respondOffer = domain?.respondOffer;
 
   const [isOpen, setIsOpen] = useState(false);
-  const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || (isApiMode() ? '' : 'thread-001'));
+  const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || '');
   const [sendError, setSendError] = useState('');
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef(null);

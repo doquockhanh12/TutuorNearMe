@@ -1,0 +1,79 @@
+/**
+ * TutorNearMe vNext — Normal 2D Surfaces, Badges & Route Wrapper Styles
+ * Preserves warm Coral Blossom accents without 3D tilt, perspective, or glare overlays.
+ */
+
+:root {
+  --motion-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-spring-return: cubic-bezier(0.22, 1, 0.36, 1);
+  --card-2d-shadow-rest: 0 2px 10px rgba(24, 33, 59, 0.05);
+  --card-2d-shadow-hover: 0 8px 20px -4px rgba(216, 61, 46, 0.12);
+}
+
+.tnm-route-wrapper {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Flat 2D card surface */
+.tnm-flat-card {
+  position: relative;
+  box-shadow: var(--card-2d-shadow-rest);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.tnm-flat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-2d-shadow-hover);
+}
+
+/* Coral Bloom Status Badges (Clean 2D Pill Styling) */
+.coral-badge-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: #fff7f5;
+  border: 1px solid rgba(216, 61, 46, 0.2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #18213b;
+}
+
+.coral-badge-3d--verified {
+  background: #ecfdf5;
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #065f46;
+}
+
+.coral-badge-3d--featured {
+  background: #fff7ed;
+  border-color: rgba(249, 115, 22, 0.35);
+  color: #9a3412;
+}
+
+.coral-badge-3d--neutral {
+  background: var(--status-neutral-bg, #f1f5f9);
+  border-color: var(--status-neutral-border, #cbd5e1);
+  color: var(--status-neutral, #64748b);
+}
+
+.coral-illustration-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 16px;
+  padding: 8px;
+  background: #fff7f5;
+  border: 1px solid rgba(254, 203, 198, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tnm-flat-card,
+  .tnm-flat-card:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}

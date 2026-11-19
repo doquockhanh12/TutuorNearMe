@@ -2,15 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { CANONICAL_TUTOR_ID, getBookableRanges, localDateKey, rangesOverlapPeriod, timeLabel, weekDates } from '../../data/tutorSchedule.js';
-import { scheduleDays } from '../../data/tutorDashboardReference.js';
+import { scheduleDays, schedulePeriods } from '../../data/tutorDashboardReference.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
-
-const dashboardPeriods = [
-  { id: 'morning', label: 'Sáng', time: '06:00–12:00' },
-  { id: 'afternoon', label: 'Chiều', time: '12:00–17:00' },
-  { id: 'evening', label: 'Tối', time: '17:00–24:00' },
-];
-const periodRanges = [[360, 720], [720, 1020], [1020, 1440]];
 
 export default function TutorScheduleChecks() {
   const { availability, lessons } = useTutorWorkspace();
@@ -41,12 +34,12 @@ export default function TutorScheduleChecks() {
             </tr>
           </thead>
           <tbody>
-            {dashboardPeriods.map((period, periodIndex) => (
+            {schedulePeriods.map((period) => (
               <tr key={period.id}>
                 <th scope="row">{period.label}<small>{period.time}</small></th>
                 {dates.map((date, index) => {
                   const dateKey = localDateKey(date);
-                  const [start, end] = periodRanges[periodIndex];
+                  const [start, end] = period.range;
                   const available = rangesOverlapPeriod(tutorAvailability, dateKey, start, end);
                   const booked = rangesOverlapPeriod(tutorLessons, dateKey, start, end);
                   return (

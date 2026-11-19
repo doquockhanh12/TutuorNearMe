@@ -19,7 +19,7 @@
   font-size: clamp(22px, 2.5vw, 30px);
   line-height: 1.3;
   font-weight: 800;
-  color: #1e1b4b;
+  color: #18213b;
   margin: 6px 0 8px;
   letter-spacing: -0.025em;
 }
@@ -34,7 +34,7 @@
 
 .learner-stitch .learner-dashboard-kicker,
 .learner-stitch .wallet-kicker {
-  color: #4338ca;
+  color: #d83d2e;
   letter-spacing: 0.08em;
   font-size: 11px;
   font-weight: 800;
@@ -46,12 +46,13 @@
   gap: 8px;
   align-items: center;
   padding: 8px 14px;
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
+  background: #fff0ed;
+  border: 1px solid #fecbc6;
   border-radius: 999px;
-  color: #3730a3;
+  color: #b82f22;
   font-size: 12px;
   font-weight: 700;
+  box-shadow: 0 4px 12px -4px rgba(216, 61, 46, 0.14);
 }
 
 /* KPI Stat Cards with Coral Bloom Icons */
@@ -63,7 +64,7 @@
 }
 
 .learner-stitch .learner-dashboard-stats > a {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #f2dcd6;
   background: #ffffff;
   border-radius: 20px;
   padding: 20px 22px;
@@ -72,14 +73,14 @@
   gap: 16px;
   min-width: 0;
   text-decoration: none;
-  box-shadow: 0 2px 10px rgba(67, 56, 202, 0.04);
+  box-shadow: 0 2px 10px rgba(24, 33, 59, 0.04);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .learner-stitch .learner-dashboard-stats > a:hover {
   transform: translateY(-2px);
-  border-color: #c7d2fe;
-  box-shadow: 0 8px 24px -4px rgba(67, 56, 202, 0.12);
+  border-color: #fecbc6;
+  box-shadow: 0 8px 20px -4px rgba(216, 61, 46, 0.12);
 }
 
 .learner-stitch .learner-dashboard-stat-icon {
@@ -87,8 +88,8 @@
 }
 
 .learner-stitch .learner-dashboard-stats > a > svg {
-  color: #4338ca;
-  background: #eef2ff;
+  color: #d83d2e;
+  background: #fff0ed;
   border-radius: 50%;
   padding: 8px;
   box-sizing: content-box;
@@ -158,7 +159,7 @@
 
 .learner-stitch .stitch-panel h2 > svg,
 .learner-stitch .learner-dashboard-panel h2 > svg {
-  color: #4338ca;
+  color: var(--brand-primary, #d83d2e);
 }
 
 .learner-stitch .stitch-panel p {
@@ -171,8 +172,8 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%);
-  border: 1px solid #e0e7ff;
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
   border-radius: 22px;
   padding: 24px;
   box-sizing: border-box;
@@ -181,7 +182,7 @@
 .learner-stitch .stitch-profile-identity h2 {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #1e1b4b;
+  color: var(--text-primary, #18213b);
   margin: 0 0 4px;
 }
 
@@ -202,13 +203,13 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 700;
-  color: #4338ca;
+  color: var(--brand-primary, #d83d2e);
   text-decoration: none;
   transition: color 150ms ease;
 }
 
 .learner-stitch .stitch-text-link:hover {
-  color: #312e81;
+  color: var(--brand-primary-hover, #b82f22);
 }
 
 .learner-stitch .learner-dashboard-details {
@@ -253,24 +254,24 @@
   border: 1px solid #cbd5e1;
   border-radius: 999px;
   background: #ffffff;
-  color: #4338ca;
+  color: var(--brand-primary, #d83d2e);
   font-size: 12.5px;
 }
 
 .learner-stitch .stitch-mini-balance {
-  background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+  background: #d83d2e;
   color: #ffffff;
   border-radius: 20px;
   padding: 22px 24px;
   display: grid;
   gap: 8px;
-  box-shadow: 0 10px 24px -8px rgba(67, 56, 202, 0.35);
+  box-shadow: 0 8px 20px -8px rgba(216, 61, 46, 0.28);
   margin-bottom: 16px;
 }
 
 .learner-stitch .stitch-mini-balance > span {
   font-size: 11.5px;
-  color: #c7d2fe;
+  color: #ffe4de;
   font-weight: 600;
 }
 
@@ -285,7 +286,7 @@
   align-items: center;
   gap: 8px;
   background: #ffffff;
-  color: #4338ca;
+  color: var(--brand-primary, #d83d2e);
   padding: 9px 16px;
   border-radius: 999px;
   font-size: 12.5px;
@@ -359,7 +360,7 @@
 .learner-stitch .stitch-support-panel h3 {
   font-size: 1rem;
   font-weight: 800;
-  color: #1e1b4b;
+  color: #18213b;
   margin: 0 0 8px;
 }
 
@@ -368,18 +369,20 @@
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #4338ca;
+  background: #f26457;
   color: #ffffff;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+  box-shadow: 0 4px 12px rgba(24, 33, 59, 0.08);
   margin-top: 12px;
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
 .learner-stitch .learner-dashboard-primary-link:hover {
-  background: #3730a3;
+  background: #d83d2e;
+  transform: translateY(-2px);
 }
 
 /* Saved Tutors List */
@@ -394,17 +397,17 @@
   gap: 14px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background: #fff9f7;
+  border: 1px solid #f7dfd9;
 }
 
 .learner-stitch .learner-dashboard-saved-list article a {
-  color: #1e1b4b;
+  color: #18213b;
   text-decoration: none;
 }
 
 .learner-stitch .learner-dashboard-saved-list article a:hover {
-  color: #4338ca;
+  color: #d83d2e;
 }
 
 .learner-stitch .learner-dashboard-unsave {
@@ -444,8 +447,8 @@
 
 .learner-stitch .learner-dashboard-request-list > a:hover {
   background: #ffffff;
-  border-color: #c7d2fe;
-  box-shadow: 0 4px 14px rgba(67, 56, 202, 0.08);
+  border-color: #fecbc6;
+  box-shadow: 0 6px 18px rgba(216, 61, 46, 0.1);
 }
 
 .learner-stitch .learner-dashboard-request-list > a > div {
@@ -457,7 +460,7 @@
 
 .learner-stitch .learner-dashboard-request-list strong {
   font-size: 0.95rem;
-  color: #1e1b4b;
+  color: #18213b;
 }
 
 .learner-stitch .learner-dashboard-request-list p {
@@ -477,8 +480,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background: #fff9f7;
+  border: 1px solid #f7dfd9;
   border-radius: 16px;
   text-decoration: none;
   transition: all 150ms ease;
@@ -486,17 +489,17 @@
 
 .learner-stitch .learner-dashboard-schedule > a:hover {
   background: #ffffff;
-  border-color: #c7d2fe;
+  border-color: #fecbc6;
 }
 
 .learner-stitch .learner-dashboard-schedule strong {
-  color: #1e1b4b;
+  color: #18213b;
   font-size: 0.95rem;
 }
 
 .learner-stitch .learner-dashboard-schedule span {
   font-size: 0.82rem;
-  color: #4338ca;
+  color: #d83d2e;
   font-weight: 600;
 }
 
@@ -514,14 +517,14 @@
   text-align: center;
   gap: 10px;
   padding: 32px 18px;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
+  background: #fff9f7;
+  border: 1px dashed #f5cdc4;
   border-radius: 18px;
 }
 
 .learner-stitch .learner-dashboard-empty strong {
   font-size: 0.95rem;
-  color: #1e1b4b;
+  color: #18213b;
 }
 
 .learner-stitch .learner-dashboard-empty p {
@@ -587,5 +590,378 @@
 @media (max-width: 420px) {
   .learner-stitch .learner-dashboard-stats {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Schedule Metrics (Clean 2D Cards) */
+.learner-stitch .stitch-schedule-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.learner-stitch .stitch-schedule-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #f2dcd6;
+  box-shadow: 0 2px 10px rgba(24, 33, 59, 0.04);
+}
+
+.learner-stitch .stitch-schedule-metrics > div svg {
+  color: #d83d2e;
+  background: #fff0ed;
+  border-radius: 10px;
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+}
+
+.learner-stitch .stitch-schedule-metrics > div strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: #18213b;
+}
+
+.learner-stitch .stitch-schedule-metrics > div span {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .learner-stitch .stitch-schedule-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .learner-stitch .stitch-schedule-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =====================================================================
+ * Learner Wallet — 3D Bar Chart for Monthly Deposits (vNext)
+ * ===================================================================== */
+.learner-stitch .stitch-wallet-chart {
+  margin: 24px 0;
+  padding: 28px 32px;
+  background: #ffffff;
+  border: 1.5px solid #e8e4dc;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(24, 33, 59, 0.05);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.learner-stitch .stitch-wallet-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8e4dc;
+}
+
+.learner-stitch .stitch-wallet-chart-title-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.learner-stitch .stitch-wallet-chart-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
+  box-shadow: 0 2px 8px rgba(24, 33, 59, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.learner-stitch .stitch-wallet-chart-title-group h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+  margin: 0 0 4px 0;
+  letter-spacing: -0.015em;
+}
+
+.learner-stitch .stitch-wallet-chart-title-group p {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.learner-stitch .stitch-wallet-chart-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.learner-stitch .stitch-chart-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--coral-50, #fff4f2);
+  border: 1px solid var(--coral-200, #fecbc6);
+  color: var(--coral-700, #b82f22);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.learner-stitch .stitch-chart-summary-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-primary, #d83d2e);
+  box-shadow: 0 0 0 3px rgba(216, 61, 46, 0.2);
+}
+
+.learner-stitch .stitch-chart-summary-badge strong {
+  color: var(--text-primary, #18213b);
+  font-weight: 800;
+}
+
+.learner-stitch .stitch-chart-container {
+  position: relative;
+  padding-top: 18px;
+  padding-bottom: 8px;
+  padding-left: 54px;
+}
+
+.learner-stitch .stitch-chart-grid {
+  position: absolute;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.learner-stitch .stitch-chart-grid-line {
+  position: relative;
+  width: 100%;
+  border-bottom: 1px dashed rgba(203, 213, 225, 0.55);
+}
+
+.learner-stitch .stitch-chart-grid-line span {
+  position: absolute;
+  left: 0;
+  top: -9px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  background: transparent;
+  padding: 0;
+  border-radius: 4px;
+  width: 48px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.learner-stitch .stitch-chart-bars {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  align-items: end;
+  min-height: 220px;
+  padding: 0 10px;
+}
+
+.learner-stitch .stitch-chart-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.learner-stitch .stitch-chart-bar-col:hover {
+  transform: translateY(-6px);
+}
+
+.learner-stitch .stitch-chart-bar-val {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: all 220ms ease;
+  white-space: nowrap;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.learner-stitch .stitch-chart-bar-col.is-zero .stitch-chart-bar-val {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.learner-stitch .stitch-chart-bar-col.is-active:not(.is-tier-high):not(.is-tier-medium):not(.is-tier-low) .stitch-chart-bar-val {
+  color: #b82f22;
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
+  box-shadow: 0 2px 6px rgba(24, 33, 59, 0.06);
+}
+
+.learner-stitch .stitch-chart-bar-col:hover .stitch-chart-bar-val {
+  transform: scale(1.08);
+  background: #d83d2e;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(24, 33, 59, 0.1);
+}
+
+.learner-stitch .stitch-chart-track {
+  width: 100%;
+  max-width: 54px;
+  height: 150px;
+  flex-shrink: 0;
+  background: #faf8f6;
+  border: 1px solid #e8e4dc;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 4px;
+  box-sizing: border-box;
+  box-shadow: inset 0 2px 4px rgba(24, 33, 59, 0.04);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.learner-stitch .stitch-chart-bar-col:hover .stitch-chart-track {
+  border-color: #f26457;
+  box-shadow: 0 6px 14px rgba(24, 33, 59, 0.08);
+}
+
+.learner-stitch .stitch-chart-fill {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  position: relative;
+  transition: height 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms ease;
+}
+
+.learner-stitch .stitch-chart-bar-col.is-zero .stitch-chart-fill {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.learner-stitch .stitch-chart-bar-col.is-active:not(.is-tier-high):not(.is-tier-medium):not(.is-tier-low) .stitch-chart-fill {
+  background: #f26457;
+}
+
+.learner-stitch .stitch-chart-bar-col:hover .stitch-chart-fill {
+  filter: brightness(1.06);
+}
+
+.learner-stitch .stitch-chart-bar-label {
+  display: block;
+  height: 18px;
+  line-height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-align: center;
+  text-transform: capitalize;
+  margin-top: 4px;
+  transition: color 200ms ease;
+}
+
+.learner-stitch .stitch-chart-bar-col.is-active .stitch-chart-bar-label {
+  color: var(--text-primary, #18213b);
+  font-weight: 800;
+}
+
+.learner-stitch .stitch-chart-bar-col:hover .stitch-chart-bar-label {
+  color: var(--brand-primary, #d83d2e);
+}
+
+@media (max-width: 768px) {
+  .learner-stitch .stitch-wallet-chart {
+    padding: 20px 18px;
+  }
+  .learner-stitch .stitch-wallet-chart-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .learner-stitch .stitch-chart-container {
+    padding-left: 44px;
+  }
+  .learner-stitch .stitch-chart-grid {
+    bottom: 38px;
+    height: 120px;
+  }
+  .learner-stitch .stitch-chart-grid-line span {
+    width: 40px;
+  }
+  .learner-stitch .stitch-chart-bars {
+    gap: 8px;
+    min-height: 190px;
+    padding: 0;
+  }
+  .learner-stitch .stitch-chart-track {
+    height: 120px;
+    border-radius: 12px;
+    padding: 3px;
+  }
+  .learner-stitch .stitch-chart-bar-val {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .learner-stitch .stitch-chart-bar-label {
+    height: 16px;
+    line-height: 16px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .learner-stitch .stitch-chart-container {
+    padding-left: 36px;
+  }
+  .learner-stitch .stitch-chart-grid-line span {
+    width: 32px;
+    font-size: 9px;
+  }
+  .learner-stitch .stitch-chart-bars {
+    gap: 4px;
+  }
+  .learner-stitch .stitch-chart-track {
+    max-width: 38px;
+  }
+  .learner-stitch .stitch-chart-bar-val {
+    font-size: 9.5px;
+    padding: 1px 2px;
   }
 }

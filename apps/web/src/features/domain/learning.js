@@ -93,7 +93,9 @@ export function createLessonHomework(state, actor, lessonId, homework) {
 
 export function submitLessonHomeworkAssignment(state, actor, lessonId, homeworkId, file) {
   const lesson = state.lessons.find(l => l.id === lessonId);
-  if (!lesson || actor?.role !== 'learner') return { error: 'Chỉ học viên mới có thể nộp bài tập.' };
+  if (!lesson || actor?.role !== 'learner' || (lesson.learnerId && lesson.learnerId !== actor.id)) {
+    return { error: 'Chỉ học viên của buổi học mới có thể nộp bài tập.' };
+  }
   if (!file?.name) return { error: 'Vui lòng chọn tệp bài nộp hợp lệ.' };
   const submission = {
     id: `sub-${Date.now()}`,

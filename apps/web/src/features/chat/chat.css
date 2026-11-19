@@ -384,19 +384,54 @@
   align-self: flex-start;
 }
 
+@keyframes bubblePopTheirs {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bubblePopMine {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .chat-bubble {
   padding: 0.8rem 1.1rem;
-  border-radius: 16px;
+  border-radius: 18px;
   position: relative;
   word-break: break-word;
   font-size: 0.925rem;
   line-height: 1.45;
+  box-shadow: 0 1px 3px rgba(24, 38, 79, 0.05);
+  transition: transform 180ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 180ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              border-color 180ms ease;
+  animation: bubblePopTheirs 220ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  will-change: transform, box-shadow;
 }
 
 .chat-bubble-row.mine .chat-bubble {
-  background: var(--brand-primary);
-  color: #fff;
+  background: #d83d2e;
+  color: #ffffff;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 2px 8px -1px rgba(216, 61, 46, 0.28);
+  animation-name: bubblePopMine;
+}
+
+.chat-bubble-row.mine .chat-bubble:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.38);
 }
 
 .chat-bubble-row.theirs .chat-bubble {
@@ -404,6 +439,13 @@
   color: var(--text-primary, #18213b);
   border: 1px solid var(--border-default-color, #dce3f0);
   border-bottom-left-radius: 4px;
+  box-shadow: 0 2px 6px -1px rgba(24, 38, 79, 0.06);
+}
+
+.chat-bubble-row.theirs .chat-bubble:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 6px 14px -2px rgba(24, 38, 79, 0.12);
+  border-color: #cbd5e1;
 }
 
 .chat-bubble__time {
@@ -498,21 +540,46 @@
 /* ==========================================================================
    CustomOfferCard Component
    ========================================================================== */
+@keyframes offerCardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .custom-offer-card {
   background: #fff;
   border: 2px solid #bae0ff;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(19, 70, 160, 0.08);
+  box-shadow: var(--shadow-3d-rest, 0 4px 16px rgba(19, 70, 160, 0.08), 0 1px 3px rgba(19, 70, 160, 0.04));
   max-width: 440px;
   width: 100%;
   font-family: var(--font-ui, sans-serif);
+  animation: offerCardEntrance 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  transition: transform 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+              box-shadow 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+              border-color 260ms ease;
+  will-change: transform, box-shadow;
+}
+
+.custom-offer-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 18px 36px -6px rgba(19, 70, 160, 0.16), 0 8px 16px -3px rgba(19, 70, 160, 0.08), 0 0 0 1px #91caff;
+  border-color: #69b1ff;
 }
 
 .custom-offer-card__header {
-  background: linear-gradient(135deg, #f0f7ff 0%, #e6f4ff 100%);
+  background: #e6f7ff;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #d6e4ff;
+  border-bottom: 1px solid #1cb0f6;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -883,25 +950,47 @@
   font-family: var(--font-ui, 'Nunito Sans', sans-serif);
 }
 
+@keyframes chatWindowSpringPop {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .floating-chat-fab {
   width: 60px;
   height: 60px;
   border-radius: 30px;
-  background: var(--brand-primary);
+  background: #d83d2e;
   color: #fff;
   border: none;
-  box-shadow: 0 6px 20px rgba(19, 70, 160, 0.35);
+  box-shadow: 0 8px 24px -2px rgba(216, 61, 46, 0.36), 0 3px 8px -1px rgba(216, 61, 46, 0.22);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 280ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 280ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform, box-shadow;
 }
 
 .floating-chat-fab:hover {
-  transform: scale(1.08) translateY(-2px);
-  box-shadow: 0 8px 24px rgba(19, 70, 160, 0.45);
+  transform: scale(1.08) translateY(-4px);
+  box-shadow: 0 16px 36px -4px rgba(19, 70, 160, 0.48), 0 6px 14px -2px rgba(19, 70, 160, 0.25);
+}
+
+.floating-chat-fab:active {
+  transform: scale(0.96) translateY(1px);
+  box-shadow: 0 4px 12px rgba(19, 70, 160, 0.3);
 }
 
 .floating-fab-badge {
@@ -927,13 +1016,15 @@
   height: 540px;
   max-height: calc(100vh - 120px);
   background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  border-radius: 20px;
+  box-shadow: 0 20px 48px -8px rgba(15, 23, 42, 0.22), 0 8px 20px -4px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(226, 232, 244, 0.85);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: slideUpFade 0.25s ease-out;
+  animation: chatWindowSpringPop 340ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
   margin-bottom: 12px;
+  transform-origin: bottom right;
+  will-change: transform, opacity;
 }
 
 .floating-chat-header {
@@ -1121,5 +1212,36 @@
   .chat-bubble {
     font-size: 0.875rem;
     padding: 0.65rem 0.9rem;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Conformance (Tiered & Accessible)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .floating-chat-fab,
+  .floating-chat-fab:hover,
+  .floating-chat-fab:active,
+  .floating-chat-window,
+  .custom-offer-card,
+  .custom-offer-card:hover,
+  .chat-bubble,
+  .chat-bubble-row.mine .chat-bubble:hover,
+  .chat-bubble-row.theirs .chat-bubble:hover,
+  .chat-thread-item,
+  .btn-send-offer-action,
+  .chat-send-btn {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .floating-chat-window {
+    opacity: 1 !important;
+  }
+  .chat-bubble {
+    opacity: 1 !important;
+  }
+  .custom-offer-card {
+    opacity: 1 !important;
   }
 }

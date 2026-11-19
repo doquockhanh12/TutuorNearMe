@@ -37,7 +37,7 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
     const wallet = await apiClient('/api/wallet/me');
     if (!wallet.ok) throw Object.assign(new Error(wallet.error), { status: wallet.status });
     result.wallets = { [user.id]: { accountId: user.id, availableBalance: wallet.data.data.find(row => row.currency === 'VND')?.balance_minor ?? null,
-      escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,ledger: [] } };
+      escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,topup:wallet.data.topup,ledger: [] } };
     if (financeView(path, search) === 'wallet') {
       const transactions = await apiPage('/api/wallet/me/transactions', { summary: 'income', ...queries.transactions });
       if (!transactions.ok) throw new Error(transactions.error);
@@ -87,11 +87,11 @@ export function LiveDomainProvider({ children }) {
       return { ok: !data.loadErrors?.length };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
-  }, [user?.id, route]);
+  }, [user?.id, user?.context, route]);
   refreshRef.current = refresh;
-  useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; operations.current.clear(); setState(empty()); stateRef.current = empty(); }, [user?.id]);
+  useEffect(() => { version.current++; queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; invitationVersion.current++; operations.current.clear(); pending.current = null; setState(empty()); stateRef.current = empty(); }, [user?.id, user?.context]);
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; invitationVersion.current++; }, [location.pathname]);
-  useEffect(() => { if (user) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, refresh]);
+  useEffect(() => { if (user) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, user?.context, refresh]);
   const setListQuery = useCallback((resource, params) => {
     const previous = queries.current[resource] || {};
     const next = typeof params === 'function' ? params(previous) : Object.keys(params).every(key => key === 'page') ? { ...previous, ...params } : params;

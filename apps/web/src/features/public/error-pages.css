@@ -1,0 +1,114 @@
+.tnm-error-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #faf8f6;
+}
+
+.tnm-error-card {
+  width: 100%;
+  max-width: 540px;
+  background: #ffffff;
+  border: 1px solid #f2dcd6;
+  border-radius: 28px;
+  padding: 40px 32px;
+  text-align: center;
+  box-shadow: 0 18px 42px -12px rgba(24, 33, 59, 0.1);
+}
+
+.tnm-error-card__visual {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--surface-warm, #fff9f5);
+  border: 1px solid #f7dfd9;
+}
+
+.tnm-error-badge {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 14px rgba(24, 33, 59, 0.12);
+}
+
+.tnm-error-badge--coral {
+  background: var(--brand-primary, #d83d2e);
+  color: #ffffff;
+}
+
+.tnm-error-badge--sky {
+  background: var(--accent-sky, #1cb0f6);
+  color: #ffffff;
+}
+
+.tnm-error-badge--purple {
+  background: var(--accent-purple, #962fbf);
+  color: #ffffff;
+}
+
+.tnm-error-card h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+}
+
+.tnm-error-card p {
+  margin: 0 0 28px;
+  color: var(--text-secondary, #4b5874);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.tnm-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.tnm-error-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.tnm-error-btn--primary {
+  background: var(--brand-primary, #d83d2e);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(216, 61, 46, 0.35);
+}
+
+.tnm-error-btn--primary:hover {
+  background: var(--brand-primary-hover, #bd2e20);
+  transform: translateY(-1px);
+}
+
+.tnm-error-btn--secondary {
+  background: var(--surface-warm, #fff9f5);
+  color: var(--text-primary, #18213b);
+  border-color: #f2dcd6;
+}
+
+.tnm-error-btn--secondary:hover {
+  border-color: var(--brand-primary, #d83d2e);
+  transform: translateY(-1px);
+}

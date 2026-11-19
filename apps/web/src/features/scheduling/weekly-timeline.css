@@ -47,7 +47,7 @@
   place-items: center;
   color: var(--text-muted);
   font-weight: 800;
-  background: linear-gradient(to bottom, var(--surface-white) 56px, transparent 56px);
+  background: var(--surface-white);
 }
 
 .weekly-timeline.is-scrolled .weekly-timeline-corner {
@@ -273,6 +273,7 @@
 
   z-index: 8;
 
+  box-sizing: border-box;
   overflow: hidden;
 
   border: 1px solid var(--status-success);
@@ -454,7 +455,6 @@
   color: var(--status-warning);
 }
 
-.weekly-timeline-block.lesson,
 .weekly-timeline-block.selected {
   border-color: var(--brand-primary);
 
@@ -462,15 +462,40 @@
   color: var(--brand-primary-deep);
 }
 
+.weekly-timeline-block.lesson {
+  border: 2px solid #FEDA75;
+  background: #FFF9E2;
+  color: #7A5800;
+}
+
 .weekly-timeline-block.is-dragging {
   opacity: 0.4;
 }
 
 .weekly-timeline-block.lesson.is-completed {
-  border-color: var(--color-border-strong);
-  background: var(--surface-page);
-  color: var(--text-muted);
-  opacity: .7;
+  background: #F1F5F9 !important;
+  border: 2px solid #64748B !important;
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+.weekly-timeline-block.lesson.is-ongoing {
+  background: #EEFCE3 !important;
+  border: 2px solid #58CC02 !important;
+  color: #2E7000 !important;
+}
+
+.weekly-timeline-block.lesson.is-upcoming {
+  background: #FFF9E2 !important;
+  border: 2px solid #FEDA75 !important;
+  color: #7A5800 !important;
+}
+
+.weekly-timeline-block.cancelled-lesson {
+  background: #FEF2F2 !important;
+  border: 2px solid #F26457 !important;
+  color: #93000A !important;
+  opacity: 0.85;
 }
 
 /* =========================

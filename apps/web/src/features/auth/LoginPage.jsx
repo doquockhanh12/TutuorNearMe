@@ -9,6 +9,7 @@ import useDemoAuth from './DemoAuthContext.jsx';
 import { authPath, registrationPathFor } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 import { authErrorMessage } from './authErrors.js';
+import { identityPayload, roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 export default function LoginPage() {
@@ -25,6 +26,8 @@ export default function LoginPage() {
   const [recovering, setRecovering] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [selectedRole, setSelectedRole] = useState('');
+  const [availableAccounts, setAvailableAccounts] = useState([]);
 
   const recoverPassword = async () => {
     if (recovering) return;
@@ -34,15 +37,29 @@ export default function LoginPage() {
       setError('Đặt lại mật khẩu chưa có trong prototype.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.trim())) {
-      setError('Nhập email của tài khoản trước khi chọn Quên mật khẩu.');
+    let credential;
+    try {
+      credential = identityPayload(identity);
+    } catch {
+      setError('Nhập email hoặc số điện thoại chính trước khi khôi phục.');
+      return;
+    }
+    if (!selectedRole) {
+      setError('Chọn vai trò cần khôi phục mật khẩu.');
       return;
     }
     setRecovering(true);
     try {
-      const result = await forgotPassword(identity.trim());
-      if (result.ok) setRecoveryMessage('Nếu tài khoản đủ điều kiện, hướng dẫn khôi phục sẽ được gửi đến email. Vui lòng kiểm tra cả thư rác.');
-      else setError(authErrorMessage(result, 'forgot'));
+      const result = await forgotPassword(identity.trim(), selectedRole);
+      if (result.ok) {
+        if (credential.phone && result.data?.flowId) {
+          navigate(`/reset-password?flow=${encodeURIComponent(result.data.flowId)}`);
+        } else {
+          setRecoveryMessage('Nếu tài khoản đủ điều kiện, hướng dẫn khôi phục sẽ được gửi đến thông tin liên hệ chính. Vui lòng kiểm tra cả thư rác và đợi trước khi yêu cầu lại.');
+        }
+      } else {
+        setError(authErrorMessage(result, 'forgot'));
+      }
     } finally {
       setRecovering(false);
     }
@@ -50,41 +67,58 @@ export default function LoginPage() {
 
   const redirect = new URLSearchParams(location.search).get('redirect');
 
-  const submit = async (e) => {
+  const submit = async (e, role = selectedRole) => {
     e.preventDefault();
     if (signingIn) return;
     setError('');
     setRecoveryMessage('');
     if (!identity.trim() || !password) {
-      setError(isApiMode() ? 'Nhập email và mật khẩu.' : 'Nhập username/email/số điện thoại và mật khẩu.');
+      setError(isApiMode() ? 'Nhập email hoặc số điện thoại chính và mật khẩu.' : 'Nhập username/email/số điện thoại và mật khẩu.');
       return;
     }
-    if (isApiMode() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.trim())) {
-      setError('Vui lòng nhập địa chỉ email hợp lệ.');
-      return;
+    if (isApiMode()) {
+      try { identityPayload(identity); }
+      catch { setError('Vui lòng nhập email hoặc số điện thoại chính hợp lệ.'); return; }
     }
     setSigningIn(true);
     try {
-      const result = await login(identity, password, remember);
-      if (result.error) {
+      const result = await login(identity, password, remember, role || undefined);
+      if (result.error || result.ok === false) {
         setError(isApiMode() ? authErrorMessage(result, 'login') : result.error);
         return;
       }
-      navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+      if (result.data?.state === 'account_selection_required') {
+        setAvailableAccounts(result.data.accounts || []);
+        return;
+      }
+      setPassword('');
+      if (result.user) {
+        navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+      } else if (result.data?.flowId) {
+        navigate(`/auth/onboarding?flow=${encodeURIComponent(result.data.flowId)}`);
+      }
     } finally {
       setSigningIn(false);
     }
   };
 
-  const provider = (name) => {
-    const result = loginProvider(name, undefined, remember);
-    if (result.error) {
-      setError(result.error);
-      return;
+  const provider = async (name) => {
+    if (signingIn) return;
+    setSigningIn(true);
+    setError('');
+    try {
+      const result = await loginProvider(name, undefined, remember);
+      if (result.error || result.ok === false) {
+        setError(isApiMode() ? authErrorMessage(result, 'login') : result.error);
+        return;
+      }
+      if (isApiMode()) return;
+      if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+      else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.');
+      else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: name, prefill: result.payload } });
+    } finally {
+      setSigningIn(false);
     }
-    if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
-    else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.');
-    else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: name, prefill: result.payload } });
   };
 
   const phoneVerified = ({ phone, phoneVerified }) => {
@@ -113,12 +147,13 @@ export default function LoginPage() {
 
         <form className="auth-form" onSubmit={submit} noValidate>
           <label className="auth-field">
-            <span>{isApiMode() ? "Email *" : "Username / Email / Số điện thoại *"}</span>
+            <span>{isApiMode() ? 'Email hoặc số điện thoại chính *' : 'Username / Email / Số điện thoại *'}</span>
             <input
+              id="auth-login-identity"
               autoComplete="username"
               value={identity}
-              onChange={(e) => setIdentity(e.target.value)}
-              placeholder={isApiMode() ? "Nhập địa chỉ email" : "Nhập thông tin tài khoản"}
+              onChange={(e) => { setIdentity(e.target.value); setAvailableAccounts([]); }}
+              placeholder={isApiMode() ? 'Email hoặc +84…' : 'Nhập thông tin tài khoản'}
             />
           </label>
 
@@ -138,10 +173,22 @@ export default function LoginPage() {
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((v) => !v)}
               >
-                {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </label>
+
+          {isApiMode() && (
+            <label className="auth-field">
+              <span>Vai trò (bắt buộc khi khôi phục)</span>
+              <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
+                <option value="">Tự xác định khi đăng nhập</option>
+                {['learner', 'tutor', 'admin', 'super_admin'].map((role) => (
+                  <option key={role} value={role}>{roleLabel(role)}</option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <div className="auth-form__meta">
             <label className="auth-check">
@@ -156,13 +203,32 @@ export default function LoginPage() {
               type="button"
               className="auth-text-button"
               onClick={recoverPassword}
-              disabled={recovering}
+              disabled={recovering || signingIn}
             >
               {recovering ? 'Đang gửi...' : 'Quên mật khẩu?'}
             </button>
           </div>
 
-          {recoveryMessage && <p className="auth-message" role="status">{recoveryMessage}</p>}
+          {availableAccounts.length > 0 && (
+            <fieldset className="auth-account-choices">
+              <legend>Chọn tài khoản đã xác thực</legend>
+              <div className="auth-account-choices__grid">
+                {availableAccounts.map((account) => (
+                  <button
+                    className="auth-button auth-button--secondary"
+                    type="button"
+                    key={account.id}
+                    disabled={signingIn}
+                    onClick={(event) => submit(event, account.role)}
+                  >
+                    {roleLabel(account.role)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {recoveryMessage && <p className="auth-message auth-message--info" role="status">{recoveryMessage}</p>}
           {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
 
           <button className="auth-button auth-button--primary" type="submit" disabled={signingIn}>
@@ -179,7 +245,10 @@ export default function LoginPage() {
 
           <AuthProviderButtons
             onProvider={provider}
-            onPhone={() => isApiMode() ? setError('Đăng nhập số điện thoại chưa được hỗ trợ trong môi trường API local.') : setPhoneOpen(true)}
+            disabled={signingIn || recovering}
+            onPhone={() => isApiMode()
+              ? (setRecoveryMessage('Dùng số điện thoại chính và mật khẩu của đúng vai trò. OTP không dùng để đăng nhập.'), document.getElementById('auth-login-identity')?.focus())
+              : setPhoneOpen(true)}
             compact
           />
 
@@ -195,7 +264,7 @@ export default function LoginPage() {
         </form>
       </section>
 
-      <PhoneAuthModal open={phoneOpen} onClose={() => setPhoneOpen(false)} onVerified={phoneVerified}/>
+      <PhoneAuthModal open={phoneOpen} onClose={() => setPhoneOpen(false)} onVerified={phoneVerified} />
     </AuthFrame>
   );
 }

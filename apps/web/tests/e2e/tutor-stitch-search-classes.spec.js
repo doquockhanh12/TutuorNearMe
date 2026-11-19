@@ -138,8 +138,11 @@ for (const width of [1440, 1024, 390, 320]) {
     }
     await page.getByRole('tab', { name: /Lớp tôi mở/ }).click();
     await expect(
-      page.getByRole('button', { name: 'Tạo lớp mới · Chờ API' }),
-    ).toBeDisabled();
+      page.locator('[data-class-section="created"]'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /\+ Mở lớp dạy mới/ }),
+    ).toBeVisible();
     await page
       .getByRole('tab', { name: /Đã ứng tuyển - Chờ phản hồi/ })
       .click();

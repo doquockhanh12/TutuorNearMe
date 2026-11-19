@@ -11,23 +11,29 @@ test('official Tutor timetable can only be viewed, not edited', async ({page}) =
   const before = await calendar.locator('.weekly-timeline-block').count();
   await expect(page.getByRole('button', {name:'Mở lịch rảnh'})).toHaveCount(0);
   await expect(calendar.locator('.weekly-timeline-day-head button')).toHaveCount(0);
-  await expect(calendar.locator('.weekly-timeline-axis-main button')).toHaveCount(0);
+  await expect(calendar.locator('.weekly-timeline-axis-main button')).toHaveCount(18);
   await expect(calendar.locator('.weekly-timeline-time-target')).toHaveCount(0);
   await expect(calendar.locator('.weekly-timeline-remove')).toHaveCount(0);
   await expect(calendar.locator('.weekly-timeline-block-content button')).toHaveCount(0);
-  await expect(calendar.locator('button')).toHaveCount(0);
+  // Total buttons = 18 axis expand buttons + lesson block buttons
+  await expect(calendar.locator('button')).toHaveCount(18 + before);
 
-  // A regular click and pointer movement on a lesson cannot open an editor.
+  // A regular click on a lesson opens lesson details/completion, NOT a schedule editor
   if (before > 0) {
     const block = calendar.locator('.weekly-timeline-block').first();
     await block.scrollIntoViewIfNeeded();
     await block.click({force:true});
-    await expect(page.locator('.lesson-detail-modal')).toHaveCount(0);
+    // Schedule editor dialogs remain strictly absent
+    await expect(page.locator('.schedule-confirm, .tutor-availability-dialog')).toHaveCount(0);
     await expect(calendar.locator('.weekly-timeline-block')).toHaveCount(before);
+    // Close the lesson detail dialog
+    const closeBtn = page.getByRole('button', { name: 'Đóng chi tiết lớp học' });
+    if (await closeBtn.isVisible()) await closeBtn.click();
   }
   await page.getByRole('button', {name:'Tuần sau'}).click();
   await expect(calendar).toBeVisible();
-  await expect(calendar.locator('button')).toHaveCount(0);
+  const nextCount = await calendar.locator('.weekly-timeline-block').count();
+  await expect(calendar.locator('button')).toHaveCount(18 + nextCount);
 });
 
 for (const role of [

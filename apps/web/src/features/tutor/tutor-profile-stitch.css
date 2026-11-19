@@ -58,8 +58,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 1.5rem;
-  background: linear-gradient(135deg, #ffffff 0%, #faf8ff 100%);
-  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border: 1px solid #e8e4dc;
 }
 
 .tutor-stitch .tutor-profile-preview-avatar {
@@ -69,11 +69,12 @@
   height: 104px;
   flex-shrink: 0;
   border-radius: 28px;
-  background: linear-gradient(135deg, var(--surface-container-high) 0%, var(--surface-container-highest) 100%);
-  color: var(--primary);
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
+  color: #d83d2e;
   font-size: 2.5rem;
   font-weight: 800;
-  box-shadow: 0 4px 16px rgba(53, 37, 205, 0.08);
+  box-shadow: 0 4px 14px rgba(216, 61, 46, 0.08);
 }
 
 .tutor-stitch .tutor-profile-preview-hero h2 {
@@ -183,8 +184,8 @@
   gap: 1rem;
   padding: 1rem;
   text-align: center;
-  background: linear-gradient(135deg, var(--surface-container-high) 0%, var(--surface-container-highest) 100%);
-  color: var(--primary);
+  background: #fff0ed;
+  color: #d83d2e;
 }
 
 .tutor-stitch .tutor-profile-video-poster p {
@@ -322,5 +323,43 @@
   }
   .tutor-stitch .tutor-profile-preview-hero h2 {
     font-size: 1.4rem;
+  }
+}
+
+/* Clean 2D Hover & Surface Styling for Profile & Request Cards */
+.tutor-stitch .tutor-stitch-card {
+  position: relative;
+  transition: transform 200ms ease,
+              box-shadow 200ms ease,
+              border-color 200ms ease;
+}
+
+.tutor-stitch .tutor-stitch-card.flow-row:hover,
+.tutor-stitch .tutor-stitch-card[data-3d-surface="true"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(24, 33, 59, 0.1);
+  border-color: rgba(216, 61, 46, 0.28);
+}
+
+.tutor-stitch .tutor-profile-competency-grid > div,
+.tutor-stitch .tutor-profile-review-grid article {
+  transition: transform 200ms ease,
+              box-shadow 200ms ease,
+              border-color 200ms ease;
+}
+
+.tutor-stitch .tutor-profile-competency-grid > div:hover,
+.tutor-stitch .tutor-profile-review-grid article:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(24, 33, 59, 0.1);
+  border-color: rgba(216, 61, 46, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-stitch .tutor-stitch-card.flow-row:hover,
+  .tutor-stitch .tutor-stitch-card[data-3d-surface="true"]:hover,
+  .tutor-stitch .tutor-profile-competency-grid > div:hover,
+  .tutor-stitch .tutor-profile-review-grid article:hover {
+    transform: none !important;
   }
 }

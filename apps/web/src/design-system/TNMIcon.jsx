@@ -18,32 +18,88 @@ const FALLBACKS={
  Palette,RotateCcw,School,Search,SearchX,ShieldCheck,Siren,Target,UserRound,Users,Wallet
 };
 
+const SIZE_PRESETS = {
+ badge: 32,
+ sm: 36,
+ md: 64,
+ card: 72,
+ lg: 88,
+ feature: 120,
+ hero: 156,
+};
+
 /**
- * Opt-in component. Does not affect any existing Learner/Tutor/Admin screen.
+ * Coral Bloom 3D Expressive Icon Component.
  * Only artwork marked "ready" can render; others use Lucide without broken URLs.
- * Pass decorative={false} for a meaningful icon; never use as the sole status cue.
+ * Enforces a minimum 28px floor so 3D Coral Bloom details remain crisp and recognizable.
+ * Respects requiresConfirmedState: never renders verification/outcome icons when confirmed === false.
  */
 export default function TNMIcon({
- name,contextRole,size=64,animated=false,decorative=true,
- label,motion,className='',style,confirmed,...rest
+ name,
+ contextRole,
+ size = 64,
+ animated = true,
+ decorative = true,
+ variant = 'default',
+ label,
+ motion,
+ className = '',
+ style,
+ confirmed,
+ ...rest
 }){
- const item=getTNMIcon(name);
- const [failed,setFailed]=useState(false);
- useEffect(()=>setFailed(false),[name]);
- if(!item || (contextRole && !item.roles.includes(contextRole)))return null;
- if(item.requiresConfirmedState && confirmed === false)return null;
- const Fallback=FALLBACKS[item.fallback]||CircleHelp;
- const available=item.assetStatus==='ready'&&!!item.staticSrc&&!failed;
- const dimension=typeof size==='number'?size+'px':size;
- return <span {...rest} className={['tnm-icon',className].filter(Boolean).join(' ')}
-  style={{'--tnm-icon-size':dimension,...style}}
-  data-motion={animated?(motion||item.motion):'none'}
-  aria-hidden={decorative?'true':undefined}
-  role={decorative?undefined:'img'}
-  aria-label={decorative?undefined:(label||item.label)}>
-  <span className="tnm-icon__visual" aria-hidden="true">
-   {available?<img src={item.staticSrc} alt="" loading="lazy" decoding="async"
-     onError={()=>setFailed(true)}/>:<Fallback size="65%" strokeWidth={1.8}/>}
+ const item = getTNMIcon(name);
+ const [failed, setFailed] = useState(false);
+ useEffect(() => setFailed(false), [name]);
+ if (!item || (contextRole && !item.roles.includes(contextRole))) return null;
+ if (item.requiresConfirmedState && confirmed === false) return null;
+
+ const Fallback = FALLBACKS[item.fallback] || CircleHelp;
+ const available = item.assetStatus === 'ready' && !!item.staticSrc && !failed;
+
+ let resolvedSize = SIZE_PRESETS[size] || size;
+ if (typeof resolvedSize === 'number') {
+  resolvedSize = Math.max(16, resolvedSize);
+ }
+ const dimension = typeof resolvedSize === 'number' ? `${resolvedSize}px` : resolvedSize;
+ const numericPx = typeof resolvedSize === 'number' ? resolvedSize : parseInt(String(resolvedSize), 10) || 64;
+ const tier =
+  variant !== 'default'
+   ? variant
+   : numericPx >= 110
+   ? 'hero'
+   : numericPx >= 56
+   ? 'card'
+   : 'badge';
+
+ const resolvedMotion = animated ? (motion || (numericPx >= 110 ? 'float' : item.motion || 'lift')) : 'none';
+
+ return (
+  <span
+   {...rest}
+   className={['tnm-icon', `tnm-icon--${tier}`, className].filter(Boolean).join(' ')}
+   style={{ '--tnm-icon-size': dimension, ...style }}
+   data-motion={resolvedMotion}
+   data-icon-name={name}
+   aria-hidden={decorative ? 'true' : undefined}
+   role={decorative ? undefined : 'img'}
+   aria-label={decorative ? undefined : (label || item.label)}
+  >
+   <span className="tnm-icon__pedestal" aria-hidden="true" />
+   <span className="tnm-icon__visual" aria-hidden="true">
+    {available ? (
+     <img
+      src={item.staticSrc}
+      alt=""
+      loading="eager"
+      decoding="sync"
+      draggable={false}
+      onError={() => setFailed(true)}
+     />
+    ) : (
+     <Fallback size="65%" strokeWidth={1.8} />
+    )}
+   </span>
   </span>
- </span>;
+ );
 }

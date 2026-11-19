@@ -1,95 +1,238 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { LogOut, Menu, Plus, X } from 'lucide-react';
-import Brand from '../../components/Brand.jsx';
+import {
+  BookOpen,
+  CalendarDays,
+  HelpCircle,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  ShieldCheck,
+  UserRound,
+  Wallet,
+  X,
+} from 'lucide-react';
 import Avatar from '../../components/Avatar.jsx';
 import NotificationBell from '../../components/NotificationBell.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
-import { PublicHeader } from '../public/PublicChrome.jsx';
+import { isApiMode } from '../../api/mode.js';
 import './learner-stitch.css';
+import './dashboard.css';
 
-const navigation = [
-  ['Tìm gia sư', '/learner/search'],
-  ['Đăng tin lớp', '/learner/post-class'],
-  ['Lớp của tôi', '/learner/my-classes'],
-  ['Lịch học', '/learner/schedule'],
-  ['Ví của tôi', '/learner/wallet'],
-  ['Trợ giúp', '/help'],
+const SIDEBAR_COLLAPSE_KEY = 'tnm.learner.sidebarCollapsed';
+
+const SIDEBAR_LINKS = [
+  { label: 'Tổng quan', to: '/learner/dashboard', icon: LayoutDashboard },
+  { label: 'Tìm lớp học', to: '/learner/search', icon: Search },
+  { label: 'Lớp của tôi', to: '/learner/my-classes', icon: BookOpen },
+  { label: 'Thời khóa biểu', to: '/learner/schedule', icon: CalendarDays },
+  { label: 'Ví của tôi', to: '/learner/wallet', icon: Wallet },
+  { label: 'Hồ sơ cá nhân', to: '/learner/profile', icon: UserRound },
 ];
 
-export default function LearnerHeader({ stitch = false }) {
+function readInitialSidebarCollapsed() {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      window.localStorage?.getItem(SIDEBAR_COLLAPSE_KEY) === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
+export default function LearnerHeader({ stitch: _stitch = false }) {
   const { user, logout } = useDemoAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const initials = (user.fullName || user.username).split(' ').slice(-2).map((word) => word[0]).join('');
-  const actions = <>
-    <NotificationBell />
-    <Link className="learner-account" to="/learner/dashboard" aria-label={`Hồ sơ ${user.fullName || user.username}`}><Avatar initials={initials} name={user.fullName || user.username} size="sm" /><span>{user.username}</span></Link>
-    <button className="learner-logout" type="button" onClick={logout}><LogOut size={17} aria-hidden="true" /> Đăng xuất</button>
-  </>;
-  if (!stitch) return <PublicHeader kind="learner" navigation={navigation} actions={actions} />;
-  return <>
-    <a className="stitch-skip-link" href="#main-content">Chuyển đến nội dung chính</a>
-    <header className="stitch-header">
-      <div className="learner-container stitch-header-inner">
-        <Brand compact />
-        <nav className="stitch-navigation" aria-label="Điều hướng người học">
-          {[
-            ['Tìm gia sư', '/learner/search'],
-            ['Lớp học', '/learner/my-classes'],
-            ['Thời khóa biểu', '/learner/schedule'],
-            ['Ví của tôi', '/learner/wallet'],
-            ['Tin nhắn', '/messages'],
-          ].map(([label, to]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
-              {label}
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(readInitialSidebarCollapsed);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage?.setItem(SIDEBAR_COLLAPSE_KEY, String(next));
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+      return next;
+    });
+  };
+
+  const displayName = user?.fullName || user?.username || 'Học viên';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(-2)
+    .map((word) => word[0])
+    .join('');
+
+  const navItems = [
+    ...SIDEBAR_LINKS,
+    ...(isApiMode()
+      ? [{ label: 'Bảo mật tài khoản', to: '/account/security', icon: ShieldCheck }]
+      : []),
+    { label: 'Trợ giúp', to: '/help', icon: HelpCircle },
+  ];
+
+  return (
+    <>
+      <a className="stitch-skip-link" href="#main-content">
+        Chuyển đến nội dung chính
+      </a>
+
+      {menuOpen && (
+        <div
+          className="bento-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <aside
+        id="bento-learner-sidebar"
+        className={`bento-sidebar learner-global-sidebar${menuOpen ? ' is-open' : ''}${
+          sidebarCollapsed ? ' is-collapsed' : ''
+        }`}
+        aria-label="Điều hướng học viên"
+      >
+        <div className="bento-sidebar__brand-row">
+          <Link className="bento-brand" to="/" aria-label="TutorNearMe — trang chủ">
+            <span className="bento-brand__mark" aria-hidden="true">TN</span>
+            <span className="bento-brand__word">TutorNearMe</span>
+          </Link>
+          <button
+            type="button"
+            className="bento-sidebar__collapse-btn"
+            onClick={toggleSidebarCollapse}
+            aria-expanded={!sidebarCollapsed}
+            aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+            title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen size={17} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={17} aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            className="bento-sidebar__close"
+            aria-label="Đóng menu điều hướng"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <nav className="bento-sidebar__nav">
+          {navItems.map(({ label, to, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/learner/dashboard'}
+              title={label}
+              aria-label={label}
+              className={({ isActive }) =>
+                `bento-nav-link ${isActive ? 'is-active' : ''}`
+              }
+              onClick={() => setMenuOpen(false)}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
             </NavLink>
           ))}
         </nav>
-        <div className="stitch-header-actions">
-          <NotificationBell />
-          <Link className="stitch-post-link" to="/learner/post-class">
-            <Plus size={17} /> Đăng tin tìm lớp
+
+        <div className="bento-sidebar__cta">
+          <span className="bento-sidebar__cta-kicker">CẦN GIA SƯ NHANH?</span>
+          <strong>Đăng tin tìm lớp phù hợp</strong>
+          <p>Nhận đề xuất từ gia sư đã xác minh quanh khu vực của bạn.</p>
+          <Link
+            to="/learner/post-class"
+            className="bento-sidebar__cta-btn"
+            title="Đăng tin tìm lớp"
+            aria-label="Đăng tin tìm lớp"
+            onClick={() => setMenuOpen(false)}
+          >
+            <Plus size={16} aria-hidden="true" />
+            <span>Đăng tin tìm lớp</span>
           </Link>
-          <Link className="learner-account" to="/learner/dashboard" aria-label={`Hồ sơ ${user.fullName || user.username}`}>
-            <Avatar initials={initials} name={user.fullName || user.username} size="sm" />
-          </Link>
-          <button className="learner-logout" type="button" onClick={logout}>
-            <LogOut size={16} aria-hidden="true" /> Đăng xuất
-          </button>
+        </div>
+      </aside>
+
+      <header className="bento-topbar learner-global-topbar">
+        <div className="bento-topbar__left">
           <button
-            className="icon-button stitch-menu-button"
             type="button"
-            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+            className="bento-menu-trigger"
+            aria-label={menuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
             aria-expanded={menuOpen}
-            aria-controls="stitch-mobile-menu"
+            aria-controls="bento-learner-sidebar"
             onClick={() => setMenuOpen((value) => !value)}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
+          <div className="bento-greeting">
+            <strong className="bento-greeting__title">Xin chào, {displayName} 👋</strong>
+            <div className="bento-greeting__meta">
+              <span>
+                @{user?.username} · {user?.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}
+              </span>
+              <span className={`bento-mode-pill ${isApiMode() ? 'is-api' : 'is-demo'}`}>
+                {isApiMode() ? 'Hồ sơ API local' : 'Thông tin demo'}
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-      {menuOpen && (
-        <nav id="stitch-mobile-menu" className="learner-container stitch-mobile-menu" aria-label="Menu tài khoản">
-          {[
-            ['Tìm gia sư', '/learner/search'],
-            ['Lớp học', '/learner/my-classes'],
-            ['Thời khóa biểu', '/learner/schedule'],
-            ['Ví của tôi', '/learner/wallet'],
-            ['Tin nhắn', '/messages'],
-            ['Đăng tin tìm lớp', '/learner/post-class'],
-            ['Hồ sơ cá nhân', '/learner/dashboard'],
-            ['Yêu cầu học', '/requests'],
-            ['Trợ giúp', '/help'],
-          ].map(([label, to]) => (
-            <Link key={to} to={to} onClick={() => setMenuOpen(false)}>
-              {label}
+
+        <div className="bento-topbar__right">
+          <div className="bento-topbar__actions">
+            <Link className="stitch-post-link" to="/learner/post-class">
+              <Plus size={16} aria-hidden="true" /> Đăng tin tìm lớp
             </Link>
-          ))}
-          <button className="learner-logout" type="button" onClick={logout}>
-            <LogOut size={17} /> Đăng xuất
-          </button>
-        </nav>
-      )}
-    </header>
-  </>;
+            <NotificationBell />
+            {isApiMode() && (
+              <Link
+                className="learner-account"
+                to="/account/security"
+                aria-label="Bảo mật tài khoản"
+                title="Bảo mật tài khoản"
+              >
+                <ShieldCheck size={18} aria-hidden="true" />
+              </Link>
+            )}
+            <Link
+              className="learner-account bento-avatar-btn"
+              to="/learner/profile"
+              aria-label={`Hồ sơ ${displayName}`}
+              title="Hồ sơ cá nhân & KYC"
+            >
+              <Avatar initials={initials} name={displayName} size="sm" />
+            </Link>
+            <button
+              type="button"
+              className="bento-logout-btn learner-logout"
+              onClick={logout}
+            >
+              <LogOut size={16} aria-hidden="true" />
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+      </header>
+    </>
+  );
 }

@@ -26,6 +26,7 @@ import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { localDateKey, proposalLabel, timeLabel } from '../../data/tutorSchedule.js';
+import { canonicalPostClassCatalog } from '../../data/canonicalDemoData.js';
 import { classOperation, fixedClassFee } from '../learner/learnerClassForm.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import { canPlaceWeeklySlot, canScheduleSession, emptyWeeklySchedule, weeklyScheduleError, weeklySlotLabel, weekdays } from '../scheduling/weeklySchedule.js';
@@ -35,72 +36,9 @@ import '../learner/learner-classes.css';
 import '../learner/schedule.css';
 import '../scheduling/weekly-timeline.css';
 
-const ACADEMIC_SUBJECTS = [
-  'Toán học',
-  'Vật lý',
-  'Hóa học',
-  'Sinh học',
-  'Ngữ văn',
-  'Lịch sử',
-  'Địa lý',
-  'Tiếng Anh',
-  'Tin học & Lập trình',
-  'Kinh tế & Kinh doanh',
-];
-
-const TALENT_SUBJECTS = [
-  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
-  'Hội họa & Mỹ thuật',
-  'Nhảy & Khiêu vũ',
-  'Thể thao & Võ thuật',
-  'Cờ vua',
-  'Kỹ năng mềm',
-];
-
-const ACADEMIC_GRADES = [
-  'Mầm non',
-  'Lớp 1',
-  'Lớp 2',
-  'Lớp 3',
-  'Lớp 4',
-  'Lớp 5',
-  'Lớp 6',
-  'Lớp 7',
-  'Lớp 8',
-  'Lớp 9',
-  'Lớp 10',
-  'Lớp 11',
-  'Lớp 12',
-  'Đại học năm 1',
-  'Đại học năm 2',
-  'Đại học năm 3',
-  'Đại học năm 4',
-  'Người đi làm',
-];
-
-const TALENT_LEVELS = ['Sơ cấp', 'Trung cấp', 'Cao cấp'];
-
-// Canonical reference dates for Monday (2026-11-02) to Sunday (2026-11-08)
-const REFERENCE_DATES = [
-  new Date('2026-11-02T00:00:00'),
-  new Date('2026-11-03T00:00:00'),
-  new Date('2026-11-04T00:00:00'),
-  new Date('2026-11-05T00:00:00'),
-  new Date('2026-11-06T00:00:00'),
-  new Date('2026-11-07T00:00:00'),
-  new Date('2026-11-08T00:00:00'),
-];
-
-const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const DAY_NAMES = {
-  1: 'T2',
-  2: 'T3',
-  3: 'T4',
-  4: 'T5',
-  5: 'T6',
-  6: 'T7',
-  7: 'CN',
-};
+const referenceDates = canonicalPostClassCatalog.referenceDateStrings.map((dateStr) => new Date(dateStr));
+const dayLabels = canonicalPostClassCatalog.dayLabels;
+const dayNames = canonicalPostClassCatalog.dayNames;
 
 const feeLabel = (amount) => Number(amount || 0).toLocaleString('vi-VN');
 
@@ -108,8 +46,7 @@ function isTalentSubject(name = '', subjectsList = []) {
   const found = subjectsList.find((s) => s.name === name);
   if (found?.level_scheme === 'skill' || found?.category === 'Năng khiếu') return true;
   const lower = name.toLowerCase();
-  const keywords = ['âm nhạc', 'piano', 'guitar', 'thanh nhạc', 'mỹ thuật', 'hội họa', 'vẽ', 'nhảy', 'múa', 'khiêu vũ', 'thể thao', 'võ', 'cờ', 'nhiếp ảnh'];
-  return keywords.some((kw) => lower.includes(kw));
+  return canonicalPostClassCatalog.talentSubjectKeywords.some((kw) => lower.includes(kw));
 }
 
 function calculateEndTime(startsAt = '18:00', durationMinutes = 45) {
@@ -199,14 +136,14 @@ export default function TutorPostClass() {
 
     if (isApiMode()) return { academic, talent };
 
-    ACADEMIC_SUBJECTS.forEach((name) => {
+    canonicalPostClassCatalog.academicSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.replace(' học', ''))) {
         academic.push(name);
         seen.add(name);
       }
     });
 
-    TALENT_SUBJECTS.forEach((name) => {
+    canonicalPostClassCatalog.talentSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.split(' (')[0])) {
         talent.push(name);
         seen.add(name);
@@ -217,7 +154,7 @@ export default function TutorPostClass() {
   }, [activeSubjects]);
 
   const isTalent = isTalentSubject(subject, subjects);
-  const gradeOptions = isApiMode() ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name) : isTalent ? TALENT_LEVELS : ACADEMIC_GRADES;
+  const gradeOptions = isApiMode() ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name) : isTalent ? canonicalPostClassCatalog.talentLevels : canonicalPostClassCatalog.academicGrades;
   useEffect(() => {
     if (isApiMode() && activeSubjects.length && !activeSubjects.some(item => item.name === subject)) setSubject(activeSubjects[0].name);
   }, [activeSubjects, subject]);
@@ -230,9 +167,9 @@ export default function TutorPostClass() {
     setSubject(newSubject);
     setSelectedGrades([]);
     const talentSelected = isTalentSubject(newSubject, subjects);
-    if (talentSelected && !TALENT_LEVELS.includes(grade)) {
-      setGrade(TALENT_LEVELS[0]);
-    } else if (!talentSelected && !ACADEMIC_GRADES.includes(grade)) {
+    if (talentSelected && !canonicalPostClassCatalog.talentLevels.includes(grade)) {
+      setGrade(canonicalPostClassCatalog.talentLevels[0]);
+    } else if (!talentSelected && !canonicalPostClassCatalog.academicGrades.includes(grade)) {
       setGrade('Lớp 8');
     }
   };
@@ -295,7 +232,7 @@ export default function TutorPostClass() {
   const timelineBlocks = useMemo(() => {
     return draftSlots.map((slot) => {
       const dayIndex = Math.max(0, Math.min(6, slot.weekday - 1));
-      const dateKey = localDateKey(REFERENCE_DATES[dayIndex]);
+      const dateKey = localDateKey(referenceDates[dayIndex]);
       const [h, m] = slot.startsAt.split(':').map(Number);
       const start = h * 60 + m;
       const end = start + draftDuration;
@@ -317,7 +254,7 @@ export default function TutorPostClass() {
   const scheduleSlotsSummary = useMemo(() => {
     return weeklySchedule.slots.map((slot) => {
       const end = calculateEndTime(slot.startsAt, sessionDuration);
-      return `${DAY_NAMES[slot.weekday]} (${slot.startsAt} – ${end})`;
+      return `${dayNames[slot.weekday]} (${slot.startsAt} – ${end})`;
     });
   }, [weeklySchedule.slots, sessionDuration]);
 
@@ -366,7 +303,13 @@ export default function TutorPostClass() {
 
     const payload = {
       title: previewTitle,
-      subjectId: selectedSubject?.id || (isApiMode() ? '' : 'sub-toan'),
+      subjectId:
+        selectedSubject?.id ||
+        (isApiMode()
+          ? ''
+          : canonicalPostClassCatalog.tutorAvailableSubjects.find((s) => s.name === subject)?.id ||
+            canonicalPostClassCatalog.tutorAvailableSubjects[0]?.id ||
+            ''),
       subjectName: selectedSubject?.name || subject.trim(),
       sessionMinutes: sessionDuration,
       feePerSessionMinor: amount,
@@ -382,6 +325,26 @@ export default function TutorPostClass() {
     submitted.current = true;
     setSubmitting(true);
     try {
+      if (!isApiMode() && domain?.createOffering) {
+        const result = await domain.createOffering({
+          ...payload,
+          subject: payload.subjectName,
+          level: chosenGrades.join(', '),
+          levels: chosenGrades,
+          format: format === 'online' ? 'Online' : 'Tại nhà',
+          price: amount,
+          scheduleSummary: scheduleSummaryLabel,
+        });
+        if (result?.error) {
+          setError(result.error);
+          submitted.current = false;
+          setSubmitting(false);
+          setConfirming(false);
+          return;
+        }
+        navigate('/tutor/classes?tab=created');
+        return;
+      }
       const result = await createTutorOffering({ ...payload, operationId: operation.current.id });
       if (!result?.ok) {
         setError(result.error || 'Chưa lưu được tin lớp dạy. Hãy thử lại.');
@@ -482,16 +445,7 @@ export default function TutorPostClass() {
               </div>
 
               <div className="learner-post-chips">
-                {[
-                  'Toán học',
-                  'Ngữ văn',
-                  'Tiếng Anh',
-                  'Vật lý',
-                  'Hóa học',
-                  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
-                  'Hội họa & Mỹ thuật',
-                  'Cờ vua',
-                ].map((name) => (
+                {canonicalPostClassCatalog.quickSubjectChips.map((name) => (
                   <button
                     className={subject === name ? 'is-selected' : ''}
                     aria-pressed={subject === name}
@@ -618,7 +572,7 @@ export default function TutorPostClass() {
                 </button>
               </div>
               <div className="learner-post-chips">
-                {[150000, 200000, 250000, 300000].map((amount) => (
+                {canonicalPostClassCatalog.quickFeeChips.map((amount) => (
                   <button
                     key={amount}
                     type="button"
@@ -813,10 +767,10 @@ export default function TutorPostClass() {
                   return (
                     <span key={`${slot.weekday}-${slot.startsAt}`} className="learner-schedule-slot-pill">
                       <Clock size={12} />
-                      {DAY_NAMES[slot.weekday]} ({slot.startsAt} – {end})
+                      {dayNames[slot.weekday]} ({slot.startsAt} – {end})
                       <button
                         type="button"
-                        aria-label={`Xóa buổi ${DAY_NAMES[slot.weekday]} lúc ${slot.startsAt}`}
+                        aria-label={`Xóa buổi ${dayNames[slot.weekday]} lúc ${slot.startsAt}`}
                         onClick={() => removeSlot(slot.weekday, slot.startsAt)}
                       >
                         <X size={12} />
@@ -830,14 +784,14 @@ export default function TutorPostClass() {
             {/* Weekly Timetable Board */}
             <div className="learner-schedule-modal-timeline">
               <WeeklyTimeline
-                dates={REFERENCE_DATES}
-                dayLabels={DAY_LABELS}
+                dates={referenceDates}
+                dayLabels={dayLabels}
                 showDates={false}
                 showLeadInHour
                 blocks={timelineBlocks}
                 durationMinutes={draftDuration}
                 isStartAvailable={(dateKey, start) => {
-                  const dayIdx = REFERENCE_DATES.findIndex((date) => localDateKey(date) === dateKey);
+                  const dayIdx = referenceDates.findIndex((date) => localDateKey(date) === dateKey);
                   if (dayIdx < 0) return false;
                   const weekday = dayIdx + 1;
                   const startsAt = timeLabel(start);
@@ -848,7 +802,7 @@ export default function TutorPostClass() {
                 editable
                 label="Thời khóa biểu theo thứ"
                 onDayAdd={(dateKey, startMinute) => {
-                  const dayIdx = REFERENCE_DATES.findIndex((d) => localDateKey(d) === dateKey);
+                  const dayIdx = referenceDates.findIndex((d) => localDateKey(d) === dateKey);
                   if (dayIdx >= 0 && canPlaceWeeklySlot(draftSlots, dayIdx + 1, startMinute, draftDuration)) {
                     const weekday = dayIdx + 1;
                     const startsAt = timeLabel(startMinute);
@@ -858,7 +812,7 @@ export default function TutorPostClass() {
                   }
                 }}
                 onTimeClick={({ date, start }) => {
-                  const dayIdx = REFERENCE_DATES.findIndex((d) => localDateKey(d) === date);
+                  const dayIdx = referenceDates.findIndex((d) => localDateKey(d) === date);
                   if (dayIdx >= 0 && canScheduleSession(start, draftDuration)) {
                     const weekday = dayIdx + 1;
                     const startsAt = timeLabel(start);
@@ -885,7 +839,7 @@ export default function TutorPostClass() {
                 }}
                 isRangeAllowed={(candidate, originalId) => {
                   const original = timelineBlocks.find((block) => block.id === originalId);
-                  const targetDayIdx = REFERENCE_DATES.findIndex((date) => localDateKey(date) === candidate.date);
+                  const targetDayIdx = referenceDates.findIndex((date) => localDateKey(date) === candidate.date);
                   return targetDayIdx >= 0 && canPlaceWeeklySlot(
                     draftSlots, targetDayIdx + 1, candidate.start, draftDuration,
                     original ? { weekday: original.weekday, startsAt: timeLabel(original.start) } : null,
@@ -893,7 +847,7 @@ export default function TutorPostClass() {
                 }}
                 onMove={(blockId, candidate) => {
                   const found = timelineBlocks.find((b) => b.id === blockId);
-                  const targetDayIdx = REFERENCE_DATES.findIndex(
+                  const targetDayIdx = referenceDates.findIndex(
                     (d) => localDateKey(d) === candidate.date
                   );
                   if (found && targetDayIdx >= 0 && !candidate.invalid &&

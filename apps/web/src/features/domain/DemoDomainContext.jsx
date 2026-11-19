@@ -48,6 +48,8 @@ import {
   cancelDomainLessonWithPenalty,
   markDomainLearnerNoShow,
   submitTutorReviewOfLearner,
+  createDomainOffering,
+  deleteDomainOffering,
 } from './demoDomain.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
@@ -275,6 +277,8 @@ function PrototypeDomainProvider({ children }) {
   const markLearnerNoShow = (lessonId, confirmation) => applyResult(markDomainLearnerNoShow(state, lessonId, user, confirmation));
 
   const submitTutorReview = (params) => applyResult(submitLessonReview(state, user, params.lessonId, params));
+  const createOffering = (values) => applyResult(createDomainOffering(state, user, values));
+  const deleteOffering = (id) => applyResult(deleteDomainOffering(state, user, id));
 
   return (
     <Context.Provider
@@ -353,6 +357,8 @@ function PrototypeDomainProvider({ children }) {
         cancelLessonWithPenalty,
         markLearnerNoShow,
         submitTutorReview,
+        createOffering,
+        deleteOffering,
       }}
     >
       {children}
@@ -360,9 +366,21 @@ function PrototypeDomainProvider({ children }) {
   );
 }
 export default function useDemoDomain() { if (isApiMode()) return useLiveDomain(); const value = useContext(Context); if (!value) throw new Error('DemoDomainProvider missing'); return value; }
-export function useTutorIncome(referenceDate = new Date()) {
-  const { lessons, tutorId, incomeSummary } = useDemoDomain();
-  return isApiMode() ? adaptApiIncome(incomeSummary, lessons) : selectTutorIncome(lessons, tutorId, referenceDate);
+export function useTutorIncome(referenceDate = new Date(), options = {}) {
+  const domain = useDemoDomain();
+  const { lessons, tutorId, incomeSummary } = domain;
+  if (isApiMode()) return adaptApiIncome(incomeSummary, lessons);
+  if (options?.afterPlatformFee) {
+    const tierInfo = selectTutorTier(domain, tutorId);
+    const feePercent =
+      tierInfo.tier === 'top_rated' && tierInfo.feePercent === 10
+        ? 7
+        : Number.isFinite(tierInfo.feePercent)
+          ? tierInfo.feePercent
+          : 10;
+    return { ...selectTutorIncome(lessons, tutorId, referenceDate, 6, feePercent), feePercent };
+  }
+  return selectTutorIncome(lessons, tutorId, referenceDate);
 }
 export function useLearnerRequests() {
   const state = useDemoDomain(); const { user } = useDemoAuth();

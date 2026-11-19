@@ -1,9 +1,118 @@
 import { reconcileSubjectCatalog, hasUploadedStudentCard } from './configuration.js';
+import {
+  canonicalDemoData,
+  canonicalFourWeekCourses,
+  canonicalTutorOfferings,
+  generateFourWeekCourseLessons,
+  computeFirstCourseSessionDate,
+  resolveFourWeekCourseStatus,
+} from '../../data/canonicalDemoData.js';
 import { demoReferenceData as fixture } from '../../data/demoReferenceData.js';
 import { linkedEscrow, settleEscrow, accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, selectTutorTier } from './commerce.js';
 import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, subtractRange, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
 
 export const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
+const WEEKDAY_LABELS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+function formatMinuteSlot(start, end) {
+  const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return `${fmt(start)}–${fmt(end)}`;
+}
+
+function deriveInitialsLocal(name = '') {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'HV';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[parts.length - 2][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function normalizeSlotEntry(slot = {}) {
+  const dayOfWeek = Number.isInteger(slot.dayOfWeek)
+    ? ((slot.dayOfWeek % 7) + 7) % 7
+    : Number.isInteger(slot.weekday)
+      ? (slot.weekday === 7 ? 0 : ((slot.weekday % 7) + 7) % 7)
+      : 1;
+  let start = Number(slot.start);
+  let end = Number(slot.end);
+  if (!Number.isFinite(start) && typeof slot.startsAt === 'string' && /^\d{2}:\d{2}/.test(slot.startsAt)) {
+    const [hh, mm] = slot.startsAt.split(':').map(Number);
+    start = hh * 60 + mm;
+  }
+  if (!Number.isFinite(start)) start = 1080;
+  if (!Number.isFinite(end)) {
+    const duration = Number(slot.duration || slot.sessionMinutes || 45);
+    end = Math.min(1440, start + (Number.isFinite(duration) && duration > 0 ? duration : 45));
+  }
+  return {
+    dayOfWeek,
+    dayLabel: slot.dayLabel || WEEKDAY_LABELS[dayOfWeek],
+    start,
+    end,
+    timeRange: slot.timeRange || formatMinuteSlot(start, end),
+  };
+}
+
+function deriveWeeklySlots(entity = {}, fallbackProposals = []) {
+  if (Array.isArray(entity?.weeklySlots) && entity.weeklySlots.length) {
+    return entity.weeklySlots.map(normalizeSlotEntry);
+  }
+  if (Array.isArray(entity?.weeklySchedule?.slots) && entity.weeklySchedule.slots.length) {
+    const duration = Number(entity.sessionDuration || entity.sessionMinutes || 45);
+    return entity.weeklySchedule.slots.map((slot) => normalizeSlotEntry({ ...slot, duration }));
+  }
+  const sourceProposals = (Array.isArray(entity?.proposals) && entity.proposals.length ? entity.proposals : fallbackProposals) || [];
+  if (sourceProposals.length) {
+    const seen = new Set();
+    const derived = [];
+    for (const proposal of sourceProposals) {
+      if (!proposal?.date || !Number.isFinite(proposal.start) || !Number.isFinite(proposal.end)) continue;
+      const dayOfWeek = new Date(`${proposal.date}T12:00:00`).getDay();
+      const key = `${dayOfWeek}:${proposal.start}:${proposal.end}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      derived.push(normalizeSlotEntry({ dayOfWeek, start: proposal.start, end: proposal.end }));
+    }
+    return derived.sort((a, b) => (a.dayOfWeek === 0 ? 7 : a.dayOfWeek) - (b.dayOfWeek === 0 ? 7 : b.dayOfWeek) || a.start - b.start);
+  }
+  if (Array.isArray(entity?.proposalTemplate?.days) && entity.proposalTemplate.days.length) {
+    return entity.proposalTemplate.days.map((idx) =>
+      normalizeSlotEntry({
+        dayOfWeek: idx === 6 ? 0 : idx + 1,
+        start: entity.proposalTemplate.start,
+        end: entity.proposalTemplate.end,
+      })
+    );
+  }
+  return [];
+}
+
+function buildFourWeekBinding(entity = {}, { connectedAt = null, completedCount = 0, fallbackProposals = [] } = {}) {
+  const weeklySlots = deriveWeeklySlots(entity, fallbackProposals);
+  const sessionsPerWeek = weeklySlots.length || Number(entity?.sessionsPerWeek) || 0;
+  const totalSessions = 4 * sessionsPerWeek;
+  const firstSession = connectedAt && weeklySlots.length ? computeFirstCourseSessionDate(connectedAt, weeklySlots) : null;
+  const lastPreview = connectedAt && weeklySlots.length
+    ? generateFourWeekCourseLessons({ connectedAt, weeklySlots }).at(-1)
+    : null;
+  const completed = Number.isFinite(entity?.completedSessions) ? entity.completedSessions : completedCount;
+  return {
+    durationWeeks: 4,
+    weeklySlots,
+    sessionsPerWeek,
+    totalSessions,
+    ...(connectedAt
+      ? {
+          connectedAt,
+          connectedDayLabel: firstSession?.connectedDayLabel || WEEKDAY_LABELS[new Date(`${connectedAt}T12:00:00`).getDay()],
+          firstSessionDate: firstSession?.date || null,
+          firstSessionDayLabel: firstSession?.dayLabel || null,
+          lastSessionDate: lastPreview?.date || null,
+          completedSessions: completed,
+          courseStatus: resolveFourWeekCourseStatus(completed, totalSessions),
+        }
+      : {}),
+  };
+}
 const APPROVED_TIMETABLE_CLEANUP = '2026-10-04-thursday-math-friday-availability';
 // One-time, explicitly approved correction of this dated demo, not a lifecycle rule.
 function applyApprovedDemoCleanup(state) {
@@ -41,414 +150,77 @@ export function addLearnerRequest(state, user, values, now = new Date()) {
   let number = state.nextRequestNumber;
   while (state.requests.some((r) => r.id === 'request-' + number)) number++;
   const id = 'request-' + number;
-  const request = normalizeRequest({ ...structuredClone(values), id, learnerId: user.id, learner: user.fullName,
+  const fourWeek = buildFourWeekBinding(values, { fallbackProposals: proposals });
+  const request = normalizeRequest({ ...structuredClone(values), ...fourWeek, id, learnerId: user.id, learner: user.fullName,
     status: 'pending', received: 'Vừa gửi', area: values.areas?.join(', ') || values.format,
     sessionFee: tutor.price });
   return { id, state: { ...state, nextRequestNumber: number + 1, requests: [...state.requests, request] } };
 }
-export const defaultSubjects = [
-  { id: 'sub-toan', name: 'Toán', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-van', name: 'Ngữ văn', category: 'Khoa học xã hội', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-anh', name: 'Tiếng Anh', category: 'Ngoại ngữ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-ly', name: 'Vật lý', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-hoa', name: 'Hóa học', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-sinh', name: 'Sinh học', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-su', name: 'Lịch sử', category: 'Khoa học xã hội', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-dia', name: 'Địa lý', category: 'Khoa học xã hội', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-tin', name: 'Tin học', category: 'Công nghệ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-ielts', name: 'IELTS', category: 'Chứng chỉ ngoại ngữ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-toeic', name: 'TOEIC', category: 'Chứng chỉ ngoại ngữ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-py', name: 'Lập trình Python', category: 'Công nghệ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-];
+export const defaultSubjects = canonicalDemoData.subjects;
 
-export const defaultLocations = [
-  { id: 'loc-q1', name: 'Quận 1', city: 'TP. Hồ Chí Minh', district: 'Quận 1', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q3', name: 'Quận 3', city: 'TP. Hồ Chí Minh', district: 'Quận 3', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q5', name: 'Quận 5', city: 'TP. Hồ Chí Minh', district: 'Quận 5', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q7', name: 'Quận 7', city: 'TP. Hồ Chí Minh', district: 'Quận 7', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q10', name: 'Quận 10', city: 'TP. Hồ Chí Minh', district: 'Quận 10', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-binhthanh', name: 'Bình Thạnh', city: 'TP. Hồ Chí Minh', district: 'Bình Thạnh', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-phunhuan', name: 'Phú Nhuận', city: 'TP. Hồ Chí Minh', district: 'Phú Nhuận', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-thuduc', name: 'Thủ Đức', city: 'TP. Hồ Chí Minh', district: 'TP. Thủ Đức', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-caugiay', name: 'Cầu Giấy', city: 'Hà Nội', district: 'Cầu Giấy', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-dongda', name: 'Đống Đa', city: 'Hà Nội', district: 'Đống Đa', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-];
+export const defaultLocations = canonicalDemoData.locations;
 
 export const defaultSystemSettings = {
-  platformFeePercent: 10,
-  autoSuspendThreshold: 3,
+  platformFeePercent: canonicalDemoData.systemSettings.platformFeePercent,
+  autoSuspendThreshold: canonicalDemoData.systemSettings.autoSuspendThreshold,
 };
 
-export const defaultAuditLogs = [
-  {
-    id: 'log-001',
-    actorId: 'demo-admin',
-    actorName: 'Quản trị viên',
-    role: 'admin',
-    action: 'APPROVE_TUTOR',
-    targetType: 'tutor_profile',
-    targetId: 'mai-anh',
-    details: 'Phê duyệt hồ sơ gia sư và cấp tích xanh chứng nhận thẻ sinh viên',
-    createdAt: '2026-10-01T09:30:00+07:00'
-  },
-  {
-    id: 'log-002',
-    actorId: 'demo-admin',
-    actorName: 'Quản trị viên',
-    role: 'admin',
-    action: 'RESOLVE_DISPUTE',
-    targetType: 'issue',
-    targetId: 'ISSUE-101',
-    details: 'Hòa giải tranh chấp dời lịch học do gia sư bị sốt cấp tính',
-    createdAt: '2026-10-02T14:15:00+07:00'
-  },
-  {
-    id: 'log-003',
-    actorId: 'demo-admin',
-    actorName: 'Quản trị viên',
-    role: 'admin',
-    action: 'UPDATE_SETTINGS',
-    targetType: 'system_settings',
-    targetId: 'fee_configuration',
-    details: 'Cập nhật phí nền tảng tiêu chuẩn 10%',
-    createdAt: '2026-10-03T10:00:00+07:00'
-  }
-];
+export const defaultAuditLogs = canonicalDemoData.auditLogs;
 
-export const defaultNotifications = [
-  {
-    id: 'notif-001',
-    recipientId: 'demo-learner',
-    type: 'bid_received',
-    title: 'Có gia sư ứng tuyển lớp mới!',
-    message: 'Gia sư Trần Gia Bảo vừa gửi hồ sơ ứng tuyển lớp Toán 8 của bạn với học phí 220.000 đ/buổi.',
-    link: '/learner/my-classes',
-    isRead: false,
-    createdAt: '2026-10-04T16:20:00+07:00'
-  },
-  {
-    id: 'notif-002',
-    recipientId: 'demo-tutor',
-    type: 'new_class',
-    title: 'Lớp học mới gần bạn!',
-    message: 'Có phụ huynh vừa đăng tin tìm gia sư Tiếng Anh lớp 9 tại Quận Bình Thạnh.',
-    link: '/tutor/find-students',
-    isRead: false,
-    createdAt: '2026-10-04T17:00:00+07:00'
-  },
-  {
-    id: 'notif-003',
-    recipientId: 'demo-admin',
-    type: 'verification_request',
-    title: 'Hồ sơ sinh viên chờ duyệt',
-    message: 'Gia sư Lê Thảo Vy vừa cập nhật thẻ sinh viên ĐH Bách Khoa cần đối soát cấp Tích xanh.',
-    link: '/admin/tutors',
-    isRead: false,
-    createdAt: '2026-10-05T08:00:00+07:00'
-  }
-];
+export const defaultNotifications = canonicalDemoData.notifications;
 
-export const defaultWallets = {
-  'demo-learner': {
-    accountId: 'demo-learner',
-    availableBalance: 2500000,
-    escrowBalance: 440000,
-    ledger: [
-      {
-        id: 'tx-l-001',
-        type: 'deposit_vietqr',
-        amount: 3000000,
-        description: 'Nạp tiền vào Ví học viên qua VietQR Napas 247',
-        status: 'completed',
-        createdAt: '2026-10-01T10:00:00+07:00'
-      },
-      {
-        id: 'tx-l-002',
-        type: 'escrow_hold',
-        amount: -440000,
-        description: 'Tạm giữ ký quỹ Escrow bảo vệ 2 buổi Toán lớp 8',
-        refId: 'escrow-001',
-        status: 'held',
-        createdAt: '2026-10-02T11:00:00+07:00'
-      }
-    ]
-  },
-  'demo-tutor': {
-    accountId: 'demo-tutor',
-    availableBalance: 1250000,
-    escrowBalance: 0,
-    bankAccount: {
-      bankName: 'Vietcombank',
-      accountNumber: '1012345678',
-      accountHolder: 'TRAN GIA BAO'
-    },
-    ledger: [
-      {
-        id: 'tx-t-001',
-        type: 'lesson_disbursed',
-        amount: 396000,
-        description: 'Thù lao buổi dạy Toán 8 hoàn tất (440.000đ trừ 10% phí sàn)',
-        refId: 'lesson-can-1',
-        status: 'completed',
-        createdAt: '2026-09-30T20:00:00+07:00'
-      },
-      {
-        id: 'tx-t-002',
-        type: 'cancellation_compensation',
-        amount: 110000,
-        description: 'Đền bù học viên hủy lịch sát giờ (50% học phí 220.000đ)',
-        status: 'completed',
-        createdAt: '2026-10-03T18:00:00+07:00'
-      }
-    ]
-  }
-};
+export const defaultWallets = canonicalDemoData.wallets;
 
-export const defaultEscrowTransactions = [
-  {
-    id: 'escrow-001',
-    classPostId: 'post-101',
-    proposalId: 'prop-201',
-    learnerId: 'demo-learner',
-    tutorId: 'demo-tutor',
-    subject: 'Toán lớp 8',
-    amount: 440000,
-    sessionCount: 2,
-    feePerSession: 220000,
-    platformFeePercent: 10,
-    status: 'held',
-    heldAt: '2026-10-02T11:00:00+07:00',
-    disbursedAt: null,
-    refundedAt: null,
-  }
-];
+export const defaultEscrowTransactions = canonicalDemoData.escrowTransactions;
 
-export const defaultClassPosts = [
-  {
-    id: 'post-101',
-    learnerId: 'demo-learner',
-    learnerName: 'Nguyễn Minh Anh',
-    subject: 'Toán',
-    grade: 'Lớp 8',
-    format: 'offline',
-    location: 'Bình Thạnh, TP. Hồ Chí Minh',
-    address: '123 Điện Biên Phủ, P.15, Bình Thạnh',
-    scheduleDesc: 'Thứ 3 và Thứ 5 (18:30 - 20:00)',
-    budgetMode: 'fixed',
-    budgetAmount: 220000,
-    minBudget: 200000,
-    maxBudget: 250000,
-    trialLessonRequested: true,
-    learningGoal: 'Lấy lại căn bản hình học không gian và ôn thi giữa kỳ',
-    status: 'open',
-    moderationStatus: 'approved',
-    createdAt: '2026-10-03T09:00:00+07:00',
-    proposalCount: 2,
-  },
-  {
-    id: 'post-102',
-    learnerId: 'demo-learner-2',
-    learnerName: 'Trần Thu Hà',
-    subject: 'Tiếng Anh',
-    grade: 'Lớp 9',
-    format: 'online',
-    location: 'Toàn quốc (Online)',
-    address: 'Học qua Google Meet',
-    scheduleDesc: 'Thứ 2, Thứ 4, Thứ 6 (19:30 - 21:00)',
-    budgetMode: 'range',
-    budgetAmount: 250000,
-    minBudget: 220000,
-    maxBudget: 280000,
-    trialLessonRequested: false,
-    learningGoal: 'Luyện đề thi tuyển sinh vào lớp 10 chuyên Anh',
-    status: 'open',
-    moderationStatus: 'approved',
-    createdAt: '2026-10-04T14:30:00+07:00',
-    proposalCount: 1,
-  },
-  {
-    id: 'post-103',
-    learnerId: 'demo-learner-3',
-    learnerName: 'Lê Hoàng Nam',
-    subject: 'Vật lý',
-    grade: 'Lớp 11',
-    format: 'offline',
-    location: 'Quận 3, TP. Hồ Chí Minh',
-    address: '45 Võ Văn Tần, P.6, Quận 3',
-    scheduleDesc: 'Thứ 7 & Chủ nhật (09:00 - 10:30)',
-    budgetMode: 'negotiable',
-    budgetAmount: 300000,
-    minBudget: 250000,
-    maxBudget: 350000,
-    trialLessonRequested: true,
-    learningGoal: 'Nắm vững kiến thức điện xoay chiều và dao động điều hòa',
-    status: 'open',
-    moderationStatus: 'approved',
-    createdAt: '2026-10-05T08:15:00+07:00',
-    proposalCount: 0,
-  }
-];
+export const defaultClassPosts = canonicalDemoData.classPosts;
 
-export const defaultProposals = [
-  {
-    id: 'prop-201',
-    classPostId: 'post-101',
-    tutorId: 'demo-tutor',
-    tutorName: 'Trần Gia Bảo',
-    tutorUniversity: 'ĐH Sư Phạm TP.HCM (Sư phạm Toán)',
-    tutorRating: 4.9,
-    tutorPunctualityRate: 99,
-    hasStudentBadge: true,
-    tier: 'top_rated',
-    proposedFee: 220000,
-    platformFee: 22000,
-    netPayout: 198000,
-    coverNote: 'Chào phụ huynh, em là sinh viên năm 3 Sư Phạm Toán, đã có 2 năm kinh nghiệm dạy kèm toán 8-9 lấy lại căn bản rất nhanh.',
-    status: 'pending',
-    createdAt: '2026-10-03T11:20:00+07:00',
-  },
-  {
-    id: 'prop-202',
-    classPostId: 'post-101',
-    tutorId: 'mai-anh',
-    tutorName: 'Nguyễn Mai Anh',
-    tutorUniversity: 'ĐH Bách Khoa TP.HCM (Khoa học Máy tính)',
-    tutorRating: 4.8,
-    tutorPunctualityRate: 97,
-    hasStudentBadge: true,
-    tier: 'pro',
-    proposedFee: 240000,
-    platformFee: 24000,
-    netPayout: 216000,
-    coverNote: 'Em có thế mạnh phương pháp tư duy logic và giải toán trắc nghiệm nhanh, sẵn sàng kèm học thử 1 buổi.',
-    status: 'pending',
-    createdAt: '2026-10-03T15:40:00+07:00',
-  },
-  {
-    id: 'prop-203',
-    classPostId: 'post-102',
-    tutorId: 'thao-vy',
-    tutorName: 'Lê Thảo Vy',
-    tutorUniversity: 'ĐH Ngoại Thương TP.HCM (Kinh tế Đối ngoại)',
-    tutorRating: 5.0,
-    tutorPunctualityRate: 100,
-    hasStudentBadge: true,
-    tier: 'top_rated',
-    proposedFee: 250000,
-    platformFee: 17500,
-    netPayout: 232500,
-    coverNote: 'IELTS 8.0, kinh nghiệm luyện thi vào lớp 10 các trường chuyên Lê Hồng Phong, Trần Đại Nghĩa.',
-    status: 'pending',
-    createdAt: '2026-10-04T16:10:00+07:00',
-  }
-];
+export const defaultProposals = canonicalDemoData.proposals;
 
-export const defaultChatThreads = [
-  {
-    id: 'thread-001',
-    learnerId: 'demo-learner',
-    tutorId: 'demo-tutor',
-    learnerName: 'Nguyễn Minh Anh',
-    tutorName: 'Trần Gia Bảo',
-    lastMessageText: 'Gia sư vừa gửi đề xuất học phí: 220.000 đ/buổi (2 buổi/tuần)',
-    lastMessageAt: '2026-10-04T15:10:00+07:00',
-    unreadCountLearner: 1,
-    unreadCountTutor: 0,
-  }
-];
+export const defaultChatThreads = canonicalDemoData.chatThreads;
 
-export const defaultMessages = [
-  {
-    id: 'msg-001',
-    threadId: 'thread-001',
-    senderId: 'demo-learner',
-    senderName: 'Nguyễn Minh Anh',
-    senderRole: 'learner',
-    text: 'Chào bạn Bảo, bé nhà mình hiện đang bị hổng phần hình học lớp 8, bạn có thể kèm tuần 2 buổi được không?',
-    type: 'text',
-    offerData: null,
-    createdAt: '2026-10-04T14:45:00+07:00'
-  },
-  {
-    id: 'msg-002',
-    threadId: 'thread-001',
-    senderId: 'demo-tutor',
-    senderName: 'Trần Gia Bảo',
-    senderRole: 'tutor',
-    text: 'Dạ chào chị Minh Anh! Em hoàn toàn sắp xếp được lịch vào tối Thứ 3 và Thứ 5 ạ. Em sẽ mang theo giáo án chuyên biệt để test năng lực buổi đầu cho bé.',
-    type: 'text',
-    offerData: null,
-    createdAt: '2026-10-04T15:00:00+07:00'
-  },
-  {
-    id: 'msg-003',
-    threadId: 'thread-001',
-    senderId: 'demo-tutor',
-    senderName: 'Trần Gia Bảo',
-    senderRole: 'tutor',
-    text: 'Đề xuất kế hoạch học tập môn Toán 8',
-    type: 'custom_offer',
-    offerData: {
-      id: 'offer-301',
-      subject: 'Toán lớp 8',
-      grade: 'Lớp 8',
-      sessionsCount: 2,
-      sessionFee: 220000,
-      totalAmount: 440000,
-      scheduleSummary: 'Thứ 3 & Thứ 5 (18:30 - 20:00)',
-      status: 'pending',
-    },
-    createdAt: '2026-10-04T15:10:00+07:00'
-  }
-];
+export const defaultMessages = canonicalDemoData.messages;
 
-export const defaultSafetyLogs = [
-  {
-    id: 'safe-001',
-    lessonId: 'lesson-can-1',
-    tutorId: 'demo-tutor',
-    action: 'checkin',
-    timestamp: '2026-10-01T18:25:00+07:00',
-    location: '123 Điện Biên Phủ, P.15, Bình Thạnh',
-    note: 'Gia sư đã check-in an toàn tại điểm dạy nhà phụ huynh',
-  }
-];
+export const defaultSafetyLogs = canonicalDemoData.safetyLogs;
 
-export const defaultTwoWayReviews = [
-  {
-    id: 'tw-rev-001',
-    lessonId: 'lesson-can-1',
-    tutorId: 'demo-tutor',
-    learnerId: 'demo-learner',
-    reviewerRole: 'tutor',
-    studentAttitudeRating: 5,
-    punctualityRating: 5,
-    comment: 'Bé An rất lễ phép, tập trung nghe giảng và làm bài tập đầy đủ. Phụ huynh chuẩn bị góc học tập rất yên tĩnh.',
-    createdAt: '2026-10-01T20:05:00+07:00'
-  }
-];
+export const defaultTwoWayReviews = canonicalDemoData.twoWayReviews;
 
-export const defaultPayoutRequests = [
-  {
-    id: 'payout-001',
-    tutorId: 'demo-tutor',
-    tutorName: 'Trần Gia Bảo',
-    bankName: 'Vietcombank',
-    accountNumber: '1012345678',
-    accountHolder: 'TRAN GIA BAO',
-    amount: 500000,
-    status: 'completed',
-    transferMode: 'demo_simulation',
-    requestedAt: '2026-10-04T16:00:00+07:00',
-    processedAt: '2026-10-04T16:00:00+07:00',
-    adminNote: '',
-  }
-];
+export const defaultPayoutRequests = canonicalDemoData.payoutRequests;
 
 export function createDemoState(now = new Date()) {
   const seed = structuredClone(fixture);
   const dates = weekDates(0, now);
-  const lessons = [...seed.lessonTemplates.map(({ day, ...lesson }) => ({ ...lesson, date: localDateKey(dates[day]) })), ...(seed.historicalLessons || [])];
+  const initialCourseLessons = canonicalFourWeekCourses
+    .filter((c) => c.courseStatus !== 'completed')
+    .flatMap((c) => c.lessons || []);
+  const seenKeys = new Set();
+  const baseLessons = [
+    ...seed.lessonTemplates.map(({ day, ...lesson }) => {
+      const mapped = { ...lesson, date: localDateKey(dates[day]) };
+      seenKeys.add(`${mapped.tutorId}:${mapped.date}:${mapped.start}`);
+      return mapped;
+    }),
+    ...(seed.historicalLessons || []).map((l) => {
+      seenKeys.add(`${l.tutorId}:${l.date}:${l.start}`);
+      return l;
+    }),
+    ...(seed.scheduledLessons || []).filter((l) => {
+      const key = `${l.tutorId}:${l.date}:${l.start}`;
+      if (seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    }),
+  ];
+  const baseIds = new Set(baseLessons.map((l) => l.id));
+  const fourWeekUpcomingOrOngoing = initialCourseLessons.filter((l) => {
+    if (l.status === 'completed' || baseIds.has(l.id)) return false;
+    const key = `${l.tutorId}:${l.date}:${l.start}`;
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    baseIds.add(l.id);
+    return true;
+  });
+  const lessons = [...baseLessons, ...fourWeekUpcomingOrOngoing];
   const requests = seed.requests.map(({ proposalTemplate, ...request }) => normalizeRequest({ ...request,
     ...(proposalTemplate ? { proposals: proposalTemplate.days.map((day) => ({ date: localDateKey(dates[day]), start: proposalTemplate.start, end: proposalTemplate.end })) } : {}) }));
   return applyApprovedDemoCleanup({
@@ -463,7 +235,7 @@ export function createDemoState(now = new Date()) {
     users: seed.accounts || seed.users || [],
     reviews: seed.reviews || [],
     issues: seed.issues || [],
-    appeals: [],
+    appeals: structuredClone(seed.appeals || []),
     nextAppealNumber: 1,
     subjects: reconcileSubjectCatalog(structuredClone(defaultSubjects), defaultSubjects),
     locations: structuredClone(defaultLocations),
@@ -479,6 +251,8 @@ export function createDemoState(now = new Date()) {
     safetyLogs: structuredClone(defaultSafetyLogs),
     twoWayReviews: structuredClone(defaultTwoWayReviews),
     payoutRequests: structuredClone(defaultPayoutRequests),
+    fourWeekCourses: structuredClone(canonicalFourWeekCourses),
+    tutorOfferings: structuredClone(canonicalTutorOfferings),
   });
 }
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }
@@ -486,14 +260,35 @@ function reconcileLessonSeed(state) {
   const templates = new Map(fixture.lessonTemplates.map((lesson) => [lesson.id, lesson]));
   const lessons = (state.lessons || []).map((lesson) => {
     const seed = templates.get(lesson.id);
-    return lesson.sessionFee == null && Number.isFinite(seed?.sessionFee)
-      ? { ...lesson, sessionFee: seed.sessionFee } : lesson;
+    if (!seed) return lesson;
+    const upgraded = { ...lesson };
+    if (upgraded.sessionFee == null && Number.isFinite(seed.sessionFee)) {
+      upgraded.sessionFee = seed.sessionFee;
+    }
+    if (!upgraded.courseId && seed.courseId) upgraded.courseId = seed.courseId;
+    if (!upgraded.classPostId && seed.classPostId) upgraded.classPostId = seed.classPostId;
+    if (!upgraded.requestId && seed.requestId) upgraded.requestId = seed.requestId;
+    if (!upgraded.totalSessions && seed.totalSessions) upgraded.totalSessions = seed.totalSessions;
+    if (!upgraded.learnerId && seed.learnerId) upgraded.learnerId = seed.learnerId;
+    if ((!upgraded.learner || /^[A-ZĐ](\.[A-ZĐ]){1,3}$/.test(upgraded.learner)) && seed.learner) {
+      upgraded.learner = seed.learner;
+    }
+    if ((!upgraded.place || upgraded.place === 'Địa điểm minh họa') && seed.place) {
+      upgraded.place = seed.place;
+    }
+    if (!upgraded.format && seed.format) upgraded.format = seed.format;
+    return upgraded;
   });
   const ids = new Set(lessons.map((lesson) => lesson.id));
   for (const history of fixture.historicalLessons || []) {
     if (ids.has(history.id)) continue;
     lessons.push(structuredClone(history));
     ids.add(history.id);
+  }
+  for (const scheduled of fixture.scheduledLessons || []) {
+    if (ids.has(scheduled.id)) continue;
+    lessons.push(structuredClone(scheduled));
+    ids.add(scheduled.id);
   }
 
   // Reconcile users
@@ -537,6 +332,114 @@ function reconcileLessonSeed(state) {
     }
   }
 
+  // Symmetric wallets reconciliation: preserve runtime user tx, replace legacy colliding seed tx via walletSeedVersion
+  const LEGACY_TUTOR_SEED_TX_IDS = new Set([
+    'tx-t-001', 'tx-t-002', 'tx-t-003', 'tx-t-004', 'tx-t-005', 'tx-t-006',
+    'tx-t-007', 'tx-t-008', 'tx-t-009', 'tx-t-010', 'tx-t-011', 'tx-ma-001',
+  ]);
+  const sortLedgerDesc = (list) =>
+    [...list].sort((a, b) => {
+      const ta = Date.parse(a.createdAt || '');
+      const tb = Date.parse(b.createdAt || '');
+      if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return tb - ta;
+      return (
+        String(b.createdAt || '').localeCompare(String(a.createdAt || '')) ||
+        String(a.id || '').localeCompare(String(b.id || ''))
+      );
+    });
+  const mergedWallets = {};
+  const existingWallets = state.wallets || structuredClone(defaultWallets);
+  for (const [id, wallet] of Object.entries(existingWallets)) {
+    const normalizedLedger = (wallet.ledger || []).map((tx) =>
+      tx.type === 'payout_hold' && tx.status === 'pending'
+        ? {
+            ...tx,
+            type: 'wallet_withdrawal',
+            status: 'completed',
+            description: 'Ghi nhận lệnh rút DEMO cũ theo cơ chế tự phục vụ; không chuyển khoản thật.',
+          }
+        : tx
+    );
+    const seedWallet = defaultWallets[id];
+    if (
+      seedWallet?.walletSeedVersion >= 2 &&
+      Number(wallet.walletSeedVersion || 0) < seedWallet.walletSeedVersion
+    ) {
+      const runtimeUserTx = normalizedLedger.filter(
+        (tx) => !LEGACY_TUTOR_SEED_TX_IDS.has(tx.id) && !String(tx.id || '').startsWith('tx-seed-v2-')
+      );
+      const combined = sortLedgerDesc([...runtimeUserTx, ...structuredClone(seedWallet.ledger || [])]);
+      const reconciledAvailable =
+        (Number(seedWallet.availableBalance) || 0) +
+        runtimeUserTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+      mergedWallets[id] = {
+        ...wallet,
+        walletSeedVersion: seedWallet.walletSeedVersion,
+        availableBalance: Math.max(0, reconciledAvailable),
+        bankAccount: wallet.bankAccount || seedWallet.bankAccount,
+        ledger: combined,
+      };
+    } else if (seedWallet?.ledger?.length) {
+      const seenTxIds = new Set(normalizedLedger.map((tx) => tx.id));
+      const missingSeedTx = seedWallet.ledger.filter((tx) => !seenTxIds.has(tx.id));
+      if (missingSeedTx.length > 0) {
+        const combined = sortLedgerDesc([...normalizedLedger, ...structuredClone(missingSeedTx)]);
+        mergedWallets[id] = {
+          ...wallet,
+          ...(seedWallet.walletSeedVersion ? { walletSeedVersion: seedWallet.walletSeedVersion } : {}),
+          bankAccount: wallet.bankAccount || seedWallet.bankAccount,
+          ledger: combined,
+        };
+      } else {
+        mergedWallets[id] = {
+          ...wallet,
+          ...(seedWallet.walletSeedVersion ? { walletSeedVersion: seedWallet.walletSeedVersion } : {}),
+          ledger: normalizedLedger,
+        };
+      }
+    } else {
+      mergedWallets[id] = { ...wallet, ledger: normalizedLedger };
+    }
+  }
+  for (const [id, seedWallet] of Object.entries(defaultWallets)) {
+    if (!mergedWallets[id]) {
+      mergedWallets[id] = structuredClone(seedWallet);
+    }
+  }
+
+  // Symmetric escrowTransactions reconciliation (append missing defaults at end so index 0 stays untouched)
+  const existingEscrows = state.escrowTransactions || [];
+  const seenEscrowIds = new Set(existingEscrows.map((e) => e.id));
+  const missingEscrows = defaultEscrowTransactions.filter((e) => !seenEscrowIds.has(e.id));
+  const reconciledEscrows = state.escrowTransactions
+    ? [...existingEscrows, ...structuredClone(missingEscrows)]
+    : structuredClone(defaultEscrowTransactions);
+
+  // Symmetric fourWeekCourses reconciliation
+  const seedCourseMap = new Map(canonicalFourWeekCourses.map((c) => [c.id, c]));
+  const existingCourses = Array.isArray(state.fourWeekCourses) ? state.fourWeekCourses : [];
+  const upgradedCourses = existingCourses
+    .filter((c) => c.id !== 'course-4w-math-sample' || !seedCourseMap.has('course-4w-ielts-active'))
+    .map((c) => {
+      const seedCourse = seedCourseMap.get(c.id);
+      if (!seedCourse) return c;
+      if (!c.classPostId && seedCourse.classPostId) return structuredClone(seedCourse);
+      return c;
+    });
+  const seenCourseIds = new Set(upgradedCourses.map((c) => c.id));
+  const missingCourses = canonicalFourWeekCourses.filter((c) => !seenCourseIds.has(c.id));
+  const reconciledCourses = existingCourses.length
+    ? [...upgradedCourses, ...structuredClone(missingCourses)]
+    : structuredClone(canonicalFourWeekCourses);
+
+  // Symmetric tutorOfferings reconciliation
+  const existingOfferings = Array.isArray(state.tutorOfferings) ? state.tutorOfferings : [];
+  const seenOfferingIds = new Set(existingOfferings.map((o) => o.id));
+  const missingOfferings = canonicalTutorOfferings.filter((o) => !seenOfferingIds.has(o.id));
+  const reconciledOfferings = existingOfferings.length
+    ? [...existingOfferings, ...structuredClone(missingOfferings)]
+    : structuredClone(canonicalTutorOfferings);
+
   // Saved availability predates newly reconciled history in older demo state.
   // Keep the free portions; occupied time must never remain bookable/rendered as free.
   return applyApprovedDemoCleanup({
@@ -557,18 +460,13 @@ function reconcileLessonSeed(state) {
     },
     auditLogs: state.auditLogs || structuredClone(defaultAuditLogs),
     notifications: state.notifications || structuredClone(defaultNotifications),
-    wallets: Object.fromEntries(Object.entries(state.wallets || structuredClone(defaultWallets))
-      .map(([id, wallet]) => [id, { ...wallet, ledger: (wallet.ledger || []).map(tx =>
-        tx.type === 'payout_hold' && tx.status === 'pending'
-          ? { ...tx, type: 'wallet_withdrawal', status: 'completed',
-            description: 'Ghi nhận lệnh rút DEMO cũ theo cơ chế tự phục vụ; không chuyển khoản thật.' }
-          : tx) }])),
-    escrowTransactions: state.escrowTransactions || structuredClone(defaultEscrowTransactions),
+    wallets: mergedWallets,
+    escrowTransactions: reconciledEscrows,
     // Previously saved DEMO posts waiting for obsolete pre-moderation become visible immediately.
     // Preserve Admin-hidden ('rejected') posts and explicit closed statuses.
-    classPosts: (state.classPosts || structuredClone(defaultClassPosts)).map(post => (
+    classPosts: (state.classPosts || structuredClone(defaultClassPosts)).map((post) =>
       post.moderationStatus === 'pending' ? { ...post, moderationStatus: 'approved' } : post
-    )),
+    ),
     proposals: state.proposals || structuredClone(defaultProposals),
     chatThreads: state.chatThreads || structuredClone(defaultChatThreads),
     messages: state.messages || structuredClone(defaultMessages),
@@ -576,10 +474,19 @@ function reconcileLessonSeed(state) {
     twoWayReviews: state.twoWayReviews || structuredClone(defaultTwoWayReviews),
     // Old pending DEMO records were blocked only by the obsolete Admin-approval UI.
     // They already debited available balance at creation. Migrate status only, never debit twice.
-    payoutRequests: (state.payoutRequests || structuredClone(defaultPayoutRequests)).map(p => p.status === 'pending'
-      ? { ...p, status: 'completed', transferMode: 'demo_simulation', processedAt: p.processedAt || p.requestedAt,
-        adminNote: 'Chuyển đổi luồng rút DEMO tự phục vụ; không có chuyển khoản ngân hàng thật.' }
-      : p),
+    payoutRequests: (state.payoutRequests || structuredClone(defaultPayoutRequests)).map((p) =>
+      p.status === 'pending'
+        ? {
+            ...p,
+            status: 'completed',
+            transferMode: 'demo_simulation',
+            processedAt: p.processedAt || p.requestedAt,
+            adminNote: 'Chuyển đổi luồng rút DEMO tự phục vụ; không có chuyển khoản ngân hàng thật.',
+          }
+        : p
+    ),
+    fourWeekCourses: reconciledCourses,
+    tutorOfferings: reconciledOfferings,
   });
 }
 export function restoreDemoState(storage, now = new Date()) {
@@ -635,14 +542,142 @@ export function updateLearnerRequest(state, accountId, id, patch) {
     return next;
   }) };
 }
-export function decideRequest(state, id, status, tutorId) {
+function attachFourWeekCourseRecord(nextState, { courseId, requestId = null, classPostId = null, entity = {}, createdLessons = [], connectedAt = null }) {
+  if (!nextState) return nextState;
+  const binding = buildFourWeekBinding(entity, { connectedAt, completedCount: 0, fallbackProposals: createdLessons });
+  const createdIdSet = new Set(createdLessons.map((l) => l.id));
+  const tutorId = entity.tutorId || CANONICAL_TUTOR_ID;
+  const tutorProfile = profileForTutor(nextState, tutorId);
+  const updatedRequests = requestId
+    ? (nextState.requests || []).map((r) => (r.id === requestId ? { ...r, ...binding } : r))
+    : nextState.requests;
+  const updatedPosts = classPostId
+    ? (nextState.classPosts || []).map((p) => (p.id === classPostId ? { ...p, ...binding } : p))
+    : nextState.classPosts;
+  const updatedLessonsBase = createdIdSet.size
+    ? (nextState.lessons || []).map((l) =>
+        createdIdSet.has(l.id)
+          ? {
+              ...l,
+              courseId,
+              classPostId: classPostId || l.classPostId || null,
+              durationWeeks: binding.durationWeeks,
+              sessionsPerWeek: binding.sessionsPerWeek,
+              totalSessions: binding.totalSessions,
+              weeklySlots: binding.weeklySlots,
+            }
+          : l
+      )
+    : nextState.lessons || [];
+  const existingCourses = nextState.fourWeekCourses || [];
+  const shouldAddCourse = binding.totalSessions > 0 && connectedAt && !existingCourses.some((c) => c.id === courseId);
+  const title = entity.subject || entity.title || 'Khóa học 4 tuần';
+  const subject = entity.subject || '';
+  const grade = entity.grade || entity.levels?.[0] || '';
+  const tutorName = entity.tutorName || tutorProfile?.name || '';
+  const learnerName = entity.learnerName || entity.learner || '';
+  const fee = entity.sessionFee;
+  const format = entity.format || entity.formats?.[0] || 'Tại nhà';
+  const area = entity.area || entity.districtLabel || entity.location || 'TP.HCM';
+  const generatedLessons = shouldAddCourse
+    ? generateFourWeekCourseLessons({
+        courseId,
+        title,
+        subject,
+        grade,
+        tutorId,
+        tutorName,
+        learnerId: entity.learnerId || null,
+        learnerName,
+        fee: fee ?? 0,
+        connectedAt,
+        weeklySlots: binding.weeklySlots,
+        completedCount: 0,
+        ongoingIndex: null,
+        format,
+        area,
+      }).map((l) => ({
+        ...l,
+        requestId,
+        classPostId,
+        sessionFee: fee,
+      }))
+    : [];
+
+  // Push missing 4-week schedule slots into state.lessons when connected via request acceptance
+  let nextLessons = updatedLessonsBase;
+  if (shouldAddCourse && generatedLessons.length && !entity.offerId) {
+    const existingSlotKeys = new Set(
+      updatedLessonsBase
+        .filter((l) => l.status !== 'cancelled')
+        .map((l) => `${l.tutorId}:${l.date}:${l.start}`)
+    );
+    const extraLessons = generatedLessons.filter(
+      (l) => !existingSlotKeys.has(`${l.tutorId}:${l.date}:${l.start}`)
+    );
+    if (extraLessons.length) {
+      nextLessons = [...updatedLessonsBase, ...extraLessons];
+    }
+  }
+
+  const nextCourses = shouldAddCourse
+    ? [
+        ...existingCourses,
+        {
+          id: courseId,
+          requestId,
+          classPostId,
+          title,
+          subject,
+          grade,
+          tutorId,
+          tutorAccountId: accountForTutor(nextState, tutorId),
+          tutorName,
+          learnerId: entity.learnerId || null,
+          learnerName,
+          fee: fee ?? entity.fee ?? entity.budgetAmount ?? null,
+          format,
+          area,
+          ...binding,
+          lessons: generatedLessons,
+        },
+      ]
+    : existingCourses;
+  return {
+    ...nextState,
+    requests: updatedRequests,
+    classPosts: updatedPosts,
+    lessons: nextLessons,
+    fourWeekCourses: nextCourses,
+  };
+}
+export function decideRequest(state, id, status, tutorId, now = new Date()) {
   const request = state.requests.find((r) => r.id === id && r.tutorId === tutorId);
   if (!request || request.status !== 'pending') return { error: 'Yêu cầu này không còn chờ phản hồi hoặc không thuộc gia sư.' };
-  if (status === 'accepted') return acceptanceResult(state, id);
+  if (status === 'accepted') {
+    const result = acceptanceResult(state, id);
+    if (!result || result.error || !result.state) return result;
+    const prevLessonIds = new Set((state.lessons || []).map((l) => l.id));
+    const createdLessons = (result.state.lessons || []).filter((l) => !prevLessonIds.has(l.id));
+    const acceptedReq = (result.state.requests || []).find((r) => r.id === id) || request;
+    const connectedAt = acceptedReq.connectedAt || localDateKey(now);
+    return {
+      ...result,
+      state: attachFourWeekCourseRecord(result.state, {
+        courseId: `course-${id}`,
+        requestId: id,
+        classPostId: acceptedReq.classPostId || null,
+        entity: acceptedReq,
+        createdLessons,
+        connectedAt,
+      }),
+    };
+  }
   if (status !== 'rejected') return { error: 'Trạng thái không hợp lệ.' };
   return { state: { ...state, requests: state.requests.map((r) => r.id === id ? { ...r, status } : r) } };
 }
-export const canCompleteLesson = (lesson) => ['confirmed', 'upcoming'].includes(lesson?.status);
+export const respondMatchRequest = decideRequest;
+export const canCompleteLesson = (lesson) => ['confirmed', 'upcoming', 'ongoing'].includes(lesson?.status);
 export function completeDomainLesson(state, tutorId, id) {
   const lesson = state.lessons.find(l => l.id === id && l.tutorId === tutorId && canCompleteLesson(l));
   if (!lesson) return state;
@@ -1274,10 +1309,13 @@ export function createClassPost(state, learnerUser, postData) {
   if (!state || learnerUser?.role !== 'learner' || !postData?.subject) return { error: 'Dữ liệu bài đăng lớp học không hợp lệ.' };
   const postId = `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const nowIso = new Date().toISOString();
+  const fourWeek = buildFourWeekBinding(postData, { fallbackProposals: postData.proposals || [] });
   const newPost = {
     id: postId,
     learnerId: learnerUser.id,
     learnerName: learnerUser.fullName || 'Học viên',
+    learnerInitials: postData.learnerInitials || deriveInitialsLocal(learnerUser.fullName || 'Học viên'),
+    districtLabel: postData.districtLabel || postData.location || '',
     subject: postData.subject,
     grade: postData.grade || '',
     format: postData.format || 'offline',
@@ -1291,6 +1329,7 @@ export function createClassPost(state, learnerUser, postData) {
     trialLessonRequested: Boolean(postData.trialLessonRequested),
     learningGoal: postData.learningGoal || '',
     proposals: structuredClone(postData.proposals || []),
+    ...fourWeek,
     status: 'open',
     // No pre-publication Admin approval: new classes are visible immediately.
     moderationStatus: 'approved',
@@ -1380,9 +1419,21 @@ export function selectTutorProposal(state, learnerId, proposalId) {
   const user = state.users.find(u => u.id === learnerId) || { id: learnerId, fullName: post.learnerName, role: 'learner' };
   const conversation = openDomainConversation(state, { ...user, role: 'learner' }, proposal.tutorId, post.id);
   if (conversation.error) return conversation;
+  const selectedBinding = buildFourWeekBinding({
+    ...post,
+    ...proposal,
+    weeklySlots: proposal.weeklySlots?.length ? proposal.weeklySlots : post.weeklySlots,
+  });
   return { threadId: conversation.threadId, state: { ...conversation.state,
     proposals: state.proposals.map(p => p.classPostId === post.id ? { ...p, status: p.id === proposalId ? 'selected' : p.status } : p),
-    classPosts: state.classPosts.map(p => p.id === post.id ? { ...p, status: 'awaiting_deposit', selectedProposalId: proposalId } : p),
+    classPosts: state.classPosts.map(p => p.id === post.id
+      ? {
+          ...p,
+          status: 'awaiting_deposit',
+          selectedProposalId: proposalId,
+          ...(selectedBinding.totalSessions > 0 ? selectedBinding : { durationWeeks: p.durationWeeks || 4 }),
+        }
+      : p),
   } };
 }
 
@@ -1473,8 +1524,31 @@ export function sendInChatOffer(state, threadId, tutorUser, offerData) {
   };
 }
 
-export function respondInChatOffer(state, messageId, decision, learnerUser, selection, now) {
-  return acceptDomainOffer(state, messageId, decision, learnerUser, selection, now).state || state;
+export function respondInChatOffer(state, messageId, decision, learnerUser, selection, now = new Date()) {
+  const res = acceptDomainOffer(state, messageId, decision, learnerUser, selection, now);
+  if (!res?.state) return state;
+  if (decision !== 'accepted' || !res.requestId) return res.state;
+  const acceptedReq = (res.state.requests || []).find((r) => r.id === res.requestId);
+  if (!acceptedReq) return res.state;
+  const matchedPost = acceptedReq.classPostId
+    ? (res.state.classPosts || []).find((p) => p.id === acceptedReq.classPostId)
+    : null;
+  const createdLessons = (res.state.lessons || []).filter((l) => (res.lessonIds || []).includes(l.id));
+  const effectiveNow = Number.isFinite(now?.getTime?.()) ? now : new Date();
+  const connectedAt = localDateKey(effectiveNow);
+  const mergedEntity = {
+    ...matchedPost,
+    ...acceptedReq,
+    weeklySlots: acceptedReq.weeklySlots?.length ? acceptedReq.weeklySlots : matchedPost?.weeklySlots,
+  };
+  return attachFourWeekCourseRecord(res.state, {
+    courseId: `course-${res.requestId}`,
+    requestId: res.requestId,
+    classPostId: acceptedReq.classPostId || null,
+    entity: mergedEntity,
+    createdLessons,
+    connectedAt,
+  });
 }
 
 // Safety Shield
@@ -1584,5 +1658,162 @@ export function submitTutorReviewOfLearner(state, { lessonId, tutorId, learnerId
   return {
     ...state,
     twoWayReviews: [newReview, ...(state.twoWayReviews || [])],
+  };
+}
+
+export function selectClassFourWeekSummary(entity = {}, connectedAt = null) {
+  const effectiveConnectedAt = connectedAt || entity?.connectedAt || null;
+  const binding = buildFourWeekBinding(entity, { connectedAt: effectiveConnectedAt });
+  const totalSessions = Number(entity?.totalSessions || binding.totalSessions || 0);
+  const completedSessions = Number.isFinite(entity?.completedSessions) ? entity.completedSessions : 0;
+  return {
+    durationWeeks: 4,
+    sessionsPerWeek: Number(entity?.sessionsPerWeek || binding.sessionsPerWeek || 0),
+    totalSessions,
+    weeklySlots: binding.weeklySlots,
+    connectedAt: binding.connectedAt || entity?.connectedAt || null,
+    connectedDayLabel: binding.connectedDayLabel || entity?.connectedDayLabel || null,
+    firstSessionDate: binding.firstSessionDate || entity?.firstSessionDate || null,
+    firstSessionDayLabel: binding.firstSessionDayLabel || entity?.firstSessionDayLabel || null,
+    lastSessionDate: binding.lastSessionDate || entity?.lastSessionDate || null,
+    completedSessions,
+    courseStatus: entity?.courseStatus || resolveFourWeekCourseStatus(completedSessions, totalSessions),
+  };
+}
+
+export function selectFourWeekCourses(state, { tutorId, learnerId } = {}) {
+  const baseCourses = state?.fourWeekCourses || canonicalFourWeekCourses;
+  const liveLessons = state?.lessons || [];
+  return baseCourses
+    .filter((course) => {
+      if (tutorId && course.tutorId !== tutorId && course.tutorAccountId !== tutorId) return false;
+      if (learnerId && course.learnerId !== learnerId) return false;
+      return true;
+    })
+    .map((course) => {
+      const courseLessons = Array.isArray(course.lessons) ? course.lessons : [];
+      const matchingLiveLessons = liveLessons.filter(
+        (l) => l.courseId === course.id
+      );
+      const totalSessions = Number(course.totalSessions || courseLessons.length || 0);
+      const completedInSeed = courseLessons.filter((l) => l.status === 'completed').length;
+      const completedLive = matchingLiveLessons.filter((l) => l.status === 'completed').length;
+      const completedSessions = Math.min(
+        totalSessions,
+        Math.max(Number(course.completedSessions || 0), completedInSeed, completedLive)
+      );
+      const courseStatus = resolveFourWeekCourseStatus(completedSessions, totalSessions);
+      const normalizedLessons = completedLive > completedInSeed && courseLessons.length
+        ? courseLessons.map((lesson, idx) =>
+            idx < completedLive && lesson.status !== 'completed'
+              ? { ...lesson, status: 'completed' }
+              : lesson
+          )
+        : courseLessons;
+      return {
+        ...course,
+        durationWeeks: 4,
+        totalSessions,
+        completedSessions,
+        courseStatus,
+        progressPercent: totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0,
+        lessons: normalizedLessons,
+      };
+    });
+}
+
+// Unified Tutor Offerings (connected across TutorPostClass -> TutorClasses -> LearnerSearch)
+export function createDomainOffering(state, actor, payload = {}) {
+  if (!state || !actor || actor.role !== 'tutor') {
+    return { error: 'Đăng nhập tài khoản gia sư để tạo lớp mở mới.' };
+  }
+  const profile = profileForTutor(state, actor.id);
+  const tutorId = profile?.id || actor.tutorProfileId || CANONICAL_TUTOR_ID;
+  const tutorAccountId = accountForTutor(state, tutorId) || actor.id;
+  const slots = Array.isArray(payload.schedule?.slots)
+    ? payload.schedule.slots.map((slot) =>
+        normalizeSlotEntry({
+          weekday: slot.weekday,
+          startsAt: slot.startsAt,
+          duration: payload.sessionMinutes || 45,
+        })
+      )
+    : Array.isArray(payload.weeklySlots)
+      ? payload.weeklySlots.map(normalizeSlotEntry)
+      : [];
+  const durationWeeks = 4;
+  const sessionsPerWeek = slots.length || 2;
+  const totalSessions = durationWeeks * sessionsPerWeek;
+  const fee = Number(payload.feePerSessionMinor ?? payload.price ?? profile?.price ?? 200000);
+  if (!Number.isFinite(fee) || fee <= 0) return { error: 'Học phí lớp mở phải là số dương.' };
+  const subjectName = payload.subjectName || payload.subject || 'Toán';
+  const formats = Array.isArray(payload.teachingFormats)
+    ? payload.teachingFormats.map((f) => (f === 'online' || f === 'ONLINE' ? 'Online' : 'Tại nhà'))
+    : Array.isArray(payload.formats) && payload.formats.length
+      ? payload.formats
+      : ['Online'];
+  const id = `cls-offering-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const offering = {
+    id,
+    tutorId,
+    tutorAccountId,
+    accountId: tutorAccountId,
+    name: actor.fullName || profile?.name || 'Gia sư',
+    initials: deriveInitialsLocal(actor.fullName || profile?.name || 'GS'),
+    avatarTone: profile?.avatarTone || 'coral',
+    image: profile?.image || `/learner-demo/${tutorId}.jpg`,
+    university: profile?.university || 'Đại học',
+    title: payload.title?.trim() || `${subjectName} · Khóa 4 tuần`,
+    classTitle: payload.title?.trim() || `${subjectName} · Khóa 4 tuần`,
+    subject: subjectName,
+    subjects: [subjectName],
+    level: payload.level || profile?.levels?.[0] || 'THCS & THPT',
+    levels: Array.isArray(payload.levels) && payload.levels.length ? payload.levels : profile?.levels || ['THCS', 'THPT'],
+    scheduleSummary: slots.length
+      ? `${slots.map((s) => `${s.dayLabel} (${s.timeRange})`).join(' · ')} · ${payload.sessionMinutes || 45} phút/buổi`
+      : 'Theo lịch khóa 4 tuần',
+    durationWeeks,
+    sessionsPerWeek,
+    totalSessions,
+    weeklySlots: slots,
+    sessionMinutes: Number(payload.sessionMinutes) || 45,
+    availability: profile?.availability || ['Buổi tối'],
+    format: formats[0],
+    formats,
+    location: payload.location || profile?.location || 'TP.HCM',
+    price: fee,
+    feePerSessionMinor: String(fee),
+    rating: profile?.rating ?? 4.9,
+    reviews: profile?.reviews ?? 1,
+    featured: false,
+    verified: Boolean(profile?.verified),
+    published: payload.published !== false,
+    moderationStatus: 'approved',
+    intro: payload.description?.trim() || 'Khóa học 4 tuần bám sát mục tiêu học viên.',
+    description: payload.description?.trim() || 'Khóa học 4 tuần bám sát mục tiêu học viên.',
+    createdAt: new Date().toISOString(),
+  };
+  return {
+    ok: true,
+    offeringId: id,
+    state: {
+      ...state,
+      tutorOfferings: [offering, ...(state.tutorOfferings || [])],
+    },
+  };
+}
+
+export function deleteDomainOffering(state, actor, id) {
+  if (!state || !actor || actor.role !== 'tutor' || !id) return { error: 'Không thể lưu trữ lớp này.' };
+  const target = (state.tutorOfferings || []).find((o) => o.id === id);
+  if (!target || (target.tutorAccountId !== actor.id && target.accountId !== actor.id && target.tutorId !== actor.tutorProfileId)) {
+    return { error: 'Bạn chỉ có thể lưu trữ lớp do chính bạn tạo.' };
+  }
+  return {
+    ok: true,
+    state: {
+      ...state,
+      tutorOfferings: (state.tutorOfferings || []).filter((o) => o.id !== id),
+    },
   };
 }

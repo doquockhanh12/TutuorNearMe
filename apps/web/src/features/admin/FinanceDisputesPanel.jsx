@@ -33,19 +33,26 @@ export default function FinanceDisputesPanel({ onResolved }) {
 
   const resolve = async e => {
     e.preventDefault();
-    if (inFlight.current) return;
+    if (inFlight.current || !selected) return;
+    const trimmedReason = reason.trim();
+    if (trimmedReason.length < 10 || trimmedReason.length > 2000) {
+      setError('Lý do quyết định tài chính phải từ 10 đến 2.000 ký tự.');
+      return;
+    }
     inFlight.current = true;
     setBusy(true);
     setError('');
-    const key = JSON.stringify([selected.id, outcome, reason]);
+    const key = JSON.stringify([selected.id, outcome, trimmedReason]);
     if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
     try {
       const r = await apiClient(`/api/admin/finance/disputes/${selected.id}/resolve`, {
         method: 'POST',
-        body: { operationId: operation.current.id, outcome, reason },
+        body: { operationId: operation.current.id, outcome, reason: trimmedReason },
       });
-      if (!r.ok) setError(financialError(r));
-      else {
+      if (!r.ok) {
+        setError(financialError(r));
+        if (r.status > 0 && r.status < 500) operation.current = null;
+      } else {
         operation.current = null;
         setSelected(null);
         setVersion(v => v + 1);
@@ -87,21 +94,27 @@ export default function FinanceDisputesPanel({ onResolved }) {
         <p role="status" className="finance-disputes__loading">Đang tải tranh chấp…</p>
       ) : (
         <div className="finance-disputes-list">
-          {rows.data.map(d => (
+          {(Array.isArray(rows.data) ? rows.data : []).map(d => (
             <article key={d.id} className="finance-dispute-card">
               <div className="finance-dispute-card__info">
                 <strong>Mã: {d.id}</strong>
+                {d.lesson_id && (
+                  <span className="finance-dispute-card__meta">Buổi học: {d.lesson_id}</span>
+                )}
+                {d.created_at && Number.isFinite(Date.parse(d.created_at)) && (
+                  <span className="finance-dispute-card__meta">Mở lúc: {new Date(d.created_at).toLocaleString('vi-VN')}</span>
+                )}
                 <span className="finance-dispute-card__reason">{d.reason}</span>
                 <span className={`finance-dispute-tag finance-dispute-tag--${d.status}`}>
                   {d.status === 'open' ? 'Đang chờ giải quyết' : d.status === 'release' ? 'Đã giải ngân' : d.status === 'refund' ? 'Đã hoàn tiền' : d.status}
                 </span>
               </div>
-              <Button size="xs" variant="secondary" onClick={() => { setSelected(d); setReason(''); }}>
+              <Button size="xs" variant="secondary" onClick={() => { setSelected(d); setReason(''); setError(''); }}>
                 Xem bằng chứng và xử lý
               </Button>
             </article>
           ))}
-          {!rows.data.length && (
+          {(!Array.isArray(rows.data) || !rows.data.length) && (
             <div className="admin-empty-wrap" style={{ padding: '24px 0' }}>
               <TNMIcon name="empty_wallet" size={44} />
               <p>Chưa có tranh chấp phù hợp.</p>
@@ -110,7 +123,7 @@ export default function FinanceDisputesPanel({ onResolved }) {
           <div className="finance-disputes-pagination">
             <Button size="xs" variant="secondary" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Trang trước</Button>
             <span>Trang {page}</span>
-            <Button size="xs" variant="secondary" disabled={!rows.meta.hasMore} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
+            <Button size="xs" variant="secondary" disabled={!rows.meta?.hasMore} onClick={() => setPage(p => p + 1)}>Trang sau</Button>
           </div>
         </div>
       )}
@@ -140,7 +153,7 @@ export default function FinanceDisputesPanel({ onResolved }) {
                 />
               </label>
               <div className="finance-dispute-actions">
-                <Button type="submit" variant="primary" disabled={busy || reason.trim().length < 10}>
+                <Button type="submit" variant="primary" disabled={busy || reason.trim().length < 10 || reason.trim().length > 2000}>
                   {busy ? 'Đang lưu…' : 'Xác nhận quyết định tài chính'}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => setSelected(null)}>

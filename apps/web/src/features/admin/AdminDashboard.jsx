@@ -119,8 +119,8 @@ function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search
                       </div>
                     </div>
                   </td>
-                  <td title={item.subjects?.join(', ') || item.subject || 'Toán học'}>
-                    <span className="admin-cell-truncate">{item.subjects?.join(', ') || item.subject || 'Toán học'}</span>
+                  <td title={item.subjects?.join(', ') || item.subject || 'Chưa chọn'}>
+                    <span className="admin-cell-truncate">{item.subjects?.join(', ') || item.subject || 'Chưa chọn'}</span>
                   </td>
                   <td>
                     <span className="admin-cell-truncate">{formatAdminDate(item.submissionDate || item.submitted, 'Hôm nay')}</span>

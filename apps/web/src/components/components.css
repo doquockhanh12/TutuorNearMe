@@ -24,7 +24,7 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--coral-500) 0%, var(--indigo-600) 100%);
+  background: #f26457;
   color: #ffffff;
   font-family: var(--font-display);
   font-size: 0.82rem;
@@ -96,7 +96,13 @@
   font-weight: 700;
   white-space: nowrap;
   border: 1px solid transparent;
-  transition: transform var(--motion-fast);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: transform 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.badge:hover {
+  transform: translateY(-1px) scale(1.02);
 }
 
 .badge__dot {
@@ -176,17 +182,17 @@
     background var(--motion-fast),
     border-color var(--motion-fast),
     color var(--motion-fast),
-    box-shadow var(--motion-fast),
-    transform var(--motion-fast);
+    box-shadow 220ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 220ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .button:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.015);
   box-shadow: var(--shadow-sm);
 }
 
 .button:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.985);
   box-shadow: var(--shadow-tactile-press);
 }
 
@@ -198,14 +204,14 @@
 }
 
 .button--primary {
-  background: var(--color-brand);
+  background: var(--brand-primary);
   color: #ffffff;
   border-color: transparent;
 }
 
 .button--primary:hover {
-  background: var(--color-brand-dark);
-  box-shadow: var(--shadow-indigo-glow);
+  background: var(--brand-primary-hover);
+  box-shadow: var(--shadow-3d-button, 0 6px 18px -2px rgba(224, 72, 58, 0.40));
 }
 
 .button--coral {
@@ -216,7 +222,7 @@
 
 .button--coral:hover {
   background: var(--coral-600);
-  box-shadow: var(--shadow-coral-glow);
+  box-shadow: var(--shadow-3d-button-coral, 0 6px 18px -2px rgba(224, 72, 58, 0.45));
 }
 
 .button--secondary {
@@ -228,7 +234,7 @@
 .button--secondary:hover {
   border-color: var(--color-brand);
   color: var(--color-brand);
-  background: var(--surface-light-blue);
+  background: var(--brand-primary-light, #fff0ed);
 }
 
 .button--quiet {
@@ -626,11 +632,121 @@
   }
 }
 
+/* =====================================================================
+ * Shared Clean 2D Cards
+ * ===================================================================== */
+.card {
+  position: relative;
+  background: var(--surface-card, #ffffff);
+  border: var(--border-card, 1px solid #f2dcd6);
+  border-radius: var(--radius-lg, 18px);
+  box-shadow: var(--shadow-card, 0 4px 16px rgba(24, 33, 59, 0.05));
+  transition: transform 200ms ease,
+              box-shadow 200ms ease,
+              border-color 200ms ease;
+}
+
+.card:not(.weekly-timeline):not(.form-container):not(.form-card):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(24, 33, 59, 0.1);
+  border-color: rgba(216, 61, 46, 0.28);
+}
+
+.card:not(.weekly-timeline):not(.form-container):not(.form-card):active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+/* =====================================================================
+ * Modals, Dialogs & Drawers Entrance
+ * ===================================================================== */
+[role="dialog"]:not(.learner-schedule-modal-dialog) {
+  animation: tnm-modal-pop 280ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  transform-origin: center center;
+}
+
+.dialog-backdrop,
+.modal-backdrop,
+.workspace-scrim {
+  animation: tnm-fade-in 220ms ease-out forwards;
+}
+
+/* =====================================================================
+ * Tabs & Filter Pills
+ * ===================================================================== */
+.filter-pill,
+.tab-pill,
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default-color);
+  background: var(--surface-white);
+  color: var(--text-secondary);
+  font-size: var(--text-compact);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              background 200ms ease,
+              color 200ms ease,
+              border-color 200ms ease;
+}
+
+.filter-pill:hover,
+.tab-pill:hover,
+.category-pill:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-sm);
+  color: var(--brand-primary);
+  border-color: rgba(224, 72, 58, 0.3);
+  background: var(--brand-primary-light, #fff0ed);
+}
+
+.filter-pill:active,
+.tab-pill:active,
+.category-pill:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: var(--shadow-tactile-press);
+}
+
+.filter-pill.is-active,
+.tab-pill.is-active,
+.category-pill.is-active {
+  background: var(--brand-primary);
+  color: #ffffff;
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-coral-glow, var(--brand-primary-glow));
+}
+
+.filter-pill.is-active:hover,
+.tab-pill.is-active:hover,
+.category-pill.is-active:hover {
+  background: var(--brand-primary-deep, var(--brand-primary-hover));
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* Neutral 3D badge for unverified/demo profiles */
+.coral-badge-3d--neutral {
+  background: var(--status-neutral-bg, #f1f5f9) !important;
+  border: 1px solid var(--status-neutral-border, #cbd5e1) !important;
+  color: var(--status-neutral, #64748b) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .button, .icon-button, .sidebar-item, .brand__mark, .badge {
+  .button, .icon-button, .sidebar-item, .brand__mark, .badge, .card, [role="dialog"], .filter-pill, .tab-pill, .category-pill, .workspace-scrim {
     transition: none !important;
     transform: none !important;
+    animation: none !important;
   }
+  .card:not(.weekly-timeline):not(.form-container):not(.form-card):hover,
+  .card:not(.weekly-timeline):not(.form-container):not(.form-card):active,
+  .button:hover, .button:active,
+  .filter-pill:hover, .filter-pill:active,
   .sidebar-item:hover {
     transform: none !important;
   }

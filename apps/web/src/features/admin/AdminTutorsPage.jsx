@@ -14,6 +14,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import AdminBlindMediaPanel from './AdminBlindMediaPanel.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AdminSuspensionConfirmation from './AdminSuspensionConfirmation.jsx';
@@ -50,7 +51,65 @@ export function formatAdminDate(dateStr, fallback = 'Chưa xác định') {
 
 const TABS = ['Tất cả', 'Chờ duyệt', 'Đã xác minh', 'Cần bổ sung', 'Tạm khóa'];
 
-export default function AdminTutorsPage() { return isApiMode() ? <AdminApiWorkspace kind="tutors" /> : <AdminTutorsPageDemo />; }
+export default function AdminTutorsPage() {
+  return isApiMode() ? <AdminTutorsApiWorkspace /> : <AdminTutorsPageDemo />;
+}
+
+function AdminTutorsApiWorkspace() {
+  const [section, setSection] = useState('credentials');
+
+  return (
+    <AdminShell title="Gia sư & Kiểm duyệt nội dung">
+      <div className="admin-page-head">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div className="admin-header-icon-box">
+            <TNMIcon name="tutor_profile" size={32} />
+          </div>
+          <div>
+            <h1>Gia sư & Hàng chờ kiểm duyệt ẩn danh</h1>
+            <p>
+              Kiểm duyệt chứng chỉ và video giới thiệu theo lease 15 phút ẩn danh tính, tách biệt với danh sách gia sư và xác thực thật giả.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="admin-tabs" role="tablist" aria-label="Phân khu quản lý gia sư">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'credentials'}
+          className={`admin-tab ${section === 'credentials' ? 'is-active' : ''}`}
+          onClick={() => setSection('credentials')}
+        >
+          Hàng chờ chứng chỉ (Blind)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'videos'}
+          className={`admin-tab ${section === 'videos' ? 'is-active' : ''}`}
+          onClick={() => setSection('videos')}
+        >
+          Hàng chờ video (Blind)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'directory'}
+          className={`admin-tab ${section === 'directory' ? 'is-active' : ''}`}
+          onClick={() => setSection('directory')}
+        >
+          Danh sách gia sư
+        </button>
+      </div>
+
+      {section === 'credentials' && <AdminBlindMediaPanel kind="credentials" />}
+      {section === 'videos' && <AdminBlindMediaPanel kind="videos" />}
+      {section === 'directory' && <AdminApiWorkspace kind="tutors" embedded />}
+    </AdminShell>
+  );
+}
 function AdminTutorsPageDemo() {
   const { tutors, approveTutor, rejectTutor, setTutorSuspension } = useAdminTutors();
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthFrame from './AuthFrame.jsx';
 import { apiClient } from '../../api/client.js';
@@ -10,6 +10,10 @@ const JWT_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 
 export default function ResetPasswordPage() {
   const [tokenHash] = useState(() => new URLSearchParams(window.location.search).get('token_hash') || '');
+  const [flowId] = useState(() => new URLSearchParams(window.location.search).get('flow') || '');
+  const [code] = useState(() => new URLSearchParams(window.location.search).get('code') || '');
+  const [otp, setOtp] = useState('');
+  const operationId = useRef(crypto.randomUUID());
   const [recoveryAccessToken] = useState(() => {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const token = fragment.get('access_token') || '';
@@ -27,7 +31,10 @@ export default function ResetPasswordPage() {
     window.history.replaceState(window.history.state, '', window.location.pathname);
   }, []);
 
-  const validToken = TOKEN_HASH_PATTERN.test(tokenHash) || Boolean(recoveryAccessToken);
+  const validFlow = /^[a-f0-9-]{36}$/i.test(flowId);
+  const phoneRecovery = validFlow && !tokenHash && !recoveryAccessToken && !code;
+  const validToken = validFlow && (TOKEN_HASH_PATTERN.test(tokenHash) || Boolean(recoveryAccessToken) || Boolean(code) || phoneRecovery);
+
   const submit = async (event) => {
     event.preventDefault();
     if (busy || submitted || !validToken) return;
@@ -45,10 +52,23 @@ export default function ResetPasswordPage() {
     try {
       const result = await apiClient('/api/auth/password/reset', {
         method: 'POST',
-        body: { ...(TOKEN_HASH_PATTERN.test(tokenHash) ? { tokenHash } : { recoveryAccessToken }), newPassword: password },
+        body: {
+          flowId,
+          operationId: operationId.current,
+          ...(TOKEN_HASH_PATTERN.test(tokenHash)
+            ? { tokenHash }
+            : recoveryAccessToken
+              ? { recoveryAccessToken }
+              : code
+                ? { code }
+                : { otp }),
+          newPassword: password,
+        },
       });
       if (!result.ok) {
         setError(authErrorMessage(result, 'reset'));
+        // A definitive rejection did not consume a successful reset; uncertain delivery/commit outcomes stay locked.
+        if ([400, 401, 403, 422, 429].includes(result.status)) setSubmitted(false);
         return;
       }
       setPassword('');
@@ -73,7 +93,7 @@ export default function ResetPasswordPage() {
 
         {complete ? (
           <div className="auth-form">
-            <p role="status">Mật khẩu đã được cập nhật. Hãy đăng nhập bằng mật khẩu mới.</p>
+            <p className="auth-message auth-message--info" role="status">Mật khẩu đã được cập nhật. Hãy đăng nhập bằng mật khẩu mới.</p>
             <Link className="auth-button auth-button--primary" to="/login">Đến trang đăng nhập</Link>
           </div>
         ) : !validToken ? (
@@ -81,10 +101,24 @@ export default function ResetPasswordPage() {
             <p className="auth-message auth-message--error" role="alert">
               Liên kết khôi phục không hợp lệ hoặc đã hết hạn. Hãy yêu cầu email khôi phục mới.
             </p>
-            <Link to="/login">Quay lại đăng nhập để yêu cầu liên kết mới</Link>
+            <p className="auth-form__foot"><Link to="/login">Quay lại đăng nhập để yêu cầu liên kết mới</Link></p>
           </div>
         ) : (
           <form className="auth-form" onSubmit={submit}>
+            {phoneRecovery && (
+              <label className="auth-field">
+                <span>Mã khôi phục gửi tới số điện thoại chính *</span>
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{4,10}"
+                  value={otp}
+                  onChange={event => setOtp(event.target.value)}
+                  placeholder="Nhập mã khôi phục"
+                  required
+                />
+              </label>
+            )}
             <label className="auth-field">
               <span>Mật khẩu mới *</span>
               <input
@@ -110,7 +144,9 @@ export default function ResetPasswordPage() {
               />
             </label>
             {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
-            {submitted && !busy && error && <Link to="/login">Đăng nhập hoặc yêu cầu liên kết khôi phục mới</Link>}
+            {submitted && !busy && error && (
+              <p className="auth-form__foot"><Link to="/login">Đăng nhập hoặc yêu cầu liên kết khôi phục mới</Link></p>
+            )}
             <button className="auth-button auth-button--primary" type="submit" disabled={busy || submitted}>
               {busy ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}
             </button>

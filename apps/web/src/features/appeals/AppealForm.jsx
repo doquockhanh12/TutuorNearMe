@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Send, FileCheck } from 'lucide-react';
 import Button from '../../components/Button.jsx';
-import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT } from '../domain/appeals.js';
+import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT, safeEvidenceLink } from '../domain/appeals.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 export default function AppealForm({ issues = [], onSubmit, response = false, allowFiles = true }) {
@@ -58,13 +58,36 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!allowFiles) {
+      if (!response && !issueId) {
+        setError('Chọn sự cố liên quan tới bạn.');
+        return;
+      }
+      const trimmedContent = content.trim();
+      if (trimmedContent.length < 20 || trimmedContent.length > 10000) {
+        setError('Nội dung giải trình phải từ 20 đến 10.000 ký tự.');
+        return;
+      }
+      if (!safeEvidenceLink(url.trim())) {
+        setError('Liên kết bằng chứng phải là URL http/https hợp lệ.');
+        return;
+      }
+      if (!description.trim()) {
+        setError('Mô tả rõ nguồn và nội dung của bằng chứng.');
+        return;
+      }
+      if (!truthful) {
+        setError('Cần cam kết nội dung và bằng chứng trung thực.');
+        return;
+      }
+    }
     const evidence = [
-      ...files.map((file) => ({ ...file, description })),
-      ...(url.trim() ? [{ kind: 'link', url: url.trim(), description }] : []),
+      ...files.map((file) => ({ ...file, description: description.trim() })),
+      ...(url.trim() ? [{ kind: 'link', url: url.trim(), description: description.trim() }] : []),
     ];
     setSubmitting(true);
     try {
-      const result = await onSubmit({ issueId, reason, content, evidence, truthful });
+      const result = await onSubmit({ issueId, reason, content: allowFiles ? content : content.trim(), evidence, truthful });
       if (result?.error) setError(result.error);
       else {
         setError('');

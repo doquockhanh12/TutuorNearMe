@@ -67,7 +67,17 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
   const createAdmin = async (e) => {
     e.preventDefault();
     if (busy) return;
+    const trimmedEmail = form.email.trim();
+    const trimmedName = form.fullName.trim();
     const password = form.password;
+    if (trimmedName.length < 2 || trimmedName.length > 150) {
+      setError('Họ và tên phải từ 2 đến 150 ký tự.');
+      return;
+    }
+    if (!trimmedEmail || trimmedEmail.length > 254) {
+      setError('Vui lòng nhập email đăng nhập hợp lệ.');
+      return;
+    }
     if (password.length < 12 || password.length > 128 ||
         !/[A-Z]/.test(password) || !/[a-z]/.test(password) ||
         !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
@@ -83,16 +93,21 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
     setNotice('');
     const result = await apiClient('/api/super-admin/admins', {
       method: 'POST',
-      body: { email: form.email.trim(), fullName: form.fullName.trim(), password },
+      body: { email: trimmedEmail, fullName: trimmedName, password },
     });
     if (result.ok) {
       setForm({ email: '', fullName: '', password: '', confirmPassword: '' });
       setShowPassword(false);
-      setNotice('Đã tạo tài khoản Admin thành công. Hãy chuyển mật khẩu ban đầu bằng kênh bảo mật và yêu cầu Admin đổi mật khẩu.');
+      setNotice('Đã tạo tài khoản Admin (không yêu cầu xác minh số điện thoại). Hãy chuyển mật khẩu ban đầu qua kênh bảo mật và yêu cầu Admin đổi mật khẩu khi đăng nhập.');
       await load();
     } else {
       setForm(v => ({ ...v, password: '', confirmPassword: '' }));
-      setError(result.error || 'Không thể tạo tài khoản Admin.');
+      const errCode = result.code || result.data?.code;
+      if (errCode === 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED' || result.status === 503) {
+        setError('Tạo tài khoản Auth hoặc ghi nhận Admin chưa được xác nhận đồng bộ (ADMIN_PROVISIONING_RECONCILIATION_REQUIRED). Không tự động gửi lại — vui lòng kiểm tra danh sách Admin và đối soát tài khoản Auth với kỹ thuật viên trước khi thử lại.');
+      } else {
+        setError(result.error || 'Không thể tạo tài khoản Admin.');
+      }
     }
     setBusy(false);
   };
@@ -100,12 +115,17 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
   const changeStatus = async (e) => {
     e.preventDefault();
     if (!pending || busy) return;
+    const trimmedReason = reason.trim();
+    if (trimmedReason.length < 10 || trimmedReason.length > 500) {
+      setError('Lý do bắt buộc phải từ 10 đến 500 ký tự.');
+      return;
+    }
     setBusy(true);
     setError('');
     setNotice('');
     const operation = pending.status === 'active' ? 'lock' : 'unlock';
     const result = await apiClient('/api/super-admin/admins/' + encodeURIComponent(pending.id) + '/' + operation, {
-      method: 'PATCH', body: { reason: reason.trim() },
+      method: 'PATCH', body: { reason: trimmedReason },
     });
     if (result.ok) {
       setNotice(operation === 'lock' ? 'Đã khóa tài khoản Admin.' : 'Đã mở khóa tài khoản Admin.');
@@ -195,7 +215,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
               <div className="sa-panel-heading">
                 <div>
                   <h2 id="register-heading"><UserPlus size={20} /> Đăng ký tài khoản Admin</h2>
-                  <p>Super Admin tạo trực tiếp tài khoản đăng nhập cho quản trị viên. Không cần gửi lời mời.</p>
+                  <p>Super Admin tạo trực tiếp tài khoản bằng email, họ tên và mật khẩu ban đầu — không yêu cầu xác minh số điện thoại.</p>
                 </div>
               </div>
               <form className="sa-register" onSubmit={createAdmin} autoComplete="off">
@@ -353,13 +373,35 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
 
         {activeTab === 'settings' && (
           <section className="sa-panel" aria-labelledby="settings-heading">
-            <AdminSettingsContent />
+            {isApiMode() ? (
+              <div className="sa-panel-heading">
+                <div>
+                  <h2 id="settings-heading">Cài đặt hệ thống (API)</h2>
+                  <p>
+                    Tham số vận hành và biểu phí được quản lý qua cấu hình máy chủ được duyệt. Chế độ Super Admin chỉ thực hiện tạo, khóa và mở khóa tài khoản Admin; không áp dụng dữ liệu cài đặt demo.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <AdminSettingsContent />
+            )}
           </section>
         )}
 
         {activeTab === 'logs' && (
           <section className="sa-panel" aria-labelledby="logs-heading">
-            <AdminLogsContent />
+            {isApiMode() ? (
+              <div className="sa-panel-heading">
+                <div>
+                  <h2 id="logs-heading">Nhật ký hoạt động (API)</h2>
+                  <p>
+                    Truy vấn nhật ký quản trị (/api/admin/audit) thuộc quyền Admin. Vai trò Super Admin giới hạn phạm vi quản lý danh bạ Admin qua /api/super-admin/admins nhằm tách biệt quyền hạn kiểm toán.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <AdminLogsContent />
+            )}
           </section>
         )}
       </div>
@@ -383,7 +425,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
               </label>
               <div className="sa-modal-actions">
                 <button type="button" className="sa-secondary" onClick={() => setPending(null)} disabled={busy}>Hủy</button>
-                <button className="sa-primary" disabled={busy || reason.trim().length < 10} type="submit">{busy ? 'Đang xử lý…' : 'Xác nhận'}</button>
+                <button className="sa-primary" disabled={busy || reason.trim().length < 10 || reason.trim().length > 500} type="submit">{busy ? 'Đang xử lý…' : 'Xác nhận'}</button>
               </div>
             </form>
           </section>

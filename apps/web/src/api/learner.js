@@ -66,6 +66,9 @@ export function mapClass(row, user, subjects = []) {
     distanceKm: row.distanceKm ?? null, travelMinutes: row.travelMinutes ?? null, distanceStatus: row.distanceStatus,
     budgetMode: 'fixed', budgetAmount: displayMoneyNumber(row.feePerSessionMinor), feePerSessionMinor: row.feePerSessionMinor,
     proposals: (row.class_post_schedule_slots || []).map(mapSlot),
+    schedule: row.schedule || null, sessionMinutes: row.session_minutes ?? null,
+    createdAt: row.created_at || null, expiresAt: row.expires_at || null,
+    availabilityWarnings: row.availabilityWarnings || [],
     scheduleDesc: (row.class_post_schedule_slots || []).map(item => new Date(item.starts_at).toLocaleString('vi-VN')).join(' · '),
     moderationStatus: row.moderation_status, status: row.status, apiRecord: true };
 }
@@ -77,7 +80,7 @@ export function mapApplication(row) {
 
 export async function loadLearnerDomain(user, { path = '/learner/dashboard', search = '', queries = {} } = {}) {
   const state = { profiles: [], classPosts: [], requests: [], lessons: [], proposals: [], listMeta: {} };
-  const catalog = /search|map|post-class|^\/tutors\//.test(path);
+  const catalog = /search|post-class|^\/tutors\//.test(path);
   if (catalog) [state.subjects, state.educationLevels] = await Promise.all([learnerRead('/catalog/disciplines'), learnerRead('/catalog/education-levels')]);
   if (path === '/learner/post-class') state.skillLevels = await learnerRead('/catalog/skill-levels');
   if (/dashboard|post-class|^\/tutors\//.test(path)) state.learnerProfile = await learnerRead('/learners/me/profile');
@@ -85,7 +88,7 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     const result = await learnerPage(endpoint, { ...defaults, ...queries[key] });
     state[key] = result.data.map(mapper); state.listMeta[key] = result.meta;
   };
-  if (/^\/learner\/(search|map)$/.test(path) && queries.tutors !== undefined) {
+  if (path === '/learner/search' && queries.tutors !== undefined) {
     await list('profiles', '/tutors', mapTutor, queries.tutors);
     state.listMeta.tutors = state.listMeta.profiles;
     const saved = state.profiles.length ? await learnerPage('/users/me/saved-offerings', { offeringIds: state.profiles.flatMap(row => row.offerings.map(item => item.id)).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };

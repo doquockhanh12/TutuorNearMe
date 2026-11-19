@@ -5,22 +5,24 @@
 .learner-flow__band {
   margin-top: -86px;
   padding: 158px 0 55px;
-  background: linear-gradient(110deg, #1748a9, #315dca);
-  color: #fff;
+  background: #fff0ed;
+  border-bottom: 1.5px solid #f2dcd6;
+  color: #18213b;
 }
 
 .learner-flow__band .public-kicker {
-  color: var(--brand-accent-yellow);
+  color: #d83d2e;
 }
 
 .learner-flow__band h1 {
   margin: 0 0 7px;
   font-size: clamp(34px, 4vw, 50px);
+  color: #18213b;
 }
 
 .learner-flow__band p {
   margin: 0;
-  color: #eaf0ff;
+  color: #4b5874;
 }
 
 .learner-flow__main {
@@ -220,10 +222,17 @@
 
 .learner-flow__three span {
   padding: 20px;
-
   border-radius: 12px;
-
   background: #eaf4ff;
+  border: 1px solid rgba(226, 232, 244, 0.8);
+  box-shadow: var(--shadow-xs);
+  transition: transform 240ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 240ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.learner-flow__three span:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: var(--shadow-md);
 }
 
 .learner-flow__three strong {
@@ -350,20 +359,35 @@
 
 .flow-tabs button {
   min-height: 40px;
-
-  padding: 8px 13px;
-
+  padding: 8px 14px;
   border-radius: 8px;
-
   background: #eaf1fb;
   color: #435570;
-
   font-weight: 800;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-xs);
+  transition: transform 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              background 180ms ease,
+              color 180ms ease;
+}
+
+.flow-tabs button:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: var(--shadow-sm);
+  color: #1954b9;
+  background: #dbe8fa;
+}
+
+.flow-tabs button:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: var(--shadow-tactile-press);
 }
 
 .flow-tabs button.is-active {
   background: #1954b9;
   color: #fff;
+  box-shadow: var(--shadow-indigo-glow);
 }
 
 .flow-list {
@@ -878,12 +902,28 @@
   }
 }
 .flow-row {
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+              box-shadow 240ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+              border-color 200ms ease;
+  will-change: transform, box-shadow;
 }
 .flow-row:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(23, 72, 169, 0.08);
+  transform: translateY(-3px) scale(1.005);
+  box-shadow: var(--shadow-3d-hover, 0 12px 28px rgba(23, 72, 169, 0.1));
   border-color: #b9d5ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-row,
+  .flow-row:hover,
+  .flow-tabs button,
+  .flow-tabs button:hover,
+  .flow-tabs button:active,
+  .learner-flow__three span,
+  .learner-flow__three span:hover {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 @media (max-width: 768px) {
   .flow-detail-panel,

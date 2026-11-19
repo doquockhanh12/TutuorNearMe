@@ -67,7 +67,31 @@
   padding: 1rem;
   margin-bottom: 0.75rem;
   background: #f8fafc;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.finance-dispute-card__info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.finance-dispute-card__meta {
+  font-size: 0.8rem;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.finance-dispute-card__reason {
+  font-size: 0.9rem;
+  color: #1e293b;
+  overflow-wrap: anywhere;
 }
 
 .finance-dispute-card:hover {

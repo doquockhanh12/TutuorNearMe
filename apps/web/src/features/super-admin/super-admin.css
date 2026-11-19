@@ -32,11 +32,11 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #eff6ff;
+  background: var(--brand-primary-light, #fff0ed);
   display: grid;
   place-items: center;
-  color: #2462cd;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+  color: var(--brand-primary);
+  box-shadow: 0 2px 8px var(--brand-primary-glow, rgba(224, 72, 58, 0.12));
 }
 
 .sa-brand strong,
@@ -104,7 +104,7 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #2563eb;
+  color: var(--brand-primary);
 }
 
 .sa-heading h1 {
@@ -124,9 +124,9 @@
 }
 
 .sa-account {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #dbeafe;
+  background: var(--brand-primary-light, #fff0ed);
+  color: var(--brand-dark);
+  border: 1px solid var(--border-coral-subtle, #fed7d7);
   border-radius: 24px;
   padding: 8px 14px;
   display: flex;
@@ -146,9 +146,35 @@
   border: 1px solid #e2e8f0;
   background: #ffffff;
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-card, 0 4px 20px rgba(15, 23, 42, 0.04));
   padding: 26px;
   margin: 20px 0;
+  transition: box-shadow 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Super Admin Stat Cards (3D Depth & Controlled Lift) */
+.sa-stat-card,
+.sa-stat-item,
+.sa-panel--stat,
+.sa-stat {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: var(--shadow-3d-rest, 0 2px 6px -1px rgba(24, 38, 79, 0.07), 0 0 0 1px rgba(226, 232, 244, 0.85));
+  transition: transform 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+              box-shadow 260ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+              border-color 200ms ease;
+  will-change: transform, box-shadow;
+}
+
+.sa-stat-card:hover,
+.sa-stat-item:hover,
+.sa-panel--stat:hover,
+.sa-stat:hover {
+  transform: translateY(-8px) scale(1.015);
+  box-shadow: var(--shadow-3d-hover, 0 16px 32px -6px rgba(24, 38, 79, 0.13), 0 6px 14px -3px rgba(24, 38, 79, 0.06), 0 0 0 1px rgba(210, 222, 242, 0.95));
+  border-color: var(--brand-primary-glow, rgba(224, 72, 58, 0.3));
 }
 
 .sa-panel-heading {
@@ -207,15 +233,15 @@
 .sa-search:focus-within,
 .sa-filters select:focus,
 .sa-modal textarea:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-glow, rgba(224, 72, 58, 0.15));
 }
 
 .sa-primary {
-  border: 1px solid #1d4ed8;
+  border: 1px solid var(--brand-dark);
   border-radius: 9px;
   color: #ffffff;
-  background: #2563eb;
+  background: var(--brand-primary);
   padding: 11px 18px;
   display: inline-flex;
   justify-content: center;
@@ -225,16 +251,40 @@
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.15s ease;
+  box-shadow: var(--shadow-xs);
+  transition: transform 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              box-shadow 200ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              background 150ms ease;
 }
 
 .sa-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--brand-dark);
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: var(--shadow-3d-button, 0 6px 18px -2px rgba(224, 72, 58, 0.40));
+}
+
+.sa-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: var(--shadow-tactile-press);
 }
 
 .sa-layout button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+@keyframes saBannerPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  60% {
+    transform: translateY(2px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .sa-alert {
@@ -246,6 +296,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  box-shadow: var(--shadow-sm);
+  animation: saBannerPop 320ms var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  will-change: transform, opacity;
 }
 
 .sa-alert--success {
@@ -367,7 +420,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #2563eb;
+  color: var(--brand-primary);
   background: transparent;
   border: 0;
   font: inherit;
@@ -380,8 +433,8 @@
 }
 
 .sa-action:hover {
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--brand-dark);
+  background: var(--brand-primary-light, #fff0ed);
 }
 
 .sa-empty {
@@ -425,8 +478,8 @@
   width: min(100%, 480px);
   padding: 28px;
   border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
-  animation: fadeIn 0.2s ease-out;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(226, 232, 244, 0.8);
+  animation: tnm-modal-pop 280ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
 }
 
 .sa-modal h2 {
@@ -545,8 +598,8 @@
 
 .sa-register-grid input:focus,
 .sa-password-field:focus-within {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-glow, rgba(224, 72, 58, 0.15));
 }
 
 .sa-password-field {
@@ -584,7 +637,7 @@
 }
 
 .sa-password-field button:hover {
-  color: #2563eb;
+  color: var(--brand-primary);
 }
 
 .sa-register-footer {
@@ -649,14 +702,41 @@
 }
 
 .sa-tab:hover {
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--brand-primary);
+  background: var(--brand-primary-light, #fff0ed);
+  transform: translateY(-1px);
 }
 
 .sa-tab.is-active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: var(--brand-primary);
+  border-bottom-color: var(--brand-primary);
   background: #ffffff;
   font-weight: 800;
   box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-stat-card,
+  .sa-stat-item,
+  .sa-panel--stat,
+  .sa-stat,
+  .sa-stat-card:hover,
+  .sa-stat-item:hover,
+  .sa-panel--stat:hover,
+  .sa-stat:hover,
+  .sa-primary,
+  .sa-primary:hover,
+  .sa-primary:active,
+  .sa-tab,
+  .sa-tab:hover,
+  .sa-alert,
+  .sa-modal {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .sa-alert,
+  .sa-modal {
+    opacity: 1 !important;
+  }
 }

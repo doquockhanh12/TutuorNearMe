@@ -9,8 +9,13 @@ import useDemoAuth, { MOCK_PROVIDER_PAYLOADS } from './DemoAuthContext.jsx';
 import { authPath, normalizePhone } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import ApiRegistrationPage from './ApiRegistrationPage.jsx';
 
 export default function RegistrationPage({ role }) {
+  return isApiMode() ? <ApiRegistrationPage role={role} /> : <PrototypeRegistrationPage role={role} />;
+}
+
+function PrototypeRegistrationPage({ role }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { register, loginProvider } = useDemoAuth();

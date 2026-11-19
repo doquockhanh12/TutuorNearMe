@@ -43,8 +43,10 @@ export default function WeeklyTimeline({
   const [preview, setPreview] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // A fixed timetable has no time selection, expand/collapse, or block actions.
-  const BlockContent = readOnly ? 'div' : 'button';
+  // Lesson cards with an onBlockClick handler remain interactive buttons;
+  // readOnly prevents schedule time editing (drag, add, delete), not lesson inspection.
+  const isBlockInteractive = Boolean(onBlockClick) || !readOnly;
+  const BlockContent = isBlockInteractive ? 'button' : 'div';
 
   const columns = useRef([]);
   const previewRef = useRef(null);
@@ -325,7 +327,6 @@ export default function WeeklyTimeline({
                     )}
                   </span>
 
-                  {!readOnly ? (
                   <button
                     type="button"
                     aria-expanded={
@@ -359,9 +360,6 @@ export default function WeeklyTimeline({
                       />
                     )}
                   </button>
-                  ) : (
-                    <span className="weekly-timeline-axis-placeholder" aria-hidden="true" />
-                  )}
                 </div>
 
                 {expanded ===
@@ -520,6 +518,15 @@ export default function WeeklyTimeline({
 
                     // Minimum display height cannot extend beyond 24:00.
                     const blockHeight = visibleBlockHeight(block.start, block.end);
+                    const isLessonCompleted =
+                      block.kind === 'lesson' &&
+                      ['completed', 'ended'].includes(block.status);
+                    const isLessonOngoing =
+                      block.kind === 'lesson' &&
+                      ['ongoing', 'in_progress', 'started'].includes(block.status);
+                    const isLessonUpcoming =
+                      block.kind === 'lesson' &&
+                      ['upcoming', 'confirmed', 'scheduled', 'pending'].includes(block.status);
 
                     return (
                       <div
@@ -527,7 +534,9 @@ export default function WeeklyTimeline({
                           'weekly-timeline-block ' +
                           (block.kind ||
                             'availability') +
-                          (block.kind === 'lesson' && block.status === 'completed' ? ' is-completed' : '') +
+                          (isLessonCompleted ? ' is-completed' : '') +
+                          (isLessonOngoing ? ' is-ongoing' : '') +
+                          (isLessonUpcoming ? ' is-upcoming' : '') +
                           (block.draft
                             ? ' is-draft'
                             : '') +
@@ -558,10 +567,10 @@ export default function WeeklyTimeline({
                         }
                       >
                         <BlockContent
-                          type={readOnly ? undefined : 'button'}
+                          type={isBlockInteractive ? 'button' : undefined}
                           className="weekly-timeline-block-content"
-                          onClick={readOnly ? undefined : () => onBlockClick?.(block)}
-                          disabled={readOnly ? undefined : (!editable && block.kind === 'availability')}
+                          onClick={isBlockInteractive ? () => onBlockClick?.(block) : undefined}
+                          disabled={isBlockInteractive ? (!editable && block.kind === 'availability' && !onBlockClick) : undefined}
                           aria-label={[
                             block.title ||
                               'Lịch rảnh',

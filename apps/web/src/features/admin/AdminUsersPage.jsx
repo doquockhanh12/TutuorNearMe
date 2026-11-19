@@ -196,9 +196,9 @@ function AdminUsersPageDemo() {
                     <td>
                       <span
                         className="admin-cell-truncate"
-                        title={formatAdminDate(user.createdAt || user.joinedDate, 'Tháng 10/2026')}
+                        title={formatAdminDate(user.createdAt || user.joinedDate, 'Chưa xác định')}
                       >
-                        {formatAdminDate(user.createdAt || user.joinedDate, 'Tháng 10/2026')}
+                        {formatAdminDate(user.createdAt || user.joinedDate, 'Chưa xác định')}
                       </span>
                     </td>
                     <td>
@@ -324,7 +324,7 @@ function AdminUsersPageDemo() {
                 </div>
                 <div>
                   <dt>Ngày đăng ký</dt>
-                  <dd>{formatAdminDate(selectedUser.createdAt || selectedUser.joinedDate, 'Tháng 10/2026')}</dd>
+                  <dd>{formatAdminDate(selectedUser.createdAt || selectedUser.joinedDate, 'Chưa xác định')}</dd>
                 </div>
                 <div>
                   <dt>Đăng nhập lần cuối</dt>

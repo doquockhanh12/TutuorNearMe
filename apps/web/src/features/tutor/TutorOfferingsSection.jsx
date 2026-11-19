@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import {
-  BookOpen,
   Plus,
   Clock,
   DollarSign,
@@ -10,10 +9,7 @@ import {
   Trash2,
   Globe,
   Home,
-  User,
-  AlertCircle,
   X,
-  Sparkles,
 } from 'lucide-react';
 import {
   fetchTutorOfferings,
@@ -26,38 +22,31 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import WeeklyScheduleFields from '../scheduling/WeeklyScheduleFields.jsx';
 import { emptyWeeklySchedule, weeklyScheduleError } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
+import { canonicalPostClassCatalog } from '../../data/canonicalDemoData.js';
 import { tutorFeeInput, tutorMoney } from '../../api/tutor.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import {
+  ScrollReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '../../design-system/motion/MotionSystem.jsx';
 
-const AVAILABLE_SUBJECTS = [
-  { id: 'sub-toan', name: 'Toán học' },
-  { id: 'sub-ly', name: 'Vật lý' },
-  { id: 'sub-hoa', name: 'Hóa học' },
-  { id: 'sub-van', name: 'Ngữ văn' },
-  { id: 'sub-anh', name: 'Tiếng Anh' },
-  { id: 'sub-tin', name: 'Tin học / Lập trình' },
-  { id: 'sub-sinh', name: 'Sinh học' },
-  { id: 'sub-su', name: 'Lịch sử' },
-];
-
-const AVAILABLE_LEVELS = [
-  { id: 'level-tieuhoc', name: 'Tiểu học' },
-  { id: 'level-thcs', name: 'THCS (Cấp 2)' },
-  { id: 'level-thpt', name: 'THPT (Cấp 3)' },
-  { id: 'level-daihoc', name: 'Đại học / Chuyên sâu' },
-];
-
-const FORMAT_OPTIONS = [
-  { id: 'online', label: 'Học Online', icon: Globe },
-  { id: 'in_person', label: 'Tại nhà học viên', icon: Home },
-];
+const formatIcons = { online: Globe, in_person: Home };
+const formatOptions = canonicalPostClassCatalog.tutorFormatOptions.map((item) => ({
+  ...item,
+  icon: formatIcons[item.id] || Globe,
+}));
 
 export default function TutorOfferingsSection() {
   const domain = useDemoDomain();
-  const availableSubjects = isApiMode() ? domain.subjects || [] : AVAILABLE_SUBJECTS;
-  const availableLevels = isApiMode() ? domain.educationLevels || [] : AVAILABLE_LEVELS;
+  const availableSubjects = isApiMode()
+    ? domain.subjects || []
+    : canonicalPostClassCatalog.tutorAvailableSubjects;
+  const availableLevels = isApiMode()
+    ? domain.educationLevels || []
+    : canonicalPostClassCatalog.tutorAvailableLevels;
   const [offerings, setOfferings] = useState([]);
   const [pageMeta, setPageMeta] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -65,6 +54,7 @@ export default function TutorOfferingsSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOffering, setEditingOffering] = useState(null);
   const [feedback, setFeedback] = useState('');
+  const [feedbackError, setFeedbackError] = useState(false);
 
   useEffect(() => {
     loadOfferings();
@@ -77,7 +67,10 @@ export default function TutorOfferingsSection() {
       setOfferings(res.data || []);
       setPageMeta(res.meta);
       setApiSource(res.source || 'API');
-    } else setFeedback(res.error || 'Không tải được gói môn dạy.');
+    } else {
+      setFeedbackError(true);
+      setFeedback(res.error || 'Không tải được gói môn dạy.');
+    }
     setLoading(false);
   };
 
@@ -88,7 +81,11 @@ export default function TutorOfferingsSection() {
 
   const handleOpenEdit = async (offering) => {
     const detail = isApiMode() ? await fetchTutorOffering(offering.id) : { ok: true, data: offering };
-    if (!detail.ok) { setFeedback(detail.error || 'Chưa tải được gói môn dạy để chỉnh sửa.'); return; }
+    if (!detail.ok) {
+      setFeedbackError(true);
+      setFeedback(detail.error || 'Chưa tải được gói môn dạy để chỉnh sửa.');
+      return;
+    }
     setEditingOffering(detail.data);
     setIsModalOpen(true);
   };
@@ -98,10 +95,14 @@ export default function TutorOfferingsSection() {
     const res = await deleteTutorOffering(id);
     if (res.ok) {
       setOfferings((prev) => prev.filter((o) => o.id !== id));
+      setFeedbackError(false);
       setFeedback('Đã lưu trữ gói môn dạy.');
       if (isApiMode()) await loadOfferings();
       setTimeout(() => setFeedback(''), 3000);
-    } else setFeedback(res.error || 'Yêu cầu không thành công.');
+    } else {
+      setFeedbackError(true);
+      setFeedback(res.error || 'Yêu cầu không thành công.');
+    }
   };
 
   const handleTogglePublish = async (offering) => {
@@ -109,31 +110,36 @@ export default function TutorOfferingsSection() {
     const res = await updateTutorOffering(offering.id, { published: nextPublished });
     if (res.ok) {
       setOfferings((prev) =>
-        prev.map((o) => (o.id === offering.id ? { ...o, published: nextPublished } : o))
+        prev.map((o) => (o.id === offering.id ? { ...o, published: nextPublished, status: nextPublished ? 'active' : 'archived' } : o))
       );
+      setFeedbackError(false);
       setFeedback(nextPublished ? 'Đã công bố gói môn.' : 'Đã lưu trữ gói môn.');
       if (isApiMode()) await loadOfferings();
       setTimeout(() => setFeedback(''), 3000);
-    } else setFeedback(res.error || 'Yêu cầu không thành công.');
+    } else {
+      setFeedbackError(true);
+      setFeedback(res.error || 'Yêu cầu không thành công.');
+    }
   };
 
   const handleSaveOffering = async (formData) => {
     const res = editingOffering ? await updateTutorOffering(editingOffering.id, formData) : await createTutorOffering(formData);
-    if (!res.ok) { setFeedback(res.error || 'Không lưu được gói môn dạy.'); return res; }
+    if (!res.ok) return res;
     if (isApiMode()) { await loadOfferings(); await domain.refresh?.(); }
     else if (editingOffering) setOfferings(prev => prev.map(item => item.id === editingOffering.id ? { ...item, ...res.data } : item));
     else setOfferings(prev => [res.data, ...prev]);
+    setFeedbackError(false);
     setFeedback(editingOffering ? 'Đã cập nhật gói môn dạy.' : 'Đã tạo mới gói môn dạy.');
     setIsModalOpen(false);
     return res;
   };
 
   return (
-    <div className="tutor-stitch-card" style={{ marginTop: '2rem' }}>
+    <ScrollReveal as="div" className="tutor-stitch-card" style={{ marginTop: '2rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-            <TNMIcon name="offerings" size={28} />
+            <TNMIcon name="offerings" size={36} animated />
             <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>
               Gói môn dạy & Học phí (Offerings)
             </h2>
@@ -159,7 +165,18 @@ export default function TutorOfferingsSection() {
       </div>
 
       {feedback && (
-        <p role="status" style={{ padding: '0.5rem 0.75rem', background: '#ecfdf5', color: '#065f46', borderRadius: 'var(--radius-sm)', fontSize: '0.88rem', marginBottom: '1rem', border: '1px solid #a7f3d0' }}>
+        <p
+          role={feedbackError ? 'alert' : 'status'}
+          style={{
+            padding: '0.5rem 0.75rem',
+            background: feedbackError ? 'var(--status-danger-bg, #fef2f2)' : '#ecfdf5',
+            color: feedbackError ? 'var(--error, #dc2626)' : '#065f46',
+            borderRadius: 'var(--radius-sm)',
+            fontSize: '0.88rem',
+            marginBottom: '1rem',
+            border: `1px solid ${feedbackError ? 'var(--status-danger-border, #fecaca)' : '#a7f3d0'}`,
+          }}
+        >
           {feedback}
         </p>
       )}
@@ -168,21 +185,23 @@ export default function TutorOfferingsSection() {
         <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.9rem' }}>Đang tải danh sách môn dạy...</p>
       ) : offerings.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '2rem 1rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md)' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}><TNMIcon name="empty_offerings" size={56} /></div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}><TNMIcon name="empty_offerings" size={80} animated /></div>
           <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 700 }}>Chưa có gói môn dạy nào</h3>
           <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--on-surface-variant)' }}>
             Hãy thêm ít nhất một môn dạy để học viên có thể tìm thấy bạn và gửi yêu cầu học.
           </p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1rem' }}>
+        <StaggerGroup style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1rem' }}>
           {offerings.map((offering) => {
             const subject = availableSubjects.find((s) => s.id === offering.subjectId) || { name: offering.subjectName || 'Môn học' };
             const feeVnd = tutorMoney(offering.feePerSessionMinor);
 
             return (
-              <div
+              <StaggerItem
+                as="div"
                 key={offering.id}
+                className="tutor-offering-card"
                 style={{
                   border: '1px solid var(--surface-container)',
                   borderRadius: 'var(--radius-md)',
@@ -192,22 +211,23 @@ export default function TutorOfferingsSection() {
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-                  opacity: offering.published ? 1 : 0.75,
+                  opacity: offering.published ? 1 : 0.78,
                 }}
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><TNMIcon name="tutor_subject_offering" size={16} />
+                    <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <TNMIcon name="tutor_subject_offering" size={20} animated />
                       <Tag size={12} /> {subject.name}
                     </span>
                     <span
                       style={{
                         fontSize: '0.75rem',
                         fontWeight: 700,
-                        color: offering.published ? '#059669' : '#9ca3af',
+                        color: offering.published ? '#059669' : '#64748b',
                       }}
                     >
-                      {offering.published ? '● Đang mở tuyển sinh' : '○ Tạm ngưng'}
+                      {offering.published ? '● Đang mở tuyển sinh' : offering.status === 'archived' ? '○ Đã lưu trữ' : '○ Bản nháp'}
                     </span>
                   </div>
 
@@ -233,7 +253,7 @@ export default function TutorOfferingsSection() {
                   {Array.isArray(offering.teachingFormats) && offering.teachingFormats.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
                       {offering.teachingFormats.map((fmt) => {
-                        const opt = FORMAT_OPTIONS.find((f) => f.id === fmt);
+                        const opt = formatOptions.find((f) => f.id === fmt);
                         if (!opt) return null;
                         const Icon = opt.icon;
                         return (
@@ -261,30 +281,33 @@ export default function TutorOfferingsSection() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--surface-container)', paddingTop: '0.75rem', marginTop: '0.5rem' }}>
                   <button
                     type="button"
-                    disabled={isApiMode() && offering.status === 'archived'} onClick={() => handleTogglePublish(offering)}
+                    disabled={isApiMode() && offering.status === 'archived'}
+                    onClick={() => handleTogglePublish(offering)}
                     style={{
                       background: 'none',
                       border: 'none',
-                      cursor: 'pointer',
+                      cursor: isApiMode() && offering.status === 'archived' ? 'not-allowed' : 'pointer',
                       fontSize: '0.8rem',
                       color: offering.published ? 'var(--on-surface-variant)' : 'var(--primary)',
                       fontWeight: 600,
                       padding: 0,
                     }}
                   >
-                    {offering.published ? 'Lưu trữ gói môn' : 'Công bố gói môn'}
+                    {offering.published ? 'Lưu trữ gói môn' : offering.status === 'archived' ? 'Đã lưu trữ' : 'Công bố gói môn'}
                   </button>
 
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button
                       type="button"
-                      disabled={isApiMode() && offering.status !== 'draft'} onClick={() => handleOpenEdit(offering)}
+                      disabled={isApiMode() && offering.status !== 'draft'}
+                      onClick={() => handleOpenEdit(offering)}
                       style={{
                         background: 'none',
                         border: 'none',
-                        cursor: 'pointer',
+                        cursor: isApiMode() && offering.status !== 'draft' ? 'not-allowed' : 'pointer',
                         color: 'var(--primary)',
                         padding: '0.25rem',
+                        opacity: isApiMode() && offering.status !== 'draft' ? 0.45 : 1,
                       }}
                       aria-label="Chỉnh sửa gói môn dạy"
                     >
@@ -292,13 +315,15 @@ export default function TutorOfferingsSection() {
                     </button>
                     <button
                       type="button"
+                      disabled={isApiMode() && offering.status === 'archived'}
                       onClick={() => handleDelete(offering.id)}
                       style={{
                         background: 'none',
                         border: 'none',
-                        cursor: 'pointer',
+                        cursor: isApiMode() && offering.status === 'archived' ? 'not-allowed' : 'pointer',
                         color: 'var(--error)',
                         padding: '0.25rem',
+                        opacity: isApiMode() && offering.status === 'archived' ? 0.45 : 1,
                       }}
                       aria-label="Xóa gói môn dạy"
                     >
@@ -306,10 +331,10 @@ export default function TutorOfferingsSection() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
       )}
 
       <ApiPagination meta={pageMeta} onPageChange={loadOfferings} disabled={loading} label="Phân trang gói môn dạy" />
@@ -323,13 +348,15 @@ export default function TutorOfferingsSection() {
           onSave={handleSaveOffering}
         />
       )}
-    </div>
+    </ScrollReveal>
   );
 }
 
 function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, onSave }) {
   const dialogRef = useDialogFocus(onClose);
-  const [schedule, setSchedule] = useState(() => offering?.schedule ? { timezone: offering.schedule.timezone, slots: offering.schedule.weeklySlots.map(({ weekday, startsAt }) => ({ weekday, startsAt })) } : emptyWeeklySchedule());
+  const [schedule, setSchedule] = useState(() => offering?.schedule?.weeklySlots
+    ? { timezone: offering.schedule.timezone, slots: offering.schedule.weeklySlots.map(({ weekday, startsAt }) => ({ weekday, startsAt })) }
+    : emptyWeeklySchedule());
   const [skillLevelIds, setSkillLevelIds] = useState(offering?.skillLevelIds || []);
   const [title, setTitle] = useState(offering?.title || '');
   const [subjectId, setSubjectId] = useState(offering?.subjectId || subjects[0]?.id || '');
@@ -338,8 +365,13 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
   const [teachingFormats, setTeachingFormats] = useState(offering?.teachingFormats || ['online']);
   const [educationLevelIds, setEducationLevelIds] = useState(offering?.educationLevelIds || (levels[0] ? [levels[0].id] : []));
   const [description, setDescription] = useState(offering?.description || '');
+  const [publishNow, setPublishNow] = useState(Boolean(offering?.published));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!subjectId && subjects[0]?.id) setSubjectId(subjects[0].id);
+  }, [subjectId, subjects]);
 
   const toggleFormat = (formatId) => {
     setTeachingFormats((prev) =>
@@ -353,11 +385,16 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
     );
   };
 
+  const selectedSubject = subjects.find((s) => s.id === subjectId);
+  const levelScheme = selectedSubject?.level_scheme || 'academic';
+  const showEducationLevels = !isApiMode() || levelScheme === 'academic' || levelScheme === 'mixed';
+  const showSkillLevels = isApiMode() && (levelScheme === 'skill' || levelScheme === 'mixed');
+
   const handleSubmit = async (e) => {
     if (saving) { e.preventDefault(); return; }
     e.preventDefault();
-    if (!title.trim()) {
-      setError('Vui lòng nhập tên gói môn dạy');
+    if (title.trim().length < 2) {
+      setError('Tên gói môn dạy cần ít nhất 2 ký tự');
       return;
     }
     const fee = tutorFeeInput(feePerSessionMinor);
@@ -365,13 +402,27 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
       setError('Vui lòng nhập học phí hợp lệ (lớn hơn 0)');
       return;
     }
+    if (!Number.isInteger(Number(sessionMinutes)) || Number(sessionMinutes) < 15 || Number(sessionMinutes) > 480) {
+      setError('Thời lượng mỗi buổi phải từ 15 đến 480 phút');
+      return;
+    }
     if (teachingFormats.length === 0) {
       setError('Vui lòng chọn ít nhất một hình thức giảng dạy');
       return;
     }
 
-    const selectedSubject = subjects.find((s) => s.id === subjectId);
-    if (isApiMode() && weeklyScheduleError(schedule, Number(sessionMinutes))) { setError(weeklyScheduleError(schedule, Number(sessionMinutes))); return; }
+    const nextEducationIds = levelScheme === 'skill' ? [] : educationLevelIds;
+    const nextSkillIds = levelScheme === 'academic' ? [] : skillLevelIds;
+
+    if (isApiMode()) {
+      const scheduleErr = weeklyScheduleError(schedule, Number(sessionMinutes));
+      if (scheduleErr) { setError(scheduleErr); return; }
+      if (!offering && publishNow && !nextEducationIds.length && !nextSkillIds.length) {
+        setError('Cần chọn ít nhất một cấp độ học tập hoặc kỹ năng trước khi công bố gói môn');
+        return;
+      }
+    }
+
     setSaving(true);
     const result = await onSave({
       title: title.trim(),
@@ -380,9 +431,11 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
       sessionMinutes: Number(sessionMinutes),
       feePerSessionMinor: fee,
       teachingFormats,
-      educationLevelIds: selectedSubject?.level_scheme === 'skill' ? [] : educationLevelIds, schedule, skillLevelIds: selectedSubject?.level_scheme === 'academic' ? [] : skillLevelIds,
+      educationLevelIds: nextEducationIds,
+      schedule,
+      skillLevelIds: nextSkillIds,
       description: description.trim(),
-      published: offering?.published ?? false,
+      published: offering ? offering.published : publishNow,
     });
     setSaving(false);
     if (!result?.ok) setError(result?.error || 'Không lưu được gói môn dạy.');
@@ -422,7 +475,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
           <h2 id="offering-modal-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <TNMIcon name="create_offering" size={26} />
+            <TNMIcon name="create_offering" size={32} animated />
             {offering ? 'Chỉnh sửa gói môn dạy' : 'Thêm gói môn dạy mới'}
           </h2>
           <button
@@ -448,6 +501,8 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
               id="offering-title"
               className="tutor-stitch-input"
               value={title}
+              minLength={2}
+              maxLength={180}
               onChange={(e) => { setTitle(e.target.value); setError(''); }}
               placeholder="Ví dụ: Toán 9 ôn thi vào 10 chuyên"
               required
@@ -470,7 +525,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
             </div>
 
             <div className="tutor-stitch-form-group">
-              <label htmlFor="offering-duration">Thời lượng mỗi buổi *</label>
+              <label htmlFor="offering-duration">Thời lượng mỗi buổi (phút) *</label>
               <input id="offering-duration" type="number" min={15} max={480} step={1} className="tutor-stitch-input" value={sessionMinutes} onChange={event => setSessionMinutes(Number(event.target.value))} required />
             </div>
           </div>
@@ -478,7 +533,8 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
           <div className="tutor-stitch-form-group">
             <label htmlFor="offering-fee">Học phí mỗi buổi (VNĐ) *</label>
             <input
-              id="offering-fee" disabled={isApiMode() && Boolean(offering)}
+              id="offering-fee"
+              disabled={isApiMode() && Boolean(offering)}
               type="number"
               className="tutor-stitch-input"
               value={feePerSessionMinor}
@@ -489,14 +545,14 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
               required
             />
             <small style={{ color: 'var(--on-surface-variant)', fontSize: '0.78rem' }}>
-              Mức phí cố định theo giờ học chuẩn D-07, không thay đổi sau khi nhận lớp.
+              Mức phí cố định theo giờ học chuẩn D-07, không thay đổi sau khi tạo/công bố.
             </small>
           </div>
 
           <div className="tutor-stitch-form-group">
             <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700 }}>Hình thức giảng dạy *</label>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              {FORMAT_OPTIONS.map((fmt) => (
+              {formatOptions.map((fmt) => (
                 <label
                   key={fmt.id}
                   style={{
@@ -522,37 +578,61 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
             </div>
           </div>
 
-          <div className="tutor-stitch-form-group">
-            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700 }}>Cấp độ học sinh nhận dạy</label>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              {levels.map((lvl) => (
-                <label
-                  key={lvl.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    fontSize: '0.85rem',
-                    cursor: 'pointer',
-                    background: educationLevelIds.includes(lvl.id) ? 'var(--surface-container-high)' : 'var(--surface-container-lowest)',
-                    padding: '0.35rem 0.65rem',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--surface-container)',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={educationLevelIds.includes(lvl.id)}
-                    onChange={() => toggleLevel(lvl.id)}
-                  />
-                  {lvl.name}
-                </label>
-              ))}
+          {showEducationLevels && (
+            <div className="tutor-stitch-form-group">
+              <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700 }}>Cấp độ học sinh nhận dạy</label>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                {levels.map((lvl) => (
+                  <label
+                    key={lvl.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                      background: educationLevelIds.includes(lvl.id) ? 'var(--surface-container-high)' : 'var(--surface-container-lowest)',
+                      padding: '0.35rem 0.65rem',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--surface-container)',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={educationLevelIds.includes(lvl.id)}
+                      onChange={() => toggleLevel(lvl.id)}
+                    />
+                    {lvl.name}
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {showSkillLevels && (
+            <div className="tutor-stitch-form-group">
+              <label htmlFor="offering-skill-levels">Cấp độ kỹ năng</label>
+              <select
+                id="offering-skill-levels"
+                multiple
+                className="tutor-stitch-input"
+                value={skillLevelIds}
+                onChange={event => setSkillLevelIds([...event.target.selectedOptions].map(option => option.value))}
+                style={{ minHeight: '96px' }}
+              >
+                {skillLevels.map(level => <option key={level.id} value={level.id}>{level.name}</option>)}
+              </select>
+              <small style={{ color: 'var(--on-surface-variant)', fontSize: '0.76rem' }}>
+                Giữ Ctrl/Cmd để chọn một hoặc nhiều cấp độ kỹ năng.
+              </small>
+            </div>
+          )}
+
+          {isApiMode() && (
+            <WeeklyScheduleFields value={schedule} onChange={setSchedule} sessionMinutes={Number(sessionMinutes)} />
+          )}
 
           <div className="tutor-stitch-form-group">
-{isApiMode() && <><WeeklyScheduleFields value={schedule} onChange={setSchedule} sessionMinutes={Number(sessionMinutes)} />{['skill', 'mixed'].includes(subjects.find(subject => subject.id === subjectId)?.level_scheme) && <label>Cấp độ kỹ năng<select multiple value={skillLevelIds} onChange={event => setSkillLevelIds([...event.target.selectedOptions].map(option => option.value))}>{skillLevels.map(level => <option key={level.id} value={level.id}>{level.name}</option>)}</select></label>}</>}
             <label htmlFor="offering-desc">Mô tả nội dung & phương pháp giảng dạy</label>
             <textarea
               id="offering-desc"
@@ -563,6 +643,13 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
               placeholder="Tóm tắt lộ trình học, tài liệu cung cấp và cam kết đầu ra..."
             />
           </div>
+
+          {!offering && isApiMode() && (
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+              <input type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} />
+              Công bố gói môn ngay sau khi tạo (cần hồ sơ Tutor và eKYC đã duyệt)
+            </label>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" onClick={onClose}>

@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   accessCredential,
-  confirmCredential,
+  CREDENTIAL_MAX_BYTES,
   createCredentialIntent,
+  credentialContent,
   listCredentials,
+  publishCredential,
   removeCredential,
   uploadAndConfirm,
-  validStorageUrl,
+  validCredentialContentUrl,
 } from '../../api/tutor-credentials.js';
+import CredentialPreview from '../../components/CredentialPreview.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
 import './TutorCredentialsPanel.css';
 
 const labels = {
@@ -22,10 +26,18 @@ const labels = {
   removed: 'Đã xóa',
 };
 
+const moderationLabels = {
+  awaiting_checks: 'Đang kiểm tra kỹ thuật',
+  pending_review: 'Chờ duyệt nội dung',
+  approved: 'Đã duyệt hiển thị',
+  rejected: 'Từ chối hiển thị',
+  removed: 'Đã thu hồi',
+};
+
 const types = {
+  certificate: 'Chứng chỉ tutor',
   student_card: 'Thẻ sinh viên',
   degree: 'Bằng cấp',
-  certificate: 'Chứng chỉ',
   other: 'Khác',
 };
 
@@ -37,17 +49,27 @@ export default function TutorCredentialsPanel({ enabled }) {
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState('');
-  const [type, setType] = useState('degree');
   const [issuer, setIssuer] = useState('');
   const [jobs, setJobs] = useState([]);
   const [removing, setRemoving] = useState({});
+  const [publishing, setPublishing] = useState({});
+  const [preview, setPreview] = useState(null);
   const busy = useRef(new Set());
   const queue = useRef([]);
   const active = useRef(0);
   const queued = useRef(new Set());
   const removeOps = useRef(new Map());
+  const publishOps = useRef(new Map());
+  const previewRequest = useRef(null);
+  const uploadRequests = useRef(new Set());
   const loadSequence = useRef(0);
   const mounted = useRef(false);
+
+  const closePreview = useCallback(() => {
+    previewRequest.current?.abort();
+    previewRequest.current = null;
+    setPreview(null);
+  }, []);
 
   const load = useCallback(async () => {
     if (!mounted.current) return;
@@ -67,6 +89,9 @@ export default function TutorCredentialsPanel({ enabled }) {
       mounted.current = false;
       queue.current = [];
       loadSequence.current += 1;
+      previewRequest.current?.abort();
+      for (const controller of uploadRequests.current) controller.abort();
+      uploadRequests.current.clear();
     };
   }, []);
 
@@ -101,13 +126,16 @@ export default function TutorCredentialsPanel({ enabled }) {
     if (busy.current.has(job.key)) return;
     busy.current.add(job.key);
     update(job.key, { state: 'working', error: '' });
+    const controller = new AbortController();
+    job.signal = controller.signal;
+    uploadRequests.current.add(controller);
     try {
       let intent = job.intent;
       const retry = Boolean(intent);
       if (!intent) {
         const result = await createCredentialIntent({
           operationId: job.intentOp,
-          documentType: job.type,
+          documentType: 'certificate',
           fileName: job.file.name,
           mimeType: job.file.type,
           sizeBytes: job.file.size,
@@ -128,6 +156,7 @@ export default function TutorCredentialsPanel({ enabled }) {
       update(job.key, { state: 'error', error: err.message || 'Thao tác thất bại.' });
     } finally {
       busy.current.delete(job.key);
+      uploadRequests.current.delete(controller);
     }
   };
 
@@ -141,7 +170,7 @@ export default function TutorCredentialsPanel({ enabled }) {
       file,
       fileName: file.name,
       sizeBytes: file.size,
-      type,
+      type: 'certificate',
       issuer: issuer.trim(),
       replaces,
       progress: 0,
@@ -150,7 +179,7 @@ export default function TutorCredentialsPanel({ enabled }) {
     }));
     setJobs(old => [...old, ...next]);
     next.forEach(job => {
-      if (!allowed.includes(job.file.type) || !job.file.size || job.file.size > 10 * 1024 * 1024) {
+      if (!allowed.includes(job.file.type) || !job.file.size || job.file.size > CREDENTIAL_MAX_BYTES) {
         update(job.key, { state: 'error', error: 'Chỉ nhận PDF, PNG, JPEG có dung lượng từ 1 byte đến 10 MiB.' });
       } else {
         enqueue(job);
@@ -186,6 +215,7 @@ export default function TutorCredentialsPanel({ enabled }) {
       } else {
         setDocuments(old => old.map(item => item.id === doc.id ? { ...item, status: result.data.status, canRemove: false, retryRequired: result.data.retryRequired === true } : item));
       }
+      if (preview?.id === doc.id) closePreview();
       setError('');
       await loadRef.current();
     } catch {
@@ -196,44 +226,103 @@ export default function TutorCredentialsPanel({ enabled }) {
     }
   };
 
-  const view = async doc => {
-    const result = await accessCredential(doc.id);
-    if (!result.ok) { setError(result.error); return; }
-    if (!validStorageUrl(result.data?.url, 'access')) { setError('Địa chỉ xem tài liệu không hợp lệ.'); return; }
-    window.open(result.data.url, '_blank', 'noopener,noreferrer');
+  const togglePublication = async doc => {
+    if (!doc.canPublish || busy.current.has(`pub:${doc.id}`)) return;
+    const nextPublished = !doc.published;
+    const opKey = `${doc.id}:${nextPublished}`;
+    const op = publishOps.current.get(opKey) || newId();
+    publishOps.current.set(opKey, op);
+    busy.current.add(`pub:${doc.id}`);
+    setPublishing(old => ({ ...old, [doc.id]: true }));
+    try {
+      const result = await publishCredential(doc.id, op, nextPublished);
+      if (!result.ok) {
+        setError(result.error || 'Không cập nhật được trạng thái công khai chứng chỉ.');
+        return;
+      }
+      publishOps.current.delete(opKey);
+      setDocuments(old => old.map(item => item.id === doc.id ? { ...item, ...result.data } : item));
+      setError('');
+    } finally {
+      busy.current.delete(`pub:${doc.id}`);
+      if (mounted.current) setPublishing(old => { const next = { ...old }; delete next[doc.id]; return next; });
+    }
   };
 
+  const view = async doc => {
+    closePreview();
+    const controller = new AbortController();
+    previewRequest.current = controller;
+    const result = await accessCredential(doc.id, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!result.ok) { setError(result.error); return; }
+    if (!validCredentialContentUrl(result.data?.url, doc.id)) { setError('Địa chỉ xem tài liệu không hợp lệ.'); return; }
+    const content = await credentialContent(doc.id, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!content.ok) { setError(content.error); return; }
+    if (!allowed.includes(content.data.type) || !content.data.size || content.data.size > CREDENTIAL_MAX_BYTES) {
+      setError('Nội dung tài liệu không hợp lệ.');
+      return;
+    }
+    setPreview({ id: doc.id, fileName: doc.fileName, blob: content.data });
+  };
+
+  useEffect(() => {
+    if (!preview) return;
+    const controller = new AbortController();
+    let running = false;
+    const check = async () => {
+      if (running) return;
+      running = true;
+      try {
+        const result = await accessCredential(preview.id, controller.signal);
+        if (!controller.signal.aborted && (!result.ok || !validCredentialContentUrl(result.data?.url, preview.id))) {
+          closePreview();
+          setError('Quyền xem tài liệu đã thay đổi. Vui lòng mở lại.');
+        }
+      } finally { running = false; }
+    };
+    const timer = setInterval(check, 5000);
+    const hide = () => { if (document.hidden) closePreview(); };
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('tnm:unauthorized', closePreview);
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('tnm:unauthorized', closePreview);
+    };
+  }, [preview, closePreview]);
+
   return (
-    <section className="tutor-stitch-card tutor-credentials" aria-labelledby="credentials-title">
-      <div className="tutor-stitch-card__head" style={{ marginBottom: '1rem' }}>
-        <div className="tutor-stitch-card__title-group">
-          <TNMIcon name="credential_upload" size={32} motion="lift" />
+    <ScrollReveal as="section" className="tutor-stitch-card tutor-credentials" aria-labelledby="credentials-title" variant="fade-up">
+      {preview && <CredentialPreview blob={preview.blob} fileName={preview.fileName} onClose={closePreview} />}
+      <div className="tutor-stitch-card__head" style={{ marginBottom: '1.25rem', alignItems: 'center' }}>
+        <div className="tutor-stitch-card__title-group" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <span className="coral-illustration-stage" style={{ padding: '8px', borderRadius: '18px' }}>
+            <TNMIcon name="credential_upload" size={68} animated motion="lift" />
+          </span>
           <div>
-            <h2 id="credentials-title" className="tutor-stitch-card__title">Bằng cấp & chứng chỉ</h2>
-            <p className="tutor-stitch-card__desc">Quản lý hồ sơ năng lực sư phạm và chứng chỉ đã xác thực</p>
+            <h2 id="credentials-title" className="tutor-stitch-card__title" style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800 }}>Bằng cấp & chứng chỉ</h2>
+            <p className="tutor-stitch-card__desc" style={{ margin: '0.25rem 0 0', fontSize: '0.82rem' }}>Quản lý chứng chỉ tutor và kiểm duyệt nội dung hiển thị</p>
           </div>
         </div>
       </div>
 
       {!enabled ? (
-        <div style={{ padding: '1rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', color: 'var(--on-surface-variant)', fontSize: '0.85rem' }}>
+        <div style={{ padding: '1.25rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md, 14px)', color: 'var(--on-surface-variant)', fontSize: '0.88rem' }}>
           <p style={{ margin: 0 }}>Chế độ demo chưa hỗ trợ quản lý hoặc tải tài liệu.</p>
         </div>
       ) : (
         <>
           <p style={{ fontSize: '0.82rem', color: 'var(--on-surface-variant)', margin: '0 0 1rem' }}>
-            PDF, PNG hoặc JPEG, tối đa 10 MiB mỗi tệp. Tài liệu cần được xét duyệt bởi quản trị viên.
+            Chứng chỉ tutor (PDF, PNG hoặc JPEG, tối đa 10 MiB mỗi tệp). Tệp được kiểm tra kỹ thuật và duyệt nội dung hiển thị; việc duyệt nội dung không xác thực đơn vị cấp.
           </p>
 
           <div className="tutor-credentials__inputs">
-            <label>
-              Loại tài liệu
-              <select value={type} onChange={e => setType(e.target.value)} className="tutor-stitch-input" style={{ padding: '0.45rem 0.75rem' }}>
-                {Object.entries(types).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </label>
+            <span className="tutor-stitch-badge tutor-stitch-badge--neutral" style={{ alignSelf: 'flex-end', marginBottom: '6px' }}>
+              Nhóm: Chứng chỉ tutor
+            </span>
             <label>
               Đơn vị cấp (không bắt buộc)
               <input
@@ -253,11 +342,10 @@ export default function TutorCredentialsPanel({ enabled }) {
 
           {error && <p role="alert" style={{ color: 'var(--error)', fontSize: '0.85rem', fontWeight: 600, margin: '0.5rem 0' }}>{error}</p>}
 
-          {/* Pending upload jobs */}
           {jobs.length > 0 && (
-            <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.5rem' }}>
+            <StaggerGroup as="ul" style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.5rem' }}>
               {jobs.map(job => (
-                <li key={job.key} style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <StaggerItem as="li" key={job.key} style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
                     <strong>{job.fileName}</strong> · {job.sizeBytes} byte —{' '}
                     <span style={{ color: job.state === 'done' ? 'var(--tertiary)' : job.state === 'error' ? 'var(--error)' : 'var(--primary)' }}>
@@ -269,32 +357,73 @@ export default function TutorCredentialsPanel({ enabled }) {
                       {job.progress}%
                     </progress>
                   )}
-                  {job.state === 'error' && allowed.includes(job.file.type) && job.file.size > 0 && job.file.size <= 10 * 1024 * 1024 && (
+                  {job.state === 'error' && allowed.includes(job.file.type) && job.file.size > 0 && job.file.size <= CREDENTIAL_MAX_BYTES && (
                     <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }} onClick={() => enqueue(job)}>
                       Thử lại
                     </button>
                   )}
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </StaggerGroup>
           )}
 
-          {/* Active documents */}
-          <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.75rem' }}>
+          <StaggerGroup as="ul" style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.75rem' }}>
             {documents.filter(doc => !['deletion_requested', 'purging'].includes(doc.status)).map(doc => (
-              <li key={doc.id} style={{ padding: '0.85rem 1rem', borderRadius: 'var(--radius-sm)', background: '#ffffff', border: '1px solid var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-                <div>
-                  <strong style={{ fontSize: '0.9rem' }}>{doc.fileName}</strong> · {types[doc.documentType] || doc.documentType} · {doc.sizeBytes} byte ·{' '}
-                  <span className={`tutor-stitch-badge ${doc.status === 'verified' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`} style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem' }}>
-                    {labels[doc.status] || doc.status}
+              <StaggerItem as="li" key={doc.id} className="tutor-credentials-doc-card" style={{ padding: '0.95rem 1.15rem', borderRadius: 'var(--radius-md, 14px)', background: '#ffffff', border: '1px solid var(--surface-container)', boxShadow: '0 4px 16px rgba(19, 27, 46, 0.04)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '12px' }}>
+                    <TNMIcon
+                      name={doc.documentType === 'student_card' ? 'id_verified' : ['degree', 'certificate'].includes(doc.documentType) ? 'certificate_verified' : 'checklist'}
+                      confirmed={doc.status === 'verified'}
+                      size={34}
+                      motion="lift"
+                    />
                   </span>
-                  {doc.reviewStatus && doc.reviewStatus !== doc.status && ` · Xét duyệt: ${labels[doc.reviewStatus] || doc.reviewStatus}`}
-                  {doc.issuer && ` · ${doc.issuer}`}
+                  <div>
+                    <div>
+                      <strong style={{ fontSize: '0.9rem' }}>{doc.fileName}</strong> · {types[doc.documentType] || doc.documentType} · {doc.sizeBytes} byte ·{' '}
+                      <span className={`tutor-stitch-badge ${doc.status === 'verified' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`} style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem' }}>
+                        {labels[doc.status] || doc.status}
+                      </span>
+                      {doc.reviewStatus && doc.reviewStatus !== doc.status && ` · Xét duyệt: ${labels[doc.reviewStatus] || doc.reviewStatus}`}
+                      {doc.issuer && ` · ${doc.issuer}`}
+                    </div>
+                    {(doc.contentModerationStatus || doc.authenticityStatus || doc.published !== undefined) && (
+                      <div className="tutor-credentials__meta-pills">
+                        {doc.contentModerationStatus && (
+                          <span className={`tutor-stitch-badge ${doc.contentModerationStatus === 'approved' ? 'tutor-stitch-badge--success' : doc.contentModerationStatus === 'rejected' ? 'tutor-stitch-badge--danger' : 'tutor-stitch-badge--neutral'}`} style={{ fontSize: '0.72rem', padding: '0.12rem 0.45rem' }}>
+                            {moderationLabels[doc.contentModerationStatus] || doc.contentModerationStatus}
+                          </span>
+                        )}
+                        {doc.authenticityStatus === 'unverified' && (
+                          <span className="tutor-stitch-badge tutor-stitch-badge--neutral" style={{ fontSize: '0.72rem', padding: '0.12rem 0.45rem' }}>
+                            Chưa xác thực đơn vị cấp
+                          </span>
+                        )}
+                        {doc.published !== undefined && (
+                          <span className={`tutor-stitch-badge ${doc.published ? 'tutor-stitch-badge--primary' : 'tutor-stitch-badge--neutral'}`} style={{ fontSize: '0.72rem', padding: '0.12rem 0.45rem' }}>
+                            {doc.published ? 'Đang công khai' : 'Đang ẩn'}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className="tutor-credentials__actions">
                   {doc.status !== 'pending_upload' && doc.status !== 'removed' && (
                     <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.3rem 0.75rem', fontSize: '0.8rem' }} disabled={removing[doc.id]} onClick={() => view(doc)}>
                       Xem
+                    </button>
+                  )}
+                  {doc.canPublish && (
+                    <button
+                      type="button"
+                      className="tutor-stitch-btn tutor-stitch-btn--secondary"
+                      style={{ padding: '0.3rem 0.75rem', fontSize: '0.8rem' }}
+                      disabled={removing[doc.id] || publishing[doc.id]}
+                      onClick={() => togglePublication(doc)}
+                    >
+                      {publishing[doc.id] ? 'Đang lưu…' : doc.published ? 'Ẩn khỏi hồ sơ' : 'Công khai'}
                     </button>
                   )}
                   {doc.canRemove && doc.status !== 'removed' && (
@@ -311,15 +440,17 @@ export default function TutorCredentialsPanel({ enabled }) {
                     </>
                   )}
                 </div>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </StaggerGroup>
 
           {!documents.some(doc => !['deletion_requested', 'purging'].includes(doc.status)) && (
-            <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.85rem' }}>Chưa có tài liệu hiện hành trên trang này.</p>
+            <div style={{ textAlign: 'center', padding: '2rem 1.5rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-md, 14px)', border: '1px dashed var(--surface-container-high)', margin: '1rem 0' }}>
+              <TNMIcon name="credential_pending" size={68} animated motion="float" />
+              <p style={{ color: 'var(--on-surface-variant)', fontSize: '0.85rem', margin: '0.5rem 0 0' }}>Chưa có tài liệu hiện hành trên trang này.</p>
+            </div>
           )}
 
-          {/* Purging / Deleting list */}
           {documents.some(doc => ['deletion_requested', 'purging'].includes(doc.status)) && (
             <div style={{ marginTop: '1.25rem', padding: '1rem', borderRadius: 'var(--radius-sm)', background: 'var(--surface-container-low)' }}>
               <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: 'var(--on-surface)' }}>Đang xóa</h3>
@@ -339,7 +470,6 @@ export default function TutorCredentialsPanel({ enabled }) {
             </div>
           )}
 
-          {/* Pagination & Refresh */}
           <div className="tutor-credentials__actions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid var(--surface-container-high)' }}>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }} disabled={page === 1} onClick={() => setPage(p => p - 1)}>
@@ -356,6 +486,6 @@ export default function TutorCredentialsPanel({ enabled }) {
           </div>
         </>
       )}
-    </section>
+    </ScrollReveal>
   );
 }

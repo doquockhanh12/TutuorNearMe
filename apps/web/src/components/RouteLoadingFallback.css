@@ -1,0 +1,150 @@
+/* =====================================================================
+ * RouteLoadingFallback & LoadingSpinner Styles (Coral Bloom vNext)
+ * Zero-CLS adaptive page skeleton with prefers-reduced-motion support
+ * ===================================================================== */
+
+.tnm-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.tnm-spinner__svg {
+  animation: tnm-spin 0.85s linear infinite;
+}
+
+@keyframes tnm-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Skeleton Root Container - Guaranteed CLS 0.00 */
+.tnm-route-fallback {
+  width: 100%;
+  min-height: 80vh;
+  max-width: var(--container-learner, 1240px);
+  margin: 0 auto;
+  padding: var(--page-padding, var(--space-8, 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6, 1.5rem);
+  box-sizing: border-box;
+}
+
+.tnm-skeleton-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4, 1rem);
+  width: 100%;
+}
+
+.tnm-skeleton-spinner-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2, 0.5rem);
+}
+
+.tnm-skeleton-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  flex: 1;
+}
+
+.tnm-skeleton-bone {
+  background: var(--surface-pill-neutral, #f3f1ed);
+  border-radius: var(--radius-sm, 6px);
+  animation: tnm-skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.tnm-skeleton-kicker {
+  width: 140px;
+  height: 14px;
+}
+
+.tnm-skeleton-title {
+  width: clamp(240px, 45%, 480px);
+  height: 32px;
+  border-radius: var(--radius-md, 10px);
+}
+
+.tnm-skeleton-subtitle {
+  width: clamp(180px, 35%, 360px);
+  height: 16px;
+}
+
+.tnm-skeleton-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4, 1rem);
+  width: 100%;
+}
+
+.tnm-skeleton-card {
+  background: var(--surface-card, #ffffff);
+  border: var(--border-card, 1px solid rgba(232, 228, 220, 0.85));
+  border-radius: var(--radius-base, 14px);
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.05));
+  box-sizing: border-box;
+  animation: tnm-skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.tnm-skeleton-card--stat {
+  height: 120px;
+  padding: var(--space-4, 1rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tnm-skeleton-stat-label {
+  width: 90px;
+  height: 14px;
+}
+
+.tnm-skeleton-stat-value {
+  width: 60px;
+  height: 28px;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.tnm-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-6, 1.5rem);
+  width: 100%;
+}
+
+.tnm-skeleton-card--content {
+  min-height: 360px;
+}
+
+/* Low-frequency opacity pulse */
+@keyframes tnm-skeleton-pulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* Reduced-Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .tnm-spinner__svg {
+    animation: none !important;
+    opacity: 0.85;
+  }
+  .tnm-skeleton-bone,
+  .tnm-skeleton-card {
+    animation: none !important;
+    opacity: 0.85 !important;
+  }
+}

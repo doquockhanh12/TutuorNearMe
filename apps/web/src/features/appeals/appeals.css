@@ -41,7 +41,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   margin-bottom: 4px;
 }
 
@@ -69,13 +69,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 4px solid var(--color-brand, #2563eb);
+  background: var(--brand-tint, #FFF2EE);
+  border: 1px solid #FBD5CC;
+  border-left: 4px solid var(--brand-primary, #FF6B5B);
   border-radius: 14px;
   padding: 14px 18px;
   margin-bottom: 24px;
-  color: #1e40af;
+  color: #9A3412;
   font-size: 14px;
   line-height: 1.5;
   font-weight: 650;
@@ -83,7 +83,7 @@
 
 .appeal-notice svg {
   flex-shrink: 0;
-  color: #2563eb;
+  color: var(--brand-primary, #FF6B5B);
 }
 
 /* Overview Summary Stats Grid */
@@ -95,6 +95,7 @@
 }
 
 .appeal-stat-card {
+  position: relative;
   background: #ffffff;
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: 20px;
@@ -102,13 +103,26 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 4px 16px rgba(24, 33, 59, 0.05);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 0.2s ease;
 }
 
 .appeal-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+  box-shadow: 0 10px 24px -6px rgba(24, 33, 59, 0.1);
+  border-color: rgba(216, 61, 46, 0.28);
+}
+
+.appeal-stat-icon-wrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #fff7f4;
+  border: 1px solid #f2dcd6;
 }
 
 .appeal-stat-icon-wrap {
@@ -158,15 +172,32 @@
   align-items: start;
 }
 
+.appeal-form-column {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.appeal-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #FFF2EE;
+  border: 1px solid #FBD5CC;
+  padding: 5px;
+  border-radius: 14px;
+}
+
 /* Card Panels */
 .appeal-form,
 .appeal-history {
   min-width: 0;
   background: #ffffff;
-  border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 24px;
+  border: 1px solid var(--color-border, #f2dcd6);
+  border-radius: 20px;
   padding: 28px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 16px rgba(24, 33, 59, 0.05);
+  transition: box-shadow 200ms ease;
 }
 
 .appeal-form-header,
@@ -234,8 +265,8 @@
 .appeal-form textarea:focus,
 .appeal-form select:focus {
   outline: none;
-  border-color: var(--color-brand, #4f46e5);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  border-color: var(--brand-primary, #FF6B5B);
+  box-shadow: 0 0 0 3px rgba(255, 107, 91, 0.18);
 }
 
 .appeal-form textarea {
@@ -277,7 +308,7 @@
 .appeal-form legend {
   font-size: 13px;
   font-weight: 800;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0 8px;
@@ -359,7 +390,7 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: var(--color-brand, #4f46e5);
+  accent-color: var(--brand-primary, #FF6B5B);
 }
 
 /* Errors */
@@ -418,7 +449,7 @@
 
 .appeal-filter-btn.is-active {
   background: #ffffff;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
@@ -460,17 +491,20 @@
 }
 
 .appeal-record {
+  position: relative;
   background: #ffffff;
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border, #f2dcd6);
   border-radius: 18px;
   padding: 22px;
   overflow-wrap: anywhere;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-  transition: border-color 0.15s ease;
+  box-shadow: 0 4px 12px rgba(24, 33, 59, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 0.2s ease;
 }
 
 .appeal-record:hover {
-  border-color: #cbd5e1;
+  border-color: rgba(216, 61, 46, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -6px rgba(24, 33, 59, 0.1);
 }
 
 .appeal-record > header {
@@ -516,7 +550,7 @@
 }
 
 .appeal-step.is-active {
-  color: #4f46e5;
+  color: var(--brand-primary, #FF6B5B);
 }
 
 .appeal-step-line {
@@ -579,7 +613,7 @@
 .appeal-record summary {
   font-size: 13px;
   font-weight: 750;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   cursor: pointer;
   user-select: none;
 }
@@ -616,7 +650,7 @@
   height: 30px;
   border-radius: 8px;
   background: #f1f5f9;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -664,9 +698,24 @@
 }
 
 .appeal-evidence-btn--link {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background: var(--brand-tint, #FFF2EE);
+  color: var(--brand-primary, #FF6B5B);
+  border: 1px solid #FBD5CC;
+}
+
+.appeal-attendance-history {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  display: grid;
+  gap: 12px;
+}
+
+.appeal-attendance-history h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
 }
 
 .appeal-evidence-btn--link:hover {
@@ -732,12 +781,31 @@
 }
 
 .appeal-access-form {
+  position: relative;
   background: #ffffff;
-  border-radius: 24px;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px -6px rgba(24, 33, 59, 0.08);
   padding: 36px 30px;
   text-align: center;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #f2dcd6;
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.appeal-access-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border-radius: 30px;
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  box-shadow: 0 10px 24px -8px rgba(220, 38, 38, 0.16);
+  margin: 0 auto 18px;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.appeal-access-form:hover .appeal-access-icon-badge {
+  transform: translateY(-6px) scale(1.06) rotate(-2deg);
 }
 
 .appeal-access-icon-badge {
@@ -773,7 +841,7 @@
 
 .appeal-login-alt-link {
   font-size: 13px;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   font-weight: 700;
   text-decoration: underline;
 }

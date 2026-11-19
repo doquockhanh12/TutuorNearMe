@@ -3,102 +3,115 @@
  * Single authoritative web token layer: vibrant brand palette, tactile depth, WCAG AA contrast.
  */
 :root {
-  /* Signature Coral Bloom Palette */
-  --coral-50: #fff5f5;
+  /* Signature Coral Bloom Flat Whitelist Palette */
+  --coral-50: #fff0ed;
   --coral-100: #fff0ed;
-  --coral-200: #fed7d7;
-  --coral-300: #feb2b2;
-  --coral-400: #fc8181;
+  --coral-200: #f2dcd6;
+  --coral-300: #f26457;
+  --coral-400: #f26457;
   --coral-500: #f26457;
-  --coral-600: #e0483a;
-  --coral-700: #c53030;
-  --coral-800: #9b2c2c;
-  --coral-900: #742a2a;
+  --coral-600: #d83d2e;
+  --coral-700: #b82f22;
+  --coral-800: #93000a;
+  --coral-900: #93000a;
 
-  /* Peach / Warm Sunlight Accent */
-  --peach-50: #fffaf5;
-  --peach-100: #fff6ed;
-  --peach-200: #feebc8;
-  --peach-300: #fbd38d;
-  --peach-400: #f6ad55;
-  --peach-500: #ed8936;
+  /* Sun / Warm Sunlight Whitelist Accent */
+  --peach-50: #faf8f6;
+  --peach-100: #fff0ed;
+  --peach-200: #fff9e2;
+  --peach-300: #feda75;
+  --peach-400: #f26457;
+  --peach-500: #d83d2e;
 
-  /* Mint / Growth Accent */
-  --mint-50: #ecfdf5;
-  --mint-100: #d1fae5;
-  --mint-200: #a7f3d0;
-  --mint-400: #34d399;
-  --mint-500: #10b981;
-  --mint-600: #059669;
-  --mint-700: #047857;
+  /* Lime / Growth Whitelist Accent */
+  --mint-50: #eefce3;
+  --mint-100: #eefce3;
+  --mint-200: #58cc02;
+  --mint-400: #58cc02;
+  --mint-500: #58cc02;
+  --mint-600: #2e7000;
+  --mint-700: #2e7000;
 
-  /* Amber / Energy & Rating Accent */
-  --amber-50: #fffbeb;
-  --amber-100: #fef3c7;
-  --amber-200: #fde68a;
-  --amber-400: #f59e0b;
-  --amber-500: #d97706;
-  --amber-600: #b45309;
+  /* Sun / Energy & Rating Whitelist Accent */
+  --amber-50: #fff9e2;
+  --amber-100: #fff9e2;
+  --amber-200: #feda75;
+  --amber-400: #feda75;
+  --amber-500: #7a5800;
+  --amber-600: #7a5800;
 
-  /* Indigo / Primary Interactive Brand */
-  --indigo-50: #eef2ff;
-  --indigo-100: #e0e7ff;
-  --indigo-200: #c7d2fe;
-  --indigo-400: #60a5fa;
-  --indigo-500: #3b82f6;
-  --indigo-600: #2563eb;
-  --indigo-700: #1d4ed8;
-  --indigo-800: #1e40af;
-  --indigo-900: #1e3a8a;
+  /* Legacy --indigo-* Aliases -> Flat Sky/Coral Whitelist */
+  --indigo-50: #e6f7ff;
+  --indigo-100: #e6f7ff;
+  --indigo-200: #1cb0f6;
+  --indigo-400: #1cb0f6;
+  --indigo-500: #1cb0f6;
+  --indigo-600: #d83d2e;
+  --indigo-700: #07699a;
+  --indigo-800: #07699a;
+  --indigo-900: #18213b;
 
-  /* Violet / Creativity Accent */
-  --violet-50: #f5f3ff;
-  --violet-100: #ede9fe;
-  --violet-400: #a78bfa;
-  --violet-500: #8b5cf6;
-  --violet-600: #7c3aed;
+  /* Berry Purple Whitelist Accent */
+  --violet-50: #f8ebfc;
+  --violet-100: #f8ebfc;
+  --violet-400: #962fbf;
+  --violet-500: #962fbf;
+  --violet-600: #6d1b8f;
 
-  /* Cyan / Fresh Focus Accent */
-  --cyan-50: #ecfeff;
-  --cyan-100: #cffafe;
-  --cyan-400: #22d3ee;
-  --cyan-500: #06b6d4;
-  --cyan-600: #0891b2;
+  /* Sky Blue Whitelist Accent */
+  --cyan-50: #e6f7ff;
+  --cyan-100: #e6f7ff;
+  --cyan-400: #1cb0f6;
+  --cyan-500: #1cb0f6;
+  --cyan-600: #07699a;
 
-  /* Surface & Canvas Tokens (Warm Alabaster Canvas) */
-  --surface-page: #fafbfe;
+  /* Surface & Canvas Tokens (Flat Warm Alabaster Canvas) */
+  --surface-page: #faf8f6;
   --surface-white: #ffffff;
   --surface-card: #ffffff;
-  --surface-warm: #fff9f5;
-  --surface-light-blue: #f0f5ff;
-  --surface-card-subtle: #f8faff;
-  --surface-glass: rgba(255, 255, 255, 0.88);
-  --surface-glass-border: rgba(255, 255, 255, 0.6);
+  --surface-warm: #faf8f6;
+  --surface-pill-neutral: #f1f5f9;
+  --surface-light-blue: #e6f7ff;
+  --surface-card-subtle: #faf8f6;
+  --surface-glass: rgba(255, 255, 255, 0.94);
+  --surface-glass-border: #e8e4dc;
 
-  /* Text & Typography Hierarchy (WCAG AA Tested on #fafbfe and #ffffff) */
+  /* Text & Typography Hierarchy */
   --text-primary: #18213b;
   --text-secondary: #4b5874;
-  --text-muted: #5e6d8a;
+  --text-muted: #64748b;
   --text-inverse: #ffffff;
-  --text-coral: #c53030;
+  --text-coral: #b82f22;
 
-  /* Crisp Border Tokens */
-  --border-default-color: #e2e8f4;
-  --border-subtle: #edf1f8;
-  --border-strong: #9fb0cf;
-  --border-coral-subtle: #fed7d7;
+  /* Crisp Warm Border Tokens */
+  --border-default-color: #e8e4dc;
+  --border-subtle: #e8e4dc;
+  --border-strong: #cbd5e1;
+  --border-coral-subtle: #f2dcd6;
   --border-default: 1px solid var(--border-default-color);
-  --border-card: 1px solid rgba(226, 232, 244, 0.85);
+  --border-card: 1px solid #e8e4dc;
 
-  /* Status Colors (Semantic & Factual) */
-  --status-success: #047857;
-  --status-success-bg: #ecfdf5;
-  --status-warning: #b45309;
-  --status-warning-bg: #fffbeb;
-  --status-danger: #be123c;
-  --status-danger-bg: #fff1f2;
-  --status-info: #1d4ed8;
-  --status-info-bg: #eff6ff;
+  /* Status Colors (Flat Whitelist Semantic Tokens) */
+  --status-success: #2e7000;
+  --status-success-bg: #eefce3;
+  --status-success-border: #58cc02;
+  --status-kyc: #07699a;
+  --status-kyc-bg: #e6f7ff;
+  --status-kyc-border: #1cb0f6;
+  --status-warning: #7a5800;
+  --status-warning-bg: #fff9e2;
+  --status-warning-border: #feda75;
+  --status-danger: #dc2626;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-escrow: #962fbf;
+  --status-escrow-bg: #f8ebfc;
+  --status-escrow-border: #962fbf;
+  --status-neutral: #64748b;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-border: #cbd5e1;
+  --status-info: #07699a;
+  --status-info-bg: #e6f7ff;
 
   /* Multi-layered Soft Tactile Shadows */
   --shadow-xs: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
@@ -108,11 +121,21 @@
   --shadow-xl: 0 20px 32px -6px rgba(16, 24, 40, 0.12), 0 8px 16px -4px rgba(16, 24, 40, 0.06);
   --shadow-card: 0 2px 8px -2px rgba(24, 38, 79, 0.05), 0 0 0 1px rgba(226, 232, 244, 0.85);
   --shadow-card-hover: 0 14px 28px -6px rgba(24, 38, 79, 0.11), 0 4px 10px -2px rgba(24, 38, 79, 0.05), 0 0 0 1px rgba(210, 222, 242, 0.95);
-  --shadow-coral-glow: 0 8px 24px -4px rgba(242, 100, 87, 0.32), 0 2px 8px -2px rgba(242, 100, 87, 0.18);
-  --shadow-indigo-glow: 0 8px 24px -4px rgba(37, 99, 235, 0.28), 0 2px 8px -2px rgba(37, 99, 235, 0.14);
+  --shadow-coral-glow: 0 8px 24px -4px rgba(216, 61, 46, 0.32), 0 2px 8px -2px rgba(216, 61, 46, 0.18);
+  --shadow-indigo-glow: 0 8px 24px -4px rgba(216, 61, 46, 0.28), 0 2px 8px -2px rgba(216, 61, 46, 0.14);
   --shadow-mint-glow: 0 8px 24px -4px rgba(16, 185, 129, 0.28), 0 2px 8px -2px rgba(16, 185, 129, 0.14);
   --shadow-amber-glow: 0 8px 24px -4px rgba(245, 158, 11, 0.28), 0 2px 8px -2px rgba(245, 158, 11, 0.14);
   --shadow-tactile-press: 0 1px 2px 0 rgba(16, 24, 40, 0.14) inset;
+
+  /* 3D Depth & Perspective Tokens (Playful Premium × Modern EdTech) */
+  --shadow-3d-rest: 0 2px 6px -1px rgba(24, 38, 79, 0.07), 0 1px 3px 0 rgba(24, 38, 79, 0.04), 0 0 0 1px rgba(226, 232, 244, 0.85);
+  --shadow-3d-hover: 0 16px 32px -6px rgba(24, 38, 79, 0.13), 0 6px 14px -3px rgba(24, 38, 79, 0.06), 0 0 0 1px rgba(210, 222, 242, 0.95);
+  --shadow-3d-lift: 0 22px 42px -8px rgba(24, 38, 79, 0.16), 0 10px 20px -4px rgba(24, 38, 79, 0.08), 0 0 0 1px rgba(197, 213, 238, 0.95);
+  --shadow-3d-press: 0 1px 2px 0 rgba(24, 38, 79, 0.16) inset, 0 1px 3px 0 rgba(24, 38, 79, 0.06);
+  --shadow-3d-button: 0 6px 18px -2px rgba(216, 61, 46, 0.40), 0 2px 6px -1px rgba(216, 61, 46, 0.22);
+  --shadow-3d-button-coral: 0 6px 18px -2px rgba(216, 61, 46, 0.45), 0 2px 6px -1px rgba(216, 61, 46, 0.25);
+  --perspective-default: 1000px;
+  --perspective-card: 1200px;
 
   /* Tactile Radii */
   --radius-xs: 6px;
@@ -163,30 +186,100 @@
   --motion-normal: 240ms cubic-bezier(0.2, 0, 0, 1);
   --motion-gentle: 360ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-spring: 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-snappy: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
   /* =====================================================================
-   * Compatibility Aliases (Preserve 100% existing product screen contracts)
+   * Semantic Brand Tokens (Flat Color Whitelist)
    * ===================================================================== */
-  --brand-primary: var(--indigo-600);
-  --brand-primary-deep: var(--indigo-700);
+  /* Brand Core */
+  --brand-primary: #d83d2e;                 /* Primary Coral Deep (TOKEN-01..03) */
+  --brand-primary-hover: #b82f22;           /* Coral Text / Deep Hover */
+  --brand-primary-deep: #d83d2e;
+  --brand-primary-light: #fff0ed;           /* Coral Solid Tint */
+  --brand-primary-glow: rgba(216, 61, 46, 0.22);
+
+  /* Deep Anchor Ink (Text only, never dark background blocks) */
+  --brand-dark: #18213b;
+  --brand-dark-hover: #18213b;
+
+  /* Surfaces & Canvas */
+  --surface-page: #faf8f6;
+  --surface-card: #ffffff;
+  --surface-warm: #faf8f6;
+  --surface-pill-neutral: #f1f5f9;
+
+  /* Semantic Status Tokens */
+  --status-success: #2e7000;
+  --status-success-bg: #eefce3;
+  --status-success-border: #58cc02;
+  --status-kyc: #07699a;
+  --status-kyc-bg: #e6f7ff;
+  --status-kyc-border: #1cb0f6;
+  --status-warning: #7a5800;
+  --status-warning-bg: #fff9e2;
+  --status-warning-border: #feda75;
+  --status-danger: #dc2626;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-error: #ba1a1a;
+  --status-error-bg: #ffdad6;
+  --status-error-text: #93000a;
+  --status-escrow: #962fbf;
+  --status-escrow-bg: #f8ebfc;
+  --status-escrow-border: #962fbf;
+  --status-neutral: #64748b;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-border: #cbd5e1;
+  --status-neutral-text: #475569;
+
+  /* Backward Compatibility Aliases & Visual Accents */
+  --color-brand: var(--brand-primary);
+  --color-brand-dark: var(--brand-primary-hover);
+  --color-brand-light: var(--brand-primary-light);
   --brand-home-blue: var(--brand-primary);
   --brand-tutor-blue: var(--brand-primary);
-  --brand-accent-red: #ef4444;
-  --brand-learner-orange: #f26932;
-  --brand-accent-yellow: var(--amber-400);
-  --brand-accent-cyan: var(--cyan-500);
-  --brand-violet: var(--violet-500);
-  --brand-emerald: var(--mint-500);
+  --brand-accent-red: #dc2626;
+  --brand-learner-orange: #f26457;
+  --brand-accent-yellow: #feda75;
+  --brand-accent-cyan: #1cb0f6;
+  --brand-violet: #962fbf;
+  --brand-emerald: #58cc02;
+
+  /* Complementary Accent Palette (User-Approved 5 Core + 5 Solid Tints) */
+  --accent-coral: #f26457;
+  --accent-coral-deep: #d83d2e;
+  --accent-coral-bg: #fff0ed;
+  --accent-coral-border: #f26457;
+  --accent-coral-text: #b82f22;
+
+  --accent-lime: #58cc02;
+  --accent-lime-bg: #eefce3;
+  --accent-lime-border: #58cc02;
+  --accent-lime-text: #2e7000;
+
+  --accent-sky: #1cb0f6;
+  --accent-sky-bg: #e6f7ff;
+  --accent-sky-border: #1cb0f6;
+  --accent-sky-text: #07699a;
+
+  --accent-purple: #962fbf;
+  --accent-purple-bg: #f8ebfc;
+  --accent-purple-border: #962fbf;
+  --accent-purple-text: #6d1b8f;
+
+  --accent-sun: #feda75;
+  --accent-sun-bg: #fff9e2;
+  --accent-sun-border: #feda75;
+  --accent-sun-text: #7a5800;
 
   --color-canvas: var(--surface-page);
   --color-surface: var(--surface-white);
-  --color-surface-muted: var(--surface-light-blue);
+  --color-surface-muted: var(--surface-pill-neutral);
   --color-ink: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
-  --color-brand: var(--brand-primary);
-  --color-brand-dark: var(--brand-primary-deep);
-  --color-brand-light: var(--surface-light-blue);
   --color-border: var(--border-default-color);
   --color-border-strong: var(--border-strong);
   --color-success: var(--status-success);

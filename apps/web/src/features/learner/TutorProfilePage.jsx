@@ -28,6 +28,7 @@ import Avatar from '../../components/Avatar.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import Brand from '../../components/Brand.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { ScrollReveal } from '../../design-system/motion/MotionSystem.jsx';
 
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { isApiMode } from '../../api/mode.js';
@@ -49,6 +50,7 @@ import { useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import TutorRequestForm from './TutorRequestForm.jsx';
 import { learnerDemoPortraits } from './learnerDemoPortraits.js';
+import { canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
 
 import './search.css';
 import './profile.css';
@@ -148,9 +150,53 @@ export default function TutorProfilePage() {
     }
   }, [id, hash]);
 
-  const rawTutor = isApiMode()
-    ? liveTutor
-    : tutors.find((item) => item.id === id);
+  const demoTutor = useMemo(() => {
+    if (isApiMode()) return null;
+    const base = tutors.find((item) => item.id === id);
+    const curatedForTutor = canonicalTutorOfferings.filter((c) => c.tutorId === id || c.id === id);
+    const selectedCurated =
+      curatedForTutor.find((c) => c.id === requestedOffering) || curatedForTutor[0] || null;
+    if (!base && !selectedCurated) return null;
+    if (!selectedCurated) return base;
+    const baseSchedule = base?.schedule || selectedCurated.schedule || [];
+    return {
+      ...(base || {}),
+      id: selectedCurated.tutorId,
+      name: selectedCurated.name,
+      initials: selectedCurated.initials,
+      avatarTone: selectedCurated.avatarTone,
+      image: selectedCurated.image || base?.image,
+      university: selectedCurated.university,
+      degree: base?.degree || selectedCurated.university,
+      experience: base?.experience || 'Gia sư chuyên môn',
+      intro: selectedCurated.intro,
+      bio: base?.bio || selectedCurated.intro,
+      classTitle: selectedCurated.classTitle,
+      subjects: selectedCurated.subjects,
+      levels: selectedCurated.levels,
+      formats: selectedCurated.formats,
+      areas: base?.areas || selectedCurated.areas || [],
+      price: selectedCurated.price,
+      rating: selectedCurated.rating,
+      reviews: selectedCurated.reviews,
+      schedule: baseSchedule,
+      sessionMinutes: base?.sessionMinutes || 90,
+      moderationStatus: 'approved',
+      selectedOffering: {
+        id: selectedCurated.id,
+        title: selectedCurated.classTitle,
+        subject: selectedCurated.subject,
+        levels: selectedCurated.levels,
+        formats: selectedCurated.formats,
+        scheduleSummary: selectedCurated.scheduleSummary,
+        description: selectedCurated.intro,
+        sessionMinutes: base?.sessionMinutes || 90,
+      },
+      otherClasses: curatedForTutor,
+    };
+  }, [id, requestedOffering, tutors]);
+
+  const rawTutor = isApiMode() ? liveTutor : demoTutor;
   const tutor =
     rawTutor && (rawTutor.moderationStatus || 'approved') === 'approved'
       ? rawTutor
@@ -182,24 +228,27 @@ export default function TutorProfilePage() {
             onLoadReviews={() => setReviewsRequested(true)}
           />
         ) : (
-          <section className="learner-empty">
-            <h1>
-              {detailLoading
-                ? 'Đang tải hồ sơ gia sư'
-                : detailError
-                ? 'Chưa thể xem hồ sơ'
-                : 'Không tìm thấy gia sư'}
-            </h1>
-            <p>
-              {detailError ||
-                (isApiMode()
-                  ? 'Máy chủ chưa trả về hồ sơ này.'
-                  : 'Hồ sơ này không có trong dữ liệu minh họa.')}
-            </p>
-            <Link className="button button--primary button--md" to="/learner/search">
-              Trở về tìm kiếm
-            </Link>
-          </section>
+          <ScrollReveal variant="scale-up">
+            <section className="learner-empty">
+              <TNMIcon name="empty_search" size={96} animated decorative />
+              <h1>
+                {detailLoading
+                  ? 'Đang tải hồ sơ gia sư'
+                  : detailError
+                  ? 'Chưa thể xem hồ sơ'
+                  : 'Không tìm thấy gia sư'}
+              </h1>
+              <p>
+                {detailError ||
+                  (isApiMode()
+                    ? 'Máy chủ chưa trả về hồ sơ này.'
+                    : 'Hồ sơ này không có trong dữ liệu minh họa.')}
+              </p>
+              <Link className="button button--primary button--md" to="/learner/search">
+                Trở về tìm kiếm
+              </Link>
+            </section>
+          </ScrollReveal>
         )}
       </main>
 
@@ -328,310 +377,324 @@ function ProfileContent({
       <div className="tutor-profile-layout">
         <div className="tutor-profile-main">
           {/* Identity Header */}
-          <section className="profile-identity">
-            {tutor.image && !portraitFailed ? (
-              <img
-                className="profile-portrait"
-                src={learnerDemoPortraits[tutor.id] || tutor.image}
-                alt={`Ảnh minh họa hồ sơ ${tutor.name}`}
-                onError={() => setPortraitFailed(true)}
-              />
-            ) : (
-              <Avatar
-                initials={tutor.initials}
-                name={tutor.name}
-                tone={tutor.avatarTone}
-                size="xl"
-              />
-            )}
-
-            <div className="profile-identity__info">
-              <span className="eyebrow">
-                {isApiMode() ? 'HỒ SƠ GIA SƯ' : 'HỒ SƠ GIA SƯ · DEMO'}
-              </span>
-              <h1>{tutor.name}</h1>
-              <span className="profile-verification">
-                <TNMIcon name="certificate_verified" size={16} decorative />
-                {isApiMode() ? 'Hồ sơ công khai do máy chủ cung cấp' : 'Dữ liệu minh họa · chưa xác thực bởi máy chủ'}
-              </span>
-              <p>
-                {tutor.university}
-                {' · '}
-                {tutor.experience}
-              </p>
-
-              {ratingSummary.hasReviews ? (
-                <span className="profile-rating">
-                  <Star size={17} fill="currentColor" />
-                  <strong>
-                    {ratingSummary.averageRating}/{isApiMode() ? 10 : 5}
-                  </strong>
-                  {' · '}
-                  {ratingSummary.reviewCount} đánh giá
-                </span>
-              ) : (
-                <span className="profile-rating">Chưa có đánh giá</span>
-              )}
-            </div>
-
-            <div className="profile-identity__action">
-              <strong>
-                {isApiMode()
-                  ? selectedOffering?.feePerSessionMinor
-                    ? BigInt(selectedOffering.feePerSessionMinor).toLocaleString('vi-VN')
-                    : 'Chưa có học phí công bố'
-                  : new Intl.NumberFormat('vi-VN').format(tutor.price)}
-                đ <small>/ buổi</small>
-              </strong>
-              <span>
-                <Clock3 size={15} />
-                {sessionMinutes} phút / buổi
-              </span>
-              <button
-                className="button button--secondary button--sm"
-                disabled={!savedId}
-                aria-pressed={isSaved}
-                onClick={() =>
-                  setSaved((ids) =>
-                    isSaved ? ids.filter((value) => value !== savedId) : [...ids, savedId]
-                  )
-                }
-              >
-                <Bookmark
-                  size={17}
-                  fill={isSaved ? 'currentColor' : 'none'}
+          <ScrollReveal variant="fade-up" delay={0.04}>
+            <section className="profile-identity">
+              {tutor.image && !portraitFailed ? (
+                <img
+                  className="profile-portrait"
+                  src={learnerDemoPortraits[tutor.id] || tutor.image}
+                  alt={`Ảnh minh họa hồ sơ ${tutor.name}`}
+                  onError={() => setPortraitFailed(true)}
                 />
-                {isSaved
-                  ? isApiMode()
-                    ? 'Đã lưu lớp học'
-                    : 'Đã lưu hồ sơ'
-                  : isApiMode()
-                  ? 'Lưu lớp học'
-                  : 'Lưu hồ sơ'}
-              </button>
-            </div>
-          </section>
+              ) : (
+                <Avatar
+                  initials={tutor.initials}
+                  name={tutor.name}
+                  tone={tutor.avatarTone}
+                  size="xl"
+                />
+              )}
+
+              <div className="profile-identity__info">
+                <span className="eyebrow">
+                  {isApiMode() ? 'HỒ SƠ GIA SƯ' : 'HỒ SƠ GIA SƯ · DEMO'}
+                </span>
+                <h1>{tutor.name}</h1>
+                <span className="profile-verification coral-badge-3d coral-badge-3d--verified">
+                  <TNMIcon name="certificate_verified" size={32} confirmed={true} animated decorative />
+                  {isApiMode() ? 'Hồ sơ công khai do máy chủ cung cấp' : 'Dữ liệu minh họa · chưa xác thực bởi máy chủ'}
+                </span>
+                <p>
+                  {tutor.university}
+                  {' · '}
+                  {tutor.experience}
+                </p>
+
+                {ratingSummary.hasReviews ? (
+                  <span className="profile-rating coral-badge-3d">
+                    <Star size={17} fill="currentColor" />
+                    <strong>
+                      {ratingSummary.averageRating}/{isApiMode() ? 10 : 5}
+                    </strong>
+                    {' · '}
+                    {ratingSummary.reviewCount} đánh giá
+                  </span>
+                ) : (
+                  <span className="profile-rating">Chưa có đánh giá</span>
+                )}
+              </div>
+
+              <div className="profile-identity__action">
+                <strong>
+                  {isApiMode()
+                    ? selectedOffering?.feePerSessionMinor
+                      ? BigInt(selectedOffering.feePerSessionMinor).toLocaleString('vi-VN')
+                      : 'Chưa có học phí công bố'
+                    : new Intl.NumberFormat('vi-VN').format(tutor.price)}
+                  đ <small>/ buổi</small>
+                </strong>
+                <span>
+                  <Clock3 size={15} />
+                  {sessionMinutes} phút / buổi
+                </span>
+                <button
+                  className="button button--secondary button--sm"
+                  disabled={!savedId}
+                  aria-pressed={isSaved}
+                  onClick={() =>
+                    setSaved((ids) =>
+                      isSaved ? ids.filter((value) => value !== savedId) : [...ids, savedId]
+                    )
+                  }
+                >
+                  <Bookmark
+                    size={17}
+                    fill={isSaved ? 'currentColor' : 'none'}
+                  />
+                  {isSaved
+                    ? isApiMode()
+                      ? 'Đã lưu lớp học'
+                      : 'Đã lưu hồ sơ'
+                    : isApiMode()
+                    ? 'Lưu lớp học'
+                    : 'Lưu hồ sơ'}
+                </button>
+              </div>
+            </section>
+          </ScrollReveal>
 
           {/* Introduction Section */}
-          <section className="profile-section" id="profile-introduction">
-            <h2>
-              <TNMIcon name="offering_detail" size={24} decorative />
-              Giới thiệu
-            </h2>
-            <p>{tutor.intro}</p>
+          <ScrollReveal variant="fade-up" delay={0.06}>
+            <section className="profile-section" id="profile-introduction">
+              <h2>
+                <TNMIcon name="offering_detail" size={36} animated decorative />
+                Giới thiệu
+              </h2>
+              <p>{tutor.intro}</p>
 
-            <div className="profile-media-empty" role="status">
-              <VideoOff size={36} aria-hidden="true" />
-              <strong>Chưa có video giới thiệu</strong>
-              <span>
-                {isApiMode()
-                  ? 'Gia sư chưa cung cấp video giới thiệu.'
-                  : 'Hồ sơ DEMO này chưa có nội dung video.'}
-              </span>
-            </div>
+              <div className="profile-media-empty" role="status">
+                <div className="profile-media-empty__illustration">
+                  <TNMIcon name="reading_materials" size={72} animated decorative />
+                </div>
+                <strong>Chưa có video giới thiệu</strong>
+                <span>
+                  {isApiMode()
+                    ? 'Gia sư chưa cung cấp video giới thiệu.'
+                    : 'Hồ sơ DEMO này chưa có nội dung video.'}
+                </span>
+              </div>
 
-            <h3>Phương pháp đồng hành</h3>
-            <p>{profile.approach}</p>
-          </section>
+              <h3>Phương pháp đồng hành</h3>
+              <p>{profile.approach}</p>
+            </section>
+          </ScrollReveal>
 
           {/* Subjects & Levels Section */}
-          <section
-            className={'profile-section' + (subjectInvalid ? ' is-validation-error' : '')}
-            id="profile-subjects"
-            aria-invalid={subjectInvalid || undefined}
-          >
-            <h2>
-              <TNMIcon name="one_on_one_tutoring" size={24} decorative />
-              Môn dạy & cấp độ
-            </h2>
-            <p>
-              Chọn ít nhất một môn và một cấp độ. Các lựa chọn tự thêm vào form gửi yêu cầu.
-            </p>
+          <ScrollReveal variant="fade-up" delay={0.08}>
+            <section
+              className={'profile-section' + (subjectInvalid ? ' is-validation-error' : '')}
+              id="profile-subjects"
+              aria-invalid={subjectInvalid || undefined}
+            >
+              <h2>
+                <TNMIcon name="one_on_one_tutoring" size={36} animated decorative />
+                Môn dạy & cấp độ
+              </h2>
+              <p>
+                Chọn ít nhất một môn và một cấp độ. Các lựa chọn tự thêm vào form gửi yêu cầu.
+              </p>
 
-            {isApiMode() && (
-              <label>
-                Lớp học gia sư công bố
-                <select
-                  aria-label="Lớp học gia sư công bố"
-                  value={offeringId}
-                  onChange={(event) => {
-                    navigate(`/tutors/${incomingTutor.id}?offering=${encodeURIComponent(event.target.value)}`);
-                  }}
-                >
-                  <option value="" disabled>
-                    Chọn lớp để xem chi tiết
-                  </option>
-                  {(incomingTutor.offerings || []).map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.title} · {item.sessionMinutes} phút ·{' '}
-                      {BigInt(item.feePerSessionMinor).toLocaleString('vi-VN')} đ
+              {isApiMode() && (
+                <label>
+                  Lớp học gia sư công bố
+                  <select
+                    aria-label="Lớp học gia sư công bố"
+                    value={offeringId}
+                    onChange={(event) => {
+                      navigate(`/tutors/${incomingTutor.id}?offering=${encodeURIComponent(event.target.value)}`);
+                    }}
+                  >
+                    <option value="" disabled>
+                      Chọn lớp để xem chi tiết
                     </option>
-                  ))}
-                </select>
-              </label>
-            )}
+                    {(incomingTutor.offerings || []).map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title} · {item.sessionMinutes} phút ·{' '}
+                        {BigInt(item.feePerSessionMinor).toLocaleString('vi-VN')} đ
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
 
-            {isApiMode() && selectedOffering?.description && <p>{selectedOffering.description}</p>}
+              {isApiMode() && selectedOffering?.description && <p>{selectedOffering.description}</p>}
 
-            <ProfileChoices
-              title="Môn học"
-              disabled={isApiMode()}
-              options={tutor.subjects}
-              selected={selection.subjects}
-              onToggle={(value) => toggleChoice('subjects', value)}
-            />
+              <ProfileChoices
+                title="Môn học"
+                disabled={isApiMode()}
+                options={tutor.subjects}
+                selected={selection.subjects}
+                onToggle={(value) => toggleChoice('subjects', value)}
+              />
 
-            <ProfileChoices
-              title="Cấp độ *"
-              disabled={isApiMode()}
-              options={profile.levels}
-              selected={selection.levels}
-              onToggle={(value) => toggleChoice('levels', value)}
-            />
-          </section>
+              <ProfileChoices
+                title="Cấp độ *"
+                disabled={isApiMode()}
+                options={profile.levels}
+                selected={selection.levels}
+                onToggle={(value) => toggleChoice('levels', value)}
+              />
+            </section>
+          </ScrollReveal>
 
           {/* Calendar Group */}
-          <div className="profile-calendar-group">
-            <p className="profile-calendar-scroll-hint">
-              <ArrowLeftRight size={17} aria-hidden="true" />
-              Cuộn ngang lịch để xem đủ 7 ngày. Khi chọn khung lịch, bạn có thể dùng phím mũi tên.
-            </p>
-            <ProfileCalendar
-              tutor={tutor}
-              selected={selection.proposals}
-              invalid={calendarInvalid}
-              onAdd={(proposal) =>
-                setSelection((current) => ({
-                  ...current,
-                  proposals: [...current.proposals, proposal],
-                }))
-              }
-              onRemove={removeRange}
-            />
-          </div>
+          <ScrollReveal variant="fade-up" delay={0.1}>
+            <div className="profile-calendar-group">
+              <p className="profile-calendar-scroll-hint">
+                <ArrowLeftRight size={17} aria-hidden="true" />
+                Cuộn ngang lịch để xem đủ 7 ngày. Khi chọn khung lịch, bạn có thể dùng phím mũi tên.
+              </p>
+              <ProfileCalendar
+                tutor={tutor}
+                selected={selection.proposals}
+                invalid={calendarInvalid}
+                onAdd={(proposal) =>
+                  setSelection((current) => ({
+                    ...current,
+                    proposals: [...current.proposals, proposal],
+                  }))
+                }
+                onRemove={removeRange}
+              />
+            </div>
+          </ScrollReveal>
 
           {/* Teaching Format Section */}
-          <section
-            className={'profile-section' + (locationInvalid ? ' is-validation-error' : '')}
-            id="profile-location"
-            aria-invalid={locationInvalid || undefined}
-          >
-            <h2>
-              <TNMIcon name="video_call" size={24} decorative />
-              Hình thức dạy
-            </h2>
+          <ScrollReveal variant="fade-up" delay={0.12}>
+            <section
+              className={'profile-section' + (locationInvalid ? ' is-validation-error' : '')}
+              id="profile-location"
+              aria-invalid={locationInvalid || undefined}
+            >
+              <h2>
+                <TNMIcon name="video_call" size={36} animated decorative />
+                Hình thức dạy
+              </h2>
 
-            <ProfileChoices
-              title="Hình thức học"
-              options={profile.formats}
-              selected={selection.formats}
-              onToggle={(value) => toggleChoice('formats', value)}
-            />
+              <ProfileChoices
+                title="Hình thức học"
+                options={profile.formats}
+                selected={selection.formats}
+                onToggle={(value) => toggleChoice('formats', value)}
+              />
 
-            <div className="profile-distance-note">
-              <MapPin size={16} aria-hidden="true" />
-              <span>
-                {isApiMode()
-                  ? 'API chưa cung cấp tọa độ hoặc khoảng cách'
-                  : 'Cách vị trí của bạn 15km'}
-              </span>
-              <span
-                className="profile-hidden-location"
-                style={{
-                  position: 'absolute',
-                  width: '1px',
-                  height: '1px',
-                  padding: 0,
-                  margin: '-1px',
-                  overflow: 'hidden',
-                  clip: 'rect(0, 0, 0, 0)',
-                  whiteSpace: 'nowrap',
-                  border: 0,
-                }}
-              >
-                {profile.location || profile.areas?.join(', ')}
-              </span>
-            </div>
+              <div className="profile-distance-note">
+                <MapPin size={16} aria-hidden="true" />
+                <span>
+                  {isApiMode()
+                    ? 'API chưa cung cấp tọa độ hoặc khoảng cách'
+                    : 'Cách vị trí của bạn 15km'}
+                </span>
+                <span
+                  className="profile-hidden-location"
+                  style={{
+                    position: 'absolute',
+                    width: '1px',
+                    height: '1px',
+                    padding: 0,
+                    margin: '-1px',
+                    overflow: 'hidden',
+                    clip: 'rect(0, 0, 0, 0)',
+                    whiteSpace: 'nowrap',
+                    border: 0,
+                  }}
+                >
+                  {profile.location || profile.areas?.join(', ')}
+                </span>
+              </div>
 
-            <p>
-              Có thể chọn nhiều phương án phù hợp. Địa điểm cụ thể sẽ được trao đổi khi gia sư phản hồi.
-            </p>
-          </section>
+              <p>
+                Có thể chọn nhiều phương án phù hợp. Địa điểm cụ thể sẽ được trao đổi khi gia sư phản hồi.
+              </p>
+            </section>
+          </ScrollReveal>
 
           {/* Reviews Section */}
-          <section className="profile-reviews" id="profile-reviews">
-            <h2>
-              <TNMIcon name="trophy_reward" size={24} decorative />
-              Đánh giá gần đây
-            </h2>
-            <p className="profile-reviews__note">
-              {isApiMode()
-                ? 'Nhận xét đã được duyệt trong trang hiện tại do API trả về.'
-                : 'Nhận xét minh họa cho giao diện.'}
-            </p>
-
-            {isApiMode() && reviewsError && <p role="alert">{reviewsError}</p>}
-            {isApiMode() && !reviewsRequested && (
-              <button
-                type="button"
-                className="button button--secondary button--sm"
-                onClick={onLoadReviews}
-              >
-                Xem nhận xét đã duyệt
-              </button>
-            )}
-            {isApiMode() && (
-              <ApiPagination meta={reviewsMeta} onPageChange={onReviewPage} label="Đánh giá gia sư" />
-            )}
-
-            {visibleReviews.length === 0 ? (
-              <p
-                className="profile-reviews__note"
-                style={{ fontStyle: 'italic', marginTop: 'var(--space-2)' }}
-              >
-                {isApiMode() && !reviewsRequested
-                  ? 'Nhấn để tải nội dung nhận xét.'
-                  : 'Chưa có nhận xét trong trang này.'}
+          <ScrollReveal variant="fade-up" delay={0.14}>
+            <section className="profile-reviews" id="profile-reviews">
+              <h2>
+                <TNMIcon name="trophy_reward" size={36} animated decorative />
+                Đánh giá gần đây
+              </h2>
+              <p className="profile-reviews__note">
+                {isApiMode()
+                  ? 'Nhận xét đã được duyệt trong trang hiện tại do API trả về.'
+                  : 'Nhận xét minh họa cho giao diện.'}
               </p>
-            ) : (
-              visibleReviews.map((review) => {
-                const reviewerName =
-                  review.name || review.author || review.learnerName || 'Học viên';
-                const reviewerInitials =
-                  review.initials ||
-                  reviewerName
-                    .trim()
-                    .split(/\s+/)
-                    .slice(-2)
-                    .map((s) => s[0])
-                    .join('')
-                    .toUpperCase() ||
-                  'HV';
-                const reviewText =
-                  review.text || review.comment || review.excerpt || '';
-                const reviewDate =
-                  review.date ||
-                  (review.createdAt ? new Date(review.createdAt).toLocaleDateString('vi-VN') : '');
 
-                return (
-                  <article key={review.id}>
-                    <Avatar initials={reviewerInitials} name={reviewerName} size="sm" />
-                    <div>
-                      <div className="profile-review__meta">
-                        <strong>{reviewerName}</strong>
-                        {reviewDate && <time>{reviewDate}</time>}
+              {isApiMode() && reviewsError && <p role="alert">{reviewsError}</p>}
+              {isApiMode() && !reviewsRequested && (
+                <button
+                  type="button"
+                  className="button button--secondary button--sm"
+                  onClick={onLoadReviews}
+                >
+                  Xem nhận xét đã duyệt
+                </button>
+              )}
+              {isApiMode() && (
+                <ApiPagination meta={reviewsMeta} onPageChange={onReviewPage} label="Đánh giá gia sư" />
+              )}
+
+              {visibleReviews.length === 0 ? (
+                <p
+                  className="profile-reviews__note"
+                  style={{ fontStyle: 'italic', marginTop: 'var(--space-2)' }}
+                >
+                  {isApiMode() && !reviewsRequested
+                    ? 'Nhấn để tải nội dung nhận xét.'
+                    : 'Chưa có nhận xét trong trang này.'}
+                </p>
+              ) : (
+                visibleReviews.map((review) => {
+                  const reviewerName =
+                    review.name || review.author || review.learnerName || 'Học viên';
+                  const reviewerInitials =
+                    review.initials ||
+                    reviewerName
+                      .trim()
+                      .split(/\s+/)
+                      .slice(-2)
+                      .map((s) => s[0])
+                      .join('')
+                      .toUpperCase() ||
+                    'HV';
+                  const reviewText =
+                    review.text || review.comment || review.excerpt || '';
+                  const reviewDate =
+                    review.date ||
+                    (review.createdAt ? new Date(review.createdAt).toLocaleDateString('vi-VN') : '');
+
+                  return (
+                    <article key={review.id} className="profile-review-card">
+                      <Avatar initials={reviewerInitials} name={reviewerName} size="sm" />
+                      <div>
+                        <div className="profile-review__meta">
+                          <strong>{reviewerName}</strong>
+                          {reviewDate && <time>{reviewDate}</time>}
+                        </div>
+                        <span className="profile-rating coral-badge-3d">
+                          <Star size={14} fill="currentColor" />
+                          {review.rating}/{isApiMode() ? 10 : 5}
+                        </span>
+                        <p>{reviewText}</p>
                       </div>
-                      <span className="profile-rating">
-                        <Star size={14} fill="currentColor" />
-                        {review.rating}/{isApiMode() ? 10 : 5}
-                      </span>
-                      <p>{reviewText}</p>
-                    </div>
-                  </article>
-                );
-              })
-            )}
-          </section>
+                    </article>
+                  );
+                })
+              )}
+            </section>
+          </ScrollReveal>
         </div>
 
         <aside className="tutor-profile-aside">

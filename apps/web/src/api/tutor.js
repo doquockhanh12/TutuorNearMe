@@ -53,3 +53,27 @@ export function retryOperation() {
     return result;
   };
 }
+
+export const fetchIdentityVerificationStatus = signal =>
+  apiClient('/api/identity/verification/status', { cache: 'no-store', signal });
+
+export const startIdentityVerification = (operationId, restart = false) =>
+  apiClient('/api/identity/verification/start', {
+    method: 'POST',
+    body: { operationId, ...(restart ? { restart: true } : {}) },
+  });
+
+export function isTutorRestrictionError(input) {
+  if (!input) return false;
+  if (typeof input === 'string') {
+    return input.includes('TUTOR_NEW_CLASSES_RESTRICTED') || /cannot accept new teaching obligations/i.test(input);
+  }
+  return input.code === 'TUTOR_NEW_CLASSES_RESTRICTED' || /cannot accept new teaching obligations/i.test(input.error || input.message || '');
+}
+
+export function tutorRestrictionMessage(input) {
+  if (isTutorRestrictionError(input)) {
+    return 'Tài khoản gia sư đang bị hạn chế nhận lớp mới theo kết quả vắng mặt đã được xác minh (TUTOR_NEW_CLASSES_RESTRICTED). Bạn có thể gửi kháng cáo tới Admin để xem xét.';
+  }
+  return typeof input === 'string' ? input : input?.error || '';
+}

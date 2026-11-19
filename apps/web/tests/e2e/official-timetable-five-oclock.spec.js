@@ -48,7 +48,9 @@ for (const role of routes) {
       if (geometry.firstBlockTop !== null) expect(geometry.firstBlockTop).toBeGreaterThanOrEqual(geometry.leadHeight);
 
       if(role.readonly) {
-        await expect(board.locator('button')).toHaveCount(0);
+        await expect(board.locator('.weekly-timeline-day-head button')).toHaveCount(0);
+        await expect(board.locator('.weekly-timeline-time-target')).toHaveCount(0);
+        await expect(board.locator('.weekly-timeline-axis-main button')).toHaveCount(18);
       }
       await expect(page.getByRole('button',{name:'Tuần sau'})).toBeVisible();
     });

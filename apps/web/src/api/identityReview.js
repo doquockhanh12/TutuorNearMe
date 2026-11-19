@@ -32,10 +32,11 @@ export function decideIdentityReview(decision, input) {
 export function identityReviewError(result) {
   const message = result.status === 401 ? 'Phiên đăng nhập đã hết hạn.'
     : result.status === 403 ? 'Bạn không có quyền truy cập hồ sơ này.'
-      : [404, 409].includes(result.status) ? 'Hồ sơ không còn được giao cho bạn hoặc đã hết hạn. Hãy tải lại hồ sơ hiện tại.'
-        : result.status === 429 ? 'Bạn thao tác quá nhanh. Vui lòng chờ rồi thử lại.'
-          : result.status === 400 ? 'Kiểm tra lý do và xác nhận đã xem chứng cứ.'
-            : result.status === 0 ? 'Mất kết nối. Kết quả thao tác chưa được xác nhận; thử lại cùng yêu cầu.'
-              : 'Chưa thể xử lý hồ sơ. Vui lòng thử lại sau.';
+      : result.status === 410 ? 'Quy trình duyệt cũ đã ngưng; hãy dùng hàng chờ hồ sơ đang được phân công.'
+        : [404, 409].includes(result.status) ? 'Hồ sơ không còn được giao cho bạn hoặc đã hết hạn. Hãy tải lại hồ sơ hiện tại.'
+          : result.status === 429 ? 'Bạn thao tác quá nhanh. Vui lòng chờ rồi thử lại.'
+            : result.status === 400 ? 'Kiểm tra lý do và xác nhận đã xem chứng cứ.'
+              : result.status === 0 ? 'Mất kết nối. Kết quả thao tác chưa được xác nhận; thử lại cùng yêu cầu.'
+                : 'Chưa thể xử lý hồ sơ. Vui lòng thử lại sau.';
   return `${message}${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`;
 }

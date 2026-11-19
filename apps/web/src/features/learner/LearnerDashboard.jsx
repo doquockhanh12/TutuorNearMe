@@ -1,369 +1,1081 @@
-import { useLayoutEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   Heart,
-  Search,
-  MapPin,
-  Wallet,
-  ShieldCheck,
+  HelpCircle,
+  LayoutDashboard,
   Lock,
-  FileText,
+  LogOut,
+  MapPin,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  UserRound,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { isApiMode } from '../../api/mode.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
-import useDemoDomain, { useSavedTutors } from '../domain/DemoDomainContext.jsx';
+import useDemoDomain, { useLearnerRequests, useSavedTutors } from '../domain/DemoDomainContext.jsx';
+import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
+import { canonicalPostClassCatalog, canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
+import {
+  isFutureSession,
+  localDateKey,
+  shortDate,
+  timeLabel,
+  weekDates,
+} from '../../data/tutorSchedule.js';
+import { requestLabel, requestTone } from '../domain/statusMetadata.js';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
+import NotificationBell from '../../components/NotificationBell.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
-import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
-import { useLearnerRequests } from '../domain/DemoDomainContext.jsx';
-import { requestLabel, requestTone } from '../domain/statusMetadata.js';
-import LearnerHeader from './LearnerHeader.jsx';
-import LearnerAccountPanel from './LearnerAccountPanel.jsx';
 import './search.css';
 import './dashboard.css';
 import './learner-stitch-workspace.css';
 
+const SIDEBAR_COLLAPSE_KEY = 'tnm.learner.sidebarCollapsed';
+
+const SIDEBAR_LINKS = [
+  { label: 'Tổng quan', to: '/learner/dashboard', icon: LayoutDashboard },
+  { label: 'Tìm lớp học', to: '/learner/search', icon: Search },
+  { label: 'Lớp của tôi', to: '/learner/my-classes', icon: BookOpen },
+  { label: 'Thời khóa biểu', to: '/learner/schedule', icon: CalendarDays },
+  { label: 'Ví của tôi', to: '/learner/wallet', icon: Wallet },
+  { label: 'Hồ sơ cá nhân', to: '/learner/profile', icon: UserRound },
+];
+
+function readInitialSidebarCollapsed() {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      window.localStorage?.getItem(SIDEBAR_COLLAPSE_KEY) === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
+const WEEK_LABELS = canonicalPostClassCatalog.dayLabels;
+
+function subjectIconName(subject = '') {
+  const lower = subject.toLowerCase();
+  if (lower.includes('toán')) return 'mathematics';
+  if (lower.includes('anh') || lower.includes('ielts')) return 'english';
+  if (lower.includes('lý')) return 'physics';
+  if (lower.includes('hóa')) return 'chemistry';
+  if (lower.includes('sinh')) return 'biology';
+  if (lower.includes('văn')) return 'literature';
+  if (lower.includes('tin') || lower.includes('lập trình')) return 'computer_science';
+  if (lower.includes('sử')) return 'subject_history';
+  if (lower.includes('địa')) return 'geography';
+  return 'my_classes';
+}
+
+function formatModePill(format = '') {
+  const isOnline = String(format).toLowerCase().includes('online');
+  return isOnline
+    ? { label: 'Online', tone: 'sky' }
+    : { label: 'Tại nhà', tone: 'coral' };
+}
+
+function buildWeeklyActivity(ownedLessons) {
+  const dates = weekDates(0);
+  const todayKey = localDateKey(new Date());
+  const counts = dates.map((d, idx) => {
+    const key = localDateKey(d);
+    const dayLessons = ownedLessons.filter(
+      (lesson) => lesson.date === key && lesson.status !== 'cancelled'
+    );
+    const completed = dayLessons.filter((l) => l.status === 'completed').length;
+    const total = dayLessons.length;
+    return {
+      key,
+      label: WEEK_LABELS[idx],
+      total,
+      completed,
+      isToday: key === todayKey,
+    };
+  });
+  const maxCount = Math.max(1, ...counts.map((c) => c.total));
+  return {
+    days: counts.map((c) => ({
+      ...c,
+      heightPct: c.total > 0 ? Math.max(24, Math.round((c.total / maxCount) * 100)) : 12,
+    })),
+    totalWeek: counts.reduce((sum, c) => sum + c.total, 0),
+    completedWeek: counts.reduce((sum, c) => sum + c.completed, 0),
+  };
+}
+
+function resolveLearnerClassUrl(lesson, classPosts = [], userId = null) {
+  if (!lesson) return '/learner/my-classes';
+  if (lesson.classPostId) {
+    const ownedPost = classPosts.find((p) => p.id === lesson.classPostId && (!userId || p.learnerId === userId));
+    if (ownedPost) return `/learner/classes/${encodeURIComponent(ownedPost.id)}`;
+  }
+  if (lesson.requestId) {
+    const matched = classPosts.find((p) => p.requestId === lesson.requestId && (!userId || p.learnerId === userId));
+    if (matched) return `/learner/classes/${encodeURIComponent(matched.id)}`;
+  }
+  return '/learner/my-classes';
+}
+
+function buildActiveClasses(ownedLessons, confirmedRequests, tutors, classPosts = [], userId = null) {
+  const grouped = new Map();
+  for (const lesson of ownedLessons) {
+    if (lesson.status === 'cancelled') continue;
+    const key = lesson.courseId || lesson.classPostId || lesson.requestId || `${lesson.subject || 'Lớp học'}::${lesson.tutorId || 'tutor'}`;
+    if (!grouped.has(key)) {
+      const tutor = tutors.find((t) => t.id === lesson.tutorId);
+      grouped.set(key, {
+        key,
+        subject: lesson.subject || 'Buổi học',
+        tutorName: tutor?.name || lesson.tutorName || 'Gia sư phụ trách',
+        total: 0,
+        completed: 0,
+        primaryLessonId: lesson.id,
+        classTo: resolveLearnerClassUrl(lesson, classPosts, userId),
+        format: lesson.format || 'offline',
+      });
+    }
+    const entry = grouped.get(key);
+    entry.total += 1;
+    if (lesson.status === 'completed') entry.completed += 1;
+    if (['confirmed', 'upcoming', 'in_progress', 'ongoing'].includes(lesson.status)) {
+      entry.primaryLessonId = lesson.id;
+    }
+    const candidateUrl = resolveLearnerClassUrl(lesson, classPosts, userId);
+    if (candidateUrl !== '/learner/my-classes') {
+      entry.classTo = candidateUrl;
+    }
+  }
+
+  if (grouped.size > 0) {
+    return Array.from(grouped.values()).map((item) => ({
+      ...item,
+      percent: item.total > 0 ? Math.round((item.completed / item.total) * 100) : 0,
+      to: item.classTo || '/learner/my-classes',
+    }));
+  }
+
+  return confirmedRequests.map((req) => {
+    const tutor = tutors.find((t) => t.id === req.tutorId);
+    return {
+      key: req.id,
+      subject: req.subject,
+      tutorName: tutor?.name || 'Gia sư phụ trách',
+      total: 1,
+      completed: 0,
+      percent: 15,
+      format: req.format || 'offline',
+      scheduleText: req.schedule,
+      to: `/requests/${req.id}`,
+    };
+  });
+}
+
+function buildMonthCalendar(viewDate, ownedLessons) {
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const mondayStartOffset = (firstDay.getDay() + 6) % 7;
+  const todayKey = localDateKey(new Date());
+
+  const lessonDays = new Set(
+    ownedLessons
+      .filter((l) => l.status !== 'cancelled' && l.date)
+      .map((l) => l.date)
+  );
+
+  const cells = [];
+  for (let i = 0; i < mondayStartOffset; i += 1) {
+    cells.push({ empty: true, key: `empty-${i}` });
+  }
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const d = new Date(year, month, day);
+    const key = localDateKey(d);
+    cells.push({
+      empty: false,
+      day,
+      key,
+      isToday: key === todayKey,
+      hasLesson: lessonDays.has(key),
+    });
+  }
+  return cells;
+}
+
 export default function LearnerDashboard() {
-  const { user } = useDemoAuth();
-  const { lessons, wallets } = useDemoDomain();
-  const ownedLessons = lessons.filter((lesson) => lesson.learnerId === user.id);
-  const wallet = wallets?.[user.id];
+  const { user, logout } = useDemoAuth();
+  const { lessons = [], wallets, classPosts = [] } = useDemoDomain();
+  const tutors = useScheduledTutors();
+  const [saved, setSaved] = useSavedTutors();
+  const [requests] = useLearnerRequests();
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(readInitialSidebarCollapsed);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setSidebarOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
+
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage?.setItem(SIDEBAR_COLLAPSE_KEY, String(next));
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+      return next;
+    });
+  };
+
+  const ownedLessons = useMemo(
+    () =>
+      isApiMode()
+        ? lessons
+        : lessons.filter((lesson) => user?.id && lesson.learnerId === user.id),
+    [lessons, user]
+  );
+
+  const wallet = wallets?.[user?.id];
   const balance = isApiMode()
     ? wallet?.availableBalance == null
       ? 'Chưa tải được số dư'
       : BigInt(wallet.availableBalance).toLocaleString('vi-VN')
     : (wallet?.availableBalance || 0).toLocaleString('vi-VN');
 
-  const tutors = useScheduledTutors();
-  const [saved, setSaved] = useSavedTutors();
-  const [requests] = useLearnerRequests();
   const savedTutors = tutors.filter((tutor) => saved.includes(tutor.id));
-  const confirmed = requests.filter((request) => request.status === 'accepted' && !request.completed);
-  const initials = (user.fullName || user.username)
+  const confirmed = requests.filter(
+    (request) => request.status === 'accepted' && !request.completed
+  );
+  const displayName = user?.fullName || user?.username || 'bạn';
+  const initials = displayName
     .split(' ')
+    .filter(Boolean)
     .slice(-2)
     .map((part) => part[0])
     .join('');
 
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
+  const emailVerified = Boolean(user?.verified?.email ?? user?.emailVerified);
+  const phoneVerified = Boolean(user?.verified?.phone ?? user?.phoneVerified);
+  const kycStatus =
+    user?.identityVerificationStatus || user?.identityStatus || user?.kycStatus;
+  const kycVerified = Boolean(user?.verified?.identity || kycStatus === 'verified');
+
+  const suggestedClasses = useMemo(
+    () => (Array.isArray(canonicalTutorOfferings) ? canonicalTutorOfferings.slice(0, 3) : []),
+    []
+  );
+
+  const weeklyActivity = useMemo(
+    () => buildWeeklyActivity(ownedLessons),
+    [ownedLessons]
+  );
+
+  const upcomingLessons = useMemo(() => {
+    return ownedLessons
+      .filter(
+        (lesson) =>
+          ['confirmed', 'upcoming', 'in_progress'].includes(lesson.status) &&
+          isFutureSession(lesson)
+      )
+      .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start)
+      .slice(0, 4);
+  }, [ownedLessons]);
+
+  const activeClasses = useMemo(
+    () => buildActiveClasses(ownedLessons, confirmed, tutors, classPosts, user?.id),
+    [ownedLessons, confirmed, tutors, classPosts, user?.id]
+  );
+
+  const calendarCells = useMemo(
+    () => buildMonthCalendar(calendarMonth, ownedLessons),
+    [calendarMonth, ownedLessons]
+  );
+
+  const attentionItems = useMemo(() => {
+    const items = [];
+    for (const lesson of ownedLessons) {
+      if (lesson.status === 'cancelled') continue;
+      if (Array.isArray(lesson.homeworkList) && lesson.homeworkList.length > 0 && !lesson.submittedHomework) {
+        items.push({
+          id: `hw-${lesson.id}`,
+          title: `Bài tập: ${lesson.subject || 'Buổi học'}`,
+          meta: lesson.date ? shortDate(lesson.date) : 'Cần nộp bài',
+          badge: 'Bài tập',
+          tone: 'purple',
+          to: resolveLearnerClassUrl(lesson, classPosts, user?.id),
+        });
+      } else if (['confirmed', 'upcoming'].includes(lesson.status) && isFutureSession(lesson)) {
+        items.push({
+          id: `up-${lesson.id}`,
+          title: `Chuẩn bị: ${lesson.subject || 'Buổi học'}`,
+          meta: `${shortDate(lesson.date)} · ${timeLabel(lesson.start)}`,
+          badge: 'Sắp diễn ra',
+          tone: 'lime',
+          to: resolveLearnerClassUrl(lesson, classPosts, user?.id),
+        });
+      }
+    }
+    for (const req of requests) {
+      if (req.status === 'pending' || req.status === 'accepted') {
+        items.push({
+          id: `req-${req.id}`,
+          title: `Yêu cầu: ${req.subject}`,
+          meta: req.schedule || 'Đang xử lý',
+          badge: req.status === 'accepted' ? 'Đã xác nhận' : 'Chờ phản hồi',
+          tone: 'sun',
+          to: '/learner/my-classes',
+        });
+      }
+    }
+    return items.slice(0, 4);
+  }, [ownedLessons, requests, classPosts, user?.id]);
+
+  const monthTitle = calendarMonth.toLocaleDateString('vi-VN', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const navItems = [
+    ...SIDEBAR_LINKS,
+    ...(isApiMode()
+      ? [{ label: 'Bảo mật tài khoản', to: '/account/security', icon: ShieldCheck }]
+      : []),
+    { label: 'Trợ giúp', to: '/help', icon: HelpCircle },
+  ];
 
   return (
-    <div className="public-page public-page--learner learner-search-page learner-dashboard-page learner-stitch density-comfortable">
-      <LearnerHeader stitch />
-      <main id="main-content" className="learner-container learner-dashboard-main">
-        <header className="stitch-workspace-heading">
-          <div>
-            <span className="learner-dashboard-kicker">TÀI KHOẢN CỦA BẠN</span>
-            <h1>Hồ sơ học viên & Quản lý tài khoản</h1>
-            <p>Thông tin cá nhân, lịch học và ví học viên — cùng một nơi để bạn dễ theo dõi.</p>
-          </div>
-          <span className="stitch-status">
-            <TNMIcon name="certificate_verified" size={18} decorative />
-            {isApiMode() ? 'Hồ sơ API local' : 'Thông tin demo'}
-          </span>
-        </header>
+    <div className="public-page public-page--learner learner-search-page learner-dashboard-page learner-stitch density-comfortable bento-dashboard-root">
+      <a className="stitch-skip-link" href="#main-content">
+        Chuyển đến nội dung chính
+      </a>
 
-        {/* Highlight KPI Stats with Coral Bloom Icons */}
-        <div className="learner-dashboard-stats">
-          <Stat
-            icon={BookOpen}
-            tnmIcon="my_classes"
-            value={ownedLessons.filter((lesson) => lesson.status === 'completed').length}
-            label="Buổi học đã hoàn tất"
-            to="/learner/schedule"
-          />
-          <Stat
-            icon={CalendarDays}
-            tnmIcon="schedule"
-            value={confirmed.length}
-            label="Yêu cầu đã xác nhận"
-            to="/requests"
-          />
-          <Stat
-            icon={Heart}
-            tnmIcon="favorite"
-            value={savedTutors.length}
-            label="Gia sư đã lưu"
-            to="#saved-tutors"
-            anchor
-          />
-          <Stat
-            icon={Wallet}
-            tnmIcon="wallet_balance"
-            value={`${balance}đ`}
-            label={isApiMode() ? 'Số dư ví khả dụng' : 'Số dư ví demo khả dụng'}
-            to="/learner/wallet"
-          />
-        </div>
+      {/* Mobile/Tablet Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="bento-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
-        <div className="learner-dashboard-grid">
-          <div className="learner-dashboard-column">
-            {/* Identity Profile Banner */}
-            <section className="stitch-profile-identity">
-              <Avatar initials={initials} name={user.fullName || user.username} size="lg" />
-              <div>
-                <h2>{user.fullName || user.username}</h2>
-                <p>
-                  @{user.username} · {user.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}
-                </p>
-                <span>
-                  {isApiMode() ? 'Hồ sơ cá nhân từ API local' : 'Hồ sơ cá nhân trong bản demo'}
-                </span>
-              </div>
-              <Link to="/learner/search" className="stitch-text-link">
-                <Search size={18} /> Tìm gia sư
-              </Link>
-            </section>
-
-            {/* Profile & Address Information Panels */}
-            <LearnerAccountPanel />
-            <LearnerAccountPanel addressOnly />
-
-            {/* Saved Tutors Section */}
-            <section className="learner-dashboard-panel" id="saved-tutors">
-              <div className="learner-dashboard-section-head">
-                <div>
-                  <span className="learner-dashboard-kicker">DANH SÁCH QUAN TÂM</span>
-                  <h2>
-                    <Heart size={21} />
-                    Gia sư đã lưu <span className="learner-dashboard-count">{savedTutors.length}</span>
-                  </h2>
-                </div>
-              </div>
-              {savedTutors.length ? (
-                <div className="learner-dashboard-saved-list">
-                  {savedTutors.map((tutor) => (
-                    <article key={tutor.id}>
-                      <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} />
-                      <div>
-                        <Link to={`/tutors/${tutor.id}`}>
-                          <strong>{tutor.name}</strong>
-                        </Link>
-                        <p>{tutor.subjects.join(' · ')}</p>
-                        <small>
-                          <MapPin size={14} />
-                          {tutor.location} · {tutor.price?.toLocaleString('vi-VN') || 'Chưa có giá'}đ/buổi
-                        </small>
-                      </div>
-                      <button
-                        className="learner-dashboard-unsave"
-                        aria-label={`Bỏ lưu ${tutor.name}`}
-                        onClick={() => setSaved(saved.filter((id) => id !== tutor.id))}
-                      >
-                        <Heart size={19} fill="currentColor" />
-                      </button>
-                    </article>
-                  ))}
-                </div>
+      <div className={`bento-shell${sidebarCollapsed ? ' has-collapsed-sidebar' : ''}`}>
+        {/* Left Sidebar */}
+        <aside
+          id="bento-learner-sidebar"
+          className={`bento-sidebar${sidebarOpen ? ' is-open' : ''}${
+            sidebarCollapsed ? ' is-collapsed' : ''
+          }`}
+          aria-label="Điều hướng học viên"
+        >
+          <div className="bento-sidebar__brand-row">
+            <Link className="bento-brand" to="/" aria-label="TutorNearMe — trang chủ">
+              <span className="bento-brand__mark" aria-hidden="true">TN</span>
+              <span className="bento-brand__word">TutorNearMe</span>
+            </Link>
+            <button
+              type="button"
+              className="bento-sidebar__collapse-btn"
+              onClick={toggleSidebarCollapse}
+              aria-expanded={!sidebarCollapsed}
+              aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+              title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen size={17} aria-hidden="true" />
               ) : (
-                <Empty
-                  icon={Heart}
-                  tnmIcon="favorite"
-                  title="Lưu lại gia sư bạn yêu thích"
-                  text="Nhấn biểu tượng trái tim trên hồ sơ gia sư để dễ tìm lại và so sánh."
-                />
+                <PanelLeftClose size={17} aria-hidden="true" />
               )}
-              <Link className="learner-dashboard-text-link" to="/learner/search">
-                Khám phá thêm gia sư <ArrowRight size={16} />
-              </Link>
-            </section>
+            </button>
+            <button
+              type="button"
+              className="bento-sidebar__close"
+              aria-label="Đóng menu điều hướng"
+              onClick={() => setSidebarOpen(false)}
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          <aside className="learner-dashboard-column">
-            {/* Wallet Summary */}
-            <section className="stitch-panel stitch-wallet-summary">
-              <h2>
-                <Wallet size={21} /> Tài khoản học phí & Phương thức liên kết
-              </h2>
-              <div className="stitch-mini-balance">
-                <span>{isApiMode() ? 'Số dư khả dụng · Ledger local' : 'Số dư khả dụng · demo'}</span>
-                <strong>{balance}đ</strong>
-                <Link to="/learner/wallet">
-                  Quản lý ví <ArrowRight size={16} />
+          <nav className="bento-sidebar__nav">
+            {navItems.map(({ label, to, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/learner/dashboard'}
+                title={label}
+                aria-label={label}
+                className={({ isActive }) =>
+                  `bento-nav-link ${isActive ? 'is-active' : ''}`
+                }
+                onClick={() => setSidebarOpen(false)}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="bento-sidebar__cta">
+            <span className="bento-sidebar__cta-kicker">CẦN GIA SƯ NHANH?</span>
+            <strong>Đăng tin tìm lớp phù hợp</strong>
+            <p>Nhận đề xuất từ gia sư đã xác minh quanh khu vực của bạn.</p>
+            <Link
+              to="/learner/post-class"
+              className="bento-sidebar__cta-btn"
+              title="Đăng tin tìm lớp"
+              aria-label="Đăng tin tìm lớp"
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Plus size={16} aria-hidden="true" />
+              <span>Đăng tin tìm lớp</span>
+            </Link>
+          </div>
+        </aside>
+
+        {/* Main Workspace + Right Rail */}
+        <main id="main-content" className="bento-content-wrap">
+          {/* Top Greeting & Actions Bar */}
+          <header className="bento-topbar">
+            <div className="bento-topbar__left">
+              <button
+                type="button"
+                className="bento-menu-trigger"
+                aria-label="Mở menu điều hướng"
+                aria-expanded={sidebarOpen}
+                aria-controls="bento-learner-sidebar"
+                onClick={() => setSidebarOpen(true)}
+              >
+                <Menu size={20} />
+              </button>
+              <div className="bento-greeting">
+                <h1>Xin chào, {displayName} 👋</h1>
+                <div className="bento-greeting__meta">
+                  <span>
+                    @{user?.username} · {user?.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}
+                  </span>
+                  <span className={`bento-mode-pill ${isApiMode() ? 'is-api' : 'is-demo'}`}>
+                    {isApiMode() ? 'Hồ sơ API local' : 'Thông tin demo'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bento-topbar__right">
+              <div className="bento-topbar__actions">
+                <NotificationBell />
+                <Link
+                  to="/learner/profile"
+                  className="bento-avatar-btn"
+                  aria-label={`Hồ sơ cá nhân ${displayName}`}
+                  title="Hồ sơ cá nhân & KYC"
+                >
+                  <Avatar initials={initials} name={displayName} size="sm" />
+                </Link>
+                <button
+                  type="button"
+                  className="bento-logout-btn"
+                  onClick={logout}
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>Đăng xuất</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div className="bento-grid-layout">
+            {/* Center 2-Column Bento Main Area */}
+            <div className="bento-main-col">
+              {/* Compact Bento KPI Strip */}
+              <div className="learner-dashboard-stats bento-kpi-strip" aria-label="Chỉ số học tập nhanh">
+                <Link to="/learner/schedule" className="bento-kpi-pill">
+                  <TNMIcon name="my_classes" size={32} decorative />
+                  <div>
+                    <strong>{ownedLessons.filter((l) => l.status === 'completed').length}</strong>
+                    <span>Buổi đã học</span>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link to="/requests" className="bento-kpi-pill">
+                  <TNMIcon name="schedule" size={32} decorative />
+                  <div>
+                    <strong>{confirmed.length}</strong>
+                    <span>Đã xác nhận</span>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <a href="#saved-tutors" className="bento-kpi-pill">
+                  <TNMIcon name="favorite" size={32} decorative />
+                  <div>
+                    <strong>{savedTutors.length}</strong>
+                    <span>Gia sư đã lưu</span>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </a>
+                <Link to="/learner/wallet" className="bento-kpi-pill">
+                  <TNMIcon name="wallet_balance" size={32} decorative />
+                  <div>
+                    <strong>{balance}đ</strong>
+                    <span>Số dư ví</span>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
-              <p>Chưa liên kết ngân hàng hoặc ví điện tử. Không có giao dịch tiền thật.</p>
-              <button type="button" disabled className="stitch-disabled-action">
-                <Lock size={16} /> Liên kết ngân hàng — chờ API bảo mật
-              </button>
-            </section>
 
-            {/* KYC Identity */}
-            <section className="stitch-panel">
-              <h2>
-                <ShieldCheck size={21} /> Định danh pháp lý (KYC)
-              </h2>
-              <span className="stitch-status">
-                {isApiMode()
-                  ? `KYC: ${user.identityStatus || user.kycStatus || 'Chưa có trạng thái'}`
-                  : 'Chưa kết nối trạng thái xác minh'}
-              </span>
-              <p>
-                {isApiMode()
-                  ? 'Trạng thái do API xác thực trả về. KYC local là test fixture; không chứng minh quy trình provider CCCD thực tế.'
-                  : 'Hồ sơ demo không xác nhận danh tính pháp lý. Trạng thái KYC sẽ lấy từ API bảo mật khi được kết nối.'}
-              </p>
-              <dl className="stitch-legal-fields">
-                <div>
-                  <dt>{isApiMode() ? 'Tên hiển thị trong hồ sơ' : 'Họ tên trong hồ sơ demo'}</dt>
-                  <dd>{user.fullName || 'Chưa cập nhật'}</dd>
-                </div>
-                <div>
-                  <dt>Ngày sinh pháp lý</dt>
-                  <dd>Chưa có dữ liệu</dd>
-                </div>
-                <div>
-                  <dt>Số căn cước</dt>
-                  <dd>Chưa có dữ liệu</dd>
-                </div>
-              </dl>
-              <button type="button" disabled className="stitch-disabled-action">
-                <FileText size={16} /> Tải giấy tờ — chưa khả dụng
-              </button>
-              <small>Không lưu giấy tờ định danh vào demo storage.</small>
-            </section>
-
-            {/* Learning Requests */}
-            <section className="learner-dashboard-panel" id="learning-requests">
-              <div className="learner-dashboard-section-head">
-                <div>
-                  <span className="learner-dashboard-kicker">THEO DÕI KẾT NỐI</span>
-                  <h2>
-                    <BookOpen size={21} />
-                    Yêu cầu học gần đây
-                  </h2>
-                </div>
-              </div>
-              {requests.length ? (
-                <div className="learner-dashboard-request-list">
-                  {requests
-                    .slice(-3)
-                    .reverse()
-                    .map((request) => {
-                      const tutor = tutors.find((item) => item.id === request.tutorId);
-                      return (
-                        <Link to={`/requests/${request.id}`} key={request.id}>
-                          <div>
-                            <strong>{request.subject}</strong>
-                            <ArrowRight size={17} />
-                          </div>
-                          <p>
-                            {tutor?.name || 'Gia sư'} · {request.goal}
-                          </p>
-                          <Badge tone={requestTone(request)}>{requestLabel(request)}</Badge>
-                        </Link>
-                      );
-                    })}
-                </div>
-              ) : (
-                <Empty
-                  icon={BookOpen}
-                  tnmIcon="empty_classes"
-                  title="Chưa có yêu cầu học"
-                  text="Chọn gia sư phù hợp và gửi yêu cầu ngay từ hồ sơ của họ."
-                />
-              )}
-              <Link className="learner-dashboard-text-link" to="/requests">
-                Xem tất cả yêu cầu <ArrowRight size={16} />
-              </Link>
-            </section>
-
-            {/* Confirmed Schedule */}
-            <section className="learner-dashboard-schedule">
-              <span className="learner-dashboard-kicker">SẮP XẾP VIỆC HỌC</span>
-              <h2>
-                <CalendarDays size={21} />
-                Lịch đã xác nhận
-              </h2>
-              {confirmed.length ? (
-                confirmed.map((request) => (
-                  <Link key={request.id} to={`/requests/${request.id}`}>
-                    <strong>{request.subject}</strong>
-                    <span>{request.schedule}</span>
-                    <small>{tutors.find((tutor) => tutor.id === request.tutorId)?.name}</small>
+              {/* Row 1: Lớp học gợi ý */}
+              <section className="bento-section" aria-labelledby="suggested-classes-title">
+                <div className="bento-section__head">
+                  <div>
+                    <span className="bento-kicker">KHÁM PHÁ LỚP HỌC</span>
+                    <h2 id="suggested-classes-title">Lớp học gợi ý</h2>
+                  </div>
+                  <Link to="/learner/search" className="bento-link-all">
+                    Xem tất cả <ArrowRight size={15} aria-hidden="true" />
                   </Link>
-                ))
-              ) : (
-                <p>Lịch học sẽ xuất hiện khi yêu cầu của bạn được xác nhận.</p>
-              )}
-              <p className="learner-dashboard-note">
-                {isApiMode()
-                  ? 'Lịch xác nhận từ máy chủ; xem chi tiết để kiểm tra lịch và học phí snapshot.'
-                  : 'Lịch từ yêu cầu demo; xem chi tiết để kiểm tra các khung giờ đã chọn.'}
-              </p>
-            </section>
-          </aside>
-        </div>
+                </div>
 
-        {/* Support & Appeals */}
-        <section className="stitch-panel stitch-support-panel">
-          <div>
-            <h2>
-              <ShieldCheck size={24} /> Trung tâm Khiếu nại & Báo cáo Sự cố Học viên
-            </h2>
-            <p>
-              Theo dõi sự cố liên quan đến buổi học và gửi kháng cáo với thông tin đã có trong bản demo.
-            </p>
-            <Link className="learner-dashboard-primary-link" to="/appeals">
-              Kháng cáo <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-          <div>
-            <h3>Hỗ trợ hồ sơ và việc học</h3>
-            <p>
-              Chuẩn bị mã buổi học, thời gian và mô tả sự việc. Dữ liệu demo chưa được đối soát qua hệ thống
-              thực tế.
-            </p>
-            <Link className="stitch-text-link" to="/help">
-              Mở trung tâm trợ giúp <ArrowRight size={16} />
-            </Link>
-          </div>
-        </section>
+                <div className="bento-suggested-grid">
+                  {suggestedClasses.map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/tutors/${item.tutorId}?offering=${encodeURIComponent(item.id)}`}
+                      className="bento-class-card"
+                    >
+                      <div className="bento-class-card__top">
+                        <div className="bento-class-card__icon">
+                          <TNMIcon
+                            name={subjectIconName(item.subject)}
+                            size={40}
+                            decorative
+                          />
+                        </div>
+                        <span className="bento-rating-pill">
+                          <Star size={13} fill="#FEDA75" color="#d97706" aria-hidden="true" />
+                          <strong>{item.rating}</strong>
+                          <small>({item.reviews})</small>
+                        </span>
+                      </div>
 
-        <p className="learner-dashboard-demo-note">
-          {isApiMode()
-            ? 'Dữ liệu được đọc từ API local theo tài khoản đăng nhập. TEST MONEY — NO REAL VALUE.'
-            : 'Dữ liệu prototype được lưu trên trình duyệt này, chưa đồng bộ với thiết bị khác.'}
-        </p>
-      </main>
+                      <h3 className="bento-class-card__title">{item.classTitle}</h3>
+
+                      <div className="bento-class-card__meta">
+                        <span className="bento-subject-pill">{item.subject}</span>
+                        <span className="bento-price-tag">
+                          {Number(item.price ?? item.feePerSessionMinor ?? 0).toLocaleString('vi-VN')}đ/buổi
+                        </span>
+                      </div>
+
+                      <div className="bento-class-card__footer">
+                        <span>{item.name || item.tutorName}</span>
+                        <span className="bento-format-dot">{item.format}</span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
+              {/* Row 2: 2 Columns - Hoạt động học tập & Lịch học sắp tới */}
+              <div className="bento-row-two">
+                {/* Left: Hoạt động học tập */}
+                <section className="bento-card" aria-labelledby="activity-chart-title">
+                  <div className="bento-section__head">
+                    <div>
+                      <span className="bento-kicker">TUẦN NÀY</span>
+                      <h2 id="activity-chart-title">Hoạt động học tập</h2>
+                    </div>
+                    <span className="bento-stat-pill bento-stat-pill--lime">
+                      {weeklyActivity.completedWeek}/{weeklyActivity.totalWeek} buổi
+                    </span>
+                  </div>
+
+                  <div className="bento-bar-chart" role="img" aria-label="Biểu đồ hoạt động học tập từ Thứ 2 đến Chủ nhật">
+                    {weeklyActivity.days.map((day) => (
+                      <div key={day.key} className="bento-bar-col">
+                        <span className="bento-bar-col__value">
+                          {day.total > 0 ? day.total : ''}
+                        </span>
+                        <div className="bento-bar-col__track">
+                          <div
+                            className={`bento-bar-col__fill ${
+                              day.isToday
+                                ? 'is-today'
+                                : day.completed > 0
+                                ? 'is-completed'
+                                : day.total > 0
+                                ? 'is-scheduled'
+                                : 'is-empty'
+                            }`}
+                            style={{ height: `${day.heightPct}%` }}
+                          />
+                        </div>
+                        <span className={`bento-bar-col__label ${day.isToday ? 'is-today' : ''}`}>
+                          {day.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="bento-chart-legend">
+                    <span><i className="dot dot--lime" /> Đã hoàn tất / Hôm nay</span>
+                    <span><i className="dot dot--coral" /> Đã lên lịch</span>
+                  </div>
+                </section>
+
+                {/* Right: Lịch học sắp tới */}
+                <section className="bento-card" aria-labelledby="upcoming-lessons-title">
+                  <div className="bento-section__head">
+                    <div>
+                      <span className="bento-kicker">LỊCH TRÌNH</span>
+                      <h2 id="upcoming-lessons-title">Lịch học sắp tới</h2>
+                    </div>
+                    <Link to="/learner/schedule" className="bento-link-all">
+                      Thời khóa biểu <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+
+                  {upcomingLessons.length > 0 ? (
+                    <div className="bento-upcoming-list">
+                      {upcomingLessons.map((lesson) => {
+                        const mode = formatModePill(lesson.format);
+                        const tutor = tutors.find((t) => t.id === lesson.tutorId);
+                        return (
+                          <Link
+                            key={lesson.id}
+                            to={`/learner/classes/${lesson.id}`}
+                            className="bento-upcoming-item"
+                          >
+                            <div className="bento-upcoming-item__icon">
+                              <TNMIcon
+                                name={subjectIconName(lesson.subject)}
+                                size={36}
+                                decorative
+                              />
+                            </div>
+                            <div className="bento-upcoming-item__body">
+                              <strong>{lesson.subject || 'Buổi học'}</strong>
+                              <span>
+                                <Clock size={12} aria-hidden="true" />
+                                {shortDate(lesson.date)} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
+                              </span>
+                              {tutor && <small>GS. {tutor.name}</small>}
+                            </div>
+                            <span className={`bento-mode-tag is-${mode.tone}`}>
+                              {mode.label}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : confirmed.length > 0 ? (
+                    <div className="bento-upcoming-list">
+                      {confirmed.slice(0, 3).map((req) => {
+                        const tutor = tutors.find((t) => t.id === req.tutorId);
+                        return (
+                          <Link
+                            key={req.id}
+                            to={`/requests/${req.id}`}
+                            className="bento-upcoming-item"
+                          >
+                            <div className="bento-upcoming-item__icon">
+                              <TNMIcon
+                                name={subjectIconName(req.subject)}
+                                size={36}
+                                decorative
+                              />
+                            </div>
+                            <div className="bento-upcoming-item__body">
+                              <strong>{req.subject}</strong>
+                              <span>{req.schedule}</span>
+                              <small>{tutor?.name || 'Gia sư đã xác nhận'}</small>
+                            </div>
+                            <span className="bento-mode-tag is-coral">Đã chốt</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="bento-empty-compact">
+                      <TNMIcon name="schedule" size={44} decorative />
+                      <p>Chưa có buổi học sắp tới.</p>
+                      <Link to="/learner/search" className="bento-link-all">
+                        Tìm lớp ngay <ArrowRight size={14} />
+                      </Link>
+                    </div>
+                  )}
+                </section>
+              </div>
+
+              {/* Row 3: Lớp bạn đang theo học */}
+              <section className="bento-card" aria-labelledby="active-classes-title">
+                <div className="bento-section__head">
+                  <div>
+                    <span className="bento-kicker">TIẾN ĐỘ HỌC TẬP</span>
+                    <h2 id="active-classes-title">Lớp bạn đang theo học</h2>
+                  </div>
+                  <Link
+                    to="/learner/post-class"
+                    className="bento-plus-btn"
+                    aria-label="Đăng tin tìm lớp mới"
+                    title="Đăng tin tìm lớp mới"
+                  >
+                    <Plus size={18} aria-hidden="true" />
+                    <span>Đăng tin</span>
+                  </Link>
+                </div>
+
+                {activeClasses.length > 0 ? (
+                  <div className="bento-active-classes-grid">
+                    {activeClasses.map((cls) => (
+                      <Link key={cls.key} to={cls.to} className="bento-active-class-card">
+                        <div className="bento-active-class-card__info">
+                          <span className="bento-subject-pill">{cls.subject}</span>
+                          <h3>{cls.tutorName}</h3>
+                          <p>
+                            {cls.scheduleText
+                              ? cls.scheduleText
+                              : `${cls.completed}/${cls.total} buổi đã hoàn thành`}
+                          </p>
+                        </div>
+                        <CompletionRing percent={cls.percent} />
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bento-empty-compact">
+                    <TNMIcon name="empty_classes" size={48} decorative />
+                    <p>Bạn chưa tham gia lớp học nào. Hãy tìm gia sư hoặc đăng tin tìm lớp.</p>
+                    <Link to="/learner/my-classes" className="bento-link-all">
+                      Quản lý lớp của tôi <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                )}
+              </section>
+
+              {/* Row 4: Preserved Saved Tutors, Recent Requests & Support */}
+              <div className="bento-row-two">
+                <section className="bento-card" id="saved-tutors" aria-labelledby="saved-tutors-title">
+                  <div className="bento-section__head">
+                    <div>
+                      <span className="bento-kicker">DANH SÁCH QUAN TÂM</span>
+                      <h2 id="saved-tutors-title">
+                        Gia sư đã lưu <span className="bento-count-chip">{savedTutors.length}</span>
+                      </h2>
+                    </div>
+                    <Link to="/learner/search" className="bento-link-all">
+                      Khám phá <ArrowRight size={14} />
+                    </Link>
+                  </div>
+
+                  {savedTutors.length > 0 ? (
+                    <div className="bento-saved-list">
+                      {savedTutors.map((tutor) => (
+                        <article key={tutor.id} className="bento-saved-item">
+                          <Avatar initials={tutor.initials} name={tutor.name} tone={tutor.avatarTone} size="sm" />
+                          <div className="bento-saved-item__body">
+                            <Link to={`/tutors/${tutor.id}`}>
+                              <strong>{tutor.name}</strong>
+                            </Link>
+                            <p>{tutor.subjects.join(' · ')}</p>
+                            <small>
+                              <MapPin size={12} aria-hidden="true" />
+                              {tutor.location} · {tutor.price?.toLocaleString('vi-VN') || 'Chưa có giá'}đ/buổi
+                            </small>
+                          </div>
+                          <button
+                            type="button"
+                            className="bento-unsave-btn"
+                            aria-label={`Bỏ lưu ${tutor.name}`}
+                            onClick={() => setSaved(saved.filter((id) => id !== tutor.id))}
+                          >
+                            <Heart size={16} fill="currentColor" />
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="bento-empty-compact">
+                      <TNMIcon name="favorite" size={44} decorative />
+                      <p>Nhấn trái tim trên hồ sơ gia sư để lưu lại và so sánh.</p>
+                    </div>
+                  )}
+                </section>
+
+                <section className="bento-card" id="learning-requests" aria-labelledby="requests-title">
+                  <div className="bento-section__head">
+                    <div>
+                      <span className="bento-kicker">KẾT NỐI & HỖ TRỢ</span>
+                      <h2 id="requests-title">Yêu cầu học gần đây</h2>
+                    </div>
+                    <Link to="/requests" className="bento-link-all">
+                      Tất cả <ArrowRight size={14} />
+                    </Link>
+                  </div>
+
+                  {requests.length > 0 ? (
+                    <div className="bento-request-list">
+                      {requests
+                        .slice(-3)
+                        .reverse()
+                        .map((request) => {
+                          const tutor = tutors.find((item) => item.id === request.tutorId);
+                          return (
+                            <Link key={request.id} to={`/requests/${request.id}`} className="bento-request-item">
+                              <div>
+                                <strong>{request.subject}</strong>
+                                <p>{tutor?.name || 'Gia sư'} · {request.goal}</p>
+                              </div>
+                              <Badge tone={requestTone(request)}>{requestLabel(request)}</Badge>
+                            </Link>
+                          );
+                        })}
+                    </div>
+                  ) : (
+                    <div className="bento-empty-compact">
+                      <TNMIcon name="empty_classes" size={44} decorative />
+                      <p>Chưa có yêu cầu học nào được gửi.</p>
+                    </div>
+                  )}
+
+                  <div className="bento-support-strip">
+                    <Link to="/appeals" className="bento-support-btn">
+                      <ShieldCheck size={15} aria-hidden="true" />
+                      Khiếu nại & Sự cố
+                    </Link>
+                    <Link to="/help" className="bento-support-link">
+                      Trung tâm trợ giúp <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            {/* Right Utility Rail (~320px) */}
+            <aside className="bento-right-rail" aria-label="Tiện ích học viên">
+              {/* Wallet & Account Summary Card */}
+              <section className="bento-wallet-dark" id="account-profile-rail">
+                <div className="bento-wallet-dark__head">
+                  <div>
+                    <span className="bento-wallet-dark__kicker">VÍ HỌC PHÍ & TÀI KHOẢN</span>
+                    <h2>Số dư khả dụng</h2>
+                  </div>
+                  <span className="bento-wallet-dark__icon" aria-hidden="true">
+                    <Wallet size={20} />
+                  </span>
+                </div>
+
+                <div className="bento-wallet-dark__balance">
+                  <strong>{balance}đ</strong>
+                  <span>{isApiMode() ? 'Ledger local · TEST MONEY' : 'Số dư demo khả dụng'}</span>
+                </div>
+
+                <div className="bento-wallet-dark__actions">
+                  <Link to="/learner/wallet" className="bento-wallet-dark__btn">
+                    Quản lý ví <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    disabled
+                    className="bento-wallet-dark__lock"
+                    title="Liên kết ngân hàng đang chờ API bảo mật"
+                  >
+                    <Lock size={14} aria-hidden="true" /> Chờ API ngân hàng
+                  </button>
+                </div>
+
+                <div className="bento-wallet-dark__profile-summary">
+                  <div className="bento-verify-summary" aria-label="Trạng thái xác minh tài khoản">
+                    <span className={`bento-verify-chip ${emailVerified ? 'is-ok' : ''}`}>
+                      {emailVerified ? 'Email đã xác minh' : 'Email chưa xác minh'}
+                    </span>
+                    <span className={`bento-verify-chip ${phoneVerified ? 'is-ok' : ''}`}>
+                      {phoneVerified ? 'SĐT đã xác minh' : 'SĐT chưa xác minh'}
+                    </span>
+                    <span className={`bento-verify-chip ${kycVerified ? 'is-ok' : ''}`}>
+                      {kycVerified ? 'KYC đã xác minh' : 'KYC chưa xác minh'}
+                    </span>
+                  </div>
+
+                  <Link to="/learner/profile" className="bento-wallet-dark__profile-link">
+                    <UserRound size={15} aria-hidden="true" />
+                    Hồ sơ cá nhân &amp; Xác minh KYC
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+              </section>
+
+              {/* Mini Month Calendar */}
+              <section className="bento-card bento-calendar-card" aria-labelledby="mini-cal-title">
+                <div className="bento-calendar-card__head">
+                  <div>
+                    <span className="bento-kicker">LỊCH THÁNG</span>
+                    <h2 id="mini-cal-title">{monthTitle}</h2>
+                  </div>
+                  <div className="bento-calendar-nav">
+                    <button
+                      type="button"
+                      aria-label="Tháng trước"
+                      onClick={() =>
+                        setCalendarMonth(
+                          (d) => new Date(d.getFullYear(), d.getMonth() - 1, 1)
+                        )
+                      }
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Tháng sau"
+                      onClick={() =>
+                        setCalendarMonth(
+                          (d) => new Date(d.getFullYear(), d.getMonth() + 1, 1)
+                        )
+                      }
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bento-calendar-weekdays" aria-hidden="true">
+                  {WEEK_LABELS.map((w) => (
+                    <span key={w}>{w}</span>
+                  ))}
+                </div>
+
+                <div className="bento-calendar-grid">
+                  {calendarCells.map((cell) =>
+                    cell.empty ? (
+                      <span key={cell.key} className="bento-cal-cell is-empty" />
+                    ) : (
+                      <Link
+                        key={cell.key}
+                        to="/learner/schedule"
+                        className={`bento-cal-cell ${cell.isToday ? 'is-today' : ''} ${
+                          cell.hasLesson ? 'has-lesson' : ''
+                        }`}
+                        aria-label={`Ngày ${cell.day}${cell.hasLesson ? ', có lịch học' : ''}`}
+                      >
+                        <span>{cell.day}</span>
+                        {cell.hasLesson && <i className="bento-cal-dot" aria-hidden="true" />}
+                      </Link>
+                    )
+                  )}
+                </div>
+
+                <Link to="/learner/schedule" className="bento-link-all bento-calendar-footer">
+                  Mở thời khóa biểu <ArrowRight size={14} />
+                </Link>
+              </section>
+
+              {/* Buổi học & Bài tập cần chú ý */}
+              <section className="bento-card" aria-labelledby="attention-list-title">
+                <div className="bento-section__head">
+                  <div>
+                    <span className="bento-kicker">NHẮC NHỞ</span>
+                    <h2 id="attention-list-title">Buổi học & Bài tập cần chú ý</h2>
+                  </div>
+                </div>
+
+                {attentionItems.length > 0 ? (
+                  <div className="bento-attention-list">
+                    {attentionItems.map((item) => (
+                      <Link key={item.id} to={item.to} className="bento-attention-item">
+                        <div className="bento-attention-item__body">
+                          <strong>{item.title}</strong>
+                          <small>{item.meta}</small>
+                        </div>
+                        <span className={`bento-accent-badge is-${item.tone}`}>
+                          {item.badge}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bento-empty-compact">
+                    <Sparkles size={24} color="#58CC02" aria-hidden="true" />
+                    <p>Mọi buổi học và bài tập đều đang đúng tiến độ.</p>
+                    <Link to="/learner/my-classes" className="bento-link-all">
+                      Xem lớp của tôi <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                )}
+              </section>
+            </aside>
+          </div>
+
+          <p className="learner-dashboard-demo-note bento-demo-note">
+            {isApiMode()
+              ? 'Dữ liệu được đọc từ API local theo tài khoản đăng nhập. TEST MONEY — NO REAL VALUE.'
+              : 'Dữ liệu prototype được lưu trên trình duyệt này, chưa đồng bộ với thiết bị khác.'}
+          </p>
+        </main>
+      </div>
     </div>
   );
 }
 
-function Stat({ icon: Icon, tnmIcon, value, label, to, anchor }) {
-  const content = (
-    <>
-      {tnmIcon ? (
-        <TNMIcon name={tnmIcon} size={42} className="learner-dashboard-stat-icon" decorative />
-      ) : (
-        <Icon size={22} />
-      )}
-      <div>
-        <strong>{value}</strong>
-        <span>{label}</span>
-      </div>
-      <ArrowRight size={17} />
-    </>
-  );
-  return anchor ? <a href={to}>{content}</a> : <Link to={to}>{content}</Link>;
-}
+function CompletionRing({ percent }) {
+  const radius = 20;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, percent));
+  const offset = circumference - (clamped / 100) * circumference;
 
-function Empty({ icon: Icon, tnmIcon, title, text }) {
   return (
-    <div className="learner-dashboard-empty">
-      {tnmIcon ? (
-        <TNMIcon name={tnmIcon} size={54} animated decorative />
-      ) : (
-        <Icon size={27} />
-      )}
-      <strong>{title}</strong>
-      <p>{text}</p>
+    <div className="bento-ring" aria-label={`Hoàn thành ${clamped}%`}>
+      <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+        <circle
+          cx="26"
+          cy="26"
+          r={radius}
+          fill="none"
+          stroke="#eefce3"
+          strokeWidth="5"
+        />
+        <circle
+          cx="26"
+          cy="26"
+          r={radius}
+          fill="none"
+          stroke="#58CC02"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          transform="rotate(-90 26 26)"
+        />
+      </svg>
+      <span>{clamped}%</span>
     </div>
   );
 }

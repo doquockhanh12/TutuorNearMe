@@ -26,76 +26,18 @@ import { classOperation, fixedClassFee } from './learnerClassForm.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import { canPlaceWeeklySlot, canScheduleSession, emptyWeeklySchedule, weeklyScheduleError, weeklySlotLabel, weekdays } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
+import { canonicalPostClassCatalog } from '../../data/canonicalDemoData.js';
 import './learner.css';
 import './learner-classes.css';
 import './schedule.css';
 import '../scheduling/weekly-timeline.css';
 
-const ACADEMIC_SUBJECTS = [
-  'Toán học',
-  'Vật lý',
-  'Hóa học',
-  'Sinh học',
-  'Ngữ văn',
-  'Lịch sử',
-  'Địa lý',
-  'Tiếng Anh',
-  'Tin học & Lập trình',
-  'Kinh tế & Kinh doanh',
-];
-
-const TALENT_SUBJECTS = [
-  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
-  'Hội họa & Mỹ thuật',
-  'Nhảy & Khiêu vũ',
-  'Thể thao & Võ thuật',
-  'Cờ vua',
-  'Kỹ năng mềm',
-];
-
-const ACADEMIC_GRADES = [
-  'Mầm non',
-  'Lớp 1',
-  'Lớp 2',
-  'Lớp 3',
-  'Lớp 4',
-  'Lớp 5',
-  'Lớp 6',
-  'Lớp 7',
-  'Lớp 8',
-  'Lớp 9',
-  'Lớp 10',
-  'Lớp 11',
-  'Lớp 12',
-  'Đại học năm 1',
-  'Đại học năm 2',
-  'Đại học năm 3',
-  'Đại học năm 4',
-  'Người đi làm',
-];
-
-const TALENT_LEVELS = ['Sơ cấp', 'Trung cấp', 'Cao cấp'];
-
-// Canonical reference dates for Monday (2026-11-02) to Sunday (2026-11-08)
-const REFERENCE_DATES = [
-  new Date('2026-11-02T00:00:00'),
-  new Date('2026-11-03T00:00:00'),
-  new Date('2026-11-04T00:00:00'),
-  new Date('2026-11-05T00:00:00'),
-  new Date('2026-11-06T00:00:00'),
-  new Date('2026-11-07T00:00:00'),
-  new Date('2026-11-08T00:00:00'),
-];
-
-const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const DAY_NAMES = {
-  1: 'T2',
-  2: 'T3',
-  3: 'T4',
-  4: 'T5',
-  5: 'T6',
-  6: 'T7',
-  7: 'CN',
+const REFERENCE_DATES = canonicalPostClassCatalog.referenceDateStrings.map((iso) => new Date(iso));
+const DAY_LABELS = canonicalPostClassCatalog.dayLabels;
+const DAY_NAMES = canonicalPostClassCatalog.dayNames;
+const FORMAT_ICONS = {
+  offline: Home,
+  online: Laptop,
 };
 
 const feeLabel = (amount) => Number(amount || 0).toLocaleString('vi-VN');
@@ -104,8 +46,7 @@ function isTalentSubject(name = '', subjectsList = []) {
   const found = subjectsList.find((s) => s.name === name);
   if (found?.level_scheme === 'skill' || found?.category === 'Năng khiếu') return true;
   const lower = name.toLowerCase();
-  const keywords = ['âm nhạc', 'piano', 'guitar', 'thanh nhạc', 'mỹ thuật', 'hội họa', 'vẽ', 'nhảy', 'múa', 'khiêu vũ', 'thể thao', 'võ', 'cờ', 'nhiếp ảnh'];
-  return keywords.some((kw) => lower.includes(kw));
+  return canonicalPostClassCatalog.talentSubjectKeywords.some((kw) => lower.includes(kw));
 }
 
 function calculateEndTime(startsAt = '18:00', durationMinutes = 45) {
@@ -142,9 +83,13 @@ export default function LearnerPostClass() {
   const { subjects = [], educationLevels = [], skillLevels = [], learnerProfile, postClass } = useDemoDomain();
 
   const [title, setTitle] = useState('');
-  const [subject, setSubject] = useState('Toán học');
-  const [grade, setGrade] = useState('Lớp 8');
-  const [format, setFormat] = useState('offline');
+  const [subject, setSubject] = useState(canonicalPostClassCatalog.academicSubjects[0] || 'Toán học');
+  const [grade, setGrade] = useState(
+    canonicalPostClassCatalog.academicGrades.includes('Lớp 8')
+      ? 'Lớp 8'
+      : canonicalPostClassCatalog.academicGrades[0]
+  );
+  const [format, setFormat] = useState(canonicalPostClassCatalog.formatOptions[0]?.id || 'offline');
   const [sessionDuration, setSessionDuration] = useState(45);
   const [weeklySchedule, setWeeklySchedule] = useState({
     timezone: 'Asia/Ho_Chi_Minh',
@@ -154,7 +99,9 @@ export default function LearnerPostClass() {
     ],
   });
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
-  const [budgetAmount, setBudgetAmount] = useState('250000');
+  const [budgetAmount, setBudgetAmount] = useState(
+    String(canonicalPostClassCatalog.quickFeeChips[2] ?? canonicalPostClassCatalog.quickFeeChips[0] ?? 250000)
+  );
   const [learningGoal, setLearningGoal] = useState('');
   const [trialLessonRequested, setTrialLessonRequested] = useState(false);
   const [error, setError] = useState('');
@@ -192,14 +139,14 @@ export default function LearnerPostClass() {
 
     if (isApiMode()) return { academic, talent };
 
-    ACADEMIC_SUBJECTS.forEach((name) => {
+    canonicalPostClassCatalog.academicSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.replace(' học', ''))) {
         academic.push(name);
         seen.add(name);
       }
     });
 
-    TALENT_SUBJECTS.forEach((name) => {
+    canonicalPostClassCatalog.talentSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.split(' (')[0])) {
         talent.push(name);
         seen.add(name);
@@ -210,7 +157,11 @@ export default function LearnerPostClass() {
   }, [activeSubjects]);
 
   const isTalent = isTalentSubject(subject, subjects);
-  const gradeOptions = isApiMode() ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name) : isTalent ? TALENT_LEVELS : ACADEMIC_GRADES;
+  const gradeOptions = isApiMode()
+    ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name)
+    : isTalent
+      ? canonicalPostClassCatalog.talentLevels
+      : canonicalPostClassCatalog.academicGrades;
   useEffect(() => {
     if (isApiMode() && activeSubjects.length && !activeSubjects.some(item => item.name === subject)) setSubject(activeSubjects[0].name);
   }, [activeSubjects, subject]);
@@ -222,10 +173,14 @@ export default function LearnerPostClass() {
   const handleSubjectChange = (newSubject) => {
     setSubject(newSubject);
     const talentSelected = isTalentSubject(newSubject, subjects);
-    if (talentSelected && !TALENT_LEVELS.includes(grade)) {
-      setGrade(TALENT_LEVELS[0]);
-    } else if (!talentSelected && !ACADEMIC_GRADES.includes(grade)) {
-      setGrade('Lớp 8');
+    if (talentSelected && !canonicalPostClassCatalog.talentLevels.includes(grade)) {
+      setGrade(canonicalPostClassCatalog.talentLevels[0]);
+    } else if (!talentSelected && !canonicalPostClassCatalog.academicGrades.includes(grade)) {
+      setGrade(
+        canonicalPostClassCatalog.academicGrades.includes('Lớp 8')
+          ? 'Lớp 8'
+          : canonicalPostClassCatalog.academicGrades[0]
+      );
     }
   };
 
@@ -496,16 +451,7 @@ export default function LearnerPostClass() {
               </div>
 
               <div className="learner-post-chips">
-                {[
-                  'Toán học',
-                  'Ngữ văn',
-                  'Tiếng Anh',
-                  'Vật lý',
-                  'Hóa học',
-                  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
-                  'Hội họa & Mỹ thuật',
-                  'Cờ vua',
-                ].map((name) => (
+                {canonicalPostClassCatalog.quickSubjectChips.map((name) => (
                   <button
                     className={subject === name ? 'is-selected' : ''}
                     aria-pressed={subject === name}
@@ -527,23 +473,23 @@ export default function LearnerPostClass() {
                 Hình thức học tập mong muốn
               </h2>
               <div className="learner-post-formats">
-                {[
-                  ['offline', Home, 'Tại nhà (Trực tiếp)', 'Gia sư đến địa điểm bạn chọn'],
-                  ['online', Laptop, 'Trực tuyến (Online)', 'Học qua phòng học trực tuyến'],
-                ].map(([value, Icon, labelText, description]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={format === value ? 'is-selected' : ''}
-                    aria-pressed={format === value}
-                    onClick={() => setFormat(value)}
-                  >
-                    <Icon size={24} />
-                    <strong>{labelText}</strong>
-                    <span>{description}</span>
-                    {format === value && <CheckCircle2 size={18} />}
-                  </button>
-                ))}
+                {canonicalPostClassCatalog.formatOptions.map(({ id: value, label: labelText, description }) => {
+                  const Icon = FORMAT_ICONS[value] || Home;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      className={format === value ? 'is-selected' : ''}
+                      aria-pressed={format === value}
+                      onClick={() => setFormat(value)}
+                    >
+                      <Icon size={24} />
+                      <strong>{labelText}</strong>
+                      <span>{description}</span>
+                      {format === value && <CheckCircle2 size={18} />}
+                    </button>
+                  );
+                })}
               </div>
             </section>
 
@@ -638,7 +584,7 @@ export default function LearnerPostClass() {
                 </button>
               </div>
               <div className="learner-post-chips">
-                {[150000, 200000, 250000, 300000].map((amount) => (
+                {canonicalPostClassCatalog.quickFeeChips.map((amount) => (
                   <button
                     key={amount}
                     type="button"

@@ -469,7 +469,7 @@ function AdminIssuesPageDemo() {
                 </div>
                 <div>
                   <dt>Ngày tiếp nhận</dt>
-                  <dd>{formatAdminDate(selectedIssue.receivedDate || selectedIssue.createdAt, 'Tháng 10/2026')}</dd>
+                  <dd>{formatAdminDate(selectedIssue.receivedDate || selectedIssue.createdAt, 'Chưa xác định')}</dd>
                 </div>
                 <div>
                   <dt>Trạng thái</dt>

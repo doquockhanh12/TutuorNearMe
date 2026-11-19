@@ -27,9 +27,9 @@ button, a, input, select, textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--indigo-600);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px var(--coral-100);
+  box-shadow: 0 0 0 3px var(--brand-primary-glow, rgba(224, 72, 58, 0.28));
 }
 
 ::selection {
@@ -45,8 +45,8 @@ input, select, textarea {
 }
 
 input:focus-visible, select:focus-visible, textarea:focus-visible {
-  border-color: var(--indigo-600);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-glow, rgba(224, 72, 58, 0.28));
   outline: none;
 }
 
@@ -118,27 +118,20 @@ textarea {
  * Coral Bloom Surface & Card Utilities (Playful Premium × Modern EdTech)
  * ===================================================================== */
 
-/* Hero Banner with soft Coral Bloom ambient illumination */
+/* Hero Banner with flat Coral Blossom surface */
 .cb-hero-banner {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--coral-50) 0%, var(--peach-50) 45%, #ffffff 100%);
-  border: 1px solid var(--coral-100);
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
   border-radius: var(--radius-xl);
   padding: clamp(1.5rem, 3.5vw, 2.5rem);
   box-shadow: var(--shadow-sm);
 }
 
 .cb-hero-banner::after {
-  content: '';
-  position: absolute;
-  top: -40%;
-  right: -10%;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 100, 87, 0.12) 0%, rgba(242, 100, 87, 0) 70%);
-  pointer-events: none;
+  display: none;
+  content: none;
 }
 
 /* Tactile Feature Card */
@@ -228,7 +221,8 @@ textarea {
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--coral-50) 0%, var(--peach-50) 100%);
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
   margin-bottom: var(--space-4);
   box-shadow: var(--shadow-sm);
 }
@@ -256,10 +250,10 @@ textarea {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--coral-50) 0%, var(--peach-100) 100%);
-  border: 1px solid var(--coral-100);
+  background: #fff0ed;
+  border: 1px solid #f2dcd6;
   box-shadow: var(--shadow-xs);
-  color: var(--coral-600);
+  color: #b82f22;
   transition: transform var(--motion-fast), box-shadow var(--motion-fast);
 }
 
@@ -269,27 +263,27 @@ textarea {
 }
 
 .cb-icon-badge--mint {
-  background: linear-gradient(135deg, var(--mint-50) 0%, #d1fae5 100%);
-  border-color: var(--mint-200);
-  color: var(--mint-600);
+  background: #eefce3;
+  border-color: #58cc02;
+  color: #2e7000;
 }
 
 .cb-icon-badge--amber {
-  background: linear-gradient(135deg, var(--amber-50) 0%, #fef3c7 100%);
-  border-color: var(--amber-200);
-  color: var(--amber-600);
+  background: #fff9e2;
+  border-color: #feda75;
+  color: #7a5800;
 }
 
 .cb-icon-badge--indigo {
-  background: linear-gradient(135deg, var(--indigo-50) 0%, #e0e7ff 100%);
-  border-color: var(--indigo-200);
-  color: var(--indigo-600);
+  background: #e6f7ff;
+  border-color: #1cb0f6;
+  color: #07699a;
 }
 
 .cb-icon-badge--violet {
-  background: linear-gradient(135deg, var(--violet-50) 0%, #ede9fe 100%);
-  border-color: var(--violet-100);
-  color: var(--violet-600);
+  background: #f8ebfc;
+  border-color: #962fbf;
+  color: #6d1b8f;
 }
 
 .cb-icon-badge--lg {

@@ -48,11 +48,11 @@ const money = value => {
 
 const errorText = r => `${r.status === 403 ? 'Tài khoản không có quyền thực hiện thao tác này.' : r.status === 409 ? 'Hồ sơ đã thay đổi. Hãy tải lại trước khi tiếp tục.' : r.status === 400 || r.status === 422 ? 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.' : r.status === 401 ? 'Phiên đăng nhập không còn hiệu lực.' : r.code === 'KYC_PROVIDER_EVIDENCE_REQUIRED' ? 'Chưa đủ cơ sở xác minh danh tính từ nhà cung cấp.' : 'Dịch vụ quản trị chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ hỗ trợ.'}${r.requestId ? ` Mã yêu cầu: ${r.requestId}` : ''}`;
 
-export default function AdminApiWorkspace({ kind }) {
-  return kind === 'identity' ? <AdminIdentityReviewPage /> : <AdminApiWorkspaceContent kind={kind} />;
+export default function AdminApiWorkspace({ kind, embedded = false }) {
+  return kind === 'identity' ? <AdminIdentityReviewPage /> : <AdminApiWorkspaceContent kind={kind} embedded={embedded} />;
 }
 
-function AdminApiWorkspaceContent({ kind }) {
+function AdminApiWorkspaceContent({ kind, embedded = false }) {
   const screen = screens[kind];
   const [tab, setTab] = useState('summary');
   const [page, setPage] = useState(1);
@@ -149,13 +149,13 @@ function AdminApiWorkspaceContent({ kind }) {
     setBusy(false);
   };
 
-  return (
-    <AdminShell title={screen.title}>
-      <div className={finance ? 'admin-finance-api' : undefined}>
+  const content = (
+    <div className={finance ? 'admin-finance-api' : undefined}>
+      {!embedded && (
         <div className="admin-page-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             {screen.icon && (
-              <div className="admin-header-icon-box" style={{ width: 44, height: 44, borderRadius: 12, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div className="admin-header-icon-box" style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--brand-tint, #FFF2EE)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <TNMIcon name={screen.icon} size={32} />
               </div>
             )}
@@ -165,25 +165,26 @@ function AdminApiWorkspaceContent({ kind }) {
             </div>
           </div>
         </div>
+      )}
 
-        {finance && <FinanceDisputesPanel onResolved={() => setVersion(v => v + 1)} />}
+      {finance && <FinanceDisputesPanel onResolved={() => setVersion(v => v + 1)} />}
 
-        {screen.blocked ? (
-          <p role="status">{screen.blocked}</p>
-        ) : (
-          <>
-            {finance && (
-              <div className="admin-section__filter" style={{ flexWrap: 'wrap', gap: '8px', padding: '12px 16px' }}>
-                {[['summary', 'Tổng quan'], ['transactions', 'Giao dịch'], ['escrows', 'Escrow'], ['payouts', 'Chi trả']].map(([key, label]) => (
-                  <Button key={key} variant={tab === key ? 'primary' : 'secondary'} size="sm" onClick={() => { setTab(key); setPage(1); setFilter(''); }}>
-                    {label}
-                  </Button>
-                ))}
-                <p style={{ margin: 0, alignSelf: 'center', color: '#64748B', fontSize: '0.85rem' }}>
-                  Nạp/rút, hoàn tiền và chi trả bên ngoài chưa được mở.
-                </p>
-              </div>
-            )}
+      {screen.blocked ? (
+        <p role="status">{screen.blocked}</p>
+      ) : (
+        <>
+          {finance && (
+            <div className="admin-section__filter" style={{ flexWrap: 'wrap', gap: '8px', padding: '12px 16px' }}>
+              {[['summary', 'Tổng quan'], ['transactions', 'Giao dịch'], ['escrows', 'Escrow'], ['payouts', 'Chi trả']].map(([key, label]) => (
+                <Button key={key} variant={tab === key ? 'primary' : 'secondary'} size="sm" onClick={() => { setTab(key); setPage(1); setFilter(''); }}>
+                  {label}
+                </Button>
+              ))}
+              <p style={{ margin: 0, alignSelf: 'center', color: '#64748B', fontSize: '0.85rem' }}>
+                Nạp tiền PayOS (khi bật), ký quỹ escrow và phân xử tranh chấp đã hoạt động qua máy chủ; chi trả ngân hàng tự động bên ngoài chưa mở.
+              </p>
+            </div>
+          )}
 
             {(screen.search || statuses) && (
               <form className="admin-section__filter" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}>
@@ -345,7 +346,7 @@ function AdminApiWorkspaceContent({ kind }) {
                   ))}
                 </dl>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  {((['users', 'tutors', 'reports'].includes(kind)) || finance) && (
+                  {((['users', 'tutors', 'reports'].includes(kind)) || (finance && tab === 'transactions')) && (
                     <Button size="sm" variant="secondary" onClick={() => showHistory()}>{finance ? 'Xem bút toán' : 'Xem lịch sử thay đổi'}</Button>
                   )}
                   <Button size="sm" variant="secondary" onClick={() => { detailRequest.current++; setDetail(null); setHistory(null); }}>Đóng chi tiết</Button>
@@ -394,7 +395,8 @@ function AdminApiWorkspaceContent({ kind }) {
             )}
           </>
         )}
-      </div>
-    </AdminShell>
+    </div>
   );
+
+  return embedded ? content : <AdminShell title={screen.title}>{content}</AdminShell>;
 }

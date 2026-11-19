@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  BookOpen,
   CalendarDays,
   CheckCircle2,
   MapPin,
@@ -10,23 +9,30 @@ import {
   ShieldAlert,
   Users,
   X,
-  Filter,
 } from 'lucide-react';
-import Button from '../../components/Button.jsx';
+import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
+import Button from '../../components/Button.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { feeBounds, formatFee } from '../../data/tutorClassSearch.js';
+import { canonicalCategoryPills } from '../../data/canonicalDemoData.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
 import { classSearchQuery } from '../../api/search-query.js';
 import { distanceLabel } from '../../api/distance.js';
 import { tutorMoney } from '../../api/tutor.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import {
+  ScrollReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '../../design-system/motion/MotionSystem.jsx';
 import './class-search.css';
 
 const feeLabel = (value) => (isApiMode() ? tutorMoney(value) : formatFee(value));
+
 const fixedFee = (post) =>
   isApiMode()
     ? post?.feePerSessionMinor ?? null
@@ -35,6 +41,7 @@ const fixedFee = (post) =>
         post.budgetAmount > 0
       ? post.budgetAmount
       : null;
+
 const shortDate = (date) =>
   date
     ? new Date(date).toLocaleDateString('vi-VN', {
@@ -57,6 +64,35 @@ function getSubjectIconName(subjectName = '') {
   if (s.includes('nhạc')) return 'music';
   if (s.includes('mỹ thuật') || s.includes('vẽ')) return 'art';
   return 'classroom_lesson';
+}
+
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'HV';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts.at(-1)[0]}`.toUpperCase();
+}
+
+function inferWeeklySessions(scheduleDesc = '') {
+  const text = String(scheduleDesc).toLowerCase();
+  const matches = text.match(/thứ\s*[2-7]|chủ\s*nhật|\bcn\b|\bt[2-7]\b/g);
+  return matches ? Math.max(1, matches.length) : 2;
+}
+
+function fourWeekSessionsCount(post) {
+  if (Number.isFinite(post?.totalSessions) && post.totalSessions > 0) {
+    return post.totalSessions;
+  }
+  if (Number.isFinite(post?.sessionsCount) && post.sessionsCount > 0) {
+    return post.sessionsCount;
+  }
+  if (Array.isArray(post?.weeklySlots) && post.weeklySlots.length > 0) {
+    return post.weeklySlots.length * 4;
+  }
+  if (Number.isFinite(post?.sessionsPerWeek) && post.sessionsPerWeek > 0) {
+    return post.sessionsPerWeek * 4;
+  }
+  return inferWeeklySessions(post?.scheduleDesc) * 4;
 }
 
 export default function TutorClassSearch() {
@@ -84,8 +120,11 @@ export default function TutorClassSearch() {
     searchParams.get('tab') === 'applications' ? 'my-proposals' : 'marketplace';
   const setActiveTab = (tab) =>
     setSearchParams(tab === 'my-proposals' ? { tab: 'applications' } : {});
+
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
   const [selectedSubjects, setSelectedSubjects] = useState([]);
+  const [selectedAreas, setSelectedAreas] = useState([]);
   const [addressQuery, setAddressQuery] = useState('');
   const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [minFee, setMinFee] = useState(feeBounds.min);
@@ -114,6 +153,7 @@ export default function TutorClassSearch() {
     Boolean(selectedPost),
   );
   const reportRef = useDialogFocus(closeReport, Boolean(reportPost));
+
   const openPosts = apiMode
     ? classPosts
     : classPosts.filter(
@@ -122,12 +162,14 @@ export default function TutorClassSearch() {
   const myProposals = apiMode
     ? proposals
     : proposals.filter((proposal) => proposal.tutorId === currentTutorId);
+
   const subjectChoices = apiMode
     ? subjects.map((item) => ({ value: item.id, label: item.name }))
     : [...new Set(openPosts.map((post) => post.subject))].map((value) => ({
         value,
         label: value,
       }));
+
   const gradeChoices = apiMode
     ? educationLevels.map((item) => ({ value: item.id, label: item.name }))
     : [...new Set(openPosts.map((post) => post.grade))].map((value) => ({
@@ -135,13 +177,33 @@ export default function TutorClassSearch() {
         label: value,
       }));
 
+  const areaChoices = [
+    ...new Set(openPosts.map((post) => post.location).filter(Boolean)),
+  ];
+
+  const resolveApiSubjectsForCategory = (catId) => {
+    if (catId === 'all') return selectedSubjects;
+    const catDef = canonicalCategoryPills.find((item) => item.id === catId);
+    if (!catDef || !catDef.keywords?.length) return selectedSubjects;
+    return subjects
+      .filter((subj) => {
+        const lower = String(subj.name || '').toLocaleLowerCase('vi');
+        return catDef.keywords.some((kw) => lower.includes(kw));
+      })
+      .map((subj) => subj.id);
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
     if (!apiMode) return;
+    const effectiveSubjects =
+      selectedSubjects.length > 0
+        ? selectedSubjects
+        : resolveApiSubjectsForCategory(category);
     const nextQuery = classSearchQuery(
       {
         query,
-        selectedSubjects,
+        selectedSubjects: effectiveSubjects,
         grade,
         format,
         minFee,
@@ -156,9 +218,33 @@ export default function TutorClassSearch() {
     setListQuery('classes', nextQuery);
   };
 
+  const selectCategoryPill = (catId) => {
+    setCategory(catId);
+    if (apiMode) {
+      const effectiveSubjects = resolveApiSubjectsForCategory(catId);
+      const nextQuery = classSearchQuery(
+        {
+          query,
+          selectedSubjects: effectiveSubjects,
+          grade,
+          format,
+          minFee,
+          maxFee,
+          sort,
+          maxDistanceKm,
+        },
+        { subjects, educationLevels },
+      );
+      setPage(1);
+      setSubmittedQuery(nextQuery);
+      setListQuery('classes', nextQuery);
+    }
+  };
+
   useEffect(() => {
-    if (apiMode && activeTab === 'my-proposals')
+    if (apiMode && activeTab === 'my-proposals') {
       setListQuery('applications', { page: applicationPage, limit: 20 });
+    }
   }, [apiMode, activeTab, applicationPage, setListQuery]);
 
   const changePage = (next) => {
@@ -173,13 +259,22 @@ export default function TutorClassSearch() {
     : openPosts
         .filter((post) => {
           const text =
-            `${post.subject} ${post.grade} ${post.learningGoal || ''} ${post.location || ''}`.toLocaleLowerCase(
+            `${post.subject} ${post.grade} ${post.learnerName || ''} ${post.learningGoal || ''} ${post.location || ''}`.toLocaleLowerCase(
               'vi',
             );
+          const matchesCategory = (() => {
+            if (!category || category === 'all') return true;
+            const catDef = canonicalCategoryPills.find((c) => c.id === category);
+            if (!catDef || !catDef.keywords?.length) return true;
+            const subj = String(post.subject || '').toLocaleLowerCase('vi');
+            return catDef.keywords.some((kw) => subj.includes(kw));
+          })();
           return (
             (!query || text.includes(query.trim().toLocaleLowerCase('vi'))) &&
+            matchesCategory &&
             (!selectedSubjects.length ||
               selectedSubjects.includes(post.subject)) &&
+            (!selectedAreas.length || selectedAreas.includes(post.location)) &&
             (!addressQuery.trim() ||
               String(post.address || post.location || '')
                 .toLocaleLowerCase('vi')
@@ -199,7 +294,9 @@ export default function TutorClassSearch() {
 
   const resetFilters = () => {
     setQuery('');
+    setCategory('all');
     setSelectedSubjects([]);
+    setSelectedAreas([]);
     setAddressQuery('');
     setMaxDistanceKm('');
     setMinFee(feeBounds.min);
@@ -260,27 +357,41 @@ export default function TutorClassSearch() {
   return (
     <TutorShell
       title="Tìm lớp mới"
-      subtitle="Kết nối với học viên và phụ huynh có nhu cầu học tập phù hợp."
+      subtitle="Kết nối với học viên và phụ huynh theo lịch khóa 4 tuần gắn trực tiếp từng lớp."
     >
       <div className="tutor-find">
-        <section className="tutor-find__hero">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <TNMIcon name="find_tutor" size={54} />
-            <div>
-              <span className="tutor-find__eyebrow">CƠ HỘI GIẢNG DẠY</span>
-              <h2>Khám phá lớp học phù hợp với bạn</h2>
+        <ScrollReveal variant="fade-up" delay={0.04}>
+          <section className="tutor-find__hero" aria-label="Giới thiệu tìm lớp mới">
+            <div className="tutor-find__hero-text">
+              <div className="tutor-find__hero-kicker">
+                <TNMIcon name="find_tutor" size={26} animated />
+                <span>ĐĂNG KÝ LỚP CỦA NGƯỜI HỌC · KHÓA 4 TUẦN</span>
+              </div>
+              <h2>Khám phá lớp học phù hợp với chuyên môn của bạn</h2>
               <p>
                 {openPosts.length} tin lớp{' '}
-                {apiMode ? 'trong trang hiện tại từ máy chủ' : 'trong dữ liệu demo'}. Học
-                phí và lịch học do người tạo lớp quyết định.
+                {apiMode ? 'trong trang hiện tại từ máy chủ' : 'đang mở tuyển gia sư'}. Học phí
+                và lịch học khóa 4 tuần gắn trực tiếp theo từng lớp do người học đăng.
               </p>
             </div>
-          </div>
-          <Link className="tutor-find__secondary" to="/tutor/timetable">
-            <CalendarDays size={17} />
-            Lịch dạy của tôi
-          </Link>
-        </section>
+            <div className="tutor-find__hero-badges">
+              <div className="tutor-find__hero-badge">
+                <TNMIcon name="schedule" size={34} animated decorative />
+                <div>
+                  <strong>100% Lịch gắn theo lớp</strong>
+                  <span>Chu kỳ 4 tuần · Tự kết thúc</span>
+                </div>
+              </div>
+              <div className="tutor-find__hero-badge">
+                <TNMIcon name="fixed_price" size={34} animated decorative />
+                <div>
+                  <strong>Học phí cố định</strong>
+                  <span>Minh bạch từng buổi</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </ScrollReveal>
 
         <div
           className="tutor-find__tabs"
@@ -305,6 +416,10 @@ export default function TutorClassSearch() {
           >
             Đơn ứng tuyển của tôi ({myProposals.length})
           </button>
+          <Link className="tutor-find__secondary tutor-find__tabs-link" to="/tutor/timetable">
+            <CalendarDays size={16} />
+            Thời khóa biểu của tôi
+          </Link>
         </div>
 
         {message && (
@@ -316,39 +431,39 @@ export default function TutorClassSearch() {
 
         {activeTab === 'marketplace' ? (
           <>
-            <form
+            <ScrollReveal
+              as="form"
               onSubmit={submitSearch}
               className="tutor-find__search-panel"
               aria-label="Bộ lọc tìm lớp"
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                <TNMIcon name="search_filters" size={22} />
-                <strong style={{ fontSize: '1rem', color: 'var(--on-surface)' }}>Bộ lọc tìm kiếm lớp học</strong>
-              </div>
-              <label className="tutor-find__search">
-                <Search size={20} />
-                <input
-                  type="search"
-                  aria-label="Tìm lớp học"
-                  placeholder="Nhập môn học hoặc cấp học..."
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-
-              <div className="tutor-find__filter-grid">
-                <label>
-                  Môn học
+              <div className="tutor-find__search-bar">
+                <label className="tutor-find__search-field tutor-find__search-field--query">
+                  <span>Tìm lớp học</span>
+                  <div className="tutor-find__search">
+                    <Search size={18} />
+                    <input
+                      type="search"
+                      aria-label="Tìm lớp học"
+                      placeholder="Nhập môn học, cấp học hoặc khu vực..."
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                    />
+                  </div>
+                </label>
+                <label className="tutor-find__search-field">
+                  <span>Môn học</span>
                   <select
                     aria-label="Môn học"
                     value={
                       selectedSubjects.length === 1 ? selectedSubjects[0] : ''
                     }
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      setCategory('all');
                       setSelectedSubjects(
                         event.target.value ? [event.target.value] : [],
-                      )
-                    }
+                      );
+                    }}
                   >
                     <option value="">Tất cả môn học</option>
                     {subjectChoices.map(({ value, label }) => (
@@ -358,8 +473,8 @@ export default function TutorClassSearch() {
                     ))}
                   </select>
                 </label>
-                <label>
-                  Cấp học
+                <label className="tutor-find__search-field">
+                  <span>Cấp học</span>
                   <select
                     aria-label="Cấp học"
                     value={grade}
@@ -373,8 +488,8 @@ export default function TutorClassSearch() {
                     ))}
                   </select>
                 </label>
-                <label>
-                  Hình thức
+                <label className="tutor-find__search-field">
+                  <span>Hình thức</span>
                   <select
                     aria-label="Hình thức"
                     value={format}
@@ -385,8 +500,8 @@ export default function TutorClassSearch() {
                     <option value="online">Trực tuyến</option>
                   </select>
                 </label>
-                <label>
-                  Học phí tối đa / buổi
+                <label className="tutor-find__search-field">
+                  <span>Học phí tối đa / buổi</span>
                   <select
                     aria-label="Học phí tối đa / buổi"
                     value={maxFee}
@@ -403,11 +518,14 @@ export default function TutorClassSearch() {
                     ))}
                   </select>
                 </label>
+                <Button type="submit" className="tutor-find__search-submit">
+                  <Search size={17} /> Tìm kiếm
+                </Button>
               </div>
 
               <details className="tutor-find__advanced">
-                <summary>Bộ lọc nâng cao · Môn học và địa chỉ cụ thể</summary>
-                <div>
+                <summary>Bộ lọc nâng cao · Chọn nhiều môn và khu vực</summary>
+                <div className="tutor-find__advanced-body">
                   <fieldset>
                     <legend>Môn học · Có thể chọn nhiều</legend>
                     {subjectChoices.map(({ value, label }) => (
@@ -415,70 +533,88 @@ export default function TutorClassSearch() {
                         <input
                           type="checkbox"
                           checked={selectedSubjects.includes(value)}
-                          onChange={() =>
+                          onChange={() => {
+                            setCategory('all');
                             setSelectedSubjects((current) =>
                               current.includes(value)
                                 ? current.filter((item) => item !== value)
                                 : [...current, value],
-                            )
-                          }
+                            );
+                          }}
                         />
-                        {label}
+                        <span>{label}</span>
                       </label>
                     ))}
                   </fieldset>
                   <fieldset>
-                    <legend>Địa chỉ học cụ thể</legend>
-                    <label>
-                      <span>Nhập địa chỉ để tìm lớp</span>
+                    <legend>Khu vực · Có thể chọn nhiều</legend>
+                    {areaChoices.map((area) => (
+                      <label key={area}>
+                        <input
+                          type="checkbox"
+                          checked={selectedAreas.includes(area)}
+                          onChange={() =>
+                            setSelectedAreas((current) =>
+                              current.includes(area)
+                                ? current.filter((item) => item !== area)
+                                : [...current, area],
+                            )
+                          }
+                        />
+                        <span>{area}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className="tutor-find__advanced-extra">
+                    <label className="tutor-find__min-fee">
+                      <span>Học phí tối thiểu: {feeLabel(minFee)}</span>
+                      <input
+                        type="range"
+                        aria-label="Học phí tối thiểu"
+                        aria-valuetext={`${feeLabel(minFee)} mỗi buổi`}
+                        min={feeBounds.min}
+                        max={maxFee}
+                        step={feeBounds.step}
+                        value={minFee}
+                        onChange={(event) =>
+                          setMinFee(Number(event.target.value))
+                        }
+                      />
+                    </label>
+                    <label className="tutor-find__address-field">
+                      <span>Tìm theo địa chỉ cụ thể</span>
                       <input
                         type="search"
                         value={addressQuery}
                         disabled={apiMode}
                         onChange={(event) => setAddressQuery(event.target.value)}
-                        placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
+                        placeholder="Số nhà, đường, phường/xã..."
                         aria-label="Tìm lớp theo địa chỉ cụ thể"
                       />
                       {apiMode && (
                         <small>
-                          HERE tính khoảng cách đường đi từ địa chỉ gốc trong hồ sơ
-                          của bạn. Địa chỉ Learner được giữ riêng tư.
+                          HERE tính khoảng cách từ địa chỉ gốc trong hồ sơ của bạn. Địa chỉ Learner được giữ riêng tư.
                         </small>
                       )}
                     </label>
-                  </fieldset>
-                  {apiMode && (
-                    <label>
-                      Bán kính di chuyển
-                      <select
-                        value={maxDistanceKm}
-                        disabled={format === 'online'}
-                        onChange={(e) => setMaxDistanceKm(e.target.value)}
-                      >
-                        <option value="">Không giới hạn</option>
-                        {[2, 5, 10, 20, 50, 100, 200].map((km) => (
-                          <option key={km} value={km}>
-                            {km} km
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <label className="tutor-find__min-fee">
-                    Học phí tối thiểu: {feeLabel(minFee)}
-                    <input
-                      type="range"
-                      aria-label="Học phí tối thiểu"
-                      aria-valuetext={`${feeLabel(minFee)} mỗi buổi`}
-                      min={feeBounds.min}
-                      max={maxFee}
-                      step={feeBounds.step}
-                      value={minFee}
-                      onChange={(event) =>
-                        setMinFee(Number(event.target.value))
-                      }
-                    />
-                  </label>
+                    {apiMode && (
+                      <label className="tutor-find__distance-field">
+                        <span>Bán kính di chuyển</span>
+                        <select
+                          value={maxDistanceKm}
+                          disabled={format === 'online'}
+                          onChange={(e) => setMaxDistanceKm(e.target.value)}
+                        >
+                          <option value="">Không giới hạn</option>
+                          {[2, 5, 10, 20, 50, 100, 200].map((km) => (
+                            <option key={km} value={km}>
+                              {km} km
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
                 </div>
               </details>
 
@@ -492,10 +628,38 @@ export default function TutorClassSearch() {
                   Xóa bộ lọc
                 </button>
               </div>
-              <Button type="submit">
-                <Search size={17} /> Tìm kiếm
-              </Button>
-            </form>
+            </ScrollReveal>
+
+            {/* Category Pills Rail — mirrored 1:1 from LearnerSearch */}
+            <ScrollReveal variant="fade-up" delay={0.1}>
+              <div
+                className="tutor-find__category-rail"
+                role="region"
+                aria-label="Danh mục môn học"
+              >
+                <div className="tutor-find__category-track">
+                  {canonicalCategoryPills.map((cat) => {
+                    const isSelected = category === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        className={`tutor-find__category-pill ${isSelected ? 'is-selected' : ''}`}
+                        onClick={() => selectCategoryPill(cat.id)}
+                        aria-pressed={isSelected}
+                      >
+                        <TNMIcon
+                          name={cat.iconName || 'find_tutor'}
+                          size={28}
+                          animated={isSelected}
+                        />
+                        <span>{cat.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </ScrollReveal>
 
             <div className="tutor-find__result-heading">
               <h2>
@@ -512,14 +676,17 @@ export default function TutorClassSearch() {
                   onChange={(event) => setSort(event.target.value)}
                 >
                   <option value="newest">Mới nhất</option>
-                  {apiMode && <option value="distance">Khoảng cách gần nhất</option>}
+                  {apiMode && (
+                    <option value="distance">Khoảng cách gần nhất</option>
+                  )}
                   <option value="fee">Học phí cao nhất</option>
                 </select>
               </label>
             </div>
 
-            <section
-              className="tutor-find__list"
+            <StaggerGroup
+              as="section"
+              className="tutor-find__list tutor-find__grid"
               aria-label="Danh sách lớp học mở"
             >
               {filteredPosts.map((post) => {
@@ -537,51 +704,84 @@ export default function TutorClassSearch() {
                     ['new', 'in_progress'].includes(issue.status),
                 );
                 const iconName = getSubjectIconName(post.subject);
+                const isOnline = ['online', 'Online'].includes(post.format);
+                const sessionsCount = fourWeekSessionsCount(post);
+                const learnerDisplay = post.learnerName || 'Chưa có tên';
+                const areaDisplay =
+                  post.districtLabel || post.location || 'Toàn quốc';
 
                 return (
-                  <article className="tutor-find__class" key={post.id}>
-                    <div className="tutor-find__card-top">
+                  <StaggerItem
+                    as="article"
+                    className="tutor-find__class"
+                    key={post.id}
+                  >
+                    <div className="tutor-find__card-person">
+                      <Avatar
+                        initials={
+                          post.learnerInitials || getInitials(learnerDisplay)
+                        }
+                        name={learnerDisplay}
+                        tone="coral"
+                        size="md"
+                      />
+                      <div className="tutor-find__person-info">
+                        <strong className="tutor-find__learner">
+                          {learnerDisplay}
+                        </strong>
+                        <p className="tutor-find__learner-sub">
+                          {post.grade || 'Chưa rõ cấp'} · {areaDisplay}
+                        </p>
+                      </div>
+                      <small className="tutor-find__code">Mã #{post.id}</small>
+                    </div>
+
+                    <div className="tutor-find__pills">
                       <span className="tutor-find__subject">
-                        <TNMIcon name={iconName} size={18} />
+                        <TNMIcon name={iconName} size={18} animated />
                         {post.subject}
                       </span>
-                      <small>Mã #{post.id}</small>
+                      <span
+                        className={`tutor-find__format-pill ${
+                          isOnline ? 'is-online' : 'is-inperson'
+                        }`}
+                      >
+                        {isOnline ? 'Trực tuyến' : 'Trực tiếp'}
+                      </span>
+                      <span className="tutor-find__applicants-pill">
+                        <Users size={13} />
+                        {post.proposalCount || 0} đã ứng tuyển
+                      </span>
                     </div>
+
                     <h3>
                       {post.subject} – {post.grade}
                     </h3>
-                    <p className="tutor-find__learner">
-                      Học viên: {post.learnerName || 'Chưa có tên'}
-                    </p>
-                    <div className="tutor-find__class-meta">
-                      {(post.address ||
-                        ['online', 'Online'].includes(post.format)) && (
-                        <span>
-                          <MapPin size={15} />
-                          {post.address || 'Trực tuyến'}
-                        </span>
-                      )}
-                      <span>
-                        <CalendarDays size={15} />
-                        {post.scheduleDesc || 'Chưa có lịch học'}
-                      </span>
-                      <span>
-                        <Users size={15} />
-                        {post.proposalCount || 0} đã ứng tuyển
-                      </span>
-                      <span>
-                        {['online', 'Online'].includes(post.format)
-                          ? 'Trực tuyến'
-                          : 'Trực tiếp'}
-                      </span>
+
+                    <div className="tutor-find__schedule-box">
+                      <CalendarDays size={16} />
+                      <div>
+                        <strong>Lịch khóa 4 tuần:</strong>{' '}
+                        {post.scheduleDesc || 'Chưa có lịch học'} ·{' '}
+                        {sessionsCount} buổi / 4 tuần
+                      </div>
                     </div>
+
+                    {(post.address || isOnline) && (
+                      <p className="tutor-find__address">
+                        <MapPin size={14} />
+                        <span>{post.address || 'Học trực tuyến'}</span>
+                      </p>
+                    )}
+
+                    <p className="tutor-find__goal">
+                      {post.learningGoal || 'Chưa có mục tiêu học tập.'}
+                    </p>
+
                     <div className="tutor-find__price">
                       {apiMode && (
-                        <span>
-                          {distanceLabel(
-                            post,
-                            ['online', 'Online'].includes(post.format),
-                          )}
+                        <span className="tutor-find__distance">
+                          {distanceLabel(post, isOnline)}
                         </span>
                       )}
                       <span>Học phí cố định</span>
@@ -592,9 +792,7 @@ export default function TutorClassSearch() {
                         <small>{fee !== null && '/ buổi'}</small>
                       </strong>
                     </div>
-                    <p className="tutor-find__goal">
-                      {post.learningGoal || 'Chưa có mục tiêu học tập.'}
-                    </p>
+
                     <div className="tutor-find__class-actions">
                       <button
                         className="tutor-find__secondary"
@@ -621,15 +819,16 @@ export default function TutorClassSearch() {
                         <Send size={15} />
                       </button>
                     </div>
+
                     <small className="tutor-find__posted">
                       Đăng lúc: {shortDate(post.createdAt)}
                       {fee === null &&
                         ' · Tin cũ cần bổ sung học phí cố định trước khi ứng tuyển.'}
                     </small>
-                  </article>
+                  </StaggerItem>
                 );
               })}
-            </section>
+            </StaggerGroup>
 
             {apiMode && submittedQuery && (
               <nav aria-label="Phân trang lớp học">
@@ -655,7 +854,12 @@ export default function TutorClassSearch() {
 
             {!filteredPosts.length && (
               <div className="tutor-find__empty">
-                <TNMIcon name="empty_search" size={64} style={{ margin: '0 auto 0.5rem' }} />
+                <TNMIcon
+                  name="empty_search"
+                  size={80}
+                  animated
+                  style={{ margin: '0 auto 0.75rem' }}
+                />
                 <h3>
                   {apiMode && !submittedQuery
                     ? 'Bạn chưa thiết lập bộ lọc lớp học'
@@ -668,40 +872,49 @@ export default function TutorClassSearch() {
               </div>
             )}
 
-            <section className="tutor-find__safety">
+            <ScrollReveal as="section" className="tutor-find__safety">
               <span className="tutor-find__eyebrow">AN TOÀN GIẢNG DẠY</span>
               <h2>An tâm giảng dạy cùng TutorNearMe</h2>
-              <div>
-                <article>
-                  <ShieldAlert />
+              <StaggerGroup
+                as="div"
+                className="tutor-find__safety-grid"
+              >
+                <StaggerItem as="article">
+                  <TNMIcon name="safety_shield" size={36} animated />
                   <h3>Không chuyển phí giữ chỗ</h3>
                   <p>
                     Không chuyển tiền nhận lớp ngoài ứng dụng. Báo cáo ngay tin
                     đăng đáng ngờ.
                   </p>
-                </article>
-                <article>
-                  <CalendarDays />
-                  <h3>Lịch và học phí rõ ràng</h3>
+                </StaggerItem>
+                <StaggerItem as="article">
+                  <TNMIcon name="schedule" size={36} animated />
+                  <h3>Lịch khóa 4 tuần & học phí rõ ràng</h3>
                   <p>
-                    Đọc kỹ thời gian và học phí cố định trước khi ứng tuyển.
-                    Không thương lượng giá hoặc lịch.
+                    Đọc kỹ lịch 4 tuần gắn trực tiếp theo lớp và học phí cố định
+                    trước khi ứng tuyển. Không thương lượng giá hoặc lịch.
                   </p>
-                </article>
-                <article>
-                  <CheckCircle2 />
+                </StaggerItem>
+                <StaggerItem as="article">
+                  <TNMIcon
+                    name="id_verified"
+                    size={36}
+                    animated
+                    confirmed={true}
+                  />
                   <h3>Dữ liệu minh bạch</h3>
                   <p>
                     {apiMode
                       ? 'Dữ liệu từ backend local. Thanh toán, định vị và ký quỹ chưa được hỗ trợ; tiền thử nghiệm không có giá trị thực.'
                       : 'Đây là giao diện demo. Không có thanh toán, định vị hoặc bảo đảm ký quỹ thực tế.'}
                   </p>
-                </article>
-              </div>
-            </section>
+                </StaggerItem>
+              </StaggerGroup>
+            </ScrollReveal>
           </>
         ) : (
-          <section
+          <StaggerGroup
+            as="section"
             aria-label="Đơn ứng tuyển của tôi"
             className="tutor-find__proposals"
           >
@@ -709,61 +922,87 @@ export default function TutorClassSearch() {
               Quản lý hồ sơ ứng tuyển ({myProposals.length}
               {apiMode ? ' trong trang hiện tại' : ''})
             </h2>
-            {myProposals.map((proposal) => {
-              const post = classPosts.find(
-                (item) => item.id === proposal.classPostId,
-              );
-              return (
-                <article key={proposal.id} className="my-proposal-card">
-                  <div className="tutor-find__card-top">
-                    <small>MÃ ĐƠN: #{proposal.id}</small>
-                    <Badge
-                      tone={
-                        proposal.status === 'pending' ? 'warning' : 'neutral'
-                      }
-                    >
-                      {proposal.status === 'withdrawn'
-                        ? 'Đã rút đơn'
-                        : proposal.status === 'pending'
-                          ? 'Đang chờ phụ huynh phản hồi'
-                          : proposal.status === 'matched'
-                            ? 'Đã ghép lớp thành công'
-                            : proposal.status === 'selected'
-                              ? 'Được chọn'
-                              : 'Chưa phù hợp'}
-                    </Badge>
-                  </div>
-                  <h3>
-                    {post?.subject || 'Lớp học'} –{' '}
-                    {post?.grade || 'Chưa có cấp học'}
-                  </h3>
-                  <p>
-                    {post?.learnerName || 'Chưa có người học'}
-                    {post?.address ? ` · ${post.address}` : ''}
-                  </p>
-                  <strong>
-                    {feeLabel(
-                      apiMode
-                        ? proposal.proposed_fee_minor
-                        : proposal.proposedFee,
-                    )}{' '}
-                    / buổi
-                  </strong>
-                  <blockquote>{proposal.coverNote}</blockquote>
-                  {proposal.status === 'pending' && (
-                    <Button
-                      variant="secondary"
-                      onClick={async () => {
-                        const result = await withdrawProposal(proposal.id);
-                        setMessage(result?.error || 'Đã rút đơn ứng tuyển.');
-                      }}
-                    >
-                      Rút đơn ứng tuyển
-                    </Button>
-                  )}
-                </article>
-              );
-            })}
+            <div className="tutor-find__proposals-grid">
+              {myProposals.map((proposal) => {
+                const post = classPosts.find(
+                  (item) => item.id === proposal.classPostId,
+                );
+                const sessionsCount = post ? fourWeekSessionsCount(post) : 8;
+                return (
+                  <StaggerItem
+                    as="article"
+                    key={proposal.id}
+                    className="my-proposal-card"
+                  >
+                    <div className="tutor-find__card-top">
+                      <small>MÃ ĐƠN: #{proposal.id}</small>
+                      <Badge
+                        tone={
+                          proposal.status === 'pending'
+                            ? 'warning'
+                            : proposal.status === 'matched' ||
+                                proposal.status === 'selected'
+                              ? 'success'
+                              : 'neutral'
+                        }
+                      >
+                        {proposal.status === 'withdrawn'
+                          ? 'Đã rút đơn'
+                          : proposal.status === 'pending'
+                            ? 'Đang chờ phụ huynh phản hồi'
+                            : proposal.status === 'matched'
+                              ? 'Đã ghép lớp thành công'
+                              : proposal.status === 'selected'
+                                ? 'Được chọn'
+                                : 'Chưa phù hợp'}
+                      </Badge>
+                    </div>
+                    <h3>
+                      {post?.subject || 'Lớp học'} –{' '}
+                      {post?.grade || 'Chưa có cấp học'}
+                    </h3>
+                    <p className="tutor-find__proposal-meta">
+                      {post?.learnerName || 'Chưa có người học'}
+                      {post?.address ? ` · ${post.address}` : ''}
+                    </p>
+                    {post?.scheduleDesc && (
+                      <div className="tutor-find__schedule-box">
+                        <CalendarDays size={15} />
+                        <div>
+                          <strong>Khóa 4 tuần:</strong> {post.scheduleDesc} ·{' '}
+                          {sessionsCount} buổi
+                        </div>
+                      </div>
+                    )}
+                    <div className="tutor-find__price">
+                      <span>Học phí cố định</span>
+                      <strong>
+                        {feeLabel(
+                          apiMode
+                            ? proposal.proposed_fee_minor
+                            : proposal.proposedFee,
+                        )}
+                        <small>/ buổi</small>
+                      </strong>
+                    </div>
+                    <blockquote>{proposal.coverNote}</blockquote>
+                    {proposal.status === 'pending' && (
+                      <Button
+                        variant="secondary"
+                        onClick={async () => {
+                          const result = await withdrawProposal(proposal.id);
+                          setMessage(
+                            result?.error || 'Đã rút đơn ứng tuyển.',
+                          );
+                        }}
+                      >
+                        Rút đơn ứng tuyển
+                      </Button>
+                    )}
+                  </StaggerItem>
+                );
+              })}
+            </div>
             {apiMode && (
               <nav aria-label="Phân trang ứng tuyển">
                 <Button
@@ -776,7 +1015,10 @@ export default function TutorClassSearch() {
                 >
                   Trang trước
                 </Button>
-                <span> Trang {listMeta.applications?.page || applicationPage} </span>
+                <span>
+                  {' '}
+                  Trang {listMeta.applications?.page || applicationPage}{' '}
+                </span>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -791,14 +1033,19 @@ export default function TutorClassSearch() {
             )}
             {!myProposals.length && (
               <div className="tutor-find__empty">
-                <TNMIcon name="no_applications" size={56} style={{ margin: '0 auto 0.5rem' }} />
+                <TNMIcon
+                  name="no_applications"
+                  size={80}
+                  animated
+                  style={{ margin: '0 auto 0.75rem' }}
+                />
                 <h3>Bạn chưa nộp đơn ứng tuyển nào</h3>
                 <Button onClick={() => setActiveTab('marketplace')}>
                   Xem bảng tin lớp học mới
                 </Button>
               </div>
             )}
-          </section>
+          </StaggerGroup>
         )}
       </div>
 
@@ -813,7 +1060,14 @@ export default function TutorClassSearch() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="tutor-find__report-heading">
-              <h2 id="class-report-title">Báo cáo tin lớp đáng ngờ</h2>
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}
+              >
+                <TNMIcon name="dispute" size={28} animated />
+                <h2 id="class-report-title" style={{ margin: 0 }}>
+                  Báo cáo tin lớp đáng ngờ
+                </h2>
+              </div>
               <button
                 className="icon-button"
                 type="button"
@@ -876,8 +1130,10 @@ export default function TutorClassSearch() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="tutor-find__report-heading">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <TNMIcon name="application_submit" size={32} />
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}
+              >
+                <TNMIcon name="application_submit" size={36} animated />
                 <div>
                   <span className="tutor-find__eyebrow">ỨNG TUYỂN NHẬN LỚP</span>
                   <h2 id="bid-modal-title">
@@ -903,11 +1159,9 @@ export default function TutorClassSearch() {
               <strong>{feeLabel(fixedFee(selectedPost))} / buổi</strong>
             </div>
             <p>
-              Lịch học: {selectedPost.scheduleDesc || 'Chưa có lịch cụ thể'}.{' '}
-              {isApiMode() &&
-                'Ứng tuyển không giữ chỗ. Khi lớp được chấp nhận, toàn bộ khung rảnh chồng lấn bị vô hiệu hóa; không tự tạo phần dư.'}
-              Ứng tuyển không giữ chỗ lịch rảnh; lịch chỉ được xác nhận khi phụ
-              huynh chấp nhận.
+              Lịch khóa 4 tuần: {selectedPost.scheduleDesc || 'Chưa có lịch cụ thể'} (
+              {fourWeekSessionsCount(selectedPost)} buổi). Lịch học gắn trực tiếp theo lớp khi
+              phụ huynh chấp nhận và tự kết thúc khi học đủ số buổi.
             </p>
             <form onSubmit={apply}>
               <label htmlFor="bidding-note">

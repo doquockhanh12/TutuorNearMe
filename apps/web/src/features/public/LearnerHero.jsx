@@ -1,14 +1,15 @@
 import { ArrowRight } from 'lucide-react';
 import { photo } from '../../data/public.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { ScrollReveal } from '../../design-system/motion/MotionSystem.jsx';
 
 export default function LearnerHero({ searchTarget = '#finder', howTarget = '#how' }) {
   return (
     <section className="public-hero public-hero--learner">
       <div className="public-wrap public-hero__grid">
-        <div className="public-hero__copy">
+        <ScrollReveal variant="fade-up" className="public-hero__copy">
           <span className="public-hero__eyebrow">
-            <TNMIcon name="one_on_one_tutoring" size={18} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+            <TNMIcon name="one_on_one_tutoring" size={20} style={{ verticalAlign: 'middle', marginRight: 6 }} />
             TUTORNEARME · HỌC GẦN HƠN, HIỂU NHAU HƠN
           </span>
           <h1>Bạn đau đầu để<br/>tìm gia sư tốt,<br/><em>TutorNearMe<br/>sẽ giúp bạn.</em></h1>
@@ -21,13 +22,13 @@ export default function LearnerHero({ searchTarget = '#finder', howTarget = '#ho
               Xem cách hoạt động ↘
             </a>
           </div>
-        </div>
+        </ScrollReveal>
 
         <div className="public-hero__visual">
           <img className="public-hero__photo-main" src={photo.learnerHero} alt="Học sinh học tập cùng bạn bè"/>
           <img className="public-hero__photo-side" src={photo.learnerSide} alt="Gia sư đang hướng dẫn bài học"/>
           <span className="public-float public-float--yellow">
-            <TNMIcon name="find_tutor" size={26} animated />
+            <TNMIcon name="find_tutor" size={26} />
             <div>
               <b>Gần bạn</b>
               <small>ưu tiên khu vực phù hợp</small>
