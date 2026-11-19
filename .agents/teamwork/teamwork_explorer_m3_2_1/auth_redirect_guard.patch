@@ -1,0 +1,34 @@
+diff --git a/apps/web/src/features/auth/AuthNavigation.jsx b/apps/web/src/features/auth/AuthNavigation.jsx
+--- a/apps/web/src/features/auth/AuthNavigation.jsx
++++ b/apps/web/src/features/auth/AuthNavigation.jsx
+@@ -14,10 +14,18 @@ export function ProtectedRoute({ children, role }) {
+   if (loading) return <p role="status">Đang khôi phục phiên đăng nhập…</p>;
+   if (!authenticated) {
++    if (location.pathname.startsWith('/login') || location.pathname.startsWith('/register')) return null;
+     const target = `${location.pathname}${location.search}${location.hash}`;
+     return <Navigate to={authPath('/login', target)} replace state={{ from: target }} />;
+   }
+-  if (user.appealOnly) return <Navigate to="/appeals" replace />;
+-  if (role && user.role !== role) return <Navigate to={defaultDestination(user.role)} replace />;
++  if (user.appealOnly) {
++    if (location.pathname.startsWith('/appeals')) return null;
++    return <Navigate to="/appeals" replace />;
++  }
++  if (role && user.role !== role) {
++    const dest = defaultDestination(user.role);
++    if (location.pathname.startsWith(dest)) return null;
++    return <Navigate to={dest} replace />;
++  }
+   return children;
+ }
+diff --git a/apps/web/src/App.jsx b/apps/web/src/App.jsx
+--- a/apps/web/src/App.jsx
++++ b/apps/web/src/App.jsx
+@@ -53,6 +53,7 @@ function Protected({ role, children }) { return <ProtectedRoute role={role}>{ch
+ 
+ function TutorRegisterRedirect() {
+   const location = useLocation();
++  if (location.pathname.startsWith('/register')) return null;
+   const searchParams = new URLSearchParams(location.search);
+   searchParams.set('role', 'tutor');
+   return <Navigate to={`/register?${searchParams.toString()}`} replace />;
