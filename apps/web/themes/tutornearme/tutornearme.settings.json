@@ -1,0 +1,19 @@
+{
+  "name": "tutornearme",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "corners",
+      "value": "medium",
+      "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#d83d2e",
+      "source": "dial"
+    }
+  ],
+  "palette": "6839afb05425e7fe16cc32d81ac0c60258364a860297ce4c151f4c625bc526d2",
+  "lifted": []
+}

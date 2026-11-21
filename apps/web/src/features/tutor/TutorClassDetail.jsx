@@ -85,6 +85,8 @@ export default function TutorClassDetail() {
   const apiMode = isApiMode();
   const {
     lessons,
+    classPosts = [],
+    fourWeekCourses = [],
     loadLessonNotes,
     saveLessonNotes,
     completeLesson,
@@ -229,6 +231,12 @@ export default function TutorClassDetail() {
     setStatusMessage('Đã lưu ghi chú riêng lên máy chủ.');
   };
 
+  // Keep notes draft synced if updated from LessonDetailModal or other view
+  useEffect(() => {
+    if (!currentLesson) return;
+    setDraftNotes(currentLesson.notes || '');
+  }, [currentLesson?.id, currentLesson?.notes]);
+
   if (!group || !currentLesson) {
     return (
       <TutorShell title="Chi tiết lớp học">
@@ -243,18 +251,15 @@ export default function TutorClassDetail() {
   }
 
   const first = group.lessons[0] || currentLesson;
+  const linkedPost = classPosts.find((p) => p.id === first.classPostId);
+  const linkedCourse = fourWeekCourses.find((c) => c.id === first.courseId);
+  const resolvedLevel = first.level || linkedPost?.grade || linkedCourse?.grade || first.subject;
   const doneCount = customLessons.filter(
     (l) => l.status === 'completed',
   ).length;
   const isOnline = /online|trực tuyến/i.test(
     currentLesson.format || currentLesson.place || '',
   );
-
-  // Keep notes draft synced if updated from LessonDetailModal or other view
-  useEffect(() => {
-    if (!currentLesson) return;
-    setDraftNotes(currentLesson.notes || '');
-  }, [currentLesson?.id, currentLesson?.notes]);
 
   // Write lesson updates directly to DemoDomainContext (SSOT, zero private localStorage)
   const updateCurrentLesson = async (patch) => {
@@ -286,7 +291,7 @@ export default function TutorClassDetail() {
     }
     await updateCurrentLesson({ title: trimmed, topic: trimmed });
     setEditingTitleInline(false);
-    setStatusMessage('Đã lưu tiêu đề buổi học thành công!');
+    setStatusMessage('Đã lưu tiêu đề buổi học thành công');
   };
 
   const handleUploadMaterial = async (e) => {
@@ -608,7 +613,9 @@ export default function TutorClassDetail() {
                   ? (statusLabel[currentLesson.status] || currentLesson.status || 'Đã lên lịch')
                   : isFutureLesson
                     ? 'Chưa mở / Soạn bài'
-                    : 'Đang diễn ra (Hôm nay)'}
+                    : currentLesson.date === todayStr
+                      ? 'Đang diễn ra (Hôm nay)'
+                      : 'Đang mở / Cần cập nhật'}
             </small>
           </StaggerItem>
         </StaggerGroup>
@@ -621,7 +628,7 @@ export default function TutorClassDetail() {
               <div className="tutor-lesson-timeline__header">
                 <div>
                   <span className="tutor-classes__eyebrow">
-                    TIẾN ĐỘ BUỔI HỌC KHÓA HỌC
+                    Tiến độ buổi học khóa học
                   </span>
                   <h2>
                     Buổi {safeLessonIndex + 1} / {customLessons.length}:{' '}
@@ -636,7 +643,7 @@ export default function TutorClassDetail() {
                     : apiMode
                       ? (statusLabel[currentLesson.status] || currentLesson.status || 'Đã xác nhận')
                       : isOngoingLesson
-                        ? 'Đang diễn ra'
+                        ? 'Đang mở'
                         : 'Chưa mở · Xem trước'}
                 </span>
               </div>
@@ -661,6 +668,7 @@ export default function TutorClassDetail() {
                 {customLessons.map((lesson, idx) => {
                   const isSel = idx === safeLessonIndex;
                   const isComp = lesson.status === 'completed';
+                  const isTodayLesson = lesson.date === todayStr;
                   const isOng = apiMode
                     ? !isComp && lesson.status !== 'cancelled'
                     : ['ongoing', 'in_progress', 'started', 'confirmed'].includes(lesson.status) ||
@@ -682,7 +690,13 @@ export default function TutorClassDetail() {
                         Buổi {idx + 1}
                       </strong>
                       <span className="tutor-lesson-milestone-status">
-                        {isComp ? 'Hoàn tất' : apiMode ? (statusLabel[lesson.status] || 'Đã lên lịch') : isOng ? 'Hôm nay' : 'Chưa mở'}
+                        {isComp
+                          ? 'Hoàn tất'
+                          : apiMode
+                            ? (statusLabel[lesson.status] || 'Đã lên lịch')
+                            : isOng
+                              ? (isTodayLesson ? 'Hôm nay' : 'Đang mở')
+                              : 'Chưa mở'}
                       </span>
                     </button>
                   );
@@ -698,7 +712,7 @@ export default function TutorClassDetail() {
                       <TNMIcon name="classroom_lesson" size={32} />
                     </span>
                     <div>
-                      <span className="tutor-classes__eyebrow">DỮ LIỆU BUỔI HỌC TỪ MÁY CHỦ</span>
+                      <span className="tutor-classes__eyebrow">Dữ liệu buổi học từ máy chủ</span>
                       <h2>{currentLesson.title || `Buổi ${safeLessonIndex + 1}: ${currentLesson.subject}`}</h2>
                       <p>
                         {dateLabel(currentLesson.date)} · {timeLabel(currentLesson.start)}–{timeLabel(currentLesson.end)} · {currentLesson.place || 'Chưa có địa điểm'}
@@ -805,8 +819,10 @@ export default function TutorClassDetail() {
                   <div>
                     <span className="tutor-classes__eyebrow">
                       {currentLesson.status === 'completed'
-                        ? 'BUỔI ĐÃ HOÀN TẤT'
-                        : 'BUỔI ĐANG DIỄN RA (HÔM NAY)'}
+                        ? 'Buổi đã hoàn tất'
+                        : currentLesson.date === todayStr
+                          ? 'Buổi đang diễn ra (Hôm nay)'
+                          : 'Buổi đang mở'}
                     </span>
                     <h2>{currentLesson.title || `Buổi ${selectedLessonIndex + 1}: ${currentLesson.subject}`}</h2>
                     <p>
@@ -856,7 +872,7 @@ export default function TutorClassDetail() {
             <ScrollReveal as="section" className="tutor-class-detail__panel tutor-safety-shield">
               <div className="tutor-safety-shield__header">
                 <div className="tutor-safety-shield__title">
-                  <TNMIcon name="safety_shield" size={36} animated />
+                  <TNMIcon name="trusted_support" size={36} animated />
                   <div>
                     <h2>Khiên An Toàn Gia Sư</h2>
                     <p>Bảo vệ an toàn của bạn suốt hành trình giảng dạy.</p>
@@ -1625,14 +1641,14 @@ export default function TutorClassDetail() {
           {/* Sidebar */}
           <aside className="tutor-class-detail__sidebar">
             <section className="tutor-class-detail__panel">
-              <span className="tutor-classes__eyebrow">HỌC VIÊN CỦA LỚP</span>
+              <span className="tutor-classes__eyebrow">Học viên của lớp</span>
               <div className="tutor-class-detail__student">
                 <span>
                   <Users size={26} />
                 </span>
                 <div>
                   <h3>{first.learner || 'Chưa có tên người học'}</h3>
-                  <p>{first.level || 'Chưa có cấp học'}</p>
+                  <p>{resolvedLevel}</p>
                 </div>
               </div>
               {isSpecificAddress(currentLesson.place || currentLesson.address) && (
@@ -1685,7 +1701,7 @@ export default function TutorClassDetail() {
             <div className="tutor-modal-header">
               <h3 id="tutor-checkin-modal-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <TNMIcon name="attendance_checkin" size={36} animated />
-                <Camera size={20} /> Check-in An Toàn Buổi Học Có Bằng Chứng Ảnh
+                Check-in An Toàn Buổi Học Có Bằng Chứng Ảnh
               </h3>
               <button
                 type="button"

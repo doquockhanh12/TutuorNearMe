@@ -9,20 +9,24 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
 
-export function onboardingSteps(profile, availability = []) {
+export function onboardingSteps(profile, availability = [], extra = {}) {
   const documents = profile?.verificationDocuments || [];
+  const hasScheduleOrCourse =
+    availability.some((r) => r.tutorId === profile?.id) ||
+    (extra.courses || []).some((c) => c.tutorId === profile?.id) ||
+    (extra.offerings || []).some((o) => o.tutorId === profile?.id && o.weeklySlots?.length > 0);
   return [
     { label: 'Thông tin cá nhân', done: Boolean(profile?.name && profile?.location), to: '/tutor/profile' },
     { label: 'Môn có thể dạy', done: Boolean(profile?.subjects?.length), to: '/tutor/profile' },
     { label: 'Cấp độ giảng dạy', done: Boolean(profile?.levels?.length), to: '/tutor/profile' },
     { label: 'Học phí mỗi buổi', done: Number.isFinite(profile?.price) && profile.price > 0, to: '/tutor/profile' },
-    { label: 'Đăng ký lịch rảnh', done: availability.some((r) => r.tutorId === profile?.id), to: '/tutor/timetable' },
+    { label: 'Lịch khóa 4 tuần theo lớp', done: hasScheduleOrCourse, to: '/tutor/post-class' },
     { label: 'Hai mặt thẻ sinh viên', done: ['front', 'back'].every((side) => documents.some((d) => d.side === side)), to: '/tutor/profile' },
   ];
 }
 
 export default function TutorOnboarding() {
-  const { profiles, tutorId, availability, tutorOfferings = [] } = useDemoDomain();
+  const { profiles, tutorId, availability, tutorOfferings = [], fourWeekCourses = [] } = useDemoDomain();
   const profile = profiles.find((p) => p.id === tutorId);
   const apiMode = isApiMode();
   const [liveOfferings, setLiveOfferings] = useState(null);
@@ -49,7 +53,10 @@ export default function TutorOnboarding() {
     return () => controller.abort();
   }, [apiMode, tutorOfferings.length]);
 
-  const steps = onboardingSteps(profile, availability);
+  const steps = onboardingSteps(profile, availability, {
+    courses: fourWeekCourses,
+    offerings: tutorOfferings,
+  });
   if (apiMode) {
     const offerings = liveOfferings ?? tutorOfferings;
     const hasOfferingsFee = offerings.some((item) => {
@@ -116,7 +123,7 @@ export default function TutorOnboarding() {
           style={{
             width: `${percent}%`,
             height: '100%',
-            background: 'linear-gradient(90deg, var(--primary) 0%, var(--tertiary) 100%)',
+            background: 'var(--brand-primary, #d83d2e)',
             borderRadius: '99px',
             transition: 'width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)',
           }}

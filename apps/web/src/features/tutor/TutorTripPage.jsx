@@ -14,7 +14,8 @@ export default function TutorTripPage() {
   const lesson = lessons.find((l) => l.id === query.get('lesson'));
   const tutor = profiles.find((p) => p.id === lesson?.tutorId);
   const labels = {
-    moving: 'Bắt đầu di chuyển',
+    moving: 'Đang di chuyển tới buổi dạy',
+    departing: 'Đang di chuyển tới buổi dạy',
     checkin: 'Đã đến nơi an toàn',
     checkout: 'Đã ra về an toàn',
     sos: 'Cảnh báo SOS demo',

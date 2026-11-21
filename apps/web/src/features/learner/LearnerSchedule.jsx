@@ -46,7 +46,6 @@ export default function LearnerSchedule() {
   const { lessons, profiles, escrowTransactions, cancelLessonWithPenalty, refundEscrow, setListQuery } = domain;
 
   const [weekOffset, setWeekOffset] = useState(0);
-  const [sessionMinutes, setSessionMinutes] = useState(45);
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -136,7 +135,7 @@ export default function LearnerSchedule() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <TNMIcon name="schedule" size={48} className="schedule-header-icon" />
             <div>
-              <span className="wallet-kicker">LỊCH HỌC & LỚP TRỰC TUYẾN</span>
+              <span className="wallet-kicker">Lịch học &amp; lớp trực tuyến</span>
               <h1 className="wallet-title">Thời khóa biểu tuần này</h1>
               <p className="wallet-subtitle">
                 {isApiMode() ? 'Theo dõi lịch học và trạng thái buổi học đã lưu trên máy chủ. Phòng học trực tuyến và thanh toán chưa được hỗ trợ.' : 'Theo dõi lịch học, tài liệu và tiến độ của bạn. Phòng học và thanh toán hiện là demo.'}
@@ -207,16 +206,6 @@ export default function LearnerSchedule() {
                   </Button>
                 )}
               </div>
-              <label className="teaching-timetable__duration">
-                Thời lượng mỗi buổi
-                <select
-                  value={sessionMinutes}
-                  onChange={(event) => setSessionMinutes(Number(event.target.value))}
-                >
-                  <option value={45}>45 phút</option>
-                  <option value={90}>90 phút</option>
-                </select>
-              </label>
             </div>
 
             <div className="teaching-timetable__legend">
@@ -261,7 +250,6 @@ export default function LearnerSchedule() {
             <WeeklyTimeline
               dates={dates}
               blocks={blocks}
-              showLeadInHour
               label="Thời khóa biểu của bạn"
               onBlockClick={(block) => {
                 const found = learnerLessons.find((lesson) => lesson.id === block.id);
@@ -432,7 +420,11 @@ function LearnerLessonDetailModal({
 
   // Find relevant escrow transaction
   const escrow = escrowTransactions.find(
-    (e) => e.status === 'held' && (e.lessonId === lesson.id || (lesson.escrowId && e.id === lesson.escrowId))
+    (e) =>
+      e.status === 'held' &&
+      (e.lessonId === lesson.id ||
+        (lesson.escrowId && e.id === lesson.escrowId) ||
+        (Array.isArray(e.lessonIds) && e.lessonIds.includes(lesson.id)))
   );
 
   const sessionFee = Number.isFinite(lesson.sessionFee) ? lesson.sessionFee : null;
@@ -483,7 +475,7 @@ function LearnerLessonDetailModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <TNMIcon name={lesson.status === 'completed' ? 'completed_lesson' : 'schedule'} confirmed={lesson.status === 'completed'} size={40} />
             <div>
-              <span className="wallet-kicker">CHI TIẾT BUỔI HỌC</span>
+              <span className="wallet-kicker">Chi tiết buổi học</span>
               <h2 id="lesson-modal-title" className="wallet-title" style={{ fontSize: '1.4rem', margin: 0 }}>
                 {lesson.subject}
               </h2>
@@ -503,6 +495,7 @@ function LearnerLessonDetailModal({
         </header>
 
         {/* 1. Button Vào phòng học Online */}
+        {/online|trực tuyến/i.test(lesson.format || lesson.place || '') && (
         <div style={{ marginBottom: '18px' }}>
           <button
             type="button"
@@ -517,6 +510,7 @@ function LearnerLessonDetailModal({
           <small style={{ color: 'var(--text-muted)', display: 'block', textAlign: 'center', marginTop: '6px' }}>Prototype: không kết nối phòng học hay Google Meet thật.</small>
           {roomOpen && !isCancelled && !isApiMode() && <div role="status" className="lesson-section-box"><strong>Phòng học demo · {lesson.subject}</strong><p>Ngày {shortDate(lesson.date)}, {timeLabel(lesson.start)}–{timeLabel(lesson.end)}. Không bật camera, gửi dữ liệu hay kết nối dịch vụ video.</p>{/^https:\/\//.test(currentLesson.meeting || '') && <a href={currentLesson.meeting} target="_blank" rel="noreferrer">Mở đường dẫn phòng học do gia sư cung cấp</a>}</div>}
         </div>
+        )}
 
         {/* 2. Homework & Study Materials Section */}
         <section className="lesson-section-box">

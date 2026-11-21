@@ -30,7 +30,7 @@ export function saveLearningRecord(state, actor, lessonId, values) {
   if (!lesson || actor?.role !== 'tutor' || accountForTutor(state, lesson.tutorId) !== actor.id || lesson.status === 'cancelled') return { error: 'Không thể cập nhật buổi học này.' };
   if (values.materials?.some(file => !validLocalFile(file)) || (values.materials?.length || 0) > 3) return { error: 'Tối đa 3 tài liệu ảnh/PDF/TXT, mỗi tệp 500 KB.' };
   const patch = {};
-  for (const key of ['title', 'topic', 'progress', 'notes', 'meeting', 'materials', 'homeworkList', 'checkInPhoto', 'checkInStatus', 'safetyLogs']) if (values[key] !== undefined) patch[key] = structuredClone(values[key]);
+  for (const key of ['title', 'topic', 'progress', 'notes', 'meeting', 'materials', 'homeworkList', 'checkInPhoto', 'checkInStatus', 'checkInTime', 'safetyLogs']) if (values[key] !== undefined) patch[key] = structuredClone(values[key]);
   return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, ...patch } : l) } };
 }
 export function submitLessonReview(state, actor, lessonId, values) {

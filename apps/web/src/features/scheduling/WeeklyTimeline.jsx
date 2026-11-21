@@ -486,7 +486,7 @@ export default function WeeklyTimeline({
                                   editable
                                     ? 'Thêm lịch rảnh '
                                     : 'Chọn giờ '
-                                }${key} ${timeLabel(
+                                }${showDates ? key : (dayLabels[index] ?? timetableDays[index])} ${timeLabel(
                                   start
                                 )}`}
                                 onClick={() => {

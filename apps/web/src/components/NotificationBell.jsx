@@ -65,7 +65,7 @@ export default function NotificationBell() {
         return <ShieldAlert size={16} color="#DC2626" />;
       case 'bid_received':
       case 'new_class':
-        return <Sparkles size={16} color="#2563EB" />;
+        return <Sparkles size={16} color="#f45e43" />;
       case 'verification_request':
         return <BookOpen size={16} color="#D97706" />;
       default:
@@ -149,7 +149,7 @@ export default function NotificationBell() {
             }}
           >
             <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0F172A' }}>
-              Thông báo {unreadCount > 0 && <span style={{ color: '#2563EB' }}>({unreadCount})</span>}
+              Thông báo {unreadCount > 0 && <span style={{ color: '#f45e43' }}>({unreadCount})</span>}
             </div>
             {unreadCount > 0 && (
               <button
@@ -158,7 +158,7 @@ export default function NotificationBell() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#2563EB',
+                  color: '#f45e43',
                   fontSize: '0.78rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -183,11 +183,19 @@ export default function NotificationBell() {
               userNotifications.map((n) => (
                 <div
                   key={n.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleItemClick(n)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleItemClick(n);
+                    }
+                  }}
                   style={{
                     padding: '0.85rem 1rem',
                     borderBottom: '1px solid #F1F5F9',
-                    background: n.isRead ? '#FFF' : '#F0F9FF',
+                    background: n.isRead ? '#FFF' : '#fff7f5',
                     cursor: 'pointer',
                     transition: 'background 0.15s ease',
                     display: 'flex',
@@ -195,14 +203,14 @@ export default function NotificationBell() {
                     alignItems: 'flex-start',
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.background = '#F8FAFC')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = n.isRead ? '#FFF' : '#F0F9FF')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = n.isRead ? '#FFF' : '#fff7f5')}
                 >
                   <div
                     style={{
                       width: '30px',
                       height: '30px',
                       borderRadius: '50%',
-                      background: n.type === 'sos_alert' ? '#FEE2E2' : '#EFF6FF',
+                      background: n.type === 'sos_alert' ? '#FEE2E2' : '#fff1ee',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -229,7 +237,7 @@ export default function NotificationBell() {
                         width: '8px',
                         height: '8px',
                         borderRadius: '50%',
-                        background: '#2563EB',
+                        background: '#f45e43',
                         marginTop: '6px',
                         flexShrink: 0,
                       }}

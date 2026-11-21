@@ -203,12 +203,16 @@ export default function ProfileCalendar({
 
           <tbody>
             <tr>
-              {dates.map((date) => {
+              {dates.map((date, index) => {
                 const key = localDateKey(date);
                 const daily = sessions.filter((session) => session.date === key);
+                const mobileDayLabel = `${timetableDays[index]} · ${date.toLocaleDateString('vi-VN', {
+                  day: '2-digit',
+                  month: '2-digit',
+                })}`;
 
                 return (
-                  <td key={key}>
+                  <td key={key} data-day={mobileDayLabel}>
                     <div className="profile-session-list">
                       {daily.length ? (
                         daily.map((session) => {

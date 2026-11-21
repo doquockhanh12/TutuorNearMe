@@ -50,6 +50,7 @@ import {
   submitTutorReviewOfLearner,
   createDomainOffering,
   deleteDomainOffering,
+  updateDomainOffering,
 } from './demoDomain.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
@@ -279,6 +280,7 @@ function PrototypeDomainProvider({ children }) {
   const submitTutorReview = (params) => applyResult(submitLessonReview(state, user, params.lessonId, params));
   const createOffering = (values) => applyResult(createDomainOffering(state, user, values));
   const deleteOffering = (id) => applyResult(deleteDomainOffering(state, user, id));
+  const updateOffering = (id, patch) => applyResult(updateDomainOffering(state, user, id, patch));
 
   return (
     <Context.Provider
@@ -359,6 +361,7 @@ function PrototypeDomainProvider({ children }) {
         submitTutorReview,
         createOffering,
         deleteOffering,
+        updateOffering,
       }}
     >
       {children}
@@ -390,9 +393,21 @@ export function useSavedTutors() { const state = useDemoDomain(); const { user }
 export function useTutorProfile() {
   const state = useDemoDomain(); const { user } = useDemoAuth();
   const profile = state.profiles.find((p) => p.id === state.tutorId);
-  return [{ name: profile?.name || user?.fullName || '', subjects: profile?.subjects.join(', ') || user?.subjects?.join(', ') || '',
-    levels: profile?.levels || [], area: profile?.location || user?.area || '', fee: profile?.price ?? user?.fee ?? '',
-    bio: profile?.intro || '', rating: profile?.rating, sessionMinutes: normalizeSessionMinutes(state.settings[state.tutorId]?.sessionMinutes ?? user?.duration) }, state.saveTutorProfile];
+  return [{
+    id: profile?.id || state.tutorId,
+    name: profile?.name || user?.fullName || '',
+    initials: profile?.initials || '',
+    subjects: profile?.subjects.join(', ') || user?.subjects?.join(', ') || '',
+    levels: profile?.levels || [],
+    area: profile?.location || user?.area || '',
+    fee: profile?.price ?? user?.fee ?? '',
+    bio: profile?.intro || '',
+    rating: profile?.rating,
+    verified: Boolean(profile?.verified),
+    moderationStatus: profile?.moderationStatus || 'approved',
+    identityVerificationStatus: profile?.identityVerificationStatus || (profile?.verified ? 'verified' : 'unverified'),
+    sessionMinutes: normalizeSessionMinutes(state.settings[state.tutorId]?.sessionMinutes ?? user?.duration),
+  }, state.saveTutorProfile];
 }
 export function usePublicTutors() {
   return useDemoDomain().profiles.map((tutor) => ({ ...tutor, subject: tutor.subjects[0], area: tutor.location,

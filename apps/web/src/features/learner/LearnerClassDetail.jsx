@@ -149,7 +149,14 @@ export default function LearnerClassDetail() {
 
   const applications = apiMode ? liveApplications || [] : proposals.filter(item => item.classPostId === post?.id);
   const selected = applications.find(item => item.id === post?.selectedProposalId);
-  const tutor = profiles.find(item => item.id === request?.tutorId || item.id === selected?.tutorId || item.accountId === selected?.tutorId);
+  const tutor = profiles.find(
+    (item) =>
+      item.id === request?.tutorId ||
+      item.id === selected?.tutorId ||
+      item.accountId === selected?.tutorId ||
+      item.id === post?.tutorId ||
+      item.accountId === post?.tutorId
+  );
 
   const sessionsList = useMemo(() => {
     if (!linked.length) return [];
@@ -260,7 +267,7 @@ export default function LearnerClassDetail() {
       return;
     }
     setSelectedFiles(prev => ({ ...prev, [hwId]: null }));
-    setSubmissionNotice('Đã nộp bài tập về nhà thành công!');
+    setSubmissionNotice('Đã nộp bài tập về nhà thành công.');
     setTimeout(() => setSubmissionNotice(''), 4000);
   };
 
@@ -524,7 +531,7 @@ export default function LearnerClassDetail() {
                         {/* Section 1: Học cái gì */}
                         <div className="session-block session-block--learned">
                           <div className="session-block-heading">
-                            <TNMIcon name="reading_materials" size={32} animated />
+                            <TNMIcon name="notebook" size={32} animated />
                             <h3>Học cái gì</h3>
                           </div>
                           <p className="session-block-sub">Tóm tắt nội dung kiến thức và tiến độ học tập đã đạt được trong buổi học.</p>

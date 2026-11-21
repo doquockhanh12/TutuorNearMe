@@ -69,6 +69,8 @@ const activeLesson = (lesson) =>
   ['confirmed', 'upcoming', 'scheduled', 'ongoing', 'in_progress', 'started'].includes(
     lesson.status,
   );
+const endedLesson = (lesson) =>
+  ['completed', 'cancelled', 'no_show'].includes(lesson.status);
 
 const dateLabel = (date) =>
   new Date(`${date}T12:00:00`).toLocaleDateString('vi-VN', {
@@ -291,7 +293,11 @@ export default function TutorClasses() {
 
   const groups = groupTutorLessons(lessons);
   const current = groups.filter((group) => group.lessons.some(activeLesson));
-  const history = groups.filter((group) => !group.lessons.some(activeLesson));
+  const history = groups.filter(
+    (group) =>
+      !group.lessons.some(activeLesson) &&
+      group.lessons.every(endedLesson),
+  );
   const pending = isApiMode()
     ? requests
     : requests.filter((request) => request.status === 'pending');
@@ -299,7 +305,8 @@ export default function TutorClasses() {
     ? proposals
     : proposals.filter(
         (proposal) =>
-          proposal.tutorId === (user?.id || tutorId) &&
+          (proposal.tutorId === (user?.id || tutorId) ||
+            proposal.tutorProfileId === tutorId) &&
           proposal.status === 'pending',
       );
   const createdOfferings = isApiMode()
@@ -339,7 +346,7 @@ export default function TutorClasses() {
             <TNMIcon name="classroom_lesson" size={48} />
             <div>
               <span className="tutor-classes__eyebrow">
-                KHÔNG GIAN GIẢNG DẠY · KHÓA 4 TUẦN
+                Không gian giảng dạy · Khóa 4 tuần
               </span>
               <h2>Đồng hành cùng học viên mỗi ngày</h2>
               <p>
@@ -418,7 +425,7 @@ export default function TutorClasses() {
           aria-label="Trạng thái lớp dạy"
         >
           {[
-            ['all', 'Tất cả', current.length + history.length],
+            ['all', 'Tất cả', current.length + history.length + pending.length + applications.length],
             ['requests', 'Yêu cầu chờ xác nhận', pending.length],
             ['applied', 'Đã ứng tuyển - Chờ phản hồi', applications.length],
             ['teaching', 'Đang giảng dạy', current.length],
@@ -635,9 +642,11 @@ export default function TutorClasses() {
                       )}
                     </div>
 
-                    <p className="tutor-classes__application-note">
-                      {application.coverNote}
-                    </p>
+                    {application.coverNote?.trim() && (
+                      <p className="tutor-classes__application-note">
+                        {application.coverNote}
+                      </p>
+                    )}
 
                     <div className="tutor-classes__fee">
                       <span>Học phí ứng tuyển / buổi</span>
@@ -860,7 +869,7 @@ export default function TutorClasses() {
                           {offering.subject}
                         </span>
                         <small className="tutor-classes__badge tutor-classes__badge--purple">
-                          ĐANG MỞ NHẬN HỌC VIÊN
+                          Đang mở nhận học viên
                         </small>
                       </div>
 
@@ -873,8 +882,9 @@ export default function TutorClasses() {
                         </span>
                         <span>
                           <Clock size={15} />
-                          {offering.sessionMinutes || 45} phút / buổi ·{' '}
-                          {offering.format || (offering.formats || []).join(', ') || 'Online'}
+                          {offering.scheduleSummary?.includes('phút/buổi')
+                            ? offering.format || (offering.formats || []).join(', ') || 'Online'
+                            : `${offering.sessionMinutes || 45} phút / buổi · ${offering.format || (offering.formats || []).join(', ') || 'Online'}`}
                         </span>
                         {offering.location && (
                           <span>
@@ -896,7 +906,7 @@ export default function TutorClasses() {
                       <div className="tutor-classes__created-actions">
                         <Link
                           className="tutor-classes__primary"
-                          to={`/tutors/${encodeURIComponent(offering.tutorId || tutorId)}?offering=${encodeURIComponent(offering.id)}`}
+                          to="/tutor/profile?view=preview"
                         >
                           Xem trang lớp mở
                         </Link>

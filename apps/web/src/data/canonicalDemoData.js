@@ -2153,7 +2153,7 @@ const proposals = [
   {
     id: 'prop-202',
     classPostId: 'post-101',
-    tutorId: 'mai-anh',
+    tutorId: 'user-tutor-active-2',
     tutorProfileId: 'mai-anh',
     tutorName: 'Nguyễn Mai Anh',
     tutorUniversity: 'ĐH Khoa học Tự nhiên',
@@ -3153,6 +3153,7 @@ function deriveTutorSeedWallet({
 const wallets = {
   'demo-learner': {
     accountId: 'demo-learner',
+    walletSeedVersion: 2,
     availableBalance: 2340000,
     escrowBalance: 440000,
     // Keep tx-l-001 at index 0 (deposit_vietqr 3,000,000 on 2026-10-01) for baseline compatibility.
@@ -3436,9 +3437,19 @@ const wallets = {
   },
   'user-learner-active-2': {
     accountId: 'user-learner-active-2',
+    walletSeedVersion: 2,
     availableBalance: 1800000,
     escrowBalance: 0,
-    ledger: [],
+    ledger: [
+      {
+        id: 'tx-l2-001',
+        type: 'deposit_vietqr',
+        amount: 1800000,
+        description: 'Nạp tiền vào ví DEMO (khởi tạo)',
+        status: 'completed',
+        createdAt: '2026-10-05T09:00:00+07:00',
+      },
+    ],
   },
 };
 
@@ -3448,7 +3459,7 @@ const escrowTransactions = [
     classPostId: 'post-104',
     requestId: 'demo-02',
     lessonIds: ['sched-post104-11', 'sched-post104-12'],
-    proposalId: 'prop-201',
+    proposalId: null,
     learnerId: 'demo-learner',
     tutorId: 'demo-tutor',
     subject: 'Tiếng Anh IELTS 6.5+',
@@ -4015,7 +4026,7 @@ const notifications = [
     id: 'notif-001',
     recipientId: 'demo-learner',
     type: 'bid_received',
-    title: 'Có gia sư ứng tuyển lớp mới!',
+    title: 'Có gia sư ứng tuyển lớp mới',
     message: 'Gia sư Trần Gia Bảo vừa gửi hồ sơ ứng tuyển lớp Toán 8 của bạn với học phí 220.000 đ/buổi.',
     link: '/learner/my-classes',
     isRead: false,
@@ -4025,8 +4036,8 @@ const notifications = [
     id: 'notif-002',
     recipientId: 'demo-tutor',
     type: 'new_class',
-    title: 'Lớp học mới gần bạn!',
-    message: 'Có phụ huynh vừa đăng tin tìm gia sư Tiếng Anh lớp 9 tại Quận Bình Thạnh.',
+    title: 'Lớp học mới phù hợp hồ sơ',
+    message: 'Có phụ huynh vừa đăng tin tìm gia sư Tiếng Anh lớp 9 (Online Toàn quốc).',
     link: '/tutor/find-students',
     isRead: false,
     createdAt: '2026-10-04T17:00:00+07:00',
@@ -4858,7 +4869,7 @@ const activeIeltsLessons = generateFourWeekCourseLessons({
 
 const upcomingToanSlots = [
   { dayOfWeek: 1, dayLabel: 'Thứ 2', start: 450, end: 540, timeRange: '07:30–09:00' },
-  { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1110, end: 1200, timeRange: '18:30–20:00' },
+  { dayOfWeek: 3, dayLabel: 'Thứ 4', start: 1080, end: 1170, timeRange: '18:00–19:30' },
 ];
 const upcomingToanLessons = generateFourWeekCourseLessons({
   courseId: 'course-4w-toan-upcoming',
@@ -4989,7 +5000,7 @@ export const canonicalFourWeekCourses = deepFreeze([
     ongoingIndex: null,
     courseStatus: 'active',
     lifecyclePhase: 'upcoming',
-    completionNote: 'Kết nối Thứ 5 (19/11) · Buổi 1 Thứ 5 (19/11) · 4 × 2 = 8 buổi',
+    completionNote: 'Kết nối Thứ 5 (19/11) · Lịch Thứ 2 & Thứ 4 · 4 × 2 = 8 buổi',
     lessons: upcomingToanLessons,
   },
   {

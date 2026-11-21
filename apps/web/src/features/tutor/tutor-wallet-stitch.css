@@ -182,7 +182,7 @@
   justify-content: center;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 1024px) {
   .tutor-stitch .tutor-wallet-card-actions {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -196,7 +196,7 @@
   width: 100%;
   margin-top: auto;
   border-radius: 12px;
-  background: #f2f3ff;
+  background: #fff7f5;
   color: #464555;
   font-size: 11px;
   line-height: 1.6;
@@ -793,14 +793,16 @@
   .tutor-stitch .tutor-wallet-balance {
     padding: 18px;
   }
+}
+
+@media (max-width: 960px) {
   .tutor-stitch .tutor-wallet-columns {
-    grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 767px) {
-  .tutor-stitch .tutor-wallet-balances,
-  .tutor-stitch .tutor-wallet-columns {
+  .tutor-stitch .tutor-wallet-balances {
     grid-template-columns: minmax(0, 1fr);
   }
   .tutor-stitch .tutor-wallet-ledger li {

@@ -125,7 +125,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
               <option value="">Chọn sự cố liên quan tới bạn</option>
               {issues.map((i) => (
                 <option value={i.id} key={i.id}>
-                  {i.id} · {i.title || i.label}
+                  {i.title || i.label || i.id}
                 </option>
               ))}
             </select>

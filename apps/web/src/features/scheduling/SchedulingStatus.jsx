@@ -46,9 +46,9 @@ export default function SchedulingStatus({ receipt: initialReceipt }) {
         padding: '14px 18px',
         margin: '12px 0',
         borderRadius: '16px',
-        background: isPending ? 'linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%)' : '#f0fdf4',
+        background: isPending ? '#e6f7ff' : '#eefce3',
         border: '1px solid',
-        borderColor: isPending ? '#bfdbfe' : '#bbf7d0',
+        borderColor: isPending ? '#bae6fd' : '#bbf7d0',
         boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
       }}
     >

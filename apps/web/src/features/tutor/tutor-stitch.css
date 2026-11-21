@@ -170,10 +170,8 @@ body:has(.tutor-stitch) { min-width: 0; }
 }
 
 .tutor-stitch-brand__tag {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--primary);
 }
 
@@ -583,6 +581,7 @@ body:has(.tutor-stitch) { min-width: 0; }
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 2rem;
+  align-items: stretch;
 }
 
 @media (min-width: 640px) {
@@ -601,6 +600,7 @@ body:has(.tutor-stitch) { min-width: 0; }
   background: var(--surface-container-lowest);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
+  height: 100%;
   box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
@@ -622,10 +622,8 @@ body:has(.tutor-stitch) { min-width: 0; }
 }
 
 .tutor-stitch-kpi-card__label {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--on-surface-variant);
 }
 
@@ -1041,10 +1039,9 @@ body:has(.tutor-stitch) { min-width: 0; }
 }
 
 .tutor-stitch-bank-card__brand {
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  opacity: 0.75;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.85;
 }
 
 .tutor-stitch-bank-card__name {
@@ -2942,6 +2939,16 @@ body:has(.tutor-stitch) { min-width: 0; }
   }
 }
 
+@media (max-width: 767px) {
+  .tutor-3col-header.tutor-stitch-page-head {
+    align-items: flex-start;
+  }
+  .tutor-stitch-btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 @media (max-width: 720px) {
   .tutor-3col-topbar {
     padding: 0.65rem 0.9rem;
@@ -2996,7 +3003,8 @@ body:has(.tutor-stitch) { min-width: 0; }
     gap: 0.25rem;
   }
   .tutor-3col-bar-val {
-    font-size: 0.62rem;
+    font-size: 0.54rem;
+    letter-spacing: -0.02em;
   }
   .tutor-3col-bar-label {
     font-size: 0.65rem;

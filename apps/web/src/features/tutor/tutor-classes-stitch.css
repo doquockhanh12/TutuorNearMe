@@ -4,10 +4,8 @@
 }
 .tutor-stitch .tutor-classes__eyebrow {
   color: #d83d2e;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .tutor-stitch .tutor-classes__hero {
   display: flex;
@@ -425,6 +423,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-width: 0;
   background: #f26457;
   color: #ffffff;
   padding: 11px 16px;
@@ -1294,7 +1293,7 @@
 }
 .tutor-stitch .tutor-safety-shield__actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 .tutor-stitch .tutor-safety-btn {
@@ -1753,10 +1752,8 @@
 .lesson-detail-modal header p {
   margin: 0 0 4px;
   color: #d83d2e;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .lesson-detail-modal h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
@@ -1943,6 +1940,16 @@
 /* ==========================================================================
    RESPONSIVE ADJUSTMENTS (STITCH DESIGN SYSTEM)
    ========================================================================== */
+@media (max-width: 1023px) {
+  .tutor-stitch .tutor-safety-shield__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tutor-stitch .tutor-safety-shield__actions > .btn-sos,
+  .tutor-stitch .tutor-safety-shield__actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 991px) {
   .tutor-stitch .tutor-class-detail__layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1952,13 +1959,18 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .tutor-stitch .tutor-lesson-milestones {
-    grid-template-columns: repeat(5, minmax(60px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    overflow-x: auto;
+    overflow-x: visible;
+  }
+  .tutor-stitch .tutor-lesson-milestones > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .tutor-stitch .tutor-lesson-milestone {
+    min-width: 0;
+    width: 100%;
     padding: 8px 4px;
   }
   .tutor-stitch .tutor-lesson-milestone-circle {
@@ -1972,15 +1984,69 @@
   .tutor-stitch .tutor-lesson-milestone-status {
     font-size: 9px;
   }
-  .tutor-stitch .tutor-safety-shield__actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .tutor-stitch .tutor-hw-deadline-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .tutor-stitch .tutor-lesson-title-row input {
     min-width: 0;
     width: 100%;
+  }
+}
+
+/* Offerings & Post-Class Grade Chips */
+.tutor-stitch .tutor-offerings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.tutor-stitch .tutor-offerings-grid > * {
+  min-width: 0;
+}
+.tutor-stitch .tutor-offering-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.tutor-stitch .tutor-offering-form-row > * {
+  min-width: 0;
+}
+.tutor-stitch .tutor-post-grade-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-post-grade-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2ddd5;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.tutor-stitch .tutor-post-grade-chip:hover {
+  border-color: #f26457;
+  color: #d83d2e;
+  background: #fff7f5;
+}
+.tutor-stitch .tutor-post-grade-chip.is-selected {
+  background: #f26457;
+  border-color: #d83d2e;
+  color: #ffffff;
+}
+@media (max-width: 767px) {
+  .tutor-stitch .tutor-offerings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tutor-stitch .tutor-offering-form-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2123,6 +2189,8 @@
 }
 .tutor-stitch .tutor-hw-attached-info {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 12px;
   color: #334155;
 }

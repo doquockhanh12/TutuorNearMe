@@ -39,7 +39,7 @@ export default function TutorCard({ tutor, saved, onSave, highlighted = false, o
   const offeringId = tutor.selectedOffering?.id || tutor.offerings?.[0]?.id || tutor.id;
   const offering = tutor.selectedOffering || tutor.offerings?.find((item) => item.id === offeringId);
   const profileUrl = `/tutors/${tutor.tutorId || tutor.id}?offering=${encodeURIComponent(offeringId)}`;
-  const savedId = tutor.apiRecord ? offeringId : tutor.id;
+  const savedId = tutor.apiRecord ? offeringId : (tutor.tutorId || tutor.id);
 
   const isVerified = Boolean(tutor.verified && tutor.apiRecord);
   const singleSubject = tutor.subject || offering?.subject || tutor.subjects?.[0] || 'Môn học';

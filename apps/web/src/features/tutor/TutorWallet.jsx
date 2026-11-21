@@ -1,6 +1,6 @@
 import TutorEarningsPanel from '../wallet/TutorEarningsPanel.jsx';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   CreditCard,
   ArrowDownLeft,
@@ -28,7 +28,7 @@ import { incomeChartRatio } from '../../api/income.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import { tutorIncomeTier } from '../learner/workspaceMetrics.js';
 
-const moneyFmt = value => `${new Intl.NumberFormat('vi-VN').format(value)}đ`;
+const moneyFmt = value => `${new Intl.NumberFormat('vi-VN').format(value)} đ`;
 const compactMoneyFmt = value => `${new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 2 }).format(typeof value === 'string' && /^-?\d+$/.test(value) ? BigInt(value) : (value ?? 0))}đ`;
 const monthLabel = key => `${key.slice(5)}/${key.slice(0, 4)}`;
 const dateLabel = date => date.split('-').reverse().join('/');
@@ -331,12 +331,9 @@ export default function TutorWallet({ initialTab }) {
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ fontSize: '0.75rem' }} title="Kết nối API /api/wallet/me và /api/wallet/transactions">
-            [API: /api/wallet/me]
-          </span>
-          <span className="tutor-stitch-badge tutor-stitch-badge--primary" style={{ fontSize: '0.75rem' }} title="Trạng thái kết nối thanh toán">
-            {isApiMode() ? (payosEnabled ? 'Nạp tiền · payOS' : 'Chi trả · Sandbox Staging') : '[PAYOUT: DEMO SIMULATION]'}
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span className="tutor-stitch-badge tutor-stitch-badge--primary" style={{ fontSize: '0.75rem' }} title="Trạng thái ví tài khoản">
+            {isApiMode() ? (payosEnabled ? 'Nạp tiền · payOS' : 'Chi trả · Sandbox Staging') : 'Mô phỏng ví trên trình duyệt'}
           </span>
         </div>
       </div>
@@ -655,16 +652,25 @@ export default function TutorWallet({ initialTab }) {
                 <h2>
                   <Building size={19} /> Tài khoản nhận tiền
                 </h2>
-                <div className="tutor-wallet-bank-card">
-                  <span>
-                    <CreditCard size={22} /> {lastPayout?.bankName || 'Chưa có tài khoản'}
-                  </span>
-                  <strong>
-                    {lastPayout?.accountNumber ? `•••• ${lastPayout.accountNumber.slice(-4)}` : '••••  ••••  ••••'}
-                  </strong>
-                  <small>{lastPayout?.accountHolder || (isApiMode() ? 'Chưa kết nối tài khoản ngân hàng' : 'Nhập thông tin khi tự rút tiền DEMO')}</small>
-                </div>
-                <p>{isApiMode() ? 'Chi trả và liên kết ngân hàng chưa có API được duyệt.' : 'Thông tin từ lần rút DEMO gần nhất. Người dùng tự nạp/rút; không qua Admin phê duyệt.'}</p>
+                {(() => {
+                  const bankInfo = lastPayout?.bankName
+                    ? lastPayout
+                    : wallet?.bankAccount?.bankName
+                      ? wallet.bankAccount
+                      : null;
+                  return (
+                    <div className="tutor-wallet-bank-card">
+                      <span>
+                        <CreditCard size={22} /> {bankInfo?.bankName || 'Chưa có tài khoản'}
+                      </span>
+                      <strong>
+                        {bankInfo?.accountNumber ? `•••• ${String(bankInfo.accountNumber).slice(-4)}` : '••••  ••••  ••••'}
+                      </strong>
+                      <small>{bankInfo?.accountHolder || (isApiMode() ? 'Chưa kết nối tài khoản ngân hàng' : 'Nhập thông tin khi tự rút tiền DEMO')}</small>
+                    </div>
+                  );
+                })()}
+                <p>{isApiMode() ? 'Chi trả và liên kết ngân hàng chưa có API được duyệt.' : 'Thông tin ngân hàng liên kết trong hồ sơ hoặc lần rút DEMO gần nhất.'}</p>
                 <button
                   className="tutor-stitch-btn tutor-stitch-btn--secondary"
                   type="button"
@@ -690,7 +696,7 @@ export default function TutorWallet({ initialTab }) {
                   <AlertCircle size={19} /> Cần trợ giúp?
                 </h2>
                 <p>{isApiMode() ? 'Kiểm tra lịch sử sổ cái và mã giao dịch trước khi liên hệ hỗ trợ.' : 'Kiểm tra chi tiết lịch sử và yêu cầu rút demo trước khi liên hệ hỗ trợ.'}</p>
-                <a href="/help">Trung tâm hỗ trợ →</a>
+                <Link to="/help">Trung tâm hỗ trợ →</Link>
               </section>
             </aside>
           </div>
@@ -726,7 +732,7 @@ export default function TutorWallet({ initialTab }) {
             <StaggerItem>
               <section className="tnm-flat-card">
                 <div className="income-summary__icon">
-                  <TNMIcon name="earnings_wallet" size={40} animated motion="float" />
+                  <TNMIcon name="trophy_reward" size={40} animated motion="float" />
                 </div>
                 <h2>Nguồn thu cao nhất</h2>
                 {topSubject ? (

@@ -95,7 +95,7 @@
   align-items: start;
   gap: var(--space-6);
   border-top: 4px solid var(--brand-primary);
-  box-shadow: 0 4px 20px -6px rgba(67, 56, 202, 0.08);
+  box-shadow: 0 4px 20px -6px rgba(216, 61, 46, 0.12);
 }
 
 .profile-portrait {
@@ -171,6 +171,7 @@
   color: var(--brand-primary);
   font-size: 1.45rem;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .profile-identity__action small {
@@ -417,7 +418,7 @@
   background: var(--brand-primary);
   border-color: var(--brand-primary);
   color: var(--surface-white);
-  box-shadow: 0 2px 8px rgba(67, 56, 202, 0.25);
+  box-shadow: 0 2px 8px rgba(216, 61, 46, 0.25);
 }
 
 .profile-session-table button[aria-pressed="true"] small {
@@ -511,7 +512,7 @@
   position: sticky;
   top: 96px;
   border-radius: var(--radius-lg);
-  box-shadow: 0 4px 20px -8px rgba(67, 56, 202, 0.1);
+  box-shadow: 0 4px 20px -8px rgba(216, 61, 46, 0.12);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -648,6 +649,54 @@
   .profile-request,
   .profile-reviews {
     padding: var(--space-4);
+  }
+  .profile-session-scroll {
+    overflow-x: visible;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .profile-session-table,
+  .profile-session-table tbody,
+  .profile-session-table tr,
+  .profile-session-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .profile-session-table {
+    border-spacing: 0;
+  }
+  .profile-session-table thead {
+    display: none;
+  }
+  .profile-session-table tr {
+    display: grid;
+    gap: 10px;
+  }
+  .profile-session-table td {
+    background: var(--surface-warm);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 10px;
+  }
+  .profile-session-table td[data-day]::before {
+    content: attr(data-day);
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--color-ink);
+    margin-bottom: 8px;
+  }
+  .profile-session-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .profile-session-list > :last-child:nth-child(odd),
+  .profile-session-empty {
+    grid-column: 1 / -1;
   }
   .profile-demo-boundary {
     flex-direction: column;

@@ -322,6 +322,7 @@
   text-align: center;
 }
 
+.skip-link,
 .learner-stitch .stitch-skip-link {
   position: fixed;
   top: -100px;
@@ -335,6 +336,7 @@
   text-decoration: none;
 }
 
+.skip-link:focus,
 .learner-stitch .stitch-skip-link:focus {
   top: 16px;
 }
@@ -592,14 +594,16 @@
   margin-bottom: 14px;
 }
 
-.learner-stitch .stitch-search-summary h1 {
+.learner-stitch .stitch-search-summary h1,
+.learner-stitch .stitch-search-summary h2 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 800;
   color: #18213b;
 }
 
-.learner-stitch .stitch-search-summary h1 span {
+.learner-stitch .stitch-search-summary h1 span,
+.learner-stitch .stitch-search-summary h2 span {
   color: var(--brand-primary, #e0483a);
 }
 
@@ -608,6 +612,11 @@
   gap: 10px;
   align-items: center;
   font-size: 0.82rem;
+}
+
+.learner-stitch .stitch-search-sort label {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .learner-stitch .stitch-search-sort select {
@@ -652,6 +661,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
+  align-items: stretch;
 }
 
 .learner-stitch .tutor-card,
@@ -660,6 +670,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  height: 100%;
   padding: 22px;
   border: 1px solid #f2dcd6;
   border-top: 4px solid #1cb0f6;
@@ -995,9 +1006,8 @@
   padding-inline: 18px;
   font-size: 0.82rem;
   max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  text-align: center;
   text-decoration: none;
 }
 
@@ -1232,6 +1242,9 @@
   .learner-stitch .tutor-results-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .learner-stitch .tutor-results-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .learner-stitch .stitch-search-bar {
     grid-template-columns: 2fr 1fr 1fr;
   }
@@ -1288,6 +1301,9 @@
     gap: 8px;
     border-radius: 18px;
   }
+  .learner-stitch .stitch-search-bar select {
+    min-height: 44px;
+  }
   .learner-stitch .stitch-search-query {
     grid-column: 1 / -1;
   }
@@ -1311,6 +1327,9 @@
   .learner-stitch .tutor-results-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+  .learner-stitch .tutor-results-grid > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
   .learner-stitch .tutor-card {
     padding: 18px;

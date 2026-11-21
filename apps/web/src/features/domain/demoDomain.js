@@ -365,8 +365,12 @@ function reconcileLessonSeed(state) {
       seedWallet?.walletSeedVersion >= 2 &&
       Number(wallet.walletSeedVersion || 0) < seedWallet.walletSeedVersion
     ) {
+      const seedLedgerIds = new Set((seedWallet.ledger || []).map((tx) => tx.id));
       const runtimeUserTx = normalizedLedger.filter(
-        (tx) => !LEGACY_TUTOR_SEED_TX_IDS.has(tx.id) && !String(tx.id || '').startsWith('tx-seed-v2-')
+        (tx) =>
+          !LEGACY_TUTOR_SEED_TX_IDS.has(tx.id) &&
+          !seedLedgerIds.has(tx.id) &&
+          !String(tx.id || '').startsWith('tx-seed-v2-')
       );
       const combined = sortLedgerDesc([...runtimeUserTx, ...structuredClone(seedWallet.ledger || [])]);
       const reconciledAvailable =
@@ -376,34 +380,38 @@ function reconcileLessonSeed(state) {
         ...wallet,
         walletSeedVersion: seedWallet.walletSeedVersion,
         availableBalance: Math.max(0, reconciledAvailable),
-        bankAccount: wallet.bankAccount || seedWallet.bankAccount,
+        escrowBalance:
+          id === 'demo-learner' && !runtimeUserTx.some((tx) => tx.type === 'escrow_hold')
+            ? Number(seedWallet.escrowBalance) || 0
+            : wallet.escrowBalance ?? seedWallet.escrowBalance ?? 0,
+        ...((wallet.bankAccount || seedWallet.bankAccount)
+          ? { bankAccount: wallet.bankAccount || seedWallet.bankAccount }
+          : {}),
         ledger: combined,
       };
     } else if (seedWallet?.ledger?.length) {
       const seenTxIds = new Set(normalizedLedger.map((tx) => tx.id));
       const missingSeedTx = seedWallet.ledger.filter((tx) => !seenTxIds.has(tx.id));
-      if (missingSeedTx.length > 0) {
-        const combined = sortLedgerDesc([...normalizedLedger, ...structuredClone(missingSeedTx)]);
-        mergedWallets[id] = {
-          ...wallet,
-          ...(seedWallet.walletSeedVersion ? { walletSeedVersion: seedWallet.walletSeedVersion } : {}),
-          bankAccount: wallet.bankAccount || seedWallet.bankAccount,
-          ledger: combined,
-        };
-      } else {
-        mergedWallets[id] = {
-          ...wallet,
-          ...(seedWallet.walletSeedVersion ? { walletSeedVersion: seedWallet.walletSeedVersion } : {}),
-          ledger: normalizedLedger,
-        };
-      }
+      const combined = sortLedgerDesc([...normalizedLedger, ...structuredClone(missingSeedTx)]);
+      mergedWallets[id] = {
+        ...wallet,
+        ...(seedWallet.walletSeedVersion ? { walletSeedVersion: seedWallet.walletSeedVersion } : {}),
+        ...((wallet.bankAccount || seedWallet.bankAccount)
+          ? { bankAccount: wallet.bankAccount || seedWallet.bankAccount }
+          : {}),
+        ledger: combined,
+      };
     } else {
-      mergedWallets[id] = { ...wallet, ledger: normalizedLedger };
+      mergedWallets[id] = { ...wallet, ledger: sortLedgerDesc(normalizedLedger) };
     }
   }
   for (const [id, seedWallet] of Object.entries(defaultWallets)) {
     if (!mergedWallets[id]) {
-      mergedWallets[id] = structuredClone(seedWallet);
+      const cloned = structuredClone(seedWallet);
+      if (Array.isArray(cloned.ledger) && cloned.ledger.length > 1) {
+        cloned.ledger = sortLedgerDesc(cloned.ledger);
+      }
+      mergedWallets[id] = cloned;
     }
   }
 
@@ -1582,7 +1590,7 @@ export function triggerLessonSOS(state, { lessonId, tutorId, note, emergencyCont
     action: 'sos',
     timestamp: nowIso,
     location: 'Tín hiệu nội bộ demo; không truy cập GPS hoặc gửi SMS',
-    note: note || 'BÁO ĐỘNG SOS KHẨN CẤP ĐÃ KÍCH HOẠT!',
+    note: note || 'BÁO ĐỘNG SOS KHẨN CẤP ĐÃ KÍCH HOẠT',
     emergencyContact: emergencyContact || 'Hotline 113',
   };
 
@@ -1590,7 +1598,7 @@ export function triggerLessonSOS(state, { lessonId, tutorId, note, emergencyCont
     id: `notif-sos-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     recipientId: 'demo-admin',
     type: 'sos_alert',
-    title: '🚨 BÁO ĐỘNG SOS KHẨN CẤP TỪ GIA SƯ!',
+    title: 'BÁO ĐỘNG SOS KHẨN CẤP TỪ GIA SƯ',
     message: `Gia sư ${tutorId} vừa kích hoạt tín hiệu SOS tại buổi dạy ${lessonId || 'trực tiếp'}.`,
     link: '/admin/dashboard',
     isRead: false,
@@ -1783,8 +1791,8 @@ export function createDomainOffering(state, actor, payload = {}) {
     location: payload.location || profile?.location || 'TP.HCM',
     price: fee,
     feePerSessionMinor: String(fee),
-    rating: profile?.rating ?? 4.9,
-    reviews: profile?.reviews ?? 1,
+    rating: profile?.rating ?? null,
+    reviews: profile?.reviews ?? 0,
     featured: false,
     verified: Boolean(profile?.verified),
     published: payload.published !== false,
@@ -1814,6 +1822,39 @@ export function deleteDomainOffering(state, actor, id) {
     state: {
       ...state,
       tutorOfferings: (state.tutorOfferings || []).filter((o) => o.id !== id),
+    },
+  };
+}
+
+export function updateDomainOffering(state, actor, id, patch = {}) {
+  if (!state || !actor || actor.role !== 'tutor' || !id) return { error: 'Không thể cập nhật gói môn này.' };
+  const target = (state.tutorOfferings || []).find((o) => o.id === id);
+  if (!target || (target.tutorAccountId !== actor.id && target.accountId !== actor.id && target.tutorId !== actor.tutorProfileId)) {
+    return { error: 'Bạn chỉ có thể cập nhật gói môn của chính bạn.' };
+  }
+  const formats = Array.isArray(patch.teachingFormats)
+    ? patch.teachingFormats.map((f) => (/online/i.test(f) ? 'Online' : 'Tại nhà'))
+    : patch.formats || target.formats;
+  const published = 'published' in patch ? Boolean(patch.published) : target.published !== false;
+  const next = {
+    ...target,
+    ...(patch.title ? { title: patch.title.trim(), classTitle: patch.title.trim() } : {}),
+    ...(patch.subjectName ? { subject: patch.subjectName, subjects: [patch.subjectName] } : {}),
+    ...(patch.description !== undefined ? { description: patch.description, intro: patch.description } : {}),
+    ...(patch.feePerSessionMinor !== undefined ? { price: Number(patch.feePerSessionMinor), feePerSessionMinor: String(patch.feePerSessionMinor) } : {}),
+    ...(patch.sessionMinutes !== undefined ? { sessionMinutes: Number(patch.sessionMinutes) || target.sessionMinutes } : {}),
+    ...(Array.isArray(patch.levels) ? { levels: patch.levels, level: patch.levels.join(', ') } : {}),
+    ...(formats ? { formats, format: formats[0] || target.format } : {}),
+    published,
+    status: published ? 'active' : 'archived',
+    updatedAt: new Date().toISOString(),
+  };
+  return {
+    ok: true,
+    data: next,
+    state: {
+      ...state,
+      tutorOfferings: (state.tutorOfferings || []).map((o) => (o.id === id ? next : o)),
     },
   };
 }

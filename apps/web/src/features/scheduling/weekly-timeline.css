@@ -298,6 +298,10 @@
   cursor: default;
 }
 
+.weekly-timeline.is-read-only .weekly-timeline-day-head {
+  padding-right: 10px;
+}
+
 /*
  * 3 vùng độc lập:
  *

@@ -280,8 +280,6 @@
   color: var(--color-text-secondary, #64748b);
   font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .income-table th,

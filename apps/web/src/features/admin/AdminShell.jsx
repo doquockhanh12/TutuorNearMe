@@ -9,6 +9,7 @@ import {
   Menu,
   MessageSquareWarning,
   ShieldCheck,
+  UserCheck,
   Users,
   X,
   GraduationCap,
@@ -26,10 +27,14 @@ import { useAdminOverview } from '../domain/useAdminDomain.js';
 import { isApiMode } from '../../api/mode.js';
 
 export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
-  const { logout } = useDemoAuth();
+  const { user, logout } = useDemoAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
+  const adminName = user?.fullName || 'Quản trị viên';
+  const adminInitials = adminName === 'Quản trị viên'
+    ? 'AD'
+    : adminName.split(' ').filter(Boolean).slice(-2).map((part) => part[0]).join('').toUpperCase() || 'AD';
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -72,8 +77,8 @@ export function AdminHeader({ onOpenSidebar, title = 'Tổng quan' }) {
         {logoutError && <p role="alert">{logoutError}</p>}
         <NotificationBell />
         <span className="admin-topbar__user">
-          <Avatar initials="AD" name="Quản trị viên" tone="slate" size="sm" />
-          <span>Quản trị viên</span>
+          <Avatar initials={adminInitials} name={adminName} tone="slate" size="sm" />
+          <span>{adminName}</span>
         </span>
         <button
           className="icon-button admin-header__logout"
@@ -96,7 +101,7 @@ export function AdminSidebar({ open, onClose }) {
 
   const navigation = [
     { label: 'Tổng quan', icon: LayoutDashboard, to: '/admin/dashboard' },
-    { label: 'Gia sư', icon: ShieldCheck, to: '/admin/tutors', badge: overview?.pendingTutorsCount || undefined },
+    { label: 'Gia sư', icon: UserCheck, to: '/admin/tutors', badge: overview?.pendingTutorsCount || undefined },
     { label: 'Danh tính', icon: ShieldCheck, to: '/admin/identity' },
     { label: 'Người dùng', icon: Users, to: '/admin/users' },
     { label: 'Đánh giá', icon: MessageSquareWarning, to: '/admin/reviews', badge: overview?.pendingReviewsCount || undefined },
@@ -122,7 +127,7 @@ export function AdminSidebar({ open, onClose }) {
           <X size={21} />
         </button>
       </div>
-      <div className="admin-sidebar__label">QUẢN TRỊ HỆ THỐNG</div>
+      <div className="admin-sidebar__label">Quản trị hệ thống</div>
       <nav className="admin-sidebar__nav" aria-label="Các mục quản trị">
         {navigation.map((item) => (
           <SidebarItem

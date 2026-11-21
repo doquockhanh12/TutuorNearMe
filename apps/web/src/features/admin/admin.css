@@ -67,10 +67,8 @@
   border-radius: 9999px;
   background: #dc2626;
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .admin-sos-banner__details {
@@ -560,10 +558,9 @@
 }
 
 .admin-detail-grid dt {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   margin-bottom: 2px;
 }
 
@@ -792,10 +789,8 @@
 }
 
 .admin-party-card__role-tag {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--color-text-muted);
 }
 
@@ -1456,10 +1451,8 @@
 
 .admin-blind-kicker {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--brand-primary, #FF6B5B);
 }
 

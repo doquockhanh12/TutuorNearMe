@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../../components/Button.jsx';
 import Brand from '../../components/Brand.jsx';
 import SearchInput from '../../components/SearchInput.jsx';
@@ -32,18 +32,45 @@ export const CATEGORY_ICONS = Object.fromEntries(
 );
 
 export default function LearnerSearch() {
+  const [searchParams] = useSearchParams();
+  const initialSubjectParam = (searchParams.get('subject') || '').trim();
+  const initialCategory = useMemo(() => {
+    if (!initialSubjectParam) return 'all';
+    const lower = initialSubjectParam.toLocaleLowerCase('vi-VN');
+    const found = CATEGORY_OPTIONS.find(
+      (cat) =>
+        cat.id === lower ||
+        cat.name.toLocaleLowerCase('vi-VN').includes(lower) ||
+        cat.keywords?.some((kw) => lower.includes(kw)),
+    );
+    return found ? found.id : 'all';
+  }, [initialSubjectParam]);
+
   const apiTutors = useScheduledTutors();
-  const { subjects, educationLevels = [], tutorOfferings = [], setListQuery, listMeta = {}, loading } = useDemoDomain();
+  const { subjects, educationLevels = [], tutorOfferings = [], profiles = [], setListQuery, listMeta = {}, loading } = useDemoDomain();
+  const approvedProfileIds = useMemo(
+    () =>
+      new Set(
+        (profiles || [])
+          .filter((p) => (p.moderationStatus || 'approved') === 'approved')
+          .map((p) => p.id),
+      ),
+    [profiles],
+  );
+  const rawDemoOfferings = tutorOfferings.length ? tutorOfferings : canonicalTutorOfferings;
   const tutors = isApiMode()
     ? apiTutors
-    : tutorOfferings.length
-      ? tutorOfferings
-      : canonicalTutorOfferings;
+    : rawDemoOfferings.filter(
+        (item) =>
+          item.published !== false &&
+          (item.moderationStatus || 'approved') === 'approved' &&
+          (!approvedProfileIds.size || approvedProfileIds.has(item.tutorId)),
+      );
   const apiMode = isApiMode();
   const [page, setPage] = useState(1);
   const [submittedQuery, setSubmittedQuery] = useState(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(initialCategory);
   const [selectedSubjects, setSubjects] = useState([]);
   const [levels, setLevels] = useState([]);
   const [availability, setAvailability] = useState([]);
@@ -54,7 +81,13 @@ export default function LearnerSearch() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useSavedTutors();
   const filterRef = useDialogFocus(() => setFiltersOpen(false), filtersOpen);
-  const subjectOptions = [canonicalFilterLabels.allSubjects, ...subjects.filter((item) => item.isActive !== false).map((item) => item.name)];
+  const activeSubjectNames = subjects.filter((item) => item.isActive !== false).map((item) => item.name);
+  const subjectOptions = [
+    canonicalFilterLabels.allSubjects,
+    ...(apiMode
+      ? activeSubjectNames
+      : [...new Set([...activeSubjectNames, ...tutors.flatMap((tutor) => tutor.subjects || [])])]),
+  ];
   const levelOptions = [
     'Tất cả cấp độ',
     ...(apiMode ? educationLevels.map((level) => level.name) : new Set(tutors.flatMap((tutor) => tutor.levels || []))),
@@ -271,7 +304,7 @@ export default function LearnerSearch() {
                     event.target.value === '' ? 'all' : apiMode ? event.target.value : Number(event.target.value)
                   )
                 }
-                placeholder="Mức tối đa (VNĐ)..."
+                placeholder="Tối đa (VNĐ)"
                 min="0"
                 step="10000"
               />
@@ -314,10 +347,10 @@ export default function LearnerSearch() {
         </p>
 
         <div className="stitch-search-summary" id="ket-qua" tabIndex={-1}>
-          <h1 aria-live="polite">
+          <h2 aria-live="polite" className="stitch-search-count">
             Tìm thấy <span>{apiMode && !submittedQuery ? 0 : results.length}</span>{' '}
-            {apiMode ? 'gói dạy phù hợp trong trang hiện tại' : 'gia sư phù hợp'}
-          </h1>
+            {apiMode ? 'gói dạy phù hợp trong trang hiện tại' : 'lớp học phù hợp'}
+          </h2>
           <div className="stitch-search-sort">
             {activeFilterCount > 0 && (
               <Button variant="ghost" size="sm" onClick={clearFilters} className="stitch-clear-filters-btn">
@@ -361,7 +394,7 @@ export default function LearnerSearch() {
                 <TutorCard
                   tutor={tutor}
                   saved={savedIds.includes(
-                    apiMode ? tutor.selectedOffering?.id || tutor.offerings?.[0]?.id : tutor.id
+                    apiMode ? tutor.selectedOffering?.id || tutor.offerings?.[0]?.id : (tutor.tutorId || tutor.id)
                   )}
                   onSave={toggleSave}
                 />

@@ -99,10 +99,9 @@
 }
 
 .week-day-name {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
 }
 
 .week-day-date {
@@ -206,9 +205,8 @@
 }
 
 .lesson-date-box span {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  text-transform: uppercase;
   font-weight: 700;
 }
 
@@ -523,4 +521,67 @@
   .learner-schedule-page .four-week-sync-section {
     padding: 16px 14px;
   }
+}
+
+.learner-stitch.learner-schedule-page .stitch-schedule-bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .learner-stitch.learner-schedule-page .stitch-schedule-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+.learner-stitch.learner-schedule-page .stitch-upcoming {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+  width: 100%;
+  padding: 13px 16px;
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: #18213b;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.learner-stitch.learner-schedule-page .stitch-upcoming:hover {
+  border-color: #f2dcd6;
+  background: #fff7f5;
+}
+
+.learner-stitch.learner-schedule-page .stitch-upcoming strong {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #18213b;
+  min-width: 0;
+}
+
+.learner-stitch.learner-schedule-page .stitch-upcoming span {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4b5874;
+  min-width: 0;
+}
+
+.learner-stitch.learner-schedule-page .stitch-upcoming svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: #d83d2e;
+  flex-shrink: 0;
 }

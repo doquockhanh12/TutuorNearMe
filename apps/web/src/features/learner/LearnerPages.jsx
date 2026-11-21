@@ -29,7 +29,7 @@ function LearnerShell({ children, title, intro, icon = 'direct_tutor_request', a
               {icon && <TNMIcon name={icon} size={52} className="learner-heading-illustration" />}
               <div>
                 <span className="learner-dashboard-kicker">
-                  {isApiMode() ? 'KHÔNG GIAN NGƯỜI HỌC · API' : 'KHÔNG GIAN NGƯỜI HỌC · DEMO'}
+                  {isApiMode() ? 'Không gian người học · API' : 'Không gian người học · Demo'}
                 </span>
                 <h1>{title}</h1>
                 <p>{intro}</p>
@@ -179,7 +179,7 @@ export function RequestDetail() {
               </div>
               <div>
                 <dt>Khu vực gia sư</dt>
-                <dd>{tutor?.area || request.area || 'Chưa cập nhật'}</dd>
+                <dd>{tutor?.area || request.area || linkedPost?.address || linkedPost?.districtLabel || linkedPost?.area || 'Chưa cập nhật'}</dd>
               </div>
               <div>
                 <dt>Học phí tham khảo</dt>
@@ -189,7 +189,7 @@ export function RequestDetail() {
 
             {Array.isArray(request.proposals) && request.proposals.length > 0 && (
               <div style={{ marginTop: '18px' }}>
-                <span className="learner-dashboard-kicker">KHUNG LỊCH ĐÃ CHỌN</span>
+                <span className="learner-dashboard-kicker">Khung lịch đã chọn</span>
                 <div className="learner-post-slot-chips">
                   {request.proposals.map((slot, idx) => (
                     <span key={slot.id || idx} className="learner-post-slot-badge">

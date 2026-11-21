@@ -340,3 +340,105 @@ test('REMEDIATION-06 selectTutorIncome with feePercent=10 produces exact 90% net
     assert.equal(month.total, walletMonthDisbursed, `Wallet vs Income net mismatch in ${month.key}`);
   }
 });
+
+test('REMEDIATION-07 pre-patch demo-learner legacy wallet upgrades symmetrically, keeps ledger===availableBalance & no spurious bankAccount', () => {
+  const clean = createDemoState(fixedNow);
+  const legacySnapshot = {
+    ...clean,
+    wallets: {
+      ...clean.wallets,
+      'demo-learner': {
+        accountId: 'demo-learner',
+        availableBalance: 999999,
+        escrowBalance: 0,
+        ledger: [
+          {
+            id: 'tx-l-001',
+            type: 'deposit_vietqr',
+            amount: 3000000,
+            description: 'Nạp tiền cũ',
+            status: 'completed',
+            createdAt: '2026-10-01T10:00:00+07:00',
+          },
+          {
+            id: 'tx-l-runtime-topup',
+            type: 'deposit_vietqr',
+            amount: 500000,
+            description: 'Nạp bổ sung runtime của học viên',
+            status: 'completed',
+            createdAt: '2026-11-18T10:00:00+07:00',
+          },
+        ],
+      },
+    },
+  };
+
+  const migratedOnce = restoreDemoState(
+    { getItem: (k) => (k === DOMAIN_STORAGE_KEY ? JSON.stringify(legacySnapshot) : null) },
+    fixedNow,
+  );
+  const upgradedLearnerWallet = migratedOnce.wallets['demo-learner'];
+  assert.equal(upgradedLearnerWallet.walletSeedVersion, 2);
+  assert.equal(Object.hasOwn(upgradedLearnerWallet, 'bankAccount'), false);
+  const sumLedger = upgradedLearnerWallet.ledger.reduce((s, tx) => s + tx.amount, 0);
+  assert.equal(upgradedLearnerWallet.availableBalance, sumLedger);
+  assert.equal(upgradedLearnerWallet.availableBalance, 2340000 + 500000);
+
+  const migratedTwice = restoreDemoState(
+    { getItem: (k) => (k === DOMAIN_STORAGE_KEY ? JSON.stringify(migratedOnce) : null) },
+    fixedNow,
+  );
+  assert.deepStrictEqual(migratedTwice, migratedOnce);
+});
+
+test('REMEDIATION-08 user-learner-active-2 ledger strictly matches availableBalance in clean & migrated storage', () => {
+  const clean = createDemoState(fixedNow);
+  const wClean = clean.wallets['user-learner-active-2'];
+  assert.equal(wClean.walletSeedVersion, 2);
+  assert.equal(wClean.availableBalance, 1800000);
+  assert.equal(wClean.ledger.reduce((s, tx) => s + tx.amount, 0), wClean.availableBalance);
+
+  const legacySnapshot = {
+    ...clean,
+    wallets: {
+      'demo-tutor': clean.wallets['demo-tutor'],
+      'demo-learner': clean.wallets['demo-learner'],
+      'user-learner-active-2': {
+        accountId: 'user-learner-active-2',
+        availableBalance: 1800000,
+        escrowBalance: 0,
+        ledger: [],
+      },
+    },
+  };
+  const migrated = restoreDemoState(
+    { getItem: (k) => (k === DOMAIN_STORAGE_KEY ? JSON.stringify(legacySnapshot) : null) },
+    fixedNow,
+  );
+  const wMigrated = migrated.wallets['user-learner-active-2'];
+  assert.equal(wMigrated.walletSeedVersion, 2);
+  assert.equal(wMigrated.ledger.length, 1);
+  assert.equal(wMigrated.ledger[0].id, 'tx-l2-001');
+  assert.equal(wMigrated.ledger.reduce((s, tx) => s + tx.amount, 0), wMigrated.availableBalance);
+});
+
+test('REMEDIATION-09 all 8 lessons of course-4w-toan-upcoming exist in createDemoState without collision with course-4w-ielts-active', () => {
+  const state = createDemoState(fixedNow);
+  const toanLessons = state.lessons.filter(
+    (l) => l.courseId === 'course-4w-toan-upcoming' && l.id.startsWith('course-4w-toan-upcoming-s'),
+  );
+  const ieltsLessons = state.lessons.filter(
+    (l) => l.courseId === 'course-4w-ielts-active' && l.id.startsWith('course-4w-ielts-active-s'),
+  );
+
+  assert.equal(toanLessons.length, 8);
+  assert.equal(ieltsLessons.length > 0, true);
+  for (const tl of toanLessons) {
+    for (const il of ieltsLessons) {
+      if (tl.date === il.date) {
+        const disjoint = tl.end <= il.start || il.end <= tl.start;
+        assert.equal(disjoint, true, `Unexpected overlap between ${tl.id} and ${il.id} on ${tl.date}`);
+      }
+    }
+  }
+});

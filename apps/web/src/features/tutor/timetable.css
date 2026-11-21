@@ -342,10 +342,8 @@
 .lesson-detail-modal header p {
   margin: 0 0 4px;
   color: #d83d2e;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .lesson-detail-modal h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }

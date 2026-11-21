@@ -310,7 +310,7 @@ export default function LearnerProfilePage() {
             <div className="learner-profile-hero__row">
               <TNMIcon name="learner_profile" size={56} className="learner-heading-illustration" />
               <div>
-                <span className="learner-dashboard-kicker">HỒ SƠ TÀI KHOẢN &amp; ĐỊNH DANH</span>
+                <span className="learner-dashboard-kicker">Hồ sơ tài khoản &amp; định danh</span>
                 <h1>Hồ sơ cá nhân &amp; Xác minh KYC</h1>
                 <p>
                   Quản lý thông tin liên hệ, địa chỉ học mặc định và trạng thái xác minh danh tính của bạn.
@@ -334,7 +334,7 @@ export default function LearnerProfilePage() {
                 <div className="learner-profile-identity">
                   <Avatar initials={initials} name={displayName} size="lg" />
                   <div className="learner-profile-identity__text">
-                    <span className="learner-dashboard-kicker">THÔNG TIN CÁ NHÂN</span>
+                    <span className="learner-dashboard-kicker">Thông tin cá nhân</span>
                     <h2 id="profile-info-title">{displayName}</h2>
                     <div className="learner-profile-identity__tags">
                       <span className="learner-profile-username">@{user?.username || 'learner'}</span>
@@ -758,8 +758,8 @@ function ProfileContactVerifyModal({ open, onClose, pendingChanges, onVerified }
     }
     onVerified({
       ...pendingChanges,
-      emailVerified: true,
-      phoneVerified: true,
+      ...(pendingChanges.email ? { emailVerified: true } : {}),
+      ...(pendingChanges.phone ? { phoneVerified: true } : {}),
     });
   };
 
@@ -778,7 +778,7 @@ function ProfileContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <TNMIcon name="otp_verification" size={44} decorative />
             <div>
-              <span className="learner-dashboard-kicker">XÁC THỰC BẢO MẬT</span>
+              <span className="learner-dashboard-kicker">Xác thực bảo mật</span>
               <h2 id="profile-otp-title" style={{ margin: 0 }}>
                 Xác thực thông tin liên hệ
               </h2>

@@ -105,9 +105,18 @@ export default function LearnerWallet() {
     ? `${totalDeposits.toLocaleString('vi-VN')} đ`
     : `${Number(totalDeposits).toLocaleString('vi-VN')} đ`;
 
-  const filteredLedger = isApiMode()
+  const sortedLedger = isApiMode()
     ? ledger
-    : ledger.filter(item => {
+    : [...ledger].sort((a, b) => {
+        const ta = Date.parse(a.createdAt || '');
+        const tb = Date.parse(b.createdAt || '');
+        if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return tb - ta;
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+  const filteredLedger = isApiMode()
+    ? sortedLedger
+    : sortedLedger.filter(item => {
       if (activeTab === 'deposits') return item.type.includes('deposit');
       if (activeTab === 'escrows') return item.type.includes('escrow_hold') || item.type.includes('disbursed');
       if (activeTab === 'refunds') return item.type.includes('refund');
@@ -142,7 +151,7 @@ export default function LearnerWallet() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <TNMIcon name="wallet_balance" size={48} className="wallet-header-icon" />
             <div>
-              <span className="wallet-kicker">HỆ THỐNG VÍ ĐIỆN TỬ & KÝ QUỸ</span>
+              <span className="wallet-kicker">Hệ thống ví điện tử & ký quỹ</span>
               <h1 className="wallet-title">Ví của tôi</h1>
               <p className="wallet-subtitle">
                 {isApiMode()
@@ -162,7 +171,7 @@ export default function LearnerWallet() {
             <div>
               <div className="wallet-card-head">
                 <span className="wallet-card-label">
-                  <Wallet size={18} /> Số dư khả dụng
+                  Số dư khả dụng
                 </span>
                 <div className="wallet-card-icon-wrap">
                   <TNMIcon name="wallet_balance" size={38} />
@@ -209,7 +218,7 @@ export default function LearnerWallet() {
             <div>
               <div className="wallet-card-head">
                 <span className="wallet-card-label">
-                  <ShieldCheck size={18} /> Tiền đang tạm giữ Ký quỹ (Escrow)
+                  Tiền đang tạm giữ Ký quỹ (Escrow)
                 </span>
                 <div className="wallet-card-icon-wrap">
                   <TNMIcon name="escrow_held" size={38} />
@@ -231,7 +240,7 @@ export default function LearnerWallet() {
 
           <div className="wallet-card wallet-card--month">
             <div className="wallet-card-head">
-              <span className="wallet-card-label"><CalendarDays size={18} /> Ký quỹ tạo trong tháng</span>
+              <span className="wallet-card-label">Ký quỹ tạo trong tháng</span>
               <div className="wallet-card-icon-wrap" style={{ background: 'var(--amber-100, #fef3c7)' }}>
                 <TNMIcon name="receipt_invoice" size={38} />
               </div>
@@ -337,10 +346,10 @@ export default function LearnerWallet() {
               })}
             </div>
           </div>
-          <div className="stitch-wallet-chart-legend" aria-label="Chú giải mức chi tiêu theo tháng">
+          <div className="stitch-wallet-chart-legend" aria-label="Chú giải mức nạp ví theo tháng">
             <span className="stitch-legend-item is-tier-high">
               <i className="stitch-legend-dot is-tier-high" aria-hidden="true" />
-              &gt;= 5Tr: Tiêu nhiều · Cam
+              &gt;= 5Tr: Nạp cao · Cam
             </span>
             <span className="stitch-legend-item is-tier-medium">
               <i className="stitch-legend-dot is-tier-medium" aria-hidden="true" />
@@ -348,7 +357,7 @@ export default function LearnerWallet() {
             </span>
             <span className="stitch-legend-item is-tier-low">
               <i className="stitch-legend-dot is-tier-low" aria-hidden="true" />
-              &lt; 3Tr: Tiêu ít · Xanh lá
+              &lt; 3Tr: Nạp thấp · Xanh lá
             </span>
           </div>
           {isApiMode() && !wallet.incomeSummary && <p role="status">Chưa có thống kê từ máy chủ.</p>}
@@ -418,7 +427,7 @@ export default function LearnerWallet() {
                               <button type="button" onClick={() => setTransactionId(tx.transaction_id)}>
                                 Xem {tx.transaction_id.slice(0, 8)}
                               </button>
-                            ) : tx.id.slice(0, 12)}
+                            ) : tx.id}
                           </span>
                         </td>
                         <td>

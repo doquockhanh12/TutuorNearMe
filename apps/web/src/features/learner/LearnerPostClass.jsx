@@ -541,12 +541,12 @@ export default function LearnerPostClass() {
               </label>
             </section>
 
-            {/* 4. Học Phí */}
+            {/* 4. Học phí */}
             <section className="learner-class-panel learner-post-fee-panel">
               <h2>
                 <span className="learner-post-number">4</span>
                 <TNMIcon name="fixed_price" size={24} className="learner-panel-icon" />
-                Học Phí
+                Học phí
               </h2>
               <p>Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.</p>
               <label htmlFor="class-budget">

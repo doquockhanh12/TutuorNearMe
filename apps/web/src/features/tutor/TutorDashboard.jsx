@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Clock,
   Compass,
-  DollarSign,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -295,10 +294,13 @@ export default function TutorDashboard() {
 
   // Profile completion percentage
   const profileCompletion = useMemo(() => {
-    const steps = onboardingSteps(rawProfile || profile, availability);
+    const steps = onboardingSteps(rawProfile || profile, availability, {
+      courses: domain?.fourWeekCourses,
+      offerings: domain?.tutorOfferings,
+    });
     const done = steps.filter((s) => s.done).length;
     return Math.round((done / steps.length) * 100);
-  }, [rawProfile, profile, availability]);
+  }, [rawProfile, profile, availability, domain?.fourWeekCourses, domain?.tutorOfferings]);
 
   // Upcoming 3 lessons
   const upcomingLessons = useMemo(() => {
@@ -805,8 +807,8 @@ export default function TutorDashboard() {
                   </div>
 
                   <p className="tutor-3col-ring-card__sub">
-                    {completedCount} / {eligibleCount} buổi đã hoàn thành
-                    {fourWeekCourses.length > 0 ? ` · ${fourWeekCourses.length} khóa 4 tuần` : ''}
+                    {completedCount} / {eligibleCount} buổi trong toàn lịch sử dạy
+                    {fourWeekCourses.length > 0 ? ` · ${fourWeekCourses.length} khóa 4 tuần hiện tại` : ''}
                   </p>
 
                   {fourWeekCourses.length > 0 && (
@@ -872,7 +874,7 @@ export default function TutorDashboard() {
                         Tháng {monthLabel}{isApiMode() ? '' : ` · Sau phí sàn ${income?.feePercent ?? 10}%`}
                       </p>
                     </div>
-                    <Link to="/tutor/income" className="tutor-3col-link">
+                    <Link to="/tutor/wallet?tab=income" className="tutor-3col-link">
                       Xem thêm <ArrowRight size={14} />
                     </Link>
                   </div>
@@ -1031,12 +1033,12 @@ export default function TutorDashboard() {
                 </div>
 
                 <div className="tutor-3col-stat-tiles">
-                  <Link to="/tutor/profile" className="tutor-3col-stat-tile tutor-3col-stat-tile--purple">
-                    <span>Hạng &amp; Dự báo 4 tuần</span>
+                  <Link to="/tutor/wallet?tab=income" className="tutor-3col-stat-tile tutor-3col-stat-tile--purple">
+                    <span>Thu nhập ròng tháng này</span>
                     <strong>{formatFee(monthlyTotal)}</strong>
                   </Link>
-                  <Link to="/tutor/profile" className="tutor-3col-stat-tile tutor-3col-stat-tile--sun">
-                    <span>Số lớp đang dạy</span>
+                  <Link to="/tutor/classes" className="tutor-3col-stat-tile tutor-3col-stat-tile--sun">
+                    <span>Buổi dạy đang mở</span>
                     <strong>{activeLessonsCount} buổi</strong>
                   </Link>
                 </div>
@@ -1119,7 +1121,7 @@ export default function TutorDashboard() {
               <section className="tutor-3col-card tutor-3col-wallet-mini" aria-label="Ví thu nhập nhanh">
                 <div className="tutor-3col-card__head">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                    <DollarSign size={16} color="var(--brand-primary)" />
+                    <Wallet size={16} color="var(--brand-primary)" aria-hidden="true" />
                     <h2 className="tutor-3col-card__title">Ví thu nhập</h2>
                   </div>
                   <Link to="/tutor/wallet" className="tutor-3col-link">Chi tiết</Link>

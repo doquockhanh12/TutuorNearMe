@@ -58,7 +58,7 @@ export default function TutorEarningsPanel() {
         </p>
       ) : (
         <>
-          <div className="income-summary" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '14px', margin: '20px 0' }}>
+          <div className="income-summary">
             {[
               ['settledEarningsMinor', 'Đã quyết toán hợp lệ', 'earnings_wallet'],
               ['withdrawableEarningsMinor', 'Đủ điều kiện rút', 'tutor_payout'],

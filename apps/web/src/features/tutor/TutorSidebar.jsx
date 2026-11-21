@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
@@ -22,7 +23,7 @@ const navigation = [
   { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
   { label: 'Đăng tin mở lớp', icon: Plus, to: '/tutor/post-class' },
   { label: 'Yêu cầu học', icon: ClipboardList, to: '/tutor/requests' },
-  { label: 'Lớp dạy', icon: ClipboardList, to: '/tutor/classes' },
+  { label: 'Lớp dạy', icon: BookOpen, to: '/tutor/classes' },
   { label: 'Thời khóa biểu', icon: CalendarDays, to: '/tutor/timetable' },
   { label: 'Tìm học viên mới', icon: Users, to: '/tutor/find-students' },
   { label: 'Ví & Thu nhập', icon: Wallet, to: '/tutor/wallet' },

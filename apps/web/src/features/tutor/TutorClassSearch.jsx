@@ -330,7 +330,7 @@ export default function TutorClassSearch() {
       return;
     }
     setMessage(
-      `Ứng tuyển thành công cho lớp ${selectedPost.subject} - ${selectedPost.grade}!`,
+      `Ứng tuyển thành công cho lớp ${selectedPost.subject} - ${selectedPost.grade}`,
     );
     closeApplication();
     setActiveTab('my-proposals');
@@ -365,7 +365,7 @@ export default function TutorClassSearch() {
             <div className="tutor-find__hero-text">
               <div className="tutor-find__hero-kicker">
                 <TNMIcon name="find_tutor" size={26} animated />
-                <span>ĐĂNG KÝ LỚP CỦA NGƯỜI HỌC · KHÓA 4 TUẦN</span>
+                <span>Đăng ký lớp của người học · Khóa 4 tuần</span>
               </div>
               <h2>Khám phá lớp học phù hợp với chuyên môn của bạn</h2>
               <p>
@@ -873,14 +873,14 @@ export default function TutorClassSearch() {
             )}
 
             <ScrollReveal as="section" className="tutor-find__safety">
-              <span className="tutor-find__eyebrow">AN TOÀN GIẢNG DẠY</span>
+              <span className="tutor-find__eyebrow">An toàn giảng dạy</span>
               <h2>An tâm giảng dạy cùng TutorNearMe</h2>
               <StaggerGroup
                 as="div"
                 className="tutor-find__safety-grid"
               >
                 <StaggerItem as="article">
-                  <TNMIcon name="safety_shield" size={36} animated />
+                  <TNMIcon name="trusted_support" size={36} animated />
                   <h3>Không chuyển phí giữ chỗ</h3>
                   <p>
                     Không chuyển tiền nhận lớp ngoài ứng dụng. Báo cáo ngay tin
@@ -934,8 +934,8 @@ export default function TutorClassSearch() {
                     key={proposal.id}
                     className="my-proposal-card"
                   >
-                    <div className="tutor-find__card-top">
-                      <small>MÃ ĐƠN: #{proposal.id}</small>
+                      <div className="tutor-find__card-top">
+                      <small>Mã #{proposal.id}</small>
                       <Badge
                         tone={
                           proposal.status === 'pending'
@@ -985,7 +985,7 @@ export default function TutorClassSearch() {
                         <small>/ buổi</small>
                       </strong>
                     </div>
-                    <blockquote>{proposal.coverNote}</blockquote>
+                    {proposal.coverNote?.trim() && <blockquote>{proposal.coverNote}</blockquote>}
                     {proposal.status === 'pending' && (
                       <Button
                         variant="secondary"
@@ -1063,7 +1063,7 @@ export default function TutorClassSearch() {
               <div
                 style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}
               >
-                <TNMIcon name="dispute" size={28} animated />
+                <TNMIcon name="finance_dispute" size={28} animated />
                 <h2 id="class-report-title" style={{ margin: 0 }}>
                   Báo cáo tin lớp đáng ngờ
                 </h2>

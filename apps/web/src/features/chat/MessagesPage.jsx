@@ -175,7 +175,7 @@ export default function MessagesPage() {
   const backLink = isTutor ? '/tutor/dashboard' : isLearner ? '/learner/dashboard' : '/';
 
   return (
-    <div className={`messages-page-wrapper ${isLearner ? 'learner-stitch learner-messages-stitch' : isTutor ? 'tutor-stitch tutor-messages-stitch' : ''}`}>
+    <div className={`messages-page-wrapper ${isLearner ? 'public-page--learner learner-stitch learner-messages-stitch' : isTutor ? 'tutor-stitch tutor-messages-stitch' : ''}`}>
       {/* Top Header Bar */}
       {isTutor && tutorMenuOpen && <><TutorSidebar open onClose={() => setTutorMenuOpen(false)} /><button className="workspace-scrim" aria-label="Đóng điều hướng" onClick={() => setTutorMenuOpen(false)} /></>}
       {isLearner ? <LearnerHeader stitch /> : isTutor ? <TutorHeader onOpen={() => setTutorMenuOpen(true)} /> : <header className="messages-topbar">

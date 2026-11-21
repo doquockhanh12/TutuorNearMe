@@ -8,7 +8,6 @@ import {
   Home,
   ChevronRight,
   Video,
-  Lock,
   Sparkles,
   School,
   Clock,
@@ -19,8 +18,10 @@ import Badge from '../../components/Badge.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import { requestLabel, requestTone } from '../domain/statusMetadata.js';
+import { selectFourWeekCourses } from '../domain/demoDomain.js';
 import TutorHeader from './TutorHeader.jsx';
 import useDemoDomain, { useTutorProfile } from '../domain/DemoDomainContext.jsx';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { teachingLevels } from '../../data/tutorProfiles.js';
 import TutorVerification from './TutorVerification.jsx';
 import TutorCredentialsPanel from './TutorCredentialsPanel.jsx';
@@ -493,7 +494,7 @@ function TutorVideosSection({ apiMode }) {
           <span className="tutor-stitch-badge tutor-stitch-badge--neutral">Chế độ Demo</span>
         </div>
         <div style={{ padding: '1.5rem', borderRadius: 'var(--radius-md)', background: 'var(--surface-container-low)', textAlign: 'center' }}>
-          <TNMIcon name="video_intro" size={56} animated motion="float" />
+          <TNMIcon name="video_call" size={56} animated motion="float" />
           <p style={{ margin: '0.75rem 0 0', fontSize: '0.85rem', color: 'var(--on-surface-variant)' }}>
             Chế độ demo chưa hỗ trợ tải lên, chuyển mã MP4/WebM hoặc kiểm duyệt video.
           </p>
@@ -707,7 +708,9 @@ export function TutorShell({ title, subtitle, children }) {
 }
 
 export function TutorProfile() {
-  const { subjects: catalogSubjects = [], educationLevels = [], profiles, tutorId, reviews = [] } = useDemoDomain();
+  const domain = useDemoDomain();
+  const { subjects: catalogSubjects = [], educationLevels = [], profiles, tutorId, reviews = [], wallets = {}, payoutRequests = [] } = domain;
+  const { user } = useDemoAuth();
   const { sessionMinutes, setSessionMinutes, lessons, availability } = useTutorWorkspace();
   const [searchParams] = useSearchParams();
   const [profile, setProfile] = useTutorProfile();
@@ -750,9 +753,21 @@ export function TutorProfile() {
     setSaved(false);
   };
 
+  const previewCourses = selectFourWeekCourses(domain, { tutorId });
+
   // 1. Preview Mode
   if (isPreview) {
     const storedProfile = profiles.find(item => item.id === tutorId);
+    const previewInitials =
+      profile.initials ||
+      String(profile.name || 'Gia sư')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(-2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase() ||
+      'GS';
     const publicReviews = reviews.filter(review => review.tutorId === tutorId && review.visibility === 'public' && review.moderationStatus === 'approved');
     const verifiedIdentity = Boolean(profile?.verified || profile?.identityVerificationStatus === 'verified');
     const publishedPreviewVideo = previewVideos.find((v) => v.published && v.status === 'approved' && VIDEO_PLAYBACK_TYPES.includes(v.mimeType) && validVideoAccessUrl(videoAccessUrl(v.id), v.id));
@@ -785,7 +800,7 @@ export function TutorProfile() {
                         style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '28px' }}
                       />
                     ) : (
-                      profile.name?.charAt(0) || 'G'
+                      previewInitials
                     )}
                   </div>
                   <div style={{ flex: 1, minWidth: '220px' }}>
@@ -1015,10 +1030,21 @@ export function TutorProfile() {
               <h2 className="tutor-stitch-card__title">Thời khóa biểu dạy học</h2>
               <p className="tutor-profile-notice">Lịch học gắn trực tiếp theo từng lớp trong chu kỳ 4 tuần khi hai bên xác nhận kết nối.</p>
               <div className="tutor-profile-availability">
-                {availability.slice(0, 8).map(slot => (
-                  <p key={slot.id}>{shortDate(slot.date)}<strong>{timeLabel(slot.start)}–{timeLabel(slot.end)}</strong></p>
-                ))}
-                {!availability.length && <p>Lịch dạy được đồng bộ tự động theo từng lớp 4 tuần.</p>}
+                {previewCourses.filter((c) => c.courseStatus !== 'completed').length > 0
+                  ? previewCourses
+                      .filter((c) => c.courseStatus !== 'completed')
+                      .map((course) => (
+                        <p key={course.id}>
+                          {course.subject} · {course.learnerName}
+                          <strong>{(course.weeklySlots || []).map((s) => `${s.dayLabel} ${s.timeRange}`).join(', ') || '4 tuần'}</strong>
+                        </p>
+                      ))
+                  : availability.slice(0, 8).map(slot => (
+                      <p key={slot.id}>{shortDate(slot.date)}<strong>{timeLabel(slot.start)}–{timeLabel(slot.end)}</strong></p>
+                    ))}
+                {!previewCourses.some((c) => c.courseStatus !== 'completed') && !availability.length && (
+                  <p>Lịch dạy được đồng bộ tự động theo từng lớp 4 tuần.</p>
+                )}
               </div>
               <Link to="/tutor/timetable" className="tutor-stitch-btn tutor-stitch-btn--secondary">Xem thời khóa biểu</Link>
             </section>
@@ -1060,7 +1086,17 @@ export function TutorProfile() {
             {/* Avatar & Photo row */}
             <TutorAvatarManager
               name={draft.name}
-              initials={draft.name?.charAt(0) || 'G'}
+              initials={
+                profile.initials ||
+                String(draft.name || 'GS')
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(-2)
+                  .map((p) => p[0])
+                  .join('')
+                  .toUpperCase() ||
+                'GS'
+              }
               apiMode={apiMode}
             />
 
@@ -1213,24 +1249,30 @@ export function TutorProfile() {
                   <p className="tutor-stitch-card__desc">Định danh eKYC và duyệt nội dung chứng chỉ là hai quy trình riêng</p>
                 </div>
               </div>
-              <Lock size={16} color="var(--secondary)" />
+              <span className={`tutor-stitch-badge ${draft.moderationStatus === 'approved' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
+                {apiMode
+                  ? (draft.moderationStatus === 'approved' ? 'Đã duyệt' : 'Đang xử lý')
+                  : (draft.verified ? 'Demo · Đã đối chiếu' : 'Demo · Chờ duyệt')}
+              </span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
                 <span style={{ color: 'var(--on-surface-variant)' }}>Tên hiển thị:</span>
-                <strong style={{ color: 'var(--on-surface)' }}>{(draft.name || '').toUpperCase()}</strong>
+                <strong style={{ color: 'var(--on-surface)' }}>{draft.name || 'Chưa cập nhật'}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
                 <span style={{ color: 'var(--on-surface-variant)' }}>Định danh thực tế:</span>
                 <strong style={{ color: 'var(--on-surface)' }}>
-                  {apiMode ? (profile?.identityVerificationStatus || 'unverified') : 'Chưa kết nối nhà cung cấp'}
+                  {apiMode ? (draft.identityVerificationStatus || 'unverified') : (draft.verified ? 'Đã đối chiếu CCCD (mô phỏng)' : 'Chưa kết nối nhà cung cấp')}
                 </strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
                 <span style={{ color: 'var(--on-surface-variant)' }}>Phê duyệt hồ sơ Tutor:</span>
-                <span className={`tutor-stitch-badge ${profile?.moderationStatus === 'approved' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
-                  {apiMode ? (profile?.moderationStatus || 'pending') : 'Chờ đối chiếu'}
+                <span className={`tutor-stitch-badge ${draft.moderationStatus === 'approved' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
+                  {apiMode
+                    ? (draft.moderationStatus || 'pending')
+                    : (draft.moderationStatus === 'approved' ? 'Đã phê duyệt (demo)' : 'Chờ đối chiếu')}
                 </span>
               </div>
             </div>
@@ -1238,37 +1280,49 @@ export function TutorProfile() {
             <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--outline)', textAlign: 'center' }}>
               {apiMode
                 ? 'Hồ sơ và chứng chỉ chỉ được công khai sau khi hoàn tất eKYC/NFC và kiểm duyệt độc lập.'
-                : 'Giao diện demo không xác minh danh tính hoặc tự cấp trạng thái phê duyệt.'}
+                : 'Giao diện demo đồng bộ trạng thái xác minh mô phỏng; bản thật dùng eKYC độc lập.'}
             </p>
           </Interactive3DCard>
           </StaggerItem>
 
           {/* 3. Payout Account Bank Card */}
           <StaggerItem>
+          {(() => {
+            const activeWallet = wallets?.[user?.id] || {};
+            const latestPayout = (payoutRequests || []).find((p) => (p.accountId || p.tutorId) === user?.id);
+            const bank = latestPayout?.bankName
+              ? latestPayout
+              : activeWallet?.bankAccount?.bankName
+                ? activeWallet.bankAccount
+                : null;
+            const bankLabel = bank?.bankName || (apiMode ? 'Ví thu nhập gia sư' : 'Chưa liên kết ngân hàng');
+            const accountMasked = bank?.accountNumber ? `•••• •••• •••• ${String(bank.accountNumber).slice(-4)}` : 'Chưa có số tài khoản';
+            const holderName = bank?.accountHolder || draft.name || 'Chưa cập nhật';
+            return (
           <Interactive3DCard maxTilt={3} liftPx={12} className="tutor-stitch-card">
             <div className="tutor-stitch-card__head">
               <div className="tutor-stitch-card__title-group">
                 <TNMIcon name="tutor_payout" confirmed={true} size={36} motion="lift" />
                 <div>
                   <h2 className="tutor-stitch-card__title">Tài Khoản Nhận Thu Nhập</h2>
-                  <p className="tutor-stitch-card__desc">{apiMode ? 'Quản lý ví điện tử và yêu cầu rút thu nhập' : 'Mẫu hiển thị tài khoản nhận thu nhập'}</p>
+                  <p className="tutor-stitch-card__desc">{apiMode ? 'Quản lý ví điện tử và yêu cầu rút thu nhập' : 'Đồng bộ với cấu hình ví gia sư'}</p>
                 </div>
               </div>
-              <span className="tutor-stitch-badge tutor-stitch-badge--neutral">{apiMode ? 'Liên kết ví' : 'Demo'}</span>
+              <span className="tutor-stitch-badge tutor-stitch-badge--neutral">{apiMode ? 'Liên kết ví' : (bank ? 'Đã liên kết' : 'Chưa liên kết')}</span>
             </div>
 
             <div className="tutor-stitch-bank-card">
-              <span className="tutor-stitch-bank-card__brand">{apiMode ? 'CHI TRẢ QUA VÍ GIA SƯ' : 'BẢN XEM TRƯỚC · KHÔNG GIAO DỊCH THẬT'}</span>
-              <div className="tutor-stitch-bank-card__name">{apiMode ? 'VÍ THU NHẬP TUTOR' : 'TÀI KHOẢN MẪU'}</div>
-              <div className="tutor-stitch-bank-card__number">•••• •••• •••• ••••</div>
+              <span className="tutor-stitch-bank-card__brand">{apiMode ? 'Chi trả qua ví gia sư' : 'Tài khoản nhận chi trả (Demo)'}</span>
+              <div className="tutor-stitch-bank-card__name">{bankLabel}</div>
+              <div className="tutor-stitch-bank-card__number">{accountMasked}</div>
               <div className="tutor-stitch-bank-card__holder">
                 <div>
-                  <small style={{ opacity: 0.7, fontSize: '0.65rem' }}>CHỦ TÀI KHOẢN</small>
-                  <strong style={{ display: 'block', fontSize: '0.85rem' }}>{(draft.name || '').toUpperCase()}</strong>
+                  <small style={{ opacity: 0.7, fontSize: '0.68rem' }}>Chủ tài khoản</small>
+                  <strong style={{ display: 'block', fontSize: '0.85rem' }}>{holderName}</strong>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <small style={{ opacity: 0.7, fontSize: '0.65rem' }}>LỊCH CHI TRẢ</small>
-                  <strong style={{ display: 'block', fontSize: '0.85rem' }}>{apiMode ? 'Xem tại Ví' : 'Chưa kết nối'}</strong>
+                  <small style={{ opacity: 0.7, fontSize: '0.68rem' }}>Trạng thái chi trả</small>
+                  <strong style={{ display: 'block', fontSize: '0.85rem' }}>{apiMode ? 'Xem tại Ví' : (bank ? 'Đã kết nối' : 'Chưa kết nối')}</strong>
                 </div>
               </div>
             </div>
@@ -1277,6 +1331,8 @@ export function TutorProfile() {
               Quản lý tài khoản ngân hàng
             </Link>
           </Interactive3DCard>
+            );
+          })()}
           </StaggerItem>
 
           {/* 4. Student Card Verification (Strict test contract: TutorVerification) */}
@@ -1339,7 +1395,7 @@ export function TutorRequests() {
             <div>
               <strong>Hạn chế nhận nghĩa vụ dạy mới</strong>
               <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem' }}>
-                Tài khoản gia sư hiện bị khóa nhận yêu cầu/lớp mới theo kết quả vắng mặt đã được xác minh ({evaluation?.verifiedNoShowLessons ?? 5} buổi). Các lớp hiện hành vẫn tiếp tục bình thường.
+                Tài khoản gia sư hiện bị khóa nhận yêu cầu/lớp mới theo kết quả vắng mặt đã được xác minh ({evaluation?.verifiedNoShowLessons ?? 0} buổi). Các lớp hiện hành vẫn tiếp tục bình thường.
               </p>
             </div>
             <Link to="/appeals" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ fontSize: '0.82rem' }}>
@@ -1351,7 +1407,7 @@ export function TutorRequests() {
         <ScrollReveal variant="fade-up">
         <div className="tutor-stitch-card" style={{ padding: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: '0.35rem', overflowX: 'auto', paddingBottom: '2px' }}>
+            <div className="tutor-requests-tabs" style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', paddingBottom: '2px' }}>
               {[
                 ['all', 'Tất cả'],
                 ['pending', 'Chờ phản hồi'],
@@ -1410,31 +1466,32 @@ export function TutorRequests() {
             >
               <article
                 data-3d-surface="true"
-                className="tutor-stitch-card flow-row"
+                className="tutor-stitch-card tutor-request-row"
                 style={{
                   padding: '1.25rem',
                   transition: 'all 180ms ease',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', width: '100%' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', minWidth: 0, flex: 1 }}>
                     <div className="tutor-stitch-card__icon-wrap">
                       <CalendarDays size={20} />
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.2rem' }}>
                         <strong style={{ fontSize: '1.05rem', color: 'var(--on-surface)' }}>{item.subject}</strong>
                         <span>•</span>
                         <span style={{ fontWeight: 600, color: 'var(--on-surface)' }}>{item.learner || 'Chưa cập nhật người học'}</span>
                       </div>
                       <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--on-surface-variant)' }}>
-                        {item.schedule ? `${item.schedule} · Khóa 4 tuần` : 'Khóa 4 tuần theo đề xuất'} • {item.received}
+                        {item.schedule ? `${item.schedule} · Khóa 4 tuần` : 'Khóa 4 tuần theo đề xuất'}
+                        {item.received ? ` • ${item.received}` : ''}
                         {Number.isFinite(item.sessionFee) ? ` • ${formatFee(item.sessionFee)} / buổi` : ''}
                       </p>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0, marginLeft: 'auto' }}>
                     <Badge tone={requestTone(item)}>{requestLabel(item, 'tutor')}</Badge>
                     <ArrowRight size={18} color="var(--outline)" />
                   </div>
@@ -1482,6 +1539,16 @@ export function TutorRequestDetail() {
   }
 
   const proposals = proposedLessons(request);
+  const resolvedTotalSessions =
+    request.totalSessions ||
+    (Array.isArray(request.weeklySlots) && request.weeklySlots.length
+      ? request.weeklySlots.length * 4
+      : proposals.length ? proposals.length * 4 : null);
+  const resolvedMode =
+    request.mode ||
+    request.format ||
+    (Array.isArray(request.formats) && request.formats.length ? request.formats.join(', ') : null) ||
+    'Trực tuyến / Tại nhà';
 
   return (
     <TutorShell
@@ -1509,9 +1576,9 @@ export function TutorRequestDetail() {
           <StaggerItem>
             <Interactive3DCard maxTilt={3.5} liftPx={12} className="tutor-stitch-kpi-card">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}><TNMIcon name="schedule" size={34} motion="lift" /><span className="tutor-stitch-kpi-card__label">Số buổi được yêu cầu</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}><TNMIcon name="schedule" size={34} motion="lift" /><span className="tutor-stitch-kpi-card__label">Số buổi khóa 4 tuần</span></div>
               <div className="tutor-stitch-kpi-card__value" style={{ fontSize: '1.35rem', margin: '0.35rem 0' }}>
-                {proposals.length || '—'} buổi
+                {resolvedTotalSessions ?? '—'} buổi
               </div>
               <p className="tutor-stitch-kpi-card__sub">Khóa 4 tuần · Lịch gắn trực tiếp theo lớp</p>
             </div>
@@ -1547,7 +1614,7 @@ export function TutorRequestDetail() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}><TNMIcon name="in_person_lesson" size={34} motion="lift" /><span className="tutor-stitch-kpi-card__label">Hình thức học</span></div>
               <div className="tutor-stitch-kpi-card__value" style={{ fontSize: '1.35rem', color: 'var(--tertiary)', margin: '0.35rem 0' }}>
-                {request.mode || 'Chưa cập nhật'}
+                {resolvedMode}
               </div>
               <p className="tutor-stitch-kpi-card__sub">Không thương lượng giá hoặc lịch</p>
             </div>

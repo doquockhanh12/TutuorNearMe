@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Plus,
   Clock,
-  DollarSign,
-  Tag,
+  Banknote,
   Check,
   Edit2,
   Trash2,
@@ -19,6 +18,7 @@ import {
   deleteTutorOffering,
 } from '../../api/tutorOfferings.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import WeeklyScheduleFields from '../scheduling/WeeklyScheduleFields.jsx';
 import { emptyWeeklySchedule, weeklyScheduleError } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
@@ -39,34 +39,74 @@ const formatOptions = canonicalPostClassCatalog.tutorFormatOptions.map((item) =>
   icon: formatIcons[item.id] || Globe,
 }));
 
+function normalizeOfferingFormatId(fmt = '') {
+  const lower = String(fmt).trim().toLowerCase();
+  if (lower.includes('online') || lower.includes('trực tuyến')) return 'online';
+  return 'in_person';
+}
+
+function adaptDomainOffering(o = {}, subjects = []) {
+  const subjName = o.subject || o.subjectName || o.subjects?.[0] || 'Môn học';
+  const subjObj = subjects.find((s) => s.id === o.subjectId || s.name === subjName);
+  return {
+    ...o,
+    title: o.classTitle || o.title || `${subjName} · Khóa 4 tuần`,
+    subjectId: o.subjectId || subjObj?.id || '',
+    subjectName: subjName,
+    description: o.description || o.intro || '',
+    feePerSessionMinor: Number(o.feePerSessionMinor ?? o.price ?? 0),
+    sessionMinutes: Number(o.sessionMinutes) || 90,
+    teachingFormats: Array.isArray(o.teachingFormats) && o.teachingFormats.length
+      ? o.teachingFormats.map(normalizeOfferingFormatId)
+      : (o.formats || []).map(normalizeOfferingFormatId),
+    published: o.published !== false,
+    status: o.published === false ? 'archived' : o.status || 'active',
+  };
+}
+
 export default function TutorOfferingsSection() {
   const domain = useDemoDomain();
-  const availableSubjects = isApiMode()
+  const { user } = useDemoAuth();
+  const apiMode = isApiMode();
+  const availableSubjects = apiMode
     ? domain.subjects || []
     : canonicalPostClassCatalog.tutorAvailableSubjects;
-  const availableLevels = isApiMode()
+  const availableLevels = apiMode
     ? domain.educationLevels || []
     : canonicalPostClassCatalog.tutorAvailableLevels;
-  const [offerings, setOfferings] = useState([]);
+  const [apiOfferings, setApiOfferings] = useState([]);
   const [pageMeta, setPageMeta] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [apiSource, setApiSource] = useState('API');
+  const [loading, setLoading] = useState(apiMode);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOffering, setEditingOffering] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [feedbackError, setFeedbackError] = useState(false);
 
+  const demoOfferings = useMemo(
+    () =>
+      (domain.tutorOfferings || [])
+        .filter(
+          (o) =>
+            o.tutorId === domain.tutorId ||
+            (user?.id && (o.tutorAccountId === user.id || o.accountId === user.id)),
+        )
+        .map((o) => adaptDomainOffering(o, availableSubjects)),
+    [domain.tutorOfferings, domain.tutorId, user?.id, availableSubjects],
+  );
+  const offerings = apiMode ? apiOfferings : demoOfferings;
+
   useEffect(() => {
-    loadOfferings();
-  }, []);
+    if (apiMode) loadOfferings();
+    else setLoading(false);
+  }, [apiMode]);
 
   const loadOfferings = async (page = pageMeta?.page || 1) => {
+    if (!apiMode) return;
     setLoading(true);
     const res = await fetchTutorOfferings({ page, limit: 20 });
     if (res.ok) {
-      setOfferings(res.data || []);
+      setApiOfferings(res.data || []);
       setPageMeta(res.meta);
-      setApiSource(res.source || 'API');
     } else {
       setFeedbackError(true);
       setFeedback(res.error || 'Không tải được gói môn dạy.');
@@ -80,7 +120,7 @@ export default function TutorOfferingsSection() {
   };
 
   const handleOpenEdit = async (offering) => {
-    const detail = isApiMode() ? await fetchTutorOffering(offering.id) : { ok: true, data: offering };
+    const detail = apiMode ? await fetchTutorOffering(offering.id) : { ok: true, data: offering };
     if (!detail.ok) {
       setFeedbackError(true);
       setFeedback(detail.error || 'Chưa tải được gói môn dạy để chỉnh sửa.');
@@ -92,12 +132,24 @@ export default function TutorOfferingsSection() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Lưu trữ gói môn dạy này? Dữ liệu lịch sử được giữ nguyên.')) return;
+    if (!apiMode) {
+      const res = domain.deleteOffering ? domain.deleteOffering(id) : { error: 'Không xóa được gói môn dạy.' };
+      if (res?.error) {
+        setFeedbackError(true);
+        setFeedback(res.error);
+      } else {
+        setFeedbackError(false);
+        setFeedback('Đã lưu trữ gói môn dạy.');
+        setTimeout(() => setFeedback(''), 3000);
+      }
+      return;
+    }
     const res = await deleteTutorOffering(id);
     if (res.ok) {
-      setOfferings((prev) => prev.filter((o) => o.id !== id));
+      setApiOfferings((prev) => prev.filter((o) => o.id !== id));
       setFeedbackError(false);
       setFeedback('Đã lưu trữ gói môn dạy.');
-      if (isApiMode()) await loadOfferings();
+      await loadOfferings();
       setTimeout(() => setFeedback(''), 3000);
     } else {
       setFeedbackError(true);
@@ -107,14 +159,28 @@ export default function TutorOfferingsSection() {
 
   const handleTogglePublish = async (offering) => {
     const nextPublished = !offering.published;
+    if (!apiMode) {
+      const res = domain.updateOffering
+        ? domain.updateOffering(offering.id, { published: nextPublished })
+        : { error: 'Không cập nhật được trạng thái gói môn.' };
+      if (res?.error) {
+        setFeedbackError(true);
+        setFeedback(res.error);
+      } else {
+        setFeedbackError(false);
+        setFeedback(nextPublished ? 'Đã công bố gói môn.' : 'Đã lưu trữ gói môn.');
+        setTimeout(() => setFeedback(''), 3000);
+      }
+      return;
+    }
     const res = await updateTutorOffering(offering.id, { published: nextPublished });
     if (res.ok) {
-      setOfferings((prev) =>
+      setApiOfferings((prev) =>
         prev.map((o) => (o.id === offering.id ? { ...o, published: nextPublished, status: nextPublished ? 'active' : 'archived' } : o))
       );
       setFeedbackError(false);
       setFeedback(nextPublished ? 'Đã công bố gói môn.' : 'Đã lưu trữ gói môn.');
-      if (isApiMode()) await loadOfferings();
+      await loadOfferings();
       setTimeout(() => setFeedback(''), 3000);
     } else {
       setFeedbackError(true);
@@ -123,11 +189,25 @@ export default function TutorOfferingsSection() {
   };
 
   const handleSaveOffering = async (formData) => {
+    if (!apiMode) {
+      const levelNames = availableLevels
+        .filter((l) => (formData.educationLevelIds || []).includes(l.id))
+        .map((l) => l.name);
+      const res = editingOffering
+        ? domain.updateOffering?.(editingOffering.id, { ...formData, levels: levelNames.length ? levelNames : undefined })
+        : domain.createOffering?.({ ...formData, levels: levelNames.length ? levelNames : ['THCS', 'THPT'] });
+      if (res?.error || !res?.ok) {
+        return { ok: false, error: res?.error || 'Không lưu được gói môn dạy.' };
+      }
+      setFeedbackError(false);
+      setFeedback(editingOffering ? 'Đã cập nhật gói môn dạy.' : 'Đã tạo mới gói môn dạy.');
+      setIsModalOpen(false);
+      return { ok: true, data: res };
+    }
     const res = editingOffering ? await updateTutorOffering(editingOffering.id, formData) : await createTutorOffering(formData);
     if (!res.ok) return res;
-    if (isApiMode()) { await loadOfferings(); await domain.refresh?.(); }
-    else if (editingOffering) setOfferings(prev => prev.map(item => item.id === editingOffering.id ? { ...item, ...res.data } : item));
-    else setOfferings(prev => [res.data, ...prev]);
+    await loadOfferings();
+    await domain.refresh?.();
     setFeedbackError(false);
     setFeedback(editingOffering ? 'Đã cập nhật gói môn dạy.' : 'Đã tạo mới gói môn dạy.');
     setIsModalOpen(false);
@@ -138,21 +218,21 @@ export default function TutorOfferingsSection() {
     <ScrollReveal as="div" className="tutor-stitch-card" style={{ marginTop: '2rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
             <TNMIcon name="offerings" size={36} animated />
             <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>
-              Gói môn dạy & Học phí (Offerings)
+              Gói môn dạy & Học phí
             </h2>
             <span
               className="tutor-stitch-badge tutor-stitch-badge--primary"
               style={{ fontSize: '0.75rem', padding: '0.2rem 0.5rem' }}
               title="Nguồn dữ liệu môn dạy"
             >
-              {apiSource === 'API' ? 'Dữ liệu API' : 'Dữ liệu Demo'}
+              {apiMode ? 'Dữ liệu API' : 'Đồng bộ tài khoản'}
             </span>
           </div>
           <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--on-surface-variant)' }}>
-            Theo quy tắc D-07, mỗi môn dạy sở hữu mức học phí cố định và thời lượng buổi dạy riêng. Không áp đặt giá chung ở cấp hồ sơ.
+            Mỗi gói môn dạy sở hữu mức học phí cố định và thời lượng buổi dạy riêng theo khóa 4 tuần.
           </p>
         </div>
         <button
@@ -192,7 +272,7 @@ export default function TutorOfferingsSection() {
           </p>
         </div>
       ) : (
-        <StaggerGroup style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1rem' }}>
+        <StaggerGroup className="tutor-offerings-grid">
           {offerings.map((offering) => {
             const subject = availableSubjects.find((s) => s.id === offering.subjectId) || { name: offering.subjectName || 'Môn học' };
             const feeVnd = tutorMoney(offering.feePerSessionMinor);
@@ -212,13 +292,14 @@ export default function TutorOfferingsSection() {
                   justifyContent: 'space-between',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
                   opacity: offering.published ? 1 : 0.78,
+                  height: '100%',
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
                     <span className="tutor-stitch-badge tutor-stitch-badge--secondary" style={{ fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                       <TNMIcon name="tutor_subject_offering" size={20} animated />
-                      <Tag size={12} /> {subject.name}
+                      {subject.name}
                     </span>
                     <span
                       style={{
@@ -243,7 +324,7 @@ export default function TutorOfferingsSection() {
 
                   <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', margin: '0.75rem 0', fontSize: '0.85rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: 'var(--primary)', fontWeight: 700 }}>
-                      <DollarSign size={15} /> {feeVnd} / buổi
+                      <Banknote size={15} aria-hidden="true" /> {feeVnd} / buổi
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: 'var(--on-surface-variant)' }}>
                       <Clock size={15} /> {offering.sessionMinutes || 90} phút
@@ -253,7 +334,8 @@ export default function TutorOfferingsSection() {
                   {Array.isArray(offering.teachingFormats) && offering.teachingFormats.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
                       {offering.teachingFormats.map((fmt) => {
-                        const opt = formatOptions.find((f) => f.id === fmt);
+                        const normFmt = normalizeOfferingFormatId(fmt);
+                        const opt = formatOptions.find((f) => f.id === normFmt);
                         if (!opt) return null;
                         const Icon = opt.icon;
                         return (
@@ -337,7 +419,7 @@ export default function TutorOfferingsSection() {
         </StaggerGroup>
       )}
 
-      <ApiPagination meta={pageMeta} onPageChange={loadOfferings} disabled={loading} label="Phân trang gói môn dạy" />
+      {apiMode && <ApiPagination meta={pageMeta} onPageChange={loadOfferings} disabled={loading} label="Phân trang gói môn dạy" />}
       {isModalOpen && (
         <OfferingFormModal
           subjects={availableSubjects}
@@ -509,7 +591,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="tutor-offering-form-row">
             <div className="tutor-stitch-form-group">
               <label htmlFor="offering-subject">Môn học *</label>
               <select
@@ -545,7 +627,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
               required
             />
             <small style={{ color: 'var(--on-surface-variant)', fontSize: '0.78rem' }}>
-              Mức phí cố định theo giờ học chuẩn D-07, không thay đổi sau khi tạo/công bố.
+              Mức phí cố định theo từng buổi học, không thương lượng sau khi tạo/công bố.
             </small>
           </div>
 

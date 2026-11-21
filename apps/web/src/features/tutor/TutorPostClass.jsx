@@ -35,6 +35,7 @@ import '../learner/learner.css';
 import '../learner/learner-classes.css';
 import '../learner/schedule.css';
 import '../scheduling/weekly-timeline.css';
+import './tutor-classes-stitch.css';
 
 const referenceDates = canonicalPostClassCatalog.referenceDateStrings.map((dateStr) => new Date(dateStr));
 const dayLabels = canonicalPostClassCatalog.dayLabels;
@@ -430,17 +431,34 @@ export default function TutorPostClass() {
                 </div>
 
                 <div>
-                  <label htmlFor="class-grade">
+                  <label>
                     {isTalent ? 'Cấp độ chuyên môn nhận dạy' : 'Khối lớp gia sư nhận dạy'} <span>*</span>
                   </label>
-                  <select
-                    id="class-grade" multiple
-                    value={selectedGrades.length ? selectedGrades : [grade]}
-                    onChange={(event) => setSelectedGrades([...event.target.selectedOptions].map(option => option.value))}
-                    required
-                  >
-                    {gradeOptions.map(item => <option key={item} value={item}>{item}</option>)}
-                  </select>
+                  <div className="tutor-post-grade-chips" role="group" aria-label={isTalent ? 'Cấp độ chuyên môn nhận dạy' : 'Khối lớp gia sư nhận dạy'}>
+                    {gradeOptions.map((item) => {
+                      const activeList = selectedGrades.length ? selectedGrades : [grade];
+                      const isPicked = activeList.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          className={`tutor-post-grade-chip ${isPicked ? 'is-selected' : ''}`}
+                          aria-pressed={isPicked}
+                          onClick={() => {
+                            const next = isPicked
+                              ? activeList.filter((v) => v !== item)
+                              : [...activeList, item];
+                            if (next.length > 0) {
+                              setSelectedGrades(next);
+                              setGrade(next[0]);
+                            }
+                          }}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -531,10 +549,10 @@ export default function TutorPostClass() {
               </label>
             </section>
 
-            {/* 4. Học Phí */}
+            {/* 4. Học phí */}
             <section className="learner-class-panel learner-post-fee-panel">
               <h2>
-                <span className="learner-post-number">4</span><TNMIcon name="fixed_price" size={24} style={{ margin: '0 0.35rem' }} /> Học Phí
+                <span className="learner-post-number">4</span><TNMIcon name="fixed_price" size={24} style={{ margin: '0 0.35rem' }} /> Học phí
               </h2>
               <p>Bạn quyết định học phí cho mỗi buổi dạy. Học viên đăng ký học theo mức phí này.</p>
               <label htmlFor="class-budget">
@@ -604,7 +622,7 @@ export default function TutorPostClass() {
             </section>
 
             <div className="learner-post-actions">
-              <Link to="/learner/my-classes">Hủy bỏ</Link>
+              <Link to="/tutor/classes">Hủy bỏ</Link>
               <Button type="submit" icon={ArrowRight}>
                 Tiếp tục: Kiểm tra &amp; Đăng tin
               </Button>
@@ -620,7 +638,7 @@ export default function TutorPostClass() {
               </div>
               <div className="learner-post-preview-body">
                 <span className="learner-post-preview-subject">
-                  {subject} · {grade}
+                  {subject} · {(selectedGrades.length ? selectedGrades : [grade]).join(', ')}
                 </span>
                 <h3>{previewTitle}</h3>
                 <ul>
@@ -634,11 +652,11 @@ export default function TutorPostClass() {
                   </li>
                   <li>
                     <BookOpen size={16} />
-                    {trialLessonRequested ? 'Có yêu cầu học thử 45 phút' : 'Không yêu cầu học thử'}
+                    {trialLessonRequested ? 'Sẵn sàng dạy thử 45 phút' : 'Bắt đầu ngay theo lịch khóa 4 tuần'}
                   </li>
                 </ul>
                 <div className="learner-post-preview-fee">
-                  <span>Học Phí</span>
+                  <span>Học phí</span>
                   <strong>
                     {feeLabel(budgetAmount)} đ <small>/ buổi</small>
                   </strong>
@@ -678,6 +696,7 @@ export default function TutorPostClass() {
             </section>
           </aside>
         </div>
+        <section style={{ marginTop: '3rem' }}><TutorOfferingsSection /></section>
       </main>
 
       {/* Center-screen Weekly Timetable Modal */}
@@ -941,7 +960,6 @@ export default function TutorPostClass() {
         </div>
       )}
 
-      <section style={{ marginTop: "3rem" }}><TutorOfferingsSection /></section>
       <TutorFooter />
     </div>
   );

@@ -69,10 +69,8 @@
   align-items: center;
   gap: 8px;
   color: var(--auth-coral);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .auth-story h1 {
@@ -189,10 +187,8 @@
 
 .auth-card__icon-header > span {
   color: var(--auth-coral);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .auth-card__head h2 {

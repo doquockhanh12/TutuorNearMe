@@ -46,11 +46,13 @@ const FILTER_TABS = [
   ['closed', 'Hoàn tất / Đã đóng'],
 ];
 
-function getPostMeta(post, linkedRequest) {
+function getPostMeta(post, linkedRequest, linkedLessons = []) {
   if (post.moderationStatus === 'rejected') {
     return { label: 'Tin bị Admin ẩn', tone: 'danger', group: 'closed' };
   }
-  if (linkedRequest?.completed) {
+  const activeLessons = linkedLessons.filter((lesson) => lesson.status !== 'cancelled');
+  const allCompleted = activeLessons.length > 0 && activeLessons.every((lesson) => lesson.status === 'completed');
+  if (linkedRequest?.completed || (post.status === 'matched' && allCompleted)) {
     return { label: 'Hoàn tất', tone: 'info', group: 'closed' };
   }
   if (post.status === 'closed') {
@@ -174,7 +176,7 @@ export default function LearnerMyClasses() {
       const linkedLessons = ownedLessons.filter(
         (lesson) => (requestId && lesson.requestId === requestId) || lesson.classPostId === post.id
       );
-      const meta = getPostMeta(post, linkedRequest);
+      const meta = getPostMeta(post, linkedRequest, linkedLessons);
 
       return {
         kind: 'class_post',
@@ -341,7 +343,7 @@ export default function LearnerMyClasses() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <TNMIcon name="my_classes" size={48} className="learner-heading-illustration" />
               <div>
-                <span className="learner-dashboard-kicker">QUẢN LÝ LỚP &amp; YÊU CẦU HỌC</span>
+                <span className="learner-dashboard-kicker">Quản lý lớp &amp; yêu cầu học</span>
                 <h1>{isRequestsRoute ? 'Lớp học & Yêu cầu của tôi' : 'Lớp học của tôi'}</h1>
                 <p>Theo dõi lớp đang học, tin đăng tìm gia sư, hồ sơ ứng tuyển và yêu cầu kết nối trực tiếp.</p>
               </div>
@@ -404,7 +406,7 @@ export default function LearnerMyClasses() {
           <div className="learner-classes-stat-card">
             <TNMIcon name="completed_lesson" confirmed={ownedLessons.some((l) => l.status === 'completed')} size={38} />
             <span>
-              Buổi đã hoàn tất
+              Tổng buổi đã hoàn tất
               <strong>{ownedLessons.filter((lesson) => lesson.status === 'completed').length}</strong>
             </span>
           </div>

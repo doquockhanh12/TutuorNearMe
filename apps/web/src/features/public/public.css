@@ -578,10 +578,8 @@
   display: inline-block;
   margin-bottom: 12px;
   color: #ef4444;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 850;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .public-section-head {
@@ -881,10 +879,8 @@
 
 .public-need-card span {
   color: var(--brand-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .public-need-card h3 {
@@ -1588,10 +1584,8 @@
 .public-learner-stories article span {
   display: inline-block;
   color: var(--brand-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   margin-bottom: 6px;
 }
 
@@ -2611,7 +2605,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .public-nav > a::after {
     display: none;
   }
@@ -2793,11 +2787,8 @@
     display: none;
   }
   .public-footer__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px;
-  }
-  .public-footer__grid > div:first-child {
-    grid-column: 1 / -1;
   }
   .public-consult__photo img {
     height: 300px;
@@ -2807,6 +2798,13 @@
   }
   .public-consult__form > div {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-footer__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 }
 
@@ -2829,8 +2827,5 @@
   }
   .public-tutor-card {
     grid-template-columns: 80px minmax(0, 1fr);
-  }
-  .public-footer__grid {
-    grid-template-columns: 1fr;
   }
 }

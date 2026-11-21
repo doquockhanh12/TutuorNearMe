@@ -16,7 +16,9 @@ export function defaultDestination(role) {
 
 export function authPath(path, redirect) {
   const safe = safeRedirect(redirect);
-  return safe ? `${path}?redirect=${encodeURIComponent(safe)}` : path;
+  if (!safe) return path;
+  const separator = path.includes('?') ? '&' : '?';
+  return `${path}${separator}redirect=${encodeURIComponent(safe)}`;
 }
 
 export function registrationPathFor(redirect) {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   CalendarDays,
@@ -47,6 +47,7 @@ function readInitialSidebarCollapsed() {
 
 export default function LearnerHeader({ stitch: _stitch = false }) {
   const { user, logout } = useDemoAuth();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readInitialSidebarCollapsed);
 
@@ -89,7 +90,7 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
 
   return (
     <>
-      <a className="stitch-skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content">
         Chuyển đến nội dung chính
       </a>
 
@@ -146,7 +147,11 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
               title={label}
               aria-label={label}
               className={({ isActive }) =>
-                `bento-nav-link ${isActive ? 'is-active' : ''}`
+                `bento-nav-link ${
+                  isActive || (to === '/learner/my-classes' && location.pathname.startsWith('/requests'))
+                    ? 'is-active'
+                    : ''
+                }`
               }
               onClick={() => setMenuOpen(false)}
             >
@@ -157,7 +162,7 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
         </nav>
 
         <div className="bento-sidebar__cta">
-          <span className="bento-sidebar__cta-kicker">CẦN GIA SƯ NHANH?</span>
+          <span className="bento-sidebar__cta-kicker">Cần gia sư nhanh?</span>
           <strong>Đăng tin tìm lớp phù hợp</strong>
           <p>Nhận đề xuất từ gia sư đã xác minh quanh khu vực của bạn.</p>
           <Link
@@ -186,7 +191,7 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <div className="bento-greeting">
-            <strong className="bento-greeting__title">Xin chào, {displayName} 👋</strong>
+            <strong className="bento-greeting__title">{displayName}</strong>
             <div className="bento-greeting__meta">
               <span>
                 @{user?.username} · {user?.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}

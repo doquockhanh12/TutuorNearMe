@@ -150,15 +150,20 @@ export default function TutorProfilePage() {
     }
   }, [id, hash]);
 
+  const { tutorOfferings = [] } = useDemoDomain();
   const demoTutor = useMemo(() => {
     if (isApiMode()) return null;
     const base = tutors.find((item) => item.id === id);
-    const curatedForTutor = canonicalTutorOfferings.filter((c) => c.tutorId === id || c.id === id);
+    const offeringPool = tutorOfferings.length ? tutorOfferings : canonicalTutorOfferings;
+    const curatedForTutor = offeringPool.filter(
+      (c) => (c.tutorId === id || c.id === id) && c.published !== false,
+    );
     const selectedCurated =
       curatedForTutor.find((c) => c.id === requestedOffering) || curatedForTutor[0] || null;
     if (!base && !selectedCurated) return null;
     if (!selectedCurated) return base;
     const baseSchedule = base?.schedule || selectedCurated.schedule || [];
+    const resolvedMinutes = selectedCurated.sessionMinutes || base?.sessionMinutes || 90;
     return {
       ...(base || {}),
       id: selectedCurated.tutorId,
@@ -180,8 +185,8 @@ export default function TutorProfilePage() {
       rating: selectedCurated.rating,
       reviews: selectedCurated.reviews,
       schedule: baseSchedule,
-      sessionMinutes: base?.sessionMinutes || 90,
-      moderationStatus: 'approved',
+      sessionMinutes: resolvedMinutes,
+      moderationStatus: base?.moderationStatus || 'approved',
       selectedOffering: {
         id: selectedCurated.id,
         title: selectedCurated.classTitle,
@@ -190,11 +195,11 @@ export default function TutorProfilePage() {
         formats: selectedCurated.formats,
         scheduleSummary: selectedCurated.scheduleSummary,
         description: selectedCurated.intro,
-        sessionMinutes: base?.sessionMinutes || 90,
+        sessionMinutes: resolvedMinutes,
       },
       otherClasses: curatedForTutor,
     };
-  }, [id, requestedOffering, tutors]);
+  }, [id, requestedOffering, tutors, tutorOfferings]);
 
   const rawTutor = isApiMode() ? liveTutor : demoTutor;
   const tutor =
@@ -400,9 +405,15 @@ function ProfileContent({
                   {isApiMode() ? 'HỒ SƠ GIA SƯ' : 'HỒ SƠ GIA SƯ · DEMO'}
                 </span>
                 <h1>{tutor.name}</h1>
-                <span className="profile-verification coral-badge-3d coral-badge-3d--verified">
-                  <TNMIcon name="certificate_verified" size={32} confirmed={true} animated decorative />
-                  {isApiMode() ? 'Hồ sơ công khai do máy chủ cung cấp' : 'Dữ liệu minh họa · chưa xác thực bởi máy chủ'}
+                <span className={`profile-verification coral-badge-3d ${isApiMode() && tutor.verified ? 'coral-badge-3d--verified' : 'coral-badge-3d--neutral'}`}>
+                  {Boolean(tutor.verified && isApiMode()) ? (
+                    <TNMIcon name="certificate_verified" size={32} confirmed={true} animated decorative />
+                  ) : (
+                    <TNMIcon name="tutor_profile" size={30} animated decorative />
+                  )}
+                  {isApiMode()
+                    ? (tutor.verified ? 'Hồ sơ đã xác minh từ máy chủ' : 'Hồ sơ công khai do máy chủ cung cấp')
+                    : 'Dữ liệu minh họa · chưa xác thực bởi máy chủ'}
                 </span>
                 <p>
                   {tutor.university}
@@ -592,24 +603,10 @@ function ProfileContent({
                 <MapPin size={16} aria-hidden="true" />
                 <span>
                   {isApiMode()
-                    ? 'API chưa cung cấp tọa độ hoặc khoảng cách'
-                    : 'Cách vị trí của bạn 15km'}
-                </span>
-                <span
-                  className="profile-hidden-location"
-                  style={{
-                    position: 'absolute',
-                    width: '1px',
-                    height: '1px',
-                    padding: 0,
-                    margin: '-1px',
-                    overflow: 'hidden',
-                    clip: 'rect(0, 0, 0, 0)',
-                    whiteSpace: 'nowrap',
-                    border: 0,
-                  }}
-                >
-                  {profile.location || profile.areas?.join(', ')}
+                    ? 'Khu vực hiển thị theo hồ sơ công bố'
+                    : profile.areas?.length
+                      ? `Khu vực dạy: ${profile.areas.join(', ')}`
+                      : profile.location || 'Học trực tuyến (Online)'}
                 </span>
               </div>
 

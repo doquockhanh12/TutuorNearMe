@@ -164,11 +164,13 @@ function buildActiveClasses(ownedLessons, confirmedRequests, tutors, classPosts 
   }
 
   if (grouped.size > 0) {
-    return Array.from(grouped.values()).map((item) => ({
+    const allItems = Array.from(grouped.values()).map((item) => ({
       ...item,
       percent: item.total > 0 ? Math.round((item.completed / item.total) * 100) : 0,
       to: item.classTo || '/learner/my-classes',
     }));
+    const ongoing = allItems.filter((item) => item.completed < item.total);
+    return (ongoing.length > 0 ? ongoing : allItems).slice(0, 4);
   }
 
   return confirmedRequests.map((req) => {
@@ -179,7 +181,7 @@ function buildActiveClasses(ownedLessons, confirmedRequests, tutors, classPosts 
       tutorName: tutor?.name || 'Gia sư phụ trách',
       total: 1,
       completed: 0,
-      percent: 15,
+      percent: 0,
       format: req.format || 'offline',
       scheduleText: req.schedule,
       to: `/requests/${req.id}`,
@@ -221,7 +223,7 @@ function buildMonthCalendar(viewDate, ownedLessons) {
 
 export default function LearnerDashboard() {
   const { user, logout } = useDemoAuth();
-  const { lessons = [], wallets, classPosts = [] } = useDemoDomain();
+  const { lessons = [], wallets, classPosts = [], tutorOfferings = [], profiles = [] } = useDemoDomain();
   const tutors = useScheduledTutors();
   const [saved, setSaved] = useSavedTutors();
   const [requests] = useLearnerRequests();
@@ -291,10 +293,26 @@ export default function LearnerDashboard() {
     user?.identityVerificationStatus || user?.identityStatus || user?.kycStatus;
   const kycVerified = Boolean(user?.verified?.identity || kycStatus === 'verified');
 
-  const suggestedClasses = useMemo(
-    () => (Array.isArray(canonicalTutorOfferings) ? canonicalTutorOfferings.slice(0, 3) : []),
-    []
-  );
+  const suggestedClasses = useMemo(() => {
+    const source = !isApiMode() && Array.isArray(tutorOfferings) && tutorOfferings.length
+      ? tutorOfferings
+      : Array.isArray(canonicalTutorOfferings)
+        ? canonicalTutorOfferings
+        : [];
+    const approvedIds = new Set(
+      (profiles || [])
+        .filter((p) => (p.moderationStatus || 'approved') === 'approved')
+        .map((p) => p.id),
+    );
+    return source
+      .filter(
+        (item) =>
+          item.published !== false &&
+          (item.moderationStatus || 'approved') === 'approved' &&
+          (!approvedIds.size || approvedIds.has(item.tutorId)),
+      )
+      .slice(0, 3);
+  }, [tutorOfferings, profiles]);
 
   const weeklyActivity = useMemo(
     () => buildWeeklyActivity(ownedLessons),
@@ -323,21 +341,31 @@ export default function LearnerDashboard() {
   );
 
   const attentionItems = useMemo(() => {
+    const todayKey = localDateKey(new Date());
     const items = [];
     for (const lesson of ownedLessons) {
-      if (lesson.status === 'cancelled') continue;
-      if (Array.isArray(lesson.homeworkList) && lesson.homeworkList.length > 0 && !lesson.submittedHomework) {
+      if (lesson.status === 'cancelled' || lesson.status === 'completed') continue;
+      const hasSubmittedHw =
+        (Array.isArray(lesson.submissions) && lesson.submissions.length > 0) ||
+        (Array.isArray(lesson.homeworkList) &&
+          lesson.homeworkList.some(
+            (hw) => Array.isArray(hw.submissions) && hw.submissions.length > 0,
+          ));
+      const isFutureDate = lesson.date ? lesson.date >= todayKey : true;
+      if (Array.isArray(lesson.homeworkList) && lesson.homeworkList.length > 0 && !hasSubmittedHw) {
         items.push({
           id: `hw-${lesson.id}`,
+          sortKey: lesson.date || '9999-12-31',
           title: `Bài tập: ${lesson.subject || 'Buổi học'}`,
           meta: lesson.date ? shortDate(lesson.date) : 'Cần nộp bài',
-          badge: 'Bài tập',
+          badge: isFutureDate ? 'Bài tập' : 'Cần nộp bài',
           tone: 'purple',
           to: resolveLearnerClassUrl(lesson, classPosts, user?.id),
         });
       } else if (['confirmed', 'upcoming'].includes(lesson.status) && isFutureSession(lesson)) {
         items.push({
           id: `up-${lesson.id}`,
+          sortKey: lesson.date || '9999-12-31',
           title: `Chuẩn bị: ${lesson.subject || 'Buổi học'}`,
           meta: `${shortDate(lesson.date)} · ${timeLabel(lesson.start)}`,
           badge: 'Sắp diễn ra',
@@ -350,6 +378,7 @@ export default function LearnerDashboard() {
       if (req.status === 'pending' || req.status === 'accepted') {
         items.push({
           id: `req-${req.id}`,
+          sortKey: '9999-12-30',
           title: `Yêu cầu: ${req.subject}`,
           meta: req.schedule || 'Đang xử lý',
           badge: req.status === 'accepted' ? 'Đã xác nhận' : 'Chờ phản hồi',
@@ -358,7 +387,7 @@ export default function LearnerDashboard() {
         });
       }
     }
-    return items.slice(0, 4);
+    return items.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).slice(0, 4);
   }, [ownedLessons, requests, classPosts, user?.id]);
 
   const monthTitle = calendarMonth.toLocaleDateString('vi-VN', {
@@ -376,7 +405,7 @@ export default function LearnerDashboard() {
 
   return (
     <div className="public-page public-page--learner learner-search-page learner-dashboard-page learner-stitch density-comfortable bento-dashboard-root">
-      <a className="stitch-skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content">
         Chuyển đến nội dung chính
       </a>
 
@@ -447,7 +476,7 @@ export default function LearnerDashboard() {
           </nav>
 
           <div className="bento-sidebar__cta">
-            <span className="bento-sidebar__cta-kicker">CẦN GIA SƯ NHANH?</span>
+            <span className="bento-sidebar__cta-kicker">Cần gia sư nhanh?</span>
             <strong>Đăng tin tìm lớp phù hợp</strong>
             <p>Nhận đề xuất từ gia sư đã xác minh quanh khu vực của bạn.</p>
             <Link
@@ -479,7 +508,7 @@ export default function LearnerDashboard() {
                 <Menu size={20} />
               </button>
               <div className="bento-greeting">
-                <h1>Xin chào, {displayName} 👋</h1>
+                <h1>Bảng học tập · {displayName}</h1>
                 <div className="bento-greeting__meta">
                   <span>
                     @{user?.username} · {user?.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}
@@ -493,6 +522,9 @@ export default function LearnerDashboard() {
 
             <div className="bento-topbar__right">
               <div className="bento-topbar__actions">
+                <Link className="stitch-post-link" to="/learner/post-class">
+                  <Plus size={16} aria-hidden="true" /> Đăng tin tìm lớp
+                </Link>
                 <NotificationBell />
                 <Link
                   to="/learner/profile"
@@ -557,7 +589,7 @@ export default function LearnerDashboard() {
               <section className="bento-section" aria-labelledby="suggested-classes-title">
                 <div className="bento-section__head">
                   <div>
-                    <span className="bento-kicker">KHÁM PHÁ LỚP HỌC</span>
+                    <span className="bento-kicker">Khám phá lớp học</span>
                     <h2 id="suggested-classes-title">Lớp học gợi ý</h2>
                   </div>
                   <Link to="/learner/search" className="bento-link-all">
@@ -611,7 +643,7 @@ export default function LearnerDashboard() {
                 <section className="bento-card" aria-labelledby="activity-chart-title">
                   <div className="bento-section__head">
                     <div>
-                      <span className="bento-kicker">TUẦN NÀY</span>
+                      <span className="bento-kicker">Tuần này</span>
                       <h2 id="activity-chart-title">Hoạt động học tập</h2>
                     </div>
                     <span className="bento-stat-pill bento-stat-pill--lime">
@@ -656,7 +688,7 @@ export default function LearnerDashboard() {
                 <section className="bento-card" aria-labelledby="upcoming-lessons-title">
                   <div className="bento-section__head">
                     <div>
-                      <span className="bento-kicker">LỊCH TRÌNH</span>
+                      <span className="bento-kicker">Lịch trình</span>
                       <h2 id="upcoming-lessons-title">Lịch học sắp tới</h2>
                     </div>
                     <Link to="/learner/schedule" className="bento-link-all">
@@ -672,7 +704,7 @@ export default function LearnerDashboard() {
                         return (
                           <Link
                             key={lesson.id}
-                            to={`/learner/classes/${lesson.id}`}
+                            to={resolveLearnerClassUrl(lesson, classPosts, user?.id)}
                             className="bento-upcoming-item"
                           >
                             <div className="bento-upcoming-item__icon">
@@ -740,7 +772,7 @@ export default function LearnerDashboard() {
               <section className="bento-card" aria-labelledby="active-classes-title">
                 <div className="bento-section__head">
                   <div>
-                    <span className="bento-kicker">TIẾN ĐỘ HỌC TẬP</span>
+                    <span className="bento-kicker">Tiến độ học tập</span>
                     <h2 id="active-classes-title">Lớp bạn đang theo học</h2>
                   </div>
                   <Link
@@ -787,7 +819,7 @@ export default function LearnerDashboard() {
                 <section className="bento-card" id="saved-tutors" aria-labelledby="saved-tutors-title">
                   <div className="bento-section__head">
                     <div>
-                      <span className="bento-kicker">DANH SÁCH QUAN TÂM</span>
+                      <span className="bento-kicker">Danh sách quan tâm</span>
                       <h2 id="saved-tutors-title">
                         Gia sư đã lưu <span className="bento-count-chip">{savedTutors.length}</span>
                       </h2>
@@ -818,7 +850,7 @@ export default function LearnerDashboard() {
                             aria-label={`Bỏ lưu ${tutor.name}`}
                             onClick={() => setSaved(saved.filter((id) => id !== tutor.id))}
                           >
-                            <Heart size={16} fill="currentColor" />
+                            <BookOpen size={16} aria-hidden="true" />
                           </button>
                         </article>
                       ))}
@@ -826,7 +858,7 @@ export default function LearnerDashboard() {
                   ) : (
                     <div className="bento-empty-compact">
                       <TNMIcon name="favorite" size={44} decorative />
-                      <p>Nhấn trái tim trên hồ sơ gia sư để lưu lại và so sánh.</p>
+                      <p>Nhấn nút lưu trên thẻ gia sư để lưu lại và so sánh.</p>
                     </div>
                   )}
                 </section>
@@ -834,7 +866,7 @@ export default function LearnerDashboard() {
                 <section className="bento-card" id="learning-requests" aria-labelledby="requests-title">
                   <div className="bento-section__head">
                     <div>
-                      <span className="bento-kicker">KẾT NỐI & HỖ TRỢ</span>
+                      <span className="bento-kicker">Kết nối &amp; hỗ trợ</span>
                       <h2 id="requests-title">Yêu cầu học gần đây</h2>
                     </div>
                     <Link to="/requests" className="bento-link-all">
@@ -886,7 +918,7 @@ export default function LearnerDashboard() {
               <section className="bento-wallet-dark" id="account-profile-rail">
                 <div className="bento-wallet-dark__head">
                   <div>
-                    <span className="bento-wallet-dark__kicker">VÍ HỌC PHÍ & TÀI KHOẢN</span>
+                    <span className="bento-wallet-dark__kicker">Ví học phí &amp; tài khoản</span>
                     <h2>Số dư khả dụng</h2>
                   </div>
                   <span className="bento-wallet-dark__icon" aria-hidden="true">
@@ -938,7 +970,7 @@ export default function LearnerDashboard() {
               <section className="bento-card bento-calendar-card" aria-labelledby="mini-cal-title">
                 <div className="bento-calendar-card__head">
                   <div>
-                    <span className="bento-kicker">LỊCH THÁNG</span>
+                    <span className="bento-kicker">Lịch tháng</span>
                     <h2 id="mini-cal-title">{monthTitle}</h2>
                   </div>
                   <div className="bento-calendar-nav">
@@ -1002,8 +1034,8 @@ export default function LearnerDashboard() {
               <section className="bento-card" aria-labelledby="attention-list-title">
                 <div className="bento-section__head">
                   <div>
-                    <span className="bento-kicker">NHẮC NHỞ</span>
-                    <h2 id="attention-list-title">Buổi học & Bài tập cần chú ý</h2>
+                    <span className="bento-kicker">Nhắc nhở</span>
+                    <h2 id="attention-list-title">Buổi học &amp; Bài tập cần chú ý</h2>
                   </div>
                 </div>
 
