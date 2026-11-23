@@ -1,0 +1,1130 @@
+{
+  "apps/web/src/App.jsx": {
+    "mtime": 1794942174.6264765,
+    "seen": 1795287365.676902,
+    "ast_hash": "588e0673e28fb112df6181a090fd6a0d",
+    "semantic_hash": "588e0673e28fb112df6181a090fd6a0d"
+  },
+  "apps/web/src/api/apiRegistry.js": {
+    "mtime": 1794863479.1224587,
+    "seen": 1795287365.6769214,
+    "ast_hash": "f85f531007331a3291186bb7dac5e656",
+    "semantic_hash": "f85f531007331a3291186bb7dac5e656"
+  },
+  "apps/web/src/api/appeals.js": {
+    "mtime": 1794863441.6370504,
+    "seen": 1795287365.6769297,
+    "ast_hash": "2951f9cd1abad83d173413a0e8b5ab80",
+    "semantic_hash": "2951f9cd1abad83d173413a0e8b5ab80"
+  },
+  "apps/web/src/api/attendance.js": {
+    "mtime": 1794863637.6733675,
+    "seen": 1795287365.676937,
+    "ast_hash": "f742616861bd3c3253bc02b54dd73648",
+    "semantic_hash": "f742616861bd3c3253bc02b54dd73648"
+  },
+  "apps/web/src/api/classes.js": {
+    "mtime": 1794863436.8795543,
+    "seen": 1795287365.676945,
+    "ast_hash": "dc495d005b6b8b0aaae4d667d98a3767",
+    "semantic_hash": "dc495d005b6b8b0aaae4d667d98a3767"
+  },
+  "apps/web/src/api/client.js": {
+    "mtime": 1794863149.746844,
+    "seen": 1795287365.676952,
+    "ast_hash": "e0b22a4bae4cf29d2f73af37fd50faff",
+    "semantic_hash": "e0b22a4bae4cf29d2f73af37fd50faff"
+  },
+  "apps/web/src/api/distance.js": {
+    "mtime": 1793595740.4772394,
+    "seen": 1795287365.676959,
+    "ast_hash": "681f9c8867c7296d1238923f0424f0a8",
+    "semantic_hash": "681f9c8867c7296d1238923f0424f0a8"
+  },
+  "apps/web/src/api/identityReview.js": {
+    "mtime": 1794863475.8659127,
+    "seen": 1795287365.6769662,
+    "ast_hash": "a015cfbad37961d965b8648a7c3dfbf1",
+    "semantic_hash": "a015cfbad37961d965b8648a7c3dfbf1"
+  },
+  "apps/web/src/api/income.js": {
+    "mtime": 1794863369.3413947,
+    "seen": 1795287365.6769729,
+    "ast_hash": "e4157d663df04efe13edfc89491d86db",
+    "semantic_hash": "e4157d663df04efe13edfc89491d86db"
+  },
+  "apps/web/src/api/invitations.js": {
+    "mtime": 1794863439.7592657,
+    "seen": 1795287365.6769795,
+    "ast_hash": "2f3709cc5bafa650d065a80b70c5280f",
+    "semantic_hash": "2f3709cc5bafa650d065a80b70c5280f"
+  },
+  "apps/web/src/api/learner.js": {
+    "mtime": 1794863477.522796,
+    "seen": 1795287365.6769862,
+    "ast_hash": "2bbb54691232bf527c7097c3047c4a24",
+    "semantic_hash": "2bbb54691232bf527c7097c3047c4a24"
+  },
+  "apps/web/src/api/lessons.js": {
+    "mtime": 1794863365.2358885,
+    "seen": 1795287365.6769938,
+    "ast_hash": "ebe2b981cc5b6dd67fda1fa16a2a7d84",
+    "semantic_hash": "ebe2b981cc5b6dd67fda1fa16a2a7d84"
+  },
+  "apps/web/src/api/mode.js": {
+    "mtime": 1793595740.481239,
+    "seen": 1795287365.6770008,
+    "ast_hash": "6e8c13a7d7f0d42d7c9b953b1d4648d3",
+    "semantic_hash": "6e8c13a7d7f0d42d7c9b953b1d4648d3"
+  },
+  "apps/web/src/api/offeringDetail.js": {
+    "mtime": 1793595740.4822376,
+    "seen": 1795287365.6770077,
+    "ast_hash": "f413be82ab4fb4be64082003aba78b52",
+    "semantic_hash": "f413be82ab4fb4be64082003aba78b52"
+  },
+  "apps/web/src/api/page.js": {
+    "mtime": 1793595740.48324,
+    "seen": 1795287365.677015,
+    "ast_hash": "fc55c179446f2ed48aa6c0dc91ce7f05",
+    "semantic_hash": "fc55c179446f2ed48aa6c0dc91ce7f05"
+  },
+  "apps/web/src/api/payments.js": {
+    "mtime": 1794863661.8021345,
+    "seen": 1795287365.6770222,
+    "ast_hash": "d01a4262982531c8535596ff11f4def7",
+    "semantic_hash": "d01a4262982531c8535596ff11f4def7"
+  },
+  "apps/web/src/api/requests.js": {
+    "mtime": 1794863437.9972906,
+    "seen": 1795287365.6770291,
+    "ast_hash": "5600038ce36c244090ff43d5e36212b0",
+    "semantic_hash": "5600038ce36c244090ff43d5e36212b0"
+  },
+  "apps/web/src/api/search-query.js": {
+    "mtime": 1793595740.4932485,
+    "seen": 1795287365.6770353,
+    "ast_hash": "1275576fba3b7f03743c6878dcdb6b6e",
+    "semantic_hash": "1275576fba3b7f03743c6878dcdb6b6e"
+  },
+  "apps/web/src/api/session-context.js": {
+    "mtime": 1794863147.6940613,
+    "seen": 1795287365.6770434,
+    "ast_hash": "f74bbf6a83d8047d18d0cff0b9810b4c",
+    "semantic_hash": "f74bbf6a83d8047d18d0cff0b9810b4c"
+  },
+  "apps/web/src/api/tutor-credentials.js": {
+    "mtime": 1794863401.556717,
+    "seen": 1795287365.6770494,
+    "ast_hash": "1550bd0b89d9c6a0f76a58872afa407d",
+    "semantic_hash": "1550bd0b89d9c6a0f76a58872afa407d"
+  },
+  "apps/web/src/api/tutor.js": {
+    "mtime": 1794863403.1348138,
+    "seen": 1795287365.6770556,
+    "ast_hash": "026deb887ccb9bfa6c3faf844bf81919",
+    "semantic_hash": "026deb887ccb9bfa6c3faf844bf81919"
+  },
+  "apps/web/src/api/tutorAvailability.js": {
+    "mtime": 1794863406.8357122,
+    "seen": 1795287365.6770613,
+    "ast_hash": "03d46418308bf41c9daefc37c8ab874f",
+    "semantic_hash": "03d46418308bf41c9daefc37c8ab874f"
+  },
+  "apps/web/src/api/tutorEvaluation.js": {
+    "mtime": 1794863371.0589435,
+    "seen": 1795287365.677069,
+    "ast_hash": "b0488aba9859d72a1c3a171f15242447",
+    "semantic_hash": "b0488aba9859d72a1c3a171f15242447"
+  },
+  "apps/web/src/api/tutorOfferings.js": {
+    "mtime": 1794863405.565025,
+    "seen": 1795287365.677075,
+    "ast_hash": "cf9906bf837953319c58002b451ded5e",
+    "semantic_hash": "cf9906bf837953319c58002b451ded5e"
+  },
+  "apps/web/src/api/tutorProfile.js": {
+    "mtime": 1794863404.3161623,
+    "seen": 1795287365.6770809,
+    "ast_hash": "ebe73ab448ceb44d530010b22eeb3779",
+    "semantic_hash": "ebe73ab448ceb44d530010b22eeb3779"
+  },
+  "apps/web/src/api/wallet.js": {
+    "mtime": 1794863366.8964016,
+    "seen": 1795287365.6770868,
+    "ast_hash": "bba107be4f8a5383d442424ffa35871f",
+    "semantic_hash": "bba107be4f8a5383d442424ffa35871f"
+  },
+  "apps/web/src/components/ApiPagination.jsx": {
+    "mtime": 1793595740.5282385,
+    "seen": 1795287365.6770928,
+    "ast_hash": "a8d086f9a66be35b34be46bc53efee68",
+    "semantic_hash": "a8d086f9a66be35b34be46bc53efee68"
+  },
+  "apps/web/src/components/Avatar.jsx": {
+    "mtime": 1793595740.5292418,
+    "seen": 1795287365.6770988,
+    "ast_hash": "d357b5434497650de7264318cd61e416",
+    "semantic_hash": "d357b5434497650de7264318cd61e416"
+  },
+  "apps/web/src/components/Badge.jsx": {
+    "mtime": 1793595740.530241,
+    "seen": 1795287365.6771052,
+    "ast_hash": "14315716cdd704486f688bb0021e9cf7",
+    "semantic_hash": "14315716cdd704486f688bb0021e9cf7"
+  },
+  "apps/web/src/components/Brand.jsx": {
+    "mtime": 1793595740.5312414,
+    "seen": 1795287365.6771107,
+    "ast_hash": "3a1e941f76860d2ae5a4bcb798d472c3",
+    "semantic_hash": "3a1e941f76860d2ae5a4bcb798d472c3"
+  },
+  "apps/web/src/components/Button.jsx": {
+    "mtime": 1793595740.53224,
+    "seen": 1795287365.6771173,
+    "ast_hash": "b9d3a36dbb092c5025e2c34ceddf47e7",
+    "semantic_hash": "b9d3a36dbb092c5025e2c34ceddf47e7"
+  },
+  "apps/web/src/components/CredentialPreview.jsx": {
+    "mtime": 1794863363.282119,
+    "seen": 1795287365.6771266,
+    "ast_hash": "69fbce8d87d33cbbd712994a9cc7a722",
+    "semantic_hash": "69fbce8d87d33cbbd712994a9cc7a722"
+  },
+  "apps/web/src/components/LoadingSpinner.jsx": {
+    "mtime": 1794919146.2318666,
+    "seen": 1795287365.6771333,
+    "ast_hash": "c2b50004bf394f6ee6aa959fcd615149",
+    "semantic_hash": "c2b50004bf394f6ee6aa959fcd615149"
+  },
+  "apps/web/src/components/NotificationBell.jsx": {
+    "mtime": 1795103417.2023396,
+    "seen": 1795287365.6771388,
+    "ast_hash": "65f00518bcb1d5ce65f6573856d17520",
+    "semantic_hash": "65f00518bcb1d5ce65f6573856d17520"
+  },
+  "apps/web/src/components/RoleSwitcher.jsx": {
+    "mtime": 1793595740.5342388,
+    "seen": 1795287365.6771443,
+    "ast_hash": "ec3ab9fb02dfaa90aeb48a991699bcce",
+    "semantic_hash": "ec3ab9fb02dfaa90aeb48a991699bcce"
+  },
+  "apps/web/src/components/RouteLoadingFallback.jsx": {
+    "mtime": 1793672895.2011518,
+    "seen": 1795287365.6771493,
+    "ast_hash": "fa557918be5bf6a78e29a4843cca2b27",
+    "semantic_hash": "fa557918be5bf6a78e29a4843cca2b27"
+  },
+  "apps/web/src/components/SearchInput.jsx": {
+    "mtime": 1793595740.5342388,
+    "seen": 1795287365.6771548,
+    "ast_hash": "9215dd7f2833d672abaa13006d3288c4",
+    "semantic_hash": "9215dd7f2833d672abaa13006d3288c4"
+  },
+  "apps/web/src/components/SidebarItem.jsx": {
+    "mtime": 1793595740.535241,
+    "seen": 1795287365.6771603,
+    "ast_hash": "04a2567583dbbea5cf35f039dcb19de1",
+    "semantic_hash": "04a2567583dbbea5cf35f039dcb19de1"
+  },
+  "apps/web/src/components/StatItem.jsx": {
+    "mtime": 1793595740.5362394,
+    "seen": 1795287365.6771655,
+    "ast_hash": "23399ef3130ccab3724663a098f64d18",
+    "semantic_hash": "23399ef3130ccab3724663a098f64d18"
+  },
+  "apps/web/src/components/pdf-preview.js": {
+    "mtime": 1794863364.764434,
+    "seen": 1795287365.677171,
+    "ast_hash": "18abe37f024d2f2d9cfd8e82db61d32d",
+    "semantic_hash": "18abe37f024d2f2d9cfd8e82db61d32d"
+  },
+  "apps/web/src/data/canonicalDemoData.js": {
+    "mtime": 1795102088.8383534,
+    "seen": 1795287365.6771777,
+    "ast_hash": "148430ee03bd68d6192dccd44001f803",
+    "semantic_hash": "148430ee03bd68d6192dccd44001f803"
+  },
+  "apps/web/src/data/curatedClassListings.js": {
+    "mtime": 1794942585.4502056,
+    "seen": 1795287365.6771836,
+    "ast_hash": "4744a5dbded7d665bb16d06995437e5e",
+    "semantic_hash": "4744a5dbded7d665bb16d06995437e5e"
+  },
+  "apps/web/src/data/demoReferenceData.js": {
+    "mtime": 1794942583.2698946,
+    "seen": 1795287365.6771896,
+    "ast_hash": "3fd639e83d8211928f4464daece353fd",
+    "semantic_hash": "3fd639e83d8211928f4464daece353fd"
+  },
+  "apps/web/src/data/public.js": {
+    "mtime": 1794942586.8154619,
+    "seen": 1795287365.677198,
+    "ast_hash": "2c55d1fdd1375b093e02b60e01b7bce7",
+    "semantic_hash": "2c55d1fdd1375b093e02b60e01b7bce7"
+  },
+  "apps/web/src/data/tutorClassSearch.js": {
+    "mtime": 1793595740.5402386,
+    "seen": 1795287365.6772041,
+    "ast_hash": "4f36c5a0fcded41ed36777fef7e648c6",
+    "semantic_hash": "4f36c5a0fcded41ed36777fef7e648c6"
+  },
+  "apps/web/src/data/tutorClassSearch.test.js": {
+    "mtime": 1793595740.5412388,
+    "seen": 1795287365.67721,
+    "ast_hash": "42de046137e45dbc1f75a1a215c4e940",
+    "semantic_hash": "42de046137e45dbc1f75a1a215c4e940"
+  },
+  "apps/web/src/data/tutorDashboardReference.js": {
+    "mtime": 1794999846.5318983,
+    "seen": 1795287365.6772158,
+    "ast_hash": "b09b602c073529ac7a0aa0f7c4b447ed",
+    "semantic_hash": "b09b602c073529ac7a0aa0f7c4b447ed"
+  },
+  "apps/web/src/data/tutorProfiles.js": {
+    "mtime": 1794999849.399333,
+    "seen": 1795287365.6772232,
+    "ast_hash": "c12a120e0d7246eac465f15c2b2ba06b",
+    "semantic_hash": "c12a120e0d7246eac465f15c2b2ba06b"
+  },
+  "apps/web/src/data/tutorSchedule.js": {
+    "mtime": 1793595740.5572388,
+    "seen": 1795287365.6772316,
+    "ast_hash": "7cf3bb1a5b2c0f403c09645c0e706bab",
+    "semantic_hash": "7cf3bb1a5b2c0f403c09645c0e706bab"
+  },
+  "apps/web/src/data/tutorSchedule.test.js": {
+    "mtime": 1793595740.5582385,
+    "seen": 1795287365.6772385,
+    "ast_hash": "207a5caeee5d3ecf1521027ed57e7a23",
+    "semantic_hash": "207a5caeee5d3ecf1521027ed57e7a23"
+  },
+  "apps/web/src/data/tutors.js": {
+    "mtime": 1794999848.0278122,
+    "seen": 1795287365.6772437,
+    "ast_hash": "e279065d87adacafb242d12d641c49b8",
+    "semantic_hash": "e279065d87adacafb242d12d641c49b8"
+  },
+  "apps/web/src/design-system/TNMIcon.jsx": {
+    "mtime": 1794861086.9414494,
+    "seen": 1795287365.6772485,
+    "ast_hash": "ff57bf9804711838be077cfe9a4d0a28",
+    "semantic_hash": "ff57bf9804711838be077cfe9a4d0a28"
+  },
+  "apps/web/src/design-system/iconRegistry.js": {
+    "mtime": 1793595740.562239,
+    "seen": 1795287365.6772535,
+    "ast_hash": "ccb47b5e9b7e749ab9dc4dae261ed1b6",
+    "semantic_hash": "ccb47b5e9b7e749ab9dc4dae261ed1b6"
+  },
+  "apps/web/src/design-system/iconRegistry.test.js": {
+    "mtime": 1793595740.5632408,
+    "seen": 1795287365.677258,
+    "ast_hash": "250a8a9a7d8a0f76a4340aec40d6353b",
+    "semantic_hash": "250a8a9a7d8a0f76a4340aec40d6353b"
+  },
+  "apps/web/src/design-system/motion/MotionSystem.jsx": {
+    "mtime": 1794920563.340432,
+    "seen": 1795287365.6772628,
+    "ast_hash": "d378df01e6515d7b531bda526d2d54be",
+    "semantic_hash": "d378df01e6515d7b531bda526d2d54be"
+  },
+  "apps/web/src/features/admin/AccountReportHistory.jsx": {
+    "mtime": 1793601947.8662274,
+    "seen": 1795287365.6772678,
+    "ast_hash": "b7965fc9e93d8626cb3cc8e16dbedbe9",
+    "semantic_hash": "b7965fc9e93d8626cb3cc8e16dbedbe9"
+  },
+  "apps/web/src/features/admin/AdminApiWorkspace.jsx": {
+    "mtime": 1794880920.7422564,
+    "seen": 1795287365.6772745,
+    "ast_hash": "f39a97b2d9aebd5715c0d11dd53191a0",
+    "semantic_hash": "f39a97b2d9aebd5715c0d11dd53191a0"
+  },
+  "apps/web/src/features/admin/AdminAppealsPage.jsx": {
+    "mtime": 1793601756.7388966,
+    "seen": 1795287365.677282,
+    "ast_hash": "a4328d2fa6409828cfa7563e563141dc",
+    "semantic_hash": "a4328d2fa6409828cfa7563e563141dc"
+  },
+  "apps/web/src/features/admin/AdminBlindMediaPanel.jsx": {
+    "mtime": 1794881149.03114,
+    "seen": 1795287365.6773014,
+    "ast_hash": "d17fea453a25fc99ff4351219e67509d",
+    "semantic_hash": "d17fea453a25fc99ff4351219e67509d"
+  },
+  "apps/web/src/features/admin/AdminClassesPage.jsx": {
+    "mtime": 1793601344.1750147,
+    "seen": 1795287365.6773067,
+    "ast_hash": "434a70459ec0d4d938f011b9979a5fda",
+    "semantic_hash": "434a70459ec0d4d938f011b9979a5fda"
+  },
+  "apps/web/src/features/admin/AdminDashboard.jsx": {
+    "mtime": 1794999743.812734,
+    "seen": 1795287365.677313,
+    "ast_hash": "379d36f39176572f259c7613074472d3",
+    "semantic_hash": "379d36f39176572f259c7613074472d3"
+  },
+  "apps/web/src/features/admin/AdminFinancePage.jsx": {
+    "mtime": 1793601414.8434002,
+    "seen": 1795287365.6773174,
+    "ast_hash": "9cfc3309b85e3d150fea109be08c4d86",
+    "semantic_hash": "9cfc3309b85e3d150fea109be08c4d86"
+  },
+  "apps/web/src/features/admin/AdminIdentityReviewPage.jsx": {
+    "mtime": 1794880891.5736673,
+    "seen": 1795287365.6773229,
+    "ast_hash": "036b1f85fefc99812693558dcab0db4e",
+    "semantic_hash": "036b1f85fefc99812693558dcab0db4e"
+  },
+  "apps/web/src/features/admin/AdminIssuesPage.jsx": {
+    "mtime": 1794999745.2945874,
+    "seen": 1795287365.677328,
+    "ast_hash": "98b1fa52af15f8605f8de98ec0f20583",
+    "semantic_hash": "98b1fa52af15f8605f8de98ec0f20583"
+  },
+  "apps/web/src/features/admin/AdminLogsPage.jsx": {
+    "mtime": 1793601854.3247283,
+    "seen": 1795287365.6773338,
+    "ast_hash": "87600209f495019bb36dee7bdf493318",
+    "semantic_hash": "87600209f495019bb36dee7bdf493318"
+  },
+  "apps/web/src/features/admin/AdminReviewsPage.jsx": {
+    "mtime": 1793601482.788636,
+    "seen": 1795287365.6773386,
+    "ast_hash": "b623785777fb2129766368066c6850de",
+    "semantic_hash": "b623785777fb2129766368066c6850de"
+  },
+  "apps/web/src/features/admin/AdminSettingsPage.jsx": {
+    "mtime": 1793601832.9269767,
+    "seen": 1795287365.6773436,
+    "ast_hash": "9b967114588f2abb72545d0af557f28a",
+    "semantic_hash": "9b967114588f2abb72545d0af557f28a"
+  },
+  "apps/web/src/features/admin/AdminShell.jsx": {
+    "mtime": 1795103441.913468,
+    "seen": 1795287365.6773484,
+    "ast_hash": "97168096b8bdfbe30f56eb76d8e7e38e",
+    "semantic_hash": "97168096b8bdfbe30f56eb76d8e7e38e"
+  },
+  "apps/web/src/features/admin/AdminSlideOver.jsx": {
+    "mtime": 1793595740.595238,
+    "seen": 1795287365.6773531,
+    "ast_hash": "1dc0e6e00e6efcace477fe983e308100",
+    "semantic_hash": "1dc0e6e00e6efcace477fe983e308100"
+  },
+  "apps/web/src/features/admin/AdminSubjectsPage.jsx": {
+    "mtime": 1793601805.7990506,
+    "seen": 1795287365.677358,
+    "ast_hash": "6295fcf4f71176a6729a1b93055fae75",
+    "semantic_hash": "6295fcf4f71176a6729a1b93055fae75"
+  },
+  "apps/web/src/features/admin/AdminSuspensionConfirmation.jsx": {
+    "mtime": 1793601906.4494052,
+    "seen": 1795287365.6773632,
+    "ast_hash": "1a7caa514485db9161b919b7155bdd02",
+    "semantic_hash": "1a7caa514485db9161b919b7155bdd02"
+  },
+  "apps/web/src/features/admin/AdminTutorsPage.jsx": {
+    "mtime": 1794880851.4440126,
+    "seen": 1795287365.6773684,
+    "ast_hash": "068de0b2ac4cc5ea032eb6b54941de57",
+    "semantic_hash": "068de0b2ac4cc5ea032eb6b54941de57"
+  },
+  "apps/web/src/features/admin/AdminUsersPage.jsx": {
+    "mtime": 1794999782.2507863,
+    "seen": 1795287365.6773937,
+    "ast_hash": "332bf8e3683554fc2801af2801d35982",
+    "semantic_hash": "332bf8e3683554fc2801af2801d35982"
+  },
+  "apps/web/src/features/admin/FinanceDisputesPanel.jsx": {
+    "mtime": 1794880934.295969,
+    "seen": 1795287365.6774035,
+    "ast_hash": "711e49c1465af95fb647ebcc1f15db32",
+    "semantic_hash": "711e49c1465af95fb647ebcc1f15db32"
+  },
+  "apps/web/src/features/appeals/AppealEvidence.jsx": {
+    "mtime": 1793595740.6082425,
+    "seen": 1795287365.6774092,
+    "ast_hash": "1ef2259f0b10bde33edd4a6d7323415e",
+    "semantic_hash": "1ef2259f0b10bde33edd4a6d7323415e"
+  },
+  "apps/web/src/features/appeals/AppealForm.jsx": {
+    "mtime": 1795102327.9229798,
+    "seen": 1795287365.6774147,
+    "ast_hash": "55e2a1b33fe860fb7488b03d21cc1990",
+    "semantic_hash": "55e2a1b33fe860fb7488b03d21cc1990"
+  },
+  "apps/web/src/features/appeals/UserAppealsPage.jsx": {
+    "mtime": 1794880697.2519805,
+    "seen": 1795287365.6774201,
+    "ast_hash": "6bf9173a8cb2d43a3d8b4cf413faf86d",
+    "semantic_hash": "6bf9173a8cb2d43a3d8b4cf413faf86d"
+  },
+  "apps/web/src/features/auth/AccountSecurityPage.jsx": {
+    "mtime": 1794863254.163802,
+    "seen": 1795287365.6774278,
+    "ast_hash": "799b070a1d4235a440dc31fca01f56c8",
+    "semantic_hash": "799b070a1d4235a440dc31fca01f56c8"
+  },
+  "apps/web/src/features/auth/ApiAuthProvider.jsx": {
+    "mtime": 1794863177.5442796,
+    "seen": 1795287365.6774356,
+    "ast_hash": "9735cf59208afd26c6083d38aeff1e8d",
+    "semantic_hash": "9735cf59208afd26c6083d38aeff1e8d"
+  },
+  "apps/web/src/features/auth/ApiRegistrationPage.jsx": {
+    "mtime": 1794863245.1531963,
+    "seen": 1795287365.6774418,
+    "ast_hash": "8f572120ce2cae398f9c7394fb6d1ef3",
+    "semantic_hash": "8f572120ce2cae398f9c7394fb6d1ef3"
+  },
+  "apps/web/src/features/auth/AuthCallbackPage.jsx": {
+    "mtime": 1794863248.6560252,
+    "seen": 1795287365.6774483,
+    "ast_hash": "100e29062c10c9b1f83b113ad2b894d2",
+    "semantic_hash": "100e29062c10c9b1f83b113ad2b894d2"
+  },
+  "apps/web/src/features/auth/AuthFrame.jsx": {
+    "mtime": 1794863241.6049604,
+    "seen": 1795287365.6774569,
+    "ast_hash": "0a1da6ab8498495927206001e21f475a",
+    "semantic_hash": "0a1da6ab8498495927206001e21f475a"
+  },
+  "apps/web/src/features/auth/AuthNavigation.jsx": {
+    "mtime": 1793659590.9643092,
+    "seen": 1795287365.677462,
+    "ast_hash": "54733418af45d29d6f41094c9837313f",
+    "semantic_hash": "54733418af45d29d6f41094c9837313f"
+  },
+  "apps/web/src/features/auth/AuthProviderButtons.jsx": {
+    "mtime": 1793601161.6927302,
+    "seen": 1795287365.677467,
+    "ast_hash": "9e5cb737e72d7467d9ff504dc884646c",
+    "semantic_hash": "9e5cb737e72d7467d9ff504dc884646c"
+  },
+  "apps/web/src/features/auth/DemoAuthContext.jsx": {
+    "mtime": 1793595740.615242,
+    "seen": 1795287365.6774726,
+    "ast_hash": "c4b3a62c4c25cb0b0c51a4e2a48daccb",
+    "semantic_hash": "c4b3a62c4c25cb0b0c51a4e2a48daccb"
+  },
+  "apps/web/src/features/auth/LoginPage.jsx": {
+    "mtime": 1794863243.069018,
+    "seen": 1795287365.6774771,
+    "ast_hash": "a76afbb9f0128650e345c42da1d72ea5",
+    "semantic_hash": "a76afbb9f0128650e345c42da1d72ea5"
+  },
+  "apps/web/src/features/auth/OnboardingPage.jsx": {
+    "mtime": 1794863250.2476833,
+    "seen": 1795287365.6774862,
+    "ast_hash": "65cd657ef4ccd3e6f60634afbf5407a6",
+    "semantic_hash": "65cd657ef4ccd3e6f60634afbf5407a6"
+  },
+  "apps/web/src/features/auth/PhoneAuthModal.jsx": {
+    "mtime": 1793601155.6977434,
+    "seen": 1795287365.6774914,
+    "ast_hash": "6587796b86b4f42a7546399a03f3c939",
+    "semantic_hash": "6587796b86b4f42a7546399a03f3c939"
+  },
+  "apps/web/src/features/auth/RegistrationPage.jsx": {
+    "mtime": 1794863246.5461876,
+    "seen": 1795287365.6774967,
+    "ast_hash": "eb43facf4b364d7d5d8fbc6056520173",
+    "semantic_hash": "eb43facf4b364d7d5d8fbc6056520173"
+  },
+  "apps/web/src/features/auth/ResetPasswordPage.jsx": {
+    "mtime": 1794863251.7768717,
+    "seen": 1795287365.6775014,
+    "ast_hash": "3bfe0fb3b959748a0d6b1b67176a9b26",
+    "semantic_hash": "3bfe0fb3b959748a0d6b1b67176a9b26"
+  },
+  "apps/web/src/features/auth/authErrors.js": {
+    "mtime": 1794863175.707445,
+    "seen": 1795287365.6775062,
+    "ast_hash": "550bf224c74fef71a5f6e5adc9841675",
+    "semantic_hash": "550bf224c74fef71a5f6e5adc9841675"
+  },
+  "apps/web/src/features/auth/authUtils.js": {
+    "mtime": 1795101969.1246543,
+    "seen": 1795287365.6775122,
+    "ast_hash": "5334c6ff09df7c176bbfaf2da6197dc7",
+    "semantic_hash": "5334c6ff09df7c176bbfaf2da6197dc7"
+  },
+  "apps/web/src/features/auth/authV5.js": {
+    "mtime": 1794863173.0168097,
+    "seen": 1795287365.6775186,
+    "ast_hash": "369d96432ac93f24791040d7faafd085",
+    "semantic_hash": "369d96432ac93f24791040d7faafd085"
+  },
+  "apps/web/src/features/chat/CustomOfferCard.jsx": {
+    "mtime": 1793601013.4841688,
+    "seen": 1795287365.677525,
+    "ast_hash": "b4b1866c364a82c776812c47da115d12",
+    "semantic_hash": "b4b1866c364a82c776812c47da115d12"
+  },
+  "apps/web/src/features/chat/FloatingChatWidget.jsx": {
+    "mtime": 1794999747.7867799,
+    "seen": 1795287365.6775315,
+    "ast_hash": "0ae35ed070f53f98ef520dc6542311f4",
+    "semantic_hash": "0ae35ed070f53f98ef520dc6542311f4"
+  },
+  "apps/web/src/features/chat/MessagesPage.jsx": {
+    "mtime": 1795103359.2601736,
+    "seen": 1795287365.6775372,
+    "ast_hash": "37bf3e32339f05f37dc802389a549ccd",
+    "semantic_hash": "37bf3e32339f05f37dc802389a549ccd"
+  },
+  "apps/web/src/features/chat/OfferSessionPicker.jsx": {
+    "mtime": 1793601023.8020072,
+    "seen": 1795287365.6775427,
+    "ast_hash": "f4a8c886e22622391a2721987b07fafd",
+    "semantic_hash": "f4a8c886e22622391a2721987b07fafd"
+  },
+  "apps/web/src/features/domain/DemoDomainContext.jsx": {
+    "mtime": 1795102383.1927278,
+    "seen": 1795287365.6775482,
+    "ast_hash": "08ef8546916b7f1b664fe4d8f2a15203",
+    "semantic_hash": "08ef8546916b7f1b664fe4d8f2a15203"
+  },
+  "apps/web/src/features/domain/DemoWalletDialogs.jsx": {
+    "mtime": 1793604365.398108,
+    "seen": 1795287365.6775534,
+    "ast_hash": "60206d9ae74d03a01afc087b86f2146d",
+    "semantic_hash": "60206d9ae74d03a01afc087b86f2146d"
+  },
+  "apps/web/src/features/domain/LiveDomainContext.jsx": {
+    "mtime": 1794863444.6553926,
+    "seen": 1795287365.6775582,
+    "ast_hash": "85a9f85880af34625ea2c3682ebe5960",
+    "semantic_hash": "85a9f85880af34625ea2c3682ebe5960"
+  },
+  "apps/web/src/features/domain/appeals.js": {
+    "mtime": 1793595740.6413784,
+    "seen": 1795287365.6775632,
+    "ast_hash": "418439445cc729d5cd7cacfa67f4bfb0",
+    "semantic_hash": "418439445cc729d5cd7cacfa67f4bfb0"
+  },
+  "apps/web/src/features/domain/commerce.js": {
+    "mtime": 1793595740.642379,
+    "seen": 1795287365.677568,
+    "ast_hash": "cb499e750fdaaa253981c63733313116",
+    "semantic_hash": "cb499e750fdaaa253981c63733313116"
+  },
+  "apps/web/src/features/domain/configuration.js": {
+    "mtime": 1793595740.6433804,
+    "seen": 1795287365.6775734,
+    "ast_hash": "bda505d115987d66fe785dc91e5440a6",
+    "semantic_hash": "bda505d115987d66fe785dc91e5440a6"
+  },
+  "apps/web/src/features/domain/demoDomain.js": {
+    "mtime": 1795103188.9741952,
+    "seen": 1795287365.6775792,
+    "ast_hash": "e53cc966106c511421cbc8eafa9a12fa",
+    "semantic_hash": "e53cc966106c511421cbc8eafa9a12fa"
+  },
+  "apps/web/src/features/domain/incomeSelectors.js": {
+    "mtime": 1795083063.4279158,
+    "seen": 1795287365.6775846,
+    "ast_hash": "464d9c92e87a7a704730f20aace0e37f",
+    "semantic_hash": "464d9c92e87a7a704730f20aace0e37f"
+  },
+  "apps/web/src/features/domain/learning.js": {
+    "mtime": 1795101958.391114,
+    "seen": 1795287365.6775908,
+    "ast_hash": "cfd26c2755a0b766889c16f3efe9419d",
+    "semantic_hash": "cfd26c2755a0b766889c16f3efe9419d"
+  },
+  "apps/web/src/features/domain/statusMetadata.js": {
+    "mtime": 1793595740.6483786,
+    "seen": 1795287365.6775975,
+    "ast_hash": "1e71287680c7262fbdcbf0ef6bc6e376",
+    "semantic_hash": "1e71287680c7262fbdcbf0ef6bc6e376"
+  },
+  "apps/web/src/features/domain/useAdminDomain.js": {
+    "mtime": 1793595740.65038,
+    "seen": 1795287365.6776042,
+    "ast_hash": "dacdc0f5bb3062943c49f625df778b34",
+    "semantic_hash": "dacdc0f5bb3062943c49f625df778b34"
+  },
+  "apps/web/src/features/learner/LearnerAccountPanel.jsx": {
+    "mtime": 1793601107.4498389,
+    "seen": 1795287365.6776133,
+    "ast_hash": "94ffff91d36a6530e74d3622191c5894",
+    "semantic_hash": "94ffff91d36a6530e74d3622191c5894"
+  },
+  "apps/web/src/features/learner/LearnerClassDetail.jsx": {
+    "mtime": 1795103496.0332568,
+    "seen": 1795287365.6776192,
+    "ast_hash": "e3ad90bc06f170a2bbe2be3e20331012",
+    "semantic_hash": "e3ad90bc06f170a2bbe2be3e20331012"
+  },
+  "apps/web/src/features/learner/LearnerDashboard.jsx": {
+    "mtime": 1795119078.9796152,
+    "seen": 1795287365.6776245,
+    "ast_hash": "cd11bcd371d7fc9a85851b84691c04af",
+    "semantic_hash": "cd11bcd371d7fc9a85851b84691c04af"
+  },
+  "apps/web/src/features/learner/LearnerHeader.jsx": {
+    "mtime": 1795102848.868495,
+    "seen": 1795287365.6776302,
+    "ast_hash": "b4d3b20b592eb7a4caba5138dab2e715",
+    "semantic_hash": "b4d3b20b592eb7a4caba5138dab2e715"
+  },
+  "apps/web/src/features/learner/LearnerMyClasses.jsx": {
+    "mtime": 1795103493.8172348,
+    "seen": 1795287365.6776361,
+    "ast_hash": "f397204f222434d511b8108c70a2f6dd",
+    "semantic_hash": "f397204f222434d511b8108c70a2f6dd"
+  },
+  "apps/web/src/features/learner/LearnerPages.jsx": {
+    "mtime": 1795103750.6815765,
+    "seen": 1795287365.6776416,
+    "ast_hash": "ab3b3d4050b6c6322bb9555672f61e31",
+    "semantic_hash": "ab3b3d4050b6c6322bb9555672f61e31"
+  },
+  "apps/web/src/features/learner/LearnerPostClass.jsx": {
+    "mtime": 1795103352.5986018,
+    "seen": 1795287365.6776469,
+    "ast_hash": "08d17a7ae6b755c9afdecd1e0157e1f8",
+    "semantic_hash": "08d17a7ae6b755c9afdecd1e0157e1f8"
+  },
+  "apps/web/src/features/learner/LearnerProfilePage.jsx": {
+    "mtime": 1795103492.0402205,
+    "seen": 1795287365.6776526,
+    "ast_hash": "3b15de633068632d234facbce4b2d42a",
+    "semantic_hash": "3b15de633068632d234facbce4b2d42a"
+  },
+  "apps/web/src/features/learner/LearnerSchedule.jsx": {
+    "mtime": 1795105180.480276,
+    "seen": 1795287365.677658,
+    "ast_hash": "8e612b7c432972ad0b868f33a7c2d9d5",
+    "semantic_hash": "8e612b7c432972ad0b868f33a7c2d9d5"
+  },
+  "apps/web/src/features/learner/LearnerSearch.jsx": {
+    "mtime": 1795103349.6502366,
+    "seen": 1795287365.6776638,
+    "ast_hash": "f0f3c67dfb3db1e95e609d65f0e42b04",
+    "semantic_hash": "f0f3c67dfb3db1e95e609d65f0e42b04"
+  },
+  "apps/web/src/features/learner/LearnerWallet.jsx": {
+    "mtime": 1795103346.341881,
+    "seen": 1795287365.6776693,
+    "ast_hash": "47f256496f71884d1e8d9426474efe57",
+    "semantic_hash": "47f256496f71884d1e8d9426474efe57"
+  },
+  "apps/web/src/features/learner/ProfileCalendar.jsx": {
+    "mtime": 1795103753.3443491,
+    "seen": 1795287365.677675,
+    "ast_hash": "62a6f1d0142cb12e13ada81a0bc25f2a",
+    "semantic_hash": "62a6f1d0142cb12e13ada81a0bc25f2a"
+  },
+  "apps/web/src/features/learner/ProfileChoices.jsx": {
+    "mtime": 1793601191.3964443,
+    "seen": 1795287365.6776814,
+    "ast_hash": "b3c90a725ef7282df447765492632a98",
+    "semantic_hash": "b3c90a725ef7282df447765492632a98"
+  },
+  "apps/web/src/features/learner/RequestSelectionDetails.jsx": {
+    "mtime": 1793601224.7240179,
+    "seen": 1795287365.6776874,
+    "ast_hash": "8598fc01d4d54b0a49d011c0823f3575",
+    "semantic_hash": "8598fc01d4d54b0a49d011c0823f3575"
+  },
+  "apps/web/src/features/learner/SearchFilters.jsx": {
+    "mtime": 1793601018.3395138,
+    "seen": 1795287365.677693,
+    "ast_hash": "671cc6e32a230a88717899ac76cbcac6",
+    "semantic_hash": "671cc6e32a230a88717899ac76cbcac6"
+  },
+  "apps/web/src/features/learner/TutorCard.jsx": {
+    "mtime": 1795102853.8600066,
+    "seen": 1795287365.6776989,
+    "ast_hash": "76453de6b159f4cef67665fa112f1b85",
+    "semantic_hash": "76453de6b159f4cef67665fa112f1b85"
+  },
+  "apps/web/src/features/learner/TutorProfilePage.jsx": {
+    "mtime": 1795102994.4851816,
+    "seen": 1795287365.677704,
+    "ast_hash": "3b68e559f0e60b3a2bd4d3117c6ce02c",
+    "semantic_hash": "3b68e559f0e60b3a2bd4d3117c6ce02c"
+  },
+  "apps/web/src/features/learner/TutorRequestForm.jsx": {
+    "mtime": 1793601216.2972639,
+    "seen": 1795287365.6777098,
+    "ast_hash": "793041a89a601e86027a59384e0920ba",
+    "semantic_hash": "793041a89a601e86027a59384e0920ba"
+  },
+  "apps/web/src/features/learner/learnerClassForm.js": {
+    "mtime": 1793595740.706379,
+    "seen": 1795287365.6777158,
+    "ast_hash": "4b4b8e5f9d6f85d4aa3fbea7ddab1cff",
+    "semantic_hash": "4b4b8e5f9d6f85d4aa3fbea7ddab1cff"
+  },
+  "apps/web/src/features/learner/learnerDemoPortraits.js": {
+    "mtime": 1794999850.9848807,
+    "seen": 1795287365.6777213,
+    "ast_hash": "f21f63a9d23d00a467be45094aa9b22c",
+    "semantic_hash": "f21f63a9d23d00a467be45094aa9b22c"
+  },
+  "apps/web/src/features/learner/profileSelection.js": {
+    "mtime": 1793595740.7103808,
+    "seen": 1795287365.677727,
+    "ast_hash": "eb1cd35e72ad3f7a767ee798d98b6789",
+    "semantic_hash": "eb1cd35e72ad3f7a767ee798d98b6789"
+  },
+  "apps/web/src/features/learner/workspaceMetrics.js": {
+    "mtime": 1795080216.574613,
+    "seen": 1795287365.6777332,
+    "ast_hash": "b61ff65ce9732e295d0081f6233a3f41",
+    "semantic_hash": "b61ff65ce9732e295d0081f6233a3f41"
+  },
+  "apps/web/src/features/public/ErrorPages.jsx": {
+    "mtime": 1794912019.779765,
+    "seen": 1795287365.6777384,
+    "ast_hash": "007a644571ba2505d7b7f063b8364649",
+    "semantic_hash": "007a644571ba2505d7b7f063b8364649"
+  },
+  "apps/web/src/features/public/HelpCenterPage.jsx": {
+    "mtime": 1795000139.973361,
+    "seen": 1795287365.677744,
+    "ast_hash": "7f67f4ec97a8ccf0efc77f6ad610df9d",
+    "semantic_hash": "7f67f4ec97a8ccf0efc77f6ad610df9d"
+  },
+  "apps/web/src/features/public/HomePage.jsx": {
+    "mtime": 1795000107.0423334,
+    "seen": 1795287365.6777492,
+    "ast_hash": "3adab2936e6a8261347090b8259aeaa6",
+    "semantic_hash": "3adab2936e6a8261347090b8259aeaa6"
+  },
+  "apps/web/src/features/public/LearnerHero.jsx": {
+    "mtime": 1794861029.9792104,
+    "seen": 1795287365.6777546,
+    "ast_hash": "b394cee10538d2857c23cddc59233fcd",
+    "semantic_hash": "b394cee10538d2857c23cddc59233fcd"
+  },
+  "apps/web/src/features/public/LearnerLanding.jsx": {
+    "mtime": 1795000141.6992056,
+    "seen": 1795287365.67776,
+    "ast_hash": "c9218125cb7bd30eefb23d45c1fc3087",
+    "semantic_hash": "c9218125cb7bd30eefb23d45c1fc3087"
+  },
+  "apps/web/src/features/public/PublicChrome.jsx": {
+    "mtime": 1795103361.8079224,
+    "seen": 1795287365.6777651,
+    "ast_hash": "040054bca98893ccf1c35687254c111f",
+    "semantic_hash": "040054bca98893ccf1c35687254c111f"
+  },
+  "apps/web/src/features/public/PublicPieces.jsx": {
+    "mtime": 1793623815.9164426,
+    "seen": 1795287365.6777723,
+    "ast_hash": "4a65f563a09b2c1b6b32fafd0f7e4b0d",
+    "semantic_hash": "4a65f563a09b2c1b6b32fafd0f7e4b0d"
+  },
+  "apps/web/src/features/public/TutorLanding.jsx": {
+    "mtime": 1795000153.9053369,
+    "seen": 1795287365.6777787,
+    "ast_hash": "6d09d3eb1a0977dc48b07048f4bb160a",
+    "semantic_hash": "6d09d3eb1a0977dc48b07048f4bb160a"
+  },
+  "apps/web/src/features/scheduling/SchedulingStatus.jsx": {
+    "mtime": 1795103364.0783951,
+    "seen": 1795287365.6777883,
+    "ast_hash": "b72ae2d817311d832dba9902d4845a75",
+    "semantic_hash": "b72ae2d817311d832dba9902d4845a75"
+  },
+  "apps/web/src/features/scheduling/TimeConfirmation.jsx": {
+    "mtime": 1793600940.408435,
+    "seen": 1795287365.6777937,
+    "ast_hash": "4d6cc1fb797dcbc225bc185de33c5d35",
+    "semantic_hash": "4d6cc1fb797dcbc225bc185de33c5d35"
+  },
+  "apps/web/src/features/scheduling/WeeklyScheduleFields.jsx": {
+    "mtime": 1793600961.6733468,
+    "seen": 1795287365.6777995,
+    "ast_hash": "28e333d15c3fe34d58e830f83fdaacf8",
+    "semantic_hash": "28e333d15c3fe34d58e830f83fdaacf8"
+  },
+  "apps/web/src/features/scheduling/WeeklyTimeline.jsx": {
+    "mtime": 1795102360.357112,
+    "seen": 1795287365.6778076,
+    "ast_hash": "0905868a0f10432c9f5747dcb588a657",
+    "semantic_hash": "0905868a0f10432c9f5747dcb588a657"
+  },
+  "apps/web/src/features/scheduling/schedulingStatus.js": {
+    "mtime": 1793595740.73438,
+    "seen": 1795287365.6778133,
+    "ast_hash": "5a59fe5918c4721fef081fdf584068e9",
+    "semantic_hash": "5a59fe5918c4721fef081fdf584068e9"
+  },
+  "apps/web/src/features/scheduling/timelineGeometry.js": {
+    "mtime": 1793595740.7353804,
+    "seen": 1795287365.6778216,
+    "ast_hash": "d264b553ce6f0d8de67a2917a22eefde",
+    "semantic_hash": "d264b553ce6f0d8de67a2917a22eefde"
+  },
+  "apps/web/src/features/scheduling/timelineGeometry.test.js": {
+    "mtime": 1793595740.7363813,
+    "seen": 1795287365.6778283,
+    "ast_hash": "43c4a4e38d2c2e861318402d9a4a3512",
+    "semantic_hash": "43c4a4e38d2c2e861318402d9a4a3512"
+  },
+  "apps/web/src/features/scheduling/weeklySchedule.js": {
+    "mtime": 1793604121.4632044,
+    "seen": 1795287365.677834,
+    "ast_hash": "5649d810e075b25dcfa46ddbb8777206",
+    "semantic_hash": "5649d810e075b25dcfa46ddbb8777206"
+  },
+  "apps/web/src/features/scheduling/weeklySchedule.test.js": {
+    "mtime": 1793595740.7383802,
+    "seen": 1795287365.6778395,
+    "ast_hash": "0fc7b1facafe680d21d1dc13f24a2749",
+    "semantic_hash": "0fc7b1facafe680d21d1dc13f24a2749"
+  },
+  "apps/web/src/features/super-admin/SuperAdminDashboard.jsx": {
+    "mtime": 1794880989.3835835,
+    "seen": 1795287365.677851,
+    "ast_hash": "75097cf1ccd47df68d8a0fedb453ad8a",
+    "semantic_hash": "75097cf1ccd47df68d8a0fedb453ad8a"
+  },
+  "apps/web/src/features/tutor/LessonDetailModal.jsx": {
+    "mtime": 1793601622.9284635,
+    "seen": 1795287365.6778612,
+    "ast_hash": "43eb26b6d5aa4da0d9ce860089858315",
+    "semantic_hash": "43eb26b6d5aa4da0d9ce860089858315"
+  },
+  "apps/web/src/features/tutor/LessonLearningRecord.jsx": {
+    "mtime": 1793601647.627561,
+    "seen": 1795287365.677873,
+    "ast_hash": "b37b7f862c6848a72bf320c294072788",
+    "semantic_hash": "b37b7f862c6848a72bf320c294072788"
+  },
+  "apps/web/src/features/tutor/SosHoldButton.jsx": {
+    "mtime": 1795119081.7555747,
+    "seen": 1795287365.6778798,
+    "ast_hash": "a703a06822c485e3f36c59e7ed47cca6",
+    "semantic_hash": "a703a06822c485e3f36c59e7ed47cca6"
+  },
+  "apps/web/src/features/tutor/TutorApiWorkspace.jsx": {
+    "mtime": 1793595740.7423797,
+    "seen": 1795287365.6778855,
+    "ast_hash": "6d852343c5805f22fe4dae9c72898537",
+    "semantic_hash": "6d852343c5805f22fe4dae9c72898537"
+  },
+  "apps/web/src/features/tutor/TutorClassDetail.jsx": {
+    "mtime": 1795119145.3905234,
+    "seen": 1795287365.6778946,
+    "ast_hash": "52dba4b769415fd6d80a2ba66e46033a",
+    "semantic_hash": "52dba4b769415fd6d80a2ba66e46033a"
+  },
+  "apps/web/src/features/tutor/TutorClassSearch.jsx": {
+    "mtime": 1795106973.1202202,
+    "seen": 1795287365.6779044,
+    "ast_hash": "8f9540457805062d50613691258cedba",
+    "semantic_hash": "8f9540457805062d50613691258cedba"
+  },
+  "apps/web/src/features/tutor/TutorClasses.jsx": {
+    "mtime": 1795106970.916404,
+    "seen": 1795287365.6779137,
+    "ast_hash": "3e66a9211209aa8849c465164e0feb9e",
+    "semantic_hash": "3e66a9211209aa8849c465164e0feb9e"
+  },
+  "apps/web/src/features/tutor/TutorCredentialsPanel.jsx": {
+    "mtime": 1794863445.4505687,
+    "seen": 1795287365.677921,
+    "ast_hash": "dea0419cb941e4a3eb16bfa047d15d85",
+    "semantic_hash": "dea0419cb941e4a3eb16bfa047d15d85"
+  },
+  "apps/web/src/features/tutor/TutorDashboard.jsx": {
+    "mtime": 1795106968.6116786,
+    "seen": 1795287365.6779282,
+    "ast_hash": "d319394d916e94ec001ee19d54cb674b",
+    "semantic_hash": "d319394d916e94ec001ee19d54cb674b"
+  },
+  "apps/web/src/features/tutor/TutorFooter.jsx": {
+    "mtime": 1795102251.22766,
+    "seen": 1795287365.6779342,
+    "ast_hash": "9aa3f6e8f0224a746a022a16c476ab18",
+    "semantic_hash": "9aa3f6e8f0224a746a022a16c476ab18"
+  },
+  "apps/web/src/features/tutor/TutorHeader.jsx": {
+    "mtime": 1795007171.562076,
+    "seen": 1795287365.6779394,
+    "ast_hash": "706102fb6d4401349bc8ec0fe4d21e8e",
+    "semantic_hash": "706102fb6d4401349bc8ec0fe4d21e8e"
+  },
+  "apps/web/src/features/tutor/TutorOfferingsSection.jsx": {
+    "mtime": 1795107009.7154777,
+    "seen": 1795287365.6779447,
+    "ast_hash": "922da4b91a77f4df34d46941d06a471f",
+    "semantic_hash": "922da4b91a77f4df34d46941d06a471f"
+  },
+  "apps/web/src/features/tutor/TutorOnboarding.jsx": {
+    "mtime": 1795102285.342875,
+    "seen": 1795287365.6779497,
+    "ast_hash": "e9f6bb308d08d3c3bf586c95c05f0ad7",
+    "semantic_hash": "e9f6bb308d08d3c3bf586c95c05f0ad7"
+  },
+  "apps/web/src/features/tutor/TutorPages.jsx": {
+    "mtime": 1795102978.5553918,
+    "seen": 1795287365.6779554,
+    "ast_hash": "d3fee9ed927c86ca86e5892601b7ff01",
+    "semantic_hash": "d3fee9ed927c86ca86e5892601b7ff01"
+  },
+  "apps/web/src/features/tutor/TutorPostClass.jsx": {
+    "mtime": 1795107034.750634,
+    "seen": 1795287365.6779606,
+    "ast_hash": "2b0dd79ab46e7ea2f4d74fdf3f95171d",
+    "semantic_hash": "2b0dd79ab46e7ea2f4d74fdf3f95171d"
+  },
+  "apps/web/src/features/tutor/TutorScheduleChecks.jsx": {
+    "mtime": 1795000067.0108294,
+    "seen": 1795287365.6779664,
+    "ast_hash": "79265334c43c427a870059a5d0c5e24b",
+    "semantic_hash": "79265334c43c427a870059a5d0c5e24b"
+  },
+  "apps/web/src/features/tutor/TutorSidebar.jsx": {
+    "mtime": 1795102248.2632935,
+    "seen": 1795287365.6779716,
+    "ast_hash": "df3a23bd910ae40d35ef0902dab5b36b",
+    "semantic_hash": "df3a23bd910ae40d35ef0902dab5b36b"
+  },
+  "apps/web/src/features/tutor/TutorTierSummary.jsx": {
+    "mtime": 1795059341.837059,
+    "seen": 1795287365.677977,
+    "ast_hash": "6563f1f92a80945b750e995c2c892307",
+    "semantic_hash": "6563f1f92a80945b750e995c2c892307"
+  },
+  "apps/web/src/features/tutor/TutorTimetable.jsx": {
+    "mtime": 1795059264.2635036,
+    "seen": 1795287365.6779828,
+    "ast_hash": "92960f6bf5741419f5b8abc04e375d0a",
+    "semantic_hash": "92960f6bf5741419f5b8abc04e375d0a"
+  },
+  "apps/web/src/features/tutor/TutorTripPage.jsx": {
+    "mtime": 1795102245.745923,
+    "seen": 1795287365.6779885,
+    "ast_hash": "f9813ef913e47d66ffa8867ed1643185",
+    "semantic_hash": "f9813ef913e47d66ffa8867ed1643185"
+  },
+  "apps/web/src/features/tutor/TutorVerification.jsx": {
+    "mtime": 1794863522.98654,
+    "seen": 1795287365.6779943,
+    "ast_hash": "b02da41ada970fdf6cb6a929ee1e88ed",
+    "semantic_hash": "b02da41ada970fdf6cb6a929ee1e88ed"
+  },
+  "apps/web/src/features/tutor/TutorWallet.jsx": {
+    "mtime": 1795106246.075309,
+    "seen": 1795287365.6779997,
+    "ast_hash": "90aa67107bd5c9d69deb5b9b843a0c7a",
+    "semantic_hash": "90aa67107bd5c9d69deb5b9b843a0c7a"
+  },
+  "apps/web/src/features/tutor/TutorWorkspaceState.jsx": {
+    "mtime": 1793595740.7666538,
+    "seen": 1795287365.6780047,
+    "ast_hash": "20d8597be7fe0eaf0d1555b9a95d4e31",
+    "semantic_hash": "20d8597be7fe0eaf0d1555b9a95d4e31"
+  },
+  "apps/web/src/features/wallet/AttendanceCapture.jsx": {
+    "mtime": 1794863447.3782923,
+    "seen": 1795287365.6780157,
+    "ast_hash": "242ff8bce26c7df26034cb529dc0d187",
+    "semantic_hash": "242ff8bce26c7df26034cb529dc0d187"
+  },
+  "apps/web/src/features/wallet/LessonAdjudicationPanel.jsx": {
+    "mtime": 1794863448.4044094,
+    "seen": 1795287365.6780214,
+    "ast_hash": "ed7d8b255f211c7b2b144ebdeada9fff",
+    "semantic_hash": "ed7d8b255f211c7b2b144ebdeada9fff"
+  },
+  "apps/web/src/features/wallet/LessonCompletionPanel.jsx": {
+    "mtime": 1794863449.687798,
+    "seen": 1795287365.678028,
+    "ast_hash": "447d1d6da45b41f71abb47035697a7c1",
+    "semantic_hash": "447d1d6da45b41f71abb47035697a7c1"
+  },
+  "apps/web/src/features/wallet/RequestFunding.jsx": {
+    "mtime": 1794863504.0342474,
+    "seen": 1795287365.6780336,
+    "ast_hash": "ddd9f85b19eec9a883af54d38e954ccc",
+    "semantic_hash": "ddd9f85b19eec9a883af54d38e954ccc"
+  },
+  "apps/web/src/features/wallet/TutorEarningsPanel.jsx": {
+    "mtime": 1795102427.007484,
+    "seen": 1795287365.6780393,
+    "ast_hash": "8a75ec04fa45ca0774bf8c62a7c1cc94",
+    "semantic_hash": "8a75ec04fa45ca0774bf8c62a7c1cc94"
+  },
+  "apps/web/src/features/wallet/WalletSandboxPanel.jsx": {
+    "mtime": 1794863678.389189,
+    "seen": 1795287365.678046,
+    "ast_hash": "dabce10260f0a719bfbb554654a32334",
+    "semantic_hash": "dabce10260f0a719bfbb554654a32334"
+  },
+  "apps/web/src/hooks/useDemoStorage.js": {
+    "mtime": 1793595740.7986457,
+    "seen": 1795287365.6780531,
+    "ast_hash": "ef4b0d0c2071f7c96294668a34c5e4a2",
+    "semantic_hash": "ef4b0d0c2071f7c96294668a34c5e4a2"
+  },
+  "apps/web/src/hooks/useDialogFocus.js": {
+    "mtime": 1793595740.7986457,
+    "seen": 1795287365.6780581,
+    "ast_hash": "2ff333ff5a71645652a8271e74d943f0",
+    "semantic_hash": "2ff333ff5a71645652a8271e74d943f0"
+  },
+  "apps/web/src/main.jsx": {
+    "mtime": 1793595740.7996452,
+    "seen": 1795287365.6780632,
+    "ast_hash": "7430dfc652b492d0852aa75ca79ca276",
+    "semantic_hash": "7430dfc652b492d0852aa75ca79ca276"
+  },
+  "apps/web/src/themes/tutornearme/tutornearme.css.d.ts": {
+    "mtime": 1795087210.8321767,
+    "seen": 1795287365.6780682,
+    "ast_hash": "33f56ccb2dcb4ab28e3e33e09e5b9b1c",
+    "semantic_hash": "33f56ccb2dcb4ab28e3e33e09e5b9b1c"
+  },
+  "apps/web/src/themes/tutornearme/tutornearme.d.ts": {
+    "mtime": 1795087210.8381767,
+    "seen": 1795287365.6780736,
+    "ast_hash": "4b380700ed50e286afa042aad6627ada",
+    "semantic_hash": "4b380700ed50e286afa042aad6627ada"
+  },
+  "apps/web/src/themes/tutornearme/tutornearme.js": {
+    "mtime": 1795087210.8351798,
+    "seen": 1795287365.6780784,
+    "ast_hash": "daf1eb6577a9559eaf26820df81814c5",
+    "semantic_hash": "daf1eb6577a9559eaf26820df81814c5"
+  },
+  "apps/web/src/themes/tutornearme/tutornearme.variants.d.ts": {
+    "mtime": 1795087210.845176,
+    "seen": 1795287365.6780837,
+    "ast_hash": "9d4ee31fd7a0c052b5c4808ea26432ae",
+    "semantic_hash": "9d4ee31fd7a0c052b5c4808ea26432ae"
+  },
+  "apps/web/src/themes/tutornearme/tutornearmeTheme.doc.mjs": {
+    "mtime": 1795087210.820179,
+    "seen": 1795287365.6780894,
+    "ast_hash": "240152bddc0405ed6838632edb9722f5",
+    "semantic_hash": "240152bddc0405ed6838632edb9722f5"
+  },
+  "apps/web/src/themes/tutornearme/tutornearmeTheme.ts": {
+    "mtime": 1795087210.8261795,
+    "seen": 1795287365.6780944,
+    "ast_hash": "ba5e5258abc395d3d0da81f3b09bea3b",
+    "semantic_hash": "ba5e5258abc395d3d0da81f3b09bea3b"
+  },
+  "apps/web/src/design-system/README.md": {
+    "mtime": 1793595740.5602372,
+    "seen": 1795287365.6780992,
+    "ast_hash": "8f5f1d8d2b6ff0e27947da2a3cce4f85",
+    "semantic_hash": "8f5f1d8d2b6ff0e27947da2a3cce4f85"
+  },
+  "apps/web/src/features/tutor/fonts/OFL.txt": {
+    "mtime": 1793595740.7706468,
+    "seen": 1795287365.6781046,
+    "ast_hash": "fead6197834e8a8ecaa485005fe06b02",
+    "semantic_hash": "fead6197834e8a8ecaa485005fe06b02"
+  }
+}

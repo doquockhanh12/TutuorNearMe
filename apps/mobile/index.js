@@ -1,3 +1,4 @@
+import './src/shared/clonePolyfill';
 import { registerRootComponent } from 'expo';
 
 import App from './App';

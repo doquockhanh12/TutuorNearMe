@@ -1,0 +1,43 @@
+{
+  "modeStrategy": "light-and-dark",
+  "families": [
+    {
+      "id": "accent",
+      "name": "Botanical Teal",
+      "seed": "#0F6E56",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 45,
+          "color": "#0F6E56",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 65,
+          "color": "#34B391",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "escrow",
+      "name": "Slate Escrow",
+      "seed": "#3B5998",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 45,
+          "color": "#3B5998",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 70,
+          "color": "#7FA3E8",
+          "policy": "exact"
+        }
+      ]
+    }
+  ]
+}
