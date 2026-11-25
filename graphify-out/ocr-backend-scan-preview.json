@@ -1,0 +1,3321 @@
+{
+  "files": [
+    {
+      "path": "apps/api/prisma/schema.pre-v3.backup.prisma",
+      "status": "scan",
+      "insertions": 2236,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "status": "scan",
+      "insertions": 2419,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/admin-data.service.spec.ts",
+      "status": "scan",
+      "insertions": 51,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/admin-data.service.ts",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/admin-query.dto.ts",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/admin-query.spec.ts",
+      "status": "scan",
+      "insertions": 30,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/admin-records.controller.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/admin-records.service.ts",
+      "status": "scan",
+      "insertions": 18,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/admin.module.ts",
+      "status": "scan",
+      "insertions": 41,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/dashboard/admin-dashboard.controller.ts",
+      "status": "scan",
+      "insertions": 13,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/dashboard/admin-dashboard.service.ts",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "status": "scan",
+      "insertions": 24,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/finance/admin-finance.service.spec.ts",
+      "status": "scan",
+      "insertions": 15,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/finance/admin-finance.service.ts",
+      "status": "scan",
+      "insertions": 52,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.controller.spec.ts",
+      "status": "scan",
+      "insertions": 86,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "status": "scan",
+      "insertions": 79,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.dto.ts",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.service.spec.ts",
+      "status": "scan",
+      "insertions": 74,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.service.ts",
+      "status": "scan",
+      "insertions": 53,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/reports/admin-reports.controller.ts",
+      "status": "scan",
+      "insertions": 21,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/reports/admin-reports.service.ts",
+      "status": "scan",
+      "insertions": 33,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/tutors/admin-tutors.controller.ts",
+      "status": "scan",
+      "insertions": 21,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/tutors/admin-tutors.service.ts",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/users/admin-users.controller.spec.ts",
+      "status": "scan",
+      "insertions": 25,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/users/admin-users.controller.ts",
+      "status": "scan",
+      "insertions": 56,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/users/admin-users.service.spec.ts",
+      "status": "scan",
+      "insertions": 185,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/admin/users/admin-users.service.ts",
+      "status": "scan",
+      "insertions": 146,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/users/dto/admin-users-query.dto.ts",
+      "status": "scan",
+      "insertions": 17,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/admin/users/dto/update-user-status.dto.ts",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/app.controller.spec.ts",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/app.controller.ts",
+      "status": "scan",
+      "insertions": 12,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "status": "scan",
+      "insertions": 63,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/app.service.ts",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.controller.ts",
+      "status": "scan",
+      "insertions": 26,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.module.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.service.spec.ts",
+      "status": "scan",
+      "insertions": 97,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.service.ts",
+      "status": "scan",
+      "insertions": 127,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/appeals/dto/appeal-evidence.dto.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/appeals/dto/appeal-response.dto.ts",
+      "status": "scan",
+      "insertions": 10,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/appeals/dto/create-appeal.dto.ts",
+      "status": "scan",
+      "insertions": 12,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/account-password.spec.ts",
+      "status": "scan",
+      "insertions": 78,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/account-password.ts",
+      "status": "scan",
+      "insertions": 144,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/account-session.service.ts",
+      "status": "scan",
+      "insertions": 563,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/app-session-token.spec.ts",
+      "status": "scan",
+      "insertions": 121,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/app-session-token.ts",
+      "status": "scan",
+      "insertions": 216,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-admission.guard.spec.ts",
+      "status": "scan",
+      "insertions": 36,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-admission.guard.ts",
+      "status": "scan",
+      "insertions": 90,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-cookie.service.spec.ts",
+      "status": "scan",
+      "insertions": 79,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-cookie.service.ts",
+      "status": "scan",
+      "insertions": 104,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-flow.service.spec.ts",
+      "status": "scan",
+      "insertions": 1019,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-flow.service.ts",
+      "status": "scan",
+      "insertions": 1627,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-flow.types.ts",
+      "status": "scan",
+      "insertions": 14,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "status": "scan",
+      "insertions": 114,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-scope.spec.ts",
+      "status": "scan",
+      "insertions": 78,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-scope.ts",
+      "status": "scan",
+      "insertions": 69,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-security.config.spec.ts",
+      "status": "scan",
+      "insertions": 125,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-security.config.ts",
+      "status": "scan",
+      "insertions": 55,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-session.service.spec.ts",
+      "status": "scan",
+      "insertions": 183,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-session.service.ts",
+      "status": "scan",
+      "insertions": 243,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-throttle-coverage.spec.ts",
+      "status": "scan",
+      "insertions": 70,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-transport.service.spec.ts",
+      "status": "scan",
+      "insertions": 203,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-transport.service.ts",
+      "status": "scan",
+      "insertions": 180,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-cutover.spec.ts",
+      "status": "scan",
+      "insertions": 186,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-foundation.migration.spec.ts",
+      "status": "scan",
+      "insertions": 659,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-reconciliation.spec.ts",
+      "status": "scan",
+      "insertions": 106,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-runtime.migration.spec.ts",
+      "status": "scan",
+      "insertions": 456,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.spec.ts",
+      "status": "scan",
+      "insertions": 375,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "status": "scan",
+      "insertions": 507,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/auth.module.ts",
+      "status": "scan",
+      "insertions": 90,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/csrf.guard.spec.ts",
+      "status": "scan",
+      "insertions": 42,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/csrf.guard.ts",
+      "status": "scan",
+      "insertions": 134,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/csrf.service.spec.ts",
+      "status": "scan",
+      "insertions": 242,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/csrf.service.ts",
+      "status": "scan",
+      "insertions": 159,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/dto/auth-v5.dto.spec.ts",
+      "status": "scan",
+      "insertions": 213,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/dto/auth-v5.dto.ts",
+      "status": "scan",
+      "insertions": 192,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/dto/lifecycle.dto.ts",
+      "status": "scan",
+      "insertions": 40,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/dto/logout-all.dto.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/dto/sign-in.dto.ts",
+      "status": "scan",
+      "insertions": 18,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/facebook-provider.gateway.spec.ts",
+      "status": "scan",
+      "insertions": 147,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/google-provider-config.spec.ts",
+      "status": "scan",
+      "insertions": 200,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/identity-provider.gateway.spec.ts",
+      "status": "scan",
+      "insertions": 247,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/identity-provider.gateway.ts",
+      "status": "scan",
+      "insertions": 412,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/identity-session.gateway.spec.ts",
+      "status": "scan",
+      "insertions": 178,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/identity-session.gateway.ts",
+      "status": "scan",
+      "insertions": 294,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/native-auth.decorator.ts",
+      "status": "scan",
+      "insertions": 5,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.config.spec.ts",
+      "status": "scan",
+      "insertions": 151,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.config.ts",
+      "status": "scan",
+      "insertions": 99,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.module.ts",
+      "status": "scan",
+      "insertions": 38,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.provider.ts",
+      "status": "scan",
+      "insertions": 29,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.service.spec.ts",
+      "status": "scan",
+      "insertions": 211,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.service.ts",
+      "status": "scan",
+      "insertions": 135,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook-signature.spec.ts",
+      "status": "scan",
+      "insertions": 149,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook-signature.ts",
+      "status": "scan",
+      "insertions": 80,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.controller.ts",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.guard.ts",
+      "status": "scan",
+      "insertions": 58,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.http.spec.ts",
+      "status": "scan",
+      "insertions": 107,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.service.ts",
+      "status": "scan",
+      "insertions": 180,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.controller.spec.ts",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.controller.ts",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.decorator.ts",
+      "status": "scan",
+      "insertions": 4,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.module.ts",
+      "status": "scan",
+      "insertions": 12,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.service.spec.ts",
+      "status": "scan",
+      "insertions": 226,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.service.ts",
+      "status": "scan",
+      "insertions": 193,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/provisioning.types.ts",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/provisioning/register.dto.ts",
+      "status": "scan",
+      "insertions": 9,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/public.decorator.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/roles.decorator.ts",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/roles.guard.spec.ts",
+      "status": "scan",
+      "insertions": 140,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/roles.guard.ts",
+      "status": "scan",
+      "insertions": 71,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/session-cookie.config.ts",
+      "status": "scan",
+      "insertions": 50,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/session-revocation.service.spec.ts",
+      "status": "scan",
+      "insertions": 81,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/session-revocation.service.ts",
+      "status": "scan",
+      "insertions": 207,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/session-validity.service.spec.ts",
+      "status": "scan",
+      "insertions": 120,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/session-validity.service.ts",
+      "status": "scan",
+      "insertions": 126,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/supabase-auth.guard.spec.ts",
+      "status": "scan",
+      "insertions": 78,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/supabase-auth.guard.ts",
+      "status": "scan",
+      "insertions": 159,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/auth/supabase-jwt.verifier.spec.ts",
+      "status": "scan",
+      "insertions": 55,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/auth/supabase-jwt.verifier.ts",
+      "status": "scan",
+      "insertions": 168,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.guard.spec.ts",
+      "status": "scan",
+      "insertions": 128,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.guard.ts",
+      "status": "scan",
+      "insertions": 45,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.policy.spec.ts",
+      "status": "scan",
+      "insertions": 114,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.policy.ts",
+      "status": "scan",
+      "insertions": 45,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.controller.ts",
+      "status": "scan",
+      "insertions": 24,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.module.ts",
+      "status": "scan",
+      "insertions": 12,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.service.spec.ts",
+      "status": "scan",
+      "insertions": 17,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.service.ts",
+      "status": "scan",
+      "insertions": 66,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/class-creation.guard.spec.ts",
+      "status": "scan",
+      "insertions": 29,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/class-creation.guard.ts",
+      "status": "scan",
+      "insertions": 17,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/class-management.controller.ts",
+      "status": "scan",
+      "insertions": 70,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/class-management.dto.ts",
+      "status": "scan",
+      "insertions": 14,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/class-tuition.dto.ts",
+      "status": "scan",
+      "insertions": 69,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/classes-read.controller.ts",
+      "status": "scan",
+      "insertions": 24,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/classes-read.service.spec.ts",
+      "status": "scan",
+      "insertions": 92,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/classes-read.service.ts",
+      "status": "scan",
+      "insertions": 137,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/classes-scheduling.spec.ts",
+      "status": "scan",
+      "insertions": 173,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/classes.controller.ts",
+      "status": "scan",
+      "insertions": 89,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/classes.module.ts",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/classes.service.spec.ts",
+      "status": "scan",
+      "insertions": 1061,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/classes.service.ts",
+      "status": "scan",
+      "insertions": 858,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/dto/class-search-query.dto.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/dto/owned-list-query.dto.spec.ts",
+      "status": "scan",
+      "insertions": 23,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/dto/owned-list-query.dto.ts",
+      "status": "scan",
+      "insertions": 9,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/dto/weekly-schedule.dto.ts",
+      "status": "scan",
+      "insertions": 13,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/funding-http.spec.ts",
+      "status": "scan",
+      "insertions": 109,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/learner-class-cancellation.controller.ts",
+      "status": "scan",
+      "insertions": 33,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/learner-class-cancellation.service.spec.ts",
+      "status": "scan",
+      "insertions": 139,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/classes/learner-class-cancellation.service.ts",
+      "status": "scan",
+      "insertions": 101,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/classes/tutor-admission.migration.spec.ts",
+      "status": "scan",
+      "insertions": 61,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/active-actor.ts",
+      "status": "scan",
+      "insertions": 15,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/api-error.filter.ts",
+      "status": "scan",
+      "insertions": 85,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/database-error.ts",
+      "status": "scan",
+      "insertions": 11,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/here-location.service.spec.ts",
+      "status": "scan",
+      "insertions": 218,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/here-location.service.ts",
+      "status": "scan",
+      "insertions": 298,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/here-timed-routing.spec.ts",
+      "status": "scan",
+      "insertions": 116,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/http-logging.middleware.spec.ts",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/http-logging.middleware.ts",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/latency-histogram.ts",
+      "status": "scan",
+      "insertions": 26,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/location.module.ts",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/marketplace-distance.service.ts",
+      "status": "scan",
+      "insertions": 197,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/marketplace-distance.spec.ts",
+      "status": "scan",
+      "insertions": 324,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/mutation-receipt.ts",
+      "status": "scan",
+      "insertions": 41,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/postgres-throttler-storage.ts",
+      "status": "scan",
+      "insertions": 25,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/private-file-response.ts",
+      "status": "scan",
+      "insertions": 60,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/private-upload-storage.ts",
+      "status": "scan",
+      "insertions": 137,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/read-api.spec.ts",
+      "status": "scan",
+      "insertions": 29,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/read-api.ts",
+      "status": "scan",
+      "insertions": 62,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/resource-bulkhead.spec.ts",
+      "status": "scan",
+      "insertions": 38,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/common/resource-bulkhead.ts",
+      "status": "scan",
+      "insertions": 50,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/runtime-metrics.service.ts",
+      "status": "scan",
+      "insertions": 56,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/common/runtime-metrics.spec.ts",
+      "status": "scan",
+      "insertions": 62,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/health/health.controller.ts",
+      "status": "scan",
+      "insertions": 28,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/health/health.module.ts",
+      "status": "scan",
+      "insertions": 7,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/README.md",
+      "status": "scan",
+      "insertions": 48,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/src/identity/REGULA_EKYC_INTEGRATION.md",
+      "status": "scan",
+      "insertions": 113,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/src/identity/REGULA_PROVIDER_SCHEMA.md",
+      "status": "scan",
+      "insertions": 54,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-db.service.spec.ts",
+      "status": "scan",
+      "insertions": 32,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-db.service.ts",
+      "status": "scan",
+      "insertions": 28,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-decision.service.spec.ts",
+      "status": "scan",
+      "insertions": 24,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-decision.service.ts",
+      "status": "scan",
+      "insertions": 30,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-document-transport.service.spec.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-document-transport.service.ts",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-evidence.service.spec.ts",
+      "status": "scan",
+      "insertions": 115,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-evidence.service.ts",
+      "status": "scan",
+      "insertions": 216,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-nfc-body-parser.ts",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-auth.controller.ts",
+      "status": "scan",
+      "insertions": 34,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-auth.http.spec.ts",
+      "status": "scan",
+      "insertions": 100,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-grant.service.spec.ts",
+      "status": "scan",
+      "insertions": 178,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+      "status": "scan",
+      "insertions": 192,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-workflow.migration.spec.ts",
+      "status": "scan",
+      "insertions": 308,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/hybrid-ekyc.migration.spec.ts",
+      "status": "scan",
+      "insertions": 33,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/identity.controller.ts",
+      "status": "scan",
+      "insertions": 162,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/identity.module.ts",
+      "status": "scan",
+      "insertions": 28,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/identity.service.spec.ts",
+      "status": "scan",
+      "insertions": 56,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/identity.service.ts",
+      "status": "scan",
+      "insertions": 43,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/nfc-crypto.service.spec.ts",
+      "status": "scan",
+      "insertions": 102,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/nfc-crypto.service.ts",
+      "status": "scan",
+      "insertions": 185,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/nfc-der.ts",
+      "status": "scan",
+      "insertions": 59,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/nfc-evidence.dto.spec.ts",
+      "status": "scan",
+      "insertions": 36,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/nfc-evidence.dto.ts",
+      "status": "scan",
+      "insertions": 30,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/nfc-identity.spec.ts",
+      "status": "scan",
+      "insertions": 55,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/nfc-identity.ts",
+      "status": "scan",
+      "insertions": 71,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/nfc-verification.service.spec.ts",
+      "status": "scan",
+      "insertions": 65,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/nfc-verification.service.ts",
+      "status": "scan",
+      "insertions": 110,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/provider-evidence.contract.ts",
+      "status": "scan",
+      "insertions": 34,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/provider-evidence.policy.spec.ts",
+      "status": "scan",
+      "insertions": 68,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/provider-evidence.policy.ts",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/regula-document.service.spec.ts",
+      "status": "scan",
+      "insertions": 111,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/regula-document.service.ts",
+      "status": "scan",
+      "insertions": 106,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/regula-face.service.spec.ts",
+      "status": "scan",
+      "insertions": 47,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/regula-face.service.ts",
+      "status": "scan",
+      "insertions": 50,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/regula-finalization-negative.spec.ts",
+      "status": "scan",
+      "insertions": 36,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/regula-migration-security.spec.ts",
+      "status": "scan",
+      "insertions": 41,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/regula-schema.ts",
+      "status": "scan",
+      "insertions": 26,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/regula-transport.service.spec.ts",
+      "status": "scan",
+      "insertions": 65,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/regula-transport.service.ts",
+      "status": "scan",
+      "insertions": 110,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/identity/regula-verification.service.spec.ts",
+      "status": "scan",
+      "insertions": 60,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/identity/regula-verification.service.ts",
+      "status": "scan",
+      "insertions": 124,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/dto/saved-offerings-query.dto.ts",
+      "status": "scan",
+      "insertions": 9,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/dto/saved-tutors-query.dto.ts",
+      "status": "scan",
+      "insertions": 7,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/dto/update-learner-profile.dto.ts",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/learners.controller.ts",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/learners.module.ts",
+      "status": "scan",
+      "insertions": 16,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/learners.service.spec.ts",
+      "status": "scan",
+      "insertions": 215,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/learners/learners.service.ts",
+      "status": "scan",
+      "insertions": 127,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/saved-offerings.controller.ts",
+      "status": "scan",
+      "insertions": 29,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/saved-offerings.service.spec.ts",
+      "status": "scan",
+      "insertions": 80,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/learners/saved-offerings.service.ts",
+      "status": "scan",
+      "insertions": 56,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/saved-tutors.controller.ts",
+      "status": "scan",
+      "insertions": 33,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/learners/saved-tutors.service.spec.ts",
+      "status": "scan",
+      "insertions": 73,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/learners/saved-tutors.service.ts",
+      "status": "scan",
+      "insertions": 64,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-address.migration.spec.ts",
+      "status": "scan",
+      "insertions": 58,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-capture.migration.spec.ts",
+      "status": "scan",
+      "insertions": 467,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-capture.service.spec.ts",
+      "status": "scan",
+      "insertions": 192,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-capture.service.ts",
+      "status": "scan",
+      "insertions": 616,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-images.spec.ts",
+      "status": "scan",
+      "insertions": 101,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-images.ts",
+      "status": "scan",
+      "insertions": 196,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-receipts.migration.spec.ts",
+      "status": "scan",
+      "insertions": 40,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-session.spec.ts",
+      "status": "scan",
+      "insertions": 42,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-watermark-access.migration.spec.ts",
+      "status": "scan",
+      "insertions": 55,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance.http.spec.ts",
+      "status": "scan",
+      "insertions": 56,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/completion-read.spec.ts",
+      "status": "scan",
+      "insertions": 34,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/completion.controller.ts",
+      "status": "scan",
+      "insertions": 53,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/completion.dto.ts",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/completion.service.spec.ts",
+      "status": "scan",
+      "insertions": 294,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/completion.service.ts",
+      "status": "scan",
+      "insertions": 197,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/evidence-image.spec.ts",
+      "status": "scan",
+      "insertions": 95,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/evidence-image.ts",
+      "status": "scan",
+      "insertions": 38,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/lesson-contract-validation.spec.ts",
+      "status": "scan",
+      "insertions": 110,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/lesson-mutations.dto.ts",
+      "status": "scan",
+      "insertions": 10,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/lessons-query.dto.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/lessons.controller.ts",
+      "status": "scan",
+      "insertions": 48,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/lessons.module.ts",
+      "status": "scan",
+      "insertions": 12,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/lessons.service.ts",
+      "status": "scan",
+      "insertions": 142,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation-policy.spec.ts",
+      "status": "scan",
+      "insertions": 117,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation-policy.ts",
+      "status": "scan",
+      "insertions": 96,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.controller.ts",
+      "status": "scan",
+      "insertions": 86,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.dto.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.http.spec.ts",
+      "status": "scan",
+      "insertions": 112,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.migration.spec.ts",
+      "status": "scan",
+      "insertions": 303,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.service.spec.ts",
+      "status": "scan",
+      "insertions": 87,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.service.ts",
+      "status": "scan",
+      "insertions": 68,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-rank.migration.spec.ts",
+      "status": "scan",
+      "insertions": 247,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "status": "scan",
+      "insertions": 44,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/messaging/conversation-query.dto.ts",
+      "status": "scan",
+      "insertions": 15,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+      "status": "scan",
+      "insertions": 26,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/messaging/message.dto.ts",
+      "status": "scan",
+      "insertions": 21,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/messaging/messaging.controller.ts",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/messaging/messaging.module.ts",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/messaging/messaging.service.spec.ts",
+      "status": "scan",
+      "insertions": 54,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/messaging/messaging.service.ts",
+      "status": "scan",
+      "insertions": 184,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/notifications/notifications-query.dto.ts",
+      "status": "scan",
+      "insertions": 10,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.controller.ts",
+      "status": "scan",
+      "insertions": 23,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.module.ts",
+      "status": "scan",
+      "insertions": 5,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.service.spec.ts",
+      "status": "scan",
+      "insertions": 30,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.service.ts",
+      "status": "scan",
+      "insertions": 33,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/offerings/offering.dto.ts",
+      "status": "scan",
+      "insertions": 18,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/offerings/offerings.controller.ts",
+      "status": "scan",
+      "insertions": 28,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/payments/dto/payment.dto.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/payments/payment-validation.spec.ts",
+      "status": "scan",
+      "insertions": 26,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/payments/payments-summary.spec.ts",
+      "status": "scan",
+      "insertions": 100,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/payments/payments.controller.ts",
+      "status": "scan",
+      "insertions": 61,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/payments/payments.module.ts",
+      "status": "scan",
+      "insertions": 5,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/payments/payments.service.ts",
+      "status": "scan",
+      "insertions": 205,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/payments/pre-match-funding.spec.ts",
+      "status": "scan",
+      "insertions": 97,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/payments/request-funding-expiry.spec.ts",
+      "status": "scan",
+      "insertions": 47,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/payments/sandbox-provider.spec.ts",
+      "status": "scan",
+      "insertions": 24,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/payments/sandbox-provider.ts",
+      "status": "scan",
+      "insertions": 30,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/prisma/prisma-security.spec.ts",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/prisma/prisma.module.ts",
+      "status": "scan",
+      "insertions": 10,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/prisma/prisma.service.ts",
+      "status": "scan",
+      "insertions": 129,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/requests/request-funding.spec.ts",
+      "status": "scan",
+      "insertions": 51,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/requests/requests-query.dto.ts",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/requests/requests.controller.ts",
+      "status": "scan",
+      "insertions": 25,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/requests/requests.module.ts",
+      "status": "scan",
+      "insertions": 5,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/requests/requests.service.ts",
+      "status": "scan",
+      "insertions": 91,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/reviews/review.dto.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/reviews/reviews.controller.ts",
+      "status": "scan",
+      "insertions": 19,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/reviews/reviews.module.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/reviews/reviews.service.ts",
+      "status": "scan",
+      "insertions": 52,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling-contract.migration.spec.ts",
+      "status": "scan",
+      "insertions": 114,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling-routing.service.spec.ts",
+      "status": "scan",
+      "insertions": 161,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling-routing.service.ts",
+      "status": "scan",
+      "insertions": 52,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.migration.spec.ts",
+      "status": "scan",
+      "insertions": 153,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.module.ts",
+      "status": "scan",
+      "insertions": 7,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.service.spec.ts",
+      "status": "scan",
+      "insertions": 177,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.service.ts",
+      "status": "scan",
+      "insertions": 155,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.spec.ts",
+      "status": "scan",
+      "insertions": 170,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.ts",
+      "status": "scan",
+      "insertions": 193,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/super-admin/dto/admin-directory-query.dto.ts",
+      "status": "scan",
+      "insertions": 13,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/super-admin/dto/change-admin-status.dto.ts",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/super-admin/dto/create-admin.dto.ts",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/super-admin/super-admin.controller.ts",
+      "status": "scan",
+      "insertions": 55,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/super-admin/super-admin.module.ts",
+      "status": "scan",
+      "insertions": 9,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/super-admin/super-admin.service.spec.ts",
+      "status": "scan",
+      "insertions": 254,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/super-admin/super-admin.service.ts",
+      "status": "scan",
+      "insertions": 186,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/credential-content.spec.ts",
+      "status": "scan",
+      "insertions": 72,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/credential-content.ts",
+      "status": "scan",
+      "insertions": 77,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.controller.spec.ts",
+      "status": "scan",
+      "insertions": 81,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.controller.ts",
+      "status": "scan",
+      "insertions": 63,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.service.ts",
+      "status": "scan",
+      "insertions": 104,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.spec.ts",
+      "status": "scan",
+      "insertions": 95,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/offering-detail.spec.ts",
+      "status": "scan",
+      "insertions": 65,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/tutor-discovery-query.dto.ts",
+      "status": "scan",
+      "insertions": 78,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/tutor-discovery.controller.ts",
+      "status": "scan",
+      "insertions": 53,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/tutor-discovery.service.spec.ts",
+      "status": "scan",
+      "insertions": 97,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/discovery/tutor-discovery.service.ts",
+      "status": "scan",
+      "insertions": 216,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/credential-review.dto.ts",
+      "status": "scan",
+      "insertions": 17,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/get-tutor-availability-query.dto.ts",
+      "status": "scan",
+      "insertions": 30,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/tutor-document.dto.ts",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/tutor-subject.dto.ts",
+      "status": "scan",
+      "insertions": 11,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/tutor-video.dto.ts",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/update-tutor-availability.dto.ts",
+      "status": "scan",
+      "insertions": 53,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/dto/update-tutor-profile.dto.ts",
+      "status": "scan",
+      "insertions": 97,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/isolated-file-parser.spec.ts",
+      "status": "scan",
+      "insertions": 56,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/isolated-file-parser.ts",
+      "status": "scan",
+      "insertions": 204,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/private-video-stream.spec.ts",
+      "status": "scan",
+      "insertions": 74,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/private-video-stream.ts",
+      "status": "scan",
+      "insertions": 90,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "status": "scan",
+      "insertions": 55,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-documents.service.ts",
+      "status": "scan",
+      "insertions": 181,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-documents.spec.ts",
+      "status": "scan",
+      "insertions": 199,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-profile-read.spec.ts",
+      "status": "scan",
+      "insertions": 34,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-profile-update.spec.ts",
+      "status": "scan",
+      "insertions": 105,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-setup.spec.ts",
+      "status": "scan",
+      "insertions": 85,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-subjects.service.spec.ts",
+      "status": "scan",
+      "insertions": 64,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "status": "scan",
+      "insertions": 111,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-videos.service.ts",
+      "status": "scan",
+      "insertions": 186,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-videos.spec.ts",
+      "status": "scan",
+      "insertions": 173,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/tutors.controller.ts",
+      "status": "scan",
+      "insertions": 154,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutors.module.ts",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/tutors.service.ts",
+      "status": "scan",
+      "insertions": 559,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/video-content.spec.ts",
+      "status": "scan",
+      "insertions": 140,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/tutors/video-content.ts",
+      "status": "scan",
+      "insertions": 177,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/video-processing.service.ts",
+      "status": "scan",
+      "insertions": 229,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/tutors/video-processing.spec.ts",
+      "status": "scan",
+      "insertions": 207,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/users/avatars.controller.ts",
+      "status": "scan",
+      "insertions": 68,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/users/avatars.service.spec.ts",
+      "status": "scan",
+      "insertions": 97,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/users/avatars.service.ts",
+      "status": "scan",
+      "insertions": 137,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/users/dto/avatar.dto.ts",
+      "status": "scan",
+      "insertions": 21,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/users/users.controller.ts",
+      "status": "scan",
+      "insertions": 17,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/users/users.module.ts",
+      "status": "scan",
+      "insertions": 13,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/users/users.service.spec.ts",
+      "status": "scan",
+      "insertions": 14,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/users/users.service.ts",
+      "status": "scan",
+      "insertions": 53,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/wallet/wallet-query.dto.ts",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/wallet/wallet-summary.spec.ts",
+      "status": "scan",
+      "insertions": 65,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.controller.ts",
+      "status": "scan",
+      "insertions": 29,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.module.ts",
+      "status": "scan",
+      "insertions": 6,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.service.ts",
+      "status": "scan",
+      "insertions": 112,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "infra/nginx/README.md",
+      "status": "scan",
+      "insertions": 75,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "infra/nginx/regula-document-gateway.conf.template",
+      "status": "scan",
+      "insertions": 257,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "infra/nginx/regula-document-gateway.contract.test.mjs",
+      "status": "scan",
+      "insertions": 46,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "infra/nginx/regula-document-gateway.integration.test.mjs",
+      "status": "scan",
+      "insertions": 131,
+      "deletions": 0,
+      "will_review": false,
+      "exclude_reason": "user_exclude"
+    },
+    {
+      "path": "supabase/migrations/20261006043000_tutornearme_schema.sql",
+      "status": "scan",
+      "insertions": 1884,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261006043100_tutornearme_seed.sql",
+      "status": "scan",
+      "insertions": 175,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261007085702_database_v1_hardening.sql",
+      "status": "scan",
+      "insertions": 1298,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261007141000_database_v2_learning_marketplace.sql",
+      "status": "scan",
+      "insertions": 1189,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261007180000_database_v3_identity_privacy.sql",
+      "status": "scan",
+      "insertions": 908,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261007181000_database_v3_scheduling.sql",
+      "status": "scan",
+      "insertions": 1105,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261007182000_database_v3_finance_hardening.sql",
+      "status": "scan",
+      "insertions": 986,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261007183000_database_v3_security_hardening.sql",
+      "status": "scan",
+      "insertions": 164,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261010101636_tutor_subject_fee_canonical_no_generic_prices.sql",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261010102543_tutor_availability_revision_tracking.sql",
+      "status": "scan",
+      "insertions": 48,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261010163223_user_identity_correction_requests.sql",
+      "status": "scan",
+      "insertions": 128,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011055444_auth01_session_revocation.sql",
+      "status": "scan",
+      "insertions": 135,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011061344_class_listing_single_canonical_tuition_phase1.sql",
+      "status": "scan",
+      "insertions": 42,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011062123_creator_decides_immutable_class_tuition_v2.sql",
+      "status": "scan",
+      "insertions": 168,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011062143_class_creator_fee_source_precedence_fix.sql",
+      "status": "scan",
+      "insertions": 52,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011063202_creator_owned_class_tuition_hardening.sql",
+      "status": "scan",
+      "insertions": 142,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011115607_auth02_trusted_session_admission.sql",
+      "status": "scan",
+      "insertions": 95,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011150647_auth02_backend_role_hardening.sql",
+      "status": "scan",
+      "insertions": 130,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011150938_idv01_identity_sessions.sql",
+      "status": "scan",
+      "insertions": 54,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011154226_idv01_backend_integration.sql",
+      "status": "scan",
+      "insertions": 46,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011164730_auth02_session_lookup.sql",
+      "status": "scan",
+      "insertions": 34,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261011220316_core_api_v1_provisioning_profiles.sql",
+      "status": "scan",
+      "insertions": 138,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261012161615_production_auth_learner_tutor_lifecycle.sql",
+      "status": "scan",
+      "insertions": 139,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261012222944_phase12_offerings_conversations_lessons.sql",
+      "status": "scan",
+      "insertions": 196,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261013170223_production_api_d07_remediation.sql",
+      "status": "scan",
+      "insertions": 464,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261015104911_persistent_fixture_guard_short_circuit.sql",
+      "status": "scan",
+      "insertions": 23,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261016184951_super_admin_management_v1.sql",
+      "status": "scan",
+      "insertions": 116,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261016204438_super_admin_direct_registration_v1.sql",
+      "status": "scan",
+      "insertions": 72,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261016205759_admin_user_status_audited_v1.sql",
+      "status": "scan",
+      "insertions": 103,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+      "status": "scan",
+      "insertions": 245,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017130000_admin_operations_review.sql",
+      "status": "scan",
+      "insertions": 171,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017130410_wallet_sandbox_receipts_and_audit.sql",
+      "status": "scan",
+      "insertions": 97,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017152422_lesson_confirmation_security_lock.sql",
+      "status": "scan",
+      "insertions": 18,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "status": "scan",
+      "insertions": 296,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017154209_lesson_evidence_audited_access.sql",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017154926_confirmed_earnings_history.sql",
+      "status": "scan",
+      "insertions": 22,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017155319_lesson_completion_escrow_visibility.sql",
+      "status": "scan",
+      "insertions": 12,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261017162146_lesson_workflow_locked_revalidation.sql",
+      "status": "scan",
+      "insertions": 27,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+      "status": "scan",
+      "insertions": 435,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261018144152_fix_tuition_allocation_record_shadowing.sql",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261018222651_staging_closeout_transaction_fault_guards.sql",
+      "status": "scan",
+      "insertions": 59,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261018222959_remove_staging_closeout_fault_guards.sql",
+      "status": "scan",
+      "insertions": 15,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020174739_v3_completion_dispute_window.sql",
+      "status": "scan",
+      "insertions": 107,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020174741_v3_offering_schedule_proposals.sql",
+      "status": "scan",
+      "insertions": 62,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020174744_saved_offerings_v3.sql",
+      "status": "scan",
+      "insertions": 78,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020175141_scheduling_v3_microbatches.sql",
+      "status": "scan",
+      "insertions": 144,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020213228_learner_tutor_schedule_attendance_and_class_metrics.sql",
+      "status": "scan",
+      "insertions": 156,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020214738_api_spec_contract_alignment.sql",
+      "status": "scan",
+      "insertions": 300,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261020224447_scheduling_authoritative_batch_contract.sql",
+      "status": "scan",
+      "insertions": 244,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261021120000_authenticated_appeals_api.sql",
+      "status": "scan",
+      "insertions": 83,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "status": "scan",
+      "insertions": 504,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261021213648_tutor_new_class_restrictions.sql",
+      "status": "scan",
+      "insertions": 35,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261022032146_tutor_rank_four_week_projection.sql",
+      "status": "scan",
+      "insertions": 218,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "status": "scan",
+      "insertions": 604,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261024233712_ekyc_scoped_device_retry_allowance.sql",
+      "status": "scan",
+      "insertions": 7,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261024234557_ekyc_restore_device_retry_policy.sql",
+      "status": "scan",
+      "insertions": 5,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261025120451_hybrid_ekyc_independent_nfc.sql",
+      "status": "scan",
+      "insertions": 248,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261025191821_ekyc_scoped_hybrid_device_retry.sql",
+      "status": "scan",
+      "insertions": 10,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261025193359_restore_hybrid_device_retry_policy.sql",
+      "status": "scan",
+      "insertions": 10,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026044048_temporary_ekyc_test_account_20_attempts_1h_20261026.sql",
+      "status": "scan",
+      "insertions": 57,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026054619_temporary_ekyc_test_account_20_attempts_1h_refresh_20261026.sql",
+      "status": "scan",
+      "insertions": 11,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026120635_ekyc_tester_30_attempts_10_hour_allowance_20261026.sql",
+      "status": "scan",
+      "insertions": 32,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+      "status": "scan",
+      "insertions": 243,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026161848_payos_receipt_retry_fairness.sql",
+      "status": "scan",
+      "insertions": 63,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026162735_payos_close_credited_receipts.sql",
+      "status": "scan",
+      "insertions": 48,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "status": "scan",
+      "insertions": 76,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261027020241_ekyc_tester_30_attempts_5_hour_allowance_20261027.sql",
+      "status": "scan",
+      "insertions": 31,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261030174418_tutor_credential_uploads.sql",
+      "status": "scan",
+      "insertions": 243,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261030222159_tutor_credential_controlled_hard_delete.sql",
+      "status": "scan",
+      "insertions": 320,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261030222627_tutor_credential_finalizer_execute_acl.sql",
+      "status": "scan",
+      "insertions": 39,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261101155738_user_avatars_private_uploads.sql",
+      "status": "scan",
+      "insertions": 229,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261101155740_tutor_certificates_single_category.sql",
+      "status": "scan",
+      "insertions": 130,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "status": "scan",
+      "insertions": 531,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261102124724_tutor_video_processing_jobs.sql",
+      "status": "scan",
+      "insertions": 230,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261104035943_file_security_canonical_media.sql",
+      "status": "scan",
+      "insertions": 156,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+      "status": "scan",
+      "insertions": 289,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261107121812_attendance_address_owner_trigger_fix.sql",
+      "status": "scan",
+      "insertions": 20,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261107122755_attendance_authorized_watermark_access.sql",
+      "status": "scan",
+      "insertions": 17,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261107123500_attendance_adjudication_receipts.sql",
+      "status": "scan",
+      "insertions": 13,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261107123805_attendance_required_lesson_location.sql",
+      "status": "scan",
+      "insertions": 8,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "status": "scan",
+      "insertions": 473,
+      "deletions": 0,
+      "will_review": true
+    },
+    {
+      "path": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "status": "scan",
+      "insertions": 678,
+      "deletions": 0,
+      "will_review": true
+    }
+  ],
+  "total_insertions": 40434,
+  "total_deletions": 0,
+  "total_files": 453,
+  "reviewable_count": 312,
+  "excluded_count": 141
+}

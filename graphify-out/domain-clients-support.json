@@ -1,0 +1,2355 @@
+{
+  "scope": {
+    "primary": "supporting-backend + database call boundaries",
+    "modules": [
+      "messaging",
+      "notifications",
+      "reviews",
+      "learners",
+      "catalog",
+      "appeals"
+    ],
+    "previously_read_client_context": "Excluded from primary Backend + Database scope after user narrowed this stage; parked in limitations only.",
+    "mode": "Read-only source map. No runtime, Cloud or DB mutations.",
+    "authority": "Implementation source only. Google Docs specification not fetched by this worker."
+  },
+  "modules": [
+    {
+      "id": "domain:module:messaging",
+      "name": "MessagingModule",
+      "controllers": [
+        "MessagingController",
+        "InvitationLifecycleController"
+      ],
+      "services": [
+        "MessagingService"
+      ],
+      "endpoints": [
+        {
+          "id": "domain:endpoint:post:/conversations",
+          "method": "POST",
+          "path": "/api/conversations",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "IdentityVerificationGuard + global guards",
+          "service": "MessagingService.start",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L11-L18"
+        },
+        {
+          "id": "domain:endpoint:get:/conversations",
+          "method": "GET",
+          "path": "/api/conversations",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "MessagingService.list",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L25-L26"
+        },
+        {
+          "id": "domain:endpoint:get:/conversations/:id/messages",
+          "method": "GET",
+          "path": "/api/conversations/:id/messages",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "MessagingService.messages",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L27-L30"
+        },
+        {
+          "id": "domain:endpoint:post:/conversations/:id/messages",
+          "method": "POST",
+          "path": "/api/conversations/:id/messages",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "MessagingService.send",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L31-L34"
+        },
+        {
+          "id": "domain:endpoint:post:/conversations/:id/invitations",
+          "method": "POST",
+          "path": "/api/conversations/:id/invitations",
+          "roles": [
+            "tutor"
+          ],
+          "guard": "IdentityVerificationGuard + global guards",
+          "service": "MessagingService.invite",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L19-L24"
+        },
+        {
+          "id": "domain:endpoint:post:/commercial-offers/:id/reject",
+          "method": "POST",
+          "path": "/api/commercial-offers/:id/reject",
+          "roles": [
+            "learner"
+          ],
+          "guard": "IdentityVerificationGuard + global guards",
+          "service": "MessagingService.terminateInvitation",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+          "source_location": "L9-L17"
+        },
+        {
+          "id": "domain:endpoint:post:/commercial-offers/:id/cancel",
+          "method": "POST",
+          "path": "/api/commercial-offers/:id/cancel",
+          "roles": [
+            "tutor"
+          ],
+          "guard": "IdentityVerificationGuard + global guards",
+          "service": "MessagingService.terminateInvitation",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+          "source_location": "L20-L24"
+        }
+      ]
+    },
+    {
+      "id": "domain:module:notifications",
+      "name": "NotificationsModule",
+      "controllers": [
+        "NotificationsController"
+      ],
+      "services": [
+        "NotificationsService"
+      ],
+      "endpoints": [
+        {
+          "id": "domain:endpoint:get:/notifications",
+          "method": "GET",
+          "path": "/api/notifications",
+          "roles": [
+            "learner",
+            "tutor",
+            "admin"
+          ],
+          "guard": "global guards",
+          "service": "NotificationsService.listOwn",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/notifications/notifications.controller.ts",
+          "source_location": "L8-L17"
+        },
+        {
+          "id": "domain:endpoint:patch:/notifications/:id/read",
+          "method": "PATCH",
+          "path": "/api/notifications/:id/read",
+          "roles": [
+            "learner",
+            "tutor",
+            "admin"
+          ],
+          "guard": "global guards",
+          "service": "NotificationsService.markRead",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/notifications/notifications.controller.ts",
+          "source_location": "L19-L22"
+        }
+      ]
+    },
+    {
+      "id": "domain:module:reviews",
+      "name": "ReviewsModule",
+      "controllers": [
+        "ReviewsController"
+      ],
+      "services": [
+        "ReviewsService"
+      ],
+      "endpoints": [
+        {
+          "id": "domain:endpoint:get:/tutors/me/reviews",
+          "method": "GET",
+          "path": "/api/tutors/me/reviews",
+          "roles": [
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "ReviewsService.list",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/reviews/reviews.controller.ts",
+          "source_location": "L11-L12"
+        },
+        {
+          "id": "domain:endpoint:get:/tutors/:tutorId/reviews",
+          "method": "GET",
+          "path": "/api/tutors/:tutorId/reviews",
+          "roles": [
+            "learner"
+          ],
+          "guard": "IdentityVerificationGuard + global guards",
+          "service": "ReviewsService.list",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/reviews/reviews.controller.ts",
+          "source_location": "L13-L14"
+        },
+        {
+          "id": "domain:endpoint:post:/lessons/:lessonId/review",
+          "method": "POST",
+          "path": "/api/lessons/:lessonId/review",
+          "roles": [
+            "learner"
+          ],
+          "guard": "IdentityVerificationGuard + global guards",
+          "service": "ReviewsService.create",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/reviews/reviews.controller.ts",
+          "source_location": "L15-L18"
+        }
+      ]
+    },
+    {
+      "id": "domain:module:learners",
+      "name": "LearnersModule",
+      "controllers": [
+        "LearnersController",
+        "SavedTutorsController",
+        "SavedOfferingsController"
+      ],
+      "services": [
+        "LearnersService",
+        "SavedTutorsService",
+        "SavedOfferingsService"
+      ],
+      "endpoints": [
+        {
+          "id": "domain:endpoint:get:/learners/me/profile",
+          "method": "GET",
+          "path": "/api/learners/me/profile",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "LearnersService.getOwnProfile",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/learners/learners.controller.ts",
+          "source_location": "L9-L21"
+        },
+        {
+          "id": "domain:endpoint:patch:/learners/me/profile",
+          "method": "PATCH",
+          "path": "/api/learners/me/profile",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "LearnersService.updateOwnProfile",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/learners/learners.controller.ts",
+          "source_location": "L23-L30"
+        },
+        {
+          "id": "domain:endpoint:get:/users/me/saved-tutors",
+          "method": "GET",
+          "path": "/api/users/me/saved-tutors",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "SavedTutorsService.list",
+          "confidence": "EXTRACTED",
+          "note": "Deprecated legacy Tutor bookmark",
+          "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+          "source_location": "L14-L18"
+        },
+        {
+          "id": "domain:endpoint:put:/users/me/saved-tutors/:tutorId",
+          "method": "PUT",
+          "path": "/api/users/me/saved-tutors/:tutorId",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "SavedTutorsService.save",
+          "confidence": "EXTRACTED",
+          "note": "Deprecated legacy Tutor bookmark",
+          "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+          "source_location": "L20-L25"
+        },
+        {
+          "id": "domain:endpoint:delete:/users/me/saved-tutors/:tutorId",
+          "method": "DELETE",
+          "path": "/api/users/me/saved-tutors/:tutorId",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "SavedTutorsService.remove",
+          "confidence": "EXTRACTED",
+          "note": "Deprecated legacy Tutor bookmark",
+          "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+          "source_location": "L27-L32"
+        },
+        {
+          "id": "domain:endpoint:get:/users/me/saved-offerings",
+          "method": "GET",
+          "path": "/api/users/me/saved-offerings",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "SavedOfferingsService.list",
+          "confidence": "EXTRACTED",
+          "note": "Offering bookmark",
+          "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+          "source_location": "L13-L16"
+        },
+        {
+          "id": "domain:endpoint:put:/users/me/saved-offerings/:offeringId",
+          "method": "PUT",
+          "path": "/api/users/me/saved-offerings/:offeringId",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "SavedOfferingsService.save",
+          "confidence": "EXTRACTED",
+          "note": "Offering bookmark",
+          "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+          "source_location": "L18-L22"
+        },
+        {
+          "id": "domain:endpoint:delete:/users/me/saved-offerings/:offeringId",
+          "method": "DELETE",
+          "path": "/api/users/me/saved-offerings/:offeringId",
+          "roles": [
+            "learner"
+          ],
+          "guard": "global guards",
+          "service": "SavedOfferingsService.remove",
+          "confidence": "EXTRACTED",
+          "note": "Offering bookmark",
+          "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+          "source_location": "L24-L28"
+        }
+      ]
+    },
+    {
+      "id": "domain:module:catalog",
+      "name": "CatalogModule",
+      "controllers": [
+        "CatalogController"
+      ],
+      "services": [
+        "CatalogService"
+      ],
+      "endpoints": [
+        {
+          "id": "domain:endpoint:get:/catalog/disciplines",
+          "method": "GET",
+          "path": "/api/catalog/disciplines",
+          "roles": [],
+          "guard": "global guards",
+          "service": "CatalogService.getDisciplines",
+          "confidence": "EXTRACTED",
+          "note": "No local Roles/Public decorator; global auth admission still applies.",
+          "source_file": "apps/api/src/catalog/catalog.controller.ts",
+          "source_location": "L11-L14"
+        },
+        {
+          "id": "domain:endpoint:get:/catalog/education-levels",
+          "method": "GET",
+          "path": "/api/catalog/education-levels",
+          "roles": [],
+          "guard": "global guards",
+          "service": "CatalogService.getEducationLevels",
+          "confidence": "EXTRACTED",
+          "note": "No local Roles/Public decorator; global auth admission still applies.",
+          "source_file": "apps/api/src/catalog/catalog.controller.ts",
+          "source_location": "L15-L18"
+        },
+        {
+          "id": "domain:endpoint:get:/catalog/skill-levels",
+          "method": "GET",
+          "path": "/api/catalog/skill-levels",
+          "roles": [],
+          "guard": "global guards",
+          "service": "CatalogService.getSkillLevels",
+          "confidence": "EXTRACTED",
+          "note": "No local Roles/Public decorator; global auth admission still applies.",
+          "source_file": "apps/api/src/catalog/catalog.controller.ts",
+          "source_location": "L20-L23"
+        }
+      ]
+    },
+    {
+      "id": "domain:module:appeals",
+      "name": "AppealsModule",
+      "controllers": [
+        "AppealsController"
+      ],
+      "services": [
+        "AppealsService"
+      ],
+      "endpoints": [
+        {
+          "id": "domain:endpoint:get:/appeals/issues",
+          "method": "GET",
+          "path": "/api/appeals/issues",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "AppealsService.eligibleIssues",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L14-L15"
+        },
+        {
+          "id": "domain:endpoint:get:/appeals",
+          "method": "GET",
+          "path": "/api/appeals",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "AppealsService.list",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L16-L17"
+        },
+        {
+          "id": "domain:endpoint:get:/appeals/:id",
+          "method": "GET",
+          "path": "/api/appeals/:id",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "AppealsService.detail",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L18-L19"
+        },
+        {
+          "id": "domain:endpoint:post:/appeals",
+          "method": "POST",
+          "path": "/api/appeals",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "AppealsService.create",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L20-L21"
+        },
+        {
+          "id": "domain:endpoint:post:/appeals/:id/responses",
+          "method": "POST",
+          "path": "/api/appeals/:id/responses",
+          "roles": [
+            "learner",
+            "tutor"
+          ],
+          "guard": "global guards",
+          "service": "AppealsService.respond",
+          "confidence": "EXTRACTED",
+          "note": "",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L22-L25"
+        }
+      ]
+    }
+  ],
+  "files_read": [
+    {
+      "path": "apps/api/src/messaging/messaging.controller.ts",
+      "lines": [
+        [
+          1,
+          35
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/messaging/messaging.service.ts",
+      "lines": [
+        [
+          1,
+          184
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+      "lines": [
+        [
+          1,
+          26
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/messaging/message.dto.ts",
+      "lines": [
+        [
+          1,
+          21
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/messaging/conversation-query.dto.ts",
+      "lines": [
+        [
+          1,
+          15
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/messaging/messaging.module.ts",
+      "lines": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.controller.ts",
+      "lines": [
+        [
+          1,
+          23
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.service.ts",
+      "lines": [
+        [
+          1,
+          33
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/notifications/notifications-query.dto.ts",
+      "lines": [
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.module.ts",
+      "lines": [
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/reviews/reviews.controller.ts",
+      "lines": [
+        [
+          1,
+          19
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/reviews/reviews.service.ts",
+      "lines": [
+        [
+          1,
+          52
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/reviews/review.dto.ts",
+      "lines": [
+        [
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/reviews/reviews.module.ts",
+      "lines": [
+        [
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/learners.controller.ts",
+      "lines": [
+        [
+          1,
+          31
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/learners.service.ts",
+      "lines": [
+        [
+          1,
+          127
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/saved-tutors.controller.ts",
+      "lines": [
+        [
+          1,
+          33
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/saved-tutors.service.ts",
+      "lines": [
+        [
+          1,
+          64
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/saved-offerings.controller.ts",
+      "lines": [
+        [
+          1,
+          29
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/saved-offerings.service.ts",
+      "lines": [
+        [
+          1,
+          56
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/dto/update-learner-profile.dto.ts",
+      "lines": [
+        [
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/dto/saved-tutors-query.dto.ts",
+      "lines": [
+        [
+          1,
+          7
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/dto/saved-offerings-query.dto.ts",
+      "lines": [
+        [
+          1,
+          9
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/learners/learners.module.ts",
+      "lines": [
+        [
+          1,
+          16
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.controller.ts",
+      "lines": [
+        [
+          1,
+          24
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.service.ts",
+      "lines": [
+        [
+          1,
+          66
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/catalog/catalog.module.ts",
+      "lines": [
+        [
+          1,
+          12
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.controller.ts",
+      "lines": [
+        [
+          1,
+          26
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.service.ts",
+      "lines": [
+        [
+          1,
+          127
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/appeals/dto/create-appeal.dto.ts",
+      "lines": [
+        [
+          1,
+          12
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/appeals/dto/appeal-response.dto.ts",
+      "lines": [
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/appeals/dto/appeal-evidence.dto.ts",
+      "lines": [
+        [
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/appeals/appeals.module.ts",
+      "lines": [
+        [
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/common/active-actor.ts",
+      "lines": [
+        [
+          1,
+          15
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/common/read-api.ts",
+      "lines": [
+        [
+          1,
+          62
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/common/mutation-receipt.ts",
+      "lines": [
+        [
+          1,
+          41
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.policy.ts",
+      "lines": [
+        [
+          1,
+          45
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "lines": [
+        [
+          15,
+          44
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "lines": [
+        [
+          1,
+          60
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/auth/auth.module.ts",
+      "lines": [
+        [
+          64,
+          82
+        ]
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "domain:support:flow:api-wiring",
+      "title": "Mount supporting modules under /api and validate requests",
+      "actors": [
+        "API client",
+        "NestJS"
+      ],
+      "steps": [
+        {
+          "label": "AppModule imports all six supporting modules",
+          "source_file": "apps/api/src/app.module.ts",
+          "source_location": "L38-L54",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Prefix routes /api and apply whitelist/forbidNonWhitelisted/transform validation",
+          "source_file": "apps/api/src/main.ts",
+          "source_location": "L20-L38",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Global guard order: admission, authentication, CSRF, roles",
+          "source_file": "apps/api/src/auth/auth.module.ts",
+          "source_location": "L64-L79",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "HTTP -> global guards -> controller DTO -> service -> Prisma/RPC"
+      ],
+      "blocked_or_unknown": [
+        "Global auth internals and deployed configuration belong to auth mapping; no runtime route invocation."
+      ]
+    },
+    {
+      "id": "domain:support:flow:conversation-start",
+      "title": "Start or reuse a two-person tutoring conversation",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/conversations with operationId, counterpartyUserId and optional classId",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L11-L18",
+          "confidence": "EXTRACTED",
+          "note": "IdentityVerificationGuard; 10/minute throttle."
+        },
+        {
+          "label": "Lock verified opposite-role users in deterministic order; require approved tutor",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L23-L36",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "If class-bound require learner-owned approved open unexpired unselected class",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L39-L50",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Receipt-backed transaction reuses matching open two-participant context or creates conversation and participants",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L51-L70",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "none -> tutoring conversation + two active memberships",
+        "same open pair/context -> existing conversation"
+      ],
+      "blocked_or_unknown": [
+        "Only tutoring contexts supported here; support/admin chat is not exposed by these controllers."
+      ]
+    },
+    {
+      "id": "domain:support:flow:conversation-list",
+      "title": "List and search own tutoring conversations",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/conversations, optional id or q plus page/date filters",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L25-L26",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Membership-scoped search checks counterparty display name or undeleted text/custom_offer body",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L132-L142",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "active membership -> paged metadata"
+      ],
+      "blocked_or_unknown": [
+        "Selected fields have no participant display names, unread count or message preview; no message-read endpoint in this module."
+      ]
+    },
+    {
+      "id": "domain:support:flow:conversation-transcript",
+      "title": "Read own conversation transcript",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/conversations/:id/messages",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L27-L30",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "RepeatableRead checks active membership and selects undeleted text/custom_offer plus optional invitation/schedule snapshot",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L145-L155",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "member -> paged messages and optional invitation"
+      ],
+      "blocked_or_unknown": [
+        "Non-members receive NotFound; only text/custom_offer types included."
+      ]
+    },
+    {
+      "id": "domain:support:flow:message-send",
+      "title": "Send a text message",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/conversations/:id/messages",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L31-L34",
+          "confidence": "EXTRACTED",
+          "note": "30/minute throttle."
+        },
+        {
+          "label": "Require UUIDv4 operation and nonblank text <=4000",
+          "source_file": "apps/api/src/messaging/message.dto.ts",
+          "source_location": "L3-L6",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Lock active actor and own conversation; reject closed context; receipt-backed insert and last_message_at update",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L158-L182",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "open -> text row",
+        "same operation/payload -> saved response",
+        "closed -> conflict"
+      ],
+      "blocked_or_unknown": [
+        "No realtime/push delivery established by this REST module."
+      ]
+    },
+    {
+      "id": "domain:support:flow:invitation-send",
+      "title": "Tutor sends fixed invitation inside chat",
+      "actors": [
+        "tutor",
+        "learner"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/conversations/:id/invitations requires tutor and identity",
+          "source_file": "apps/api/src/messaging/messaging.controller.ts",
+          "source_location": "L19-L24",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Validate optional offering/slots/address and online or in_person format",
+          "source_file": "apps/api/src/messaging/message.dto.ts",
+          "source_location": "L14-L20",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Check two verified counterparties, approved tutor and open context; create custom_offer message",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L73-L97",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Delegate offer creation to ClassesService within same transaction and update conversation timestamp",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L98-L104",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "open conversation -> custom_offer message + commercial offer"
+      ],
+      "blocked_or_unknown": [
+        "Offering price/schedule, acceptance and escrow are delegated to ClassesService/classes mapping."
+      ]
+    },
+    {
+      "id": "domain:support:flow:invitation-terminate",
+      "title": "Decline or withdraw pending commercial invitation",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/commercial-offers/:id/reject learner; /cancel tutor; identity guard",
+          "source_file": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+          "source_location": "L9-L24",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Find actor-owned offer; lock participant users, tutor and offer",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L107-L121",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Persist declined for learner or withdrawn for tutor; repeat same target status succeeds",
+          "source_file": "apps/api/src/messaging/messaging.service.ts",
+          "source_location": "L122-L129",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "pending -> declined",
+        "pending -> withdrawn",
+        "same terminal state -> unchanged success",
+        "other nonpending -> conflict"
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:support:flow:notification-list-read",
+      "title": "Read own notifications and mark one read",
+      "actors": [
+        "learner",
+        "tutor",
+        "admin"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/notifications accepts all/read/unread filter",
+          "source_file": "apps/api/src/notifications/notifications.controller.ts",
+          "source_location": "L8-L17",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Select recipient-owned title/body/action_url/read_at with date/page filters",
+          "source_file": "apps/api/src/notifications/notifications.service.ts",
+          "source_location": "L23-L32",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "PATCH /api/notifications/:id/read",
+          "source_file": "apps/api/src/notifications/notifications.controller.ts",
+          "source_location": "L19-L22",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Lock active actor and update only own unread row; return own id/read_at or NotFound",
+          "source_file": "apps/api/src/notifications/notifications.service.ts",
+          "source_location": "L12-L20",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "read_at null -> timestamp",
+        "already read -> unchanged timestamp"
+      ],
+      "blocked_or_unknown": [
+        "No creation/delivery or bulk-mark API exposed here."
+      ]
+    },
+    {
+      "id": "domain:support:flow:review-list",
+      "title": "Read approved tutor reviews",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "Learner GET /tutors/:tutorId/reviews requires identity; tutor GET /tutors/me/reviews resolves own profile",
+          "source_file": "apps/api/src/reviews/reviews.controller.ts",
+          "source_location": "L11-L14",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Target tutor must be approved/active/verified; own lookup uses ownerId; both return approved learner_to_tutor only",
+          "source_file": "apps/api/src/reviews/reviews.service.ts",
+          "source_location": "L16-L23",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "discoverable tutor or own profile -> approved review page"
+      ],
+      "blocked_or_unknown": [
+        "Own route also filters approved reviews; moderation controls outside this module."
+      ]
+    },
+    {
+      "id": "domain:support:flow:review-create",
+      "title": "Review a completed lesson once",
+      "actors": [
+        "learner"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/lessons/:lessonId/review requires verified learner",
+          "source_file": "apps/api/src/reviews/reviews.controller.ts",
+          "source_location": "L15-L18",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Require UUIDv4, integer rating1..10 and optional nonblank comment <=2000",
+          "source_file": "apps/api/src/reviews/review.dto.ts",
+          "source_location": "L2-L5",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Lock verified learner, set actor context and call tnm_private.lock_review_lesson; require completed lesson",
+          "source_file": "apps/api/src/reviews/reviews.service.ts",
+          "source_location": "L25-L35",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Receipt-backed transaction rejects prior lesson+reviewer and inserts pending learner_to_tutor review",
+          "source_file": "apps/api/src/reviews/reviews.service.ts",
+          "source_location": "L36-L50",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "completed + no prior -> pending review",
+        "uncompleted / prior review -> conflict"
+      ],
+      "blocked_or_unknown": [
+        "RPC body/RLS/grants and live availability belong to Database mapping."
+      ]
+    },
+    {
+      "id": "domain:support:flow:learner-profile-read",
+      "title": "Read learner profile and default address",
+      "actors": [
+        "learner"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/learners/me/profile",
+          "source_file": "apps/api/src/learners/learners.controller.ts",
+          "source_location": "L9-L21",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Own learner selects contact/account_type and latest20 addresses; explicitly include default if omitted",
+          "source_file": "apps/api/src/learners/learners.service.ts",
+          "source_location": "L17-L43",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "own learner -> profile + bounded address list"
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:support:flow:learner-profile-update",
+      "title": "Update display name, account type or home address",
+      "actors": [
+        "learner",
+        "HERE"
+      ],
+      "steps": [
+        {
+          "label": "PATCH /api/learners/me/profile",
+          "source_file": "apps/api/src/learners/learners.controller.ts",
+          "source_location": "L23-L30",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Reject empty/invalid change; normalize displayName/NFKC address; preflight active learner then geocode address",
+          "source_file": "apps/api/src/learners/learners.service.ts",
+          "source_location": "L46-L73",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Lock active learner; update account_type; append address snapshot when changed/refreshed and update default pointer",
+          "source_file": "apps/api/src/learners/learners.service.ts",
+          "source_location": "L74-L123",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Return refreshed profile and resolved/unresolved geocodingStatus for address changes",
+          "source_file": "apps/api/src/learners/learners.service.ts",
+          "source_location": "L125-L125",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "active -> updated profile",
+        "changed address -> appended address + default pointer",
+        "unresolved geocode -> address may persist without coordinates"
+      ],
+      "blocked_or_unknown": [
+        "HERE provider/config not tested; route does not edit primary email/phone or legal identity."
+      ]
+    },
+    {
+      "id": "domain:support:flow:offering-bookmarks",
+      "title": "List, save or remove Offering bookmarks",
+      "actors": [
+        "learner"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/users/me/saved-offerings; PUT/DELETE /:offeringId",
+          "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+          "source_location": "L8-L28",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Optional unique comma-separated offeringIds max20 plus page/date filters",
+          "source_file": "apps/api/src/learners/dto/saved-offerings-query.dto.ts",
+          "source_location": "L5-L8",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "All operations lock active learner and call tnm_private.offering_bookmarks with action/id/window/limit+1",
+          "source_file": "apps/api/src/learners/saved-offerings.service.ts",
+          "source_location": "L19-L46",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Map DB permission/not-found/query errors; unexpected failure -> ServiceUnavailable",
+          "source_file": "apps/api/src/learners/saved-offerings.service.ts",
+          "source_location": "L47-L54",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "save/remove -> 204",
+        "list -> bookmark page"
+      ],
+      "blocked_or_unknown": [
+        "RPC backing tables/security and deployed capability are not verified by this worker."
+      ]
+    },
+    {
+      "id": "domain:support:flow:legacy-tutor-bookmarks",
+      "title": "Deprecated Tutor bookmarks remain supported",
+      "actors": [
+        "learner"
+      ],
+      "steps": [
+        {
+          "label": "Deprecated GET/PUT/DELETE /api/users/me/saved-tutors and /:tutorId",
+          "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+          "source_location": "L9-L32",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "List own bookmarks with approved active verified tutor, optional tutorIds filter",
+          "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+          "source_location": "L8-L28",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Save locks learner/tutor, rechecks discoverability and INSERT ON CONFLICT; removal scopes own row",
+          "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+          "source_location": "L31-L63",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "none -> saved_tutors row",
+        "already saved -> unchanged success",
+        "saved -> removed",
+        "restricted/hidden tutor -> omitted or NotFound"
+      ],
+      "blocked_or_unknown": [
+        "Legacy ids refer to Tutor; new bookmark ids refer to Offering."
+      ]
+    },
+    {
+      "id": "domain:support:flow:catalog-read",
+      "title": "Read active learning catalogs",
+      "actors": [
+        "authenticated API actor; no local Roles decorator"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/catalog/disciplines, education-levels, skill-levels",
+          "source_file": "apps/api/src/catalog/catalog.controller.ts",
+          "source_location": "L7-L24",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Select active rows with deterministic sort; expose discipline level_scheme/age flag, education hierarchy/selectability, skill levels",
+          "source_file": "apps/api/src/catalog/catalog.service.ts",
+          "source_location": "L11-L63",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "catalog tables -> active arrays"
+      ],
+      "blocked_or_unknown": [
+        "No writes/admin CRUD in CatalogController; no local Public marker, so do not infer anonymous access."
+      ]
+    },
+    {
+      "id": "domain:support:flow:appeal-eligible-list-detail",
+      "title": "Find eligible issues and read related appeals",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "GET /api/appeals/issues, /appeals, /appeals/:id",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L9-L19",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Serializable wrapper locks active actor and maps duplicate/capability errors",
+          "source_file": "apps/api/src/appeals/appeals.service.ts",
+          "source_location": "L52-L62",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Eligible issues target actor and lack pending/in_review appeal; list/detail allow appellant or issue reporter",
+          "source_file": "apps/api/src/appeals/appeals.service.ts",
+          "source_location": "L64-L87",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "target issue without open appeal -> eligible",
+        "appellant/reporter -> appeal + evidence/responses"
+      ],
+      "blocked_or_unknown": [
+        "Nonactive actor fails lockActiveActor; suspended-account separate access not defined here."
+      ]
+    },
+    {
+      "id": "domain:support:flow:appeal-create",
+      "title": "Create appeal with external evidence links",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/appeals requires operationId/issue/reason, content20..10000, truthful true,1..3 evidence links",
+          "source_file": "apps/api/src/appeals/dto/create-appeal.dto.ts",
+          "source_location": "L5-L11",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Validate HTTP(S) without credentials and nonempty descriptions",
+          "source_file": "apps/api/src/appeals/appeals.service.ts",
+          "source_location": "L36-L46",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Receipt-backed serializable transaction checks issue targets actor and inserts appeal + evidence",
+          "source_file": "apps/api/src/appeals/appeals.service.ts",
+          "source_location": "L89-L106",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "target issue -> appeal + evidence",
+        "database uniqueness conflict -> APPEAL_CONFLICT"
+      ],
+      "blocked_or_unknown": [
+        "Service does not set initial status; DB default owns it. No file-upload evidence route here."
+      ]
+    },
+    {
+      "id": "domain:support:flow:appeal-response",
+      "title": "Respond to open related appeal",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "POST /api/appeals/:id/responses",
+          "source_file": "apps/api/src/appeals/appeals.controller.ts",
+          "source_location": "L22-L25",
+          "confidence": "EXTRACTED",
+          "note": ""
+        },
+        {
+          "label": "Validate content/truthful/evidence; receipt-backed transaction requires pending/in_review and appellant/reporter relation; insert response/evidence",
+          "source_file": "apps/api/src/appeals/appeals.service.ts",
+          "source_location": "L108-L125",
+          "confidence": "EXTRACTED",
+          "note": ""
+        }
+      ],
+      "transitions": [
+        "pending/in_review -> response + linked evidence",
+        "closed/unrelated -> NotFound",
+        "duplicate DB constraint -> APPEAL_CONFLICT"
+      ],
+      "blocked_or_unknown": [
+        "Resolution/account/money penalties belong to admin modules; not applied here."
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "domain:endpoint:post:/conversations",
+      "to": "domain:service:MessagingService.start",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.controller.ts",
+      "source_location": "L11-L18"
+    },
+    {
+      "from": "domain:endpoint:get:/conversations",
+      "to": "domain:service:MessagingService.list",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.controller.ts",
+      "source_location": "L25-L26"
+    },
+    {
+      "from": "domain:endpoint:get:/conversations/:id/messages",
+      "to": "domain:service:MessagingService.messages",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.controller.ts",
+      "source_location": "L27-L30"
+    },
+    {
+      "from": "domain:endpoint:post:/conversations/:id/messages",
+      "to": "domain:service:MessagingService.send",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.controller.ts",
+      "source_location": "L31-L34"
+    },
+    {
+      "from": "domain:endpoint:post:/conversations/:id/invitations",
+      "to": "domain:service:MessagingService.invite",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.controller.ts",
+      "source_location": "L19-L24"
+    },
+    {
+      "from": "domain:endpoint:post:/commercial-offers/:id/reject",
+      "to": "domain:service:MessagingService.terminateInvitation",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+      "source_location": "L9-L17"
+    },
+    {
+      "from": "domain:endpoint:post:/commercial-offers/:id/cancel",
+      "to": "domain:service:MessagingService.terminateInvitation",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/invitation-lifecycle.controller.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "from": "domain:endpoint:get:/notifications",
+      "to": "domain:service:NotificationsService.listOwn",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/notifications/notifications.controller.ts",
+      "source_location": "L8-L17"
+    },
+    {
+      "from": "domain:endpoint:patch:/notifications/:id/read",
+      "to": "domain:service:NotificationsService.markRead",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/notifications/notifications.controller.ts",
+      "source_location": "L19-L22"
+    },
+    {
+      "from": "domain:endpoint:get:/tutors/me/reviews",
+      "to": "domain:service:ReviewsService.list",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.controller.ts",
+      "source_location": "L11-L12"
+    },
+    {
+      "from": "domain:endpoint:get:/tutors/:tutorId/reviews",
+      "to": "domain:service:ReviewsService.list",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.controller.ts",
+      "source_location": "L13-L14"
+    },
+    {
+      "from": "domain:endpoint:post:/lessons/:lessonId/review",
+      "to": "domain:service:ReviewsService.create",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.controller.ts",
+      "source_location": "L15-L18"
+    },
+    {
+      "from": "domain:endpoint:get:/learners/me/profile",
+      "to": "domain:service:LearnersService.getOwnProfile",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.controller.ts",
+      "source_location": "L9-L21"
+    },
+    {
+      "from": "domain:endpoint:patch:/learners/me/profile",
+      "to": "domain:service:LearnersService.updateOwnProfile",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.controller.ts",
+      "source_location": "L23-L30"
+    },
+    {
+      "from": "domain:endpoint:get:/users/me/saved-tutors",
+      "to": "domain:service:SavedTutorsService.list",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+      "source_location": "L14-L18"
+    },
+    {
+      "from": "domain:endpoint:put:/users/me/saved-tutors/:tutorId",
+      "to": "domain:service:SavedTutorsService.save",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+      "source_location": "L20-L25"
+    },
+    {
+      "from": "domain:endpoint:delete:/users/me/saved-tutors/:tutorId",
+      "to": "domain:service:SavedTutorsService.remove",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.controller.ts",
+      "source_location": "L27-L32"
+    },
+    {
+      "from": "domain:endpoint:get:/users/me/saved-offerings",
+      "to": "domain:service:SavedOfferingsService.list",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+      "source_location": "L13-L16"
+    },
+    {
+      "from": "domain:endpoint:put:/users/me/saved-offerings/:offeringId",
+      "to": "domain:service:SavedOfferingsService.save",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+      "source_location": "L18-L22"
+    },
+    {
+      "from": "domain:endpoint:delete:/users/me/saved-offerings/:offeringId",
+      "to": "domain:service:SavedOfferingsService.remove",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-offerings.controller.ts",
+      "source_location": "L24-L28"
+    },
+    {
+      "from": "domain:endpoint:get:/catalog/disciplines",
+      "to": "domain:service:CatalogService.getDisciplines",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.controller.ts",
+      "source_location": "L11-L14"
+    },
+    {
+      "from": "domain:endpoint:get:/catalog/education-levels",
+      "to": "domain:service:CatalogService.getEducationLevels",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.controller.ts",
+      "source_location": "L15-L18"
+    },
+    {
+      "from": "domain:endpoint:get:/catalog/skill-levels",
+      "to": "domain:service:CatalogService.getSkillLevels",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.controller.ts",
+      "source_location": "L20-L23"
+    },
+    {
+      "from": "domain:endpoint:get:/appeals/issues",
+      "to": "domain:service:AppealsService.eligibleIssues",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.controller.ts",
+      "source_location": "L14-L15"
+    },
+    {
+      "from": "domain:endpoint:get:/appeals",
+      "to": "domain:service:AppealsService.list",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.controller.ts",
+      "source_location": "L16-L17"
+    },
+    {
+      "from": "domain:endpoint:get:/appeals/:id",
+      "to": "domain:service:AppealsService.detail",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.controller.ts",
+      "source_location": "L18-L19"
+    },
+    {
+      "from": "domain:endpoint:post:/appeals",
+      "to": "domain:service:AppealsService.create",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.controller.ts",
+      "source_location": "L20-L21"
+    },
+    {
+      "from": "domain:endpoint:post:/appeals/:id/responses",
+      "to": "domain:service:AppealsService.respond",
+      "relation": "delegates_to",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.controller.ts",
+      "source_location": "L22-L25"
+    },
+    {
+      "from": "domain:service:MessagingService.invite",
+      "to": "domain:service:ClassesService.createOfferInTransaction",
+      "relation": "delegates_same_transaction",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L98-L100"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:module:classes",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.module.ts",
+      "source_location": "L4-L7"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:module:location",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.module.ts",
+      "source_location": "L9-L14"
+    },
+    {
+      "from": "domain:service:LearnersService.updateOwnProfile",
+      "to": "domain:provider:HERE.geocode",
+      "relation": "geocodes_before_transaction",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.service.ts",
+      "source_location": "L67-L74"
+    },
+    {
+      "from": "domain:service:SavedOfferingsService.command",
+      "to": "domain:dbfunction:tnm_private.offering_bookmarks",
+      "relation": "calls_rpc",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-offerings.service.ts",
+      "source_location": "L33-L46"
+    },
+    {
+      "from": "domain:service:ReviewsService.create",
+      "to": "domain:dbfunction:tnm_private.lock_review_lesson",
+      "relation": "calls_ownership_lock_rpc",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.service.ts",
+      "source_location": "L28-L34"
+    },
+    {
+      "from": "domain:helper:withMutationReceipt",
+      "to": "domain:table:public.core_api_mutation_receipts",
+      "relation": "locks_reads_writes_receipt",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/mutation-receipt.ts",
+      "source_location": "L24-L39"
+    },
+    {
+      "from": "domain:service:MessagingService.start",
+      "to": "domain:helper:withMutationReceipt",
+      "relation": "idempotency_kind:conversation_start",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L51-L69"
+    },
+    {
+      "from": "domain:service:MessagingService.invite",
+      "to": "domain:helper:withMutationReceipt",
+      "relation": "idempotency_kind:fixed_invitation",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L90-L103"
+    },
+    {
+      "from": "domain:service:MessagingService.send",
+      "to": "domain:helper:withMutationReceipt",
+      "relation": "idempotency_kind:chat_message",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L169-L181"
+    },
+    {
+      "from": "domain:service:ReviewsService.create",
+      "to": "domain:helper:withMutationReceipt",
+      "relation": "idempotency_kind:lesson_review",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.service.ts",
+      "source_location": "L36-L49"
+    },
+    {
+      "from": "domain:service:AppealsService.create",
+      "to": "domain:helper:withMutationReceipt",
+      "relation": "idempotency_kind:appeal_create",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L95-L106"
+    },
+    {
+      "from": "domain:service:AppealsService.respond",
+      "to": "domain:helper:withMutationReceipt",
+      "relation": "idempotency_kind:appeal_response",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L113-L125"
+    },
+    {
+      "from": "domain:module:common",
+      "to": "domain:table:public.users",
+      "relation": "locks active/verified roles and sets tnm.actor_user_id",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/active-actor.ts",
+      "source_location": "L6-L14"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.tutor_profiles",
+      "relation": "verify approved tutor and read profile identity",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L23-L36"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.class_posts",
+      "relation": "lock owned open approved class context",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L43-L48"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.conversations",
+      "relation": "read/create tutoring context and update last_message_at",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L54-L68"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.conversation_participants",
+      "relation": "membership authorization and insert participants",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L54-L67"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.messages",
+      "relation": "text/custom_offer transcript and insertion",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L145-L180"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.commercial_offers",
+      "relation": "invitation status transition and transcript snapshot",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L110-L127"
+    },
+    {
+      "from": "domain:module:messaging",
+      "to": "domain:table:public.offer_session_slots",
+      "relation": "invitation transcript schedule",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L13-L16"
+    },
+    {
+      "from": "domain:module:notifications",
+      "to": "domain:table:public.notifications",
+      "relation": "own recipient list and idempotent read timestamp",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/notifications/notifications.service.ts",
+      "source_location": "L12-L31"
+    },
+    {
+      "from": "domain:module:reviews",
+      "to": "domain:table:public.lesson_reviews",
+      "relation": "approved reads and pending learner review insert",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.service.ts",
+      "source_location": "L16-L46"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:table:public.learner_profiles",
+      "relation": "read/update account_type",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.service.ts",
+      "source_location": "L87-L91"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:table:public.user_addresses",
+      "relation": "read own addresses and append changed geocoded address",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.service.ts",
+      "source_location": "L95-L111"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:table:public.saved_tutors",
+      "relation": "legacy owned Tutor bookmarks",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L17-L57"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:table:public.tutor_subjects",
+      "relation": "legacy saved Tutor subject projection",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:table:public.subjects",
+      "relation": "legacy saved Tutor subject names",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "from": "domain:module:learners",
+      "to": "domain:table:public.tutor_formats",
+      "relation": "legacy saved Tutor format projection",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "from": "domain:module:catalog",
+      "to": "domain:table:public.disciplines",
+      "relation": "active discipline catalog",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.service.ts",
+      "source_location": "L11-L32"
+    },
+    {
+      "from": "domain:module:catalog",
+      "to": "domain:table:public.education_levels",
+      "relation": "active education hierarchy/selectability catalog",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.service.ts",
+      "source_location": "L34-L48"
+    },
+    {
+      "from": "domain:module:catalog",
+      "to": "domain:table:public.skill_levels",
+      "relation": "active skill catalog",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.service.ts",
+      "source_location": "L51-L63"
+    },
+    {
+      "from": "domain:module:appeals",
+      "to": "domain:table:public.issues",
+      "relation": "targeted eligibility and reporter access",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L64-L85"
+    },
+    {
+      "from": "domain:module:appeals",
+      "to": "domain:table:public.appeals",
+      "relation": "read/create actor or reporter-related appeals",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L72-L106"
+    },
+    {
+      "from": "domain:module:appeals",
+      "to": "domain:table:public.appeal_responses",
+      "relation": "append open appeal response",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L108-L124"
+    },
+    {
+      "from": "domain:module:appeals",
+      "to": "domain:table:public.appeal_evidence",
+      "relation": "external link evidence per appeal or response",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L98-L105"
+    },
+    {
+      "from": "domain:module:common",
+      "to": "domain:table:public.core_api_mutation_receipts",
+      "relation": "saved mutation responses in caller transaction",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/mutation-receipt.ts",
+      "source_location": "L24-L39"
+    }
+  ],
+  "screens": [],
+  "important_tables": [
+    {
+      "id": "domain:table:public.users",
+      "name": "public.users",
+      "usage": "locks active/verified roles and sets tnm.actor_user_id",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/active-actor.ts",
+      "source_location": "L6-L14"
+    },
+    {
+      "id": "domain:table:public.tutor_profiles",
+      "name": "public.tutor_profiles",
+      "usage": "verify approved tutor and read profile identity",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L23-L36"
+    },
+    {
+      "id": "domain:table:public.class_posts",
+      "name": "public.class_posts",
+      "usage": "lock owned open approved class context",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L43-L48"
+    },
+    {
+      "id": "domain:table:public.conversations",
+      "name": "public.conversations",
+      "usage": "read/create tutoring context and update last_message_at",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L54-L68"
+    },
+    {
+      "id": "domain:table:public.conversation_participants",
+      "name": "public.conversation_participants",
+      "usage": "membership authorization and insert participants",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L54-L67"
+    },
+    {
+      "id": "domain:table:public.messages",
+      "name": "public.messages",
+      "usage": "text/custom_offer transcript and insertion",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L145-L180"
+    },
+    {
+      "id": "domain:table:public.commercial_offers",
+      "name": "public.commercial_offers",
+      "usage": "invitation status transition and transcript snapshot",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L110-L127"
+    },
+    {
+      "id": "domain:table:public.offer_session_slots",
+      "name": "public.offer_session_slots",
+      "usage": "invitation transcript schedule",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L13-L16"
+    },
+    {
+      "id": "domain:table:public.notifications",
+      "name": "public.notifications",
+      "usage": "own recipient list and idempotent read timestamp",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/notifications/notifications.service.ts",
+      "source_location": "L12-L31"
+    },
+    {
+      "id": "domain:table:public.lesson_reviews",
+      "name": "public.lesson_reviews",
+      "usage": "approved reads and pending learner review insert",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.service.ts",
+      "source_location": "L16-L46"
+    },
+    {
+      "id": "domain:table:public.learner_profiles",
+      "name": "public.learner_profiles",
+      "usage": "read/update account_type",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.service.ts",
+      "source_location": "L87-L91"
+    },
+    {
+      "id": "domain:table:public.user_addresses",
+      "name": "public.user_addresses",
+      "usage": "read own addresses and append changed geocoded address",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.service.ts",
+      "source_location": "L95-L111"
+    },
+    {
+      "id": "domain:table:public.saved_tutors",
+      "name": "public.saved_tutors",
+      "usage": "legacy owned Tutor bookmarks",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L17-L57"
+    },
+    {
+      "id": "domain:table:public.tutor_subjects",
+      "name": "public.tutor_subjects",
+      "usage": "legacy saved Tutor subject projection",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "id": "domain:table:public.subjects",
+      "name": "public.subjects",
+      "usage": "legacy saved Tutor subject names",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "id": "domain:table:public.tutor_formats",
+      "name": "public.tutor_formats",
+      "usage": "legacy saved Tutor format projection",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-tutors.service.ts",
+      "source_location": "L20-L24"
+    },
+    {
+      "id": "domain:table:public.disciplines",
+      "name": "public.disciplines",
+      "usage": "active discipline catalog",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.service.ts",
+      "source_location": "L11-L32"
+    },
+    {
+      "id": "domain:table:public.education_levels",
+      "name": "public.education_levels",
+      "usage": "active education hierarchy/selectability catalog",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.service.ts",
+      "source_location": "L34-L48"
+    },
+    {
+      "id": "domain:table:public.skill_levels",
+      "name": "public.skill_levels",
+      "usage": "active skill catalog",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/catalog/catalog.service.ts",
+      "source_location": "L51-L63"
+    },
+    {
+      "id": "domain:table:public.issues",
+      "name": "public.issues",
+      "usage": "targeted eligibility and reporter access",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L64-L85"
+    },
+    {
+      "id": "domain:table:public.appeals",
+      "name": "public.appeals",
+      "usage": "read/create actor or reporter-related appeals",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L72-L106"
+    },
+    {
+      "id": "domain:table:public.appeal_responses",
+      "name": "public.appeal_responses",
+      "usage": "append open appeal response",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L108-L124"
+    },
+    {
+      "id": "domain:table:public.appeal_evidence",
+      "name": "public.appeal_evidence",
+      "usage": "external link evidence per appeal or response",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L98-L105"
+    },
+    {
+      "id": "domain:table:public.core_api_mutation_receipts",
+      "name": "public.core_api_mutation_receipts",
+      "usage": "saved mutation responses in caller transaction",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/mutation-receipt.ts",
+      "source_location": "L24-L39"
+    }
+  ],
+  "integration_boundaries": [
+    {
+      "id": "domain:boundary:global-auth",
+      "description": "Supporting controllers inherit global admission, auth, CSRF and roles guards; active/verified helper locks also assert account-scoped session.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth.module.ts",
+      "source_location": "L64-L79"
+    },
+    {
+      "id": "domain:boundary:pagination",
+      "description": "Page defaults1/20; max page10000 and limit50; asc/desc; ISO8601 zoned date window max366 days; limit+1 produces hasMore.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/read-api.ts",
+      "source_location": "L18-L61"
+    },
+    {
+      "id": "domain:boundary:receipts",
+      "description": "UUIDv4 actor-scoped operation; canonical payload hash and advisory transaction lock; replay kind/hash conflict protection; receipt/business writes share caller transaction.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/common/mutation-receipt.ts",
+      "source_location": "L17-L40"
+    },
+    {
+      "id": "domain:boundary:offering-bookmarks-rpc",
+      "description": "tnm_private.offering_bookmarks is required. Worker observed call only; function/table/security/live availability belong to Database mapping.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/saved-offerings.service.ts",
+      "source_location": "L33-L54"
+    },
+    {
+      "id": "domain:boundary:review-lock-rpc",
+      "description": "tnm_private.lock_review_lesson provides lesson lock/visibility boundary. Definition/RLS/grants belong to Database mapping.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reviews/reviews.service.ts",
+      "source_location": "L25-L46"
+    },
+    {
+      "id": "domain:boundary:classes-invitation",
+      "description": "Messaging creates invitation message and delegates commercial terms within same transaction to ClassesService.createOfferInTransaction.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/messaging/messaging.service.ts",
+      "source_location": "L90-L104"
+    },
+    {
+      "id": "domain:boundary:here-geocode",
+      "description": "Address update preflights actor before HERE geocoding then rechecks inside transaction; unresolved geocode may store address.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/learners/learners.service.ts",
+      "source_location": "L67-L125"
+    },
+    {
+      "id": "domain:boundary:appeal-evidence",
+      "description": "One to three external HTTP(S) links without credentials and with nonempty description. No file-upload route in this module.",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/appeals/appeals.service.ts",
+      "source_location": "L36-L46"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/messaging/messaging.service.ts",
+      "line": 140,
+      "description": "Conversation list selects ids/context/timestamps/closed_at only. No unread state, preview or participant names and no mark-message-read endpoint here.",
+      "verification": "Full messaging controller/service source; no runtime test."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/appeals/appeals.service.ts",
+      "line": 54,
+      "description": "All appeal routes require lockActiveActor, which rejects nonactive users. Suspended-account special appeal access is not implemented by these routes; this is a boundary, not a policy judgment.",
+      "verification": "AppealsService.run L52-L55 + common/active-actor.ts L6-L14; no business-spec comparison."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/learners/saved-tutors.controller.ts",
+      "line": 15,
+      "description": "Legacy Tutor bookmarks explicitly deprecated yet registered alongside Offering bookmarks. Distinct identifier/semantic targets must be retained.",
+      "verification": "Controller decorators + LearnersModule registration."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/catalog/catalog.controller.ts",
+      "line": 7,
+      "description": "Catalog exposes three reads and has no local Public or Roles decorator. Do not describe as anonymous without global admission policy evidence.",
+      "verification": "Full CatalogController + global guard registration."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/appeals/appeals.service.ts",
+      "line": 98,
+      "description": "Create does not explicitly set initial appeal status; database default determines it.",
+      "verification": "AppealsService.create only; no invented status policy."
+    }
+  ],
+  "limitations": [
+    "No source fixes, commit, deploy, DB/provider/network calls, migrations, E2E or tests. JSON shape and citation bounds checked only.",
+    "Google Docs business spec was not fetched/read by this worker; map describes implementation rather than requirements compliance.",
+    "Table declarations, RLS/grants/triggers and RPC definitions are delegated to parent Database mapping. Names here derive from service reads/writes; live/local/Cloud deployment state is unknown.",
+    "Frontend/mobile context was read before scope steering and excluded from main Backend + Database graph. screens intentionally empty; no client parity claim.",
+    "Parked client context: API defaults API, explicit DEMO contexts stay separate. Mobile is TutorNearMe Verify auth/account-security/eKYC rather than full Web marketplace; no device/provider proof.",
+    "Parked frontend observations for later stage: API chat unread filter disabled; UI rejects in-person class invitations. Learner dashboard bookmark loading and SuperAdmin direct settings/logs content show possible empty/no-op API gaps; these are excluded from backend findings.",
+    "Prior client files were inspected selectively; truncated initial search/read output does not establish full frontend coverage. Backend support modules and DTOs were read fully."
+  ]
+}

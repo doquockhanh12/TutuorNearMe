@@ -1,0 +1,1697 @@
+{
+  "scope": {
+    "domain": "booking-finance",
+    "purpose": "Current-source understanding map; not a business specification, runtime audit or OCR native output.",
+    "roots": [
+      "apps/api/src/classes",
+      "apps/api/src/requests",
+      "apps/api/src/offerings",
+      "apps/api/src/scheduling",
+      "apps/api/src/payments",
+      "apps/api/src/wallet",
+      "apps/api/src/lessons",
+      "selected Prisma models and migration definitions"
+    ],
+    "evidence_level": "STATIC_SOURCE",
+    "network_or_database_access": false
+  },
+  "modules": [
+    {
+      "id": "domain:classes",
+      "paths": [
+        "apps/api/src/classes",
+        "apps/api/src/offerings"
+      ],
+      "responsibility": "Creator-priced learner listings and tutor offerings; direct requests, class applications, commercial chat offers; transaction/idempotency and match finalization."
+    },
+    {
+      "id": "domain:requests",
+      "paths": [
+        "apps/api/src/requests"
+      ],
+      "responsibility": "Participant-owned request reads and derived completion/funding summaries."
+    },
+    {
+      "id": "domain:scheduling",
+      "paths": [
+        "apps/api/src/scheduling"
+      ],
+      "responsibility": "Four-week recurrence expansion, persisted one-second tutor microbatches, bounded exact subset solver and HERE timed routing."
+    },
+    {
+      "id": "domain:payments",
+      "paths": [
+        "apps/api/src/payments"
+      ],
+      "responsibility": "Designated Staging sandbox commands/events, loopback provider processing, expiry and settlement workers."
+    },
+    {
+      "id": "domain:wallet",
+      "paths": [
+        "apps/api/src/wallet"
+      ],
+      "responsibility": "Posted-ledger balances/history; isolated sandbox held/pending attribution and confirmed earnings."
+    },
+    {
+      "id": "domain:lessons",
+      "paths": [
+        "apps/api/src/lessons"
+      ],
+      "responsibility": "Owned lesson reads/private tutor notes; attendance capture, completion evidence, learner review, financial disputes, admin adjudication, class evaluation and rank projection."
+    }
+  ],
+  "files_read": [
+    {
+      "path": "apps/api/src/classes/classes.service.ts",
+      "lines": [
+        [
+          1,
+          230
+        ],
+        [
+          239,
+          857
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/classes/classes-read.service.ts",
+      "lines": [
+        [
+          1,
+          137
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/classes/classes.controller.ts",
+      "lines": [
+        [
+          1,
+          89
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/classes/class-management.controller.ts",
+      "lines": [
+        [
+          1,
+          69
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/classes/learner-class-cancellation.service.ts",
+      "lines": [
+        [
+          1,
+          101
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/offerings/offerings.controller.ts",
+      "lines": [
+        [
+          1,
+          28
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/requests/requests.service.ts",
+      "lines": [
+        [
+          26,
+          86
+        ]
+      ],
+      "read_kind": "symbol_search_only"
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.ts",
+      "lines": [
+        [
+          55,
+          192
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling.service.ts",
+      "lines": [
+        [
+          45,
+          154
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/scheduling/scheduling-routing.service.ts",
+      "lines": [
+        [
+          1,
+          48
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/payments/payments.service.ts",
+      "lines": [
+        [
+          1,
+          205
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/payments/payments.controller.ts",
+      "lines": [
+        [
+          1,
+          61
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/payments/sandbox-provider.ts",
+      "lines": [
+        [
+          1,
+          30
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.service.ts",
+      "lines": [
+        [
+          1,
+          112
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/lessons/lessons.service.ts",
+      "lines": [
+        [
+          1,
+          142
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/lessons/lessons.controller.ts",
+      "lines": [
+        [
+          1,
+          47
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/lessons/completion.service.ts",
+      "lines": [
+        [
+          1,
+          197
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/lessons/completion.controller.ts",
+      "lines": [
+        [
+          1,
+          53
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-capture.service.ts",
+      "lines": [
+        [
+          62,
+          123
+        ]
+      ],
+      "read_kind": "symbol_search_only"
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.service.ts",
+      "lines": [
+        [
+          1,
+          68
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.controller.ts",
+      "lines": [
+        [
+          14,
+          84
+        ]
+      ],
+      "read_kind": "symbol_search_only"
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "lines": [
+        [
+          793,
+          821
+        ],
+        [
+          876,
+          993
+        ],
+        [
+          1163,
+          1178
+        ],
+        [
+          1273,
+          1316
+        ],
+        [
+          1424,
+          1484
+        ],
+        [
+          2046,
+          2095
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+      "lines": [
+        [
+          1,
+          194
+        ],
+        [
+          231,
+          301
+        ],
+        [
+          402,
+          426
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261018144152_fix_tuition_allocation_record_shadowing.sql",
+      "lines": [
+        [
+          1,
+          35
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+      "lines": [
+        [
+          82,
+          242
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "lines": [
+        [
+          75,
+          95
+        ],
+        [
+          100,
+          221
+        ],
+        [
+          224,
+          290
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261020174739_v3_completion_dispute_window.sql",
+      "lines": [
+        [
+          36,
+          64
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261020214738_api_spec_contract_alignment.sql",
+      "lines": [
+        [
+          126,
+          176
+        ],
+        [
+          192,
+          241
+        ],
+        [
+          285,
+          300
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261020175141_scheduling_v3_microbatches.sql",
+      "lines": [
+        [
+          38,
+          130
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "lines": [
+        [
+          84,
+          134
+        ],
+        [
+          168,
+          206
+        ],
+        [
+          224,
+          265
+        ],
+        [
+          275,
+          365
+        ],
+        [
+          377,
+          504
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+      "lines": [
+        [
+          54,
+          213
+        ],
+        [
+          236,
+          271
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261022032146_tutor_rank_four_week_projection.sql",
+      "lines": [
+        [
+          35,
+          213
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+      "lines": [
+        [
+          1,
+          126
+        ],
+        [
+          172,
+          243
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261026161848_payos_receipt_retry_fairness.sql",
+      "lines": [
+        [
+          1,
+          63
+        ]
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "lines": [
+        [
+          1,
+          76
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/payments/payments.module.ts",
+      "lines": [
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "lines": [
+        [
+          27,
+          27
+        ],
+        [
+          46,
+          46
+        ]
+      ],
+      "read_kind": "registration_symbol_search"
+    }
+  ],
+  "flows": [
+    {
+      "id": "domain:booking:catalog",
+      "title": "Creator-owned class and offering contracts",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "Create tutor offering as draft, optionally publish",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L269-L289",
+          "confidence": "EXTRACTED",
+          "note": "Canonical listing price is stored separately; own weekly proposals required for active offering. Draft creation uses active tutor ownership; publish requires verified approved tutor."
+        },
+        {
+          "label": "Edit draft / publish / archive offering",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L329-L387",
+          "confidence": "EXTRACTED",
+          "note": "Only draft content editable; active tuition/contract treated immutable. Publish validates discipline, levels, duration, formats, own schedule and price. Archive is owner-scoped at L730-L738."
+        },
+        {
+          "label": "Create learner class",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L391-L413",
+          "confidence": "EXTRACTED",
+          "note": "Fixed fee, negotiation=false, at most one education level, owned address for in-person, required independent weekly schedule and four-week proposals."
+        },
+        {
+          "label": "Discover learner classes",
+          "source_file": "apps/api/src/classes/classes-read.service.ts",
+          "source_location": "L29-L94",
+          "confidence": "EXTRACTED",
+          "note": "Learners read owned rows; tutors see approved open unexpired priced listings. Responses remove address_id and learner_id; distance work delegated to marketplace service."
+        }
+      ],
+      "transitions": [
+        "offering: draft -> active -> archived",
+        "class listing: open/pending moderation -> approved discovery; later matched or cancelled"
+      ],
+      "blocked_or_unknown": [
+        "Moderation processing belongs to another domain; source map does not assert live moderation status."
+      ]
+    },
+    {
+      "id": "domain:booking:schedule-proposal",
+      "title": "Weekly proposals expand into four future occurrences",
+      "actors": [
+        "server"
+      ],
+      "steps": [
+        {
+          "label": "Validate timezone and weekly slots",
+          "source_file": "apps/api/src/scheduling/scheduling.ts",
+          "source_location": "L57-L79",
+          "confidence": "EXTRACTED",
+          "note": "Use server clock, valid IANA timezone and weekday/time/duration; next occurrence strictly in future; four instances each seven days apart; reject overlap."
+        },
+        {
+          "label": "Choose offering proposals by owned proposal IDs",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L255-L266",
+          "confidence": "EXTRACTED",
+          "note": "Direct request selects independent offering weekly proposal IDs; class application uses independent learner class weekly schedule. Neither is already a confirmed lesson."
+        },
+        {
+          "label": "Snapshot request sessions",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L450-L462",
+          "confidence": "EXTRACTED",
+          "note": "Chosen proposals become request_schedule_slots; later confirmation creates confirmed_schedule_slots and lessons."
+        }
+      ],
+      "transitions": [
+        "weekly proposal -> four-week request slots -> scheduling candidate -> confirmed slots/lessons"
+      ],
+      "blocked_or_unknown": [
+        "Class weekly proposals are expanded again at acceptance; do not equate historic class_post_schedule_slots timestamps with confirmed lesson dates."
+      ]
+    },
+    {
+      "id": "domain:booking:direct",
+      "title": "Direct learner request and tutor acceptance",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "Learner creates request",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L441-L466",
+          "confidence": "EXTRACTED",
+          "note": "Requires active offering, supported format, owned in-person address, canonical creator price, approved verified tutor and new-class admission; stores source_type=direct. Creation never debits wallet."
+        },
+        {
+          "label": "Learner explicitly funds pending request",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L469-L482",
+          "confidence": "EXTRACTED",
+          "note": "Owned pending direct request only, UUID operation receipt, participant locks, reserve_request_tuition."
+        },
+        {
+          "label": "Tutor accepts existing funded request",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L537-L546",
+          "confidence": "EXTRACTED",
+          "note": "Only matching tutor may accept a direct request. Acceptance enqueues; tutor never authorizes a learner debit."
+        },
+        {
+          "label": "Validate and enqueue",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L786-L808",
+          "confidence": "EXTRACTED",
+          "note": "Revalidate exact creator price, one format, address, active offering and future proposed slots; verify full existing tuition reservation before scheduling."
+        }
+      ],
+      "transitions": [
+        "direct: pending/unfunded -> pending/reserved -> batch queued -> accepted/bound OR schedule_conflict/refunded",
+        "pending -> learner cancelled OR tutor rejected"
+      ],
+      "blocked_or_unknown": [
+        "Scheduling receipt/read endpoint exists for learner/tutor controller roles, but SQL candidate-status currently requires actor_id equal enqueue actor. Counterparty visibility is not assumed."
+      ]
+    },
+    {
+      "id": "domain:booking:application",
+      "title": "Tutor applies to learner class; learner selects and funds",
+      "actors": [
+        "tutor",
+        "learner"
+      ],
+      "steps": [
+        {
+          "label": "Submit application",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L416-L438",
+          "confidence": "EXTRACTED",
+          "note": "Approved open unexpired class, eligible tutor and matching published expertise; creator tuition copied and current platform_fee_bps snapshotted. classAvailability only validates proposal existence and returns []."
+        },
+        {
+          "label": "Learner accepts with explicit paymentConsent=true",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L485-L522",
+          "confidence": "EXTRACTED",
+          "note": "Locks participants, class and application; rejects already selected/unavailable/stale price; marks selected application in same transaction."
+        },
+        {
+          "label": "Create pending class_application request, reserve full tuition, enqueue",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L523-L534",
+          "confidence": "EXTRACTED",
+          "note": "Copies class contract and four-week slots; any failure rolls back selection, request and funding together. Existing pending request replays enqueue; accepted path verifies funding."
+        }
+      ],
+      "transitions": [
+        "application: submitted -> selected -> request pending -> accepted OR schedule_conflict",
+        "submitted -> rejected by learner OR withdrawn by tutor",
+        "class: open -> matched on batch winner; loser clears selected_application_id"
+      ],
+      "blocked_or_unknown": [
+        "No immediate booking is implied by learner selecting application."
+      ]
+    },
+    {
+      "id": "domain:booking:chat-offer",
+      "title": "Commercial offer derived from tutoring chat",
+      "actors": [
+        "tutor",
+        "learner",
+        "chat"
+      ],
+      "steps": [
+        {
+          "label": "Bind offer to tutor-owned custom_offer message",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L553-L577",
+          "confidence": "EXTRACTED",
+          "note": "Nondeleted message in open two-person tutoring conversation with exactly learner+tutor; locks and rereads conversation/participants. Optional class must belong to learner and remain available."
+        },
+        {
+          "label": "Preserve creator contract",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L578-L602",
+          "confidence": "EXTRACTED",
+          "note": "Requires learner class or active tutor offering, canonical price; learner-class invitations preserve exact format/address/schedule. Stores independent offer_session_slots."
+        },
+        {
+          "label": "Learner accepts with funding consent",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L605-L655",
+          "confidence": "EXTRACTED",
+          "note": "Revalidates participant, source status, expiry, price, format, expertise and future exact slot count; marks offer accepted then inserts source_type=chat_offer pending request, reserves tuition and enqueues atomically."
+        }
+      ],
+      "transitions": [
+        "commercial offer: pending -> accepted source; matching request: pending -> accepted OR schedule_conflict"
+      ],
+      "blocked_or_unknown": [
+        "Offer source acceptance precedes asynchronous scheduling outcome; UI must use request/batch result to represent booking."
+      ]
+    },
+    {
+      "id": "domain:finance:tuition-reservation",
+      "title": "Pre-match full-tuition ledger hold",
+      "actors": [
+        "learner",
+        "database"
+      ],
+      "steps": [
+        {
+          "label": "Authorize learner and exact full request contract",
+          "source_file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+          "source_location": "L131-L162",
+          "confidence": "EXTRACTED",
+          "note": "Sandbox-authorized active verified participants; learner actor only, pending request, canonical VND fee 1..50,000,000, all proposed future slots, no existing lessons/confirmed slots. Total uses numeric range check."
+        },
+        {
+          "label": "Post hold once",
+          "source_file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+          "source_location": "L163-L174",
+          "confidence": "EXTRACTED",
+          "note": "Transfer amount=fee*session_count from user_available to platform escrow_liability; persist immutable participant/price/slot snapshots and expiry=min starts_at."
+        },
+        {
+          "label": "Validate reservation from ledger and snapshots",
+          "source_file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+          "source_location": "L78-L99",
+          "confidence": "EXTRACTED",
+          "note": "Reservation validity checks posted escrow_hold, exactly two signed entries, matching source price, full slot snapshot and count; status alone insufficient."
+        },
+        {
+          "label": "Bind existing hold to every lesson without debit",
+          "source_file": "supabase/migrations/20261018144152_fix_tuition_allocation_record_shadowing.sql",
+          "source_location": "L2-L35",
+          "confidence": "EXTRACTED",
+          "note": "Requires exact full lesson/confirmed slot set; creates one held sandbox escrow and allocation per lesson, sums to original hold, marks reservation bound."
+        }
+      ],
+      "transitions": [
+        "funding: absent -> reserved -> bound",
+        "reserved -> refunded OR expired"
+      ],
+      "blocked_or_unknown": [
+        "These primitives explicitly require sandbox readiness. Production funding support is not established by this map."
+      ]
+    },
+    {
+      "id": "domain:finance:reservation-terminal",
+      "title": "Cancellation, conflict and expiry release only unbound holds",
+      "actors": [
+        "learner",
+        "tutor",
+        "worker",
+        "database"
+      ],
+      "steps": [
+        {
+          "label": "Decline a pending direct request",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L670-L687",
+          "confidence": "EXTRACTED",
+          "note": "Learner cancels or tutor rejects; pending-only, owner checked, repeat terminal/schedule_conflict returns existing state. DB terminal trigger is relied upon for release."
+        },
+        {
+          "label": "Release reservation",
+          "source_file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+          "source_location": "L231-L257",
+          "confidence": "EXTRACTED",
+          "note": "Only reserved hold, no lessons/confirmed slots/allocations; terminal cancelled/rejected/schedule_conflict or expired pending. Refund posts escrow_liability -> learner user_available and marks refunded/expired."
+        },
+        {
+          "label": "Expire durable reservations in worker",
+          "source_file": "apps/api/src/payments/payments.service.ts",
+          "source_location": "L163-L193",
+          "confidence": "EXTRACTED",
+          "note": "Enabled sandbox has independent 60-second expiry timer calling expire_request_tuitions(100); failures retain durable rows for retry."
+        },
+        {
+          "label": "Cancel bare learner listing",
+          "source_file": "apps/api/src/classes/learner-class-cancellation.service.ts",
+          "source_location": "L32-L99",
+          "confidence": "EXTRACTED",
+          "note": "Owned unmatched open listing only; linked request/selected application/active invitation/escrow blocks bare cancellation; expires submitted applications and soft-cancels listing."
+        }
+      ],
+      "transitions": [
+        "pending direct -> cancelled/rejected",
+        "batch loser -> schedule_conflict",
+        "reserved with first session reached -> expired funding; request status is not inferred to change by expiry"
+      ],
+      "blocked_or_unknown": [
+        "Bound lesson escrow cancellation policy is separate; generic hold/refund endpoints cannot bypass request tuition allocation restrictions."
+      ]
+    },
+    {
+      "id": "domain:scheduling:batch",
+      "title": "Persisted microbatch optimization and atomic commitment",
+      "actors": [
+        "acceptance actor",
+        "scheduling worker",
+        "HERE"
+      ],
+      "steps": [
+        {
+          "label": "Join fixed per-tutor one-second admission window",
+          "source_file": "supabase/migrations/20261020175141_scheduling_v3_microbatches.sql",
+          "source_location": "L38-L72",
+          "confidence": "EXTRACTED",
+          "note": "Actor binding: tutor accepts direct; learner accepts class_application/chat_offer. Reuses same actor+operation request admission only, requires full reservation and future proposals; tutor-row lock serializes admissions."
+        },
+        {
+          "label": "Claim tutor batches in order with lease",
+          "source_file": "supabase/migrations/20261020175141_scheduling_v3_microbatches.sql",
+          "source_location": "L84-L114",
+          "confidence": "EXTRACTED",
+          "note": "SKIP LOCKED; 30s lease, max 3 attempts; no older queued/processing batch may be bypassed."
+        },
+        {
+          "label": "Prepare eligible candidate snapshot and expected net objective",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L45-L113",
+          "confidence": "EXTRACTED",
+          "note": "Exclude nonpending/unfunded/invalid contract or nonfuture slots; objective per lesson fee-floor(fee*bps/10000), application fee snapshot otherwise current config. Include tutor/learner commitments and physical locations."
+        },
+        {
+          "label": "Solve exact bounded subset",
+          "source_file": "apps/api/src/scheduling/scheduling.ts",
+          "source_location": "L114-L192",
+          "confidence": "EXTRACTED",
+          "note": "Maximize sum expected tutor net for whole request session sets; reject tutor/learner overlaps and inserted-route infeasibility; stable ID tie-break. Default 1s, 1m nodes, 32 candidates, 4096 sessions; interrupted proof throws, no partial incumbent."
+        },
+        {
+          "label": "Prepare trusted time-aware routes",
+          "source_file": "apps/api/src/scheduling/scheduling-routing.service.ts",
+          "source_location": "L15-L47",
+          "confidence": "EXTRACTED",
+          "note": "HERE timed matrix, owned fresh coordinates and validated mode/buffer; local route cache, max 16 calls and 18s route budget; missing data fails closed."
+        },
+        {
+          "label": "Commit only unchanged authoritative snapshot",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L116-L137",
+          "confidence": "EXTRACTED",
+          "note": "Lock participants and lease; hash snapshot rechecked. Winners confirm; losers schedule_conflict, selected application cleared. SchedulingService Serializable transaction also completes batch; retry on error."
+        },
+        {
+          "label": "Create all confirmed slots and lessons then bind",
+          "source_file": "apps/api/src/classes/classes.service.ts",
+          "source_location": "L814-L856",
+          "confidence": "EXTRACTED",
+          "note": "Every future proposed slot creates immutable confirmed slot and price/address/level lesson snapshot, existing full hold allocated; request status accepted last. Same transaction rolls back partial commitment."
+        }
+      ],
+      "transitions": [
+        "batch: queued -> processing -> completed OR retry/failed",
+        "request winner: pending -> accepted",
+        "request loser: pending -> schedule_conflict"
+      ],
+      "blocked_or_unknown": [
+        "Solver provenOptimal is an algorithm result for bounded prepared input, not proof of real-world optimal travel or deployed correctness."
+      ]
+    },
+    {
+      "id": "domain:finance:provider",
+      "title": "Sandbox deposits, signed provider events and payouts",
+      "actors": [
+        "learner",
+        "tutor",
+        "sandbox callback worker"
+      ],
+      "steps": [
+        {
+          "label": "Enable only designated nonproduction Staging backend",
+          "source_file": "apps/api/src/payments/sandbox-provider.ts",
+          "source_location": "L5-L19",
+          "confidence": "EXTRACTED",
+          "note": "Exact Staging auth origin, tnm_backend.<project> pooler identity, postgres database; rejects production and DB query overrides. Provider HMAC key derives from CSRF key."
+        },
+        {
+          "label": "Create sandbox deposit or payout command",
+          "source_file": "apps/api/src/payments/payments.service.ts",
+          "source_location": "L71-L82",
+          "confidence": "EXTRACTED",
+          "note": "Actor-bound transaction, active actor, mutation receipt and SQL authorize. Direct settle command is forbidden."
+        },
+        {
+          "label": "Post double-entry sandbox movements",
+          "source_file": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+          "source_location": "L82-L103",
+          "confidence": "EXTRACTED",
+          "note": "Active VND accounts locked in ID order; user_available insufficient funds rejected; immutable idempotency key, signed paired entries and posted ledger transaction tagged TEST MONEY."
+        },
+        {
+          "label": "Provider delivery uses signed loopback HTTP",
+          "source_file": "apps/api/src/payments/payments.service.ts",
+          "source_location": "L137-L173",
+          "confidence": "EXTRACTED",
+          "note": "Deposit/payout process sends synthetic succeeded event to local /api/payments/webhooks/provider; optional auto-process every 2.5s. Raw-body HMAC checks timestamp <=5min and max16KB."
+        },
+        {
+          "label": "Apply provider event once",
+          "source_file": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+          "source_location": "L192-L230",
+          "confidence": "EXTRACTED",
+          "note": "Validate operation kind, amount/currency/outcome, persist event ID+payload hash; duplicate consistent event acknowledged, conflicting duplicate rejected. Deposit success credits available; payout success consumes held pending, failure reverses."
+        },
+        {
+          "label": "Reserve confirmed earning lots for payout",
+          "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+          "source_location": "L224-L267",
+          "confidence": "EXTRACTED",
+          "note": "Only withdrawable confirmed teaching earnings; oldest lots allocated to pending payout. Pending/paid allocations consume lots; provider validates attribution before finalizing."
+        }
+      ],
+      "transitions": [
+        "deposit: pending -> succeeded/failed -> optional refund",
+        "payout: pending/held -> paid OR failed/reversed OR cancelled"
+      ],
+      "blocked_or_unknown": [
+        "No payOS symbol found in apps/api/src current source search; no real payment/provider or bank payout verified. Legacy public payment_intents/payout_requests schema is not evidence that these controllers use payOS."
+      ]
+    },
+    {
+      "id": "domain:finance:wallet-read",
+      "title": "Posted ledger wallet, distinct lesson income and confirmed earnings",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "label": "Read wallet snapshot",
+          "source_file": "apps/api/src/wallet/wallet.service.ts",
+          "source_location": "L25-L43",
+          "confidence": "EXTRACTED",
+          "note": "RepeatableRead returns owned user_available from posted-ledger balance view. Empty account remains empty. Sandbox held/pending attribution optional, otherwise null/unattributable."
+        },
+        {
+          "label": "Read own posted transaction history",
+          "source_file": "apps/api/src/wallet/wallet.service.ts",
+          "source_location": "L46-L78",
+          "confidence": "EXTRACTED",
+          "note": "Filter owned account posted movements; aggregate before pagination and serialize integer money as text."
+        },
+        {
+          "label": "Read confirmed earning lots and history",
+          "source_file": "apps/api/src/payments/payments.service.ts",
+          "source_location": "L110-L136",
+          "confidence": "EXTRACTED",
+          "note": "Sandbox summary includes reserved request held amounts, held/disputed lesson escrows and tutor_earnings; earnings history uses separate SQL primitive."
+        },
+        {
+          "label": "Lesson statistics differ from settled earnings",
+          "source_file": "apps/api/src/lessons/lessons.service.ts",
+          "source_location": "L106-L135",
+          "confidence": "EXTRACTED",
+          "note": "Lesson income summary sums completed lesson fee snapshots, while wallet summary uses posted settlement movements and tutor earnings lots."
+        }
+      ],
+      "transitions": [
+        "posted ledger -> available wallet balance",
+        "settled confirmed lesson -> tutor earning lot -> withdrawable/payout-allocated"
+      ],
+      "blocked_or_unknown": [
+        "Do not label completed-lesson fee aggregates as actually posted/withdrawable earnings."
+      ]
+    },
+    {
+      "id": "domain:lessons:attendance",
+      "title": "In-person attendance capture and evidence provenance",
+      "actors": [
+        "tutor",
+        "private Storage",
+        "admin"
+      ],
+      "steps": [
+        {
+          "label": "Start owned funded capture with nonce",
+          "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+          "source_location": "L87-L136",
+          "confidence": "EXTRACTED",
+          "note": "Active tutor participant, eligible in_person lesson, coordinates, held funding; check_out only after scheduled end and existing nonrejected check_in. Capture state/nonce/operation and uniqueness enforce replay boundaries."
+        },
+        {
+          "label": "Record bounded GPS attempts",
+          "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+          "source_location": "L137-L159",
+          "confidence": "EXTRACTED",
+          "note": "Up to 3 attempts; permission_denied rejected. Geofence requires accuracy<=20m, distance<=50m, distance+accuracy<=50m. Third failed GPS permits readiness with review flags."
+        },
+        {
+          "label": "Freeze distinct original image, prepare processing lease",
+          "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+          "source_location": "L160-L188",
+          "confidence": "EXTRACTED",
+          "note": "Original byte/pixel hashes and size, no reused same-lesson image; stored original ETag plus GPS readiness required. Server recorded_at and anomaly flags immutable across retry; 90s lease."
+        },
+        {
+          "label": "Persist watermark metadata and event",
+          "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+          "source_location": "L189-L211",
+          "confidence": "EXTRACTED",
+          "note": "Ready private evidence contains original and watermark provenance; event verified only if no anomaly flags, otherwise review_required. One event of each type; completed receipt replay supported."
+        },
+        {
+          "label": "Disable old raw attendance workflow",
+          "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+          "source_location": "L236-L242",
+          "confidence": "EXTRACTED",
+          "note": "Legacy attendance upload/record actions raise Capture session required; current CompletionService routes attendance to dedicated capture service."
+        }
+      ],
+      "transitions": [
+        "capture: open -> processing -> completed; retry -> open; stale -> expired",
+        "attendance: verified OR review_required; admin effective decisions may later verify/reject"
+      ],
+      "blocked_or_unknown": [
+        "Photo/GPS source validation does not establish physical presence or camera authenticity on real hardware; device/browser E2E not run."
+      ]
+    },
+    {
+      "id": "domain:lessons:completion",
+      "title": "Tutor evidence submission and learner confirmation",
+      "actors": [
+        "tutor",
+        "learner",
+        "private Storage"
+      ],
+      "steps": [
+        {
+          "label": "Authorize funded workflow and mutation receipt",
+          "source_file": "apps/api/src/lessons/completion.service.ts",
+          "source_location": "L37-L61",
+          "confidence": "EXTRACTED",
+          "note": "Active actor, participant locking and access checks; fail closed on missing financial-window primitive; valid full-fee escrow required."
+        },
+        {
+          "label": "Create immutable private PNG evidence",
+          "source_file": "apps/api/src/lessons/completion.service.ts",
+          "source_location": "L142-L177",
+          "confidence": "EXTRACTED",
+          "note": "Owner-bound upload, image validation, no upsert; uncertain Storage result retried by reading and hashing same object before DB finalization; signed evidence access expires in 60s."
+        },
+        {
+          "label": "Submit completion after lesson ends",
+          "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+          "source_location": "L174-L185",
+          "confidence": "EXTRACTED",
+          "note": "Tutor report 20..5000 chars, 1..5 ready completion images uploaded after lesson end, no final historical escrow; creates awaiting_learner_confirmation."
+        },
+        {
+          "label": "Learner approves or disputes",
+          "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+          "source_location": "L186-L200",
+          "confidence": "EXTRACTED",
+          "note": "Learner assessment and optional rating; approve -> completion_confirmed; dispute -> open dispute and disputed escrow."
+        },
+        {
+          "label": "Enforce effective attendance and mark teaching completion",
+          "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+          "source_location": "L326-L343",
+          "confidence": "EXTRACTED",
+          "note": "Admin release requires verified full-duration in-person attendance. Review approval/resolve sets lesson completed independently of later financial release, then attempts class closeout."
+        }
+      ],
+      "transitions": [
+        "scheduled lesson -> completion awaiting_learner_confirmation -> completion_confirmed OR disputed -> resolved_release/resolved_refund",
+        "teaching lesson: scheduled/in_progress -> completed after confirmation/resolution"
+      ],
+      "blocked_or_unknown": [
+        "Completion and evaluation endpoints are gated by PaymentsService.assertEnabled(), so this source does not establish general production availability."
+      ]
+    },
+    {
+      "id": "domain:lessons:dispute-settlement",
+      "title": "Class dispute window and eventual escrow settlement",
+      "actors": [
+        "learner",
+        "admin",
+        "settlement worker"
+      ],
+      "steps": [
+        {
+          "label": "Capture immutable class teaching end",
+          "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+          "source_location": "L229-L245",
+          "confidence": "EXTRACTED",
+          "note": "Only once every lesson is confirmed/resolved completed or cancelled with policy version; greatest completed end/completed_at/cancellation time creates +24h deadline."
+        },
+        {
+          "label": "Open post-confirmation dispute before deadline",
+          "source_file": "supabase/migrations/20261020174739_v3_completion_dispute_window.sql",
+          "source_location": "L36-L63",
+          "confidence": "EXTRACTED",
+          "note": "Learner can dispute completion_confirmed while escrow held; null class deadline stays open, deadline reached rejects. Stores dispute and freezes escrow."
+        },
+        {
+          "label": "Admin resolves with evidence-linked case",
+          "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+          "source_location": "L201-L215",
+          "confidence": "EXTRACTED",
+          "note": "Open dispute, admin readiness, reason, release/refund; append decision and set resolved completion status. Financial finalize may still defer until class window ends."
+        },
+        {
+          "label": "Finalize due escrows",
+          "source_file": "supabase/migrations/20261020214738_api_spec_contract_alignment.sql",
+          "source_location": "L126-L175",
+          "confidence": "EXTRACTED",
+          "note": "Worker scans confirmation/admin-resolved or policy-cancelled rows with valid held escrow and no open dispute after class deadline; later adjudication migration switches to effective attendance and blocks verified no-show."
+        },
+        {
+          "label": "Post settlement/refund and earning lot",
+          "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+          "source_location": "L100-L138",
+          "confidence": "EXTRACTED",
+          "note": "Release requires learner approval or admin release, completion evidence, eligible tutor and no open dispute. Transfers escrow liability to tutor or learner; release creates earning lot. Latest wrapper rechecks effective attendance and no-show."
+        }
+      ],
+      "transitions": [
+        "held -> disputed -> resolved waiting deadline -> settled/refunded",
+        "completion_confirmed held -> deadline passed -> settled",
+        "cancelled policy-backed held -> deadline -> refunded"
+      ],
+      "blocked_or_unknown": [
+        "Base settlement implementation transfers full escrow amount; optimizer separately computes expected net using platform fee. Fee deduction/reconciliation behavior is not inferred beyond inspected functions."
+      ]
+    },
+    {
+      "id": "domain:lessons:adjudication-evaluation",
+      "title": "Append-only attendance/no-show decisions, evaluation and ranks",
+      "actors": [
+        "learner",
+        "tutor",
+        "admin"
+      ],
+      "steps": [
+        {
+          "label": "Appeal attendance / adjudicate original evidence",
+          "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+          "source_location": "L168-L204",
+          "confidence": "EXTRACTED",
+          "note": "Participant appeal stores reason; admin decision binds original ready attendance photo and expected revision, cannot rewrite after financial closeout. Effective-event projection preserves raw capture."
+        },
+        {
+          "label": "Evidence-backed no-show adjudication",
+          "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+          "source_location": "L84-L130",
+          "confidence": "EXTRACTED",
+          "note": "Ended lesson, participant ready evidence and expected revision. Verified attendance contradicts verified no-show; final escrow cannot be rewritten. Five verified no-shows in one request blocks new classes."
+        },
+        {
+          "label": "Evaluate all official class lessons",
+          "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+          "source_location": "L414-L498",
+          "confidence": "EXTRACTED",
+          "note": "Tutor/admin may read; admin persists after terminal teaching. Denominator includes cancellations; badges use approved review ratings, verified early attendance and material/homework points; no-show penalty base is posted tutor earnings."
+        },
+        {
+          "label": "Project four-week rank periods",
+          "source_file": "supabase/migrations/20261022032146_tutor_rank_four_week_projection.sql",
+          "source_location": "L75-L171",
+          "confidence": "EXTRACTED",
+          "note": "Full immutable four-week contracts, terminal maturity, matching persisted evaluations and all three badges required; all courses in period aggregate. Qualified periods add4 weeks; promotions at 8/16/24 progress, failure resets progress or demotes."
+        },
+        {
+          "label": "Persist append-only rank history or request reconciliation",
+          "source_file": "supabase/migrations/20261022032146_tutor_rank_four_week_projection.sql",
+          "source_location": "L174-L213",
+          "confidence": "EXTRACTED",
+          "note": "Admin persistence only; changed course/evaluation snapshots block projection persistence and flag reconciliation. Annual reward remains blocked, payoutCreated=false."
+        }
+      ],
+      "transitions": [
+        "admin attendance/no-show: append revision -> effective state/warnings",
+        "class evaluation -> mature full four-week period -> qualified/failed/pending -> projected rank -> admin persisted history"
+      ],
+      "blocked_or_unknown": [
+        "Penalty posting/fractional minor-unit policy and funded reward cycle/receipt remain explicit unresolved policies; penaltyPosted=false and annual reward blocked."
+      ]
+    },
+    {
+      "id": "domain:finance:payos-sql-history",
+      "title": "payOS top-up SQL history and current backend integration gap",
+      "actors": [
+        "learner",
+        "tutor",
+        "backend SDK boundary assumed by SQL",
+        "payOS"
+      ],
+      "steps": [
+        {
+          "label": "Prepare owner-bound non-sandbox top-up",
+          "source_file": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+          "source_location": "L29-L80",
+          "confidence": "EXTRACTED",
+          "note": "Actor binding, active eligible verified account, UUIDv4 operation; VND>=10,000 capped at JS-safe integer, operation payload idempotency; create public payment_intents provider=payos and private order code."
+        },
+        {
+          "label": "Bind exact checkout link and read owned payment",
+          "source_file": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+          "source_location": "L83-L99;L172-L207",
+          "confidence": "EXTRACTED",
+          "note": "Exact order and provider link URL binding; owner-scoped observation/read/list. Result labels sandbox=false; migration source alone does not prove real use."
+        },
+        {
+          "label": "Persist SDK-verified minimized provider receipt",
+          "source_file": "supabase/migrations/20261026161848_payos_receipt_retry_fairness.sql",
+          "source_location": "L40-L63",
+          "confidence": "EXTRACTED",
+          "note": "Latest event definition locks intent before rereading binding, deduplicates provider reference + payload hash. SQL assumes backend has verified SDK signature before insertion; that adapter is absent from current apps/api/src search."
+        },
+        {
+          "label": "Reconcile paid amount before single ledger credit",
+          "source_file": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+          "source_location": "L3-L58",
+          "confidence": "EXTRACTED",
+          "note": "Latest topup_post checks signed receipt/link/order/total/paid/reference amount. Exact PAID success posts two signed deposit entries once and marks intent succeeded. Previously credited transaction is preserved; late/overpaid/conflicting observations flag review."
+        },
+        {
+          "label": "Lease fair retries including already-credited late receipts",
+          "source_file": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+          "source_location": "L60-L76",
+          "confidence": "EXTRACTED",
+          "note": "Latest pending queue includes created/pending/succeeded, due receipt lease 300s, SKIP LOCKED, bounded20. Owner retry function comes from fairness migration."
+        },
+        {
+          "label": "Current registered HTTP path remains sandbox",
+          "source_file": "apps/api/src/payments/payments.module.ts",
+          "source_location": "L1-L5",
+          "confidence": "EXTRACTED",
+          "note": "Registered controllers/services are PaymentsController/PayoutRequestsController/WalletEscrowsController -> PaymentsService; no payOS backend symbol found. SQL capabilities and registered API integration are separate facts."
+        }
+      ],
+      "transitions": [
+        "SQL topup: created -> pending -> succeeded; review_code for underpaid/mismatch/late receipts",
+        "Current API deposit route -> staging sandbox command, not proven payOS adapter"
+      ],
+      "blocked_or_unknown": [
+        "Current source integration gap: no payOS SDK verification, checkout creation, webhook or reconciliation worker in apps/api/src.",
+        "No Cloud migration metadata, provider credentials, signed real webhook, real top-up or bank payout verified.",
+        "payOS migration comments explicitly limit scope to deposits, with no sandbox/payout/escrow policy changes."
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "domain:booking:catalog",
+      "to": "domain:booking:schedule-proposal",
+      "relation": "owns independent weekly proposal",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L255-L289"
+    },
+    {
+      "from": "domain:booking:catalog",
+      "to": "domain:booking:direct",
+      "relation": "active offering supplies immutable source fee/levels",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L441-L462"
+    },
+    {
+      "from": "domain:booking:catalog",
+      "to": "domain:booking:application",
+      "relation": "approved learner class accepts tutor applications",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L416-L438"
+    },
+    {
+      "from": "domain:booking:catalog",
+      "to": "domain:booking:chat-offer",
+      "relation": "class or active offering supplies canonical contract",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L574-L602"
+    },
+    {
+      "from": "domain:booking:direct",
+      "to": "domain:finance:tuition-reservation",
+      "relation": "requires learner-authorized full funding",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L469-L482"
+    },
+    {
+      "from": "domain:booking:application",
+      "to": "domain:finance:tuition-reservation",
+      "relation": "requires learner-authorized full funding",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L532-L534"
+    },
+    {
+      "from": "domain:booking:chat-offer",
+      "to": "domain:finance:tuition-reservation",
+      "relation": "requires learner-authorized full funding",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L653-L655"
+    },
+    {
+      "from": "domain:booking:direct",
+      "to": "domain:scheduling:batch",
+      "relation": "acceptance enqueues pending request",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L537-L546"
+    },
+    {
+      "from": "domain:booking:application",
+      "to": "domain:scheduling:batch",
+      "relation": "acceptance enqueues pending request",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L532-L534"
+    },
+    {
+      "from": "domain:booking:chat-offer",
+      "to": "domain:scheduling:batch",
+      "relation": "acceptance enqueues pending request",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L653-L655"
+    },
+    {
+      "from": "domain:scheduling:batch",
+      "to": "domain:lessons:completion",
+      "relation": "winner atomically creates confirmed lessons",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L814-L855"
+    },
+    {
+      "from": "domain:scheduling:batch",
+      "to": "domain:finance:tuition-reservation",
+      "relation": "binds pre-existing hold without second debit",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L852-L855"
+    },
+    {
+      "from": "domain:scheduling:batch",
+      "to": "domain:finance:reservation-terminal",
+      "relation": "loser becomes schedule_conflict and release trigger applies",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L129-L134"
+    },
+    {
+      "from": "domain:scheduling:batch",
+      "to": "domain:integration:here-routing",
+      "relation": "checks time-aware insertion travel feasibility",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/scheduling/scheduling-routing.service.ts",
+      "source_location": "L15-L47"
+    },
+    {
+      "from": "domain:finance:tuition-reservation",
+      "to": "domain:finance:wallet-read",
+      "relation": "hold reduces available and supplies held summary",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/payments/payments.service.ts",
+      "source_location": "L118-L125"
+    },
+    {
+      "from": "domain:finance:provider",
+      "to": "domain:finance:wallet-read",
+      "relation": "provider posts balance movements",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+      "source_location": "L215-L225"
+    },
+    {
+      "from": "domain:lessons:attendance",
+      "to": "domain:lessons:completion",
+      "relation": "in-person completion/approval requires effective attendance",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L275-L286;L326-L339"
+    },
+    {
+      "from": "domain:lessons:attendance",
+      "to": "domain:integration:evidence-storage",
+      "relation": "original and watermark private evidence",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+      "source_location": "L189-L201"
+    },
+    {
+      "from": "domain:lessons:completion",
+      "to": "domain:integration:evidence-storage",
+      "relation": "immutable PNG upload and short-lived signed read",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/lessons/completion.service.ts",
+      "source_location": "L142-L177"
+    },
+    {
+      "from": "domain:lessons:completion",
+      "to": "domain:lessons:dispute-settlement",
+      "relation": "learner approval or admin resolution precedes settlement",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L334-L342"
+    },
+    {
+      "from": "domain:lessons:adjudication-evaluation",
+      "to": "domain:lessons:dispute-settlement",
+      "relation": "effective attendance and verified no-show gate release",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L347-L364"
+    },
+    {
+      "from": "domain:lessons:dispute-settlement",
+      "to": "domain:finance:wallet-read",
+      "relation": "settlement creates confirmed tutor earning lot",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "source_location": "L129-L135"
+    },
+    {
+      "from": "domain:finance:wallet-read",
+      "to": "domain:finance:provider",
+      "relation": "confirmed earning lots limit payout",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "source_location": "L233-L250"
+    },
+    {
+      "from": "domain:lessons:adjudication-evaluation",
+      "to": "domain:booking:direct",
+      "relation": "verified no-show restriction prevents new obligations",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L443-L445"
+    },
+    {
+      "from": "domain:lessons:adjudication-evaluation",
+      "to": "domain:booking:application",
+      "relation": "new-class admission enforced before apply/select",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L420-L421;L504-L507"
+    },
+    {
+      "from": "domain:lessons:adjudication-evaluation",
+      "to": "domain:booking:chat-offer",
+      "relation": "new-class admission enforced create/accept",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L564-L565;L624-L627"
+    },
+    {
+      "from": "domain:finance:payos-sql-history",
+      "to": "domain:finance:wallet-read",
+      "relation": "SQL posting can credit canonical posted ledger; not proven wired into current API",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "source_location": "L44-L56"
+    },
+    {
+      "from": "domain:finance:payos-sql-history",
+      "to": "domain:finance:provider",
+      "relation": "distinct SQL deposit boundary versus registered staging sandbox backend",
+      "confidence": "AMBIGUOUS",
+      "source_file": "apps/api/src/payments/payments.module.ts",
+      "source_location": "L1-L5"
+    }
+  ],
+  "important_tables": [
+    {
+      "name": "public.class_posts",
+      "role": "Learner-owned moderated fixed-price listing",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L889-L942"
+    },
+    {
+      "name": "public.tutor_offerings",
+      "role": "Tutor-owned active/draft/archived creator contract",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L269-L387"
+    },
+    {
+      "name": "public.class_listing_prices",
+      "role": "Single canonical fee associated with class or offering",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L876-L886"
+    },
+    {
+      "name": "public.class_applications",
+      "role": "Tutor application, fee and platform-fee snapshot",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L793-L818"
+    },
+    {
+      "name": "public.commercial_offers + offer_session_slots",
+      "role": "Chat message-bound invitation source contract",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L553-L602"
+    },
+    {
+      "name": "public.tutoring_requests + request_schedule_slots",
+      "role": "Three matching sources converge on pending/accepted request and proposal snapshots",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L2046-L2091"
+    },
+    {
+      "name": "public.confirmed_schedule_slots + public.lessons",
+      "role": "Confirmed timetable and lesson snapshots created only after funding",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L814-L855"
+    },
+    {
+      "name": "tnm_private.request_tuition_reservations + request_tuition_allocations",
+      "role": "Immutable full-request hold and per-lesson allocation",
+      "source_file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+      "source_location": "L7-L29"
+    },
+    {
+      "name": "tnm_private.scheduling_batches + scheduling_candidates",
+      "role": "Durable admission, processing lease and proven committed batch results",
+      "source_file": "supabase/migrations/20261020175141_scheduling_v3_microbatches.sql",
+      "source_location": "L38-L128"
+    },
+    {
+      "name": "public.financial_accounts + ledger_transactions + ledger_entries",
+      "role": "Signed integer posted-ledger source of wallet balance",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L1163-L1177;L1273-L1312"
+    },
+    {
+      "name": "tnm_private.wallet_sandbox_operations + wallet_sandbox_events",
+      "role": "Sandbox provider/escrow/payout state and callback receipts",
+      "source_file": "supabase/migrations/20261017125303_wallet_staging_sandbox_v1.sql",
+      "source_location": "L106-L230"
+    },
+    {
+      "name": "tnm_private.lesson_evidence + lesson_attendance_captures + lesson_attendance_gps_attempts",
+      "role": "Immutable original/watermark and bounded capture workflow",
+      "source_file": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+      "source_location": "L54-L211"
+    },
+    {
+      "name": "tnm_private.lesson_completions + lesson_completion_assessments + lesson_disputes + lesson_dispute_decisions",
+      "role": "Evidence-backed learner/admin completion and dispute state",
+      "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "source_location": "L140-L220"
+    },
+    {
+      "name": "tnm_private.tutor_earning_lots + payout_earning_allocations",
+      "role": "Confirmed lesson income attributable to cash-out",
+      "source_file": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "source_location": "L224-L267"
+    },
+    {
+      "name": "tnm_private.class_teaching_closeouts + lesson_attendance_decisions + lesson_no_show_decisions",
+      "role": "Append-only class deadline/adjudication facts",
+      "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L84-L121;L168-L204;L229-L245"
+    },
+    {
+      "name": "tnm_private.tutor_class_evaluations + tutor_class_warnings + tutor_rank_history",
+      "role": "Evaluation snapshots, restrictions and rank progress",
+      "source_file": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L377-L498"
+    },
+    {
+      "name": "public.payment_intents + payment_provider_events + tnm_private.payos_topups + payos_receipts",
+      "role": "Separate non-sandbox payOS deposit SQL contract, no current backend adapter found",
+      "source_file": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+      "source_location": "L1-L26;L53-L80"
+    }
+  ],
+  "integration_boundaries": [
+    {
+      "id": "domain:integration:here-routing",
+      "mode": "EXTERNAL_PROVIDER_SOURCE_ONLY",
+      "source_file": "apps/api/src/scheduling/scheduling-routing.service.ts",
+      "source_location": "L15-L47",
+      "note": "HERE timed matrix is required only for insertion edges needing travel; no calls or credentials checked."
+    },
+    {
+      "id": "domain:integration:evidence-storage",
+      "mode": "PRIVATE_STORAGE_SOURCE_ONLY",
+      "source_file": "apps/api/src/lessons/completion.service.ts",
+      "source_location": "L90-L103;L134-L177",
+      "note": "Supabase private lesson-evidence-private bucket, privileged service-role backend upload/signing. Storage and DB cannot share one atomic transaction; immutable retry used."
+    },
+    {
+      "id": "domain:integration:sandbox-provider",
+      "mode": "SIMULATED_TEST_MONEY",
+      "source_file": "apps/api/src/payments/payments.service.ts",
+      "source_location": "L137-L173",
+      "note": "Signed localhost callback simulates deposit/payout success; cannot establish live PSP or bank transfer behavior."
+    },
+    {
+      "id": "domain:integration:sql-capabilities",
+      "mode": "MIGRATION_SOURCE_NOT_DEPLOYMENT",
+      "source_file": "supabase/migrations/20261018081009_pre_match_tuition_reservations.sql",
+      "source_location": "L422-L426",
+      "note": "Backend depends on narrow SECURITY DEFINER functions, actor binding, grants/RLS and deployed migration ordering. Database state not queried."
+    },
+    {
+      "id": "domain:integration:chat-commercial-offer",
+      "mode": "CROSS_DOMAIN_DATABASE",
+      "source_file": "apps/api/src/classes/classes.service.ts",
+      "source_location": "L553-L602",
+      "note": "Requires owned custom_offer message and exact tutoring conversation participants; chat websocket/delivery belongs to other worker."
+    },
+    {
+      "id": "domain:integration:payos-gap",
+      "mode": "SQL_HISTORY_WITHOUT_CURRENT_BACKEND_ADAPTER",
+      "source_file": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "source_location": "L3-L76",
+      "note": "payOS SQL exists and result marks sandbox=false. Current registered Nest payments service only implements designated sandbox; Cloud/runtime/live PSP unavailable evidence."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "path": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "line": 485,
+      "description": "Financial reward/penalty workflow is explicitly incomplete by design in current source: penaltyPosted=false and unresolved funded reward/rounding policies. Do not map it as implemented cash movement.",
+      "verification": "EXTRACTED_STATIC_SOURCE"
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/lessons/lessons.controller.ts",
+      "line": 14,
+      "description": "Scoped lesson controller provides reads, tutor-private notes and completion alias; no general cancel/reschedule mutation route was found in this scoped controller. Related Prisma tables alone do not establish supported API workflows.",
+      "verification": "EXTRACTED_STATIC_SOURCE"
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/payments/sandbox-provider.ts",
+      "line": 5,
+      "description": "payOS SQL migrations exist, including late-payment reconciliation, while current registered PaymentsModule uses staging sandbox service and no payOS symbol was found in apps/api/src. Integration gap is source-derived; no deployment/live-provider claim.",
+      "verification": "SOURCE_SEARCH_AND_STATIC_READ"
+    },
+    {
+      "severity": "INFO",
+      "path": "supabase/migrations/20261017153417_lesson_evidence_earnings_workflow.sql",
+      "line": 131,
+      "description": "Inspected base settlement transfers full escrow amount, whereas scheduling candidate objective subtracts platform fee. Preserve both as separate as-is facts; this mapping does not decide intended fee policy.",
+      "verification": "STATIC_CROSS_REFERENCE"
+    }
+  ],
+  "limitations": [
+    "No source fixes, commits, deployments, migrations, credentials reads, network requests or database mutations performed.",
+    "No runtime tests were executed; JSON parsing validates artifact structure only, not application correctness.",
+    "Read main workflow families and relevant symbol definitions, not every DTO field, every migration or all transitive shared services.",
+    "Google Docs specification was not read by this worker; this is implementation mapping, not specification compliance.",
+    "Historic migration definitions can be renamed/wrapped or dynamically rewritten by later migrations; important effective attendance/closeout/rank overrides were traced, but deployed SQL metadata was not queried.",
+    "Public legacy escrow/payment schema and private current sandbox tables coexist; mapped active service calls decide workflow attribution.",
+    "Attendance capture service was only symbol-indexed; its SQL capture command was read in detail. Browser camera, watermark rendering, actual Storage access and device GPS authenticity unverified.",
+    "Class cancellation here covers bare unassigned listing and pending direct request only; policy-backed lesson cancellation data is a settlement prerequisite, not evidence of an exposed cancellation command.",
+    "Current repository git status was read at start; this worker owns only graphify-out/domain-booking-finance.json.",
+    "PayOS SQL was read after a targeted migration-symbol search; latest topup_post/pending overrides and latest event override traced. Production or Staging installation of those SQL definitions was not checked."
+  ],
+  "latest_sql_symbols": [
+    {
+      "symbol": "lesson_workflow(uuid,uuid,text,jsonb)",
+      "latest_source": "supabase/migrations/20261107121539_attendance_capture_geofence_watermarks.sql",
+      "source_location": "L236-L242",
+      "chain": "before_camera_capture -> before_adjudication -> before_spec_attendance -> before_v3_window -> pre-match funding wrapper -> original evidence workflow; migrations also dynamically replace raw attendance reads with effective events."
+    },
+    {
+      "symbol": "lesson_escrow_finalize(uuid,uuid,text)",
+      "latest_source": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L347-L364",
+      "chain": "latest wrapper rechecks deadline/effective attendance/no-show then delegates before_v3 base settlement."
+    },
+    {
+      "symbol": "class_teaching_ended_at(uuid)",
+      "latest_source": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L246-L249",
+      "chain": "Reads append-only class_teaching_closeouts; older computed max end is superseded."
+    },
+    {
+      "symbol": "finalize_due_lesson_escrows(integer)",
+      "latest_source": "supabase/migrations/20261021163415_lesson_adjudication_and_class_evaluation.sql",
+      "source_location": "L275-L287",
+      "chain": "Dynamic pg_get_functiondef rewrite of spec-alignment definition L126-L175 swaps effective attendance and excludes verified no-show."
+    },
+    {
+      "symbol": "bind_request_tuition(uuid)",
+      "latest_source": "supabase/migrations/20261018144152_fix_tuition_allocation_record_shadowing.sql",
+      "source_location": "L2-L35",
+      "chain": "Replaces original reservation migration definition, fixes record alias shadowing."
+    },
+    {
+      "symbol": "tutor_rank_projection(uuid,uuid,boolean)",
+      "latest_source": "supabase/migrations/20261022032146_tutor_rank_four_week_projection.sql",
+      "source_location": "L35-L213",
+      "chain": "Full four-week period implementation; reward payout explicitly blocked."
+    },
+    {
+      "symbol": "payos_topup_post(uuid,text,text,bigint,text,text,text)",
+      "latest_source": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "source_location": "L3-L58",
+      "chain": "Supersedes base and close-credited-receipts implementations; preserves posted credit on late mismatch."
+    },
+    {
+      "symbol": "payos_topup_pending(integer)",
+      "latest_source": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "source_location": "L60-L76",
+      "chain": "Supersedes fairness/base pending; includes succeeded intents for late receipt reconciliation."
+    },
+    {
+      "symbol": "payos_topup_event(bigint,text,text,text,text)",
+      "latest_source": "supabase/migrations/20261026161848_payos_receipt_retry_fairness.sql",
+      "source_location": "L40-L63",
+      "chain": "Supersedes base event, locks intent before checking provider link binding."
+    }
+  ]
+}

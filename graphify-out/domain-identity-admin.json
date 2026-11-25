@@ -1,0 +1,3904 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "id": "domain:identity-admin",
+    "title": "Auth V5, Users, hybrid identity, private tutor media, Admin and Super Admin",
+    "workspace": "D:/IE106_tutor_near_me",
+    "mode": "READ_MAP_ONLY",
+    "source_of_truth": "Current backend source, checked-in Prisma and scoped migration declarations; implementation evidence, not requirements or live Cloud proof.",
+    "excluded": [
+      "Web/Mobile internals",
+      "Tutor marketplace/booking covered by another mapper",
+      "Cloud, DB, network, secrets and environment access",
+      "Source fixes, commits, tests, E2E or deployment",
+      "Native OCR output (reported separately)"
+    ]
+  },
+  "modules": [
+    {
+      "id": "domain:auth",
+      "title": "Registered Auth V5",
+      "entry_files": [
+        "apps/api/src/auth/auth.module.ts",
+        "apps/api/src/auth/auth.controller.ts",
+        "apps/api/src/auth/auth-lifecycle.controller.ts"
+      ],
+      "notes": "Registered controllers use AccountSessionService/AuthFlowService; historical provisioning classes are not treated as active routes."
+    },
+    {
+      "id": "domain:users",
+      "title": "Own account profiles and avatars",
+      "entry_files": [
+        "apps/api/src/users/users.controller.ts",
+        "apps/api/src/users/avatars.controller.ts"
+      ]
+    },
+    {
+      "id": "domain:authorization",
+      "title": "Role and verified identity gates",
+      "entry_files": [
+        "apps/api/src/auth/roles.guard.ts",
+        "apps/api/src/authorization/identity-verification.guard.ts"
+      ]
+    },
+    {
+      "id": "domain:identity",
+      "title": "Hybrid eKYC and upload proxy authorization",
+      "entry_files": [
+        "apps/api/src/identity/identity.module.ts",
+        "apps/api/src/identity/identity.controller.ts",
+        "apps/api/src/identity/ekyc-upload-auth.controller.ts"
+      ]
+    },
+    {
+      "id": "domain:tutor-media",
+      "title": "Private certificates/videos and blind review",
+      "entry_files": [
+        "apps/api/src/tutors/tutors.module.ts",
+        "apps/api/src/tutors/tutor-documents.controller.ts",
+        "apps/api/src/tutors/credential-review.controller.ts",
+        "apps/api/src/tutors/tutor-videos.controller.ts"
+      ]
+    },
+    {
+      "id": "domain:admin",
+      "title": "Admin operations",
+      "entry_files": [
+        "apps/api/src/admin/admin.module.ts"
+      ]
+    },
+    {
+      "id": "domain:super-admin",
+      "title": "Separate staff management",
+      "entry_files": [
+        "apps/api/src/super-admin/super-admin.controller.ts"
+      ]
+    }
+  ],
+  "files_read": [
+    {
+      "path": "AGENTS.md",
+      "lines": [
+        [
+          1,
+          21
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "lines": [
+        [
+          1947,
+          2044
+        ],
+        [
+          2096,
+          2170
+        ],
+        [
+          2306,
+          2350
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/admin-data.service.ts",
+      "lines": [
+        [
+          1,
+          39
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/admin-records.controller.ts",
+      "lines": [
+        [
+          1,
+          19
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/admin-records.service.ts",
+      "lines": [
+        [
+          1,
+          18
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/admin.module.ts",
+      "lines": [
+        [
+          1,
+          41
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/dashboard/admin-dashboard.controller.ts",
+      "lines": [
+        [
+          1,
+          13
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/dashboard/admin-dashboard.service.ts",
+      "lines": [
+        [
+          1,
+          31
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "lines": [
+        [
+          1,
+          24
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/finance/admin-finance.service.ts",
+      "lines": [
+        [
+          1,
+          52
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "lines": [
+        [
+          1,
+          79
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/identity/admin-identity.service.ts",
+      "lines": [
+        [
+          1,
+          53
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/reports/admin-reports.controller.ts",
+      "lines": [
+        [
+          1,
+          21
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/reports/admin-reports.service.ts",
+      "lines": [
+        [
+          1,
+          33
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/tutors/admin-tutors.controller.ts",
+      "lines": [
+        [
+          1,
+          21
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/tutors/admin-tutors.service.ts",
+      "lines": [
+        [
+          1,
+          39
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/admin/users/admin-users.controller.ts",
+      "lines": [
+        [
+          1,
+          56
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/admin/users/admin-users.service.ts",
+      "lines": [
+        [
+          1,
+          146
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/account-session.service.ts",
+      "lines": [
+        [
+          73,
+          444
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/auth-admission.guard.ts",
+      "lines": [
+        [
+          1,
+          90
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/auth-flow.service.ts",
+      "lines": [
+        [
+          202,
+          459
+        ],
+        [
+          468,
+          546
+        ],
+        [
+          569,
+          1185
+        ],
+        [
+          1380,
+          1458
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "lines": [
+        [
+          1,
+          114
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/auth/auth-transport.service.ts",
+      "lines": [
+        [
+          24,
+          180
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "lines": [
+        [
+          1,
+          507
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/auth/auth.module.ts",
+      "lines": [
+        [
+          1,
+          90
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/csrf.guard.ts",
+      "lines": [
+        [
+          1,
+          134
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/identity-provider.gateway.ts",
+      "lines": [
+        [
+          180,
+          274
+        ],
+        [
+          329,
+          347
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/identity-session.gateway.ts",
+      "lines": [
+        [
+          63,
+          137
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.module.ts",
+      "lines": [
+        [
+          1,
+          38
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.service.ts",
+      "lines": [
+        [
+          43,
+          90
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.service.ts",
+      "lines": [
+        [
+          37,
+          129
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/roles.guard.ts",
+      "lines": [
+        [
+          1,
+          71
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/auth/supabase-auth.guard.ts",
+      "lines": [
+        [
+          50,
+          159
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.guard.ts",
+      "lines": [
+        [
+          1,
+          45
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.policy.ts",
+      "lines": [
+        [
+          1,
+          45
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-decision.service.ts",
+      "lines": [
+        [
+          1,
+          30
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-evidence.service.ts",
+      "lines": [
+        [
+          39,
+          74
+        ],
+        [
+          79,
+          187
+        ],
+        [
+          198,
+          216
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-auth.controller.ts",
+      "lines": [
+        [
+          1,
+          34
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+      "lines": [
+        [
+          90,
+          192
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/identity.controller.ts",
+      "lines": [
+        [
+          1,
+          162
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/identity/identity.module.ts",
+      "lines": [
+        [
+          1,
+          28
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/identity.service.ts",
+      "lines": [
+        [
+          16,
+          41
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/nfc-crypto.service.ts",
+      "lines": [
+        [
+          72,
+          185
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/nfc-verification.service.ts",
+      "lines": [
+        [
+          1,
+          110
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/identity/regula-verification.service.ts",
+      "lines": [
+        [
+          1,
+          124
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/super-admin/super-admin.controller.ts",
+      "lines": [
+        [
+          1,
+          55
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/super-admin/super-admin.service.ts",
+      "lines": [
+        [
+          1,
+          186
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.controller.ts",
+      "lines": [
+        [
+          1,
+          63
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.service.ts",
+      "lines": [
+        [
+          19,
+          104
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/dto/credential-review.dto.ts",
+      "lines": [
+        [
+          1,
+          17
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/dto/tutor-document.dto.ts",
+      "lines": [
+        [
+          1,
+          39
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/dto/tutor-video.dto.ts",
+      "lines": [
+        [
+          1,
+          31
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "lines": [
+        [
+          1,
+          55
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-documents.service.ts",
+      "lines": [
+        [
+          71,
+          165
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "lines": [
+        [
+          1,
+          111
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-videos.service.ts",
+      "lines": [
+        [
+          53,
+          185
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/tutors.module.ts",
+      "lines": [
+        [
+          1,
+          20
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/tutors/video-processing.service.ts",
+      "lines": [
+        [
+          33,
+          175
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/users/avatars.controller.ts",
+      "lines": [
+        [
+          1,
+          68
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/users/avatars.service.ts",
+      "lines": [
+        [
+          32,
+          137
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "apps/api/src/users/users.controller.ts",
+      "lines": [
+        [
+          1,
+          17
+        ]
+      ],
+      "coverage": "Controller route/decorator extraction and scoped source read"
+    },
+    {
+      "path": "apps/api/src/users/users.service.ts",
+      "lines": [
+        [
+          1,
+          53
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "lines": [
+        [
+          1,
+          104
+        ],
+        [
+          384,
+          454
+        ],
+        [
+          524,
+          572
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "supabase/migrations/20261025120451_hybrid_ekyc_independent_nfc.sql",
+      "lines": [
+        [
+          201,
+          234
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "supabase/migrations/20261030174418_tutor_credential_uploads.sql",
+      "lines": [
+        [
+          14,
+          14
+        ]
+      ],
+      "coverage": "Targeted declaration identifier search only"
+    },
+    {
+      "path": "supabase/migrations/20261101155738_user_avatars_private_uploads.sql",
+      "lines": [
+        [
+          8,
+          8
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          37,
+          37
+        ]
+      ],
+      "coverage": "Targeted declaration identifier search only"
+    },
+    {
+      "path": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "lines": [
+        [
+          1,
+          83
+        ],
+        [
+          265,
+          357
+        ],
+        [
+          364,
+          415
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "supabase/migrations/20261102124724_tutor_video_processing_jobs.sql",
+      "lines": [
+        [
+          12,
+          12
+        ],
+        [
+          31,
+          31
+        ]
+      ],
+      "coverage": "Targeted declaration identifier search only"
+    },
+    {
+      "path": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "lines": [
+        [
+          1,
+          68
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    },
+    {
+      "path": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "lines": [
+        [
+          567,
+          586
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          465,
+          465
+        ],
+        [
+          472,
+          472
+        ],
+        [
+          589,
+          589
+        ],
+        [
+          625,
+          625
+        ]
+      ],
+      "coverage": "Targeted source slices; SQL is migration-source evidence only"
+    }
+  ],
+  "flows": [
+    {
+      "id": "domain:auth:request-pipeline",
+      "title": "Admission, V5 account authentication, CSRF and roles",
+      "actors": [
+        "web client",
+        "native client",
+        "API"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:request-pipeline:step:1",
+          "label": "Global security guard order",
+          "source_file": "apps/api/src/auth/auth.module.ts",
+          "source_location": "L63-L80",
+          "confidence": "EXTRACTED",
+          "note": "AuthAdmissionGuard -> SupabaseAuthGuard -> CsrfGuard -> RolesGuard. Production uses Postgres throttler storage."
+        },
+        {
+          "id": "domain:auth:request-pipeline:step:2",
+          "label": "Bind request to one role account",
+          "source_file": "apps/api/src/auth/supabase-auth.guard.ts",
+          "source_location": "L55-L138",
+          "confidence": "EXTRACTED",
+          "note": "V5 token plus x-account-id/x-account-context, except /api/auth/me bootstrap. Attach business account ID as userId. Super Admin limited to auth, super-admin and own-profile paths."
+        },
+        {
+          "id": "domain:auth:request-pipeline:step:3",
+          "label": "Apply transport and roles",
+          "source_file": "apps/api/src/auth/csrf.guard.ts",
+          "source_location": "L30-L132",
+          "confidence": "EXTRACTED",
+          "note": "Trusted Origin/CSRF for browser mutations; bearer or decorated native path has explicit checks. Signed hooks are explicit exceptions. RolesGuard applies handler-over-class roles."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:request-pipeline:step:1",
+          "to_id": "domain:auth:request-pipeline:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:request-pipeline:step:2",
+          "to_id": "domain:auth:request-pipeline:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:auth:login",
+      "title": "Role-account password login",
+      "actors": [
+        "learner",
+        "tutor",
+        "admin",
+        "super_admin"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:login:step:1",
+          "label": "Resolve password candidates",
+          "source_file": "apps/api/src/auth/account-session.service.ts",
+          "source_location": "L91-L131",
+          "confidence": "EXTRACTED",
+          "note": "Exactly one normalized email/phone, optional role; SQL candidate lookup; two bounded KDF checks including dummy record."
+        },
+        {
+          "id": "domain:auth:login:step:2",
+          "label": "Select role or open account session",
+          "source_file": "apps/api/src/auth/account-session.service.ts",
+          "source_location": "L132-L148",
+          "confidence": "EXTRACTED",
+          "note": "Multiple matching accounts return account_selection_required; selection resubmits password. Otherwise open account-bound V5 session."
+        },
+        {
+          "id": "domain:auth:login:step:3",
+          "label": "Return web cookies or native tokens",
+          "source_file": "apps/api/src/auth/auth-transport.service.ts",
+          "source_location": "L104-L122",
+          "confidence": "EXTRACTED",
+          "note": "Web establishes cookies plus CSRF and omits token strings; native receives token result. Login controller validates issuance and revokes failed fresh response."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:login:step:1",
+          "to_id": "domain:auth:login:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:login:step:2",
+          "to_id": "domain:auth:login:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:auth:session-lifecycle",
+      "title": "Refresh, revocation and password change",
+      "actors": [
+        "authenticated account"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:session-lifecycle:step:1",
+          "label": "Rotate refresh using durable receipt",
+          "source_file": "apps/api/src/auth/account-session.service.ts",
+          "source_location": "L186-L230",
+          "confidence": "EXTRACTED",
+          "note": "Validate refresh/operation/context; encrypted SQL receipt is authoritative across response-loss retries; authenticate returned access token."
+        },
+        {
+          "id": "domain:auth:session-lifecycle:step:2",
+          "label": "Logout or change password",
+          "source_file": "apps/api/src/auth/account-session.service.ts",
+          "source_location": "L357-L420",
+          "confidence": "EXTRACTED",
+          "note": "Independent operations: revoke one/all account sessions, or verify current password, hash replacement and bind retry to keyed digest. Controllers clear session cookies after logout/change."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:session-lifecycle:step:1",
+          "to_id": "domain:auth:session-lifecycle:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:auth:signup",
+      "title": "Email/phone signup with mandatory phone proof",
+      "actors": [
+        "prospective learner",
+        "prospective tutor",
+        "Supabase Auth"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:signup:step:1",
+          "label": "Start role-account onboarding",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L202-L258",
+          "confidence": "EXTRACTED",
+          "note": "Learner/tutor only; app password hash stored in sealed flow. Supabase performs email proof or phone OTP; UID password is separate."
+        },
+        {
+          "id": "domain:auth:signup:step:2",
+          "label": "Verify identity then required phone",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L277-L386",
+          "confidence": "EXTRACTED",
+          "note": "Validate UID and matching confirmed email/phone; cleanup temporary identity sessions. Missing phone requires primary phone change and OTP."
+        },
+        {
+          "id": "domain:auth:signup:step:3",
+          "label": "Provision role plus session atomically",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L390-L455",
+          "confidence": "EXTRACTED",
+          "note": "Require verified primary phone; SQL provision, candidate lookup, app-session open and flow receipt in one Prisma transaction."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:signup:step:1",
+          "to_id": "domain:auth:signup:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:signup:step:2",
+          "to_id": "domain:auth:signup:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Email/SMS delivery not executed."
+      ]
+    },
+    {
+      "id": "domain:auth:oauth",
+      "title": "Google onboarding/login and linked Facebook login",
+      "actors": [
+        "learner",
+        "tutor",
+        "Google",
+        "Facebook",
+        "Supabase Auth"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:oauth:step:1",
+          "label": "Start explicit intent",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L468-L508",
+          "confidence": "EXTRACTED",
+          "note": "google/facebook with login/signup/link. Facebook signup disabled. Link reauthenticates source account; phone proof can precede provider authorization."
+        },
+        {
+          "id": "domain:auth:oauth:step:2",
+          "label": "Prove provider used and retire temporary session",
+          "source_file": "apps/api/src/auth/identity-provider.gateway.ts",
+          "source_location": "L180-L270",
+          "confidence": "EXTRACTED",
+          "note": "Server PKCE exchange, registered Supabase session and provider-token subject must match exactly one provider identity. Cleanup before issuing business session."
+        },
+        {
+          "id": "domain:auth:oauth:step:3",
+          "label": "Resolve eligible grant or continue onboarding",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L569-L674",
+          "confidence": "EXTRACTED",
+          "note": "Link replaces source session. Login chooses eligible account grants; multiple require selection. New Google identity can enter role/phone onboarding; unlinked Facebook denied."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:oauth:step:1",
+          "to_id": "domain:auth:oauth:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:oauth:step:2",
+          "to_id": "domain:auth:oauth:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "External provider settings/consent not contacted; readiness also requires configured provider enablement and Facebook app credentials."
+      ]
+    },
+    {
+      "id": "domain:auth:sibling-account",
+      "title": "Separate learner/tutor role account and context switch",
+      "actors": [
+        "learner",
+        "tutor"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:sibling-account:step:1",
+          "label": "Create alternate role account",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L802-L855",
+          "confidence": "EXTRACTED",
+          "note": "Opposite learner/tutor role, current reauthentication, new initial password-method or Google grant. Google initial grant requires current Google login; verified phone gates complete."
+        },
+        {
+          "id": "domain:auth:sibling-account:step:2",
+          "label": "Switch within same Auth UID",
+          "source_file": "apps/api/src/auth/account-session.service.ts",
+          "source_location": "L233-L295",
+          "confidence": "EXTRACTED",
+          "note": "Require target auth UID match. Password session verifies target password; serialized source retry and encrypted exact-operation switch receipt."
+        },
+        {
+          "id": "domain:auth:sibling-account:step:3",
+          "label": "Allow exact revoked-source switch retry only",
+          "source_file": "apps/api/src/auth/account-session.service.ts",
+          "source_location": "L298-L325",
+          "confidence": "EXTRACTED",
+          "note": "Signed old context and matching switch receipt can retry; exception never permits business access."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:sibling-account:step:1",
+          "to_id": "domain:auth:sibling-account:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:sibling-account:step:2",
+          "to_id": "domain:auth:sibling-account:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:auth:recovery",
+      "title": "Fixed role/account password recovery",
+      "actors": [
+        "learner",
+        "tutor",
+        "admin",
+        "super_admin"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:recovery:step:1",
+          "label": "Fix target and enqueue durable delivery",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L678-L727",
+          "confidence": "EXTRACTED",
+          "note": "Primary email/phone plus explicit role resolves account/revision. Unknown identity receives same-shape dummy flow. Delivery asynchronous for all targets."
+        },
+        {
+          "id": "domain:auth:recovery:step:2",
+          "label": "Verify pinned identity and change pinned account",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L730-L797",
+          "confidence": "EXTRACTED",
+          "note": "Reject dummy, validate UID and primary proof, cleanup temporary session. SQL password_reset binds account/UID/revision/operation then stores receipt; unrelated sibling cookies preserved."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:recovery:step:1",
+          "to_id": "domain:auth:recovery:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "No delivery worker/provider execution."
+      ]
+    },
+    {
+      "id": "domain:auth:methods-contacts-primary",
+      "title": "Login grants, secondary contacts and primary identity changes",
+      "actors": [
+        "authenticated account",
+        "sibling role account"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:methods-contacts-primary:step:1",
+          "label": "Manage account methods",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L858-L927",
+          "confidence": "EXTRACTED",
+          "note": "Methods/list/link/unlink via SQL capability; link reauthenticates and replaces source session; unlink current login method returns reauthentication_required."
+        },
+        {
+          "id": "domain:auth:methods-contacts-primary:step:2",
+          "label": "Manage secondary contacts",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L929-L964",
+          "confidence": "EXTRACTED",
+          "note": "Normalize email/phone and invoke current-session contact_mutate. Contact operation itself does not issue a login grant."
+        },
+        {
+          "id": "domain:auth:methods-contacts-primary:step:3",
+          "label": "Collect sibling role consents and verify new primary",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L967-L1123",
+          "confidence": "EXTRACTED",
+          "note": "Reauthenticate; SQL primary_consent returns requiredAccounts and can wait. Use current-phone proof or leased email bridge; new provider proof must match pinned UID/new primary; cleanup temporary sessions."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:methods-contacts-primary:step:1",
+          "to_id": "domain:auth:methods-contacts-primary:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:methods-contacts-primary:step:2",
+          "to_id": "domain:auth:methods-contacts-primary:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Underlying complete SQL consent/grant logic was not executed."
+      ]
+    },
+    {
+      "id": "domain:auth:durable-flows",
+      "title": "Sealed workflow state and retry authorization",
+      "actors": [
+        "web client",
+        "native client",
+        "API",
+        "PostgreSQL"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:durable-flows:step:1",
+          "label": "Bind operation and proof to encrypted flow",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L1380-L1404",
+          "confidence": "EXTRACTED",
+          "note": "flow_create persists proof/input hash, sealed payload and optional source account/session."
+        },
+        {
+          "id": "domain:auth:durable-flows:step:2",
+          "label": "Claim step and persist exact result",
+          "source_file": "apps/api/src/auth/auth-flow.service.ts",
+          "source_location": "L1406-L1455",
+          "confidence": "EXTRACTED",
+          "note": "flow_claim validates proof/input. Completed flow replays result. Known validation errors may reopen; uncertain network/commit does not permit consumed-code reuse."
+        },
+        {
+          "id": "domain:auth:durable-flows:step:3",
+          "label": "Keep browser proof in HttpOnly cookie",
+          "source_file": "apps/api/src/auth/auth-transport.service.ts",
+          "source_location": "L44-L101",
+          "confidence": "EXTRACTED",
+          "note": "Per-flow cookie for web; native nonce explicit. Native mode rejects cookies and browser metadata."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:durable-flows:step:1",
+          "to_id": "domain:auth:durable-flows:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:durable-flows:step:2",
+          "to_id": "domain:auth:durable-flows:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:auth:otp-hook",
+      "title": "Phone-operation gate and signed SMS delivery hook",
+      "actors": [
+        "Supabase Auth",
+        "API",
+        "SMS adapter"
+      ],
+      "steps": [
+        {
+          "id": "domain:auth:otp-hook:step:1",
+          "label": "Register reviewed adapter",
+          "source_file": "apps/api/src/auth/otp/otp-delivery.module.ts",
+          "source_location": "L12-L36",
+          "confidence": "EXTRACTED",
+          "note": "Default registry is []; dynamic register exists. AuthModule imports plain OtpDeliveryModule; scoped search found no register caller."
+        },
+        {
+          "id": "domain:auth:otp-hook:step:2",
+          "label": "Gate disabled/test/live operations",
+          "source_file": "apps/api/src/auth/otp/otp-delivery.service.ts",
+          "source_location": "L50-L86",
+          "confidence": "EXTRACTED",
+          "note": "Disabled denies. Test needs isolated environment/expiry/allowlist. Live needs configured registered provider and hook signing keys."
+        },
+        {
+          "id": "domain:auth:otp-hook:step:3",
+          "label": "Track signed delivery claim/result",
+          "source_file": "apps/api/src/auth/otp/sms-hook.service.ts",
+          "source_location": "L37-L129",
+          "confidence": "EXTRACTED",
+          "note": "Verified raw signed hook, auth_v5_sms_hook_claim/finish registry and delivery outcome prevent silent delivery success/replay conflicts."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:auth:otp-hook:step:1",
+          "to_id": "domain:auth:otp-hook:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:auth:otp-hook:step:2",
+          "to_id": "domain:auth:otp-hook:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "No live adapter in default wiring. Supabase test phone OTP is not real SMS delivery proof."
+      ]
+    },
+    {
+      "id": "domain:users:profile-avatar",
+      "title": "Own profile and private avatars",
+      "actors": [
+        "learner",
+        "tutor",
+        "admin",
+        "super_admin"
+      ],
+      "steps": [
+        {
+          "id": "domain:users:profile-avatar:step:1",
+          "label": "Read own projected account profile",
+          "source_file": "apps/api/src/users/users.service.ts",
+          "source_location": "L18-L34",
+          "confidence": "EXTRACTED",
+          "note": "Profile includes role/status, primary contact proof timestamps, learner account_type and own address labels/lines. All four roles may read own profile."
+        },
+        {
+          "id": "domain:users:profile-avatar:step:2",
+          "label": "Upload/confirm avatar",
+          "source_file": "apps/api/src/users/avatars.service.ts",
+          "source_location": "L61-L87",
+          "confidence": "EXTRACTED",
+          "note": "Learner/tutor private upload grant; confirm validates actual PNG/JPEG bytes before SQL activation."
+        },
+        {
+          "id": "domain:users:profile-avatar:step:3",
+          "label": "Read and remove through authorized API",
+          "source_file": "apps/api/src/users/avatars.service.ts",
+          "source_location": "L89-L135",
+          "confidence": "EXTRACTED",
+          "note": "Metadata gives API URL. Stable reference/hash reauthorization for content. SQL cleanup claims and verified storage delete; avatar controllers exclude Super Admin."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:users:profile-avatar:step:1",
+          "to_id": "domain:users:profile-avatar:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:users:profile-avatar:step:2",
+          "to_id": "domain:users:profile-avatar:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Shared private-storage helper not fully inspected; no upload executed."
+      ]
+    },
+    {
+      "id": "domain:identity:document-capture",
+      "title": "Owned document capture and mobile upload proxy",
+      "actors": [
+        "learner",
+        "tutor",
+        "mobile SDK boundary",
+        "Regula",
+        "proxy"
+      ],
+      "steps": [
+        {
+          "id": "domain:identity:document-capture:step:1",
+          "label": "Start/resume and read own verification",
+          "source_file": "apps/api/src/identity/identity.service.ts",
+          "source_location": "L16-L41",
+          "confidence": "EXTRACTED",
+          "note": "ekyc_start/status/challenge controlled SQL. Generic submit cannot verify; returns KYC_PROVIDER_EVIDENCE_REQUIRED."
+        },
+        {
+          "id": "domain:identity:document-capture:step:2",
+          "label": "Issue account/session/challenge/phase upload grant",
+          "source_file": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+          "source_location": "L90-L108",
+          "confidence": "EXTRACTED",
+          "note": "Short-lived HS256 token pins app account, auth UID, session, verification, challenge and document scope."
+        },
+        {
+          "id": "domain:identity:document-capture:step:3",
+          "label": "Authorize exact proxy request",
+          "source_file": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+          "source_location": "L111-L163",
+          "confidence": "EXTRACTED",
+          "note": "Independent internal key plus signed upload token, POST/path allowlist, current account/session/open capture checks; provider transaction metadata must match challenge."
+        },
+        {
+          "id": "domain:identity:document-capture:step:4",
+          "label": "Server-verify before capture completion",
+          "source_file": "apps/api/src/identity/regula-verification.service.ts",
+          "source_location": "L57-L75",
+          "confidence": "EXTRACTED",
+          "note": "Validate IDs, read owned capture, verify server provider evidence then bind/complete. Response verified:false."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:identity:document-capture:step:1",
+          "to_id": "domain:identity:document-capture:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:document-capture:step:2",
+          "to_id": "domain:identity:document-capture:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:document-capture:step:3",
+          "to_id": "domain:identity:document-capture:step:4",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Gateway/ACL/provider deployment not verified."
+      ]
+    },
+    {
+      "id": "domain:identity:nfc",
+      "title": "Independent chip validation and anti-cloning status",
+      "actors": [
+        "learner",
+        "tutor",
+        "mobile SDK boundary",
+        "OpenSSL",
+        "VN CSCA"
+      ],
+      "steps": [
+        {
+          "id": "domain:identity:nfc:step:1",
+          "label": "Issue server challenge",
+          "source_file": "apps/api/src/identity/nfc-verification.service.ts",
+          "source_location": "L25-L34",
+          "confidence": "EXTRACTED",
+          "note": "Random 8-byte challenge persisted; response explicitly requires AA challenge injection; client status is not proof."
+        },
+        {
+          "id": "domain:identity:nfc:step:2",
+          "label": "Verify CMS, signed data and optional AA",
+          "source_file": "apps/api/src/identity/nfc-crypto.service.ts",
+          "source_location": "L72-L183",
+          "confidence": "EXTRACTED",
+          "note": "VN CSCA chain check, SOD hashes, signed DG1 identity/DG2 portrait. Optional EC AA verifies server challenge; authenticated requires PA and AA or CA."
+        },
+        {
+          "id": "domain:identity:nfc:step:3",
+          "label": "Check optical consistency and seal exact operation",
+          "source_file": "apps/api/src/identity/nfc-verification.service.ts",
+          "source_location": "L45-L108",
+          "confidence": "EXTRACTED",
+          "note": "Operation/input digest rejects replacement; compare document number/name/DOB to server optical result. Seal evidence and reverify stored proof."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:identity:nfc:step:1",
+          "to_id": "domain:identity:nfc:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:nfc:step:2",
+          "to_id": "domain:identity:nfc:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Backend comment states pinned RN binding cannot inject AA challenge or prove CA transcript. Development/staging noverify flag exists; runtime not inspected."
+      ]
+    },
+    {
+      "id": "domain:identity:face-finalization",
+      "title": "Consent, liveness and authoritative KYC finalization",
+      "actors": [
+        "learner",
+        "tutor",
+        "API",
+        "Regula",
+        "PostgreSQL"
+      ],
+      "steps": [
+        {
+          "id": "domain:identity:face-finalization:step:1",
+          "label": "Require chip document and explicit consent",
+          "source_file": "apps/api/src/identity/regula-verification.service.ts",
+          "source_location": "L33-L49",
+          "confidence": "EXTRACTED",
+          "note": "Authenticate NFC document, record face consent, issue controlled capture; controller attaches face upload grant."
+        },
+        {
+          "id": "domain:identity:face-finalization:step:2",
+          "label": "Acquire lease and reverify evidence",
+          "source_file": "apps/api/src/identity/regula-verification.service.ts",
+          "source_location": "L78-L105",
+          "confidence": "EXTRACTED",
+          "note": "REGULA_EKYC_ENABLE_FINALIZATION=true required. SQL submission_begin returns processing lease; verify storage readiness, chip/optical document, face/liveness and evidence digest."
+        },
+        {
+          "id": "domain:identity:face-finalization:step:3",
+          "label": "Compute policy outcome",
+          "source_file": "apps/api/src/identity/ekyc-decision.service.ts",
+          "source_location": "L14-L28",
+          "confidence": "EXTRACTED",
+          "note": "Threshold configuration must match SQL policy/version; defaults 90 auto,75 review. Missing authenticated NFC -> RETRY_REQUIRED. Other checks must pass. Similarity chooses AUTO_APPROVED/MANUAL_REVIEW_REQUIRED/RETRY_REQUIRED."
+        },
+        {
+          "id": "domain:identity:face-finalization:step:4",
+          "label": "Finalize under DB authority",
+          "source_file": "apps/api/src/identity/regula-verification.service.ts",
+          "source_location": "L106-L121",
+          "confidence": "EXTRACTED",
+          "note": "SQL ekyc_finalize receives sealed-evidence payload and lease; only verified/pending_review/retry_required accepted. Release failed attempt lease without masking unknown commit."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:identity:face-finalization:step:1",
+          "to_id": "domain:identity:face-finalization:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:face-finalization:step:2",
+          "to_id": "domain:identity:face-finalization:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:face-finalization:step:3",
+          "to_id": "domain:identity:face-finalization:step:4",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "No real card/device/liveness/provider/storage finalization performed."
+      ]
+    },
+    {
+      "id": "domain:identity:blind-review",
+      "title": "Assigned blind manual KYC review",
+      "actors": [
+        "admin",
+        "API",
+        "PostgreSQL"
+      ],
+      "steps": [
+        {
+          "id": "domain:identity:blind-review:step:1",
+          "label": "Claim/current assigned case",
+          "source_file": "apps/api/src/admin/identity/admin-identity.service.ts",
+          "source_location": "L12-L25",
+          "confidence": "EXTRACTED",
+          "note": "ekyc_review_claim/current. Legacy direct identity list/detail/history and ID-based decision routes are retired (410)."
+        },
+        {
+          "id": "domain:identity:blind-review:step:2",
+          "label": "Lease reduced review task",
+          "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+          "source_location": "L384-L444",
+          "confidence": "EXTRACTED",
+          "note": "Only assignment/verification/expiry/similarity/checks/kinds exposed. Reuse current assignment or oldest eligible SKIP LOCKED case. Evidence requires expected assignment, current reviewer lease and retained object."
+        },
+        {
+          "id": "domain:identity:blind-review:step:3",
+          "label": "Read and mark evidence seen",
+          "source_file": "apps/api/src/identity/ekyc-evidence.service.ts",
+          "source_location": "L198-L214",
+          "confidence": "EXTRACTED",
+          "note": "Assigned lookup, decrypt, validate hash/size then mark seen server-side. Hybrid set: front/back/NFC portrait/selfie."
+        },
+        {
+          "id": "domain:identity:blind-review:step:4",
+          "label": "Decide exact assignment under locks",
+          "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+          "source_location": "L524-L569",
+          "confidence": "EXTRACTED",
+          "note": "Check operation receipt, expected assignment, lease, owner active, pending case. Approval requires matching policy/score/checks plus reviewed/seen/retained evidence; hybrid patch expands count to four. Close and audit decision."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:identity:blind-review:step:1",
+          "to_id": "domain:identity:blind-review:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:blind-review:step:2",
+          "to_id": "domain:identity:blind-review:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:identity:blind-review:step:3",
+          "to_id": "domain:identity:blind-review:step:4",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Migration source is not live database definition. Hybrid patch permits legacy 3-image claims for rejection/restart but requires 4 for approval."
+      ]
+    },
+    {
+      "id": "domain:identity:evidence-retention",
+      "title": "Encrypted evidence and retention worker",
+      "actors": [
+        "API",
+        "retention worker",
+        "private storage"
+      ],
+      "steps": [
+        {
+          "id": "domain:identity:evidence-retention:step:1",
+          "label": "Encrypt identity numbers and image evidence",
+          "source_file": "apps/api/src/identity/ekyc-evidence.service.ts",
+          "source_location": "L79-L187",
+          "confidence": "EXTRACTED",
+          "note": "AES-256-GCM AAD owner/session/kind/hash; independent HMAC number fingerprint key; private bucket; four image kinds with key version/retention metadata."
+        },
+        {
+          "id": "domain:identity:evidence-retention:step:2",
+          "label": "Purge bounded DB-authorized records",
+          "source_file": "apps/api/src/identity/ekyc-evidence.service.ts",
+          "source_location": "L39-L74",
+          "confidence": "EXTRACTED",
+          "note": "Bounded retained/orphan claim, storage removal and recorded completion; purge expired sealed NFC evidence separately."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:identity:evidence-retention:step:1",
+          "to_id": "domain:identity:evidence-retention:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Keys, objects, retention execution and bucket state not inspected live."
+      ]
+    },
+    {
+      "id": "domain:tutor-media:credentials",
+      "title": "Private certificate upload, access, replacement and removal",
+      "actors": [
+        "tutor",
+        "API",
+        "private storage"
+      ],
+      "steps": [
+        {
+          "id": "domain:tutor-media:credentials:step:1",
+          "label": "Create certificate upload grant",
+          "source_file": "apps/api/src/tutors/tutor-documents.service.ts",
+          "source_location": "L80-L86",
+          "confidence": "EXTRACTED",
+          "note": "Persist category=certificate even for accepted legacy documentType input; PDF/PNG/JPEG <=10 MiB DTO, optional replacement. Opaque object key."
+        },
+        {
+          "id": "domain:tutor-media:credentials:step:2",
+          "label": "Validate real bytes then confirm",
+          "source_file": "apps/api/src/tutors/tutor-documents.service.ts",
+          "source_location": "L89-L104",
+          "confidence": "EXTRACTED",
+          "note": "Read bounded object, credentialContent validates bytes; controlled SQL re-locks intent/replacement after I/O."
+        },
+        {
+          "id": "domain:tutor-media:credentials:step:3",
+          "label": "Read via authorized API and remove safely",
+          "source_file": "apps/api/src/tutors/tutor-documents.service.ts",
+          "source_location": "L107-L159",
+          "confidence": "EXTRACTED",
+          "note": "Internal API URL, stable object/hash reauthorization. Remove calls SQL then scoped retryable cleanup; orphan cleanup config-gated."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:tutor-media:credentials:step:1",
+          "to_id": "domain:tutor-media:credentials:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:tutor-media:credentials:step:2",
+          "to_id": "domain:tutor-media:credentials:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "No parser/storage operations run; shared private-upload helper outside assignment not fully read."
+      ]
+    },
+    {
+      "id": "domain:tutor-media:credential-review",
+      "title": "Blind certificate moderation and separate publication",
+      "actors": [
+        "admin",
+        "tutor",
+        "verified learner"
+      ],
+      "steps": [
+        {
+          "id": "domain:tutor-media:credential-review:step:1",
+          "label": "Claim evidence task and mark viewed",
+          "source_file": "apps/api/src/tutors/credential-review.service.ts",
+          "source_location": "L41-L58",
+          "confidence": "EXTRACTED",
+          "note": "SQL moderation command; evidence requires task and lease; verified download and current authorization before viewed marker."
+        },
+        {
+          "id": "domain:tutor-media:credential-review:step:2",
+          "label": "Content approval retains unverified authenticity",
+          "source_file": "apps/api/src/tutors/credential-review.service.ts",
+          "source_location": "L61-L71",
+          "confidence": "EXTRACTED",
+          "note": "Force authenticityStatus=unverified; rejection triggers deletion attempt. SQL rejects authenticated authenticity because no trusted issuer source."
+        },
+        {
+          "id": "domain:tutor-media:credential-review:step:3",
+          "label": "Owner explicitly publishes approved content",
+          "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+          "source_location": "L364-L384",
+          "confidence": "EXTRACTED",
+          "note": "Automatic passed and content approved required; no deletion pending. Approval initially published=false."
+        },
+        {
+          "id": "domain:tutor-media:credential-review:step:4",
+          "label": "Verified learner sees eligible published media",
+          "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+          "source_location": "L47-L61",
+          "confidence": "EXTRACTED",
+          "note": "Learner plus IdentityVerificationGuard; API content with private/no-store and CSP sandbox. SQL additionally requires approved profile and active verified tutor."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:tutor-media:credential-review:step:1",
+          "to_id": "domain:tutor-media:credential-review:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:tutor-media:credential-review:step:2",
+          "to_id": "domain:tutor-media:credential-review:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:tutor-media:credential-review:step:3",
+          "to_id": "domain:tutor-media:credential-review:step:4",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Content review is not credential authenticity or issuer verification."
+      ]
+    },
+    {
+      "id": "domain:tutor-media:video-processing",
+      "title": "Durable private video processing and canonicalization",
+      "actors": [
+        "tutor",
+        "API",
+        "worker",
+        "FFmpeg/FFprobe",
+        "private storage"
+      ],
+      "steps": [
+        {
+          "id": "domain:tutor-media:video-processing:step:1",
+          "label": "Create intent and enqueue confirmation",
+          "source_file": "apps/api/src/tutors/tutor-videos.service.ts",
+          "source_location": "L67-L85",
+          "confidence": "EXTRACTED",
+          "note": "MP4/WebM/QuickTime <=50,000,000 bytes DTO; HEAD checks arrival then enqueues independent processing."
+        },
+        {
+          "id": "domain:tutor-media:video-processing:step:2",
+          "label": "Wait bounded time for durable result",
+          "source_file": "apps/api/src/tutors/video-processing.service.ts",
+          "source_location": "L62-L95",
+          "confidence": "EXTRACTED",
+          "note": "Local exact-operation wait dedup; SQL enqueue/status; <=15s backoff wait; succeeded/dead/pending. HTTP stack does not decode."
+        },
+        {
+          "id": "domain:tutor-media:video-processing:step:3",
+          "label": "Process leased job into immutable private key",
+          "source_file": "apps/api/src/tutors/video-processing.service.ts",
+          "source_location": "L105-L170",
+          "confidence": "EXTRACTED",
+          "note": "SQL claim; validate keys/private bucket; bounded download, FFmpeg/FFprobe validate/canonicalize; upload key never exposed to grant, verify HEAD/ETag then complete. Retry/dead-letter and temp/raw cleanup."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:tutor-media:video-processing:step:1",
+          "to_id": "domain:tutor-media:video-processing:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:tutor-media:video-processing:step:2",
+          "to_id": "domain:tutor-media:video-processing:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Worker/binaries/storage not run. Error describes maximum five-minute duration; decoder helper not fully inspected."
+      ]
+    },
+    {
+      "id": "domain:tutor-media:video-review-playback",
+      "title": "Blind video review, publication and private range playback",
+      "actors": [
+        "admin",
+        "tutor",
+        "verified learner"
+      ],
+      "steps": [
+        {
+          "id": "domain:tutor-media:video-review-playback:step:1",
+          "label": "Claim one leased blind media task",
+          "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+          "source_location": "L265-L322",
+          "confidence": "EXTRACTED",
+          "note": "Reduced task omits video title/filename and owner identity. Active admin, one current media assignment across kinds; oldest automatic-passed task with 15-minute lease, expiry/reset and exact-operation receipt."
+        },
+        {
+          "id": "domain:tutor-media:video-review-playback:step:2",
+          "label": "Authorize viewed evidence before decision",
+          "source_file": "apps/api/src/tutors/tutor-videos.service.ts",
+          "source_location": "L118-L147",
+          "confidence": "EXTRACTED",
+          "note": "Task+lease authorizes stream and stable object/ETag; marker records viewed. Decision uses operation/lease/reason; rejected storage cleanup attempted."
+        },
+        {
+          "id": "domain:tutor-media:video-review-playback:step:3",
+          "label": "Owner publishes and authorized learner streams",
+          "source_file": "apps/api/src/tutors/tutor-videos.service.ts",
+          "source_location": "L87-L116",
+          "confidence": "EXTRACTED",
+          "note": "Explicit publication, SQL owner/learner access and API stream reauthorization; removal exposes cleanupPending. Learner controller requires identity guard."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:tutor-media:video-review-playback:step:1",
+          "to_id": "domain:tutor-media:video-review-playback:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:tutor-media:video-review-playback:step:2",
+          "to_id": "domain:tutor-media:video-review-playback:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Range/decoder/cleanup runtime not tested; no public unauthenticated content endpoint in assigned controllers."
+      ]
+    },
+    {
+      "id": "domain:admin:users-tutors",
+      "title": "Learner/tutor directory, suspension and tutor profile moderation",
+      "actors": [
+        "admin"
+      ],
+      "steps": [
+        {
+          "id": "domain:admin:users-tutors:step:1",
+          "label": "Read projected learner/tutor directory",
+          "source_file": "apps/api/src/admin/users/admin-users.service.ts",
+          "source_location": "L21-L79",
+          "confidence": "EXTRACTED",
+          "note": "Role filter excludes staff; pagination/search/status/date; projected identity status and profile fields."
+        },
+        {
+          "id": "domain:admin:users-tutors:step:2",
+          "label": "Audited exact account state transition",
+          "source_file": "apps/api/src/admin/users/admin-users.service.ts",
+          "source_location": "L82-L144",
+          "confidence": "EXTRACTED",
+          "note": "No self/staff targets; validate reason; active actor row lock; admin_set_user_status exact active/suspended transition. Optional operation ID uses mutation receipt."
+        },
+        {
+          "id": "domain:admin:users-tutors:step:3",
+          "label": "Moderate tutor profile independently",
+          "source_file": "apps/api/src/admin/tutors/admin-tutors.service.ts",
+          "source_location": "L16-L37",
+          "confidence": "EXTRACTED",
+          "note": "List/detail moderation metadata; data.mutate receipt then controlled admin_review_tutor transition."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:admin:users-tutors:step:1",
+          "to_id": "domain:admin:users-tutors:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:admin:users-tutors:step:2",
+          "to_id": "domain:admin:users-tutors:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "Complete database-side suspension side effects not executed or exhaustively reconstructed."
+      ]
+    },
+    {
+      "id": "domain:admin:reports",
+      "title": "Issue directory and audited resolution",
+      "actors": [
+        "admin"
+      ],
+      "steps": [
+        {
+          "id": "domain:admin:reports:step:1",
+          "label": "Read filtered issue reports and references",
+          "source_file": "apps/api/src/admin/reports/admin-reports.service.ts",
+          "source_location": "L14-L24",
+          "confidence": "EXTRACTED",
+          "note": "Status/priority/search/date filters; details include action/note and request, lesson, review references."
+        },
+        {
+          "id": "domain:admin:reports:step:2",
+          "label": "Resolve exact expected state",
+          "source_file": "apps/api/src/admin/reports/admin-reports.service.ts",
+          "source_location": "L26-L31",
+          "confidence": "EXTRACTED",
+          "note": "Mutation receipt and admin_update_report(expectedStatus,status,reason,optional assignment); changed/closed issue conflicts."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:admin:reports:step:1",
+          "to_id": "domain:admin:reports:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": []
+    },
+    {
+      "id": "domain:admin:records-finance",
+      "title": "Dashboard, records, audit and finance reads",
+      "actors": [
+        "admin"
+      ],
+      "steps": [
+        {
+          "id": "domain:admin:records-finance:step:1",
+          "label": "Read operational dashboard",
+          "source_file": "apps/api/src/admin/dashboard/admin-dashboard.service.ts",
+          "source_location": "L8-L28",
+          "confidence": "EXTRACTED",
+          "note": "Counts learner/tutor status, pending tutor/identity, reports/classes/requests/lessons; six-month UTC registration series."
+        },
+        {
+          "id": "domain:admin:records-finance:step:2",
+          "label": "Read class/review/appeal records and audit",
+          "source_file": "apps/api/src/admin/admin-records.service.ts",
+          "source_location": "L9-L17",
+          "confidence": "EXTRACTED",
+          "note": "Projected read-only records. Separate AdminDataService.history invokes admin_audit_history with descending-only pagination."
+        },
+        {
+          "id": "domain:admin:records-finance:step:3",
+          "label": "Read ledger reconciliation/escrow/payouts",
+          "source_file": "apps/api/src/admin/finance/admin-finance.service.ts",
+          "source_location": "L12-L50",
+          "confidence": "EXTRACTED",
+          "note": "Balances, posted ledger imbalance checks; transaction/entries/escrow/payout read endpoints. Explicit moneyMutations=BLOCKED; no finance write route."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:admin:records-finance:step:1",
+          "to_id": "domain:admin:records-finance:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:admin:records-finance:step:2",
+          "to_id": "domain:admin:records-finance:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "No actual data/reconciliation run."
+      ]
+    },
+    {
+      "id": "domain:super-admin:staff-management",
+      "title": "Separate staff directory, status and special Admin creation",
+      "actors": [
+        "super_admin",
+        "Supabase Auth admin API",
+        "PostgreSQL"
+      ],
+      "steps": [
+        {
+          "id": "domain:super-admin:staff-management:step:1",
+          "label": "Read and lock/unlock Admin staff only",
+          "source_file": "apps/api/src/super-admin/super-admin.service.ts",
+          "source_location": "L35-L91",
+          "confidence": "EXTRACTED",
+          "note": "Directory role=admin; no self target; reason and active actor lock, exact prior status via super_admin_set_status."
+        },
+        {
+          "id": "domain:super-admin:staff-management:step:2",
+          "label": "Validate before upstream Auth user creation",
+          "source_file": "apps/api/src/super-admin/super-admin.service.ts",
+          "source_location": "L94-L160",
+          "confidence": "EXTRACTED",
+          "note": "Strong password/email/name validation, backend service key and HTTPS provider; actor/collision precheck. POST admin/users email_confirm=true."
+        },
+        {
+          "id": "domain:super-admin:staff-management:step:3",
+          "label": "Register Admin and enroll V5 credential",
+          "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+          "source_location": "L567-L586",
+          "confidence": "EXTRACTED",
+          "note": "Wrapper invokes prior registered-admin function, imports confirmed bcrypt credential into account_auth_state legacy_phone_exempt=true, creates email_password grant and auth.v5.admin.enroll audit."
+        },
+        {
+          "id": "domain:super-admin:staff-management:step:4",
+          "label": "Reconcile uncertain outcomes",
+          "source_file": "apps/api/src/super-admin/super-admin.service.ts",
+          "source_location": "L163-L183",
+          "confidence": "EXTRACTED",
+          "note": "Recheck actor after HTTP; upstream Auth and local registration non-atomic, no durable reservation. Unknown HTTP/commit -> reconciliation-required retryable:false; never blindly repeat POST/delete."
+        }
+      ],
+      "transitions": [
+        {
+          "from_id": "domain:super-admin:staff-management:step:1",
+          "to_id": "domain:super-admin:staff-management:step:2",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:super-admin:staff-management:step:2",
+          "to_id": "domain:super-admin:staff-management:step:3",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "from_id": "domain:super-admin:staff-management:step:3",
+          "to_id": "domain:super-admin:staff-management:step:4",
+          "condition": "Workflow dependency; independent alternatives explicitly described in notes",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "blocked_or_unknown": [
+        "No Admin created or live provider contacted; operator reconciliation can be necessary after uncertain outcomes."
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "domain:edge:identity-admin:1",
+      "from": "domain:auth",
+      "to": "domain:auth:request-pipeline",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth.module.ts",
+      "source_location": "L63-L80"
+    },
+    {
+      "id": "domain:edge:identity-admin:2",
+      "from": "domain:auth",
+      "to": "domain:auth:login",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/account-session.service.ts",
+      "source_location": "L91-L131"
+    },
+    {
+      "id": "domain:edge:identity-admin:3",
+      "from": "domain:auth",
+      "to": "domain:auth:session-lifecycle",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/account-session.service.ts",
+      "source_location": "L186-L230"
+    },
+    {
+      "id": "domain:edge:identity-admin:4",
+      "from": "domain:auth",
+      "to": "domain:auth:signup",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth-flow.service.ts",
+      "source_location": "L202-L258"
+    },
+    {
+      "id": "domain:edge:identity-admin:5",
+      "from": "domain:auth",
+      "to": "domain:auth:oauth",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth-flow.service.ts",
+      "source_location": "L468-L508"
+    },
+    {
+      "id": "domain:edge:identity-admin:6",
+      "from": "domain:auth",
+      "to": "domain:auth:sibling-account",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth-flow.service.ts",
+      "source_location": "L802-L855"
+    },
+    {
+      "id": "domain:edge:identity-admin:7",
+      "from": "domain:auth",
+      "to": "domain:auth:recovery",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth-flow.service.ts",
+      "source_location": "L678-L727"
+    },
+    {
+      "id": "domain:edge:identity-admin:8",
+      "from": "domain:auth",
+      "to": "domain:auth:methods-contacts-primary",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth-flow.service.ts",
+      "source_location": "L858-L927"
+    },
+    {
+      "id": "domain:edge:identity-admin:9",
+      "from": "domain:auth",
+      "to": "domain:auth:durable-flows",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth-flow.service.ts",
+      "source_location": "L1380-L1404"
+    },
+    {
+      "id": "domain:edge:identity-admin:10",
+      "from": "domain:auth",
+      "to": "domain:auth:otp-hook",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/otp/otp-delivery.module.ts",
+      "source_location": "L12-L36"
+    },
+    {
+      "id": "domain:edge:identity-admin:11",
+      "from": "domain:users",
+      "to": "domain:users:profile-avatar",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/users/users.service.ts",
+      "source_location": "L18-L34"
+    },
+    {
+      "id": "domain:edge:identity-admin:12",
+      "from": "domain:identity",
+      "to": "domain:identity:document-capture",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/identity.service.ts",
+      "source_location": "L16-L41"
+    },
+    {
+      "id": "domain:edge:identity-admin:13",
+      "from": "domain:identity",
+      "to": "domain:identity:nfc",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/nfc-verification.service.ts",
+      "source_location": "L25-L34"
+    },
+    {
+      "id": "domain:edge:identity-admin:14",
+      "from": "domain:identity",
+      "to": "domain:identity:face-finalization",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/regula-verification.service.ts",
+      "source_location": "L33-L49"
+    },
+    {
+      "id": "domain:edge:identity-admin:15",
+      "from": "domain:identity",
+      "to": "domain:identity:blind-review",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/admin/identity/admin-identity.service.ts",
+      "source_location": "L12-L25"
+    },
+    {
+      "id": "domain:edge:identity-admin:16",
+      "from": "domain:identity",
+      "to": "domain:identity:evidence-retention",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/ekyc-evidence.service.ts",
+      "source_location": "L79-L187"
+    },
+    {
+      "id": "domain:edge:identity-admin:17",
+      "from": "domain:tutor-media",
+      "to": "domain:tutor-media:credentials",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/tutors/tutor-documents.service.ts",
+      "source_location": "L80-L86"
+    },
+    {
+      "id": "domain:edge:identity-admin:18",
+      "from": "domain:tutor-media",
+      "to": "domain:tutor-media:credential-review",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/tutors/credential-review.service.ts",
+      "source_location": "L41-L58"
+    },
+    {
+      "id": "domain:edge:identity-admin:19",
+      "from": "domain:tutor-media",
+      "to": "domain:tutor-media:video-processing",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/tutors/tutor-videos.service.ts",
+      "source_location": "L67-L85"
+    },
+    {
+      "id": "domain:edge:identity-admin:20",
+      "from": "domain:tutor-media",
+      "to": "domain:tutor-media:video-review-playback",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L265-L322"
+    },
+    {
+      "id": "domain:edge:identity-admin:21",
+      "from": "domain:admin",
+      "to": "domain:admin:users-tutors",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/admin/users/admin-users.service.ts",
+      "source_location": "L21-L79"
+    },
+    {
+      "id": "domain:edge:identity-admin:22",
+      "from": "domain:admin",
+      "to": "domain:admin:reports",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/admin/reports/admin-reports.service.ts",
+      "source_location": "L14-L24"
+    },
+    {
+      "id": "domain:edge:identity-admin:23",
+      "from": "domain:admin",
+      "to": "domain:admin:records-finance",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/admin/dashboard/admin-dashboard.service.ts",
+      "source_location": "L8-L28"
+    },
+    {
+      "id": "domain:edge:identity-admin:24",
+      "from": "domain:super-admin",
+      "to": "domain:super-admin:staff-management",
+      "relation": "implements workflow",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/super-admin/super-admin.service.ts",
+      "source_location": "L35-L91"
+    },
+    {
+      "id": "domain:edge:identity-admin:25",
+      "from": "domain:auth",
+      "to": "domain:users",
+      "relation": "AuthModule imports UsersModule",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/auth.module.ts",
+      "source_location": "L30-L34"
+    },
+    {
+      "id": "domain:edge:identity-admin:26",
+      "from": "domain:identity",
+      "to": "domain:auth",
+      "relation": "IdentityModule imports AuthModule",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/identity.module.ts",
+      "source_location": "L20-L25"
+    },
+    {
+      "id": "domain:edge:identity-admin:27",
+      "from": "domain:identity",
+      "to": "domain:users",
+      "relation": "Upload authorization revalidates account ID plus auth UID",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+      "source_location": "L133-L148"
+    },
+    {
+      "id": "domain:edge:identity-admin:28",
+      "from": "domain:admin",
+      "to": "domain:identity",
+      "relation": "AdminModule imports IdentityModule for assigned evidence",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/admin/admin.module.ts",
+      "source_location": "L17-L20"
+    },
+    {
+      "id": "domain:edge:identity-admin:29",
+      "from": "domain:tutor-media",
+      "to": "domain:authorization",
+      "relation": "Published learner media requires identity guard",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L47-L54"
+    },
+    {
+      "id": "domain:edge:identity-admin:30",
+      "from": "domain:auth:oauth",
+      "to": "domain:external:supabase-auth",
+      "relation": "Server PKCE exchange and temporary identity-session cleanup",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/identity-provider.gateway.ts",
+      "source_location": "L193-L270"
+    },
+    {
+      "id": "domain:edge:identity-admin:31",
+      "from": "domain:auth:otp-hook",
+      "to": "domain:external:sms",
+      "relation": "Live delivery requires registered configured adapter",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/auth/otp/otp-delivery.service.ts",
+      "source_location": "L69-L86"
+    },
+    {
+      "id": "domain:edge:identity-admin:32",
+      "from": "domain:identity:document-capture",
+      "to": "domain:external:regula",
+      "relation": "Server verifies provider capture",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/regula-verification.service.ts",
+      "source_location": "L57-L74"
+    },
+    {
+      "id": "domain:edge:identity-admin:33",
+      "from": "domain:identity:nfc",
+      "to": "domain:external:openssl-csca",
+      "relation": "Independently verifies chip SOD",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/nfc-crypto.service.ts",
+      "source_location": "L72-L128"
+    },
+    {
+      "id": "domain:edge:identity-admin:34",
+      "from": "domain:identity:face-finalization",
+      "to": "domain:identity:blind-review",
+      "relation": "MANUAL_REVIEW_REQUIRED is eligible policy outcome",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/identity/ekyc-decision.service.ts",
+      "source_location": "L27-L28"
+    },
+    {
+      "id": "domain:edge:identity-admin:35",
+      "from": "domain:tutor-media:video-processing",
+      "to": "domain:external:ffmpeg",
+      "relation": "Canonicalize video before durable SQL completion",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/tutors/video-processing.service.ts",
+      "source_location": "L126-L156"
+    },
+    {
+      "id": "domain:edge:identity-admin:36",
+      "from": "domain:super-admin:staff-management",
+      "to": "domain:external:supabase-auth",
+      "relation": "Create confirmed Auth identity before app registration",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/super-admin/super-admin.service.ts",
+      "source_location": "L132-L178"
+    },
+    {
+      "id": "domain:edge:identity-admin:37",
+      "from": "domain:auth",
+      "to": "domain:table:tnm_private.account_auth_state",
+      "relation": "uses account-scoped auth state",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L8-L18"
+    },
+    {
+      "id": "domain:edge:identity-admin:38",
+      "from": "domain:auth",
+      "to": "domain:table:tnm_private.account_login_grants",
+      "relation": "uses account-scoped auth state",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L19-L30"
+    },
+    {
+      "id": "domain:edge:identity-admin:39",
+      "from": "domain:auth",
+      "to": "domain:table:tnm_private.account_secondary_contacts",
+      "relation": "uses account-scoped auth state",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L31-L38"
+    },
+    {
+      "id": "domain:edge:identity-admin:40",
+      "from": "domain:auth",
+      "to": "domain:table:tnm_private.account_auth_operations",
+      "relation": "uses account-scoped auth state",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L39-L48"
+    },
+    {
+      "id": "domain:edge:identity-admin:41",
+      "from": "domain:auth",
+      "to": "domain:table:tnm_private.account_session_contexts",
+      "relation": "uses account-scoped auth state",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L52-L64"
+    },
+    {
+      "id": "domain:edge:identity-admin:42",
+      "from": "domain:users",
+      "to": "domain:table:public.users",
+      "relation": "Read own account projection",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/users/users.service.ts",
+      "source_location": "L18-L34"
+    },
+    {
+      "id": "domain:edge:identity-admin:43",
+      "from": "domain:users",
+      "to": "domain:table:public.user_addresses",
+      "relation": "Select own profile addresses",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/users/users.service.ts",
+      "source_location": "L27-L30"
+    },
+    {
+      "id": "domain:edge:identity-admin:44",
+      "from": "domain:admin",
+      "to": "domain:table:public.tutor_profiles",
+      "relation": "Read/moderate tutor profile",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/admin/tutors/admin-tutors.service.ts",
+      "source_location": "L16-L37"
+    },
+    {
+      "id": "domain:edge:identity-admin:45",
+      "from": "domain:identity:blind-review",
+      "to": "domain:table:tnm_private.ekyc_review_assignments",
+      "relation": "Claim and authorize expected leased assignment",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L400-L444"
+    },
+    {
+      "id": "domain:edge:identity-admin:46",
+      "from": "domain:identity:blind-review",
+      "to": "domain:table:public.user_identity_documents",
+      "relation": "Manual approval/rejection updates verification method/authority",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L552-L564"
+    },
+    {
+      "id": "domain:edge:identity-admin:47",
+      "from": "domain:tutor-media:credential-review",
+      "to": "domain:table:tnm_private.tutor_media_reviews",
+      "relation": "Share content moderation lease/decision table",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L274-L355"
+    },
+    {
+      "id": "domain:edge:identity-admin:48",
+      "from": "domain:tutor-media:video-review-playback",
+      "to": "domain:table:tnm_private.tutor_media_reviews",
+      "relation": "Share content moderation lease/decision table",
+      "confidence": "EXTRACTED",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L274-L355"
+    }
+  ],
+  "important_tables": [
+    {
+      "id": "domain:table:public.users",
+      "name": "public.users",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L2121-L2145",
+      "note": "Business account distinct from auth UID; role/status and identity gate.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:public.user_addresses",
+      "name": "public.user_addresses",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L2096-L2115",
+      "note": "Owned address, exposed only as own profile projection here.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:public.tutor_profiles",
+      "name": "public.tutor_profiles",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L1947-L1993",
+      "note": "Unique user-owned tutor profile with independent moderation.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:public.tutor_verification_documents",
+      "name": "public.tutor_verification_documents",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L2013-L2044",
+      "note": "Tutor private certificate metadata.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:public.user_identity_documents",
+      "name": "public.user_identity_documents",
+      "source_file": "apps/api/prisma/schema.prisma",
+      "source_location": "L2306-L2330",
+      "note": "Encrypted number/fingerprint and verification method/authority.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.account_auth_state",
+      "name": "tnm_private.account_auth_state",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L8-L18",
+      "note": "Account password record, credential revision, session epoch and legacy exemption.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.account_login_grants",
+      "name": "tnm_private.account_login_grants",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L19-L30",
+      "note": "Account-scoped enabled method/provider identity plus grant revision.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.account_secondary_contacts",
+      "name": "tnm_private.account_secondary_contacts",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L31-L38",
+      "note": "Account contacts distinct from primary identity.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.account_auth_operations",
+      "name": "tnm_private.account_auth_operations",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L39-L48",
+      "note": "Mutation idempotency receipt and payload hash.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.account_session_contexts",
+      "name": "tnm_private.account_session_contexts",
+      "source_file": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "source_location": "L52-L64",
+      "note": "Account/grant/context/revisions plus refresh hash.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_policy",
+      "name": "tnm_private.ekyc_policy",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L3-L16",
+      "note": "Threshold/version, reviewer/processing leases and policy limits.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_cases",
+      "name": "tnm_private.ekyc_cases",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L17-L45",
+      "note": "Provider case state, snapshot policy and processing lease/result.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.identity_regula_transactions",
+      "name": "tnm_private.identity_regula_transactions",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L46-L52",
+      "note": "Unique transaction/session phase binding.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_review_evidence",
+      "name": "tnm_private.ekyc_review_evidence",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L53-L66",
+      "note": "Encrypted private image reference/retention. Hybrid expands kinds.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_review_assignments",
+      "name": "tnm_private.ekyc_review_assignments",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L67-L78",
+      "note": "Exclusive reviewer assignment lease/closure.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_evidence_seen",
+      "name": "tnm_private.ekyc_evidence_seen",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L79-L83",
+      "note": "Per-assignment evidence seen rows.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_decisions",
+      "name": "tnm_private.ekyc_decisions",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L84-L95",
+      "note": "Server and manual decision evidence digest/reason.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_operations",
+      "name": "tnm_private.ekyc_operations",
+      "source_file": "supabase/migrations/20261023170000_regula_ekyc_provider_finalization.sql",
+      "source_location": "L96-L103",
+      "note": "Exact reviewer operation receipt.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_videos",
+      "name": "tnm_private.tutor_videos",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L4-L29",
+      "note": "Private video lifecycle with object/cleanup lease.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_media_reviews",
+      "name": "tnm_private.tutor_media_reviews",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L30-L62",
+      "note": "Automatic/content/authenticity/publication states and reviewer lease.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_media_operations",
+      "name": "tnm_private.tutor_media_operations",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L63-L72",
+      "note": "Claim/decision/publication idempotency.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_media_audit",
+      "name": "tnm_private.tutor_media_audit",
+      "source_file": "supabase/migrations/20261102041328_tutor_media_blind_review.sql",
+      "source_location": "L73-L82",
+      "note": "Immutable media audit.",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_flows",
+      "name": "tnm_private.auth_flows",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L5",
+      "note": "Encrypted/proof-bound workflow state, per AuthFlowService caller; declaration identifier inspected.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_identity_leases",
+      "name": "tnm_private.auth_identity_leases",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L21",
+      "note": "Identity operation serializer lease; identifier inspected.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_provision_receipts",
+      "name": "tnm_private.auth_provision_receipts",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L25",
+      "note": "Provisioning receipt declaration; full body not mapped.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_sms_hook_receipts",
+      "name": "tnm_private.auth_sms_hook_receipts",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L30",
+      "note": "SMS hook claim/result registry declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_primary_changes",
+      "name": "tnm_private.auth_primary_changes",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L465",
+      "note": "Primary identifier change declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_primary_consents",
+      "name": "tnm_private.auth_primary_consents",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L472",
+      "note": "Sibling-role primary consents declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.account_switch_receipts",
+      "name": "tnm_private.account_switch_receipts",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L589",
+      "note": "Exact switch-result receipt declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.auth_recovery_outbox",
+      "name": "tnm_private.auth_recovery_outbox",
+      "source_file": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "source_location": "L625",
+      "note": "Durable recovery delivery declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.ekyc_nfc_captures",
+      "name": "tnm_private.ekyc_nfc_captures",
+      "source_file": "supabase/migrations/20261025120451_hybrid_ekyc_independent_nfc.sql",
+      "source_location": "L3",
+      "note": "Independent chip challenge/sealed proof backing caller capabilities; declaration identifier inspected.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_video_processing_jobs",
+      "name": "tnm_private.tutor_video_processing_jobs",
+      "source_file": "supabase/migrations/20261102124724_tutor_video_processing_jobs.sql",
+      "source_location": "L12",
+      "note": "Durable video job declaration; worker callers inspected.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_video_processing_orphans",
+      "name": "tnm_private.tutor_video_processing_orphans",
+      "source_file": "supabase/migrations/20261102124724_tutor_video_processing_jobs.sql",
+      "source_location": "L31",
+      "note": "Canonical/raw object orphan cleanup declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.user_avatar_uploads",
+      "name": "tnm_private.user_avatar_uploads",
+      "source_file": "supabase/migrations/20261101155738_user_avatars_private_uploads.sql",
+      "source_location": "L8",
+      "note": "Avatar private upload declaration; service callers inspected.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.user_avatar_slots",
+      "name": "tnm_private.user_avatar_slots",
+      "source_file": "supabase/migrations/20261101155738_user_avatars_private_uploads.sql",
+      "source_location": "L31",
+      "note": "Current user avatar slot declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.user_avatar_operations",
+      "name": "tnm_private.user_avatar_operations",
+      "source_file": "supabase/migrations/20261101155738_user_avatars_private_uploads.sql",
+      "source_location": "L37",
+      "note": "Avatar operation receipt declaration.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    },
+    {
+      "id": "domain:table:tnm_private.tutor_credential_uploads",
+      "name": "tnm_private.tutor_credential_uploads",
+      "source_file": "supabase/migrations/20261030174418_tutor_credential_uploads.sql",
+      "source_location": "L14",
+      "note": "Private certificate upload declaration; service callers inspected.",
+      "confidence": "EXTRACTED",
+      "coverage": "Declaration identifier plus caller mapping only; not complete table/body audit"
+    }
+  ],
+  "integration_boundaries": [
+    {
+      "id": "domain:external:supabase-auth",
+      "name": "Supabase Auth",
+      "source_file": "apps/api/src/auth/identity-session.gateway.ts",
+      "source_location": "L63-L137",
+      "note": "Email/phone proofs and primary changes, temporary identity sessions and server PKCE. Business bearer is separately account-bound V5. Special staff creation uses service-role endpoint."
+    },
+    {
+      "id": "domain:external:sms",
+      "name": "Signed SMS hook and provider adapters",
+      "source_file": "apps/api/src/auth/otp/otp-delivery.module.ts",
+      "source_location": "L12-L36",
+      "note": "Default adapter registry empty; disabled/test/live policy; raw signature and durable delivery registry."
+    },
+    {
+      "id": "domain:external:regula",
+      "name": "Regula document/face via HTTPS upload gateway",
+      "source_file": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+      "source_location": "L90-L190",
+      "note": "Phase/account/session/challenge upload grants, internal proxy secret and path allowlist. Provider server proof, not SDK/client status."
+    },
+    {
+      "id": "domain:external:openssl-csca",
+      "name": "OpenSSL and operator-provisioned Vietnamese CSCA anchors",
+      "source_file": "apps/api/src/identity/nfc-crypto.service.ts",
+      "source_location": "L72-L128",
+      "note": "CMS chain and signed chip data. Constrained development/staging noverify mode exists; no runtime configuration read."
+    },
+    {
+      "id": "domain:external:ffmpeg",
+      "name": "FFmpeg/FFprobe local binary dependency",
+      "source_file": "apps/api/src/tutors/video-processing.service.ts",
+      "source_location": "L126-L156",
+      "note": "Canonicalize verified local snapshot then upload immutable private object and commit job."
+    },
+    {
+      "id": "domain:external:private-storage",
+      "name": "Private storage",
+      "source_file": "apps/api/src/identity/ekyc-evidence.service.ts",
+      "source_location": "L140-L184",
+      "note": "eKYC app-layer encryption; certificate/video/avatar private grants and backend content/deletion. No bucket/object state checked."
+    },
+    {
+      "id": "domain:external:postgres-capabilities",
+      "name": "tnm_private SQL via Prisma",
+      "source_file": "apps/api/src/auth/account-session.service.ts",
+      "source_location": "L424-L438",
+      "note": "Controlled session/eKYC/media/admin SQL. Migration source cannot prove deployed function/grants/RLS or runtime role."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/auth/otp/otp-delivery.module.ts",
+      "line": 19,
+      "description": "Default wiring has no registered live SMS adapter; live phone readiness cannot pass this registry.",
+      "verification": "AuthModule plain import; scoped source search found no OtpDeliveryModule.register caller. No provider/runtime attempt; source capability limit, not new regression."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/identity/nfc-crypto.service.ts",
+      "line": 179,
+      "description": "Backend records pinned RN AA challenge/CA proof limitation; authenticated chip status requires PA plus AA or CA.",
+      "verification": "Direct L159-L183 and EkycDecisionService L27. Mobile internals not inspected."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/super-admin/super-admin.service.ts",
+      "line": 119,
+      "description": "Staff provisioning lacks durable reservation across upstream Auth and local registration; uncertain result requires operator reconciliation.",
+      "verification": "Direct L117-L183 returns ADMIN_PROVISIONING_RECONCILIATION_REQUIRED retryable:false; no failure reproduced."
+    },
+    {
+      "severity": "INFO",
+      "path": "apps/api/src/tutors/credential-review.service.ts",
+      "line": 64,
+      "description": "Content review explicitly preserves credential authenticity=unverified.",
+      "verification": "Service L61-L71 and SQL media moderation L343-L345 reject trusted-authenticity status. No issuer integration verified."
+    }
+  ],
+  "limitations": [
+    "Static working-tree map only: no source fixes, commits, database/network/provider operations, tests/E2E or deployment.",
+    "Latest requested scope is Backend + Database. Mobile SDKs are boundary names, not implementation inspected.",
+    "Migration history is not live Cloud state. Prisma is checked-in snapshot; selected SQL declarations/functions and identifier hits were inspected, not full reconstructed schema/grants/RLS.",
+    "Some private raw-SQL tables do not appear in Prisma model excerpts; selected migration declarations and caller references are implementation evidence only.",
+    "Hybrid migration patches original eKYC evidence set to four for approval, with legacy three-image cases still claimable for rejection/restart. Applied database definition not queried.",
+    "Shared common private-upload/parsing/active-actor/bootstrap helpers fall outside assigned source directories; observed callers mapped without claiming a full helper audit.",
+    "Only AuthModule-registered V5 controllers are counted; legacy auth/provisioning classes not treated as active HTTP interfaces.",
+    "INFO findings are source-declared readiness/operational limits. Native open-code-review output is independently reported by root."
+  ],
+  "endpoint_inventory": [
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L59",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/csrf/session",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L74",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L92",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/refresh",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L142",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L158",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout-all",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L169",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L185",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/accounts",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L198",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/accounts",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L207",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/account/switch",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L221",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L240",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup/verify",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L256",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup/phone",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L273",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup/complete",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L290",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/flows/:id",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L306",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/providers/:provider/start",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L326",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/providers/callback",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L350",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/account/select",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L367",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/methods",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L382",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/methods/:method/link",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L391",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth/methods/:method",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L411",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/contacts",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L431",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth/contacts",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L446",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/primary/start",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L461",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/primary/consent",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L476",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/primary/verify",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L493",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/password/forgot",
+      "source_file": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "source_location": "L40",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/password/reset",
+      "source_file": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "source_location": "L59",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/email/verify",
+      "source_file": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "source_location": "L79",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/password/change",
+      "source_file": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "source_location": "L96",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/start",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L76",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/identity/verification/status",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L89",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/identity/verification/challenge",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L95",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/submit",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L101",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/submit-provider",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L111",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/document/start",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L124",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/document/complete",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L129",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/document/transport-grant",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L134",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/face/start",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L139",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/face/complete",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L145",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/nfc/start",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L151",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity/verification/nfc/complete",
+      "source_file": "apps/api/src/identity/identity.controller.ts",
+      "source_location": "L157",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/ekyc/upload/authorize",
+      "source_file": "apps/api/src/identity/ekyc-upload-auth.controller.ts",
+      "source_location": "L14",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/ekyc/upload/face/authorize",
+      "source_file": "apps/api/src/identity/ekyc-upload-auth.controller.ts",
+      "source_location": "L26",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me/profile",
+      "source_file": "apps/api/src/users/users.controller.ts",
+      "source_location": "L12",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me/avatar/content",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L16",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/:userId/avatar/content",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L24",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me/avatar",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L32",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/:userId/avatar",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L38",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/users/me/avatar/upload-intents",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L45",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/users/me/avatar/:id/confirm",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L53",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/users/me/avatar",
+      "source_file": "apps/api/src/users/avatars.controller.ts",
+      "source_location": "L61",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/super-admin/admins",
+      "source_file": "apps/api/src/super-admin/super-admin.controller.ts",
+      "source_location": "L19",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/super-admin/admins",
+      "source_file": "apps/api/src/super-admin/super-admin.controller.ts",
+      "source_location": "L25",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/super-admin/admins/:id/lock",
+      "source_file": "apps/api/src/super-admin/super-admin.controller.ts",
+      "source_location": "L32",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/super-admin/admins/:id/unlock",
+      "source_file": "apps/api/src/super-admin/super-admin.controller.ts",
+      "source_location": "L44",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/classes",
+      "source_file": "apps/api/src/admin/admin-records.controller.ts",
+      "source_location": "L11",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reviews",
+      "source_file": "apps/api/src/admin/admin-records.controller.ts",
+      "source_location": "L13",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/appeals",
+      "source_file": "apps/api/src/admin/admin-records.controller.ts",
+      "source_location": "L15",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/audit",
+      "source_file": "apps/api/src/admin/admin-records.controller.ts",
+      "source_location": "L17",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users/:id/history",
+      "source_file": "apps/api/src/admin/users/admin-users.controller.ts",
+      "source_location": "L24",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users",
+      "source_file": "apps/api/src/admin/users/admin-users.controller.ts",
+      "source_location": "L30",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users/:id",
+      "source_file": "apps/api/src/admin/users/admin-users.controller.ts",
+      "source_location": "L36",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/users/:id/status",
+      "source_file": "apps/api/src/admin/users/admin-users.controller.ts",
+      "source_location": "L46",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutors",
+      "source_file": "apps/api/src/admin/tutors/admin-tutors.controller.ts",
+      "source_location": "L13",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutors/:id",
+      "source_file": "apps/api/src/admin/tutors/admin-tutors.controller.ts",
+      "source_location": "L15",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutors/:id/history",
+      "source_file": "apps/api/src/admin/tutors/admin-tutors.controller.ts",
+      "source_location": "L17",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/tutors/:id/moderation",
+      "source_file": "apps/api/src/admin/tutors/admin-tutors.controller.ts",
+      "source_location": "L19",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/identity/reviews/claim-next",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L26",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/identity/reviews/current",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L35",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/identity/reviews/current/evidence/:kind",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L41",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/identity/reviews/current/approve",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L50",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/identity/reviews/current/reject",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L59",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/identity",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L68",
+      "confidence": "EXTRACTED",
+      "retired": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/identity/queue/next",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L68",
+      "confidence": "EXTRACTED",
+      "retired": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/identity/:id",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L68",
+      "confidence": "EXTRACTED",
+      "retired": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/identity/:id/history",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L68",
+      "confidence": "EXTRACTED",
+      "retired": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/identity/:id/approve",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L72",
+      "confidence": "EXTRACTED",
+      "retired": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/identity/:id/reject",
+      "source_file": "apps/api/src/admin/identity/admin-identity.controller.ts",
+      "source_location": "L72",
+      "confidence": "EXTRACTED",
+      "retired": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reports",
+      "source_file": "apps/api/src/admin/reports/admin-reports.controller.ts",
+      "source_location": "L13",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reports/:id",
+      "source_file": "apps/api/src/admin/reports/admin-reports.controller.ts",
+      "source_location": "L15",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reports/:id/history",
+      "source_file": "apps/api/src/admin/reports/admin-reports.controller.ts",
+      "source_location": "L17",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/reports/:id/status",
+      "source_file": "apps/api/src/admin/reports/admin-reports.controller.ts",
+      "source_location": "L19",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/finance",
+      "source_file": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "source_location": "L12",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/finance/transactions",
+      "source_file": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "source_location": "L14",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/finance/transactions/:id",
+      "source_file": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "source_location": "L16",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/finance/transactions/:id/entries",
+      "source_file": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "source_location": "L18",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/finance/escrows",
+      "source_file": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "source_location": "L20",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/finance/payouts",
+      "source_file": "apps/api/src/admin/finance/admin-finance.controller.ts",
+      "source_location": "L22",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/dashboard",
+      "source_file": "apps/api/src/admin/dashboard/admin-dashboard.controller.ts",
+      "source_location": "L11",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/me/documents",
+      "source_file": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "source_location": "L15",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutors/me/documents/upload-intents",
+      "source_file": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "source_location": "L21",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutors/me/documents/:id/confirm",
+      "source_file": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "source_location": "L27",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/me/documents/:id/access",
+      "source_file": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "source_location": "L34",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/tutors/me/documents/:id",
+      "source_file": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "source_location": "L40",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/me/documents/:id/content",
+      "source_file": "apps/api/src/tutors/tutor-documents.controller.ts",
+      "source_location": "L47",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/tutor-credentials/reviews/claim-next",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L19",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutor-credentials/reviews/current",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L23",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutor-credentials/reviews/:taskId/evidence",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L25",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/tutor-credentials/reviews/:taskId/decide",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L31",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutors/me/documents/:id/publication",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L40",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/:tutorId/documents",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L52",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/:tutorId/documents/:id/content",
+      "source_file": "apps/api/src/tutors/credential-review.controller.ts",
+      "source_location": "L56",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/me/videos",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L46",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutors/me/videos/upload-intents",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L48",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutors/me/videos/:id/confirm",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L50",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/me/videos/:id/access",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L54",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutors/me/videos/:id/publication",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L60",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/tutors/me/videos/:id",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L64",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/:tutorId/videos",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L76",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutors/:tutorId/videos/:id/access",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L80",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/tutor-videos/reviews/claim-next",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L94",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutor-videos/reviews/current",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L99",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/tutor-videos/reviews/:taskId/access",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L101",
+      "confidence": "EXTRACTED",
+      "retired": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/tutor-videos/reviews/:taskId/decide",
+      "source_file": "apps/api/src/tutors/tutor-videos.controller.ts",
+      "source_location": "L107",
+      "confidence": "EXTRACTED",
+      "retired": false
+    }
+  ],
+  "stats": {
+    "modules": 7,
+    "files_read": 70,
+    "endpoint_entries": 115,
+    "retired_endpoint_entries": 6,
+    "flows": 24,
+    "steps": 73,
+    "relationships": 48,
+    "tables": 37,
+    "findings": 4
+  }
+}
+
