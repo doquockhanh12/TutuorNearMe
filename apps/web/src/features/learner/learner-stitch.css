@@ -42,6 +42,24 @@
   background: var(--color-canvas);
 }
 
+:root[data-theme="dark"] .learner-stitch {
+  --brand-primary-deep: #f26457;
+  --color-brand: #f26457;
+  --color-brand-dark: #ff8a7a;
+  --color-brand-light: rgba(242, 100, 87, 0.16);
+  --brand-coral-light: rgba(242, 100, 87, 0.16);
+  --surface-light-blue: rgba(56, 189, 248, 0.14);
+  --color-canvas: #0d131f;
+  --color-surface-muted: #1e293b;
+  --color-ink: #f8fafc;
+  --text-primary: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --text-muted: #94a3b8;
+  --color-border: #263248;
+  --color-border-strong: #334155;
+}
+
 .learner-stitch *,
 .learner-stitch *::before,
 .learner-stitch *::after {

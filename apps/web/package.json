@@ -25,7 +25,8 @@
     "pdfjs-dist": "6.5.438",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.16",

@@ -1,10 +1,9 @@
 import { useLayoutEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import CinematicScene from '../../review/CinematicScene.jsx';
 import { PublicFooter, PublicHeader } from '../public/PublicChrome.jsx';
 import { authPath, defaultDestination } from './authUtils.js';
-import TNMIcon from '../../design-system/TNMIcon.jsx';
-import { ParallaxHero, ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
 
 export default function AuthFrame({ kind, security = false, role, children }) {
   const location = useLocation();
@@ -17,7 +16,8 @@ export default function AuthFrame({ kind, security = false, role, children }) {
   const redirect = new URLSearchParams(location.search).get('redirect');
   const register = kind !== 'login';
   const tutor = kind === 'tutor';
-  const iconName = security ? 'login_security' : kind === 'login' ? 'login_security' : tutor ? 'create_offering' : 'signup_account';
+  const isLearner = kind === 'learner';
+  const sceneKind = tutor ? 'tutor' : isLearner ? 'learner' : 'home';
 
   const title = security
     ? <>Bảo vệ tài khoản và <em>quyền truy cập riêng.</em></>
@@ -28,19 +28,17 @@ export default function AuthFrame({ kind, security = false, role, children }) {
         : <>Bắt đầu hành trình học tập <em>đúng với bạn.</em></>;
 
   return (
-    <div className="public-page auth-page">
-      <PublicHeader kind="home" />
+    <div className={`public-page auth-page nl-v4${tutor ? ' auth-page--tutor' : isLearner ? ' auth-page--learner' : ''}`}>
+      <PublicHeader kind={sceneKind} />
+
       <main className="auth-main">
+        <CinematicScene kind={sceneKind} />
+
         <div className="auth-shell">
           <section className="auth-story">
-            <ParallaxHero offset={20}>
-              <div className="auth-story__icon-badge">
-                <TNMIcon name={iconName} size={148} animated />
-              </div>
-            </ParallaxHero>
-
             <span className="auth-story__mark">
-              <Sparkles size={16} /> TUTORNEARME · {security ? 'BẢO MẬT V5' : register ? 'BẮT ĐẦU' : 'MỘT TÀI KHOẢN'}
+              <Sparkles size={16} aria-hidden="true" /> TUTORNEARME ·{' '}
+              {security ? 'BẢO MẬT V5' : register ? (tutor ? 'BẮT ĐẦU GIA SƯ' : 'BẮT ĐẦU NGƯỜI HỌC') : 'MỘT TÀI KHOẢN'}
             </span>
 
             <h1>{title}</h1>
@@ -55,43 +53,51 @@ export default function AuthFrame({ kind, security = false, role, children }) {
                     : 'Tạo tài khoản để lưu lựa chọn gia sư và theo dõi yêu cầu học của bạn.'}
             </p>
 
-            <StaggerGroup as="div" stagger={0.08} className="auth-trust">
-              <StaggerItem as="div">
-                <div className="auth-trust__item">
-                  <span className="auth-trust__icon">
-                    <TNMIcon name="id_verified" size={36} animated confirmed={true} />
-                  </span>
-                  <p>
-                    <strong>{security ? 'Phiên tách biệt theo vai trò' : kind === 'login' ? 'Một cửa đăng nhập' : 'Thông tin do bạn kiểm soát'}</strong>
-                    <small>
-                      {security
-                        ? 'Đổi mật khẩu hay thu hồi phiên không ảnh hưởng vai trò còn lại.'
-                        : kind === 'login'
-                          ? 'Email hoặc số điện thoại chính được định tuyến theo đúng vai trò.'
-                          : 'Các trường provider gửi về vẫn có thể chỉnh sửa.'}
-                    </small>
-                  </p>
-                </div>
-              </StaggerItem>
+            <div className="auth-trust">
+              <div>
+                <span>
+                  <ShieldCheck size={18} aria-hidden="true" />
+                </span>
+                <p>
+                  <strong>
+                    {security
+                      ? 'Phiên tách biệt theo vai trò'
+                      : kind === 'login'
+                        ? 'Một cửa đăng nhập'
+                        : 'Thông tin do bạn kiểm soát'}
+                  </strong>
+                  <small>
+                    {security
+                      ? 'Đổi mật khẩu hay thu hồi phiên không ảnh hưởng vai trò còn lại.'
+                      : kind === 'login'
+                        ? 'Email hoặc số điện thoại chính được định tuyến theo đúng vai trò.'
+                        : 'Các trường provider gửi về vẫn có thể chỉnh sửa.'}
+                  </small>
+                </p>
+              </div>
 
-              <StaggerItem as="div">
-                <div className="auth-trust__item">
-                  <span className="auth-trust__icon">
-                    <TNMIcon name="trusted_support" size={36} animated />
-                  </span>
-                  <p>
-                    <strong>{security ? 'Xác minh khi đổi thông tin chính' : kind === 'login' ? 'Tự chuyển đúng không gian' : 'Mật khẩu TutorNearMe vẫn cần thiết'}</strong>
-                    <small>
-                      {security
-                        ? 'Liên hệ chính mới cần xác nhận từ các vai trò phụ thuộc.'
-                        : kind === 'login'
-                          ? 'Người học, gia sư và admin vào đúng khu vực.'
-                          : 'Provider chỉ hỗ trợ xác minh và điền thông tin có sẵn.'}
-                    </small>
-                  </p>
-                </div>
-              </StaggerItem>
-            </StaggerGroup>
+              <div>
+                <span>
+                  <ArrowRight size={18} aria-hidden="true" />
+                </span>
+                <p>
+                  <strong>
+                    {security
+                      ? 'Xác minh khi đổi thông tin chính'
+                      : kind === 'login'
+                        ? 'Tự chuyển đúng không gian'
+                        : 'Mật khẩu TutorNearMe vẫn cần thiết'}
+                  </strong>
+                  <small>
+                    {security
+                      ? 'Liên hệ chính mới cần xác nhận từ các vai trò phụ thuộc.'
+                      : kind === 'login'
+                        ? 'Người học, gia sư và admin vào đúng khu vực.'
+                        : 'Provider chỉ hỗ trợ xác minh và điền thông tin có sẵn.'}
+                  </small>
+                </p>
+              </div>
+            </div>
 
             {security ? (
               <div className="auth-story__switch">
@@ -110,11 +116,10 @@ export default function AuthFrame({ kind, security = false, role, children }) {
             )}
           </section>
 
-          <ScrollReveal variant="fade-up" delay={0.08}>
-            {children}
-          </ScrollReveal>
+          {children}
         </div>
       </main>
+
       <PublicFooter />
     </div>
   );

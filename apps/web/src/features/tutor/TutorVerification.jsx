@@ -272,7 +272,7 @@ export default function TutorVerification() {
                     alt={`Mặt ${label} thẻ sinh viên`}
                     style={{ width: '100%', maxHeight: '140px', objectFit: 'contain', background: '#000000', display: 'block' }}
                   />
-                  <small style={{ display: 'block', padding: '0.35rem 0.5rem', fontSize: '0.75rem', color: 'var(--on-surface-variant)', background: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <small style={{ display: 'block', padding: '0.35rem 0.5rem', fontSize: '0.75rem', color: 'var(--on-surface-variant)', background: 'var(--surface-bright, #ffffff)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {document.name}
                   </small>
                 </div>

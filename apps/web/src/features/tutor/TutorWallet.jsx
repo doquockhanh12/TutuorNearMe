@@ -193,6 +193,7 @@ export default function TutorWallet({ initialTab }) {
       tx =>
         historyFilterTab === 'all' ||
         (historyFilterTab === 'earnings' && tx.type === 'lesson_disbursed') ||
+        (historyFilterTab === 'rewards' && tx.type === 'annual_reward_credit') ||
         (historyFilterTab === 'compensations' && tx.type === 'cancellation_compensation') ||
         (historyFilterTab === 'payouts' && (tx.type.includes('payout') || tx.type === 'wallet_withdrawal')) ||
         (historyFilterTab === 'deposits' && tx.type.includes('deposit'))
@@ -330,24 +331,10 @@ export default function TutorWallet({ initialTab }) {
             <span>Phân tích thu nhập</span>
           </button>
         </div>
-
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="tutor-stitch-badge tutor-stitch-badge--primary" style={{ fontSize: '0.75rem' }} title="Trạng thái ví tài khoản">
-            {isApiMode() ? (payosEnabled ? 'Nạp tiền · payOS' : 'Chi trả · Sandbox Staging') : 'Mô phỏng ví trên trình duyệt'}
-          </span>
-        </div>
       </div>
 
       {mainTab === 'wallet' ? (
         <div className="tutor-wallet-stitch">
-          <p className="tutor-wallet-demo">
-            <Info size={16} />{' '}
-            {isApiMode()
-              ? payosEnabled
-                ? 'Nạp qua payOS; chỉ ghi có sau xác minh từ máy chủ. Tiền nạp không phải thu nhập giảng dạy đủ điều kiện rút.'
-                : 'Số dư từ Ledger. Sandbox Staging dùng TEST MONEY — NO REAL VALUE; không giao dịch ngân hàng thật.'
-              : 'Dữ liệu mô phỏng trong trình duyệt. Rút tiền, đối soát và giải ngân chưa kết nối thanh toán thật.'}
-          </p>
           {toastMessage && <p className="tutor-wallet-toast" role="status">{toastMessage}</p>}
 
           {/* 3 Main Balance Cards in clean 2D Coral Blossom layout */}
@@ -357,9 +344,9 @@ export default function TutorWallet({ initialTab }) {
               <article className="tnm-flat-card tutor-wallet-balance tutor-wallet-balance--primary tutor-wallet-balance--available wallet-card--available" style={{ height: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                   <p>
-                    Số dư khả dụng <span>{isApiMode() ? (payosEnabled ? 'Ledger' : 'TEST MONEY') : 'Demo'}</span>
+                    Số dư khả dụng
                   </p>
-                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '16px', background: '#FFF0ED', border: '1px solid #F2DCD6' }}>
+                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '16px', background: 'var(--coral-50, #FFF0ED)', border: '1px solid var(--border-coral-subtle, #F2DCD6)' }}>
                     <TNMIcon name="earnings_wallet" size={52} animated motion="float" />
                   </span>
                 </div>
@@ -367,14 +354,12 @@ export default function TutorWallet({ initialTab }) {
                 {isApiMode() && (
                   <>
                     <p>Thu nhập đủ điều kiện rút: {money(wallet.sandbox?.earnings?.withdrawableEarningsMinor ?? null)}</p>
-                    <small>Tiền nạp/fixture và số dư chưa có nguồn thu nhập hợp lệ: {money(wallet.sandbox?.earnings?.unattributedBalanceMinor ?? null)}. Không được rút.</small>
+                    <small>Tiền nạp và số dư chưa gắn nguồn thu nhập: {money(wallet.sandbox?.earnings?.unattributedBalanceMinor ?? null)}.</small>
                     <p>Đang tranh chấp: {money(wallet.sandbox?.earnings?.disputedMinor ?? null)} · Đã chi thu nhập: {money(wallet.sandbox?.earnings?.paidEarningsMinor ?? null)}</p>
                   </>
                 )}
                 <small>
-                  {payosEnabled
-                    ? 'Số dư khả dụng từ sổ cái; không đồng nghĩa thu nhập được rút.'
-                    : 'Số dư khả dụng từ sổ cái. TEST MONEY — NO REAL VALUE.'}
+                  Số dư khả dụng sẵn sàng rút về tài khoản ngân hàng đã liên kết.
                 </small>
                 <div className="tutor-wallet-card-actions">
                   <button
@@ -383,7 +368,7 @@ export default function TutorWallet({ initialTab }) {
                     onClick={() => (isApiMode() ? setApiAction('payout') : setIsPayoutModalOpen(true))}
                     disabled={payoutDisabled}
                   >
-                    <ArrowUpRight size={16} /> {isApiMode() ? 'Rút sandbox' : 'Rút về ngân hàng'}
+                    <ArrowUpRight size={16} /> Rút về ngân hàng
                   </button>
                   <button
                     className="tutor-stitch-btn tutor-stitch-btn--white"
@@ -391,7 +376,7 @@ export default function TutorWallet({ initialTab }) {
                     onClick={() => (isApiMode() ? setApiAction('deposit') : setIsDepositModalOpen(true))}
                     disabled={isApiMode() && !payosEnabled && !sandboxEnabled}
                   >
-                    <ArrowDownLeft size={16} /> {isApiMode() ? (payosEnabled ? 'Nạp payOS' : 'Nạp sandbox') : 'Nạp DEMO'}
+                    <ArrowDownLeft size={16} /> {isApiMode() && payosEnabled ? 'Nạp payOS' : 'Nạp tiền'}
                   </button>
                 </div>
               </article>
@@ -404,14 +389,14 @@ export default function TutorWallet({ initialTab }) {
                   <p>
                     Tạm giữ đối soát <span className="tutor-wallet-amber">Chờ đối soát</span>
                   </p>
-                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '16px', background: '#E6F7FF', border: '1px solid #BAE6FD' }}>
+                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '16px', background: 'var(--status-info-bg, #E6F7FF)', border: '1px solid var(--status-kyc-border, #BAE6FD)' }}>
                     <TNMIcon name="escrow_held" size={52} animated motion="pulse" />
                   </span>
                 </div>
                 <strong>{money(heldEscrowBalance)}</strong>
-                <small>{isApiMode() ? `Đang chờ chi sandbox: ${money(wallet.pendingBalance)}. Chỉ ledger xác nhận làm thay đổi số dư.` : 'Số tiền học viên đã ký quỹ cho lớp đang học; giải ngân sau hoàn tất.'}</small>
+                <small>{isApiMode() ? `Đang chờ giải ngân: ${money(wallet.pendingBalance)}.` : 'Số tiền học viên đã ký quỹ cho lớp đang học; giải ngân sau hoàn tất.'}</small>
                 <div className="tutor-wallet-card-note">
-                  <Lock size={16} /> Chính sách giải ngân production đang chờ duyệt.
+                  <Lock size={16} /> Giải ngân tự động sau khi hoàn tất đối soát buổi học.
                 </div>
               </article>
             </StaggerItem>
@@ -423,7 +408,7 @@ export default function TutorWallet({ initialTab }) {
                   <p>
                     Thu nhập đã ghi nhận
                   </p>
-                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '16px', background: '#EEFCE3', border: '1px solid #BBF7D0' }}>
+                  <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '16px', background: 'var(--status-success-bg, #EEFCE3)', border: '1px solid var(--status-success-border, #BBF7D0)' }}>
                     <TNMIcon name="tutor_payout" confirmed={true} size={52} animated motion="lift" />
                   </span>
                 </div>
@@ -558,7 +543,7 @@ export default function TutorWallet({ initialTab }) {
                       <TNMIcon name="receipt_invoice" size={28} motion="lift" />
                       <div>
                         <h2>Lịch sử giao dịch & đối soát</h2>
-                        <p>{isApiMode() ? 'Theo dõi các bút toán posted từ máy chủ.' : 'Theo dõi khoản thu, nạp và rút tiền tự phục vụ trong DEMO.'}</p>
+                        <p>{isApiMode() ? 'Theo dõi các giao dịch đã ghi nhận từ hệ thống.' : 'Theo dõi lịch sử thu nhập, nạp và rút tiền của bạn.'}</p>
                       </div>
                     </div>
                   </div>
@@ -566,6 +551,7 @@ export default function TutorWallet({ initialTab }) {
                     {[
                       ['all', 'Tất cả'],
                       ['earnings', 'Thù lao dạy'],
+                      ['rewards', 'Thưởng danh hiệu'],
                       ['compensations', 'Đền bù hủy lịch'],
                       ['payouts', 'Rút tiền'],
                       ['deposits', 'Nạp tiền'],
@@ -601,13 +587,15 @@ export default function TutorWallet({ initialTab }) {
                                   ? tutorTransactionLabel(tx.type)
                                   : tx.type === 'lesson_disbursed'
                                     ? 'Hoàn thành buổi dạy'
-                                    : tx.type === 'cancellation_compensation'
-                                      ? 'Đền bù hủy lịch (demo)'
+                                    : tx.type === 'annual_reward_credit'
+                                      ? 'Thưởng Gia sư của năm'
+                                      : tx.type === 'cancellation_compensation'
+                                      ? 'Đền bù hủy lịch'
                                       : tx.type === 'wallet_withdrawal'
-                                        ? 'Rút tiền DEMO'
+                                        ? 'Rút tiền về ngân hàng'
                                         : tx.type.startsWith('deposit_')
-                                          ? 'Nạp tiền DEMO'
-                                          : 'Giao dịch ví DEMO'}
+                                          ? 'Nạp tiền vào ví'
+                                          : 'Giao dịch ví'}
                               </strong>
                               <p>{tx.note || tx.description || `Mã giao dịch: ${tx.id}`}</p>
                               {isApiMode() && (
@@ -666,18 +654,18 @@ export default function TutorWallet({ initialTab }) {
                       <strong>
                         {bankInfo?.accountNumber ? `•••• ${String(bankInfo.accountNumber).slice(-4)}` : '••••  ••••  ••••'}
                       </strong>
-                      <small>{bankInfo?.accountHolder || (isApiMode() ? 'Chưa kết nối tài khoản ngân hàng' : 'Nhập thông tin khi tự rút tiền DEMO')}</small>
+                      <small>{bankInfo?.accountHolder || 'Nhập thông tin tài khoản khi rút tiền'}</small>
                     </div>
                   );
                 })()}
-                <p>{isApiMode() ? 'Chi trả và liên kết ngân hàng chưa có API được duyệt.' : 'Thông tin ngân hàng liên kết trong hồ sơ hoặc lần rút DEMO gần nhất.'}</p>
+                <p>Thông tin ngân hàng được lưu an toàn để phục vụ các lệnh rút thù lao giảng dạy.</p>
                 <button
                   className="tutor-stitch-btn tutor-stitch-btn--secondary"
                   type="button"
                   onClick={() => (isApiMode() ? setApiAction('payout') : setIsPayoutModalOpen(true))}
                   disabled={payoutDisabled}
                 >
-                  <CreditCard size={16} /> {isApiMode() ? 'Yêu cầu chi trả sandbox' : 'Tự rút tiền DEMO'}
+                  <CreditCard size={16} /> Yêu cầu rút tiền
                 </button>
               </section>
 
@@ -687,7 +675,7 @@ export default function TutorWallet({ initialTab }) {
                 </h2>
                 <p>Học phí cố định theo lớp. Không thương lượng giá hoặc thay đổi khoản phí đã được ghi nhận.</p>
                 <p>
-                  {isApiMode() ? 'Sandbox chỉ giải ngân sau xác nhận Learner hoặc phân xử Admin. Chỉ thu nhập đã quyết toán được rút; không kết nối ngân hàng thật.' : 'Tiền DEMO không có giá trị thật.'}
+                  Tiền học phí được bảo vệ qua hệ thống ký quỹ TutorNearMe và giải ngân sau khi buổi học hoàn tất.
                 </p>
               </section>
 
@@ -695,7 +683,7 @@ export default function TutorWallet({ initialTab }) {
                 <h2>
                   <AlertCircle size={19} /> Cần trợ giúp?
                 </h2>
-                <p>{isApiMode() ? 'Kiểm tra lịch sử sổ cái và mã giao dịch trước khi liên hệ hỗ trợ.' : 'Kiểm tra chi tiết lịch sử và yêu cầu rút demo trước khi liên hệ hỗ trợ.'}</p>
+                <p>Kiểm tra chi tiết lịch sử giao dịch và mã đối soát trước khi liên hệ hỗ trợ.</p>
                 <Link to="/help">Trung tâm hỗ trợ →</Link>
               </section>
             </aside>

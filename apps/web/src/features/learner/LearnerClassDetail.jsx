@@ -329,12 +329,6 @@ export default function LearnerClassDetail() {
               </div>
             </ScrollReveal>
 
-            <p className="learner-class-demo">
-              <ShieldCheck size={18} /> {apiMode
-                ? 'Lớp học từ máy chủ API. Học phí và lịch học cố định theo hợp đồng; xác nhận hoàn thành buổi học, điểm danh và tranh chấp trong 24 giờ được xử lý trực tiếp bên dưới.'
-                : 'Lớp trong sandbox demo. Tiến độ lấy từ buổi học đã lưu; chưa xác minh danh tính thật, chưa kết nối video hay thanh toán.'}
-            </p>
-
             {notice && <p role="status" className="learner-class-notice">{notice}</p>}
             {submissionNotice && <p role="status" className="learner-class-notice" style={{ background: '#e4f8ef', color: '#005338' }}>{submissionNotice}</p>}
 
@@ -738,9 +732,9 @@ export default function LearnerClassDetail() {
                       {apiMode && applications.length > 0 && (
                         <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 12px', display: 'grid', gap: 8 }}>
                           {applications.map(app => (
-                            <li key={app.id} style={{ padding: '8px 10px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                            <li key={app.id} style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--surface-warm, #f8fafc)', border: '1px solid var(--border-default-color, #e2e8f0)' }}>
                               <strong>{app.tutorName || 'Gia sư'}</strong>
-                              <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted, #64748b)' }}>
                                 {app.tutorUniversity ? `${app.tutorUniversity} · ` : ''}{fee(app.feePerSessionMinor)} · {app.status}
                               </div>
                               {app.tutorId && (
@@ -778,7 +772,7 @@ export default function LearnerClassDetail() {
 
                 <ScrollReveal as="section" className="learner-post-sandbox" variant="fade-up">
                   <h2>Báo vắng &amp; Kháng cáo</h2>
-                  <p>{apiMode ? 'Phản ánh vắng mặt hoặc kháng cáo điểm danh được xử lý qua hồ sơ từng buổi học hoặc trang Kháng cáo.' : 'Quản lý từng buổi học trong thời khóa biểu. Các thay đổi chỉ được mô phỏng trên dữ liệu demo.'}</p>
+                  <p>Quản lý từng buổi học, báo vắng và phản hồi trong thời khóa biểu.</p>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <Link className="button button--secondary button--md" to="/learner/schedule"><Calendar size={17} /> Quản lý lịch học</Link>
                     {apiMode && <Link className="button button--secondary button--md" to="/appeals">Kháng cáo <ArrowRight size={15} /></Link>}

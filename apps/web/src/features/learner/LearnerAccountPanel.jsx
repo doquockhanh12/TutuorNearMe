@@ -191,7 +191,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
                 <input
                   readOnly
                   value={user.fullName || ''}
-                  style={{ background: '#f8fafc', cursor: 'not-allowed', color: '#64748b' }}
+                  style={{ background: 'var(--surface-warm, #f8fafc)', cursor: 'not-allowed', color: 'var(--text-muted, #64748b)' }}
                 />
                 <small style={{ color: 'var(--text-muted)' }}>
                   Muốn thay đổi họ tên cần gửi yêu cầu đối chiếu CCCD/giấy tờ cho Admin; không sửa trực tiếp trong hồ sơ.
@@ -456,8 +456,8 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
 
         <div
           style={{
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: 'var(--surface-warm, #f8fafc)',
+            border: '1px solid var(--border-default-color, #e2e8f0)',
             borderRadius: '12px',
             padding: '12px 16px',
             marginBottom: '20px',
@@ -468,7 +468,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         >
           {emailTarget && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Mail size={16} color="#64748b" />
+              <Mail size={16} color="var(--text-muted, #64748b)" />
               <span>
                 Email mới: <strong>{emailTarget}</strong>
               </span>
@@ -476,7 +476,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           )}
           {phoneTarget && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Phone size={16} color="#64748b" />
+              <Phone size={16} color="var(--text-muted, #64748b)" />
               <span>
                 Số điện thoại mới: <strong>{phoneTarget}</strong>
               </span>
@@ -510,12 +510,14 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
               fontSize: '18px',
               letterSpacing: '0.25em',
               textAlign: 'center',
-              border: error ? '1px solid #ef4444' : '1px solid #cbd5e1',
+              border: error ? '1px solid var(--status-danger, #ef4444)' : '1px solid var(--border-strong, #cbd5e1)',
               borderRadius: '10px',
               fontWeight: 700,
+              background: 'var(--surface-warm, #ffffff)',
+              color: 'var(--text-primary, #18213b)',
             }}
           />
-          <small style={{ color: '#6366f1', display: 'block', marginTop: '6px', textAlign: 'center' }}>
+          <small style={{ color: 'var(--brand-primary, #6366f1)', display: 'block', marginTop: '6px', textAlign: 'center' }}>
             Mã OTP demo thử nghiệm: <strong>123456</strong>
           </small>
         </div>

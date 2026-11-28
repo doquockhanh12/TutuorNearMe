@@ -2041,6 +2041,192 @@
   border-color: #d83d2e;
   color: #ffffff;
 }
+
+/* Categorized Accordion Grade Picker (TutorPostClass) */
+.tutor-stitch .tutor-grade-picker {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.tutor-stitch .tutor-grade-picker__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-grade-picker__hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+.tutor-stitch .tutor-grade-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tutor-stitch .tutor-grade-cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #e2ddd5;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.tutor-stitch .tutor-grade-cat-btn:hover {
+  border-color: #f26457;
+  background: #fff7f5;
+  color: #d83d2e;
+}
+.tutor-stitch .tutor-grade-cat-btn.has-selection {
+  border-color: #f26457;
+  background: #fff4f2;
+  color: #b91c1c;
+}
+.tutor-stitch .tutor-grade-cat-btn.is-expanded {
+  border-color: #d83d2e;
+  background: #f26457;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px rgba(216, 61, 46, 0.55);
+}
+.tutor-stitch .tutor-grade-cat-btn__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tutor-stitch .tutor-grade-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(216, 61, 46, 0.14);
+  color: #b91c1c;
+}
+.tutor-stitch .tutor-grade-cat-btn.is-expanded .tutor-grade-cat-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+.tutor-stitch .tutor-grade-cat-chevron {
+  transition: transform 180ms ease;
+  flex-shrink: 0;
+}
+.tutor-stitch .tutor-grade-cat-btn.is-expanded .tutor-grade-cat-chevron {
+  transform: rotate(180deg);
+}
+.tutor-stitch .tutor-grade-detail-panel {
+  border: 1.5px solid #f4c7bf;
+  background: #fff9f7;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+}
+.tutor-stitch .tutor-grade-detail-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-grade-detail-panel__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+}
+.tutor-stitch .tutor-grade-detail-panel__toggle {
+  border: 1px solid #f26457;
+  background: #ffffff;
+  color: #d83d2e;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tutor-stitch .tutor-grade-detail-panel__toggle:hover {
+  background: #fff0ed;
+}
+.tutor-stitch .tutor-grade-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-grade-detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid #e2ddd5;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.tutor-stitch .tutor-grade-detail-chip:hover {
+  border-color: #f26457;
+  color: #d83d2e;
+}
+.tutor-stitch .tutor-grade-detail-chip.is-selected {
+  background: #f26457;
+  border-color: #d83d2e;
+  color: #ffffff;
+}
+.tutor-stitch .tutor-grade-selected-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #475569;
+}
+.tutor-stitch .tutor-grade-selected-bar strong {
+  color: #0f172a;
+  margin-right: 4px;
+}
+.tutor-stitch .tutor-grade-selected-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.tutor-stitch .tutor-grade-selected-tag:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+@media (max-width: 520px) {
+  .tutor-stitch .tutor-grade-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 767px) {
   .tutor-stitch .tutor-offerings-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2234,4 +2420,26 @@
   gap: 4px;
   padding: 4px 8px;
   font-size: 12px;
+}
+.tutor-stitch .tutor-grade-cat-btn.is-locked-primary {
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(254, 242, 242, 0.72);
+  color: #991b1b;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-grade-cat-btn.is-locked-primary {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: rgba(127, 29, 29, 0.3);
+  color: #fecaca;
+}
+.tutor-stitch .tutor-grade-cat-lock-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.14);
+  color: #b91c1c;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-grade-cat-lock-tag {
+  background: rgba(248, 113, 113, 0.24);
+  color: #fee2e2;
 }

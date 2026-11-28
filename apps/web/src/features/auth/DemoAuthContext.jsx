@@ -54,8 +54,18 @@ function PrototypeAuthProvider({ children }) {
   };
   const updateProfile = (changes) => {
     if (!state.user) return { error: 'Bạn cần đăng nhập để cập nhật hồ sơ.' };
-    const allowed = ['fullName', 'email', 'phone', 'accountType', 'address'];
+    const allowed = ['fullName', 'email', 'phone', 'accountType', 'address', 'university'];
     const fields = Object.fromEntries(allowed.filter((key) => key in changes).map((key) => [key, String(changes[key]).trim()]));
+    const structuredFields = {};
+    if ('occupationProfile' in changes && changes.occupationProfile && typeof changes.occupationProfile === 'object') {
+      structuredFields.occupationProfile = changes.occupationProfile;
+    }
+    if ('studentProfile' in changes && changes.studentProfile && typeof changes.studentProfile === 'object') {
+      structuredFields.studentProfile = changes.studentProfile;
+    }
+    if ('legalConsents' in changes && changes.legalConsents && typeof changes.legalConsents === 'object') {
+      structuredFields.legalConsents = changes.legalConsents;
+    }
     if ('phone' in fields) {
       const rawPhone = fields.phone;
       const digits = rawPhone.replace(/\D/g, '');
@@ -70,7 +80,7 @@ function PrototypeAuthProvider({ children }) {
     if ('address' in fields && !fields.address) return { error: 'Vui lòng nhập địa chỉ đang sinh sống.' };
     const duplicate = allAccounts().some((account) => account.id !== state.user.id && ((fields.email && identityKey(account.email) === identityKey(fields.email)) || (fields.phone && normalizePhone(account.phone) === fields.phone)));
     if (duplicate) return { error: 'Email hoặc số điện thoại đã được dùng bởi tài khoản demo khác.' };
-    const user = { ...state.user, ...fields, verified: { ...state.user.verified } };
+    const user = { ...state.user, ...fields, ...structuredFields, verified: { ...state.user.verified } };
     if ('email' in fields && identityKey(fields.email) !== identityKey(state.user.email)) {
       user.verified.email = Boolean(fields.emailVerified);
     } else if ('emailVerified' in fields) {

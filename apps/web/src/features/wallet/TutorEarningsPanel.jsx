@@ -98,11 +98,11 @@ export default function TutorEarningsPanel() {
           >
             <label style={{ display: 'grid', gap: '4px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary, #18213b)' }}>
               Từ ngày quyết toán
-              <input type="date" value={from} onChange={e => setFrom(e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: '#fff' }} />
+              <input type="date" value={from} onChange={e => setFrom(e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }} />
             </label>
             <label style={{ display: 'grid', gap: '4px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary, #18213b)' }}>
               Đến ngày quyết toán
-              <input type="date" value={to} onChange={e => setTo(e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: '#fff' }} />
+              <input type="date" value={to} onChange={e => setTo(e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }} />
             </label>
             <Button type="submit">Lọc thu nhập</Button>
           </form>

@@ -406,7 +406,7 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
           value={eventType}
           disabled={busy || disabled || Boolean(capture)}
           onChange={e => { setEventType(e.target.value); setMessage(''); setError(''); }}
-          style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: '#fff', color: 'var(--text-primary, #18213b)' }}
+          style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid var(--border-strong, #c8c2b5)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }}
         >
           <option value="check_in">Check-in khi đến lớp</option>
           <option value="check_out">Check-out khi kết thúc</option>
@@ -429,12 +429,12 @@ export default function AttendanceCapture({ lessonId, attendance, disabled, onRe
             setError('');
             setMessage('');
           }}
-          style={{ padding: '8px', borderRadius: '10px', border: '1px dashed var(--coral-300, #feb2b2)', background: '#fff' }}
+          style={{ padding: '8px', borderRadius: '10px', border: '1px dashed var(--coral-300, #feb2b2)', background: 'var(--surface-white, #fff)', color: 'var(--text-primary, #18213b)' }}
         />
       </label>
 
       {capture?.gpsAttempts?.length > 0 && (
-        <div style={{ margin: '10px 0', padding: '10px 12px', borderRadius: '12px', background: '#fff', border: '1px solid var(--border-default-color, #e8e4dc)' }}>
+        <div style={{ margin: '10px 0', padding: '10px 12px', borderRadius: '12px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)' }}>
           <strong style={{ display: 'block', fontSize: '0.82rem', marginBottom: '6px' }}>
             Lịch sử đo GPS trong phiên ({attemptsUsed}/{maxAttempts})
           </strong>

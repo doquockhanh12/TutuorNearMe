@@ -369,7 +369,7 @@ export default function TutorCredentialsPanel({ enabled }) {
 
           <StaggerGroup as="ul" style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.75rem' }}>
             {documents.filter(doc => !['deletion_requested', 'purging'].includes(doc.status)).map(doc => (
-              <StaggerItem as="li" key={doc.id} className="tutor-credentials-doc-card" style={{ padding: '0.95rem 1.15rem', borderRadius: 'var(--radius-md, 14px)', background: '#ffffff', border: '1px solid var(--surface-container)', boxShadow: '0 4px 16px rgba(19, 27, 46, 0.04)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <StaggerItem as="li" key={doc.id} className="tutor-credentials-doc-card" style={{ padding: '0.95rem 1.15rem', borderRadius: 'var(--radius-md, 14px)', background: 'var(--surface-bright, #ffffff)', border: '1px solid var(--surface-container-high, var(--surface-container))', boxShadow: 'var(--shadow-sm, 0 4px 16px rgba(19, 27, 46, 0.04))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                   <span className="coral-illustration-stage" style={{ padding: '6px', borderRadius: '12px' }}>
                     <TNMIcon

@@ -1,0 +1,184 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  BookOpen,
+  Gift,
+  HeartHandshake,
+  Trophy,
+} from 'lucide-react';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
+import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import { PublicFooter, PublicHeader } from '../public/PublicChrome.jsx';
+import LearnerHeader from '../learner/LearnerHeader.jsx';
+import { TutorShell } from '../tutor/TutorPages.jsx';
+import {
+  CHARITY_FUND_NAME,
+  summarizeCharityFundPool,
+} from '../tutor/tutorRewardsModel.js';
+import {
+  REWARDS_V2_ARTICLES,
+} from '../../data/legalPolicyDocuments.js';
+import GiantToyGiftBox from './GiantToyGiftBox.jsx';
+import './charity-fund.css';
+
+const moneyFmt = (value) =>
+  `${new Intl.NumberFormat('vi-VN').format(Math.round(Number(value) || 0))} đ`;
+
+function CharityFundContent({ role = 'guest' }) {
+  const domain = useDemoDomain();
+
+  const charitySummary = useMemo(
+    () => summarizeCharityFundPool(domain?.charityFundPool),
+    [domain?.charityFundPool],
+  );
+
+  const officialArticles = useMemo(
+    () => REWARDS_V2_ARTICLES.filter((a) => a.number === 'Điều 8' || a.number === 'Điều 9'),
+    [],
+  );
+
+  return (
+    <div className="chf-page" data-testid="charity-fund-page">
+      {/* Header separated cleanly from Tutor Rewards */}
+      <header className="chf-header">
+        <div className="chf-header__main">
+          <span className="chf-eyebrow">
+            <Gift size={14} aria-hidden="true" />
+            <span>QUỸ QUYÊN GÓP DO HỆ THỐNG TỰ CHI TRẢ</span>
+          </span>
+          <h1>{charitySummary.fundName || CHARITY_FUND_NAME}</h1>
+          <p className="chf-subtitle">
+            Không gian minh bạch dành riêng cho Quỹ Quyên Góp Trẻ Em Nghèo Học Tập. Toàn bộ nguồn tiền do hệ thống TutorNearMe tự trích từ doanh thu nền tảng — người dùng không cần và không nạp tiền vào quỹ.
+          </p>
+        </div>
+
+        <div className="chf-header__actions">
+          <Link to="/policies?tab=rewards" className="chf-btn chf-btn--secondary">
+            <BookOpen size={16} aria-hidden="true" />
+            <span>Thể lệ chương trình</span>
+          </Link>
+          {role === 'tutor' && (
+            <Link to="/tutor/rewards" className="chf-btn chf-btn--primary">
+              <Trophy size={16} aria-hidden="true" />
+              <span>Sang trang Xét thưởng</span>
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {/* CENTERPIECE: System Cumulative Contribution directly above Giant Toy-Filled Gift Box */}
+      <section
+        className="chf-gift-stage"
+        aria-label="Hộp quà quyên góp khổng lồ và tổng số tiền hệ thống đã đóng góp"
+        data-testid="charity-gift-hero"
+      >
+        <div className="chf-total-crown">
+          <span className="chf-total-kicker">TỔNG SỐ TIỀN HỆ THỐNG ĐÃ ĐÓNG GÓP VÀO QUỸ TRẺ EM</span>
+          <strong className="chf-total-amount" data-testid="charity-total-allocated">
+            {moneyFmt(charitySummary.totalAllocatedMinor)}
+          </strong>
+          <p className="chf-total-meta">
+            <span>
+              100% do hệ thống TutorNearMe tự trích từ doanh thu nền tảng — Không nhận nạp tiền từ người dùng
+            </span>
+          </p>
+        </div>
+
+        <GiantToyGiftBox fundName={charitySummary.fundName} />
+      </section>
+
+      {/* GRATITUDE MESSAGE HONORING LEARNERS & COMMUNITY */}
+      <section
+        className="chf-gratitude-card"
+        aria-labelledby="chf-gratitude-heading"
+        data-testid="charity-gratitude-message"
+      >
+        <span className="chf-gratitude-card__icon" aria-hidden="true">
+          <HeartHandshake size={22} />
+        </span>
+        <div className="chf-gratitude-card__body">
+          <span className="chf-section-kicker">TRI ÂN SỰ ĐỒNG HÀNH CỦA NGƯỜI HỌC</span>
+          <h2 id="chf-gratitude-heading">Lời cảm ơn sự gắn bó của bạn cùng TutorNearMe</h2>
+          <p>
+            TutorNearMe trân trọng cảm ơn công lao gắn bó, niềm tin và sự đồng hành bền bỉ của quý Học viên, Phụ huynh cùng đội ngũ Gia sư trên từng chặng đường học tập. Chính sự tin tưởng và gắn bó của người học với hệ thống đã tạo nên nguồn lực để TutorNearMe tự trích doanh thu nền tảng xây dựng quỹ từ thiện dành cho trẻ em nghèo hiếu học.
+          </p>
+          <p>
+            Mọi khoản đóng góp đều được hệ thống toàn bộ tự chi trả, không có tính năng nạp tiền từ người dùng, không thu thêm phụ phí từ Học viên và không khấu trừ vào tiền thưởng của Gia sư.
+          </p>
+        </div>
+      </section>
+
+      {/* REGULATIONS & POLICY ONLY DIRECTLY BELOW */}
+      <section
+        className="chf-policy-section"
+        aria-labelledby="chf-policy-heading"
+        data-testid="charity-policy-section"
+      >
+        <div className="chf-section-head">
+          <div>
+            <span className="chf-section-kicker">ĐIỀU LỆ &amp; CHÍNH SÁCH QUỸ</span>
+            <h2 id="chf-policy-heading">Điều lệ Chương trình Quyên góp Trẻ Em Nghèo Học Tập</h2>
+            <p>
+              Toàn bộ điều lệ hình thành quỹ, nguyên tắc hệ thống tự chi trả và cam kết sử dụng nguồn quỹ minh bạch vì trẻ em khó khăn.
+            </p>
+          </div>
+          <Link to="/policies?tab=rewards" className="chf-inline-link">
+            Xem đầy đủ thể lệ
+          </Link>
+        </div>
+
+        {/* Official Articles 8 & 9 from legalPolicyDocuments SSOT */}
+        <div className="chf-articles-grid">
+          {officialArticles.map((article) => (
+            <article key={article.number} className="chf-article-card">
+              <span className="chf-pill-code">{article.number}</span>
+              <h3>{article.title}</h3>
+              <p>{article.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function CharityFundPage({ shellMode = 'auto' }) {
+  const { user } = useDemoAuth();
+  const effectiveShell =
+    shellMode !== 'auto'
+      ? shellMode
+      : user?.role === 'learner'
+        ? 'learner'
+        : user?.role === 'tutor'
+          ? 'tutor'
+          : 'public';
+
+  if (effectiveShell === 'learner') {
+    return (
+      <div className="public-page public-page--learner learner-search-page learner-stitch density-comfortable">
+        <LearnerHeader stitch />
+        <main id="main-content" className="learner-container learner-dashboard-main">
+          <CharityFundContent role="learner" />
+        </main>
+      </div>
+    );
+  }
+
+  if (effectiveShell === 'tutor') {
+    return (
+      <TutorShell title="Quỹ từ thiện">
+        <CharityFundContent role="tutor" />
+      </TutorShell>
+    );
+  }
+
+  return (
+    <div className="public-page public-page--home nl-v4">
+      <PublicHeader kind="home" />
+      <main id="main-content" className="chf-public-main">
+        <CharityFundContent role={user?.role || 'guest'} />
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { isApiMode } from '../../api/mode.js';
@@ -255,6 +256,11 @@ export default function TutorTierSummary({ requestId: propRequestId } = {}) {
                 ))}
               </div>
             )}
+            <div style={{ paddingTop: '0.35rem' }}>
+              <Link to="/tutor/rewards" style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--brand-primary, #d83d2e)', textDecoration: 'none' }}>
+                Mở trang Xét thưởng Gia sư của năm →
+              </Link>
+            </div>
           </div>
         )}
       </ScrollReveal>
@@ -308,6 +314,11 @@ export default function TutorTierSummary({ requestId: propRequestId } = {}) {
             : 'Tài khoản được sử dụng sau đăng ký. Xác minh CCCD/giấy tờ là quy trình riêng.'}
         </span>
       </p>
+      <div style={{ paddingTop: '0.5rem' }}>
+        <Link to="/tutor/rewards" style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--brand-primary, #d83d2e)', textDecoration: 'none' }}>
+          Mở trang Xét thưởng Gia sư của năm →
+        </Link>
+      </div>
     </ScrollReveal>
   );
 }

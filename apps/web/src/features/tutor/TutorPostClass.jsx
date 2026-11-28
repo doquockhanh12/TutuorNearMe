@@ -5,22 +5,41 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Home,
   Laptop,
+  Lock,
   MapPin,
   Minus,
   Plus,
   ShieldCheck,
   X,
 } from 'lucide-react';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import ComplianceBlockBanner from '../../components/ComplianceBlockBanner.jsx';
+import {
+  TUTOR_OCCUPATION_TYPES,
+  classifySubjectCurriculum,
+  evaluatePrimaryCurriculumGuard,
+} from '../../data/schoolCatalog.js';
+import { COMPLIANCE_BLOCK_MESSAGES } from '../../data/legalPolicyDocuments.js';
 import TutorHeader from './TutorHeader.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorFooter from './TutorFooter.jsx';
 import { createTutorOffering } from '../../api/tutorOfferings.js';
 import TutorOfferingsSection from './TutorOfferingsSection.jsx';
+import {
+  countSelectedInCategory,
+  resolveTutorGradeCategories,
+  selectGradeCategory,
+  summarizeSelectedGrades,
+  toggleCategoryAllGrades,
+  toggleSingleGrade,
+} from './tutorGradeCategories.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
@@ -82,13 +101,16 @@ function generateProposalsFromSlots(slots = [], duration = 45) {
 export default function TutorPostClass() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const { user } = useDemoAuth();
   const domain = useDemoDomain();
   const { subjects = [], educationLevels = [], skillLevels = [] } = domain;
   const [selectedGrades, setSelectedGrades] = useState([]);
+  const [expandedCategoryId, setExpandedCategoryId] = useState(null);
+  const [primaryLockNotice, setPrimaryLockNotice] = useState(false);
 
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('Toán học');
-  const [grade, setGrade] = useState('Lớp 8');
+  const [grade, setGrade] = useState('');
   const [format, setFormat] = useState('offline');
   const [sessionDuration, setSessionDuration] = useState(45);
   const [weeklySchedule, setWeeklySchedule] = useState({
@@ -155,23 +177,153 @@ export default function TutorPostClass() {
   }, [activeSubjects]);
 
   const isTalent = isTalentSubject(subject, subjects);
-  const gradeOptions = isApiMode() ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name) : isTalent ? canonicalPostClassCatalog.talentLevels : canonicalPostClassCatalog.academicGrades;
+  const curriculumType = classifySubjectCurriculum(subject, subjects);
+  const gradeCategories = useMemo(
+    () => resolveTutorGradeCategories(educationLevels, isApiMode()),
+    [educationLevels],
+  );
+  const expandedCategory = useMemo(
+    () => gradeCategories.find((cat) => cat.id === expandedCategoryId) || null,
+    [gradeCategories, expandedCategoryId],
+  );
+  const talentOptions = isApiMode()
+    ? skillLevels.map((level) => level.name)
+    : canonicalPostClassCatalog.talentLevels;
+  const chosenGrades = isTalent
+    ? (selectedGrades.length ? selectedGrades : grade ? [grade] : [])
+    : selectedGrades;
+  const primaryGuard = useMemo(
+    () =>
+      evaluatePrimaryCurriculumGuard({
+        subjectName: subject,
+        grades: chosenGrades,
+        subjectsCatalog: subjects,
+      }),
+    [subject, chosenGrades, subjects],
+  );
+  const isPrimaryLockedOnUi = !isTalent && curriculumType === 'general_curriculum';
+  const tutorProfile = useMemo(
+    () =>
+      (domain.profiles || []).find(
+        (p) => (domain.tutorId && p.id === domain.tutorId) || (user?.id && p.accountId === user.id),
+      ) || null,
+    [domain.profiles, domain.tutorId, user?.id],
+  );
+  const legalTutorFullName = user?.fullName || tutorProfile?.name || 'Trần Gia Bảo';
+  const savedOcc = tutorProfile?.occupationProfile || user?.occupationProfile || null;
+  const tutorOccupationDisplay = savedOcc
+    ? savedOcc.occupationType === 'other'
+      ? savedOcc.customOccupation || 'Chưa khai báo nghề nghiệp'
+      : TUTOR_OCCUPATION_TYPES.find((t) => t.id === savedOcc.occupationType)?.label || 'Gia sư'
+    : 'Giảng viên đại học';
+  const tutorWorkplaceDisplay = savedOcc
+    ? savedOcc.workplaceDisplay || savedOcc.customWorkplace || 'Chưa khai báo đơn vị'
+    : tutorProfile?.university || 'Trường Đại học Sư phạm TP. Hồ Chí Minh';
+  const chosenGradesSummary = isTalent
+    ? chosenGrades.join(', ')
+    : summarizeSelectedGrades(chosenGrades, gradeCategories);
+
   useEffect(() => {
     if (isApiMode() && activeSubjects.length && !activeSubjects.some(item => item.name === subject)) setSubject(activeSubjects[0].name);
   }, [activeSubjects, subject]);
   useEffect(() => {
-    if (isApiMode() && gradeOptions.length && !gradeOptions.includes(grade)) setGrade(gradeOptions[0]);
-  }, [grade, gradeOptions.join('|')]);
+    if (isTalent && talentOptions.length && !selectedGrades.length && !talentOptions.includes(grade)) {
+      setGrade(talentOptions[0]);
+      setSelectedGrades([talentOptions[0]]);
+    }
+  }, [isTalent, grade, selectedGrades.length, talentOptions.join('|')]);
 
+  const handleCategoryClick = (categoryId) => {
+    if (categoryId === 'cap-1' && isPrimaryLockedOnUi) {
+      const cap1Cat = gradeCategories.find((c) => c.id === 'cap-1');
+      const hasExistingCap1 = countSelectedInCategory(selectedGrades, cap1Cat) > 0;
+      setPrimaryLockNotice(true);
+      if (!hasExistingCap1) {
+        return;
+      }
+      // If draft already contains primary grades, expand so Tutor can explicitly remove them (never silently strip)
+      setExpandedCategoryId(expandedCategoryId === 'cap-1' ? null : 'cap-1');
+      return;
+    }
+    const next = selectGradeCategory({
+      expandedCategoryId,
+      selectedGrades,
+      categoryId,
+      categories: gradeCategories,
+    });
+    setExpandedCategoryId(next.expandedCategoryId);
+    setSelectedGrades(next.selectedGrades);
+    setGrade(next.selectedGrades[0] || '');
+    if (next.selectedGrades.length > 0 && error) setError('');
+  };
+
+  const handleGradeToggle = (gradeName) => {
+    if (isPrimaryLockedOnUi && !selectedGrades.includes(gradeName) && /^Lớp\s*[1-5]\b/i.test(gradeName)) {
+      setPrimaryLockNotice(true);
+      return;
+    }
+    const next = toggleSingleGrade({
+      selectedGrades,
+      gradeName,
+      categories: gradeCategories,
+    });
+    setSelectedGrades(next);
+    setGrade(next[0] || '');
+    if (next.length > 0 && error) setError('');
+  };
+
+  const handleToggleCategoryAll = (categoryId) => {
+    if (categoryId === 'cap-1' && isPrimaryLockedOnUi) {
+      const cap1Cat = gradeCategories.find((c) => c.id === 'cap-1');
+      const hasExistingCap1 = countSelectedInCategory(selectedGrades, cap1Cat) > 0;
+      if (!hasExistingCap1) {
+        setPrimaryLockNotice(true);
+        return;
+      }
+      // Allow explicit "Bỏ chọn cấp này" to clear blocked primary grades
+      const cleared = selectedGrades.filter((g) => !(cap1Cat?.grades || []).includes(g));
+      setSelectedGrades(cleared);
+      setGrade(cleared[0] || '');
+      return;
+    }
+    const next = toggleCategoryAllGrades({
+      selectedGrades,
+      categoryId,
+      categories: gradeCategories,
+    });
+    setSelectedGrades(next);
+    setGrade(next[0] || '');
+  };
 
   const handleSubjectChange = (newSubject) => {
-    setSubject(newSubject);
-    setSelectedGrades([]);
+    const wasTalent = isTalentSubject(subject, subjects);
     const talentSelected = isTalentSubject(newSubject, subjects);
-    if (talentSelected && !canonicalPostClassCatalog.talentLevels.includes(grade)) {
-      setGrade(canonicalPostClassCatalog.talentLevels[0]);
-    } else if (!talentSelected && !canonicalPostClassCatalog.academicGrades.includes(grade)) {
-      setGrade('Lớp 8');
+    setSubject(newSubject);
+    if (!talentSelected) {
+      // Do NOT silently drop existing primary grades if switching into general curriculum; let blocker explain clearly
+      const nextGuard = evaluatePrimaryCurriculumGuard({
+        subjectName: newSubject,
+        grades: selectedGrades,
+        subjectsCatalog: subjects,
+      });
+      if (nextGuard.blocked) {
+        setPrimaryLockNotice(true);
+      } else {
+        setPrimaryLockNotice(false);
+      }
+    } else {
+      setPrimaryLockNotice(false);
+    }
+    if (wasTalent !== talentSelected) {
+      setExpandedCategoryId(null);
+      if (talentSelected) {
+        const firstTalent = talentOptions[0] || canonicalPostClassCatalog.talentLevels[0];
+        setSelectedGrades(firstTalent ? [firstTalent] : []);
+        setGrade(firstTalent || '');
+      } else if (!selectedGrades.some((g) => /^Lớp\s*[1-5]\b/i.test(g))) {
+        setSelectedGrades([]);
+        setGrade('');
+      }
     }
   };
 
@@ -250,7 +402,7 @@ export default function TutorPostClass() {
     });
   }, [draftSlots, draftDuration, subject]);
 
-  const previewTitle = title.trim() || `${subject} – ${grade}`;
+  const previewTitle = title.trim() || (chosenGradesSummary ? `${subject} – ${chosenGradesSummary}` : subject);
 
   const scheduleSlotsSummary = useMemo(() => {
     return weeklySchedule.slots.map((slot) => {
@@ -271,6 +423,21 @@ export default function TutorPostClass() {
     }
     if (!subject.trim() || !learningGoal.trim()) {
       setError('Nhập môn học và mục tiêu học tập, không chỉ khoảng trắng.');
+      return;
+    }
+    if (!chosenGrades.length) {
+      setError(
+        isTalent
+          ? 'Vui lòng chọn ít nhất một cấp độ chuyên môn nhận dạy.'
+          : 'Vui lòng chọn ít nhất một khối lớp gia sư nhận dạy.',
+      );
+      return;
+    }
+    if (primaryGuard.blocked) {
+      setPrimaryLockNotice(true);
+      setError(
+        `${COMPLIANCE_BLOCK_MESSAGES.PRIMARY_CURRICULUM_NOT_ALLOWED.message}. Vui lòng bỏ chọn các lớp Tiểu học (${primaryGuard.blockedGrades.join(', ')}) trước khi đăng tin.`,
+      );
       return;
     }
     if (fixedClassFee(budgetAmount) === null) {
@@ -298,7 +465,11 @@ export default function TutorPostClass() {
 
     const selectedSubject = subjects.find(s => s.name === subject);
     if (isApiMode() && !selectedSubject) { setError('Chọn môn học từ danh mục máy chủ.'); return; }
-    const chosenGrades = selectedGrades.length ? selectedGrades : [grade];
+    if (!chosenGrades.length) {
+      setError('Vui lòng chọn ít nhất một khối lớp gia sư nhận dạy.');
+      setConfirming(false);
+      return;
+    }
     const educationLevelIds = isTalent ? [] : educationLevels.filter(level => chosenGrades.includes(level.name)).map(level => level.id);
     const skillLevelIds = isTalent ? skillLevels.filter(level => chosenGrades.includes(level.name)).map(level => level.id) : [];
 
@@ -376,16 +547,28 @@ export default function TutorPostClass() {
           <h1>Đăng tin tìm lớp &amp; Mở lớp dạy mới</h1>
           <p>Chia sẻ thông tin môn dạy, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p>
         </div>
-        <p className="learner-class-demo">
-          <ShieldCheck size={18} />{' '}
-          {isApiMode()
-            ? 'Tin lớp dạy được lưu qua API local và kiểm tra KYC. Học phí cố định, không thương lượng. TEST MONEY — NO REAL VALUE.'
-            : 'Sandbox demo: tin và ứng tuyển chỉ lưu trên trình duyệt. Bản thật yêu cầu xác minh danh tính trước khi tạo lớp.'}
-        </p>
 
         <div className="learner-class-layout">
           <form className="learner-post-form" onSubmit={review}>
             {error && <p className="learner-class-error" role="alert">{error}</p>}
+
+            {/* Thông tin gia sư phụ trách */}
+            <section className="learner-class-panel" aria-label="Thông tin gia sư phụ trách">
+              <div className="lgc-occ__profile-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <span style={{ fontSize: 13, color: 'var(--muted, #64748b)', display: 'block' }}>Gia sư phụ trách</span>
+                  <strong data-testid="offering-ekyc-name" style={{ fontSize: 15 }}>
+                    {legalTutorFullName}
+                  </strong>
+                  <span style={{ fontSize: 13.5, color: 'var(--muted, #64748b)', marginLeft: 8 }}>
+                    · {tutorOccupationDisplay} — {tutorWorkplaceDisplay}
+                  </span>
+                </div>
+                <Link to="/tutor/profile" className="lgc-btn lgc-btn--secondary">
+                  Cập nhật hồ sơ
+                </Link>
+              </div>
+            </section>
 
             {/* 1. Thông tin lớp học */}
             <section className="learner-class-panel">
@@ -402,64 +585,31 @@ export default function TutorPostClass() {
               />
               <p className="learner-post-hint">Đặt tên theo nội dung bạn nhận giảng dạy.</p>
 
-              <div className="learner-post-two-fields">
-                <div>
-                  <label htmlFor="class-subject">
-                    Môn học gia sư giảng dạy <span>*</span>
-                  </label>
-                  <select
-                    id="class-subject"
-                    value={subject}
-                    onChange={(event) => handleSubjectChange(event.target.value)}
-                    required
-                  >
-                    <optgroup label="Môn học thuật">
-                      {categorizedSubjects.academic.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Môn năng khiếu &amp; Kỹ năng">
-                      {categorizedSubjects.talent.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
-                </div>
-
-                <div>
-                  <label>
-                    {isTalent ? 'Cấp độ chuyên môn nhận dạy' : 'Khối lớp gia sư nhận dạy'} <span>*</span>
-                  </label>
-                  <div className="tutor-post-grade-chips" role="group" aria-label={isTalent ? 'Cấp độ chuyên môn nhận dạy' : 'Khối lớp gia sư nhận dạy'}>
-                    {gradeOptions.map((item) => {
-                      const activeList = selectedGrades.length ? selectedGrades : [grade];
-                      const isPicked = activeList.includes(item);
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          className={`tutor-post-grade-chip ${isPicked ? 'is-selected' : ''}`}
-                          aria-pressed={isPicked}
-                          onClick={() => {
-                            const next = isPicked
-                              ? activeList.filter((v) => v !== item)
-                              : [...activeList, item];
-                            if (next.length > 0) {
-                              setSelectedGrades(next);
-                              setGrade(next[0]);
-                            }
-                          }}
-                        >
-                          {item}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+              <div>
+                <label htmlFor="class-subject">
+                  Môn học gia sư giảng dạy <span>*</span>
+                </label>
+                <select
+                  id="class-subject"
+                  value={subject}
+                  onChange={(event) => handleSubjectChange(event.target.value)}
+                  required
+                >
+                  <optgroup label="Môn học thuật">
+                    {categorizedSubjects.academic.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Môn năng khiếu &amp; Kỹ năng">
+                    {categorizedSubjects.talent.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
 
               <div className="learner-post-chips">
@@ -474,6 +624,160 @@ export default function TutorPostClass() {
                     {name}
                   </button>
                 ))}
+              </div>
+
+              <div className="tutor-grade-picker">
+                <div className="tutor-grade-picker__label">
+                  <label>
+                    {isTalent ? 'Cấp độ chuyên môn nhận dạy' : 'Khối lớp gia sư nhận dạy'} <span>*</span>
+                  </label>
+                  {!isTalent && (
+                    <p className="tutor-grade-picker__hint">
+                      Chọn cấp học để mở chi tiết các lớp (mặc định tích sẵn, bấm để bỏ từng lớp).
+                    </p>
+                  )}
+                </div>
+
+                {isTalent ? (
+                  <div className="tutor-post-grade-chips" role="group" aria-label="Cấp độ chuyên môn nhận dạy">
+                    {talentOptions.map((item) => {
+                      const isPicked = chosenGrades.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          className={`tutor-post-grade-chip ${isPicked ? 'is-selected' : ''}`}
+                          aria-pressed={isPicked}
+                          onClick={() => {
+                            const next = isPicked
+                              ? chosenGrades.filter((v) => v !== item)
+                              : [...chosenGrades, item];
+                            setSelectedGrades(next);
+                            setGrade(next[0] || '');
+                          }}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className="tutor-grade-cat-grid"
+                      role="group"
+                      aria-label="Chọn cấp học gia sư nhận dạy"
+                    >
+                      {gradeCategories.map((cat) => {
+                        const isExpanded = expandedCategoryId === cat.id;
+                        const pickedCount = countSelectedInCategory(selectedGrades, cat);
+                        const hasSelection = pickedCount > 0;
+                        const isLockedPrimary = cat.id === 'cap-1' && isPrimaryLockedOnUi;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            data-category-id={cat.id}
+                            data-primary-locked={isLockedPrimary ? 'true' : undefined}
+                            className={`tutor-grade-cat-btn ${isExpanded ? 'is-expanded' : ''} ${hasSelection ? 'has-selection' : ''} ${isLockedPrimary ? 'is-locked-primary' : ''}`.trim()}
+                            aria-expanded={isExpanded}
+                            aria-disabled={isLockedPrimary && !hasSelection}
+                            title={isLockedPrimary && !hasSelection ? 'Môn phổ thông không mở dạy thêm cấp Tiểu học' : undefined}
+                            onClick={() => handleCategoryClick(cat.id)}
+                          >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                              {isLockedPrimary && <Lock size={14} aria-hidden="true" />}
+                              <span>{cat.label}</span>
+                            </span>
+                            <span className="tutor-grade-cat-btn__meta">
+                              {hasSelection && (
+                                <span className="tutor-grade-cat-badge">
+                                  {pickedCount}/{cat.grades.length}
+                                </span>
+                              )}
+                              <ChevronDown size={16} className="tutor-grade-cat-chevron" aria-hidden="true" />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {(primaryGuard.blocked || primaryLockNotice) && (
+                      <div style={{ marginTop: 12 }}>
+                        <ComplianceBlockBanner
+                          code="PRIMARY_CURRICULUM_NOT_ALLOWED"
+                          tone="danger"
+                        />
+                      </div>
+                    )}
+
+                    {expandedCategory && (
+                      <div
+                        className="tutor-grade-detail-panel"
+                        data-testid={`grade-detail-${expandedCategory.id}`}
+                        role="region"
+                        aria-label={`Chi tiết khối lớp ${expandedCategory.label}`}
+                      >
+                        <div className="tutor-grade-detail-panel__head">
+                          <span className="tutor-grade-detail-panel__title">
+                            {expandedCategory.label} · Đã chọn{' '}
+                            {countSelectedInCategory(selectedGrades, expandedCategory)}/
+                            {expandedCategory.grades.length} lớp
+                          </span>
+                          <button
+                            type="button"
+                            className="tutor-grade-detail-panel__toggle"
+                            onClick={() => handleToggleCategoryAll(expandedCategory.id)}
+                          >
+                            {countSelectedInCategory(selectedGrades, expandedCategory) > 0
+                              ? 'Bỏ chọn cấp này'
+                              : 'Chọn tất cả'}
+                          </button>
+                        </div>
+
+                        <div
+                          className="tutor-grade-detail-chips"
+                          role="group"
+                          aria-label={`Các lớp thuộc ${expandedCategory.label}`}
+                        >
+                          {expandedCategory.grades.map((item) => {
+                            const isPicked = selectedGrades.includes(item);
+                            return (
+                              <button
+                                key={item}
+                                type="button"
+                                className={`tutor-grade-detail-chip ${isPicked ? 'is-selected' : ''}`}
+                                aria-pressed={isPicked}
+                                onClick={() => handleGradeToggle(item)}
+                              >
+                                {isPicked && <Check size={14} strokeWidth={2.75} aria-hidden="true" />}
+                                <span>{item}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedGrades.length > 0 && (
+                      <div className="tutor-grade-selected-bar" aria-label="Danh sách khối lớp đã chọn">
+                        <strong>Đã chọn ({selectedGrades.length}):</strong>
+                        {selectedGrades.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            className="tutor-grade-selected-tag"
+                            title={`Bỏ chọn ${item}`}
+                            onClick={() => handleGradeToggle(item)}
+                          >
+                            <span>{item}</span>
+                            <X size={12} aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </section>
 
@@ -634,11 +938,11 @@ export default function TutorPostClass() {
             <section className="learner-class-panel learner-post-preview">
               <div className="learner-post-preview-heading">
                 <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><TNMIcon name="tutor_subject_offering" size={20} /> Bản xem trước tin đăng</h2>
-                <span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span>
+                <span>XEM TRƯỚC</span>
               </div>
               <div className="learner-post-preview-body">
                 <span className="learner-post-preview-subject">
-                  {subject} · {(selectedGrades.length ? selectedGrades : [grade]).join(', ')}
+                  {subject} · {chosenGradesSummary || 'Chưa chọn khối lớp'}
                 </span>
                 <h3>{previewTitle}</h3>
                 <ul>
@@ -680,19 +984,6 @@ export default function TutorPostClass() {
                   <span>Thống nhất lịch học và nhận thù lao minh bạch qua nền tảng.</span>
                 </li>
               </ol>
-            </section>
-
-            <section className="learner-post-sandbox">
-              <ShieldCheck size={22} />
-              <h2>Thông tin minh bạch</h2>
-              <p>
-                {isApiMode()
-                  ? 'Tin được gửi tới API local qua session thật. Mã thao tác giữ nguyên khi thử lại cùng nội dung; chưa phát sinh thanh toán.'
-                  : 'Chưa gửi tin tới API, chưa xác minh danh tính thật và chưa phát sinh thanh toán. Mã thao tác được giữ cho cùng nội dung khi thử lại.'}
-              </p>
-              <Link to="/help">
-                Xem hướng dẫn &amp; hỗ trợ <ArrowRight size={14} />
-              </Link>
             </section>
           </aside>
         </div>
@@ -904,9 +1195,7 @@ export default function TutorPostClass() {
           >
             <h2 id="learner-post-confirm-title">Kiểm tra thông tin trước khi đăng tin</h2>
             <p>
-              {isApiMode()
-                ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.'
-                : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}
+              Thông tin dưới đây sẽ được lưu vào tin mở lớp của bạn.
             </p>
             <dl>
               <div>
@@ -916,7 +1205,7 @@ export default function TutorPostClass() {
               <div>
                 <dt>Môn &amp; Cấp độ</dt>
                 <dd>
-                  {subject} · {grade}
+                  {subject} · {chosenGrades.join(', ')}
                 </dd>
               </div>
               <div>
@@ -939,9 +1228,7 @@ export default function TutorPostClass() {
                 onChange={(event) => setConsent(event.target.checked)}
               />
               <span>
-                {isApiMode()
-                  ? 'Tôi đã kiểm tra thông tin và đồng ý đăng lớp học với học phí cố định.'
-                  : 'Tôi đã kiểm tra thông tin và đồng ý lưu tin trong sandbox demo.'}
+                Tôi đã kiểm tra thông tin và xác nhận mở lớp dạy mới.
               </span>
             </label>
             <div className="learner-post-modal-actions">

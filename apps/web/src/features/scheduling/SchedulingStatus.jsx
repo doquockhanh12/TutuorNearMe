@@ -46,10 +46,10 @@ export default function SchedulingStatus({ receipt: initialReceipt }) {
         padding: '14px 18px',
         margin: '12px 0',
         borderRadius: '16px',
-        background: isPending ? '#e6f7ff' : '#eefce3',
+        background: isPending ? 'var(--status-info-bg, #e6f7ff)' : 'var(--status-success-bg, #eefce3)',
         border: '1px solid',
-        borderColor: isPending ? '#bae6fd' : '#bbf7d0',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+        borderColor: isPending ? 'var(--status-kyc-border, #bae6fd)' : 'var(--status-success-border, #bbf7d0)',
+        boxShadow: 'var(--shadow-sm, 0 2px 8px rgba(15, 23, 42, 0.04))',
       }}
     >
       <div style={{ flexShrink: 0 }}>
@@ -60,11 +60,11 @@ export default function SchedulingStatus({ receipt: initialReceipt }) {
         )}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: 0, fontWeight: 700, fontSize: '0.925rem', color: '#1e293b', lineHeight: 1.4 }}>
+        <p style={{ margin: 0, fontWeight: 700, fontSize: '0.925rem', color: 'var(--text-primary, #1e293b)', lineHeight: 1.4 }}>
           {schedulingMessage(receipt)}
         </p>
         {error && (
-          <p style={{ margin: '4px 0 0', color: '#b91c1c', fontSize: '0.85rem' }}>
+          <p style={{ margin: '4px 0 0', color: 'var(--status-danger, #b91c1c)', fontSize: '0.85rem' }}>
             {error}
           </p>
         )}

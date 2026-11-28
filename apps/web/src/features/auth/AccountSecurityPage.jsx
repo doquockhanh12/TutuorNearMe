@@ -9,6 +9,7 @@ import { authErrorMessage } from './authErrors.js';
 import { defaultDestination } from './authUtils.js';
 import { roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { ThemeSettingsCard } from '../theme/ThemeContext.jsx';
 
 const methodLabel = {
   email_password: 'Email và mật khẩu',
@@ -455,6 +456,8 @@ function LiveAccountSecurity() {
                 )}
               </section>
             )}
+
+            <ThemeSettingsCard role="security" />
 
             <section className="auth-security-panel auth-form">
               <h3>Phiên đăng nhập</h3>

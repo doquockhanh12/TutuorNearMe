@@ -359,13 +359,6 @@ export default function LearnerMyClasses() {
           </div>
         </div>
 
-        <p className="learner-class-demo">
-          <ShieldCheck size={18} aria-hidden="true" />{' '}
-          {isApiMode()
-            ? 'Trạng thái lớp, yêu cầu học và ứng tuyển được đồng bộ từ API local. Chọn ứng viên cần xác nhận giữ học phí trên máy chủ.'
-            : 'Sandbox demo: tin tìm gia sư và yêu cầu học được hợp nhất tại đây. Dữ liệu và trạng thái lưu cục bộ trên trình duyệt.'}
-        </p>
-
         {scheduling && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
 
         {actionNotice && (
@@ -644,7 +637,7 @@ export default function LearnerMyClasses() {
                                 />
                                 <div>
                                   <strong>{prop.tutorName}</strong>
-                                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#4b5874' }}>
+                                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary, #4b5874)' }}>
                                     {prop.tutorUniversity}
                                   </p>
                                 </div>
@@ -697,17 +690,6 @@ export default function LearnerMyClasses() {
               </Link>
             </ScrollReveal>
 
-            <ScrollReveal as="section" className="learner-post-sandbox" variant="fade-up">
-              <ShieldCheck size={23} aria-hidden="true" />
-              <h2>{isApiMode() ? 'Đồng bộ lớp & yêu cầu học' : 'Quản lý hợp nhất trong demo'}</h2>
-              <p>
-                Tin tìm gia sư và yêu cầu gửi trực tiếp đều được theo dõi tiến độ buổi học tại một màn hình duy nhất.
-              </p>
-              <Link to="/learner/search">
-                Tìm thêm gia sư <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </ScrollReveal>
-
             <ScrollReveal as="section" className="learner-classes-cta" variant="fade-up">
               <h2>Cần tìm gia sư cho môn mới?</h2>
               <p>Đặt học phí cố định và cho gia sư biết mục tiêu của bạn.</p>
@@ -740,7 +722,7 @@ export default function LearnerMyClasses() {
                   <p>
                     {isApiMode()
                       ? 'So sánh hồ sơ ứng tuyển do máy chủ trả về.'
-                      : 'So sánh các ứng viên bằng thông tin có trong sandbox demo.'}
+                      : 'So sánh hồ sơ các ứng viên để chọn gia sư phù hợp.'}
                   </p>
                 </div>
               </div>
@@ -763,8 +745,7 @@ export default function LearnerMyClasses() {
               Học phí lớp:{' '}
               {selectedPost.budgetMode === 'fixed'
                 ? money(isApiMode() ? selectedPost.feePerSessionMinor : selectedPost.budgetAmount)
-                : 'Dữ liệu cũ chưa có mức cố định'}
-              . Không xác minh danh tính thật trong demo.
+                : 'Chưa có mức cố định'}
             </p>
 
             {applicationsLoading && <p role="status">Đang tải hồ sơ ứng tuyển…</p>}

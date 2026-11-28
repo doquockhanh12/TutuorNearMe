@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -14,8 +14,6 @@ import {
   LogOut,
   MapPin,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Search,
   ShieldCheck,
@@ -26,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { isApiMode } from '../../api/mode.js';
+import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain, { useLearnerRequests, useSavedTutors } from '../domain/DemoDomainContext.jsx';
 import { useScheduledTutors } from '../tutor/TutorWorkspaceState.jsx';
@@ -41,6 +40,8 @@ import { requestLabel, requestTone } from '../domain/statusMetadata.js';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import NotificationBell from '../../components/NotificationBell.jsx';
+import UserAvatarMenu from '../../components/UserAvatarMenu.jsx';
+import useSidebarMotion from '../../components/useSidebarMotion.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './search.css';
 import './dashboard.css';
@@ -227,6 +228,8 @@ export default function LearnerDashboard() {
   const tutors = useScheduledTutors();
   const [saved, setSaved] = useSavedTutors();
   const [requests] = useLearnerRequests();
+  const location = useLocation();
+  const navRef = useRef(null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readInitialSidebarCollapsed);
@@ -276,6 +279,7 @@ export default function LearnerDashboard() {
     : (wallet?.availableBalance || 0).toLocaleString('vi-VN');
 
   const savedTutors = tutors.filter((tutor) => saved.includes(tutor.id));
+  const pendingRequestsCount = requests.filter((r) => r.status === 'pending').length;
   const confirmed = requests.filter(
     (request) => request.status === 'accepted' && !request.completed
   );
@@ -286,6 +290,13 @@ export default function LearnerDashboard() {
     .slice(-2)
     .map((part) => part[0])
     .join('');
+
+  const { pillStyle, pillAnimate, handleNavKeyDown } = useSidebarMotion({
+    role: 'learner',
+    navRef,
+    activeKey: location.pathname,
+    collapsed: sidebarCollapsed,
+  });
 
   const emailVerified = Boolean(user?.verified?.email ?? user?.emailVerified);
   const phoneVerified = Boolean(user?.verified?.phone ?? user?.phoneVerified);
@@ -430,22 +441,8 @@ export default function LearnerDashboard() {
           <div className="bento-sidebar__brand-row">
             <Link className="bento-brand" to="/" aria-label="TutorNearMe — trang chủ">
               <span className="bento-brand__mark" aria-hidden="true">TN</span>
-              <span className="bento-brand__word">TutorNearMe</span>
+              <span className="bento-brand__word u417-lb">TutorNearMe</span>
             </Link>
-            <button
-              type="button"
-              className="bento-sidebar__collapse-btn"
-              onClick={toggleSidebarCollapse}
-              aria-expanded={!sidebarCollapsed}
-              aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
-              title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen size={17} aria-hidden="true" />
-              ) : (
-                <PanelLeftClose size={17} aria-hidden="true" />
-              )}
-            </button>
             <button
               type="button"
               className="bento-sidebar__close"
@@ -456,7 +453,17 @@ export default function LearnerDashboard() {
             </button>
           </div>
 
-          <nav className="bento-sidebar__nav">
+          <nav
+            className="bento-sidebar__nav u417-nav"
+            ref={navRef}
+            onKeyDown={handleNavKeyDown}
+            aria-label="Menu điều hướng học viên"
+          >
+            <span
+              className={`u417-pl${!pillAnimate ? ' is-instant' : ''}`}
+              style={pillStyle}
+              aria-hidden="true"
+            />
             {navItems.map(({ label, to, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -465,12 +472,21 @@ export default function LearnerDashboard() {
                 title={label}
                 aria-label={label}
                 className={({ isActive }) =>
-                  `bento-nav-link ${isActive ? 'is-active' : ''}`
+                  `bento-nav-link ${
+                    isActive || (to === '/learner/my-classes' && location.pathname.startsWith('/requests'))
+                      ? 'is-active'
+                      : ''
+                  }`
                 }
                 onClick={() => setSidebarOpen(false)}
               >
                 <Icon size={18} aria-hidden="true" />
-                <span>{label}</span>
+                <span className="u417-lb">{label}</span>
+                {to === '/learner/my-classes' && pendingRequestsCount > 0 && (
+                  <span className="u417-bd" aria-hidden="true">
+                    {pendingRequestsCount}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -487,9 +503,32 @@ export default function LearnerDashboard() {
               onClick={() => setSidebarOpen(false)}
             >
               <Plus size={16} aria-hidden="true" />
-              <span>Đăng tin tìm lớp</span>
+              <span className="u417-lb">Đăng tin tìm lớp</span>
             </Link>
           </div>
+
+          <button
+            type="button"
+            className="bento-sidebar__logout learner-logout"
+            onClick={logout}
+            aria-label="Đăng xuất"
+            title="Đăng xuất"
+          >
+            <LogOut size={16} aria-hidden="true" />
+            <span className="u417-lb">Đăng xuất</span>
+          </button>
+
+          <button
+            type="button"
+            className="u417-tg bento-sidebar__collapse-btn"
+            onClick={toggleSidebarCollapse}
+            aria-controls="bento-learner-sidebar"
+            aria-expanded={!sidebarCollapsed}
+            aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+            title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+          >
+            <ChevronLeft size={13} aria-hidden="true" />
+          </button>
         </aside>
 
         {/* Main Workspace + Right Rail */}
@@ -513,9 +552,6 @@ export default function LearnerDashboard() {
                   <span>
                     @{user?.username} · {user?.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}
                   </span>
-                  <span className={`bento-mode-pill ${isApiMode() ? 'is-api' : 'is-demo'}`}>
-                    {isApiMode() ? 'Hồ sơ API local' : 'Thông tin demo'}
-                  </span>
                 </div>
               </div>
             </div>
@@ -525,23 +561,17 @@ export default function LearnerDashboard() {
                 <Link className="stitch-post-link" to="/learner/post-class">
                   <Plus size={16} aria-hidden="true" /> Đăng tin tìm lớp
                 </Link>
+                <ThemeHeaderToggle compact />
                 <NotificationBell />
-                <Link
-                  to="/learner/profile"
-                  className="bento-avatar-btn"
-                  aria-label={`Hồ sơ cá nhân ${displayName}`}
-                  title="Hồ sơ cá nhân & KYC"
-                >
-                  <Avatar initials={initials} name={displayName} size="sm" />
-                </Link>
-                <button
-                  type="button"
-                  className="bento-logout-btn"
-                  onClick={logout}
-                >
-                  <LogOut size={16} aria-hidden="true" />
-                  <span>Đăng xuất</span>
-                </button>
+                <UserAvatarMenu
+                  role="learner"
+                  user={user}
+                  displayName={displayName}
+                  initials={initials}
+                  tone="coral"
+                  onLogout={logout}
+                  triggerClassName="bento-avatar-btn learner-account"
+                />
               </div>
             </div>
           </header>
@@ -928,7 +958,7 @@ export default function LearnerDashboard() {
 
                 <div className="bento-wallet-dark__balance">
                   <strong>{balance}đ</strong>
-                  <span>{isApiMode() ? 'Ledger local · TEST MONEY' : 'Số dư demo khả dụng'}</span>
+                  <span>{isApiMode() ? 'Số dư ví tài khoản' : 'Số dư khả dụng'}</span>
                 </div>
 
                 <div className="bento-wallet-dark__actions">
@@ -1065,12 +1095,6 @@ export default function LearnerDashboard() {
               </section>
             </aside>
           </div>
-
-          <p className="learner-dashboard-demo-note bento-demo-note">
-            {isApiMode()
-              ? 'Dữ liệu được đọc từ API local theo tài khoản đăng nhập. TEST MONEY — NO REAL VALUE.'
-              : 'Dữ liệu prototype được lưu trên trình duyệt này, chưa đồng bộ với thiết bị khác.'}
-          </p>
         </main>
       </div>
     </div>
@@ -1091,7 +1115,7 @@ function CompletionRing({ percent }) {
           cy="26"
           r={radius}
           fill="none"
-          stroke="#eefce3"
+          stroke="var(--accent-lime-bg, #eefce3)"
           strokeWidth="5"
         />
         <circle

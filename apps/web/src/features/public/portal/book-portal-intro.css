@@ -1,0 +1,438 @@
+/* BookPortalIntro — Scoped styles for the 3D antique book & knowledge portal intro.
+ * Zero dependency on Tailwind; isolated from public.css & dark-mode.css overrides. */
+
+.tnm-book-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background-color: #090605;
+  color: #fbf5e6;
+  user-select: none;
+  font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.tnm-book-portal__media-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #090605;
+  pointer-events: none;
+}
+
+.tnm-book-portal__poster,
+.tnm-book-portal__video {
+  position: absolute;
+  inset: -2px;
+  display: block;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.tnm-book-portal__poster {
+  z-index: 1;
+}
+
+.tnm-book-portal__poster--fallback {
+  animation: tnmPortalPosterBreathe 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes tnmPortalPosterBreathe {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.03);
+  }
+}
+
+.tnm-book-portal__video {
+  z-index: 2;
+  opacity: 0.001;
+  transition: opacity 120ms ease-out;
+}
+
+.tnm-book-portal__video--ready {
+  opacity: 1;
+}
+
+/* Graceful WebGL fallback */
+.tnm-book-portal__fallback {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, #24170e 0%, #090605 78%);
+}
+
+.tnm-book-portal__fallback-kicker {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: #e8c574;
+}
+
+.tnm-book-portal__fallback-title {
+  margin: 8px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.4rem, 5vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: #faf3e3;
+}
+
+.tnm-book-portal__fallback-quote {
+  margin: 28px 0 0;
+  max-width: 600px;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: #f3e9d3;
+}
+
+.tnm-book-portal__fallback-author {
+  margin: 12px 0 28px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #dfb256;
+}
+
+/* Floating famous quote plaque directly above the doorway arch */
+.tnm-book-portal__quote-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: min(92vw, 700px);
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+  box-sizing: border-box;
+}
+
+.tnm-book-portal__quote-card {
+  border-radius: 10px;
+  border: 1px solid rgba(223, 178, 86, 0.48);
+  background: rgba(18, 11, 7, 0.91);
+  padding: 16px 24px 18px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.68);
+}
+
+.tnm-book-portal__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 10px;
+}
+
+.tnm-book-portal__ornament-line {
+  display: block;
+  height: 1px;
+  width: 48px;
+}
+
+.tnm-book-portal__ornament-line--left {
+  background: linear-gradient(90deg, transparent, rgba(223, 178, 86, 0.78));
+}
+
+.tnm-book-portal__ornament-line--right {
+  background: linear-gradient(270deg, transparent, rgba(223, 178, 86, 0.78));
+}
+
+.tnm-book-portal__ornament-diamond {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background-color: #f0cf82;
+  transform: rotate(45deg);
+}
+
+.tnm-book-portal__quote-text {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.18rem, 2.35vw, 1.56rem);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.38;
+  color: #fbf5e6;
+  text-wrap: balance;
+}
+
+.tnm-book-portal__quote-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e8c26f;
+}
+
+.tnm-book-portal__quote-dot {
+  opacity: 0.55;
+}
+
+.tnm-book-portal__quote-domain {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(243, 224, 176, 0.78);
+}
+
+/* Bottom nocturnal scrim & action dock */
+.tnm-book-portal__scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 148px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(9, 6, 5, 0.96) 0%,
+    rgba(9, 6, 5, 0.7) 55%,
+    transparent 100%
+  );
+  transition: opacity 280ms ease-out;
+}
+
+.tnm-book-portal[data-intro-phase='portal_enter'] .tnm-book-portal__scrim,
+.tnm-book-portal[data-intro-phase='complete'] .tnm-book-portal__scrim {
+  opacity: 0;
+}
+
+.tnm-book-portal__bottom-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Primary golden step-in CTA */
+.tnm-book-portal .tnm-book-portal__btn-enter,
+[data-theme='dark'] .tnm-book-portal .tnm-book-portal__btn-enter {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 1px solid #f4d68c;
+  background-color: #e5bd68;
+  color: #160e08;
+  font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.tnm-book-portal .tnm-book-portal__btn-enter:hover,
+[data-theme='dark'] .tnm-book-portal .tnm-book-portal__btn-enter:hover {
+  background-color: #f2d187;
+  color: #160e08;
+}
+
+.tnm-book-portal .tnm-book-portal__btn-enter:focus-visible,
+[data-theme='dark'] .tnm-book-portal .tnm-book-portal__btn-enter:focus-visible {
+  outline: 2px solid #f5dd9d;
+  outline-offset: 2px;
+}
+
+.tnm-book-portal__caption {
+  margin: 0;
+  max-width: 560px;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: #f3e9d4;
+}
+
+/* Full-viewport bloom veil when gliding through doorway */
+.tnm-book-portal__bloom {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    #fffdf8 0%,
+    #fbf0d4 44%,
+    #f7f6f2 88%
+  );
+}
+
+[data-theme='dark'] .tnm-book-portal__bloom {
+  background: radial-gradient(
+    circle at 50% 48%,
+    #fff7e0 0%,
+    #cfa043 42%,
+    #0b1220 88%
+  );
+}
+
+/* Unobtrusive Skip button */
+.tnm-book-portal__skip-wrap {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+}
+
+.tnm-book-portal .tnm-book-portal__btn-skip,
+[data-theme='dark'] .tnm-book-portal .tnm-book-portal__btn-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: 1px solid rgba(223, 178, 86, 0.44);
+  background-color: rgba(23, 15, 10, 0.92);
+  color: #f5ebda;
+  font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.tnm-book-portal .tnm-book-portal__btn-skip:hover,
+[data-theme='dark'] .tnm-book-portal .tnm-book-portal__btn-skip:hover {
+  border-color: rgba(223, 178, 86, 0.85);
+  background-color: #241810;
+  color: #fff6e6;
+}
+
+.tnm-book-portal .tnm-book-portal__btn-skip:focus-visible,
+[data-theme='dark'] .tnm-book-portal .tnm-book-portal__btn-skip:focus-visible {
+  outline: 2px solid #dfb256;
+  outline-offset: 2px;
+}
+
+/* Hairline golden progress bar along bottom edge */
+.tnm-book-portal__progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  height: 2px;
+  pointer-events: none;
+  background: rgba(223, 178, 86, 0.16);
+}
+
+.tnm-book-portal__progress-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background-color: #dfb256;
+  transform: scaleX(0);
+}
+
+/* Footer replay button on the 3 landing pages */
+.public-footer__replay-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.public-footer__replay-btn:hover {
+  opacity: 1;
+}
+
+/* Pause background landing animations & skip paint behind opaque 3D portal */
+.tnm-portal-shell-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tnm-portal-shell-hidden *,
+.tnm-portal-shell-hidden *::before,
+.tnm-portal-shell-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+/* Responsive mobile layout: move skip button to top-right so it never collides with bottom CTA/caption */
+@media (max-width: 640px) {
+  .tnm-book-portal__skip-wrap {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+  }
+
+  .tnm-book-portal__quote-card {
+    padding: 13px 16px 14px;
+  }
+
+  .tnm-book-portal__quote-text {
+    font-size: 1.08rem;
+  }
+
+  .tnm-book-portal__bottom-dock {
+    bottom: 18px;
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tnm-book-portal__poster--fallback {
+    animation: none;
+    transform: none;
+  }
+
+  .tnm-book-portal .tnm-book-portal__btn-enter,
+  .tnm-book-portal .tnm-book-portal__btn-skip {
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+}

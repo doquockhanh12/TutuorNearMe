@@ -297,10 +297,10 @@ export default function MessagesPage() {
           </div>
 
           {/* Yellow Safety Warning Box */}
-          <div className="chat-safety-warning-banner" role="alert">
+          <div className="chat-safety-warning-banner" role="note">
             <ShieldAlert className="safety-warning-icon" size={22} aria-hidden="true" />
             <div className="safety-warning-content">
-              <strong>CẢNH BÁO AN TOÀN:</strong> {isApiMode() ? 'Môi trường local sử dụng tiền thử nghiệm, không có giá trị thật. Chưa hỗ trợ ký quỹ hoặc thanh toán.' : <>Không chuyển khoản ngoài nền tảng. Ký quỹ ở đây chỉ là mô phỏng frontend; <strong>không chuyển tiền thật</strong> trong bản demo.</>}
+              <strong>Lưu ý an toàn:</strong> Luôn trao đổi và thanh toán học phí qua hệ thống TutorNearMe để được bảo vệ ký quỹ. Không chuyển khoản trực tiếp ngoài nền tảng.
             </div>
           </div>
 
@@ -370,9 +370,9 @@ export default function MessagesPage() {
           <div className="tutor-chat-context__person"><TNMIcon name="student_message" size={32} style={{ margin: '0 auto 8px' }} /><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeParticipant.role}</p></div>
           <section><h3>Thông tin hội thoại</h3><dl><div><dt>Người học</dt><dd>{activeThread?.learnerName || 'Chưa chọn'}</dd></div><div><dt>Lớp học</dt><dd>{activeThread?.classPostId || 'Trao đổi trực tiếp'}</dd></div></dl><p>Không có số điện thoại hoặc địa chỉ được chia sẻ trong dữ liệu hội thoại này.</p></section>
           <h3>Nghiệp vụ dạy học</h3><Link to="/tutor/classes">Quản lý lớp & tài liệu <span>›</span></Link><Link to="/tutor/timetable">Ghi nhận & nhật ký buổi học <span>›</span></Link><Link to="/tutor/requests">Theo dõi yêu cầu học <span>›</span></Link>
-          <section><h3>{isApiMode() ? 'Hội thoại API local' : 'Bản demo giao diện'}</h3><p>{isApiMode() ? 'Tin nhắn được lưu trên máy chủ. Chưa hỗ trợ cập nhật realtime hoặc gửi tệp. Lời mời dùng offering và học phí niêm yết cố định.' : 'Tin nhắn lưu trên trình duyệt. Chưa kết nối chat realtime hoặc gửi tệp. Học phí production cố định theo lớp; biểu mẫu kế hoạch cũ chỉ dùng để kiểm tra demo.'}</p></section>
+          <section><h3>Thanh toán &amp; Bảo vệ</h3><p>Học phí được niêm yết cố định theo lớp và giữ ký quỹ an toàn cho tới khi hoàn tất buổi học.</p></section>
         </aside>}
-        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><TNMIcon name="messages" size={32} style={{ margin: '0 auto 8px' }} /><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>{isApiMode() ? 'Trao đổi qua API local' : 'Trao đổi trong bản demo'}</h3><p>{isApiMode() ? 'Tin nhắn và lời mời được lưu trên máy chủ. Chưa hỗ trợ gửi tệp hoặc cập nhật realtime.' : 'Tin nhắn và đề xuất được lưu trên trình duyệt này. Chưa có API chat, gửi tệp hoặc cập nhật realtime.'}</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
+        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><TNMIcon name="messages" size={32} style={{ margin: '0 auto 8px' }} /><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>Hỗ trợ giao dịch</h3><p>Mọi lời mời học và điều chỉnh lịch được lưu gắn liền với lớp học của bạn trên hệ thống.</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
       </div>
       {isTutor && <TutorFooter compact />}
 

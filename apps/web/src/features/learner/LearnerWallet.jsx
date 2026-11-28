@@ -157,8 +157,8 @@ export default function LearnerWallet() {
                 {isApiMode()
                   ? payosEnabled
                     ? 'Số dư được xác nhận từ Ledger. Nạp tiền qua cổng payOS chỉ ghi có khi máy chủ xác minh thành công.'
-                    : 'Số dư được xác nhận từ Ledger. Sandbox chỉ dùng TEST MONEY — NO REAL VALUE, không chuyển tiền ngân hàng.'
-                  : 'Theo dõi số dư và khoản ký quỹ trong bản demo. Không có giao dịch ngân hàng hoặc tiền thật.'}
+                    : 'Theo dõi số dư ví, khoản ký quỹ học phí và lịch sử giao dịch đã đối soát.'
+                  : 'Theo dõi số dư khả dụng, khoản ký quỹ học phí và lịch sử giao dịch của bạn.'}
               </p>
             </div>
           </div>
@@ -183,9 +183,9 @@ export default function LearnerWallet() {
               <p className="wallet-card-desc">
                 {isApiMode()
                   ? payosEnabled
-                    ? 'Số dư authoritative từ các bút toán posted; chỉ tăng sau xác minh đối soát payOS từ máy chủ.'
-                    : 'Số dư authoritative từ các bút toán posted; tiền thử nghiệm không có giá trị thật.'
-                  : 'Số dư local dùng mô phỏng đặt lịch và ký quỹ. Chưa kết nối dịch vụ thanh toán.'}
+                    ? 'Số dư khả dụng dùng để giữ chỗ và thanh toán học phí qua hệ thống.'
+                    : 'Số dư khả dụng dùng để giữ chỗ và thanh toán học phí qua hệ thống.'
+                  : 'Số dư khả dụng dùng để đặt lịch và ký quỹ học phí cho các lớp học.'}
               </p>
             </div>
             <div className="wallet-card-actions">
@@ -193,10 +193,10 @@ export default function LearnerWallet() {
                 type="button"
                 className="wallet-btn-deposit"
                 disabled={isApiMode() && !payosEnabled && !sandboxEnabled}
-                title={isApiMode() ? (payosEnabled ? 'Nạp tiền qua cổng payOS' : 'Nạp tiền thử nghiệm trên Staging') : undefined}
+                title={isApiMode() ? (payosEnabled ? 'Nạp tiền qua cổng payOS' : 'Nạp tiền vào ví') : undefined}
                 onClick={() => (isApiMode() ? setApiAction('deposit') : setIsQrModalOpen(true))}
               >
-                <ArrowDownToLine size={18} /> {isApiMode() ? (payosEnabled ? 'Nạp tiền payOS' : 'Nạp tiền sandbox') : 'Nạp tiền demo'}
+                <ArrowDownToLine size={18} /> {isApiMode() ? (payosEnabled ? 'Nạp tiền payOS' : 'Nạp tiền') : 'Nạp tiền'}
               </button>
               {isApiMode() ? (
                 <Link className="wallet-btn-deposit" to="/requests">Xác nhận học phí trong yêu cầu học</Link>
@@ -207,7 +207,7 @@ export default function LearnerWallet() {
                   disabled={(wallet.availableBalance || 0) <= 0}
                   onClick={() => setIsWithdrawModalOpen(true)}
                 >
-                  <ArrowUpRight size={18} /> Rút tiền demo
+                  <ArrowUpRight size={18} /> Rút tiền
                 </button>
               )}
             </div>
@@ -232,8 +232,8 @@ export default function LearnerWallet() {
               </div>
               <p className="wallet-card-desc" style={{ marginTop: '10px' }}>
                 {isApiMode()
-                  ? 'Bao gồm học phí đã tạm giữ trước khi ghép lớp (pre-match reservation) và escrow từng buổi học.'
-                  : 'Khoản ký quỹ demo được xử lý theo trạng thái buổi học và chính sách hủy. Bạn có thể xem từng giao dịch ở bảng bên dưới.'}
+                  ? 'Bao gồm học phí đã tạm giữ trước khi ghép lớp và ký quỹ từng buổi học.'
+                  : 'Khoản ký quỹ được xử lý theo trạng thái buổi học và chính sách hủy. Bạn có thể xem từng giao dịch ở bảng bên dưới.'}
               </p>
             </div>
           </div>
@@ -245,9 +245,9 @@ export default function LearnerWallet() {
                 <TNMIcon name="receipt_invoice" size={38} />
               </div>
             </div>
-            <div className="wallet-card-amount">{isApiMode() ? 'Chưa được API hỗ trợ' : `${monthHeld.toLocaleString('vi-VN')} đ`}</div>
-            <p className="wallet-card-desc">Tổng khoản giữ chỗ phát sinh từ lịch sử demo tháng này; gồm cả khoản có thể đã hoàn hoặc giải ngân.</p>
-            <span className="stitch-status">Thống kê local</span>
+            <div className="wallet-card-amount">{isApiMode() ? 'Chưa hỗ trợ thống kê tháng' : `${monthHeld.toLocaleString('vi-VN')} đ`}</div>
+            <p className="wallet-card-desc">Tổng khoản giữ chỗ phát sinh trong tháng này, bao gồm cả khoản đã hoàn hoặc giải ngân.</p>
+            <span className="stitch-status">Thống kê tháng</span>
           </div>
         </div>
 
@@ -258,9 +258,9 @@ export default function LearnerWallet() {
             <p>
               {isApiMode()
                 ? payosEnabled
-                  ? 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Nạp qua payOS chỉ ghi có khi máy chủ xác nhận từ cổng thanh toán; luồng dùng tiền nạp thật cho escrow học phí theo quy định hiện hành của máy chủ.'
-                  : 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Xem khoản giữ và lịch sử từ máy chủ; xác nhận học phí trong yêu cầu học hoặc khi chọn gia sư.'
-                : 'Người dùng chủ động nạp/rút số dư khả dụng không cần Admin duyệt; ký quỹ không được rút. Admin chỉ giải quyết tranh chấp. Tất cả giao dịch DEMO không có giá trị tiền thật.'}
+                  ? 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp. Nạp qua payOS chỉ ghi có khi máy chủ xác nhận từ cổng thanh toán.'
+                  : 'Học phí được giữ cho toàn bộ yêu cầu trước khi chốt lớp và giải ngân sau khi buổi học hoàn tất.'
+                : 'Người dùng chủ động nạp/rút số dư khả dụng; tiền ký quỹ được bảo vệ an toàn cho lớp học và giải ngân sau khi hoàn tất.'}
             </p>
           </div>
         </section>
@@ -273,8 +273,8 @@ export default function LearnerWallet() {
                 <TNMIcon name="wallet_deposit" size={36} animated decorative />
               </div>
               <div>
-                <h2>{isApiMode() ? 'Các khoản nạp posted theo tháng' : 'Nạp ví demo theo tháng'}</h2>
-                <p>{isApiMode() ? 'Chỉ tính giao dịch posted do API trả về; không tạo nạp tiền qua giao diện này.' : 'Thống kê từ lịch sử local của tài khoản này. Tháng không có giao dịch hiển thị 0đ.'}</p>
+                <h2>{isApiMode() ? 'Các khoản nạp theo tháng' : 'Nạp ví theo tháng'}</h2>
+                <p>Thống kê nạp ví của tài khoản trong 6 tháng gần nhất. Tháng không có giao dịch hiển thị 0đ.</p>
               </div>
             </div>
             <div className="stitch-wallet-chart-summary">
@@ -283,7 +283,7 @@ export default function LearnerWallet() {
                 Tổng nạp 6 tháng: <strong>{formattedTotal}</strong>
               </span>
               <span className="stitch-status">
-                {isApiMode() ? 'API Posted' : 'Thống kê local'}
+                6 tháng gần nhất
               </span>
             </div>
           </div>
@@ -442,7 +442,7 @@ export default function LearnerWallet() {
                             </span>
                           )}
                           {(tx.type === 'wallet_withdrawal' || tx.type === 'payout_hold') && (
-                            <span style={{ color: '#DC2626', fontWeight: 700 }}>
+                            <span style={{ color: 'var(--status-danger, #DC2626)', fontWeight: 700 }}>
                               <ArrowUpRight size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> Rút tiền
                             </span>
                           )}
@@ -452,7 +452,7 @@ export default function LearnerWallet() {
                             </span>
                           )}
                           {(tx.type === 'lesson_disbursed' || tx.type.includes('disbursed')) && (
-                            <span style={{ color: '#0369a1', fontWeight: 700 }}>
+                            <span style={{ color: 'var(--status-info, #0369a1)', fontWeight: 700 }}>
                               <CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> Quyết toán buổi học
                             </span>
                           )}

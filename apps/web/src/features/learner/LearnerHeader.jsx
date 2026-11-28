@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   CalendarDays,
+  ChevronLeft,
+  Gift,
   HelpCircle,
   LayoutDashboard,
   LogOut,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Search,
   ShieldCheck,
@@ -16,9 +16,12 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import Avatar from '../../components/Avatar.jsx';
 import NotificationBell from '../../components/NotificationBell.jsx';
+import UserAvatarMenu from '../../components/UserAvatarMenu.jsx';
+import useSidebarMotion from '../../components/useSidebarMotion.js';
+import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
+import { useLearnerRequests } from '../domain/DemoDomainContext.jsx';
 import { isApiMode } from '../../api/mode.js';
 import './learner-stitch.css';
 import './dashboard.css';
@@ -31,6 +34,7 @@ const SIDEBAR_LINKS = [
   { label: 'Lớp của tôi', to: '/learner/my-classes', icon: BookOpen },
   { label: 'Thời khóa biểu', to: '/learner/schedule', icon: CalendarDays },
   { label: 'Ví của tôi', to: '/learner/wallet', icon: Wallet },
+  { label: 'Quỹ từ thiện', to: '/learner/charity', icon: Gift },
   { label: 'Hồ sơ cá nhân', to: '/learner/profile', icon: UserRound },
 ];
 
@@ -47,7 +51,9 @@ function readInitialSidebarCollapsed() {
 
 export default function LearnerHeader({ stitch: _stitch = false }) {
   const { user, logout } = useDemoAuth();
+  const [requests] = useLearnerRequests();
   const location = useLocation();
+  const navRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readInitialSidebarCollapsed);
 
@@ -79,6 +85,15 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
     .slice(-2)
     .map((word) => word[0])
     .join('');
+
+  const pendingRequestsCount = requests.filter((r) => r.status === 'pending').length;
+
+  const { pillStyle, pillAnimate, handleNavKeyDown } = useSidebarMotion({
+    role: 'learner',
+    navRef,
+    activeKey: location.pathname,
+    collapsed: sidebarCollapsed,
+  });
 
   const navItems = [
     ...SIDEBAR_LINKS,
@@ -112,22 +127,8 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
         <div className="bento-sidebar__brand-row">
           <Link className="bento-brand" to="/" aria-label="TutorNearMe — trang chủ">
             <span className="bento-brand__mark" aria-hidden="true">TN</span>
-            <span className="bento-brand__word">TutorNearMe</span>
+            <span className="bento-brand__word u417-lb">TutorNearMe</span>
           </Link>
-          <button
-            type="button"
-            className="bento-sidebar__collapse-btn"
-            onClick={toggleSidebarCollapse}
-            aria-expanded={!sidebarCollapsed}
-            aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
-            title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen size={17} aria-hidden="true" />
-            ) : (
-              <PanelLeftClose size={17} aria-hidden="true" />
-            )}
-          </button>
           <button
             type="button"
             className="bento-sidebar__close"
@@ -138,7 +139,17 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
           </button>
         </div>
 
-        <nav className="bento-sidebar__nav">
+        <nav
+          className="bento-sidebar__nav u417-nav"
+          ref={navRef}
+          onKeyDown={handleNavKeyDown}
+          aria-label="Menu điều hướng học viên"
+        >
+          <span
+            className={`u417-pl${!pillAnimate ? ' is-instant' : ''}`}
+            style={pillStyle}
+            aria-hidden="true"
+          />
           {navItems.map(({ label, to, icon: Icon }) => (
             <NavLink
               key={to}
@@ -156,7 +167,12 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
               onClick={() => setMenuOpen(false)}
             >
               <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
+              <span className="u417-lb">{label}</span>
+              {to === '/learner/my-classes' && pendingRequestsCount > 0 && (
+                <span className="u417-bd" aria-hidden="true">
+                  {pendingRequestsCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -173,9 +189,32 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
             onClick={() => setMenuOpen(false)}
           >
             <Plus size={16} aria-hidden="true" />
-            <span>Đăng tin tìm lớp</span>
+            <span className="u417-lb">Đăng tin tìm lớp</span>
           </Link>
         </div>
+
+        <button
+          type="button"
+          className="bento-sidebar__logout learner-logout"
+          onClick={logout}
+          aria-label="Đăng xuất"
+          title="Đăng xuất"
+        >
+          <LogOut size={16} aria-hidden="true" />
+          <span className="u417-lb">Đăng xuất</span>
+        </button>
+
+        <button
+          type="button"
+          className="u417-tg bento-sidebar__collapse-btn"
+          onClick={toggleSidebarCollapse}
+          aria-controls="bento-learner-sidebar"
+          aria-expanded={!sidebarCollapsed}
+          aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+          title={sidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+        >
+          <ChevronLeft size={13} aria-hidden="true" />
+        </button>
       </aside>
 
       <header className="bento-topbar learner-global-topbar">
@@ -196,9 +235,6 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
               <span>
                 @{user?.username} · {user?.accountType === 'parent' ? 'Phụ huynh' : 'Người học'}
               </span>
-              <span className={`bento-mode-pill ${isApiMode() ? 'is-api' : 'is-demo'}`}>
-                {isApiMode() ? 'Hồ sơ API local' : 'Thông tin demo'}
-              </span>
             </div>
           </div>
         </div>
@@ -208,33 +244,17 @@ export default function LearnerHeader({ stitch: _stitch = false }) {
             <Link className="stitch-post-link" to="/learner/post-class">
               <Plus size={16} aria-hidden="true" /> Đăng tin tìm lớp
             </Link>
+            <ThemeHeaderToggle compact />
             <NotificationBell />
-            {isApiMode() && (
-              <Link
-                className="learner-account"
-                to="/account/security"
-                aria-label="Bảo mật tài khoản"
-                title="Bảo mật tài khoản"
-              >
-                <ShieldCheck size={18} aria-hidden="true" />
-              </Link>
-            )}
-            <Link
-              className="learner-account bento-avatar-btn"
-              to="/learner/profile"
-              aria-label={`Hồ sơ ${displayName}`}
-              title="Hồ sơ cá nhân & KYC"
-            >
-              <Avatar initials={initials} name={displayName} size="sm" />
-            </Link>
-            <button
-              type="button"
-              className="bento-logout-btn learner-logout"
-              onClick={logout}
-            >
-              <LogOut size={16} aria-hidden="true" />
-              <span>Đăng xuất</span>
-            </button>
+            <UserAvatarMenu
+              role="learner"
+              user={user}
+              displayName={displayName}
+              initials={initials}
+              tone="coral"
+              onLogout={logout}
+              triggerClassName="bento-avatar-btn learner-account"
+            />
           </div>
         </div>
       </header>

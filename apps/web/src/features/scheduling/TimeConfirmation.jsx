@@ -41,10 +41,10 @@ export default function TimeConfirmation({ candidate, duration, title, action, o
             <TNMIcon name="schedule" size={44} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h3 id="schedule-confirm-title" style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>
+            <h3 id="schedule-confirm-title" style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary, #0f172a)' }}>
               {title}
             </h3>
-            <p style={{ margin: '4px 0 0', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.875rem', color: '#64748b' }}>
+            <p style={{ margin: '4px 0 0', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.875rem', color: 'var(--text-muted, #64748b)' }}>
               <Calendar size={14} aria-hidden="true" />
               <span>{shortDate(candidate.date)}</span>
               <span>·</span>
@@ -54,7 +54,7 @@ export default function TimeConfirmation({ candidate, duration, title, action, o
           </div>
         </div>
 
-        <label style={{ display: 'grid', gap: '6px', margin: '16px 0 12px', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+        <label style={{ display: 'grid', gap: '6px', margin: '16px 0 12px', fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-secondary, #334155)' }}>
           Giờ bắt đầu
           <input
             className="schedule-confirm-time-input"
@@ -72,8 +72,8 @@ export default function TimeConfirmation({ candidate, duration, title, action, o
           />
         </label>
 
-        <p style={{ margin: '0 0 14px', fontSize: '0.9rem', color: '#475569' }}>
-          Kết thúc: <strong style={{ color: '#0f172a' }}>{start === null ? '--:--' : timeLabel(start + duration)}</strong>
+        <p style={{ margin: '0 0 14px', fontSize: '0.9rem', color: 'var(--text-secondary, #475569)' }}>
+          Kết thúc: <strong style={{ color: 'var(--text-primary, #0f172a)' }}>{start === null ? '--:--' : timeLabel(start + duration)}</strong>
         </p>
 
         {error && <p className="schedule-error" role="alert">{error}</p>}

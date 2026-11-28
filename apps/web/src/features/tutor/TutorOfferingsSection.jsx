@@ -249,12 +249,12 @@ export default function TutorOfferingsSection() {
           role={feedbackError ? 'alert' : 'status'}
           style={{
             padding: '0.5rem 0.75rem',
-            background: feedbackError ? 'var(--status-danger-bg, #fef2f2)' : '#ecfdf5',
-            color: feedbackError ? 'var(--error, #dc2626)' : '#065f46',
+            background: feedbackError ? 'var(--status-danger-bg, #fef2f2)' : 'var(--status-success-bg, #ecfdf5)',
+            color: feedbackError ? 'var(--status-danger, #dc2626)' : 'var(--status-success, #065f46)',
             borderRadius: 'var(--radius-sm)',
             fontSize: '0.88rem',
             marginBottom: '1rem',
-            border: `1px solid ${feedbackError ? 'var(--status-danger-border, #fecaca)' : '#a7f3d0'}`,
+            border: `1px solid ${feedbackError ? 'var(--status-danger-border, #fecaca)' : 'var(--status-success-border, #a7f3d0)'}`,
           }}
         >
           {feedback}
@@ -283,14 +283,14 @@ export default function TutorOfferingsSection() {
                 key={offering.id}
                 className="tutor-offering-card"
                 style={{
-                  border: '1px solid var(--surface-container)',
+                  border: '1px solid var(--surface-container-high, var(--surface-container))',
                   borderRadius: 'var(--radius-md)',
                   padding: '1.25rem',
-                  background: offering.published ? '#ffffff' : 'var(--surface-container-lowest)',
+                  background: offering.published ? 'var(--surface-bright, #ffffff)' : 'var(--surface-container-lowest)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+                  boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.03))',
                   opacity: offering.published ? 1 : 0.78,
                   height: '100%',
                 }}
@@ -305,7 +305,7 @@ export default function TutorOfferingsSection() {
                       style={{
                         fontSize: '0.75rem',
                         fontWeight: 700,
-                        color: offering.published ? '#059669' : '#64748b',
+                        color: offering.published ? 'var(--status-success, #059669)' : 'var(--text-muted, #64748b)',
                       }}
                     >
                       {offering.published ? '● Đang mở tuyển sinh' : offering.status === 'archived' ? '○ Đã lưu trữ' : '○ Bản nháp'}
@@ -549,7 +549,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
         style={{
           width: '100%',
           maxWidth: '560px',
-          background: '#ffffff',
+          background: 'var(--surface-bright, #ffffff)',
           maxHeight: '90vh',
           overflowY: 'auto',
           position: 'relative',
@@ -571,7 +571,7 @@ function OfferingFormModal({ offering, subjects, levels, skillLevels, onClose, o
         </div>
 
         {error && (
-          <p role="alert" style={{ color: 'var(--error)', background: '#fef2f2', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <p role="alert" style={{ color: 'var(--error)', background: 'var(--status-danger-bg, #fef2f2)', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem', marginBottom: '1rem' }}>
             {error}
           </p>
         )}

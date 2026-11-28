@@ -146,6 +146,10 @@ export default function OnboardingPage() {
 
         {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
         {error && <p className="auth-form__foot"><Link to="/login">Quay lại đăng nhập</Link></p>}
+
+        <p className="auth-form__foot">
+          <Link to="/policies">Xem Điều khoản &amp; Chính sách</Link>
+        </p>
       </section>
     </AuthFrame>
   );

@@ -29,6 +29,8 @@ import { canonicalDemoData } from '../../data/canonicalDemoData.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isApiMode } from '../../api/mode.js';
 import LearnerHeader from './LearnerHeader.jsx';
+import LearnerStudentProfileCard from './LearnerStudentProfileCard.jsx';
+import { ThemeSettingsCard } from '../theme/ThemeContext.jsx';
 import './learner.css';
 import './learner-classes.css';
 
@@ -64,23 +66,21 @@ function getKycMeta(status) {
     case 'rejected':
       return {
         tone: 'danger',
-        badge: 'eKYC cần bổ sung',
+        badge: 'Cần bổ sung',
         icon: 'alert_warning',
         confirmed: false,
         headline: 'Giấy tờ định danh chưa đạt yêu cầu',
         guidance:
-          'Ảnh giấy tờ có thể bị mờ hoặc thiếu góc. Vui lòng kiểm tra hướng dẫn và gửi lại bản chụp rõ nét trong luồng API thực tế.',
+          'Ảnh giấy tờ có thể bị mờ hoặc thiếu góc. Vui lòng kiểm tra hướng dẫn và gửi lại bản chụp rõ nét.',
       };
     default:
       return {
         tone: 'neutral',
-        badge: 'Chưa xác minh eKYC',
+        badge: 'Chưa xác minh danh tính',
         icon: 'learner_profile',
         confirmed: false,
         headline: 'Tài khoản chưa hoàn tất xác minh danh tính',
-        guidance: isApiMode()
-          ? 'Xác minh danh tính giúp bảo vệ an toàn khi học trực tiếp tại nhà và mở khóa đầy đủ tính năng đặt lịch.'
-          : 'Trong sandbox demo, xác minh CCCD thật chưa kết nối. Chế độ API sẽ hướng dẫn đối chiếu eKYC khi đặt lớp trực tiếp.',
+        guidance: 'Xác minh danh tính giúp bảo vệ an toàn khi học trực tiếp tại nhà và mở khóa đầy đủ tính năng đặt lịch.',
       };
   }
 }
@@ -320,9 +320,6 @@ export default function LearnerProfilePage() {
           </div>
           <div className="learner-profile-hero__meta">
             <Badge tone={kycMeta.tone}>{kycMeta.badge}</Badge>
-            <span className="learner-profile-mode-pill">
-              {isApiMode() ? 'Đồng bộ API local' : 'Sandbox demo local'}
-            </span>
           </div>
         </section>
 
@@ -600,6 +597,9 @@ export default function LearnerProfilePage() {
                 </p>
               )}
             </section>
+
+            {/* Student Profile Card (API 4.19.1 — separated from eKYC Account Holder) */}
+            <LearnerStudentProfileCard />
           </div>
 
           {/* RIGHT COLUMN: eKYC Status, Security Link, Quick Links */}
@@ -608,7 +608,7 @@ export default function LearnerProfilePage() {
               <div className="learner-profile-kyc-card__top">
                 <TNMIcon name={kycMeta.icon} confirmed={kycMeta.confirmed} size={52} />
                 <div className="learner-profile-kyc-card__heading">
-                  <span className="learner-dashboard-kicker">XÁC MINH DANH TÍNH (eKYC)</span>
+                  <span className="learner-dashboard-kicker">Xác minh danh tính</span>
                   <h2 id="profile-kyc-title">{kycMeta.headline}</h2>
                 </div>
               </div>
@@ -634,6 +634,8 @@ export default function LearnerProfilePage() {
                 </div>
               </div>
             </section>
+
+            <ThemeSettingsCard role="learner" />
 
             <section className="learner-class-panel learner-profile-card" aria-labelledby="profile-security-title">
               <div className="learner-profile-card__title-group">
@@ -790,7 +792,7 @@ function ProfileContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         </div>
 
         <p style={{ marginTop: '12px' }}>
-          Nhập mã OTP 6 chữ số để hoàn tất cập nhật thông tin liên hệ trong sandbox demo (mã thử nghiệm: <strong>123456</strong>).
+          Nhập mã OTP 6 chữ số để hoàn tất cập nhật thông tin liên hệ của bạn.
         </p>
 
         <dl>

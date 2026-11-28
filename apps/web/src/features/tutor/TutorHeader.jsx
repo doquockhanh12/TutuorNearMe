@@ -1,26 +1,32 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Award,
   BookOpen,
   CalendarDays,
+  ChevronLeft,
+  ClipboardList,
+  Gift,
   LayoutDashboard,
   LogOut,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Scale,
   Search,
   ShieldCheck,
+  Trophy,
   UserCheck,
   Wallet,
 } from 'lucide-react';
 import Avatar from '../../components/Avatar.jsx';
 import NotificationBell from '../../components/NotificationBell.jsx';
+import UserAvatarMenu from '../../components/UserAvatarMenu.jsx';
+import useSidebarMotion from '../../components/useSidebarMotion.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { useTutorProfile } from '../domain/DemoDomainContext.jsx';
+import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { isApiMode } from '../../api/mode.js';
 import './tutor-stitch.css';
 
@@ -41,8 +47,17 @@ function readInitialSidebarCollapsed() {
 export default function TutorHeader({ onOpen }) {
   const { user, logout } = useDemoAuth();
   const [profile] = useTutorProfile();
+  const { requests = [], incomeSummary } = useTutorWorkspace();
+  const location = useLocation();
   const navigate = useNavigate();
+  const navRef = useRef(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readInitialSidebarCollapsed);
+  const { pillStyle, pillAnimate, handleNavKeyDown } = useSidebarMotion({
+    role: 'tutor',
+    navRef,
+    activeKey: location.pathname,
+    collapsed: sidebarCollapsed,
+  });
 
   useEffect(() => {
     const handleSync = (event) => {
@@ -82,6 +97,10 @@ export default function TutorHeader({ onOpen }) {
     }
   };
 
+  const pendingCount = isApiMode()
+    ? incomeSummary?.stats?.pendingCount ?? requests.filter((r) => r.status === 'pending').length
+    : requests.filter((r) => r.status === 'pending').length;
+
   const name = profile?.name || user?.fullName || 'Gia sư';
   const initials = name
     .split(' ')
@@ -100,6 +119,7 @@ export default function TutorHeader({ onOpen }) {
   return (
     <>
       <aside
+        id="tutor-desktop-sidebar"
         className={`tutor-3col-sidebar tutor-global-sidebar${sidebarCollapsed ? ' is-collapsed' : ''}`}
         aria-label="Điều hướng cổng gia sư"
       >
@@ -109,25 +129,11 @@ export default function TutorHeader({ onOpen }) {
               <div className="tutor-3col-brand__mark" aria-hidden="true">
                 <TNMIcon name="tutor_dashboard" size={24} animated={false} />
               </div>
-              <div className="tutor-3col-brand__text">
+              <div className="tutor-3col-brand__text u417-lb">
                 <strong>TutorNearMe</strong>
                 <span>Cổng Gia Sư</span>
               </div>
             </Link>
-            <button
-              type="button"
-              className="tutor-3col-sidebar__collapse-btn"
-              onClick={toggleSidebarCollapse}
-              aria-expanded={!sidebarCollapsed}
-              aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-              title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen size={17} aria-hidden="true" />
-              ) : (
-                <PanelLeftClose size={17} aria-hidden="true" />
-              )}
-            </button>
           </div>
 
           <Link
@@ -139,19 +145,30 @@ export default function TutorHeader({ onOpen }) {
             <span className="tutor-3col-cta-btn__icon" aria-hidden="true">
               <Plus size={15} strokeWidth={2.75} />
             </span>
-            <span>Tạo lớp dạy mới</span>
+            <span className="u417-lb">Tạo lớp dạy mới</span>
           </Link>
         </div>
 
-        <nav className="tutor-3col-nav" aria-label="Điều hướng chính cổng gia sư">
+        <nav
+          className="tutor-3col-nav u417-nav"
+          ref={navRef}
+          onKeyDown={handleNavKeyDown}
+          aria-label="Điều hướng chính cổng gia sư"
+        >
+          <span
+            className={`u417-pl${!pillAnimate ? ' is-instant' : ''}`}
+            style={pillStyle}
+            aria-hidden="true"
+          />
           <NavLink
             to="/tutor/dashboard"
+            end
             title="Bàn làm việc"
             aria-label="Bàn làm việc"
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <LayoutDashboard size={17} />
-            <span>Bàn làm việc</span>
+            <span className="u417-lb">Bàn làm việc</span>
           </NavLink>
           <NavLink
             to="/tutor/find-students"
@@ -160,7 +177,21 @@ export default function TutorHeader({ onOpen }) {
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <Search size={17} />
-            <span>Tìm lớp mới</span>
+            <span className="u417-lb">Tìm lớp mới</span>
+          </NavLink>
+          <NavLink
+            to="/tutor/requests"
+            title="Yêu cầu học"
+            aria-label="Yêu cầu học"
+            className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
+          >
+            <ClipboardList size={17} />
+            <span className="u417-lb">Yêu cầu học</span>
+            {pendingCount > 0 && (
+              <span className="u417-bd" aria-hidden="true">
+                {pendingCount}
+              </span>
+            )}
           </NavLink>
           <NavLink
             to="/tutor/classes"
@@ -169,7 +200,7 @@ export default function TutorHeader({ onOpen }) {
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <BookOpen size={17} />
-            <span>Lớp dạy</span>
+            <span className="u417-lb">Lớp dạy</span>
           </NavLink>
           <NavLink
             to="/tutor/timetable"
@@ -178,7 +209,7 @@ export default function TutorHeader({ onOpen }) {
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <CalendarDays size={17} />
-            <span>Thời khóa biểu</span>
+            <span className="u417-lb">Thời khóa biểu</span>
           </NavLink>
           <NavLink
             to="/tutor/wallet"
@@ -187,7 +218,25 @@ export default function TutorHeader({ onOpen }) {
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <Wallet size={17} />
-            <span>Ví thu nhập</span>
+            <span className="u417-lb">Ví thu nhập</span>
+          </NavLink>
+          <NavLink
+            to="/tutor/rewards"
+            title="Xét thưởng"
+            aria-label="Xét thưởng"
+            className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
+          >
+            <Trophy size={17} />
+            <span className="u417-lb">Xét thưởng</span>
+          </NavLink>
+          <NavLink
+            to="/tutor/charity"
+            title="Quỹ từ thiện"
+            aria-label="Quỹ từ thiện"
+            className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
+          >
+            <Gift size={17} />
+            <span className="u417-lb">Quỹ từ thiện</span>
           </NavLink>
           <NavLink
             to="/tutor/profile"
@@ -196,7 +245,7 @@ export default function TutorHeader({ onOpen }) {
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <UserCheck size={17} />
-            <span>Hồ sơ &amp; Xác minh</span>
+            <span className="u417-lb">Hồ sơ &amp; Xác minh</span>
           </NavLink>
           <NavLink
             to="/appeals"
@@ -205,7 +254,7 @@ export default function TutorHeader({ onOpen }) {
             className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
           >
             <Scale size={17} />
-            <span>Kháng cáo</span>
+            <span className="u417-lb">Kháng cáo</span>
           </NavLink>
           {isApiMode() && (
             <NavLink
@@ -215,7 +264,7 @@ export default function TutorHeader({ onOpen }) {
               className={({ isActive }) => `tutor-3col-nav__link ${isActive ? 'is-active' : ''}`}
             >
               <ShieldCheck size={17} />
-              <span>Bảo mật tài khoản</span>
+              <span className="u417-lb">Bảo mật tài khoản</span>
             </NavLink>
           )}
         </nav>
@@ -223,9 +272,9 @@ export default function TutorHeader({ onOpen }) {
         <div className="tutor-3col-sidebar__footer">
           <Link to="/tutor/profile" className="tutor-3col-account" title={name} aria-label={name}>
             <Avatar initials={initials} name={name} tone="blue" size="sm" />
-            <div className="tutor-3col-account__meta">
+            <div className="tutor-3col-account__meta u417-lb">
               <strong>{name}</strong>
-              <span>{isApiMode() ? 'Tài khoản Local' : 'Không gian Demo'}</span>
+              <span>Tài khoản Gia sư</span>
             </div>
           </Link>
           <button
@@ -236,9 +285,21 @@ export default function TutorHeader({ onOpen }) {
             title="Đăng xuất"
           >
             <LogOut size={16} />
-            <span>Đăng xuất</span>
+            <span className="u417-lb">Đăng xuất</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          className="u417-tg tutor-3col-sidebar__collapse-btn"
+          onClick={toggleSidebarCollapse}
+          aria-controls="tutor-desktop-sidebar"
+          aria-expanded={!sidebarCollapsed}
+          aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+          title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+        >
+          <ChevronLeft size={13} aria-hidden="true" />
+        </button>
       </aside>
 
       <header className="tutor-3col-topbar tutor-global-topbar" role="banner">
@@ -256,7 +317,7 @@ export default function TutorHeader({ onOpen }) {
             <span>TutorNearMe</span>
           </Link>
           <span className="tutor-3col-mode-pill">
-            <Award size={13} /> Không gian gia sư · {isApiMode() ? 'Local' : 'Demo'}
+            <Award size={13} /> Không gian gia sư
           </span>
         </div>
 
@@ -270,29 +331,18 @@ export default function TutorHeader({ onOpen }) {
             <span>Đăng tin mở lớp</span>
           </NavLink>
 
+          <ThemeHeaderToggle compact />
           <NotificationBell />
-          {isApiMode() && (
-            <Link to="/account/security" className="tutor-stitch-switch-btn" title="Bảo mật tài khoản">
-              <ShieldCheck size={15} aria-hidden="true" />
-              <span>Bảo mật</span>
-            </Link>
-          )}
 
-          <Link to="/tutor/profile" className="tutor-3col-topbar__avatar tutor-stitch-profile-link" title="Quản lý hồ sơ gia sư">
-            <Avatar initials={initials} name={name} tone="blue" size="sm" />
-            <span className="tutor-3col-topbar__username">{user?.username || name}</span>
-          </Link>
-
-          <button
-            className="icon-button tutor-stitch-logout-btn"
-            type="button"
-            aria-label="Đăng xuất"
-            title="Đăng xuất"
-            onClick={handleLogout}
-            style={{ color: 'var(--error)' }}
-          >
-            <LogOut size={18} />
-          </button>
+          <UserAvatarMenu
+            role="tutor"
+            user={user}
+            displayName={name}
+            initials={initials}
+            tone="blue"
+            onLogout={handleLogout}
+            triggerClassName="tutor-3col-topbar__avatar tutor-stitch-profile-link"
+          />
         </div>
       </header>
     </>

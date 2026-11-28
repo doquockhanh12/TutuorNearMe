@@ -9,6 +9,12 @@ import {
 } from '../../data/canonicalDemoData.js';
 import { demoReferenceData as fixture } from '../../data/demoReferenceData.js';
 import { linkedEscrow, settleEscrow, accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, selectTutorTier } from './commerce.js';
+import {
+  createDefaultTutorRewardPools,
+  createDefaultCharityFundPool,
+  reconcileRewardPoolV2,
+  claimTutorRewardCycleState,
+} from '../tutor/tutorRewardsModel.js';
 import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, subtractRange, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
 
 export const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
@@ -253,6 +259,8 @@ export function createDemoState(now = new Date()) {
     payoutRequests: structuredClone(defaultPayoutRequests),
     fourWeekCourses: structuredClone(canonicalFourWeekCourses),
     tutorOfferings: structuredClone(canonicalTutorOfferings),
+    tutorRewardPools: createDefaultTutorRewardPools(),
+    charityFundPool: createDefaultCharityFundPool(),
   });
 }
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }
@@ -448,6 +456,30 @@ function reconcileLessonSeed(state) {
     ? [...existingOfferings, ...structuredClone(missingOfferings)]
     : structuredClone(canonicalTutorOfferings);
 
+  // Symmetric tutorRewardPools & charityFundPool reconciliation (Gate 10: upgrade V1.0 -> V2.0 without losing claimed history)
+  const defaultRewardPools = createDefaultTutorRewardPools();
+  const existingRewardPools = state.tutorRewardPools && typeof state.tutorRewardPools === 'object' ? state.tutorRewardPools : {};
+  const reconciledRewardPools = {};
+  for (const [poolKey, defaultPool] of Object.entries(defaultRewardPools)) {
+    reconciledRewardPools[poolKey] = reconcileRewardPoolV2(existingRewardPools[poolKey], defaultPool);
+  }
+  for (const [poolKey, poolValue] of Object.entries(existingRewardPools)) {
+    if (!reconciledRewardPools[poolKey] && poolValue && typeof poolValue === 'object') {
+      reconciledRewardPools[poolKey] = reconcileRewardPoolV2(poolValue, null);
+    }
+  }
+  const defaultCharityPool = createDefaultCharityFundPool();
+  const existingCharityPool = state.charityFundPool && typeof state.charityFundPool === 'object' ? state.charityFundPool : null;
+  const reconciledCharityFundPool = existingCharityPool
+    ? {
+        ...defaultCharityPool,
+        ...existingCharityPool,
+        entries: Array.isArray(existingCharityPool.entries) && existingCharityPool.entries.length
+          ? existingCharityPool.entries
+          : defaultCharityPool.entries,
+      }
+    : defaultCharityPool;
+
   // Saved availability predates newly reconciled history in older demo state.
   // Keep the free portions; occupied time must never remain bookable/rendered as free.
   return applyApprovedDemoCleanup({
@@ -495,6 +527,8 @@ function reconcileLessonSeed(state) {
     ),
     fourWeekCourses: reconciledCourses,
     tutorOfferings: reconciledOfferings,
+    tutorRewardPools: reconciledRewardPools,
+    charityFundPool: reconciledCharityFundPool,
   });
 }
 export function restoreDemoState(storage, now = new Date()) {
@@ -1856,5 +1890,15 @@ export function updateDomainOffering(state, actor, id, patch = {}) {
       ...state,
       tutorOfferings: (state.tutorOfferings || []).map((o) => (o.id === id ? next : o)),
     },
+  };
+}
+
+export function claimTutorRewardCycle(state, actor, options = {}) {
+  const result = claimTutorRewardCycleState(state, actor, options);
+  if (!result?.ok || !result.state) return result;
+  if (result.idempotent || !result.notification) return result;
+  return {
+    ...result,
+    state: addDomainNotification(result.state, result.notification),
   };
 }

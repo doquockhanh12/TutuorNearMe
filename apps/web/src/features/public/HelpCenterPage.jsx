@@ -14,6 +14,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { canonicalPublicContent } from '../../data/canonicalDemoData.js';
 import { ParallaxHero, ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
+import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import './help.css';
 
 export default function HelpCenterPage() {
@@ -54,6 +55,7 @@ export default function HelpCenterPage() {
       <header className="help-header">
         <Brand />
         <div className="help-header__links">
+          <ThemeHeaderToggle compact />
           <Link to="/" className="help-nav-link">
             Trang chủ
           </Link>
@@ -76,7 +78,7 @@ export default function HelpCenterPage() {
           </div>
           <h1>Trung tâm Trợ giúp & Cam kết Bảo vệ Khách hàng</h1>
           <p>
-            Hướng dẫn luồng ký quỹ, hoàn tiền và an toàn trong prototype. Mọi giao dịch, SOS và hỗ trợ đều là mô phỏng trong trình duyệt.
+            Hướng dẫn về ký quỹ học phí, hoàn tiền và an toàn lớp học dành cho Học viên, Phụ huynh và Gia sư trên TutorNearMe.
           </p>
 
           <div className="help-search-box">
@@ -125,8 +127,8 @@ export default function HelpCenterPage() {
                 <TNMIcon name="trusted_support" size={76} animated />
               </div>
               <div>
-                <h3>Khi có nguy hiểm thật</h3>
-                <p>Chủ động gọi Cảnh sát 113. Prototype không tự gọi.</p>
+                <h3>Khi có tình huống khẩn cấp</h3>
+                <p>Chủ động gọi Cảnh sát 113 ngay lập tức và báo qua kênh hỗ trợ của nền tảng.</p>
               </div>
             </div>
           </StaggerItem>
@@ -182,12 +184,15 @@ export default function HelpCenterPage() {
             </div>
             <h3>Vẫn chưa tìm thấy câu trả lời?</h3>
             <p>
-              Mở hội thoại hỗ trợ demo với tài khoản Admin. Không phải tổng đài hoặc dịch vụ hỗ trợ trực tiếp 24/7.
+              Mở hội thoại trao đổi trực tiếp với đội ngũ hỗ trợ của TutorNearMe.
             </p>
             <div className="help-contact-card__actions">
               <Button variant="primary" onClick={support}>
-                Chat hỗ trợ demo
+                Chat với đội ngũ hỗ trợ
               </Button>
+              <Link to="/policies" className="button button--secondary">
+                Điều khoản, Chính sách &amp; Bản cam kết
+              </Link>
               <Link to="/appeals" className="button button--secondary">
                 Gửi Đơn Khiếu nại / Kháng cáo
               </Link>

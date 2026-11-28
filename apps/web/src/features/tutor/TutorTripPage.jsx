@@ -90,7 +90,7 @@ export default function TutorTripPage() {
             <TNMIcon name="safety_trip" size={120} animated motion="pulse" />
           </div>
           <div style={{ flex: 1, minWidth: '220px' }}>
-            <h1 style={{ margin: '0 0 6px', fontSize: '1.7rem', fontWeight: 800, color: '#0f172a' }}>Hành trình buổi dạy demo</h1>
+            <h1 style={{ margin: '0 0 6px', fontSize: '1.7rem', fontWeight: 800, color: 'var(--text-primary, #0f172a)' }}>Hành trình buổi dạy demo</h1>
             <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '0.9rem', lineHeight: 1.6 }}>
               Chỉ hiển thị dữ liệu được lưu trong trình duyệt này; không theo dõi GPS hoặc gửi thông báo tới người thân thật.
             </p>
@@ -98,8 +98,8 @@ export default function TutorTripPage() {
         </ScrollReveal>
 
         {!lesson ? (
-          <ScrollReveal style={{ padding: '32px', textAlign: 'center', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', marginTop: '20px' }}>
-            <p role="status" style={{ margin: 0, color: '#64748b' }}>Không tìm thấy buổi dạy trong dữ liệu demo của trình duyệt này.</p>
+          <ScrollReveal style={{ padding: '32px', textAlign: 'center', background: 'var(--surface-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-default-color, #e2e8f0)', marginTop: '20px' }}>
+            <p role="status" style={{ margin: 0, color: 'var(--text-muted, #64748b)' }}>Không tìm thấy buổi dạy trong dữ liệu demo của trình duyệt này.</p>
           </ScrollReveal>
         ) : (
           <div style={{ display: 'grid', gap: '20px', marginTop: '20px' }}>
@@ -109,27 +109,27 @@ export default function TutorTripPage() {
                 as="section"
                 maxTilt={3.5}
                 liftPx={14}
-                style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '20px', padding: '24px' }}
+                style={{ background: 'var(--surface-card, #ffffff)', border: '1px solid var(--border-default-color, #e2e8f0)', borderRadius: '20px', padding: '24px' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
                   <div>
                     <span className="tutor-stitch-badge tutor-stitch-badge--primary" style={{ marginBottom: '8px', display: 'inline-block' }}>
                       Buổi dạy demo
                     </span>
-                    <h2 style={{ margin: '4px 0 8px', fontSize: '1.35rem', fontWeight: 800, color: '#0f172a' }}>
+                    <h2 style={{ margin: '4px 0 8px', fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary, #0f172a)' }}>
                       {lesson.subject} · {tutor?.name || 'Gia sư chưa có thông tin'}
                     </h2>
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gap: '10px', fontSize: '0.92rem', color: '#334155' }}>
+                <div style={{ display: 'grid', gap: '10px', fontSize: '0.92rem', color: 'var(--text-secondary, #334155)' }}>
                   <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Clock size={18} color="var(--primary, #3525cd)" />
+                    <Clock size={18} color="var(--brand-primary, #d83d2e)" />
                     <strong>Thời gian:</strong> {shortDate(lesson.date)} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
                   </p>
                   {isSpecificAddress(lesson.place || lesson.address) && (
                     <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <MapPin size={18} color="var(--primary, #3525cd)" />
+                      <MapPin size={18} color="var(--brand-primary, #d83d2e)" />
                       <strong>Địa điểm:</strong> {lesson.place || lesson.address}
                     </p>
                   )}
@@ -142,10 +142,10 @@ export default function TutorTripPage() {
               as="section"
               variant="fade-up"
               delay={0.1}
-              style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '20px', padding: '24px', boxShadow: '0 4px 16px rgba(19, 27, 46, 0.04)' }}
+              style={{ background: 'var(--surface-card, #ffffff)', border: '1px solid var(--border-default-color, #e2e8f0)', borderRadius: '20px', padding: '24px', boxShadow: 'var(--shadow-sm, 0 4px 16px rgba(19, 27, 46, 0.04))' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                <ShieldCheck size={24} color="#005338" />
+                <ShieldCheck size={24} color="var(--status-success, #005338)" />
                 <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>Nhật ký an toàn</h2>
               </div>
 
@@ -164,8 +164,8 @@ export default function TutorTripPage() {
                         gap: '12px',
                         padding: '12px 16px',
                         borderRadius: '14px',
-                        background: log.action === 'sos' ? '#fef2f2' : '#f8fafc',
-                        border: log.action === 'sos' ? '1px solid #fecaca' : '1px solid #e2e8f0',
+                        background: log.action === 'sos' ? 'var(--status-danger-bg, #fef2f2)' : 'var(--surface-warm, #f8fafc)',
+                        border: log.action === 'sos' ? '1px solid var(--status-danger-border, #fecaca)' : '1px solid var(--border-default-color, #e2e8f0)',
                         fontSize: '0.88rem',
                         transition: 'transform 240ms var(--motion-spring-return), box-shadow 240ms ease',
                       }}
@@ -174,11 +174,11 @@ export default function TutorTripPage() {
                         {actionIcon(log.action)}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <strong style={{ color: log.action === 'sos' ? '#dc2626' : '#0f172a' }}>
+                        <strong style={{ color: log.action === 'sos' ? 'var(--status-danger, #dc2626)' : 'var(--text-primary, #0f172a)' }}>
                           {labels[log.action] || log.action}
                         </strong>
-                        <span style={{ margin: '0 6px', color: '#94a3b8' }}>·</span>
-                        <span style={{ color: '#64748b' }}>
+                        <span style={{ margin: '0 6px', color: 'var(--text-muted, #94a3b8)' }}>·</span>
+                        <span style={{ color: 'var(--text-muted, #64748b)' }}>
                           {new Date(log.timestamp || log.createdAt).toLocaleString('vi-VN')}
                         </span>
                       </div>
@@ -186,7 +186,7 @@ export default function TutorTripPage() {
                   ))}
                 </StaggerGroup>
               ) : (
-                <p style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>
+                <p style={{ margin: 0, color: 'var(--text-muted, #64748b)', fontSize: '0.9rem' }}>
                   Chưa có hoạt động an toàn được ghi nhận.
                 </p>
               )}

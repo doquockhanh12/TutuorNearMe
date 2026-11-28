@@ -168,11 +168,11 @@ export default function LearnerSchedule() {
         </div>
         <div className="stitch-schedule-notice"><ShieldCheck size={22} /><div><strong>Chủ động lịch học, theo dõi đúng buổi</strong><p>{isApiMode() ? 'Chọn một buổi trong lịch để xem thông tin đã lưu. Các chức năng chưa được API hỗ trợ được ghi rõ trong chi tiết buổi học.' : 'Chọn một buổi trong lịch để xem tiến độ, tài liệu và các thao tác demo liên quan.'}</p></div></div>
         {activeWeekLessons.length === 0 && (
-          <div className="stitch-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', marginBottom: '16px', background: '#ffffff', borderRadius: '16px', border: '1px solid #eaedff' }}>
+          <div className="stitch-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px', marginBottom: '16px', background: 'var(--surface-card, #ffffff)', borderRadius: '16px', border: '1px solid var(--border-default-color, #e8e4dc)' }}>
             <TNMIcon name="empty_timetable" size={80} animated />
             <div>
-              <strong style={{ fontSize: '14px', color: '#131b2e' }}>Tuần này không có buổi học nào</strong>
-              <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#464555' }}>Chọn "Tuần trước" hoặc "Tuần sau" để xem các buổi học khác trong chu kỳ 4 tuần.</p>
+              <strong style={{ fontSize: '14px', color: 'var(--text-primary, #131b2e)' }}>Tuần này không có buổi học nào</strong>
+              <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary, #464555)' }}>Chọn "Tuần trước" hoặc "Tuần sau" để xem các buổi học khác trong chu kỳ 4 tuần.</p>
             </div>
           </div>
         )}
@@ -542,10 +542,10 @@ function LearnerLessonDetailModal({
         {/* 3. Button Hủy buổi học with Dynamic Cancellation Penalty */}
         {isApiMode() && <p role="status">Hủy/đổi lịch, hoàn tiền và bồi thường sau xác nhận đang BLOCKED: chưa có chính sách/API được duyệt.</p>}
         {canCancel && (
-          <section className="lesson-section-box" style={{ borderColor: '#fed7aa', background: '#fffaf0' }}>
+          <section className="lesson-section-box" style={{ borderColor: 'var(--status-warning-border, #fed7aa)', background: 'var(--status-warning-bg, #fffaf0)' }}>
             <button type="button" className="button button--secondary" onClick={() => setRescheduleOpen(open => !open)}>Yêu cầu đổi lịch</button>
             {rescheduleOpen && <div className="lesson-reschedule"><p>Đổi lịch trước giờ học ít nhất 24 giờ. Chọn một khung giờ học thay thế cùng thời lượng.</p><OfferSessionPicker tutorId={lesson.tutorId} availability={availability} lessons={lessons} duration={lesson.end - lesson.start} selected={rescheduleSelection} onChange={setRescheduleSelection} limit={1} /><button type="button" className="button button--primary" onClick={() => { const result = rescheduleLesson(lesson.id, rescheduleSelection[0]); setLessonFeedback(result.error || 'Đã đổi lịch buổi học.'); }}>Xác nhận đổi lịch</button>{lessonFeedback && <p role="status">{lessonFeedback}</p>}</div>}
-            <h3 className="lesson-section-title" style={{ color: '#c2410c' }}>
+            <h3 className="lesson-section-title" style={{ color: 'var(--status-warning, #c2410c)' }}>
               <AlertTriangle size={18} /> Chính sách & Hủy buổi học
             </h3>
 
@@ -564,13 +564,13 @@ function LearnerLessonDetailModal({
               </div>
               <div className="penalty-rule-item">
                 <span>Số tiền bạn được hoàn:</span>
-                <span style={{ color: '#16a34a', fontWeight: 800 }}>{sessionFee === null ? 'Chưa xác định học phí' : `+${refundAmount.toLocaleString('vi-VN')} đ (${learnerRefundPercent}%)`}</span>
+                <span style={{ color: 'var(--status-success, #16a34a)', fontWeight: 800 }}>{sessionFee === null ? 'Chưa xác định học phí' : `+${refundAmount.toLocaleString('vi-VN')} đ (${learnerRefundPercent}%)`}</span>
               </div>
               <div className="penalty-rule-item">
                 <span>Bồi thường cho gia sư:</span>
-                <span style={{ color: '#b91c1c', fontWeight: 800 }}>{sessionFee === null ? 'Chưa xác định học phí' : `${compensationAmount.toLocaleString('vi-VN')} đ (${tutorCompensationPercent}%)`}</span>
+                <span style={{ color: 'var(--status-danger, #b91c1c)', fontWeight: 800 }}>{sessionFee === null ? 'Chưa xác định học phí' : `${compensationAmount.toLocaleString('vi-VN')} đ (${tutorCompensationPercent}%)`}</span>
               </div>
-              <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: '#92400e' }}>
+              <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--status-warning, #92400e)' }}>
                 {penaltyDesc}
               </p>
             </div>
@@ -579,13 +579,13 @@ function LearnerLessonDetailModal({
               <button
                 type="button"
                 className="wallet-tab-btn"
-                style={{ marginTop: '12px', background: '#fed7aa', color: '#9a3412', border: 'none', fontWeight: 700 }}
+                style={{ marginTop: '12px', background: 'var(--status-warning-bg, #fed7aa)', color: 'var(--status-warning, #9a3412)', border: '1px solid var(--status-warning-border, #feda75)', fontWeight: 700 }}
                 onClick={() => setShowCancelConfirm(true)}
               >
                 Hủy buổi học này
               </button>
             ) : (
-              <div style={{ marginTop: '12px', padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #f97316' }}>
+              <div style={{ marginTop: '12px', padding: '12px', background: 'var(--surface-card, #ffffff)', borderRadius: '8px', border: '1px solid var(--status-warning-border, #f97316)' }}>
                 <label htmlFor="learner-cancel-reason" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px' }}>
                   Lý do hủy buổi học:
                 </label>
@@ -593,7 +593,7 @@ function LearnerLessonDetailModal({
                   id="learner-cancel-reason"
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
-                  style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', marginBottom: '10px' }}
+                  style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid var(--border-strong, #cbd5e1)', marginBottom: '10px', background: 'var(--surface-warm, #ffffff)', color: 'var(--text-primary, #18213b)' }}
                 >
                   <option value="Bận việc gia đình đột xuất">Bận việc gia đình đột xuất</option>
                   <option value="Kẹt lịch học ở trường">Kẹt lịch học ở trường</option>
@@ -603,7 +603,7 @@ function LearnerLessonDetailModal({
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button
                     type="button"
-                    style={{ flex: 1, padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#f8fafc', fontWeight: 700 }}
+                    style={{ flex: 1, padding: '8px', border: '1px solid var(--border-strong, #cbd5e1)', borderRadius: '6px', background: 'var(--surface-pill-neutral, #f8fafc)', color: 'var(--text-primary, #18213b)', fontWeight: 700 }}
                     onClick={() => setShowCancelConfirm(false)}
                   >
                     Quay lại
@@ -622,7 +622,7 @@ function LearnerLessonDetailModal({
         )}
 
         {/* 4. Button Yêu cầu Hoàn tiền 100% vì Sự cố (One-Click Refund) */}
-        {!isCancelled && <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+        {!isCancelled && <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--border-default-color, #e2e8f0)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <span style={{ fontWeight: 700, fontSize: '0.88rem', display: 'block' }}>Gặp sự cố hoặc gia sư vắng mặt?</span>
             <small style={{ color: 'var(--text-muted)' }}>Chỉ hoàn khoản ký quỹ demo còn giữ và liên kết với buổi học này.</small>

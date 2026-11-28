@@ -6,6 +6,8 @@ import {
   UserRound,
   Users,
   Wallet,
+  Trophy,
+  Gift,
   Settings,
   Scale,
   Plus,
@@ -20,16 +22,18 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { isApiMode } from '../../api/mode.js';
 
 const navigation = [
-  { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
+  { label: 'Bàn làm việc', icon: LayoutDashboard, to: '/tutor/dashboard' },
   { label: 'Đăng tin mở lớp', icon: Plus, to: '/tutor/post-class' },
+  { label: 'Tìm lớp mới', icon: Users, to: '/tutor/find-students' },
   { label: 'Yêu cầu học', icon: ClipboardList, to: '/tutor/requests' },
   { label: 'Lớp dạy', icon: BookOpen, to: '/tutor/classes' },
   { label: 'Thời khóa biểu', icon: CalendarDays, to: '/tutor/timetable' },
-  { label: 'Tìm học viên mới', icon: Users, to: '/tutor/find-students' },
-  { label: 'Ví & Thu nhập', icon: Wallet, to: '/tutor/wallet' },
-  { label: 'Hồ sơ gia sư', icon: UserRound, to: '/tutor/profile' },
+  { label: 'Ví thu nhập', icon: Wallet, to: '/tutor/wallet' },
+  { label: 'Xét thưởng', icon: Trophy, to: '/tutor/rewards' },
+  { label: 'Quỹ từ thiện', icon: Gift, to: '/tutor/charity' },
+  { label: 'Hồ sơ & Xác minh', icon: UserRound, to: '/tutor/profile' },
   { label: 'Kháng cáo', icon: Scale, to: '/appeals' },
-  { label: 'Trung tâm Trợ giúp', icon: HelpCircle, to: '/help' },
+  { label: 'Trợ giúp', icon: HelpCircle, to: '/help' },
 ];
 
 export default function TutorSidebar({ open, onClose, pendingCount }) {

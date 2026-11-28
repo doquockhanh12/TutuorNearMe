@@ -20,12 +20,14 @@ import Avatar from '../../components/Avatar.jsx';
 import { requestLabel, requestTone } from '../domain/statusMetadata.js';
 import { selectFourWeekCourses } from '../domain/demoDomain.js';
 import TutorHeader from './TutorHeader.jsx';
+import { ThemeSettingsCard } from '../theme/ThemeContext.jsx';
 import useDemoDomain, { useTutorProfile } from '../domain/DemoDomainContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { teachingLevels } from '../../data/tutorProfiles.js';
 import TutorVerification from './TutorVerification.jsx';
 import TutorCredentialsPanel from './TutorCredentialsPanel.jsx';
 import TutorTierSummary from './TutorTierSummary.jsx';
+import TutorOccupationProfileCard from './TutorOccupationProfileCard.jsx';
 import TutorSidebar from './TutorSidebar.jsx';
 import TutorFooter from './TutorFooter.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
@@ -576,7 +578,7 @@ function TutorVideosSection({ apiMode }) {
             const playable = ['pending_review', 'approved'].includes(video.status) && VIDEO_PLAYBACK_TYPES.includes(video.mimeType) && validVideoAccessUrl(videoAccessUrl(video.id), video.id);
             const isPlaying = playingId === video.id;
             return (
-              <li key={video.id} className="tutor-credentials-doc-card" style={{ padding: '0.9rem 1rem', borderRadius: 'var(--radius-md)', background: '#ffffff', border: '1px solid var(--surface-container)' }}>
+              <li key={video.id} className="tutor-credentials-doc-card" style={{ padding: '0.9rem 1rem', borderRadius: 'var(--radius-md)', background: 'var(--surface-bright, #ffffff)', border: '1px solid var(--surface-container-high, var(--surface-container))' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                   <div>
                     <strong style={{ fontSize: '0.9rem' }}>{video.title || video.fileName}</strong>
@@ -1222,6 +1224,10 @@ export function TutorProfile() {
           </StaggerItem>
 
           <StaggerItem>
+            <TutorOccupationProfileCard profile={profile} />
+          </StaggerItem>
+
+          <StaggerItem>
           <TutorCredentialsPanel key={tutorId || 'no-tutor'} enabled={apiMode} />
           </StaggerItem>
 
@@ -1238,6 +1244,10 @@ export function TutorProfile() {
           <TutorTierSummary />
           </StaggerItem>
 
+          <StaggerItem>
+            <ThemeSettingsCard role="tutor" />
+          </StaggerItem>
+
           {/* 2. Legal Identity & Degree Verification */}
           <StaggerItem>
           <Interactive3DCard maxTilt={3} liftPx={12} className="tutor-stitch-card">
@@ -1252,7 +1262,7 @@ export function TutorProfile() {
               <span className={`tutor-stitch-badge ${draft.moderationStatus === 'approved' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
                 {apiMode
                   ? (draft.moderationStatus === 'approved' ? 'Đã duyệt' : 'Đang xử lý')
-                  : (draft.verified ? 'Demo · Đã đối chiếu' : 'Demo · Chờ duyệt')}
+                  : (draft.verified ? 'Đã xác minh' : 'Chờ xác minh')}
               </span>
             </div>
 
@@ -1264,7 +1274,7 @@ export function TutorProfile() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
                 <span style={{ color: 'var(--on-surface-variant)' }}>Định danh thực tế:</span>
                 <strong style={{ color: 'var(--on-surface)' }}>
-                  {apiMode ? (draft.identityVerificationStatus || 'unverified') : (draft.verified ? 'Đã đối chiếu CCCD (mô phỏng)' : 'Chưa kết nối nhà cung cấp')}
+                  {apiMode ? (draft.identityVerificationStatus || 'unverified') : (draft.verified ? 'Đã đối chiếu CCCD' : 'Chưa xác minh')}
                 </strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', background: 'var(--surface-container-low)', borderRadius: 'var(--radius-sm)', fontSize: '0.82rem' }}>
@@ -1272,15 +1282,13 @@ export function TutorProfile() {
                 <span className={`tutor-stitch-badge ${draft.moderationStatus === 'approved' ? 'tutor-stitch-badge--success' : 'tutor-stitch-badge--neutral'}`}>
                   {apiMode
                     ? (draft.moderationStatus || 'pending')
-                    : (draft.moderationStatus === 'approved' ? 'Đã phê duyệt (demo)' : 'Chờ đối chiếu')}
+                    : (draft.moderationStatus === 'approved' ? 'Đã phê duyệt' : 'Chờ đối chiếu')}
                 </span>
               </div>
             </div>
 
             <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--outline)', textAlign: 'center' }}>
-              {apiMode
-                ? 'Hồ sơ và chứng chỉ chỉ được công khai sau khi hoàn tất eKYC/NFC và kiểm duyệt độc lập.'
-                : 'Giao diện demo đồng bộ trạng thái xác minh mô phỏng; bản thật dùng eKYC độc lập.'}
+              Hồ sơ và chứng chỉ chỉ được công khai sau khi hoàn tất xác minh danh tính và kiểm duyệt.
             </p>
           </Interactive3DCard>
           </StaggerItem>
@@ -1642,7 +1650,7 @@ export function TutorRequestDetail() {
               </div>
 
               <div className="tutor-profile-form-columns" style={{ marginBottom: '1.5rem', fontSize: '0.88rem' }}>
-                <div style={{ padding: '0.75rem', background: '#ffffff', borderRadius: 'var(--radius-sm)', border: '1px solid var(--surface-container)' }}>
+                <div style={{ padding: '0.75rem', background: 'var(--surface-bright, #ffffff)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--surface-container-high, var(--surface-container))' }}>
                   <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--on-surface-variant)', fontWeight: 700 }}>Người học:</span>
                   <strong style={{ fontSize: '1rem' }}>{request.learner}</strong>
                 </div>

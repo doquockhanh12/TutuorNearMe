@@ -246,7 +246,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
               </label>
 
               {!admin && event && (
-                <div style={{ padding: '10px 12px', borderRadius: '10px', background: '#fff', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
+                <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
                   <p style={{ margin: '0 0 6px', fontSize: '0.85rem' }}>
                     <strong>Sự kiện bất biến:</strong> {event.eventType === 'check_in' ? 'Check-in' : 'Check-out'} lúc {new Date(event.recordedAt).toLocaleString('vi-VN')} · Kết quả: {decisionLabel(event.verificationResult || event.capturedResult)}
                     {event.distanceM != null ? ` · Khoảng cách: ${Number(event.distanceM).toFixed(1)} m` : ''}
@@ -263,7 +263,7 @@ export default function LessonAdjudicationPanel({ lessonId, role, attendance, on
               )}
 
               {admin && event && (
-                <div style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
+                <div style={{ padding: '12px', borderRadius: '12px', background: 'var(--surface-white, #fff)', border: '1px solid var(--border-default-color, #e8e4dc)', marginBottom: 12 }}>
                   <dl style={{ margin: 0 }}>
                     <dt>Thời gian máy chủ ghi nhận</dt>
                     <dd>{new Date(event.recordedAt).toLocaleString('vi-VN')}</dd>

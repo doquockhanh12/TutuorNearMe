@@ -13,11 +13,12 @@ const empty = () => ({ apiMode: true, source: 'API', profiles: [], users: [], re
   classPosts: [], proposals: [], subjects: [], educationLevels: [], locations: [], settings: {}, wallets: {},
   savedByAccount: {}, anonymousSaved: [], notifications: [], chatThreads: [], messages: [], escrowTransactions: [],
   payoutRequests: [], safetyLogs: [], auditLogs: [], reviews: [], appeals: [], issues: [], reports: [],
+  tutorRewardPools: {},
   systemSettings: {}, sessionMinutes: null, loadErrors: [], listMeta: {}, listQueries: {} });
 const unavailable = ['updateLearnerRequests','setClassPostStatus','saveTutorVerificationDocuments','saveLessonLearningRecord',
   'submitTutorReview','renewLesson','submitLessonHomework','rescheduleLesson','reportSuspiciousClass','logSafety','triggerSOS',
   'cancelLessonWithPenalty','markLearnerNoShow','depositFunds','holdEscrow','disburseEscrow','refundEscrow','requestPayout',
-  'processPayout','openSupportConversation','setSessionMinutes','createAppeal','submitAppealEvidence','sendOffer'];
+  'processPayout','openSupportConversation','setSessionMinutes','createAppeal','submitAppealEvidence','sendOffer','claimRewardCycle'];
 
 function messagesFor(threadId, rows) {
   return [...rows].reverse().map(row => ({ id: row.id, threadId,

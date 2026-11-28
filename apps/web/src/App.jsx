@@ -17,6 +17,8 @@ import HomePage from './features/public/HomePage.jsx';
 const LearnerLanding = React.lazy(() => import('./features/public/LearnerLanding.jsx'));
 const TutorLanding = React.lazy(() => import('./features/public/TutorLanding.jsx'));
 const HelpCenterPage = React.lazy(() => import('./features/public/HelpCenterPage.jsx'));
+const LegalPoliciesPage = React.lazy(() => import('./features/public/LegalPoliciesPage.jsx'));
+const CharityFundPage = React.lazy(() => import('./features/charity/CharityFundPage.jsx'));
 const TutorTripPage = React.lazy(() => import('./features/tutor/TutorTripPage.jsx'));
 const UserAppealsPage = React.lazy(() => import('./features/appeals/UserAppealsPage.jsx'));
 
@@ -50,6 +52,7 @@ const TutorClasses = React.lazy(() => import('./features/tutor/TutorClasses.jsx'
 const TutorClassDetail = React.lazy(() => import('./features/tutor/TutorClassDetail.jsx'));
 const TutorTimetable = React.lazy(() => import('./features/tutor/TutorTimetable.jsx'));
 const TutorWallet = React.lazy(() => import('./features/tutor/TutorWallet.jsx'));
+const TutorRewardsPage = React.lazy(() => import('./features/tutor/TutorRewardsPage.jsx'));
 const TutorProfile = React.lazy(() => import('./features/tutor/TutorPages.jsx').then(m => ({ default: m.TutorProfile })));
 const TutorRequests = React.lazy(() => import('./features/tutor/TutorPages.jsx').then(m => ({ default: m.TutorRequests })));
 const TutorRequestDetail = React.lazy(() => import('./features/tutor/TutorPages.jsx').then(m => ({ default: m.TutorRequestDetail })));
@@ -134,6 +137,8 @@ export default function App() {
           <Route element={<AnimatedRouteLayout />}>
             <Route path="/" element={<HomePage />} /><Route path="/learner" element={<LearnerLanding />} /><Route path="/tutor" element={<TutorLanding />} />
             <Route path="/help" element={<HelpCenterPage />} />
+            <Route path="/policies" element={<LegalPoliciesPage />} />
+            <Route path="/charity" element={<CharityFundPage shellMode="auto" />} />
             <Route path="/safety/trip" element={<TutorTripPage />} />
             <Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/register" element={<RegistrationPage />} /><Route path="/tutor/register" element={<TutorRegisterRedirect />} />
             <Route path="/auth/callback" element={<AuthCallbackPage />} /><Route path="/auth/onboarding" element={<OnboardingPage />} /><Route path="/account/security" element={<Protected><AccountSecurityPage /></Protected>} />
@@ -144,11 +149,14 @@ export default function App() {
             <Route path="/learner/my-classes" element={<Protected role="learner"><LearnerMyClasses /></Protected>} />
             <Route path="/learner/classes/:id" element={<Protected role="learner"><LearnerClassDetail /></Protected>} />
             <Route path="/learner/wallet" element={<Protected role="learner"><LearnerWallet /></Protected>} />
+            <Route path="/learner/charity" element={<Protected role="learner"><CharityFundPage shellMode="learner" /></Protected>} />
             <Route path="/learner/schedule" element={<Protected role="learner"><LearnerSchedule /></Protected>} />
             <Route path="/learner/profile" element={<Protected role="learner"><LearnerProfilePage /></Protected>} />
             <Route path="/tutor/timetable" element={<Protected role="tutor"><TutorTimetable /></Protected>} />
             <Route path="/tutor/schedule" element={<Protected role="tutor"><Navigate to="/tutor/timetable" replace /></Protected>} />
             <Route path="/tutor/wallet" element={<Protected role="tutor"><TutorWallet /></Protected>} />
+            <Route path="/tutor/rewards" element={<Protected role="tutor"><TutorRewardsPage /></Protected>} />
+            <Route path="/tutor/charity" element={<Protected role="tutor"><CharityFundPage shellMode="tutor" /></Protected>} />
             <Route path="/tutor/income" element={<Protected role="tutor"><TutorWallet initialTab="income" /></Protected>} />
 
             <Route path="/tutor/find-students" element={<Protected role="tutor"><TutorClassSearch /></Protected>} />

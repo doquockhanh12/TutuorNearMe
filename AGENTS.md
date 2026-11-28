@@ -19,3 +19,8 @@
 - For any web UI redesign, after this safety file read root DESIGN.md, docs/design/WEB_REDESIGN_BLUEPRINT.md, docs/design/FEATURE_PRESERVATION.md and the 54-route baseline. Actual code/tests remain the functional truth.
 - Historic Figma/Stitch/static mockups and older DESIGN.md plus old API-task prompt are archived under docs/archive/legacy-ui-2026-11-02/: NON-AUTHORITATIVE, do not scan by default. Recover a specific useful layout/behavior only when necessary.
 - User authorizes a visually radical redesign and new supported features, NOT feature removals, API/data/security changes, or losing the protected timetable and class-post interactions. All current uncommitted work remains protected.
+
+## Clean-As-You-Code UI Hygiene (2026-11-28)
+- UI copy is strictly end-user product copy: NEVER surface spec IDs (`API x.y`, `AUTH V5`), internal audit codes (`LC-AUD-*`), raw schema fields (`schoolId`, `qualifiedAt`), draft status notes (`INTERNAL_DRAFT_NOTICE`, `chờ duyệt production`), or noisy `Demo`/`Sandbox`/`TEST MONEY` wallpaper in visible UI. Keep traceability IDs in `data-*` attributes, comments, or tests only.
+- NEVER pre-render validation or compliance error alerts (`role="alert"`) on initial page load before the user actually triggers an invalid action; use subtle 1-line inline hints for disabled options.
+- Avoid duplicate cards/sections on the same screen or duplicating the full Legal Center articles inside subpages—link once to `/policies`. Keep regression guard `LGC-06` passing in `apps/web/tests/legal-compliance-ui.test.js`.

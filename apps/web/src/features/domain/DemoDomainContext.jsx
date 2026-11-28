@@ -51,6 +51,7 @@ import {
   createDomainOffering,
   deleteDomainOffering,
   updateDomainOffering,
+  claimTutorRewardCycle,
 } from './demoDomain.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { selectTutorIncome } from './incomeSelectors.js';
@@ -281,6 +282,7 @@ function PrototypeDomainProvider({ children }) {
   const createOffering = (values) => applyResult(createDomainOffering(state, user, values));
   const deleteOffering = (id) => applyResult(deleteDomainOffering(state, user, id));
   const updateOffering = (id, patch) => applyResult(updateDomainOffering(state, user, id, patch));
+  const claimRewardCycle = (options = {}) => applyResult(claimTutorRewardCycle(state, user, options));
 
   return (
     <Context.Provider
@@ -362,6 +364,7 @@ function PrototypeDomainProvider({ children }) {
         createOffering,
         deleteOffering,
         updateOffering,
+        claimRewardCycle,
       }}
     >
       {children}

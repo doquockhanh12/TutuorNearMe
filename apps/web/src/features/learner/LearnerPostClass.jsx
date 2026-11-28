@@ -13,9 +13,20 @@ import {
   Minus,
   Plus,
   ShieldCheck,
+  UserCheck,
   X,
 } from 'lucide-react';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import ComplianceBlockBanner from '../../components/ComplianceBlockBanner.jsx';
+import SchoolTreeSelect from '../../components/SchoolTreeSelect.jsx';
+import {
+  GENERAL_SCHOOL_GROUPS,
+  evaluatePrimaryCurriculumGuard,
+  findSchoolById,
+  isK12GeneralStudentGrade,
+} from '../../data/schoolCatalog.js';
+import { COMPLIANCE_BLOCK_MESSAGES } from '../../data/legalPolicyDocuments.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
@@ -80,7 +91,14 @@ function generateProposalsFromSlots(slots = [], duration = 45) {
 
 export default function LearnerPostClass() {
   const navigate = useNavigate();
+  const { user } = useDemoAuth();
   const { subjects = [], educationLevels = [], skillLevels = [], learnerProfile, postClass } = useDemoDomain();
+
+  const savedStudentProfile = user?.studentProfile || learnerProfile?.studentProfile || null;
+  const [studentFullName, setStudentFullName] = useState(savedStudentProfile?.fullName || '');
+  const [studentSchoolId, setStudentSchoolId] = useState(savedStudentProfile?.schoolId || '');
+  const [studentOtherInstitution, setStudentOtherInstitution] = useState(savedStudentProfile?.otherInstitution || '');
+  const [guardianConsent, setGuardianConsent] = useState(false);
 
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState(canonicalPostClassCatalog.academicSubjects[0] || 'Toán học');
@@ -162,6 +180,31 @@ export default function LearnerPostClass() {
     : isTalent
       ? canonicalPostClassCatalog.talentLevels
       : canonicalPostClassCatalog.academicGrades;
+  const primaryGuard = useMemo(
+    () =>
+      evaluatePrimaryCurriculumGuard({
+        subjectName: subject,
+        grades: [grade],
+        subjectsCatalog: subjects,
+      }),
+    [subject, grade, subjects],
+  );
+  const requiresK12School = !isTalent && isK12GeneralStudentGrade(grade);
+  const selectedStudentSchool = useMemo(() => findSchoolById(studentSchoolId), [studentSchoolId]);
+
+  const handleAutoFillStudent = () => {
+    const preset = savedStudentProfile || {
+      fullName: 'Bé Minh An',
+      grade: 'Lớp 8',
+      schoolId: 'sch-sec-hcm-le-quy-don',
+    };
+    setStudentFullName(preset.fullName || 'Bé Minh An');
+    if (preset.schoolId) setStudentSchoolId(preset.schoolId);
+    if (!isTalent && preset.grade && gradeOptions.includes(preset.grade)) {
+      setGrade(preset.grade);
+    }
+    if (error) setError('');
+  };
   useEffect(() => {
     if (isApiMode() && activeSubjects.length && !activeSubjects.some(item => item.name === subject)) setSubject(activeSubjects[0].name);
   }, [activeSubjects, subject]);
@@ -278,6 +321,22 @@ export default function LearnerPostClass() {
       setError('Học thử chưa được API hỗ trợ. Bỏ chọn trước khi đăng lớp.');
       return;
     }
+    if (primaryGuard.blocked) {
+      setError(COMPLIANCE_BLOCK_MESSAGES.PRIMARY_CURRICULUM_NOT_ALLOWED.message);
+      return;
+    }
+    if (!studentFullName.trim()) {
+      setError('Vui lòng nhập họ tên học viên thực tế (hoặc bấm "Điền từ hồ sơ học viên").');
+      return;
+    }
+    if (requiresK12School && !studentSchoolId) {
+      setError('Vui lòng chọn trường học viên đang theo học từ cây danh mục chuẩn (bắt buộc với học sinh Lớp 1–12 để kiểm tra xung đột cùng trường).');
+      return;
+    }
+    if (!guardianConsent) {
+      setError('Vui lòng xác nhận quyền đại diện hợp pháp, sự tự nguyện học tập và tuân thủ bảo vệ dữ liệu trẻ em (Điều 24 Luật 91/2025/QH15).');
+      return;
+    }
     if (!subject.trim() || !learningGoal.trim()) {
       setError('Nhập môn học và mục tiêu học tập, không chỉ khoảng trắng.');
       return;
@@ -341,6 +400,12 @@ export default function LearnerPostClass() {
       allowNegotiation: false,
       learningGoal: learningGoal.trim(),
       trialLessonRequested,
+      studentFullName: studentFullName.trim(),
+      studentSchoolId: requiresK12School ? studentSchoolId : null,
+      studentSchoolName: requiresK12School
+        ? selectedStudentSchool?.schoolName || ''
+        : studentOtherInstitution.trim() || '',
+      guardianConsentConfirmed: guardianConsent,
     };
 
     operation.current = classOperation(operation.current, payload);
@@ -379,12 +444,6 @@ export default function LearnerPostClass() {
           </div>
           <TNMIcon name="learner_class_post" size={68} animated className="learner-post-hero-icon" />
         </div>
-        <p className="learner-class-demo">
-          <ShieldCheck size={18} />{' '}
-          {isApiMode()
-            ? 'Tin học được lưu qua API local và kiểm tra KYC. Học phí cố định, không thương lượng. TEST MONEY — NO REAL VALUE.'
-            : 'Sandbox demo: tin và ứng tuyển chỉ lưu trên trình duyệt. Bản thật yêu cầu xác minh danh tính trước khi tạo lớp.'}
-        </p>
 
         <div className="learner-class-layout">
           <form className="learner-post-form" onSubmit={review}>
@@ -462,6 +521,89 @@ export default function LearnerPostClass() {
                     {name}
                   </button>
                 ))}
+              </div>
+
+              {primaryGuard.blocked && (
+                <div style={{ marginTop: 14 }}>
+                  <ComplianceBlockBanner code="PRIMARY_CURRICULUM_NOT_ALLOWED" tone="danger" />
+                </div>
+              )}
+
+              {/* Thông tin người đăng ký & học viên thực tế */}
+              <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', borderRadius: 12, border: '1px solid var(--border, #e2e8f0)', background: 'var(--surface-soft, #f8fafc)' }}>
+                  <div>
+                    <span style={{ fontSize: 12.5, color: 'var(--muted, #64748b)', display: 'block' }}>Người đăng ký</span>
+                    <strong style={{ fontSize: 14.5 }}>{user?.fullName || 'Nguyễn Minh Anh'}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="lgc-btn lgc-btn--secondary"
+                    onClick={handleAutoFillStudent}
+                    data-testid="autofill-student-profile-btn"
+                  >
+                    <UserCheck size={15} aria-hidden="true" />
+                    <span>Điền từ hồ sơ học viên</span>
+                  </button>
+                </div>
+
+                <div className="lgc-occ__field">
+                  <label htmlFor="learner-student-name">
+                    Họ tên học viên thực tế<span className="lgc-occ__req">*</span>
+                  </label>
+                  <input
+                    id="learner-student-name"
+                    type="text"
+                    className="lgc-occ__input"
+                    value={studentFullName}
+                    onChange={(e) => setStudentFullName(e.target.value)}
+                    placeholder="VD: Nguyễn Minh An"
+                    maxLength={120}
+                    required
+                  />
+                </div>
+
+                {requiresK12School ? (
+                  <div className="lgc-occ__field">
+                    <label>
+                      Trường học viên đang theo học
+                      <span className="lgc-occ__req">*</span>
+                    </label>
+                    <SchoolTreeSelect
+                      allowedGroups={GENERAL_SCHOOL_GROUPS}
+                      multiple={false}
+                      value={studentSchoolId}
+                      onChange={(id) => setStudentSchoolId(id)}
+                      ariaLabel="Chọn trường học viên đang theo học"
+                    />
+                  </div>
+                ) : (
+                  <div className="lgc-occ__field">
+                    <label htmlFor="learner-other-institution">
+                      Cơ sở học tập / Công tác (tuỳ chọn)
+                    </label>
+                    <input
+                      id="learner-other-institution"
+                      type="text"
+                      className="lgc-occ__input"
+                      value={studentOtherInstitution}
+                      onChange={(e) => setStudentOtherInstitution(e.target.value)}
+                      placeholder="VD: Sinh viên năm 2 ĐH Kinh tế / Người đi làm..."
+                    />
+                  </div>
+                )}
+
+                <label className="lgc-modal__checkbox-row" style={{ fontSize: 13 }}>
+                  <input
+                    type="checkbox"
+                    checked={guardianConsent}
+                    onChange={(e) => setGuardianConsent(e.target.checked)}
+                    data-testid="learner-guardian-consent-checkbox"
+                  />
+                  <span>
+                    Tôi xác nhận đăng ký cho bản thân hoặc học viên mà tôi có quyền đại diện hợp pháp, bảo đảm sự tự nguyện học tập và quyền riêng tư của học viên.
+                  </span>
+                </label>
               </div>
             </section>
 
@@ -630,7 +772,7 @@ export default function LearnerPostClass() {
             <section className="learner-class-panel learner-post-preview">
               <div className="learner-post-preview-heading">
                 <h2>Bản xem trước tin đăng</h2>
-                <span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span>
+                <span>XEM TRƯỚC</span>
               </div>
               <div className="learner-post-preview-body">
                 <span className="learner-post-preview-subject">
@@ -676,19 +818,6 @@ export default function LearnerPostClass() {
                   <span>Theo dõi các buổi học được liên kết với lớp.</span>
                 </li>
               </ol>
-            </section>
-
-            <section className="learner-post-sandbox">
-              <ShieldCheck size={22} />
-              <h2>Thông tin minh bạch</h2>
-              <p>
-                {isApiMode()
-                  ? 'Tin được gửi tới API local qua session thật. Mã thao tác giữ nguyên khi thử lại cùng nội dung; chưa phát sinh thanh toán.'
-                  : 'Chưa gửi tin tới API, chưa xác minh danh tính thật và chưa phát sinh thanh toán. Mã thao tác được giữ cho cùng nội dung khi thử lại.'}
-              </p>
-              <Link to="/help">
-                Xem hướng dẫn &amp; hỗ trợ <ArrowRight size={14} />
-              </Link>
             </section>
           </aside>
         </div>
@@ -905,9 +1034,7 @@ export default function LearnerPostClass() {
               <div>
                 <h2 id="learner-post-confirm-title" style={{ margin: '0 0 4px' }}>Kiểm tra thông tin trước khi đăng tin</h2>
                 <p style={{ margin: 0 }}>
-                  {isApiMode()
-                    ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.'
-                    : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}
+                  Thông tin dưới đây sẽ được lưu vào tin tìm gia sư của bạn.
                 </p>
               </div>
             </div>
@@ -942,9 +1069,7 @@ export default function LearnerPostClass() {
                 onChange={(event) => setConsent(event.target.checked)}
               />
               <span>
-                {isApiMode()
-                  ? 'Tôi đã kiểm tra thông tin và đồng ý đăng lớp học với học phí cố định.'
-                  : 'Tôi đã kiểm tra thông tin và đồng ý lưu tin trong sandbox demo.'}
+                Tôi đã kiểm tra thông tin và xác nhận đăng tin tìm gia sư.
               </span>
             </label>
             <div className="learner-post-modal-actions">

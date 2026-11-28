@@ -297,7 +297,7 @@
   gap: 6px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-default-color, #e8e4dc);
   background: var(--surface-white);
   color: var(--text-primary);
   font-size: 0.85rem;
@@ -399,7 +399,7 @@
   justify-content: center;
   padding: 8px 4px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-default-color, #e8e4dc);
   background: var(--surface-white);
   cursor: pointer;
   min-height: 52px;

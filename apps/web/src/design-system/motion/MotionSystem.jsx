@@ -4,7 +4,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import RouteLoadingFallback from '../../components/RouteLoadingFallback.jsx';
 import './motion-3d.css';
 
-const EASE_SMOOTH = [0.22, 1, 0.36, 1];
+const EASE_SMOOTH = [0.2, 0.8, 0.2, 1];
 
 /**
  * 2D Scroll-Reveal container (fade + gentle vertical rise, once: true so sections like #subjects never fade back out).
