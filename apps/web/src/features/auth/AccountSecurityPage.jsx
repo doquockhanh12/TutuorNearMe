@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiClient, contextSnapshot } from '../../api/client.js';
 import { snapshotCurrent } from '../../api/session-context.js';
@@ -10,6 +10,14 @@ import { defaultDestination } from './authUtils.js';
 import { roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { ThemeSettingsCard } from '../theme/ThemeContext.jsx';
+import OtpCodeInput from '../../components/OtpCodeInput.jsx';
+import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
+import {
+  RegistrationErrorSummary,
+  RegistrationFieldMessage,
+  RegistrationFieldTick,
+  useRegistrationFeedback,
+} from './RegistrationFeedback.jsx';
 
 const methodLabel = {
   email_password: 'Email và mật khẩu',
@@ -55,6 +63,10 @@ function LiveAccountSecurity() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [targetPassword, setTargetPassword] = useState('');
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
+  const [showTargetPwd, setShowTargetPwd] = useState(false);
+  const pwdFieldPrefix = useId();
   const [targetAccount, setTargetAccount] = useState('');
   const [newRole, setNewRole] = useState('learner');
   const [initialMethod, setInitialMethod] = useState('email_password');
@@ -64,6 +76,10 @@ function LiveAccountSecurity() {
   const [primaryValue, setPrimaryValue] = useState('');
   const [primaryFlow, setPrimaryFlow] = useState(null);
   const [otp, setOtp] = useState('');
+  const [otpStatus, setOtpStatus] = useState('idle');
+  const otpTimerRef = useRef(0);
+
+  useEffect(() => () => clearTimeout(otpTimerRef.current), []);
 
   const load = async () => {
     const snapshot = contextSnapshot();
@@ -133,13 +149,27 @@ function LiveAccountSecurity() {
       ...(newPassword ? { password: newPassword } : {}),
     }), { reload: false });
 
+  const pwdLabels = {
+    newPassword: 'Mật khẩu mới',
+    confirmation: 'Xác nhận mật khẩu mới',
+  };
+  const pwdIssues = {};
+  if (newPassword.length < 12 || newPassword.length > 128) {
+    pwdIssues.newPassword = 'Mật khẩu phải dài từ 12 đến 128 ký tự.';
+  }
+  if (!confirmation) {
+    pwdIssues.confirmation = 'Vui lòng nhập lại mật khẩu mới.';
+  } else if (newPassword !== confirmation) {
+    pwdIssues.confirmation = 'Mật khẩu xác nhận không khớp.';
+  }
+  const pwdFeedback = useRegistrationFeedback(pwdLabels, pwdIssues, pwdFieldPrefix);
+
   const passwordChange = async event => {
     event.preventDefault();
     if (busy) return;
-    if (newPassword !== confirmation) { setError('Mật khẩu xác nhận không khớp.'); return; }
-    if (newPassword.length < 12 || newPassword.length > 128) { setError('Mật khẩu phải dài từ 12 đến 128 ký tự.'); return; }
-    setBusy(true);
     setError('');
+    if (!pwdFeedback.validate()) return;
+    setBusy(true);
     try {
       const result = await auth.changePassword(currentPassword, newPassword);
       if (!result.ok) setError(authErrorMessage(result, 'reset'));
@@ -165,14 +195,24 @@ function LiveAccountSecurity() {
   };
 
   const primaryAction = async verify => {
+    clearTimeout(otpTimerRef.current);
+    if (verify) setOtpStatus('checking');
     const result = await run(() => mutate(`primary/${verify ? 'verify' : 'consent'}`, {
       flowId: primaryFlow.flowId,
       ...(verify ? { otp } : currentPassword ? { currentPassword } : {}),
     }), { reload: false, routeFlow: false });
+    if (verify && !result?.ok) {
+      setOtpStatus('bad');
+      otpTimerRef.current = setTimeout(() => {
+        setOtpStatus('idle');
+        setOtp('');
+      }, 900);
+    }
     if (result?.ok) {
       const status = await auth.readFlow(primaryFlow.flowId);
       if (status.ok) setPrimaryFlow({ ...status.data, flowId: primaryFlow.flowId });
       if (verify) {
+        setOtpStatus('ok');
         setNotice(result.data?.state === 'primary_updated'
           ? 'Máy chủ đã xác nhận thay đổi thông tin chính. Hãy đăng nhập lại nếu phiên yêu cầu.'
           : 'Đã xác minh bước hiện tại. Hãy tiếp tục xác minh thông tin chính mới.');
@@ -211,24 +251,40 @@ function LiveAccountSecurity() {
               </p>
               <label className="auth-field">
                 <span>Mật khẩu hiện tại để xác nhận thao tác</span>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={event => setCurrentPassword(event.target.value)}
-                />
+                <div className="auth-password">
+                  <input
+                    type={showCurrentPwd ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={event => setCurrentPassword(event.target.value)}
+                  />
+                  <PasswordEyeToggle
+                    visible={showCurrentPwd}
+                    onToggle={() => setShowCurrentPwd(v => !v)}
+                  />
+                </div>
               </label>
-              <label className="auth-field">
-                <span>Mật khẩu mới khi liên kết email/SĐT cho tài khoản chưa có mật khẩu</span>
-                <input
-                  type="password"
-                  autoComplete="new-password"
+              <div className="auth-field" data-244-state={pwdFeedback.state('newPassword')}>
+                <label htmlFor={pwdFeedback.id('newPassword')}>
+                  <span>Mật khẩu mới khi liên kết email/SĐT cho tài khoản chưa có mật khẩu</span>
+                </label>
+                <PasswordStrengthInput
+                  id={pwdFeedback.inputProps('newPassword').id}
+                  ariaInvalid={pwdFeedback.inputProps('newPassword')['aria-invalid']}
+                  ariaDescribedBy={pwdFeedback.inputProps('newPassword')['aria-describedby']}
                   minLength={12}
                   maxLength={128}
                   value={newPassword}
-                  onChange={event => setNewPassword(event.target.value)}
+                  onChange={setNewPassword}
+                  placeholder="Từ 12 đến 128 ký tự"
+                  boxClassName="register244-box"
+                  trailingSlot={<RegistrationFieldTick />}
                 />
-              </label>
+                <RegistrationFieldMessage
+                  message={pwdFeedback.issues.newPassword}
+                  id={pwdFeedback.errorId('newPassword')}
+                />
+              </div>
               <div className="auth-security-list">
                 {(model.methods || []).map(method => (
                   <div className="auth-method-row" key={method.method}>
@@ -274,21 +330,36 @@ function LiveAccountSecurity() {
               </div>
             </section>
 
-            <form className="auth-security-panel auth-form" onSubmit={passwordChange}>
+            <form className="auth-security-panel auth-form" onSubmit={passwordChange} noValidate>
               <h3>Đổi mật khẩu vai trò hiện tại</h3>
               <p className="auth-security-summary">Thao tác sẽ thu hồi các phiên của tài khoản này; không đổi mật khẩu vai trò còn lại.</p>
-              <label className="auth-field">
-                <span>Xác nhận mật khẩu mới</span>
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirmation}
-                  minLength={12}
-                  maxLength={128}
-                  onChange={event => setConfirmation(event.target.value)}
-                  required
+              <RegistrationErrorSummary feedback={pwdFeedback} />
+              <div className="auth-field" data-244-state={pwdFeedback.state('confirmation')}>
+                <label htmlFor={pwdFeedback.id('confirmation')}>
+                  <span>Xác nhận mật khẩu mới</span>
+                </label>
+                <div className="auth-password register244-box">
+                  <input
+                    {...pwdFeedback.inputProps('confirmation')}
+                    type={showConfirmPwd ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmation}
+                    minLength={12}
+                    maxLength={128}
+                    onChange={event => setConfirmation(event.target.value)}
+                    required
+                  />
+                  <PasswordEyeToggle
+                    visible={showConfirmPwd}
+                    onToggle={() => setShowConfirmPwd(v => !v)}
+                  />
+                  <RegistrationFieldTick />
+                </div>
+                <RegistrationFieldMessage
+                  message={pwdFeedback.issues.confirmation}
+                  id={pwdFeedback.errorId('confirmation')}
                 />
-              </label>
+              </div>
               <button className="auth-button auth-button--primary" disabled={busy || !currentPassword || !newPassword}>
                 Đổi mật khẩu
               </button>
@@ -315,12 +386,18 @@ function LiveAccountSecurity() {
                   </label>
                   <label className="auth-field">
                     <span>Mật khẩu của tài khoản đích (nếu đăng nhập bằng mật khẩu)</span>
-                    <input
-                      type="password"
-                      autoComplete="current-password"
-                      value={targetPassword}
-                      onChange={event => setTargetPassword(event.target.value)}
-                    />
+                    <div className="auth-password">
+                      <input
+                        type={showTargetPwd ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        value={targetPassword}
+                        onChange={event => setTargetPassword(event.target.value)}
+                      />
+                      <PasswordEyeToggle
+                        visible={showTargetPwd}
+                        onToggle={() => setShowTargetPwd(v => !v)}
+                      />
+                    </div>
                   </label>
                   <button className="auth-button auth-button--secondary" disabled={busy || !targetAccount}>
                     Xác thực và chuyển
@@ -438,14 +515,32 @@ function LiveAccountSecurity() {
                 )}
                 {primaryFlow.nextStep === 'phone_verification' && (
                   <>
-                    <label className="auth-field">
-                      <span>
-                        {primaryFlow.verificationTarget === 'current_phone'
-                          ? 'Mã xác minh SĐT chính hiện tại'
-                          : 'Mã xác minh SĐT chính mới'}
-                      </span>
-                      <input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={event => setOtp(event.target.value)} />
-                    </label>
+                    <div className="auth-field">
+                      <label htmlFor="security-primary-otp-input">
+                        <span>
+                          {primaryFlow.verificationTarget === 'current_phone'
+                            ? 'Mã xác minh SĐT chính hiện tại'
+                            : 'Mã xác minh SĐT chính mới'}
+                        </span>
+                      </label>
+                      <OtpCodeInput
+                        id="security-primary-otp-input"
+                        label={
+                          primaryFlow.verificationTarget === 'current_phone'
+                            ? 'Mã xác minh SĐT chính hiện tại'
+                            : 'Mã xác minh SĐT chính mới'
+                        }
+                        value={otp}
+                        onChange={(next) => {
+                          clearTimeout(otpTimerRef.current);
+                          setOtp(next);
+                          if (otpStatus !== 'idle') setOtpStatus('idle');
+                        }}
+                        status={otpStatus}
+                        statusMessage={otpStatus === 'checking' ? 'Đang kiểm tra mã…' : ''}
+                        disabled={busy}
+                      />
+                    </div>
                     <button className="auth-button auth-button--primary" type="button" disabled={busy || !otp} onClick={() => primaryAction(true)}>
                       Xác minh mã
                     </button>

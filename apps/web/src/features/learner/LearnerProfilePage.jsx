@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -23,6 +23,7 @@ import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import OtpCodeInput from '../../components/OtpCodeInput.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { canonicalDemoData } from '../../data/canonicalDemoData.js';
@@ -731,38 +732,113 @@ function ContactVerificationPill({ verified, onVerify }) {
 
 function ProfileContactVerifyModal({ open, onClose, pendingChanges, onVerified }) {
   const [otp, setOtp] = useState('');
+  const [otpStatus, setOtpStatus] = useState('idle');
   const [error, setError] = useState('');
   const [seconds, setSeconds] = useState(30);
+  const otpInputRef = useRef(null);
+  const timersRef = useRef([]);
+  const verifiedRef = useRef(false);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  const schedule = (fn, ms) => {
+    const id = setTimeout(() => {
+      timersRef.current = timersRef.current.filter((item) => item !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+  };
+
   const dialogRef = useDialogFocus(() => {
     if (open) onClose();
   }, open);
 
+  useEffect(() => clearTimers, []);
+
   useEffect(() => {
     if (open) {
+      clearTimers();
+      verifiedRef.current = false;
       setOtp('');
+      setOtpStatus('idle');
       setError('');
       setSeconds(30);
+    } else {
+      clearTimers();
     }
   }, [open]);
 
   useEffect(() => {
     if (!open || seconds <= 0) return undefined;
+    if (otpStatus === 'checking' || otpStatus === 'ok' || otpStatus === 'bad') return undefined;
     const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => clearTimeout(timer);
-  }, [open, seconds]);
+  }, [open, seconds, otpStatus]);
 
   if (!open) return null;
 
+  const handleOtpChange = (next) => {
+    clearTimers();
+    setOtp(next);
+    if (otpStatus !== 'idle') setOtpStatus('idle');
+    if (error) setError('');
+  };
+
+  const runProfileOtpCheck = (code) => {
+    clearTimers();
+    setError('');
+    setOtpStatus('checking');
+    const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    schedule(() => {
+      if (code === '123456') {
+        setOtpStatus('ok');
+        schedule(() => {
+          if (verifiedRef.current) return;
+          verifiedRef.current = true;
+          onVerified({
+            ...pendingChanges,
+            ...(pendingChanges.email ? { emailVerified: true } : {}),
+            ...(pendingChanges.phone ? { phoneVerified: true } : {}),
+          });
+        }, rm ? 60 : 480);
+      } else {
+        setOtpStatus('bad');
+        setError('Mã OTP chưa đúng. Vui lòng thử lại.');
+        schedule(() => {
+          setOtpStatus('idle');
+          setOtp('');
+          otpInputRef.current?.focus();
+        }, rm ? 600 : 900);
+      }
+    }, rm ? 60 : 640);
+  };
+
   const handleVerify = () => {
+    clearTimers();
     if (otp !== '123456') {
-      setError('Mã OTP chưa đúng. Vui lòng nhập mã demo là 123456.');
+      const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setOtpStatus('bad');
+      setError('Mã OTP chưa đúng. Vui lòng thử lại.');
+      schedule(() => {
+        setOtpStatus('idle');
+        setOtp('');
+        otpInputRef.current?.focus();
+      }, rm ? 600 : 900);
       return;
     }
-    onVerified({
-      ...pendingChanges,
-      ...(pendingChanges.email ? { emailVerified: true } : {}),
-      ...(pendingChanges.phone ? { phoneVerified: true } : {}),
-    });
+    setError('');
+    setOtpStatus('ok');
+    if (!verifiedRef.current) {
+      verifiedRef.current = true;
+      onVerified({
+        ...pendingChanges,
+        ...(pendingChanges.email ? { emailVerified: true } : {}),
+        ...(pendingChanges.phone ? { phoneVerified: true } : {}),
+      });
+    }
   };
 
   return createPortal(
@@ -810,22 +886,32 @@ function ProfileContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           )}
         </dl>
 
-        <label className="learner-profile-field" htmlFor="profile-otp-input">
-          <span>Mã OTP 6 chữ số</span>
-          <input
+        <div className="learner-profile-field" style={{ marginTop: '14px' }}>
+          <label htmlFor="profile-otp-input" style={{ display: 'block', marginBottom: '8px', textAlign: 'center', fontWeight: 700 }}>
+            Mã OTP 6 chữ số
+          </label>
+          <OtpCodeInput
             id="profile-otp-input"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
+            label="Mã OTP 6 chữ số"
             value={otp}
-            onChange={(e) => {
-              setOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
-              setError('');
-            }}
-            placeholder="••••••"
+            onChange={handleOtpChange}
+            onComplete={runProfileOtpCheck}
+            status={otpStatus}
+            statusMessage={
+              otpStatus === 'checking'
+                ? 'Đang kiểm tra mã…'
+                : otpStatus === 'ok'
+                  ? 'Đã xác thực'
+                  : otpStatus === 'bad'
+                    ? 'Mã chưa khớp'
+                    : ''
+            }
+            inputRef={otpInputRef}
           />
-        </label>
+          <small style={{ color: 'var(--text-muted, #64748b)', display: 'block', marginTop: '8px', textAlign: 'center' }}>
+            Mã xác thực thử nghiệm: <strong>123456</strong>
+          </small>
+        </div>
 
         {error && (
           <p className="learner-profile-alert learner-profile-alert--error" role="alert" style={{ marginTop: '12px' }}>
@@ -843,7 +929,7 @@ function ProfileContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           >
             {seconds > 0 ? `Gửi lại sau ${seconds}s` : 'Gửi lại mã'}
           </button>
-          <Button type="button" onClick={handleVerify}>
+          <Button type="button" onClick={handleVerify} disabled={otpStatus === 'ok'}>
             Xác thực &amp; Lưu
           </Button>
         </div>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AuthProviderButtons from './AuthProviderButtons.jsx';
@@ -11,6 +10,7 @@ import { authSuccessTarget } from './AuthNavigation.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { identityPayload, roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 
 import './login-motion.css';
 
@@ -73,7 +73,8 @@ export default function LoginPage() {
     setError('');
     setRecoveryMessage('');
     if (!isApiMode()) {
-      setError('Đặt lại mật khẩu chưa có trong prototype.');
+      const id = identity.trim();
+      navigate(id ? `/reset-password?identity=${encodeURIComponent(id)}` : '/reset-password');
       return;
     }
     let credential;
@@ -231,15 +232,11 @@ export default function LoginPage() {
                 }}
                 placeholder="Nhập mật khẩu"
               />
-              <button
-                type="button"
-                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                aria-pressed={showPassword}
+              <PasswordEyeToggle
+                visible={showPassword}
                 disabled={Boolean(destination)}
-                onClick={() => setShowPassword((v) => !v)}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+                onToggle={() => setShowPassword((v) => !v)}
+              />
             </div>
             {motionPhase === 'accepted' && <LoginFieldTick />}
           </label>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, BadgeCheck, FileCheck2 } from 'lucide-react';
+import { BadgeCheck, FileCheck2 } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AuthProviderButtons from './AuthProviderButtons.jsx';
@@ -18,6 +18,7 @@ import {
 } from '../../data/schoolCatalog.js';
 import '../../components/legal-compliance.css';
 import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
+import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 
 const fieldLabels244 = {
   fullName: 'Họ và tên đầy đủ', birthDate: 'Ngày sinh', accountType: 'Vai trò', username: 'Username',
@@ -241,7 +242,12 @@ function PrototypeRegistrationPage({ role }) {
   };
 
   const field = (key, label, options = {}) => (
-    <div className={`auth-field ${options.className || ''}`} data-244-state={feedback.state(key)} key={key}>
+    <div
+      className={`auth-field ${options.className || ''}`}
+      data-244-state={feedback.state(key)}
+      key={key}
+      style={options.className?.includes('auth-field--full') ? { gridColumn: '1 / -1' } : undefined}
+    >
       <label htmlFor={feedback.id(key)}>
         <span>{label} *</span>
       </label>
@@ -283,30 +289,44 @@ function PrototypeRegistrationPage({ role }) {
   );
 
   const passwordField = (key, label, visible, setVisible) => (
-    <div className="auth-field" data-244-state={feedback.state(key)} key={key}>
+    <div className="auth-field auth-field--full" data-244-state={feedback.state(key)} key={key} style={{ gridColumn: '1 / -1' }}>
       <label htmlFor={feedback.id(key)}>
         <span>{label} *</span>
       </label>
-      <div className="auth-password register244-box">
-        <input
-          {...feedback.inputProps(key)}
+      {key === 'password' ? (
+        <PasswordStrengthInput
+          id={feedback.inputProps('password').id}
+          ariaInvalid={feedback.inputProps('password')['aria-invalid']}
+          ariaDescribedBy={feedback.inputProps('password')['aria-describedby']}
+          minLength={8}
+          maxLength={128}
+          value={values.password}
+          onChange={(next) => setField('password', next)}
+          visible={visible}
+          onToggleVisible={() => setVisible(!visible)}
+          placeholder="Tối thiểu 8 ký tự"
+          boxClassName="register244-box"
+          trailingSlot={<RegistrationFieldTick />}
           required
-          type={visible ? 'text' : 'password'}
-          autoComplete="new-password"
-          value={values[key]}
-          onChange={(e) => setField(key, e.target.value)}
-          placeholder={key === 'password' ? 'Tối thiểu 8 ký tự' : 'Nhập lại mật khẩu'}
         />
-        <button
-          type="button"
-          aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-          aria-pressed={visible}
-          onClick={() => setVisible(!visible)}
-        >
-          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
-        <RegistrationFieldTick />
-      </div>
+      ) : (
+        <div className="auth-password register244-box">
+          <input
+            {...feedback.inputProps(key)}
+            required
+            type={visible ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={values[key]}
+            onChange={(e) => setField(key, e.target.value)}
+            placeholder="Nhập lại mật khẩu"
+          />
+          <PasswordEyeToggle
+            visible={visible}
+            onToggle={() => setVisible(!visible)}
+          />
+          <RegistrationFieldTick />
+        </div>
+      )}
       <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BadgeCheck,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import OtpCodeInput from '../../components/OtpCodeInput.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -380,41 +381,116 @@ function Verification({ verified, onVerify }) {
 
 function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }) {
   const [otp, setOtp] = useState('');
+  const [otpStatus, setOtpStatus] = useState('idle');
   const [error, setError] = useState('');
   const [seconds, setSeconds] = useState(30);
+  const otpInputRef = useRef(null);
+  const timersRef = useRef([]);
+  const verifiedRef = useRef(false);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  const schedule = (fn, ms) => {
+    const id = setTimeout(() => {
+      timersRef.current = timersRef.current.filter((item) => item !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+  };
+
   const dialogRef = useDialogFocus(() => {
     if (open) onClose();
   }, open);
 
+  useEffect(() => clearTimers, []);
+
   useEffect(() => {
     if (open) {
+      clearTimers();
+      verifiedRef.current = false;
       setOtp('');
+      setOtpStatus('idle');
       setError('');
       setSeconds(30);
+    } else {
+      clearTimers();
     }
   }, [open]);
 
   useEffect(() => {
     if (!open || seconds <= 0) return undefined;
+    if (otpStatus === 'checking' || otpStatus === 'ok' || otpStatus === 'bad') return undefined;
     const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => clearTimeout(timer);
-  }, [open, seconds]);
+  }, [open, seconds, otpStatus]);
 
   if (!open) return null;
 
   const emailTarget = pendingChanges.email;
   const phoneTarget = pendingChanges.phone;
 
+  const handleOtpChange = (next) => {
+    clearTimers();
+    setOtp(next);
+    if (otpStatus !== 'idle') setOtpStatus('idle');
+    if (error) setError('');
+  };
+
+  const runContactOtpCheck = (code) => {
+    clearTimers();
+    setError('');
+    setOtpStatus('checking');
+    const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    schedule(() => {
+      if (code === '123456') {
+        setOtpStatus('ok');
+        schedule(() => {
+          if (verifiedRef.current) return;
+          verifiedRef.current = true;
+          onVerified({
+            ...pendingChanges,
+            emailVerified: true,
+            phoneVerified: true,
+          });
+        }, rm ? 60 : 480);
+      } else {
+        setOtpStatus('bad');
+        setError('Mã xác thực OTP chưa đúng. Vui lòng nhập mã demo là 123456.');
+        schedule(() => {
+          setOtpStatus('idle');
+          setOtp('');
+          otpInputRef.current?.focus();
+        }, rm ? 600 : 900);
+      }
+    }, rm ? 60 : 640);
+  };
+
   const handleVerify = () => {
+    clearTimers();
     if (otp !== '123456') {
+      const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setOtpStatus('bad');
       setError('Mã xác thực OTP chưa đúng. Vui lòng nhập mã demo là 123456.');
+      schedule(() => {
+        setOtpStatus('idle');
+        setOtp('');
+        otpInputRef.current?.focus();
+      }, rm ? 600 : 900);
       return;
     }
-    onVerified({
-      ...pendingChanges,
-      emailVerified: true,
-      phoneVerified: true,
-    });
+    setError('');
+    setOtpStatus('ok');
+    if (!verifiedRef.current) {
+      verifiedRef.current = true;
+      onVerified({
+        ...pendingChanges,
+        emailVerified: true,
+        phoneVerified: true,
+      });
+    }
   };
 
   return createPortal(
@@ -487,38 +563,30 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="verify-otp-input"
-            style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}
+            style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '10px', textAlign: 'center' }}
           >
             Mã OTP 6 chữ số
           </label>
-          <input
+          <OtpCodeInput
             id="verify-otp-input"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
+            label="Mã OTP 6 chữ số"
             value={otp}
-            onChange={(e) => {
-              setOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
-              setError('');
-            }}
-            placeholder="••••••"
-            style={{
-              width: '100%',
-              minHeight: '48px',
-              padding: '10px 14px',
-              fontSize: '18px',
-              letterSpacing: '0.25em',
-              textAlign: 'center',
-              border: error ? '1px solid var(--status-danger, #ef4444)' : '1px solid var(--border-strong, #cbd5e1)',
-              borderRadius: '10px',
-              fontWeight: 700,
-              background: 'var(--surface-warm, #ffffff)',
-              color: 'var(--text-primary, #18213b)',
-            }}
+            onChange={handleOtpChange}
+            onComplete={runContactOtpCheck}
+            status={otpStatus}
+            statusMessage={
+              otpStatus === 'checking'
+                ? 'Đang kiểm tra mã…'
+                : otpStatus === 'ok'
+                  ? 'Đã xác thực'
+                  : otpStatus === 'bad'
+                    ? 'Mã chưa khớp'
+                    : ''
+            }
+            inputRef={otpInputRef}
           />
-          <small style={{ color: 'var(--brand-primary, #6366f1)', display: 'block', marginTop: '6px', textAlign: 'center' }}>
-            Mã OTP demo thử nghiệm: <strong>123456</strong>
+          <small style={{ color: 'var(--text-muted, #64748b)', display: 'block', marginTop: '8px', textAlign: 'center' }}>
+            Mã xác thực thử nghiệm: <strong>123456</strong>
           </small>
         </div>
 

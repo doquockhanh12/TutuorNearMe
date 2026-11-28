@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AtSign, Eye, EyeOff } from 'lucide-react';
+import { AtSign } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
 import useAuth from './DemoAuthContext.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
+import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 
 export default function ApiRegistrationPage({ role }) {
   const { register, loginProvider } = useAuth();
@@ -140,33 +141,26 @@ export default function ApiRegistrationPage({ role }) {
             /><RegistrationFieldTick /></span>
             {message('identity')}
           </label>
-          <label className="auth-field" data-244-state={feedback.state('password')}>
+          <div className="auth-field" data-244-state={feedback.state('password')}>
             <span id={`${feedback.id('password')}-label`}>{labels.password}</span>
-            <span className="auth-password register244-box">
-              <input
-                {...feedback.inputProps('password')}
-                aria-labelledby={`${feedback.id('password')}-label`}
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={128}
-                value={password}
-                placeholder="Từ 12 đến 128 ký tự"
-                onChange={event => setPassword(event.target.value)}
-                required
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword(v => !v)}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-              <RegistrationFieldTick />
-            </span>
+            <PasswordStrengthInput
+              id={feedback.inputProps('password').id}
+              ariaInvalid={feedback.inputProps('password')['aria-invalid']}
+              ariaDescribedBy={feedback.inputProps('password')['aria-describedby']}
+              ariaLabelledBy={`${feedback.id('password')}-label`}
+              minLength={12}
+              maxLength={128}
+              value={password}
+              onChange={setPassword}
+              visible={showPassword}
+              onToggleVisible={() => setShowPassword(v => !v)}
+              placeholder="Từ 12 đến 128 ký tự"
+              boxClassName="register244-box"
+              trailingSlot={<RegistrationFieldTick />}
+              required
+            />
             {message('password')}
-          </label>
+          </div>
           <label className="auth-field" data-244-state={feedback.state('confirmation')}>
             <span id={`${feedback.id('confirmation')}-label`}>{labels.confirmation}</span>
             <span className="auth-password register244-box">
@@ -182,14 +176,10 @@ export default function ApiRegistrationPage({ role }) {
                 onChange={event => setConfirmation(event.target.value)}
                 required
               />
-              <button
-                type="button"
-                aria-label={showConfirm ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                aria-pressed={showConfirm}
-                onClick={() => setShowConfirm(v => !v)}
-              >
-                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+              <PasswordEyeToggle
+                visible={showConfirm}
+                onToggle={() => setShowConfirm(v => !v)}
+              />
               <RegistrationFieldTick />
             </span>
             {message('confirmation')}

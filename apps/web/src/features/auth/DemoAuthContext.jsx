@@ -126,8 +126,25 @@ function PrototypeAuthProvider({ children }) {
     const user = { id: `demo-${Date.now()}`, role, ...values, ...(role === 'tutor' ? { duration: String(normalizeSessionMinutes(values.duration)) } : {}), password: values.password, linkedProviders: provider ? [provider] : [], verified: { email: Boolean(values.emailVerified), phone: Boolean(values.phoneVerified) } };
     const accounts = [...(state.accounts || []), user]; persist({ accounts, user }); return { user };
   };
+  const resetPassword = (identity, newPassword) => {
+    const key = identityKey(identity);
+    const phoneKey = normalizePhone(identity);
+    const target = allAccounts().find((item) =>
+      [item.username, item.email, item.phone].some((v) => identityKey(v) === key)
+      || (phoneKey.length >= 10 && normalizePhone(item.phone) === phoneKey)
+    );
+    if (!target) return { error: 'Không tìm thấy tài khoản phù hợp trong hệ thống.' };
+    if (target.status === 'suspended') return { error: SUSPENDED_ACCOUNT_ERROR };
+    const updated = { ...target, password: newPassword };
+    const nextAccounts = allAccounts().map((account) => (account.id === target.id ? updated : account));
+    const nextUser = state.user?.id === target.id ? updated : state.user;
+    let remember = true;
+    try { remember = Boolean(localStorage.getItem(STORAGE_KEY)); } catch { /* storage unavailable */ }
+    persist({ ...state, user: nextUser, accounts: nextAccounts }, remember);
+    return { ok: true, account: updated };
+  };
   const logout = () => persist({ ...state, user: null });
-  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, logout, updateProfile }), [state, state.user]);
+  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, resetPassword, logout, updateProfile }), [state, state.user]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export default function useDemoAuth() {

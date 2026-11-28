@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, UserPlus, LockKeyhole, LockKeyholeOpen, LogOut, Search, RefreshCw, Eye, EyeOff, Settings, ClipboardList, Users } from 'lucide-react';
+import { ShieldCheck, UserPlus, LockKeyhole, LockKeyholeOpen, LogOut, Search, RefreshCw, Settings, ClipboardList, Users } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { AdminSettingsContent } from '../admin/AdminSettingsPage.jsx';
 import { AdminLogsContent } from '../admin/AdminLogsPage.jsx';
+import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 import './super-admin.css';
 
 const PAGE_SIZE = 10;
@@ -242,41 +243,40 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
                       placeholder="admin@example.com"
                     />
                   </label>
-                  <label>Mật khẩu ban đầu *
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label htmlFor="sa-admin-password">Mật khẩu ban đầu *</label>
+                    <PasswordStrengthInput
+                      id="sa-admin-password"
+                      minLength={12}
+                      maxLength={128}
+                      value={form.password}
+                      onChange={next => setForm(v => ({ ...v, password: next }))}
+                      visible={showPassword}
+                      onToggleVisible={() => setShowPassword(v => !v)}
+                      placeholder="Nhập mật khẩu mạnh"
+                      required
+                    />
+                  </div>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label htmlFor="sa-admin-confirm">Xác nhận mật khẩu *</label>
                     <div className="sa-password-field">
                       <input
+                        id="sa-admin-confirm"
                         required
                         type={showPassword ? 'text' : 'password'}
                         minLength={12}
                         maxLength={128}
                         autoComplete="new-password"
-                        value={form.password}
-                        onChange={e => setForm(v => ({ ...v, password: e.target.value }))}
-                        placeholder="Nhập mật khẩu mạnh"
+                        value={form.confirmPassword}
+                        onChange={e => setForm(v => ({ ...v, confirmPassword: e.target.value }))}
+                        placeholder="Nhập lại mật khẩu"
                       />
-                      <button
-                        type="button"
-                        title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                        aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                        aria-pressed={showPassword}
-                        onClick={() => setShowPassword(v => !v)}
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
+                      <PasswordEyeToggle
+                        visible={showPassword}
+                        onToggle={() => setShowPassword(v => !v)}
+                      />
                     </div>
-                  </label>
-                  <label>Xác nhận mật khẩu *
-                    <input
-                      required
-                      type={showPassword ? 'text' : 'password'}
-                      minLength={12}
-                      maxLength={128}
-                      autoComplete="new-password"
-                      value={form.confirmPassword}
-                      onChange={e => setForm(v => ({ ...v, confirmPassword: e.target.value }))}
-                      placeholder="Nhập lại mật khẩu"
-                    />
-                  </label>
+                  </div>
                 </div>
                 <div className="sa-register-footer">
                   <p>Mật khẩu từ 12 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt. Người quản trị nên đổi mật khẩu khi nhận tài khoản.</p>

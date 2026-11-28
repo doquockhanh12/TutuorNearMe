@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthFrame from './AuthFrame.jsx';
 import useAuth from './DemoAuthContext.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { defaultDestination } from './authUtils.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import OtpCodeInput from '../../components/OtpCodeInput.jsx';
 
 export default function OnboardingPage() {
   const { readFlow, verifySignup, attachPhone, completeSignup } = useAuth();
@@ -14,9 +15,13 @@ export default function OnboardingPage() {
   const [flow, setFlow] = useState(null);
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
+  const [otpStatus, setOtpStatus] = useState('idle');
   const [role, setRole] = useState('learner');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const resetTimerRef = useRef(0);
+
+  useEffect(() => () => clearTimeout(resetTimerRef.current), []);
 
   useEffect(() => {
     let active = true;
@@ -35,8 +40,10 @@ export default function OnboardingPage() {
   const submit = async event => {
     event.preventDefault();
     if (busy || !flow || !['phone_required', 'phone_verification', 'role_required', 'ready_to_complete'].includes(flow.nextStep)) return;
+    clearTimeout(resetTimerRef.current);
     setBusy(true);
     setError('');
+    if (flow.nextStep === 'phone_verification') setOtpStatus('checking');
     try {
       const result = flow.nextStep === 'phone_required'
         ? await attachPhone(flowId, phone)
@@ -45,19 +52,32 @@ export default function OnboardingPage() {
           : await completeSignup(flowId, flow.nextStep === 'role_required' ? role : undefined);
       if (!result.ok) {
         setError(authErrorMessage(result, 'signup'));
+        if (flow.nextStep === 'phone_verification') {
+          setOtpStatus('bad');
+          resetTimerRef.current = setTimeout(() => {
+            setOtpStatus('idle');
+            setOtp('');
+          }, 900);
+        }
         return;
       }
       if (result.redirecting) return;
+      if (flow.nextStep === 'phone_verification') setOtpStatus('ok');
       setOtp('');
       if (result.user) {
         navigate(defaultDestination(result.user.role), { replace: true });
       } else {
         const latest = await readFlow(flowId);
-        if (latest.ok) setFlow(latest.data);
-        else setError(authErrorMessage(latest, 'signup'));
+        if (latest.ok) {
+          setFlow(latest.data);
+          setOtpStatus('idle');
+        } else {
+          setError(authErrorMessage(latest, 'signup'));
+        }
       }
     } catch {
       setError('Số điện thoại chưa đúng định dạng.');
+      if (flow.nextStep === 'phone_verification') setOtpStatus('bad');
     } finally {
       setBusy(false);
     }
@@ -106,22 +126,33 @@ export default function OnboardingPage() {
               </label>
             )}
             {flow.nextStep === 'phone_verification' && (
-              <label className="auth-field">
-                <span>
-                  {flow.verificationTarget === 'current_phone'
-                    ? 'Mã xác minh SĐT chính hiện tại để liên kết phương thức'
-                    : 'Mã xác minh số điện thoại'}
-                </span>
-                <input
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{4,10}"
+              <div className="auth-field">
+                <label htmlFor="onboarding-otp-input">
+                  <span>
+                    {flow.verificationTarget === 'current_phone'
+                      ? 'Mã xác minh SĐT chính hiện tại để liên kết phương thức'
+                      : 'Mã xác minh số điện thoại'}
+                  </span>
+                </label>
+                <OtpCodeInput
+                  id="onboarding-otp-input"
+                  label={
+                    flow.verificationTarget === 'current_phone'
+                      ? 'Mã xác minh SĐT chính hiện tại để liên kết phương thức'
+                      : 'Mã xác minh số điện thoại'
+                  }
                   value={otp}
-                  onChange={event => setOtp(event.target.value)}
-                  placeholder="Nhập mã OTP"
+                  onChange={(next) => {
+                    clearTimeout(resetTimerRef.current);
+                    setOtp(next);
+                    if (otpStatus !== 'idle') setOtpStatus('idle');
+                  }}
+                  status={otpStatus}
+                  statusMessage={otpStatus === 'checking' ? 'Đang kiểm tra mã…' : ''}
+                  disabled={busy}
                   required
                 />
-              </label>
+              </div>
             )}
             {flow.nextStep === 'role_required' && (
               <label className="auth-field">

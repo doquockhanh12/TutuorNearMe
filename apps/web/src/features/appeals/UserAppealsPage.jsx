@@ -28,6 +28,7 @@ import Button from '../../components/Button.jsx';
 import AppealForm from './AppealForm.jsx';
 import AppealEvidence from './AppealEvidence.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 import { ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
 import './appeals.css';
 import '../learner/learner-stitch-workspace.css';
@@ -36,6 +37,7 @@ function AppealAccess() {
   const { loginForAppeal } = useDemoAuth();
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   return (
@@ -67,14 +69,20 @@ function AppealAccess() {
           </label>
           <label>
             Mật khẩu
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              placeholder="••••••••"
-            />
+            <div className="auth-password">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                placeholder="••••••••"
+              />
+              <PasswordEyeToggle
+                visible={showPassword}
+                onToggle={() => setShowPassword((v) => !v)}
+              />
+            </div>
           </label>
           {error && <p className="appeal-error" role="alert">{error}</p>}
           <div className="appeal-access-buttons">
