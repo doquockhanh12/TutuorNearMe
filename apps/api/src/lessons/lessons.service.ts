@@ -4,10 +4,11 @@ import { dateRange, pagination, pageResult } from '../common/read-api.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LessonsQueryDto } from './lessons-query.dto.js';
-import { UpdateLessonNotesDto } from './lesson-mutations.dto.js';
+import { UpdateLessonMeetingUrlDto, UpdateLessonNotesDto } from './lesson-mutations.dto.js';
 import { lockActiveActor } from '../common/active-actor.js';
 import { lockVerifiedUser } from '../authorization/identity-verification.policy.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
+import { databaseErrorCode } from '../common/database-error.js';
 
 const lessonSelect = {
   id: true, request_id: true, tutor_id: true, learner_id: true, discipline_id: true,
@@ -23,7 +24,12 @@ const lessonSelect = {
 } satisfies Prisma.lessonsSelect;
 
 type SelectedLesson = Prisma.lessonsGetPayload<{ select: typeof lessonSelect }>;
-const present = (row: SelectedLesson) => ({ ...row, fee_per_session_minor: row.fee_per_session_minor.toString() });
+const present = (row: SelectedLesson, user: AuthPrincipal) => ({
+  ...row,
+  meeting_url: user.role === 'learner' && row.format === 'online'
+    && ['scheduled', 'in_progress'].includes(row.status) ? row.meeting_url : null,
+  fee_per_session_minor: row.fee_per_session_minor.toString(),
+});
 
 function scope(user: AuthPrincipal): Prisma.lessonsWhereInput {
   if (user.role === 'learner') return { learner_id: user.userId };
@@ -68,11 +74,14 @@ export class LessonsService {
       const authorize=async()=>{
         await lockVerifiedUser(tx,actor.userId,'tutor');
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
-        await this.ownedTutorLesson(tx,actor,id,true);
+        return this.ownedTutorLesson(tx,actor,id,true);
       };
       const receiptInput={operationId:input.operationId,lessonId:id,privateNote:input.privateNote,expectedRevision:input.expectedRevision};
-      return withMutationReceipt(tx,{userId:actor.userId,kind:'lesson_note',input:receiptInput},authorize,async()=>{
-        await authorize();
+      return withMutationReceipt(tx,{userId:actor.userId,kind:'lesson_note',input:receiptInput},async()=>{await authorize();},async()=>{
+        const lesson=await authorize();
+        if (lesson.status==='cancelled') {
+          throw new ConflictException({ code:'LESSON_CANCELLED', message:'A cancelled lesson does not accept note changes' });
+        }
         const existing=await tx.$queryRaw<Array<{note_revision:bigint}>>`
           SELECT note_revision FROM public.lesson_learning_records WHERE lesson_id=${id}::uuid`;
         if ((existing[0]?.note_revision ?? 0n)!==BigInt(input.expectedRevision)) throw new ConflictException('Note revision changed');
@@ -90,6 +99,43 @@ export class LessonsService {
     },{maxWait:5000,timeout:15000});
   }
 
+  async updateMeetingUrl(actor: AuthPrincipal, id: string, input: UpdateLessonMeetingUrlDto) {
+    if (actor.role !== 'tutor') throw new ForbiddenException('Tutor participant required');
+    let url: URL;
+    try {
+      url = new URL(input.meetingUrl);
+      if (!/^https?:\/\//.test(input.meetingUrl) || /[\s\\]/u.test(input.meetingUrl) || url.username || url.password) {
+        throw new Error('Invalid meeting URL');
+      }
+    } catch {
+      throw new BadRequestException('Use an external HTTP or HTTPS meeting URL');
+    }
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const authorize = async () => {
+          await lockVerifiedUser(tx, actor.userId, 'tutor');
+          await this.ownedTutorLesson(tx, actor, id, true);
+          await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+        };
+        const receiptInput = { lessonId: id, action: 'meeting-url', operationId: input.operationId, meetingUrl: url.href };
+        return withMutationReceipt(tx, { userId: actor.userId, kind: 'lesson.workflow', input: receiptInput },
+        authorize, async () => {
+          await authorize();
+          const [result] = await tx.$queryRaw<Array<{ updated_at: Date }>>`
+            SELECT tnm_private.set_online_lesson_meeting_url(${actor.userId}::uuid,${id}::uuid,${url.href}) AS updated_at`;
+          return { lessonId: id, updatedAt: result.updated_at.toISOString() };
+        });
+      }, { maxWait: 5000, timeout: 15000 });
+    } catch (error) {
+      const code = databaseErrorCode(error);
+      if (code === 'ML004') throw new NotFoundException('Lesson not found');
+      if (code === 'ML009') throw new ConflictException('Lesson does not accept a meeting link');
+      if (code === '22023') throw new BadRequestException('Use an external HTTP or HTTPS meeting URL');
+      if (code === '42501') throw new ForbiddenException('Tutor participant required');
+      throw error;
+    }
+  }
+
   async list(user: AuthPrincipal, query: LessonsQueryDto) {
     if (query.summary && user.role !== 'tutor') throw new ForbiddenException('Tutor income summary required');
     const q = query.q?.trim();
@@ -100,7 +146,7 @@ export class LessonsService {
           ...(q ? [{ OR: [{ learning_title_snapshot: { contains: q, mode: 'insensitive' as const } }, { users: { display_name: { contains: q, mode: 'insensitive' as const } } }, { disciplines: { name: { contains: q, mode: 'insensitive' as const } } }] }] : []) ] },
       select: lessonSelect, orderBy: [{ [query.sort]: query.order }, { id: query.order }], ...pagination(query),
     });
-    return { ...pageResult(rows.map(present), query), ...(query.summary ? { summary: await this.income(user.userId) } : {}) };
+    return { ...pageResult(rows.map(row => present(row, user)), query), ...(query.summary ? { summary: await this.income(user.userId) } : {}) };
   }
 
   private async income(userId: string) {
@@ -135,8 +181,41 @@ export class LessonsService {
   }
 
   async detail(user: AuthPrincipal, id: string) {
-    const row = await this.prisma.lessons.findFirst({ where: { id, ...scope(user) }, select: lessonSelect });
-    if (!row) throw new NotFoundException('Lesson not found');
-    return present(row);
+    const participant = scope(user);
+    return this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
+      const row = await tx.lessons.findFirst({ where: { id, ...participant }, select: lessonSelect });
+      if (!row) throw new NotFoundException('Lesson not found');
+      const [group] = await tx.$queryRaw<Array<{
+        groupLessonIds: string[]; groupRevision: string; startsAt: Date; endsAt: Date;
+      }>>`
+        WITH slots AS (
+          SELECT l.id, l.starts_at, l.ends_at,
+            coalesce(l.status <> 'cancelled' AND s.status = 'confirmed', false) AS active
+          FROM public.lessons l
+          JOIN public.tutoring_requests r ON r.id = l.request_id AND r.status = 'accepted'
+          JOIN public.tutor_profiles t ON t.id = l.tutor_id
+          LEFT JOIN public.confirmed_schedule_slots s ON s.id = l.confirmed_schedule_slot_id
+            AND s.request_id = l.request_id AND s.learner_id = l.learner_id AND s.tutor_id = l.tutor_id
+            AND s.starts_at = l.starts_at AND s.ends_at = l.ends_at
+          WHERE l.request_id = ${row.request_id}::uuid AND (
+            (${user.role} = 'learner' AND l.learner_id = ${user.userId}::uuid)
+            OR (${user.role} = 'tutor' AND t.user_id = ${user.userId}::uuid))
+        ), boundaries AS (
+          SELECT *, CASE WHEN active AND lag(active) OVER ord
+            AND starts_at = lag(ends_at) OVER ord THEN 0 ELSE 1 END AS boundary
+          FROM slots WINDOW ord AS (ORDER BY starts_at, id)
+        ), members AS (
+          SELECT *, sum(boundary) OVER (ORDER BY starts_at, id) AS group_number FROM boundaries
+        )
+        SELECT array_agg(id ORDER BY starts_at, id) AS "groupLessonIds",
+          encode(sha256(convert_to(string_agg(concat_ws('/',id,extract(epoch FROM starts_at),
+            extract(epoch FROM ends_at)), ',' ORDER BY starts_at, id),'UTF8')),'hex') AS "groupRevision",
+          min(starts_at) AS "startsAt", max(ends_at) AS "endsAt"
+        FROM members WHERE active AND group_number = (
+          SELECT group_number FROM members WHERE id = ${id}::uuid AND active)
+        HAVING count(*) >= 2`;
+      return { ...present(row, user), attendanceGroup: group ?? null };
+    }, { isolationLevel: 'RepeatableRead' });
   }
 }

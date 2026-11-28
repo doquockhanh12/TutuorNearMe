@@ -11,8 +11,11 @@ import { databaseErrorCode } from '../common/database-error.js';
 import { lockActiveActor } from '../common/active-actor.js';
 import type { PatchOfferingDto } from '../offerings/offering.dto.js';
 import { expandFourWeekSchedule, SchedulingError } from '../scheduling/scheduling.js';
-import { SchedulingService, type SchedulingBatch, type SchedulingSolution } from '../scheduling/scheduling.service.js';
+import { SchedulingService, type SchedulingBatch, type SchedulingReceipt, type SchedulingSolution } from '../scheduling/scheduling.service.js';
 import { SchedulingRoutingService, type RoutingLocation } from '../scheduling/scheduling-routing.service.js';
+import type { TutorOccupation } from '../tutors/tutor-occupation.js';
+import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
+import type { CreateRenewalProposalDto } from './renewal-proposal.dto.js';
 
 type Tx = Prisma.TransactionClient;
 type CreationOperation = {
@@ -26,6 +29,11 @@ type CreationOperation = {
 type Price = { fee_per_session_minor: bigint; currency: string };
 type OfferingSchedule = { timezone: string; weeklySlots: Array<{ id: string; weekday: number; startsAt: string; sessionMinutes: number }> };
 type RequestTuitionFunding = { requestId: string; fundingStatus: 'reserved'; amountMinor: string; currency: 'VND'; sessionCount: number; expiresAt: string };
+type DirectConsent = {
+  id: string; status: 'pending'; consentStatus: 'approved'; consentDeadline: string;
+  fundingRequestedAt: string; fundingDeadline: string;
+};
+type DirectAcceptance = DirectConsent | SchedulingReceipt | { id: string; status: 'accepted'; feePerSessionMinor: string; currency: string };
 
 export function creatorFee(value: string): bigint {
   if (typeof value !== 'string' || !/^[1-9]\d{0,18}$/.test(value) || BigInt(value) > 9223372036854775807n) {
@@ -46,36 +54,40 @@ export class ClassesService implements OnModuleInit {
     const rows = await db.$queryRaw<Array<{ data: {
       requests: Array<{ id: string; learner_id: string; tutor_id: string; source_type: string; status: string; class_post_id: string | null;
         class_application_id: string | null; commercial_offer_id: string | null; fee_per_session_minor: string; currency: string; address_id: string | null; fundingValid: boolean; contractValid: boolean;
-        request_formats: Array<{ format: string }>; class_applications: { platform_fee_bps_snapshot: number } | null;
+        request_formats: Array<{ format: string }>; platformFeeBps: number | null;
         tutor_profiles: { user_id: string; base_address_id: string | null };
         request_schedule_slots: Array<{ id: string; starts_at: string; ends_at: string; status: string }> }>;
       commitments: Array<{ id: string; tutor_id: string; learner_id: string; starts_at: string; ends_at: string;
         tutoring_requests: { address_id: string | null; request_formats: Array<{ format: string }>; tutor_profiles: { base_address_id: string | null } } }>;
-      feeBps: unknown;
-    } }>>`SELECT tnm_private.scheduling_batch_snapshot(${batch.id}::uuid,${batch.leaseToken}::uuid) AS data`;
+    } }>>`SELECT tnm_private.scheduling_batch_snapshot_v4(${batch.id}::uuid,${batch.leaseToken}::uuid) AS data`;
     const data = rows[0]?.data;
-    if (!data || typeof data.feeBps !== 'number' || !Number.isInteger(data.feeBps) || data.feeBps < 0 || data.feeBps > 10000) throw new SchedulingError('INVALID_SCHEDULE', 'Platform fee configuration unavailable');
+    if (!data) throw new SchedulingError('INVALID_SCHEDULE', 'Scheduling snapshot unavailable');
     const tutorUserId = data.requests[0]?.tutor_profiles.user_id;
     const admission = tutorUserId ? await db.$queryRaw<Array<{ allowed: boolean }>>`SELECT tnm_private.tutor_new_class_allowed(${tutorUserId}::uuid) AS allowed` : [];
     const owners = new Map<string, Set<string>>();
     const own = (id: string | null, owner: string) => { if (id) { const set = owners.get(id) ?? new Set<string>(); set.add(owner); owners.set(id, set); } };
     for (const request of data.requests) {
-      own(request.request_formats[0]?.format === 'online' ? request.tutor_profiles.base_address_id : request.address_id,
-        request.request_formats[0]?.format === 'online' ? request.tutor_profiles.user_id : request.learner_id);
+      if (request.request_formats[0]?.format === 'in_person') own(request.address_id, request.learner_id);
     }
-    const tutorOwner = data.requests[0]?.tutor_profiles.user_id;
-    for (const slot of data.commitments.filter(item => item.tutor_id === batch.tutorId)) {
-      const online = slot.tutoring_requests.request_formats[0]?.format === 'online';
-      if (!online || tutorOwner) own(online ? slot.tutoring_requests.tutor_profiles.base_address_id : slot.tutoring_requests.address_id, online ? tutorOwner! : slot.learner_id);
+    for (const slot of data.commitments) {
+      if (slot.tutor_id === batch.tutorId && slot.tutoring_requests.request_formats[0]?.format === 'in_person')
+        own(slot.tutoring_requests.address_id, slot.learner_id);
     }
-    const addresses = owners.size > 1 ? await db.user_addresses.findMany({ where: { id: { in: [...owners.keys()] } },
+    const addresses = owners.size ? await db.user_addresses.findMany({ where: { id: { in: [...owners.keys()] } },
       select: { id: true, user_id: true, latitude: true, longitude: true, updated_at: true }, orderBy: { id: 'asc' } }) : [];
-    const locations: RoutingLocation[] = addresses.filter(row => owners.get(row.id)?.size === 1 && owners.get(row.id)?.has(row.user_id)).map(row => ({ ...row,
+    const locations: RoutingLocation[] = addresses.filter(row => owners.get(row.id)?.has(row.user_id)).map(row => ({ ...row,
       latitude: row.latitude === null ? null : Number(row.latitude), longitude: row.longitude === null ? null : Number(row.longitude) }));
-    return { feeBps: data.feeBps, locations,
-      requests: data.requests.map(request => ({ ...request, contractValid: request.contractValid && admission[0]?.allowed === true, fee_per_session_minor: BigInt(request.fee_per_session_minor),
+    return { locations,
+      requests: data.requests.map(request => ({ ...request,
+        tutor_profiles: { user_id: request.tutor_profiles.user_id },
+        address_id: request.request_formats[0]?.format === 'in_person' ? request.address_id : null,
+        contractValid: request.contractValid && admission[0]?.allowed === true, fee_per_session_minor: BigInt(request.fee_per_session_minor),
         request_schedule_slots: request.request_schedule_slots.map(slot => ({ ...slot, starts_at: new Date(slot.starts_at), ends_at: new Date(slot.ends_at) })) })),
-      commitments: data.commitments.map(slot => ({ ...slot, starts_at: new Date(slot.starts_at), ends_at: new Date(slot.ends_at) })),
+      commitments: data.commitments.map(slot => ({ ...slot, tutoring_requests: {
+        request_formats: slot.tutoring_requests.request_formats,
+        address_id: slot.tutor_id === batch.tutorId && slot.tutoring_requests.request_formats[0]?.format === 'in_person'
+          ? slot.tutoring_requests.address_id : null,
+      }, starts_at: new Date(slot.starts_at), ends_at: new Date(slot.ends_at) })),
     };
   }
 
@@ -85,16 +97,23 @@ export class ClassesService implements OnModuleInit {
 
   private async prepareBatch(batch: SchedulingBatch) {
     const snapshot = await this.batchSnapshot(this.prisma, batch);
+    const trustedLocations = new Map(snapshot.locations.map(row => [row.id, row.user_id]));
+    const trusted = (id: string | null, owner: string | undefined) =>
+      id && owner && trustedLocations.get(id) === owner ? id : null;
     const excludedRequestIds: string[] = [];
     const candidates = snapshot.requests.flatMap(request => {
-      const slots = request.request_schedule_slots; const bps = request.class_applications?.platform_fee_bps_snapshot ?? snapshot.feeBps;
-      if (request.status !== 'pending' || !request.fundingValid || !request.contractValid || request.request_formats.length !== 1 || !slots.length || slots.some(slot => slot.status !== 'proposed' || slot.starts_at <= new Date()) || !Number.isInteger(bps) || bps < 0 || bps > 10000) {
+      const slots = request.request_schedule_slots; const bps = request.platformFeeBps;
+      if (request.status !== 'pending' || !request.fundingValid || !request.contractValid || request.request_formats.length !== 1 || !slots.length || slots.some(slot => slot.status !== 'proposed' || slot.starts_at <= new Date()) || bps === null || !Number.isInteger(bps) || bps < 0 || bps > 10000) {
         excludedRequestIds.push(request.id);
         return [];
       }
-      const locationId = request.request_formats[0].format === 'online' ? request.tutor_profiles.base_address_id : request.address_id;
-      const perLessonNet = request.fee_per_session_minor - request.fee_per_session_minor * BigInt(bps) / 10000n;
-      return [{ id: request.id, learnerId: request.learner_id, expectedTutorNetIncome: perLessonNet * BigInt(slots.length), sessions: slots.map(slot => ({ startsAt: slot.starts_at, endsAt: slot.ends_at, locationId })) }];
+      const grossHundredths = request.fee_per_session_minor * BigInt(slots.length) * 100n;
+      const platformFeeHundredths = (grossHundredths * BigInt(bps) + 5000n) / 10000n;
+      const online = request.request_formats[0].format === 'online';
+      const locationId = online ? null : trusted(request.address_id, request.learner_id);
+      return [{ id: request.id, learnerId: request.learner_id,
+        expectedTutorNetIncome: grossHundredths - platformFeeHundredths,
+        sessions: slots.map(slot => ({ startsAt: slot.starts_at, endsAt: slot.ends_at, locationId, online })) }];
     });
     const sessions = candidates.flatMap(candidate => candidate.sessions);
     const earliest = Math.min(...sessions.map(slot => slot.startsAt.getTime()));
@@ -104,10 +123,19 @@ export class ClassesService implements OnModuleInit {
     const following = tutorSlots.find(slot => slot.starts_at.getTime() >= latest);
     const tutorCommitments = sessions.length ? tutorSlots.filter(slot =>
       (slot.starts_at.getTime() < latest && slot.ends_at.getTime() > earliest) || slot.id === preceding?.id || slot.id === following?.id
-    ).map(slot => ({ startsAt: slot.starts_at, endsAt: slot.ends_at, locationId: slot.tutoring_requests.request_formats[0]?.format === 'online' ? slot.tutoring_requests.tutor_profiles.base_address_id : slot.tutoring_requests.address_id })) : [];
-    const learnerCommitments = Object.fromEntries(candidates.map(candidate => [candidate.learnerId, snapshot.commitments.filter(slot =>
-      slot.learner_id === candidate.learnerId && slot.starts_at.getTime() < latest && slot.ends_at.getTime() > earliest
-    ).map(slot => ({ startsAt: slot.starts_at, endsAt: slot.ends_at }))]));
+    ).map(slot => {
+      const online = slot.tutoring_requests.request_formats[0]?.format === 'online';
+      return { startsAt: slot.starts_at, endsAt: slot.ends_at, online,
+        locationId: online ? null : trusted(slot.tutoring_requests.address_id, slot.learner_id) };
+    }) : [];
+    const learnerCommitments = Object.fromEntries([...new Set(candidates.map(candidate => candidate.learnerId))].map(id => {
+      const ownSessions = candidates.filter(candidate => candidate.learnerId === id).flatMap(candidate => candidate.sessions);
+      const first = Math.min(...ownSessions.map(s => s.startsAt.getTime()));
+      const last = Math.max(...ownSessions.map(s => s.endsAt.getTime()));
+      const slots = snapshot.commitments.filter(slot => slot.learner_id === id);
+      return [id, slots.filter(slot => slot.starts_at.getTime() < last && slot.ends_at.getTime() > first)
+        .map(slot => ({ startsAt: slot.starts_at, endsAt: slot.ends_at }))];
+    }));
     const input = { candidates, tutorCommitments, learnerCommitments };
     const travelSeconds = candidates.length ? await this.routing.prepare(input, snapshot.locations) : () => undefined;
     return { input: { ...input, travelSeconds }, snapshotToken: this.snapshotToken(snapshot), excludedRequestIds };
@@ -125,12 +153,21 @@ export class ClassesService implements OnModuleInit {
       if (request.status !== 'pending') continue;
       if (solution.winnerIds.includes(member.requestId)) {
         await this.confirmScheduled(tx, member.requestId);
-        if (request.class_post_id) await tx.class_posts.update({ where: { id: request.class_post_id }, data: { status: 'matched' } });
+        if (request.class_post_id) {
+          const matched = await tx.class_posts.updateMany({
+            where: { id: request.class_post_id, status: 'open', selected_application_id: request.class_application_id },
+            data: { status: 'matched' },
+          });
+          if (matched.count !== 1) throw new SchedulingError('INVALID_SCHEDULE', 'Class selection changed before binding');
+        }
       } else {
         await tx.tutoring_requests.update({ where: { id: member.requestId }, data: { status: 'schedule_conflict' } });
         if (request.class_application_id) {
           await tx.class_applications.update({ where: { id: request.class_application_id }, data: { status: 'schedule_conflict' } });
-          await tx.class_posts.update({ where: { id: request.class_post_id! }, data: { selected_application_id: null } });
+          await tx.class_posts.updateMany({
+            where: { id: request.class_post_id!, selected_application_id: request.class_application_id },
+            data: { selected_application_id: null },
+          });
         }
       }
     }
@@ -151,8 +188,9 @@ export class ClassesService implements OnModuleInit {
             else if (operation.role === 'tutor') await this.lockTutor(tx, operation.userId, true);
             else await lockVerifiedUser(tx, operation.userId, operation.role);
             if (operation.kind === 'request_tuition_funding' && !await tx.tutoring_requests.findFirst({
-              where: { id: operation.input.requestId, learner_id: operation.userId, source_type: 'direct' }, select: { id: true },
-            })) throw new NotFoundException('Direct request not found');
+              where: { id: operation.input.requestId, learner_id: operation.userId, source_type: { in: ['direct', 'renewal'] } },
+              select: { id: true },
+            })) throw new NotFoundException('Fundable request not found');
             if (operation.kind === 'class_application_acceptance' && !await tx.class_posts.findFirst({
               where: { id: operation.input.classId, learner_id: operation.userId }, select: { id: true },
             })) throw new NotFoundException('Class not found');
@@ -165,10 +203,22 @@ export class ClassesService implements OnModuleInit {
       if (error instanceof HttpException) throw error;
       if (error instanceof SchedulingError && error.code === 'INVALID_SCHEDULE') throw new BadRequestException({ code: error.code, message: error.message });
       const code=databaseErrorCode(error);
+      if (code === 'RN001') throw new BadRequestException({ code:'INVALID_RENEWAL_PROPOSAL',message:'Renewal terms or schedule are invalid' });
+      if (code === 'RN002') throw new ForbiddenException({ code:'RENEWAL_ACCESS_DENIED',message:'Renewal participant access is required' });
+      if (code === 'RN003') throw new NotFoundException('Renewal proposal or original class not found');
+      if (code === 'RN004') throw new ConflictException({ code:'RENEWAL_UNAVAILABLE',message:'Renewal eligibility or the original class has changed' });
+      if (code === 'RN009') throw new ConflictException({ code:'RENEWAL_EXPIRED',message:'The Tutor response deadline has passed' });
+      if (code === 'RN010') throw new ConflictException({ code:'RENEWAL_OPERATION_CONFLICT',message:'This operation does not match the existing renewal proposal' });
       if (code === 'TE001') throw new ConflictException({ code: 'TUTOR_NEW_CLASSES_RESTRICTED', message: 'Tutor cannot accept new teaching obligations' });
+      if (code === 'TE002') throw new ConflictException({ code: 'SAME_AUTH_UID', message: 'The parties must use separate authenticated identities' });
+      if (code === 'TE003') throw new ConflictException({ code: 'EDUCATION_COMPLIANCE_REQUIRED', message: 'The parties must have distinct verified identities and meet the minimum age' });
+      if (code === 'TE004') throw new ConflictException({ code: 'LEARNER_NEW_CLASSES_RESTRICTED', message: 'Learner cannot create new class obligations' });
+      if (code === 'TE005') throw error;
       if (code === 'TS001') throw new ForbiddenException('Scheduling acceptance owner required');
       if (code === 'TS002') throw new ConflictException({ code: 'SCHEDULING_OPERATION_REUSED', message: 'Acceptance operation does not match its existing admission' });
       if (code === 'TS003') throw new ConflictException({ code: 'REQUEST_SCHEDULE_UNAVAILABLE', message: 'Request no longer has a valid future schedule' });
+      if (code === 'TS006') throw new ConflictException({ code: 'CONSENT_DEADLINE_EXPIRED', message: 'Preliminary consent deadline has passed' });
+      if (code === 'TS007') throw new ConflictException({ code: 'TUTOR_CONSENT_REQUIRED', message: 'Tutor approval is required before funding' });
       if (code === 'TF001') throw new BadRequestException({ code: 'INVALID_FINANCIAL_INPUT', message: 'Request tuition is outside its valid range' });
       if (code === 'TF002') throw new ForbiddenException({ code: 'FINANCIAL_ELIGIBILITY_REQUIRED', message: 'Request participants are not eligible for funding or matching' });
       if (code === 'TF003') throw new NotFoundException('Request not found');
@@ -237,6 +287,7 @@ export class ClassesService implements OnModuleInit {
   }
 
   private async address(tx: Tx, userId: string, format: string, id?: string | null) {
+    if (format === 'online') return null;
     if (format === 'in_person' && !id) throw new BadRequestException('In-person classes require an owned address');
     if (!id) return null;
     const address = await tx.user_addresses.findFirst({ where: { id, user_id: userId }, select: { id: true, address_line: true, latitude: true, longitude: true } });
@@ -274,6 +325,7 @@ export class ClassesService implements OnModuleInit {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
       await this.discipline(tx, input.disciplineId);
       await this.offeringLevels(tx, input.disciplineId, input.educationLevelIds ?? [], input.skillLevelIds ?? [], input.status !== 'draft');
+      if (input.status !== 'draft') await this.requireTutorOccupationForPublication(tx, userId, tutor.id);
       const row = await tx.tutor_offerings.create({ data: {
         tutor_id: tutor.id, discipline_id: input.disciplineId, title: input.title, description: input.description,
         session_minutes: input.sessionMinutes, status: 'draft', fee_minor: null,
@@ -283,7 +335,7 @@ export class ClassesService implements OnModuleInit {
       }, select: { id: true, status: true } });
       await tx.$executeRaw`INSERT INTO public.class_listing_prices (tutor_offering_id, fee_per_session_minor, currency)
         VALUES (${row.id}::uuid, ${fee}::bigint, 'VND')`;
-      if (input.schedule) await tx.$queryRaw`SELECT tnm_private.set_offering_schedule(${row.id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
+      if (input.schedule) await tx.$executeRaw`SELECT tnm_private.set_offering_schedule(${row.id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
       if (input.status !== 'draft') await tx.tutor_offerings.update({ where: { id: row.id }, data: { status: 'active' }, select: { id: true } });
       return { ...row, status: input.status ?? 'active', feePerSessionMinor: fee.toString(), currency: 'VND' };
     }, { userId, role: 'tutor', kind: 'tutor_class', input, draft: input.status === 'draft' });
@@ -295,6 +347,14 @@ export class ClassesService implements OnModuleInit {
     if (!tutor) throw new NotFoundException('Tutor profile not found');
     await tx.$queryRaw`SELECT id FROM public.tutor_profiles WHERE id=${tutor.id}::uuid FOR UPDATE`;
     return tutor;
+  }
+
+  private async requireTutorOccupationForPublication(tx: Tx, userId: string, tutorId: string) {
+    const [result] = await tx.$queryRaw<Array<{ ready: boolean }>>`
+      SELECT tnm_private.tutor_occupation_for_publication(${userId}::uuid, ${tutorId}::uuid) IS NOT NULL AS ready`;
+    if (result?.ready !== true) throw new ConflictException({
+      code: 'TUTOR_OCCUPATION_REQUIRED', message: 'Complete your occupation and workplace information before publishing',
+    });
   }
 
   private async offeringLevels(tx: Tx, disciplineId: string, ids: string[], skillIds: string[] = [], required = false) {
@@ -311,18 +371,32 @@ export class ClassesService implements OnModuleInit {
 
   async offeringDetail(userId: string, id: string) {
     return this.transaction(async tx => {
-      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
+      await lockActiveActor(tx, { userId, role: 'tutor' });
       const row = await tx.tutor_offerings.findFirst({ where: { id, tutor_profiles: { user_id: userId } }, select: {
         id: true, title: true, description: true, discipline_id: true, session_minutes: true, status: true, created_at: true, updated_at: true,
         disciplines: { select: { name: true } }, tutor_offering_formats: { select: { format: true } },
         tutor_offering_education_levels: { select: { education_level_id: true, education_levels: { select: { name: true } } } },
         tutor_offering_skill_levels: { select: { skill_level_id: true, skill_levels: { select: { name: true } } } },
         class_listing_prices: { select: { fee_per_session_minor: true, currency: true } },
+        tutor_profiles: { select: { id: true, users_tutor_profiles_user_idTousers: { select: {
+          legal_name: true, identity_verification_status: true,
+        } } } },
       } });
       if (!row) throw new NotFoundException('Offering not found');
-      const { class_listing_prices: price, ...offering } = row;
+      const { class_listing_prices: price, tutor_profiles: owner, ...offering } = row;
+      const identity = owner.users_tutor_profiles_user_idTousers;
       const [proposal] = await tx.$queryRaw<Array<{ data: OfferingSchedule | null }>>`SELECT tnm_private.offering_schedule_public(${id}::uuid) AS data`;
-      return { ...offering, schedule: proposal?.data ?? null, feePerSessionMinor: price?.fee_per_session_minor.toString() ?? null, currency: price?.currency ?? null };
+      const [profile] = await tx.$queryRaw<Array<{ occupation: TutorOccupation | null }>>`
+        SELECT coalesce(tnm_private.tutor_occupation_for_publication(${userId}::uuid, ${owner.id}::uuid),
+          tnm_private.tutor_occupation_for_owner(${userId}::uuid, ${owner.id}::uuid)) AS occupation`;
+      return {
+        ...offering,
+        tutorLegalName: identity.identity_verification_status === 'verified' ? identity.legal_name : null,
+        occupation: profile?.occupation ?? null,
+        schedule: proposal?.data ?? null,
+        feePerSessionMinor: price?.fee_per_session_minor.toString() ?? null,
+        currency: price?.currency ?? null,
+      };
     });
   }
 
@@ -361,7 +435,7 @@ export class ClassesService implements OnModuleInit {
       }
       if (input.schedule) {
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
-        await tx.$queryRaw`SELECT tnm_private.set_offering_schedule(${id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
+        await tx.$executeRaw`SELECT tnm_private.set_offering_schedule(${id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
       }
       return { id, status: 'draft' };
     });
@@ -384,6 +458,7 @@ export class ClassesService implements OnModuleInit {
       if (!proposal?.data?.weeklySlots.length) throw new ConflictException('Published offerings require their own weekly schedule');
       expandFourWeekSchedule({ timezone: proposal.data.timezone, weeklySlots: proposal.data.weeklySlots }, new Date());
       await this.price(tx, null, id);
+      await this.requireTutorOccupationForPublication(tx, userId, tutor.id);
       return tx.tutor_offerings.update({ where: { id }, data: { status: 'active' }, select: { id: true, status: true } });
     });
   }
@@ -406,7 +481,7 @@ export class ClassesService implements OnModuleInit {
         ...(input.skillLevelIds?.length ? { class_post_skill_levels: { create: input.skillLevelIds.map(skill_level_id => ({ skill_level_id })) } } : {}),
         ...(input.educationLevelIds?.length ? { class_post_education_levels: { create: input.educationLevelIds.map(education_level_id => ({ education_level_id })) } } : {}),
       }, select: { id: true, status: true, moderation_status: true } });
-      await tx.$queryRaw`SELECT tnm_private.set_class_post_schedule(${row.id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
+      await tx.$executeRaw`SELECT tnm_private.set_class_post_schedule(${row.id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
       // The already-applied AFTER INSERT trigger inserts the canonical Learner price.
       const price = await this.price(tx, row.id, null);
       return { ...row, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
@@ -436,6 +511,47 @@ export class ClassesService implements OnModuleInit {
       }, select: { id: true, status: true } });
       return { ...row, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency, availabilityWarnings };
     }, { userId, role: 'tutor', kind: 'class_application', input, resourceId: classId });
+  }
+
+  async createRenewalProposal(actor: AuthPrincipal, originalId: string, input: CreateRenewalProposalDto) {
+    return this.transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+      const terms={format:input.format,feePerSessionMinor:input.feePerSessionMinor,...(input.addressId?{addressId:input.addressId}:{}),sessions:input.sessions};
+      const [row]=await tx.$queryRaw<Array<{data:unknown}>>`
+        SELECT tnm_private.create_renewal_proposal(${actor.userId}::uuid,${actor.sessionId}::uuid,${originalId}::uuid,${input.operationId}::uuid,${JSON.stringify(terms)}::jsonb) AS data`;
+      if (!row?.data) throw new ServiceUnavailableException('Renewal proposal unavailable');
+      return row.data;
+    });
+  }
+
+  async listRenewalProposals(actor: AuthPrincipal) {
+    return this.transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+      const [row]=await tx.$queryRaw<Array<{data:unknown}>>`
+        SELECT tnm_private.list_renewal_proposals(${actor.userId}::uuid,${actor.sessionId}::uuid,${actor.role}::text) AS data`;
+      if (!row?.data) throw new ServiceUnavailableException('Renewal proposals unavailable');
+      return row.data;
+    });
+  }
+
+  async readRenewalProposal(actor: AuthPrincipal, proposalId: string) {
+    return this.transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+      const [row]=await tx.$queryRaw<Array<{data:unknown}>>`
+        SELECT tnm_private.read_renewal_proposal(${actor.userId}::uuid,${actor.sessionId}::uuid,${proposalId}::uuid) AS data`;
+      if (!row?.data) throw new NotFoundException('Renewal proposal not found');
+      return row.data;
+    });
+  }
+
+  async acceptRenewalProposal(actor: AuthPrincipal, proposalId: string, operationId: string, addressConfirmed?: boolean) {
+    return this.transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+      const [row]=await tx.$queryRaw<Array<{data:unknown}>>`
+        SELECT tnm_private.accept_renewal_proposal(${actor.userId}::uuid,${actor.sessionId}::uuid,${proposalId}::uuid,${operationId}::uuid,${addressConfirmed ?? false}::boolean) AS data`;
+      if (!row?.data) throw new ServiceUnavailableException('Renewal consent unavailable');
+      return row.data;
+    });
   }
 
   async createRequest(userId: string, input: CreateClassRequestDto) {
@@ -470,15 +586,17 @@ export class ClassesService implements OnModuleInit {
     const id = requestId.toLowerCase();
     return this.transaction(async tx => {
       const found = await tx.tutoring_requests.findFirst({
-        where: { id, learner_id: userId, source_type: 'direct' }, select: { tutor_id: true, learner_id: true },
+        where: { id, learner_id: userId, source_type: { in: ['direct', 'renewal'] } }, select: { tutor_id: true, learner_id: true },
       });
-      if (!found || found.learner_id !== userId) throw new NotFoundException('Direct request not found');
+      if (!found || found.learner_id !== userId) throw new NotFoundException('Fundable request not found');
       await this.lockTutor(tx, found.tutor_id, false, userId);
       await tx.$queryRaw`SELECT id FROM public.tutoring_requests WHERE id = ${id}::uuid FOR UPDATE`;
       const row = await tx.tutoring_requests.findUniqueOrThrow({ where: { id } });
-      if (row.learner_id !== userId || row.source_type !== 'direct') throw new NotFoundException('Direct request not found');
-      if (row.status !== 'pending') throw new ConflictException({ code: row.status==='accepted'?'REQUEST_ALREADY_MATCHED':'INVALID_REQUEST_STATE', message: 'Only a pending direct request can be funded' });
-      return this.reserveTuition(tx, id);
+      if (row.learner_id !== userId || !['direct','renewal'].includes(row.source_type)) throw new NotFoundException('Fundable request not found');
+      if (row.status !== 'pending') throw new ConflictException({ code: row.status==='accepted'?'REQUEST_ALREADY_MATCHED':'INVALID_REQUEST_STATE', message: 'Only a pending request can be funded' });
+      const funding = await this.reserveTuition(tx, id);
+      const scheduling = await this.enqueueRequest(tx, userId, id, operationId);
+      return { ...funding, scheduling };
     }, { userId, role: 'learner', kind: 'request_tuition_funding', input: { operationId, requestId: id } });
   }
 
@@ -506,6 +624,7 @@ export class ClassesService implements OnModuleInit {
           post.selected_application_id || (post.expires_at && post.expires_at <= new Date())) {
         throw new ConflictException('Class/application cannot be accepted');
       }
+      await tx.$executeRaw`SELECT tnm_private.assert_class_application_consent_open(${classId}::uuid,${applicationId}::uuid)`;
       const price = await this.price(tx, classId, null);
       if (application.proposed_fee_minor !== price.fee_per_session_minor || application.currency !== price.currency) {
         throw new ConflictException('Application does not accept creator tuition');
@@ -542,7 +661,10 @@ export class ClassesService implements OnModuleInit {
       if (!found || found.source_type !== 'direct') throw new NotFoundException('Direct request not found');
       const tutor = await this.lockTutor(tx, userId, true, found.learner_id);
       if (tutor.id !== found.tutor_id) throw new NotFoundException('Request not found');
-      return this.enqueueRequest(tx, userId, requestId, operationId);
+      const [result] = await tx.$queryRaw<Array<{ result: DirectAcceptance }>>`
+        SELECT tnm_private.accept_direct_request_consent(${requestId}::uuid,${operationId}::uuid) AS result`;
+      if (!result?.result) throw new ServiceUnavailableException('Request consent unavailable');
+      return result.result;
     });
   }
 
@@ -581,7 +703,8 @@ export class ClassesService implements OnModuleInit {
         await this.classAvailability(tx, post.id, tutor.id);
       }
       if (!post && !offering) throw new BadRequestException('Offer requires a published creator-priced class');
-      if (post && (input.scheduleSlotIds || input.format !== post.format || (input.addressId ?? null) !== post.address_id)) {
+      if (post && (input.scheduleSlotIds || input.format !== post.format ||
+          (input.format === 'in_person' && (input.addressId ?? null) !== post.address_id))) {
         throw new BadRequestException('Learner class invitations must preserve its exact schedule, format and address');
       }
       if (offering && !await tx.tutor_offering_formats.findUnique({ where: { offering_id_format: { offering_id: offering.id, format: input.format } }, select: { offering_id: true } })) {
@@ -709,21 +832,17 @@ export class ClassesService implements OnModuleInit {
     if (input.title === undefined && input.learningGoal === undefined) throw new BadRequestException('Editable text is required');
     return this.transaction(async tx => {
       await lockVerifiedUser(tx, userId, 'learner');
-      const listing = await this.lockClass(tx, id, userId);
-      if (listing.status !== 'open' || listing.moderation_status !== 'pending' || listing.selected_application_id) {
-        throw new ConflictException('Only an unmatched listing awaiting moderation can be edited');
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${userId},true)`;
+      const [row] = await tx.$queryRaw<Array<{ result: {
+        id: string; title: string; learning_goal: string; status: string; moderation_status: string;
+      } | { error: 'not_found' | 'conflict' } }>>`
+        SELECT tnm_private.edit_owned_class_post_text(${userId}::uuid, ${id}::uuid,
+          ${input.title ?? null}::text, ${input.learningGoal ?? null}::text) AS result`;
+      if ('error' in row.result) {
+        if (row.result.error === 'not_found') throw new NotFoundException('Class not found');
+        throw new ConflictException('Class post is no longer editable or a correction is required');
       }
-      const [application, request, offer, escrow] = await Promise.all([
-        tx.class_applications.findFirst({ where: { class_post_id: id }, select: { id: true } }),
-        tx.tutoring_requests.findFirst({ where: { class_post_id: id }, select: { id: true } }),
-        tx.commercial_offers.findFirst({ where: { class_post_id: id }, select: { id: true } }),
-        tx.escrows.findFirst({ where: { class_post_id: id }, select: { id: true } }),
-      ]);
-      if (application || request || offer || escrow) throw new ConflictException('Listing already has relationship history');
-      return tx.class_posts.update({ where: { id }, data: {
-        ...(input.title !== undefined ? { title: input.title } : {}),
-        ...(input.learningGoal !== undefined ? { learning_goal: input.learningGoal } : {}),
-      }, select: { id: true, title: true, learning_goal: true, status: true, moderation_status: true } });
+      return row.result;
     });
   }
 
@@ -794,16 +913,17 @@ export class ClassesService implements OnModuleInit {
     if (!tutor) throw new NotFoundException('Tutor profile not found');
     await this.assertNewClassAllowed(tx, tutor.user_id);
     if (request.status !== 'pending') throw new ConflictException('Request is not pending');
-    const price = await this.price(tx, request.class_post_id, request.offering_id);
-    if (request.fee_per_session_minor !== price.fee_per_session_minor || request.currency !== price.currency) throw new ConflictException('Request price differs from class');
+    if (request.source_type !== 'renewal') {
+      const price = await this.price(tx, request.class_post_id, request.offering_id);
+      if (request.fee_per_session_minor !== price.fee_per_session_minor || request.currency !== price.currency) throw new ConflictException('Request price differs from class');
+    }
     const format = request.request_formats[0]?.format;
     if (request.request_formats.length !== 1 || !format) throw new ConflictException('Request requires one fixed teaching format');
     await this.address(tx, request.learner_id, format, request.address_id);
     if (request.offering_id) await this.offering(tx, request.offering_id, request.tutor_id);
     const slots = await tx.request_schedule_slots.findMany({ where: { request_id: requestId }, orderBy: { starts_at: 'asc' } });
     if (!slots.length || slots.some((slot) => slot.status !== 'proposed' || slot.starts_at <= new Date())) throw new ConflictException('Request sessions are unavailable');
-    // Never create even the first confirmed slot until ALL tuition is held.
-    // This only verifies the existing Learner authorization, even for a Tutor actor.
+    // Admission verifies the full hold created by the Learner's explicit funding operation.
     await this.assertTuitionReserved(tx, requestId);
     return this.scheduling.enqueueInTransaction(tx, actorId, requestId, operationId);
   }
@@ -819,8 +939,10 @@ export class ClassesService implements OnModuleInit {
       return this.presentRequest(request);
     }
     if (request.status !== 'pending') throw new ConflictException('Request is not pending');
-    const price = await this.price(tx, request.class_post_id, request.offering_id);
-    if (request.fee_per_session_minor !== price.fee_per_session_minor || request.currency !== price.currency) throw new ConflictException('Request price differs from class');
+    if (request.source_type !== 'renewal') {
+      const price = await this.price(tx, request.class_post_id, request.offering_id);
+      if (request.fee_per_session_minor !== price.fee_per_session_minor || request.currency !== price.currency) throw new ConflictException('Request price differs from class');
+    }
     const format = request.request_formats[0]?.format;
     if (request.request_formats.length !== 1 || !format) throw new ConflictException('Request requires one fixed teaching format');
     const address = await this.address(tx, request.learner_id, format, request.address_id);

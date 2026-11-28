@@ -10,6 +10,7 @@ export interface AccountBalance {
   currency: string;
   status: string;
   balance_minor: string;
+  balance_exact: string;
 }
 
 const transactionCategories = {
@@ -30,7 +31,7 @@ export class WalletService {
       // DB V3 SQL: only posted ledger entries contribute. Text avoids JS rounding.
       const data = await tx.$queryRaw<AccountBalance[]>`
         SELECT b.financial_account_id, b.account_type, b.currency,
-               fa.status, b.balance_minor::text AS balance_minor
+               fa.status, b.balance_minor::text AS balance_minor, b.balance_exact::text AS balance_exact
         FROM public.financial_account_balances b
         JOIN public.financial_accounts fa ON fa.id = b.financial_account_id
         WHERE b.owner_user_id = ${userId}::uuid AND b.account_type = 'user_available'
@@ -44,8 +45,9 @@ export class WalletService {
   }
 
   async transaction(userId:string,id:string){
-    const [row]=await this.prisma.$queryRaw<Array<{id:string;transaction_type:string;currency:string;amount_minor:string;posted_at:Date}>>`
-      SELECT t.id,t.transaction_type,a.currency,sum(e.amount_minor)::text AS amount_minor,t.posted_at
+    const [row]=await this.prisma.$queryRaw<Array<{id:string;transaction_type:string;currency:string;amount_minor:string;amount_exact:string;posted_at:Date}>>`
+      SELECT t.id,t.transaction_type,a.currency,sum(e.amount_minor)::text AS amount_minor,
+        sum(e.amount_exact)::text AS amount_exact,t.posted_at
       FROM public.ledger_transactions t JOIN public.ledger_entries e ON e.transaction_id=t.id
       JOIN public.financial_accounts a ON a.id=e.financial_account_id
       WHERE t.id=${id}::uuid AND t.status='posted' AND a.account_type='user_available' AND a.owner_user_id=${userId}::uuid
@@ -57,10 +59,10 @@ export class WalletService {
     const types = query.category ? transactionCategories[query.category] : [];
     const range=dateRange(query);
     // A transaction can contain several entries for one account. Aggregate before pagination.
-    const rows = await this.prisma.$queryRaw<Array<{id:string;transaction_id:string;amount_minor:string;currency:string;
+    const rows = await this.prisma.$queryRaw<Array<{id:string;transaction_id:string;amount_minor:string;amount_exact:string;currency:string;
       transaction_type:string;status:string;created_at:Date;posted_at:Date}>>`
       SELECT min(e.id::text)::uuid AS id,t.id AS transaction_id,sum(e.amount_minor)::text AS amount_minor,
-        a.currency,t.transaction_type,t.status,t.created_at,t.posted_at
+        sum(e.amount_exact)::text AS amount_exact,a.currency,t.transaction_type,t.status,t.created_at,t.posted_at
       FROM public.ledger_entries e JOIN public.financial_accounts a ON a.id=e.financial_account_id
       JOIN public.ledger_transactions t ON t.id=e.transaction_id
       WHERE a.owner_user_id=${userId}::uuid AND a.account_type='user_available' AND t.status='posted'
@@ -81,9 +83,10 @@ export class WalletService {
     // Summary covers all posted owned movements, independently of history pagination/category/date filters.
     const rows = await this.prisma.$queryRaw<Array<{
       key: string; label: string; amount: string; deposit: string; total: string;
+      amount_exact: string; deposit_exact: string; total_exact: string;
     }>>`
       WITH movements AS (
-        SELECT e.amount_minor, t.transaction_type, t.posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS posted_local
+        SELECT e.amount_minor, e.amount_exact, t.transaction_type, t.posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS posted_local
         FROM public.ledger_entries e
         JOIN public.financial_accounts a ON a.id=e.financial_account_id
         JOIN public.ledger_transactions t ON t.id=e.transaction_id
@@ -98,6 +101,10 @@ export class WalletService {
       SELECT to_char(m.starts_at,'YYYY-MM') AS key, 'T' || extract(month FROM m.starts_at)::int::text AS label,
         COALESCE(sum(v.amount_minor) FILTER (WHERE v.transaction_type IN ('lesson_settlement','cancellation_compensation')),0)::text AS amount,
         COALESCE(sum(v.amount_minor) FILTER (WHERE v.transaction_type='deposit'),0)::text AS deposit,
+        COALESCE(sum(v.amount_exact) FILTER (WHERE v.transaction_type IN ('lesson_settlement','cancellation_compensation')),0.00)::text AS amount_exact,
+        COALESCE(sum(v.amount_exact) FILTER (WHERE v.transaction_type='deposit'),0.00)::text AS deposit_exact,
+        (SELECT COALESCE(sum(amount_exact),0.00)::text FROM movements
+          WHERE transaction_type IN ('lesson_settlement','cancellation_compensation')) AS total_exact,
         (SELECT COALESCE(sum(amount_minor),0)::text FROM movements
           WHERE transaction_type IN ('lesson_settlement','cancellation_compensation')) AS total
       FROM months m LEFT JOIN movements v ON v.posted_local >= m.starts_at
@@ -105,8 +112,9 @@ export class WalletService {
       GROUP BY m.starts_at ORDER BY m.starts_at
     `;
     return { currency, timezone: 'Asia/Ho_Chi_Minh', total: rows[0]?.total ?? '0',
-      months: rows.map(({ key, label, amount }) => ({ key, label, amount })),
-      depositMonths: rows.map(({ key, label, deposit }) => ({ key, label, amount: deposit })),
+      total_exact: rows[0]?.total_exact ?? '0.00',
+      months: rows.map(({ key, label, amount, amount_exact }) => ({ key, label, amount, amount_exact })),
+      depositMonths: rows.map(({ key, label, deposit, deposit_exact }) => ({ key, label, amount: deposit, amount_exact: deposit_exact })),
     };
   }
 }

@@ -1,4 +1,4 @@
-import { ArrayMaxSize,ArrayMinSize,ArrayUnique,IsArray,IsIn,IsInt,IsNumber,IsOptional,IsString,IsUUID,Length,Max,Min,ValidateIf } from 'class-validator';
+import { ArrayMaxSize,ArrayMinSize,ArrayUnique,IsArray,IsBoolean,IsIn,IsInt,IsNumber,IsOptional,IsString,IsUUID,Length,Max,Min,ValidateIf } from 'class-validator';
 import { FinanceOperationDto } from '../payments/dto/payment.dto.js';
 import { PageQueryDto } from '../common/read-api.js';
 export class CompletionSubmitDto extends FinanceOperationDto {
@@ -6,9 +6,14 @@ export class CompletionSubmitDto extends FinanceOperationDto {
  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(5) @ArrayUnique() @IsUUID('4',{each:true}) evidenceIds!:string[];
 }
 export class CompletionReviewDto extends FinanceOperationDto {
- @IsIn(['approve','dispute']) decision!:'approve'|'dispute';
+ @IsIn(['approve','decline','dispute']) decision!:'approve'|'decline'|'dispute';
  @IsString() @Length(10,2000) assessment!:string;
  @IsOptional() @IsInt() @Min(1) @Max(10) rating?:number;
+ @ValidateIf((_input,value)=>value!==undefined) @IsInt() @Min(1) @Max(2147483647) expectedRevision?:number;
+ @ValidateIf((_input,value)=>value!==undefined) @IsBoolean() tutorOnTime?:boolean;
+ @ValidateIf((_input,value)=>value!==undefined) @IsBoolean() tutorTaughtFullDuration?:boolean;
+ @ValidateIf(input=>input.decision==='dispute'||input.evidenceIds!==undefined)
+ @IsOptional() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4',{each:true}) evidenceIds?:string[];
 }
 export class AttendanceCaptureIntentDto extends FinanceOperationDto {
  @IsIn(['check_in','check_out']) eventType!:'check_in'|'check_out';
@@ -26,10 +31,33 @@ export class AttendanceGpsDto extends LessonAttendanceDto {
 export class AttendanceEvidenceQueryDto {
  @IsOptional() @IsIn(['original','watermark']) variant:'original'|'watermark'='watermark';
 }
-export class DisputeEvidenceDto extends FinanceOperationDto { @IsUUID('4') evidenceId!:string; }
-export class CreateLessonDisputeDto extends FinanceOperationDto { @IsString() @Length(10,2000) reason!:string; }
-export class DisputeResolveDto extends FinanceOperationDto {
- @IsIn(['release','refund']) outcome!:'release'|'refund';
- @IsString() @Length(10,2000) reason!:string;
+export class DisputeEvidenceDto extends FinanceOperationDto {
+ @ValidateIf(input=>input.action===undefined||input.evidenceId!==undefined) @IsUUID('4') evidenceId?:string;
+ @ValidateIf((_input,value)=>value!==undefined) @IsIn(['respond','reconsider']) action?:'respond'|'reconsider';
+ @ValidateIf(input=>input.action!==undefined||input.expectedRevision!==undefined)
+ @IsInt() @Min(1) @Max(2147483647) expectedRevision?:number;
+ @ValidateIf(input=>input.action!==undefined||input.reason!==undefined) @IsString() @Length(10,2000) reason?:string;
+ @ValidateIf((_input,value)=>value!==undefined)
+ @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4',{each:true}) evidenceIds?:string[];
 }
-export class DisputesQueryDto extends PageQueryDto { @IsOptional() @IsIn(['open','release','refund']) status?:string; }
+export class CreateLessonDisputeDto extends FinanceOperationDto {
+ @IsString() @Length(10,2000) reason!:string;
+ @ValidateIf((_input,value)=>value!==undefined) @IsInt() @Min(1) @Max(2147483647) expectedRevision?:number;
+ @ValidateIf((_input,value)=>value!==undefined)
+ @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4',{each:true}) evidenceIds?:string[];
+}
+export class DisputeResolveDto extends FinanceOperationDto {
+ @ValidateIf(input=>!input.action||['initial','final'].includes(input.action)||input.outcome!==undefined)
+ @IsIn(['release','refund','verified_absence','not_verified','force_majeure','verified','rejected','termination_exempt','termination_chargeable'])
+ outcome?:'release'|'refund'|'verified_absence'|'not_verified'|'force_majeure'|'verified'|'rejected'|'termination_exempt'|'termination_chargeable';
+ @ValidateIf(input=>input.action!=='assign'||input.reason!==undefined) @IsString() @Length(10,2000) reason?:string;
+ @ValidateIf((_input,value)=>value!==undefined) @IsIn(['assign','initial','review_reconsideration','final'])
+ action?:'assign'|'initial'|'review_reconsideration'|'final';
+ @ValidateIf(input=>input.action!==undefined||input.expectedRevision!==undefined)
+ @IsInt() @Min(1) @Max(2147483647) expectedRevision?:number;
+ @ValidateIf(input=>input.action==='review_reconsideration'||input.submissionId!==undefined) @IsUUID() submissionId?:string;
+ @ValidateIf(input=>input.action==='review_reconsideration'||input.accepted!==undefined) @IsBoolean() accepted?:boolean;
+ @ValidateIf((_input,value)=>value!==undefined)
+ @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4',{each:true}) evidenceIds?:string[];
+}
+export class DisputesQueryDto extends PageQueryDto { @IsOptional() @IsIn(['open','release','refund','resolved']) status?:string; }

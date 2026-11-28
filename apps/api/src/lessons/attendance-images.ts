@@ -18,6 +18,7 @@ export interface AttendanceStamp {
   lessonId: string;
   eventType: 'check_in' | 'check_out';
   recordedAt: string;
+  gpsRequired?: boolean;
   latitude: number | null;
   longitude: number | null;
   accuracyM: number | null;
@@ -67,8 +68,10 @@ export function attendanceWatermarkLines(stamp: AttendanceStamp) {
   return [
     `TUTORNEARME · ${stamp.eventType === 'check_in' ? 'CHECK-IN' : 'CHECK-OUT'}`,
     `${part('day')}/${part('month')}/${part('year')} · ${part('hour')}:${part('minute')}:${part('second')}`,
-    `Khoảng cách: ${numeric(stamp.distanceM, 2)} m · Sai số GPS: ${numeric(stamp.accuracyM, 2)} m`,
-    `GPS: ${numeric(stamp.latitude, 6)}, ${numeric(stamp.longitude, 6)}`,
+    ...(stamp.gpsRequired === false ? ['Buổi học trực tuyến'] : [
+      `Khoảng cách: ${numeric(stamp.distanceM, 2)} m · Sai số GPS: ${numeric(stamp.accuracyM, 2)} m`,
+      `GPS: ${numeric(stamp.latitude, 6)}, ${numeric(stamp.longitude, 6)}`,
+    ]),
     `Lesson ID: ${stamp.lessonId.slice(0, 8)}`,
   ];
 }

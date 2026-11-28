@@ -3,16 +3,21 @@ import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
 import { PaymentsService } from './payments.service.js';
 
-function fixture(environment='test',authUrl='https://gxplhjprdiomwdrmjwge.supabase.co'){
+function fixture(environment='test',authUrl='https://gxplhjprdiomwdrmjwge.supabase.co',enableClassSettlement=false){
   const query=vi.fn().mockResolvedValue([{expired:1}]);
   const settlement=vi.fn().mockResolvedValue([{finalized:0}]);
-  const dispatch=(parts:TemplateStringsArray)=>parts.join('').includes('finalize_due_lesson_escrows')?settlement(parts):query(parts);
+  const marker=vi.fn().mockResolvedValue([{finalized:0}]);
+  const classSettlement=vi.fn().mockResolvedValue([]);
+  const dispatch=(parts:TemplateStringsArray,...parameters:unknown[])=>parts.join('').includes('try_settle_next_sandbox_class')
+    ?classSettlement(...parameters):parts.join('').includes('finalize_due_lesson_escrows')
+      ?settlement(parts):parts.join('').includes('finalize_due_class_closeout_marker')?marker(parts):query(parts);
   const prisma={$transaction:vi.fn(async(work:(tx:{$queryRaw:typeof dispatch})=>Promise<unknown>)=>work({$queryRaw:dispatch}))};
   const service=new PaymentsService(prisma as never,new ConfigService({NODE_ENV:environment,
     SUPABASE_URL:authUrl,
     DATABASE_URL:'postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1.pooler.supabase.com/postgres',
+    PAYMENTS_SANDBOX_CLASS_SETTLEMENT:enableClassSettlement?'on':'off',
     CSRF_HMAC_KEY:Buffer.alloc(32).toString('base64url')}));
-  return {service,query,settlement,prisma};
+  return {service,query,settlement,marker,classSettlement,prisma};
 }
 afterEach(()=>{vi.restoreAllMocks();vi.useRealTimers();});
 describe('Autonomous pending tuition expiry worker (transaction mocks)',()=>{
@@ -22,6 +27,7 @@ describe('Autonomous pending tuition expiry worker (transaction mocks)',()=>{
     await vi.advanceTimersByTimeAsync(60000);
     expect(h.query).toHaveBeenCalledOnce();
     expect(h.settlement).toHaveBeenCalledOnce();
+    expect(h.marker).toHaveBeenCalledOnce();
     expect(h.query.mock.calls[0][0].join('')).toContain('expire_request_tuitions(100)');
     h.service.onModuleDestroy();await vi.advanceTimersByTimeAsync(60000);
     expect(h.query).toHaveBeenCalledOnce();
@@ -43,5 +49,27 @@ describe('Autonomous pending tuition expiry worker (transaction mocks)',()=>{
     h.service.onModuleInit();await vi.advanceTimersByTimeAsync(120000);
     expect(h.query).toHaveBeenCalledOnce();finish();await vi.advanceTimersByTimeAsync(60000);
     expect(h.query).toHaveBeenCalledTimes(2);h.service.onModuleDestroy();
+  });
+  it('retries marker failures independently of legacy settlement',async()=>{
+    vi.useFakeTimers();const log=vi.spyOn(Logger.prototype,'error').mockImplementation(()=>{});
+    const h=fixture();h.marker.mockRejectedValueOnce(new Error('private database detail'));
+    h.service.onModuleInit();await vi.advanceTimersByTimeAsync(120000);h.service.onModuleDestroy();
+    expect(h.marker).toHaveBeenCalledTimes(2);expect(h.settlement).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(log.mock.calls)).not.toContain('private database detail');
+  });
+  it('scans across held classes only when the designated staging worker is opted in',async()=>{
+    vi.useFakeTimers();
+    const disabled=fixture();
+    const enabled=fixture('test','https://gxplhjprdiomwdrmjwge.supabase.co',true);
+    const production=fixture('production','https://gxplhjprdiomwdrmjwge.supabase.co',true);
+    enabled.classSettlement.mockResolvedValueOnce([{request_id:'first'}]).mockResolvedValueOnce([{request_id:'second'}]);
+    for(const h of [disabled,enabled,production]) h.service.onModuleInit();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(disabled.classSettlement).not.toHaveBeenCalled();
+    expect(production.classSettlement).not.toHaveBeenCalled();
+    expect(enabled.classSettlement.mock.calls).toEqual([[null],['first'],['second']]);
+    for(const h of [disabled,enabled,production]) await h.service.onModuleDestroy();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(enabled.classSettlement).toHaveBeenCalledTimes(3);
   });
 });

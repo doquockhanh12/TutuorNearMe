@@ -11,6 +11,23 @@ import { addAuthV5Contracts } from './openapi-auth-v5.mjs';
 
 const attendanceOnly=process.argv.includes('--attendance-only');
 const authOnly=process.argv.includes('--auth-only');
+const checkClassLifecycle=process.argv.includes('--check-class-lifecycle');
+const classLifecycleOperations=new Set([
+  'ClassesController_createRenewal','ClassesController_listRenewals','ClassesController_readRenewal','ClassesController_acceptRenewal',
+  'RolePoliciesController_current','RolePoliciesController_accept','LearnersController_getOwnProfile','LearnersController_updateOwnProfile',
+  'AdminFinanceController_classReconciliation','WalletController_getWallet','WalletController_earnings',
+  'ClassTerminationController_read','ClassTerminationController_request','ClassTerminationController_respond',
+  'ClassTerminationController_confirm','ClassTerminationAuditController_audit',
+  'AdminRecordsController_classPostModerationQueue','AdminRecordsController_classPostModeration',
+  'AdminRecordsController_decideClassPostModeration',
+  'CatalogController_getSchools','AdminSchoolCatalogController_list','AdminSchoolCatalogController_create',
+  'AdminSchoolCatalogController_update','AdminSchoolCatalogController_archive','LessonsController_updateMeetingUrl',
+  'AbsenceNoticesController_list','AbsenceNoticesController_report','AbsenceNoticesController_respond','AbsenceNoticesController_withdraw',
+  'ClassAbsenceAdjudicationController_decide','LessonMaterialsController_list','LessonMaterialsController_upload',
+  'LessonMaterialsController_download',
+  'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
+  'AppealsController_acceptDecision',
+]);
 const dist=new URL('../dist/',import.meta.url);
 const models=[];
 for(const file of readdirSync(dist,{recursive:true}).filter(file=>file.endsWith('dto.js')||file.endsWith('read-api.js'))) {
@@ -32,6 +49,11 @@ try {
     .addApiKey({type:'apiKey',in:'header',name:'X-Provider-Signature'},'providerSignature')
     .addApiKey({type:'apiKey',in:'header',name:'X-CSRF-Token'},'csrfToken').build();
   const document=SwaggerModule.createDocument(app,config,{extraModels:models});
+  if(checkClassLifecycle){
+    document.paths=Object.fromEntries(Object.entries(document.paths).map(([path,item])=>[
+      path,Object.fromEntries(Object.entries(item).filter(([,operation])=>classLifecycleOperations.has(operation.operationId))),
+    ]).filter(([,item])=>Object.keys(item).length));
+  }
   if(attendanceOnly||authOnly){
     const controllers=new Set(authOnly?['AuthController','AuthLifecycleController','SupabaseSmsHookController']:['CompletionController','AttendanceAppealsController','AttendanceDecisionsController']);
     document.paths=Object.fromEntries(Object.entries(document.paths).map(([path,item])=>[path,Object.fromEntries(Object.entries(item).filter(([,operation])=>controllers.has(operation.operationId?.split('_')[0]))) ]).filter(([,item])=>Object.keys(item).length));
@@ -113,6 +135,10 @@ try {
     document.components.schemas.LearnerFundingConsentDto.properties.paymentConsent={type:'boolean',enum:[true]};
   addAuthV5Contracts(document);
   addResponseContracts(document);
+  if(checkClassLifecycle){
+    if(operations!==classLifecycleOperations.size)throw new Error('Class lifecycle contract selection is incomplete');
+    console.log(`Verified ${operations} class lifecycle OpenAPI operations`);
+  } else {
   if(attendanceOnly||authOnly){
     const used=new Set();
     const visit=value=>{if(!value||typeof value!=='object')return;for(const [key,item] of Object.entries(value)){if(key==='$ref'&&typeof item==='string'&&item.startsWith('#/components/schemas/')){const name=item.split('/').at(-1);if(!used.has(name)){used.add(name);visit(document.components.schemas[name]);}}else visit(item);}};
@@ -129,4 +155,5 @@ try {
   if(!attendanceOnly&&!authOnly)writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
     `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
   console.log(`OpenAPI exported: ${operations} operations, ${Object.keys(document.components.schemas).length} schemas; ${fileURLToPath(output)}`);
+  }
 } finally {await app.close();}

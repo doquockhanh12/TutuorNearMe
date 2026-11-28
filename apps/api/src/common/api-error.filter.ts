@@ -1,9 +1,10 @@
-import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
+import { Catch, ConflictException, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { STATUS_CODES } from 'node:http';
 import type { Response } from 'express';
 import { databaseErrorCode } from './database-error.js';
 import { isUUID } from 'class-validator';
+import { PayoutRemainderConsentRequired } from '../payments/payout-remainder.js';
 
 const codes: Record<number, string> = {400:'INVALID_INPUT',401:'UNAUTHENTICATED',403:'FORBIDDEN',404:'NOT_FOUND',
   409:'CONFLICT',413:'PAYLOAD_TOO_LARGE',422:'EVIDENCE_INVALID',429:'RATE_LIMITED',500:'INTERNAL_ERROR',502:'UPSTREAM_UNAVAILABLE',503:'SERVICE_UNAVAILABLE'};
@@ -29,8 +30,13 @@ export class ApiErrorFilter implements ExceptionFilter {
     const dbCode=databaseErrorCode(exception);
     const conflict = typeof dbCode === 'string' && ['23505','23P01','40001','40P01','P2002','P2034'].includes(dbCode);
     const parserStatus = 'type' in raw && raw.type==='entity.parse.failed' ? 400 : 'type' in raw && raw.type==='entity.too.large' ? 413 : undefined;
-    const status = exception instanceof HttpException ? exception.getStatus() : parserStatus ?? (conflict ? 409 : 500);
-    const value = exception instanceof HttpException ? exception.getResponse() : undefined;
+    const publicException = dbCode === 'TE004'
+      ? new ConflictException({ code: 'LEARNER_NEW_CLASSES_RESTRICTED', message: 'Learner cannot take this new class obligation' })
+      : dbCode === 'TE005'
+        ? new ConflictException({ code: 'SCHOOL_CONFLICT', message: 'TutorNearMe school conflict policy prevents matching. Reference: Clause 2, Article 4, VBHN 04/VBHN-BGDĐT, https://chinhphu.vn/?classid=2629&docid=217950&pageid=27160' })
+        : exception;
+    const status = publicException instanceof HttpException ? publicException.getStatus() : parserStatus ?? (conflict ? 409 : 500);
+    const value = publicException instanceof HttpException ? publicException.getResponse() : undefined;
     const payload = value && typeof value === 'object' ? value : {};
     let message = status >= 500 ? 'Service temporarily unavailable' : conflict ? 'Resource changed; reload before retrying' : typeof value === 'string' ? value
       : 'message' in payload && (typeof payload.message === 'string'
@@ -38,7 +44,7 @@ export class ApiErrorFilter implements ExceptionFilter {
     const suppliedCode = 'code' in payload && typeof payload.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(payload.code)
       ? payload.code : undefined;
     // Only known, intentionally public 5xx classifications may override the generic status code.
-    const safeServerCodes = ['AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING',
+    const safeServerCodes = ['FRACTIONAL_PAYOUT_UNAVAILABLE', 'AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING',
       'VIDEO_PROCESSING_PENDING', 'VIDEO_PROCESSING_FAILED', 'VIDEO_PLAYBACK_CAPACITY',
       'KYC_PROVIDER_TIMEOUT','KYC_PROVIDER_NETWORK_ERROR','KYC_PROVIDER_HTTP_ERROR','KYC_PROVIDER_SCHEMA_INVALID',
       'KYC_PROVIDER_NOT_CONFIGURED','KYC_PROVIDER_URL_INVALID','KYC_PROVIDER_PATH_INVALID','KYC_PROVIDER_RESPONSE_TOO_LARGE',
@@ -78,6 +84,10 @@ export class ApiErrorFilter implements ExceptionFilter {
       diagnostics: diagnostics(exception), passwordUpdate, sessionCleanup,
       upstreamStatus: 'upstreamStatus' in payload && Number.isInteger(payload.upstreamStatus) ? payload.upstreamStatus : undefined }));
     response.status(status).json({statusCode:status, error:STATUS_CODES[status] ?? 'Request failed', message, code, requestId,
+      ...(exception instanceof PayoutRemainderConsentRequired ? {
+        requestedVnd: exception.quote.requestedVnd, wholeVnd: exception.quote.wholeVnd,
+        remainderVnd: exception.quote.remainderVnd, currency: exception.quote.currency,
+      } : {}),
       ...(localRevocation ? {localRevocation} : {}),...(upstreamRevocation ? {upstreamRevocation} : {}),
       ...(passwordUpdate ? {passwordUpdate} : {}), ...(sessionCleanup ? {sessionCleanup} : {}),
       ...(operationErrorCode ? {operationErrorCode} : {}), ...(retryable !== undefined ? {retryable} : {})});

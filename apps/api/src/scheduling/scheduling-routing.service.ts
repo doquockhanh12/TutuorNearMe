@@ -40,12 +40,13 @@ export class SchedulingRoutingService {
           const p = { lat: row.latitude, lng: row.longitude }; return validPoint(p) ? p : null;
         };
         const from = point(locations.find(row => row.id === error.from));
-        if (!from || !this.here.isConfigured()) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Trusted routing coordinates/provider are unavailable');
-        const destinations = locations.filter(row => row.id !== error.from);
-        if (destinations.length > 50) throw new SchedulingError('SCHEDULING_RESOURCE_LIMIT', 'Too many physical locations in one routing group');
-        const seconds = await this.here.timedMatrix(from, destinations.map(point), error.departure, mode as RoutingTransport);
-        destinations.forEach((row, i) => { const total = seconds[i] === null ? NaN : seconds[i]! + Number(rawBuffer); if (Number.isSafeInteger(seconds[i]) && seconds[i]! >= 0 && Number.isSafeInteger(total)) cache.set(key(error.from, row.id, error.departure), total); });
-        if (!cache.has(key(error.from, error.to, error.departure))) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Provider did not verify a required route');
+        const to = point(locations.find(row => row.id === error.to));
+        if (!from || !to || !this.here.isConfigured()) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Trusted routing coordinates/provider are unavailable');
+        const [seconds] = await this.here.timedMatrix(from, [to], error.departure, mode as RoutingTransport);
+        if (seconds == null || !Number.isSafeInteger(seconds) || seconds < 0 || !Number.isSafeInteger(seconds + Number(rawBuffer))) {
+          throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Provider did not verify a required route');
+        }
+        cache.set(key(error.from, error.to, error.departure), seconds + Number(rawBuffer));
       }
     }
   }

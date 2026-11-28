@@ -83,8 +83,11 @@ const application=row('class_applications','id,class_post_id,tutor_id,offering_i
 const request=row('tutoring_requests','id,learner_id,tutor_id,discipline_id,offering_id,goal,source_type,fee_per_session_minor,currency,status,created_at,updated_at,accepted_at,rejected_at,cancelled_at',{
   disciplines:name,users:display,tutor_profiles:object({users_tutor_profiles_user_idTousers:display}),
   request_schedule_slots:array(row('request_schedule_slots','id,starts_at,ends_at,status')),request_subjects:subjects,request_levels:levels,request_formats:formats});
-const requestFunding=object({requestId:uuid,fundingStatus:{type:'string',enum:['unfunded','reserved','bound','refunded','expired']},
-  amountMinor:decimal,currency:{type:'string',enum:['VND']},sessionCount:integer,expiresAt:nullable(date)});
+const requestFunding=object({requestId:uuid,fundingStatus:{type:'string',enum:['unfunded','reserved','bound','refunded','expired','cancelled','rejected','schedule_conflict']},
+  amountMinor:decimal,currency:{type:'string',enum:['VND']},sessionCount:integer,expiresAt:nullable(date),
+  consentStatus:nullable({type:'string',enum:['awaiting_tutor','approved']}),consentDeadline:nullable(date),
+  fundingRequestedAt:nullable(date),fundingDeadline:nullable(date)},
+['requestId','fundingStatus','amountMinor','currency','sessionCount','expiresAt']);
 request.properties.funding=requestFunding;
 request.required.push('funding');
 request.properties.completed=boolean;
@@ -128,7 +131,8 @@ const schemas={
   SchedulingReceipt:schedulingReceipt,OfferAcceptance:{oneOf:[schedulingReceipt,priced]},
   StateMutation:object({id:uuid,status:string}),EditedClass:row('class_posts','id,title,learning_goal,status,moderation_status'),
   Applications:page(application),Offerings:page(ownedOffering),Offering:object({...ownedOffering.properties,
-    tutor_offering_skill_levels:skillLevels,schedule:nullable(weeklySchedule)}),RequestTuitionFunding:requestFunding,
+    tutor_offering_skill_levels:skillLevels,schedule:nullable(weeklySchedule)}),
+  RequestTuitionFunding:object({...requestFunding.properties,scheduling:schedulingReceipt},[...requestFunding.required,'scheduling']),
   ConversationStarted:row('conversations','id,kind,class_post_id'),InvitationCreated:object({messageId:uuid,offerId:uuid,status:string,feePerSessionMinor:decimal,currency:string}),
   PrivateNotes:object({lessonId:uuid,privateNote:string,revision:decimal,updatedAt:nullable(date)}),
   PrivateNoteUpdated:object({lessonId:uuid,revision:decimal,updatedAt:date}),
@@ -207,8 +211,11 @@ Object.assign(schemas,{
   ProviderAcknowledgement:object({received:boolean,duplicate:boolean,status:string,processing:string},['received','duplicate','status']),
   WalletTransaction:object({id:uuid,transaction_type:string,currency:string,amount_minor:decimal,posted_at:date}),
 });
+const exactVnd={type:'string',pattern:'^[0-9]+\\.[0-9]{2}$'};
 const tutorEarnings=object({currency:string,settledEarningsMinor:decimal,payoutPendingMinor:decimal,paidEarningsMinor:decimal,
-  withdrawableEarningsMinor:decimal,awaitingConfirmationMinor:decimal,disputedMinor:decimal,unattributedBalanceMinor:decimal,source:string,sandbox:boolean});
+  withdrawableEarningsMinor:decimal,awaitingConfirmationMinor:decimal,disputedMinor:decimal,unattributedBalanceMinor:decimal,source:string,sandbox:boolean,
+  classSettlements:object({currency:string,settledTeachingIncomeExact:exactVnd,settledCompensationExact:exactVnd,
+    payoutPendingExact:exactVnd,paidExact:exactVnd,payoutEligibleExact:exactVnd,payoutStatus:string,sandbox:boolean})});
 const completionEvidence=object({id:uuid,status:string,sha256:nullable(string),size_bytes:nullable(integer),mime_type:nullable(string),uploaded_at:nullable(date),purpose:string});
 const assessment=object({decision:string,assessment:string,rating:nullable({...rating,type:'integer'}),created_at:date});
 const dispute=object({id:uuid,lesson_id:uuid,status:string,reason:string,created_at:date});
@@ -261,11 +268,12 @@ Object.assign(schemas,{
    totalLessons:integer,earlyLessons:integer,lateLessons:integer,materialsPoints:integer,materialsMaxPoints:integer,
    averageRating:nullable(rating),ratedLessons:integer,ratingSource:{type:'string',enum:['approved_lesson_reviews']},
    friendlyBadge:boolean,orderlyBadge:boolean,dedicatedBadge:boolean,finalLateWarning:boolean,verifiedNoShowLessons:integer,
-   evaluationComplete:{type:'boolean',enum:[false]},rankEligible:{type:'boolean',nullable:true,enum:[null]},newClassAllowed:boolean,
+   evaluationComplete:boolean,assessmentStatus:{type:'string',enum:['pending_financial_closeout','pending_class_maturity','ready_for_admin','finalized']},
+   rankEligible:{type:'boolean',nullable:true,enum:[null]},newClassAllowed:boolean,
    noShowPenaltyTotalRateBps:{type:'integer',enum:[0,1000,5000]},noShowPenaltyNumeratorMinor:decimal,
    noShowPenaltyBaseMinor:decimal,noShowPenaltyBasis:{type:'string',enum:['posted_tutor_earnings']},
    noShowPenaltyBeneficiaryUserId:uuid,noShowPenaltyExactAmountMinor:nullable(decimal),
-   rankPolicy:object({contractWeeks:{type:'integer',enum:[4]},allCoursesRequireAllBadges:{type:'boolean',enum:[true]},
+   rankPolicy:object({contractWeeks:{type:'integer',enum:[4]},allCoursesRequireAllBadges:{type:'boolean',enum:[true]},permitsNeutralFriendlyRating:{type:'boolean',enum:[true]},
      failureWithProgress:{type:'string',enum:['reset_progress']},failureWithoutProgress:{type:'string',enum:['demote_one_tier']}}),
    annualRewardPolicy:object({incomePeriod:{type:'string',enum:['qualified_48_teaching_weeks']},qualifyingWeeks:{type:'integer',enum:[48]},
      wholeCoursesOnly:{type:'boolean',enum:[true]},rateBps:{type:'integer',enum:[2000]},
@@ -283,6 +291,123 @@ const routeEstimate={distanceKm:nullable({type:'number',minimum:0}),travelMinute
 Object.assign(schemas.TutorDiscovery.properties.data.items.properties,routeEstimate);
 Object.assign(classListing.properties,routeEstimate);
 for(const schema of [schemas.LearnerProfile,schemas.TutorProfileUpdate])schema.properties.geocodingStatus={type:'string',enum:['resolved','unresolved']};
+const learnerStudentProfile=object({fullName:string,ageCategory:{type:'string',enum:['adult','minor']},
+  schoolAttendance:{type:'string',enum:['enrolled','not_enrolled']},educationLevelId:nullable(uuid),educationLevelName:nullable(string),
+  schoolId:nullable(uuid),schoolName:nullable(string),schoolStatus:nullable(string),schoolCatalogRevision:nullable(integer),
+  authorizedToEnroll:boolean,voluntaryParticipation:boolean,guardianConsent:nullable(boolean),revision:integer});
+schemas.LearnerProfile.properties.studentProfile=nullable(learnerStudentProfile);
+schemas.LearnerProfile.required.push('studentProfile');
+const policyKind={type:'string',enum:['terms_and_policy','role_commitment']};
+const contentHash={type:'string',pattern:'^[a-f0-9]{64}$'};
+schemas.CurrentRolePolicies=object({role:{type:'string',enum:['learner','tutor']},hasAllRequiredDocuments:boolean,
+  documents:array(object({kind:policyKind,version:string,content:string,contentHash,officialSourceRefs:array(string),
+    effectiveAt:date,acceptedAt:nullable(date)}))});
+schemas.AcceptedRolePolicy=object({acceptanceId:uuid,kind:policyKind,version:string,contentHash,acceptedAt:date});
+schemas.AcceptRolePolicyDto=object({operationId:uuid,kind:policyKind,version:string,contentHash,accepted:{type:'boolean',enum:[true]}});
+schemas.AdminClassReconciliation=page(object({request_id:uuid,failure_count:integer,updated_at:date}));
+const renewalRole={type:'string',enum:['learner','tutor']};
+const renewalProposal=object({proposalId:uuid,originalRequestId:uuid,
+  terms:object({format:{type:'string',enum:['online','in_person']},feePerSessionMinor:decimal,addressId:uuid,
+    sessions:array(object({startsAt:date,endsAt:date}))},['format','feePerSessionMinor','sessions']),
+  originalTerms:object({sourceType:string,classPostId:nullable(uuid),classApplicationId:nullable(uuid),
+    commercialOfferId:nullable(uuid),offeringId:nullable(uuid),disciplineId:nullable(uuid),goal:nullable(string),
+    feePerSessionMinor:decimal,currency:string,originalCycleEnd:date,educationLevelIds:array(uuid),skillLevelIds:array(uuid)}),
+  notifiedAt:date,consentDeadline:date,acceptedAt:nullable(date),addressConfirmed:nullable(boolean),
+  proposerRole:renewalRole,responderRole:renewalRole,status:{type:'string',enum:['pending','expired','counterparty_consented']},
+  requestId:nullable(uuid),fundingDeadline:nullable(date),
+  fundingStatus:{type:'string',enum:['unavailable','unfunded','reserved','bound','refunded','expired','cancelled','rejected','schedule_conflict']},
+  classCreated:{type:'boolean'}});
+schemas.RenewalProposal=renewalProposal;
+schemas.RenewalProposals=array(renewalProposal);
+const terminationEvidenceRefs={...array(uuid),uniqueItems:true,maxItems:10};
+const terminationRevision={...integer,minimum:1,maximum:3};
+const terminationDecision=object({id:uuid,requestedRole:renewalRole,reason:string,evidenceRefs:terminationEvidenceRefs,
+  requestedAt:date,responseDeadlineAt:date,voluntaryCutoffAt:date,respondedAt:nullable(date),agreed:nullable(boolean),
+  terminationEffectiveAt:nullable(date),revision:terminationRevision,
+  status:{type:'string',enum:['effective','expired','awaiting_confirmation','awaiting_response']}});
+schemas.ClassTermination=object({requestId:uuid,termination:nullable(terminationDecision)});
+schemas.ClassTerminationAudit=object({requestId:uuid,terminationId:uuid,auditedAt:date,exempt:boolean,reason:string,
+  evidenceIds:terminationEvidenceRefs});
+schemas.RequestTerminationDto=object({operationId:uuid,reason:{...string,minLength:1,maxLength:2000},
+  evidenceRefs:terminationEvidenceRefs},['operationId','reason']);
+schemas.ConfirmTerminationDto=object({operationId:uuid,expectedRevision:terminationRevision});
+schemas.RespondTerminationDto=object({operationId:uuid,expectedRevision:terminationRevision,agreed:boolean});
+schemas.AuditTerminationDto=object({operationId:uuid,exempt:boolean,reason:{...string,minLength:10,maxLength:2000},
+  evidenceIds:terminationEvidenceRefs},['operationId','exempt','reason']);
+const classPostModerationRevision={...string,pattern:'^[0-9]{1,20}$'};
+const classPostModeration=object({id:uuid,title:string,learning_goal:string,format:string,discipline_id:uuid,status:string,
+  moderation_status:{type:'string',enum:['pending','approved','rejected']},revision:classPostModerationRevision,
+  queued_at:nullable(date),review_due_at:nullable(date),overdue:boolean,moderated_by:nullable(uuid),
+  moderated_at:nullable(date),moderation_note:nullable(string)});
+schemas.ClassPostModeration=classPostModeration;
+schemas.ClassPostModerationQueue=page(classPostModeration);
+schemas.ClassPostModerationDecisionDto=object({operationId:uuid,action:{type:'string',enum:['approve','reject','flag']},
+  expectedRevision:classPostModerationRevision,reason:{...string,minLength:10,maxLength:500}});
+const schoolLevel={type:'string',enum:['PRIMARY','LOWER_SECONDARY','UPPER_SECONDARY','UNIVERSITY','COLLEGE']};
+const schoolEditable={schoolCode:nullable({...string,minLength:1,maxLength:80}),schoolName:{...string,minLength:1,maxLength:250},
+  schoolLevels:{...array(schoolLevel),minItems:1,maxItems:3,uniqueItems:true},schoolType:{type:'string',enum:['PUBLIC','PRIVATE']},
+  administrativeArea:{...string,minLength:1,maxLength:160}};
+const schoolRevision={...integer,minimum:1,maximum:2147483647};
+const schoolLeaf={schoolId:uuid,...schoolEditable,revision:schoolRevision};
+const schoolSource={...string,format:'uri',pattern:'^https://',maxLength:2048};
+const adminSchool={...schoolLeaf,status:{type:'string',enum:['active','archived']},sourceRef:schoolSource,
+  aliases:array(string),successorId:nullable(uuid)};
+const schoolGroups=array(object({id:schoolLevel,name:string,isSelectable:{...boolean,enum:[false]}}));
+schemas.SchoolCatalogPage=object({...page(object({...schoolLeaf,isSelectable:{...boolean,enum:[true]}})).properties,groups:schoolGroups});
+schemas.AdminSchoolCatalogEntry=object(adminSchool);
+schemas.AdminSchoolCatalogPage=object({...page(object({...adminSchool,isSelectable:boolean})).properties,groups:schoolGroups});
+const schoolChange={operationId:uuid,reason:{...string,minLength:10,maxLength:500}};
+const schoolCreate={...schoolChange,...schoolEditable,sourceRef:schoolSource};
+schemas.CreateSchoolCatalogDto=object(schoolCreate,Object.keys(schoolCreate).filter(key=>key!=='schoolCode'));
+schemas.EditSchoolCatalogDto=object({...schoolCreate,expectedRevision:schoolRevision},['operationId','reason','expectedRevision']);
+schemas.ArchiveSchoolCatalogDto=object({...schoolChange,expectedRevision:schoolRevision,successorId:uuid,sourceRef:schoolSource},
+  ['operationId','reason','expectedRevision']);
+schemas.UpdatedLessonMeetingUrl=object({lessonId:uuid,updatedAt:date});
+schemas.UpdateLessonMeetingUrlDto=object({operationId:uuid,meetingUrl:{...string,format:'uri',pattern:'^https?://',maxLength:2048}});
+const absenceRevision={...integer,minimum:1,maximum:2147483647};
+const absenceReasonCode={...string,pattern:'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$'};
+const absenceEvidence={...array(uuid),maxItems:10,uniqueItems:true};
+const absenceNotice=object({noticeId:uuid,actorRole:renewalRole,serverReportedAt:date,isTimely:boolean,reasonCode:absenceReasonCode,
+  note:nullable(string),evidenceRefs:absenceEvidence,revision:absenceRevision,status:{type:'string',enum:['reported','withdrawn']},
+  response:nullable(object({agreed:boolean,respondedAt:date})),withdrawnAt:nullable(date)});
+const absenceNotices={lessonId:uuid,lessonStatus:string,cancellationStatus:{type:'string',enum:['none','pending','cancelled']},
+  notices:array(absenceNotice)};
+schemas.LessonAbsenceNotices=object(absenceNotices);
+schemas.WithdrawnLessonAbsenceNotice=object({...absenceNotices,withdrawal:object({noticeId:uuid,
+  restorationStatus:{type:'string',enum:['not_restored','not_required']},scheduleRestored:{...boolean,enum:[false]},
+  quota:object({windowOpenedAt:date,windowEndsAt:date,timezone:string,withdrawals:integer})})});
+schemas.ReportAbsenceDto=object({operationId:uuid,reasonCode:absenceReasonCode,note:{...string,maxLength:2000},evidenceRefs:absenceEvidence},
+  ['operationId','reasonCode']);
+const reviseAbsenceNotice={operationId:uuid,expectedRevision:absenceRevision};
+schemas.ReviseAbsenceNoticeDto=object(reviseAbsenceNotice);
+schemas.RespondToAbsenceDto=object({...reviseAbsenceNotice,agreed:boolean});
+const absenceDecision={type:'string',enum:['verified_absence','not_verified','force_majeure']};
+schemas.ClassAbsenceResolution=object({lessonId:uuid,resolutionId:uuid,subjectRole:renewalRole,decision:absenceDecision,
+  revision:absenceRevision,decidedAt:date});
+schemas.DecideClassAbsenceDto=object({operationId:uuid,subjectRole:renewalRole,decision:absenceDecision,
+  expectedRevision:{...integer,minimum:0,maximum:999999999},reason:{...string,minLength:10,maxLength:2000},
+  evidenceIds:{...absenceEvidence,minItems:1}});
+const lessonMaterialKind={type:'string',enum:['lesson_material','homework','reference']};
+const binaryFile={type:'string',format:'binary'};
+const lessonMaterial=object({id:uuid,kind:lessonMaterialKind,originalName:string,sizeBytes:integer,readyAt:nullable(date),
+  deadlineAt:nullable(date),onTime:nullable(boolean)});
+schemas.LessonMaterial=lessonMaterial;
+schemas.LessonMaterials=object({items:array(lessonMaterial)});
+schemas.UploadLessonMaterialDto=object({operationId:uuid,kind:lessonMaterialKind,originalName:{...string,minLength:1,maxLength:255},file:binaryFile});
+schemas.AcceptAppealDecisionDto=object({operationId:uuid,decisionId:uuid});
+schemas.AcceptedAppealDecision=object({caseId:uuid,finalizedAt:nullable(date),decisionAcceptance:object({decisionId:uuid,
+  acceptedRoles:array(renewalRole),canAccept:boolean,finalizedByAgreement:boolean})});
+const classLifecycleRequests=new Map([
+  ['AppealsController_acceptDecision','AcceptAppealDecisionDto'],
+  ['ClassTerminationController_request','RequestTerminationDto'],['ClassTerminationController_confirm','ConfirmTerminationDto'],
+  ['ClassTerminationController_respond','RespondTerminationDto'],['ClassTerminationAuditController_audit','AuditTerminationDto'],
+  ['AdminRecordsController_decideClassPostModeration','ClassPostModerationDecisionDto'],
+  ['AdminSchoolCatalogController_create','CreateSchoolCatalogDto'],['AdminSchoolCatalogController_update','EditSchoolCatalogDto'],
+  ['AdminSchoolCatalogController_archive','ArchiveSchoolCatalogDto'],['LessonsController_updateMeetingUrl','UpdateLessonMeetingUrlDto'],
+  ['AbsenceNoticesController_report','ReportAbsenceDto'],['AbsenceNoticesController_respond','RespondToAbsenceDto'],
+  ['AbsenceNoticesController_withdraw','ReviseAbsenceNoticeDto'],['ClassAbsenceAdjudicationController_decide','DecideClassAbsenceDto'],
+  ['LessonMaterialsController_upload','UploadLessonMaterialDto'],
+]);
 const groups={
   TutorCredentials:['TutorDocumentsController_list'],
   TutorCredentialIntent:['TutorDocumentsController_createUploadIntent'],
@@ -303,6 +428,7 @@ const groups={
   TutorClassEvaluation:['TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate'],
   EligibleAppealIssues:['AppealsController_eligibleIssues'],Appeals:['AppealsController_list'],Appeal:['AppealsController_detail'],
   CreatedAppeal:['AppealsController_create'],CreatedAppealResponse:['AppealsController_respond'],
+  AcceptedAppealDecision:['AppealsController_acceptDecision'],
   LessonDisputes:['FinanceDisputesController_list'],TutorEarnings:['WalletController_earnings'],
   SandboxOperation:['PaymentsController_create','PaymentsController_detail','PaymentsController_process','PaymentsController_refund','PayoutRequestsController_create','PayoutRequestsController_cancel','WalletEscrowsController_hold','WalletEscrowsController_settle'],
   SandboxOperations:['PaymentsController_list','PayoutRequestsController_list','WalletEscrowsController_list'],
@@ -313,11 +439,13 @@ const groups={
   AdminIdentities:['AdminIdentityController_list'],AdminIdentity:['AdminIdentityController_detail'],AdminIdentityDecision:['AdminIdentityController_reject'],
   AdminReports:['AdminReportsController_list'],AdminReport:['AdminReportsController_detail'],
   AdminFinance:['AdminFinanceController_summary'],AdminTransactions:['AdminFinanceController_transactions'],AdminTransaction:['AdminFinanceController_transaction'],
+  AdminClassReconciliation:['AdminFinanceController_classReconciliation'],
   AdminEntries:['AdminFinanceController_entries'],AdminEscrows:['AdminFinanceController_escrows'],AdminPayouts:['AdminFinanceController_payouts'],
   AdminClasses:['AdminRecordsController_classes'],AdminReviews:['AdminRecordsController_reviews'],AdminAppeals:['AdminRecordsController_appeals'],
   SuperAdmins:['SuperAdminController_list'],CreatedAdmin:['SuperAdminController_create'],
   CsrfToken:['AuthController_getAnonymousCsrf','AuthController_getRegistrationCsrf','AuthController_getSessionCsrf'],
   AuthUser:['AuthController_getMe'],AuthSession:['AuthController_login','AuthController_refresh'],LogoutAll:['AuthController_logoutAll'],ForgotAccepted:['AuthLifecycleController_forgot'],
+  CurrentRolePolicies:['RolePoliciesController_current'],AcceptedRolePolicy:['RolePoliciesController_accept'],
   Registration:['ProvisioningController_registerLearner','ProvisioningController_registerTutor'],UserProfile:['UsersController_getProfile'],
   LearnerProfile:['LearnersController_getOwnProfile','LearnersController_updateOwnProfile'],TutorProfile:['TutorsController_getProfile'],TutorProfileUpdate:['TutorsController_updateOwnProfile'],
   SubjectCreated:['TutorsController_createOwnSubject'],Subject:['TutorsController_patchOwnSubject'],TutorAvailability:['TutorsController_getOwnAvailability','TutorsController_updateOwnAvailability'],
@@ -327,6 +455,18 @@ const groups={
   SchedulingReceipt:['ClassesController_acceptApplication','ClassesController_acceptRequest','ClassesController_schedulingStatus'],
   OfferAcceptance:['ClassesController_acceptOffer'],
   RequestTuitionFunding:['ClassesController_fundPendingRequest'],
+  RenewalProposal:['ClassesController_createRenewal','ClassesController_readRenewal','ClassesController_acceptRenewal'],
+  RenewalProposals:['ClassesController_listRenewals'],
+  ClassTermination:['ClassTerminationController_read','ClassTerminationController_request','ClassTerminationController_respond','ClassTerminationController_confirm'],
+  ClassTerminationAudit:['ClassTerminationAuditController_audit'],
+  ClassPostModeration:['AdminRecordsController_classPostModeration','AdminRecordsController_decideClassPostModeration'],
+  ClassPostModerationQueue:['AdminRecordsController_classPostModerationQueue'],
+  SchoolCatalogPage:['CatalogController_getSchools'],AdminSchoolCatalogPage:['AdminSchoolCatalogController_list'],
+  AdminSchoolCatalogEntry:['AdminSchoolCatalogController_create','AdminSchoolCatalogController_update','AdminSchoolCatalogController_archive'],
+  UpdatedLessonMeetingUrl:['LessonsController_updateMeetingUrl'],
+  LessonAbsenceNotices:['AbsenceNoticesController_list','AbsenceNoticesController_report','AbsenceNoticesController_respond'],
+  WithdrawnLessonAbsenceNotice:['AbsenceNoticesController_withdraw'],ClassAbsenceResolution:['ClassAbsenceAdjudicationController_decide'],
+  LessonMaterials:['LessonMaterialsController_list'],LessonMaterial:['LessonMaterialsController_upload'],
   StateMutation:['LearnerClassCancellationController_cancel','ClassManagementController_rejectApplication','ClassManagementController_withdrawApplication','ClassManagementController_archive','OfferingsController_publish','OfferingsController_patch','InvitationLifecycleController_reject','InvitationLifecycleController_cancel','AdminUsersController_updateUserStatus','AdminReportsController_decide','SuperAdminController_lock','SuperAdminController_unlock'],
   Offering:['OfferingsController_detail'],ConversationStarted:['MessagingController_start'],InvitationCreated:['MessagingController_invite'],
   PrivateNotes:['LessonsController_notes'],PrivateNoteUpdated:['LessonsController_updateNotes'],
@@ -346,12 +486,18 @@ const responseNames=new Map(Object.entries(groups).flatMap(([schema,operations])
 for(const item of [review,schemas.CreatedReview,schemas.AdminReviews.properties.data.items])item.properties.rating={...rating,type:'integer'};
 export function addResponseContracts(document) {
   Object.assign(document.components.schemas,schemas);
+  const missingContracts=new Set();
   const legacyCategory=document.components.schemas.TutorDocumentUploadIntentDto?.properties?.documentType;
   if(legacyCategory)Object.assign(legacyCategory,{deprecated:true,default:'certificate',description:'Compatibility input only. All accepted legacy categories are stored and returned as certificate (Chứng chỉ tutor). Omit this field in new clients.'});
   document.components.schemas.StartIdentityDto=object({operationId:uuid,restart:boolean},['operationId']);
   for(const item of Object.values(document.paths))for(const method of ['get','post','put','patch','delete']) {
     const operation=item[method];if(!operation)continue;
     const operationId=operation.operationId.replace(/\[\d+\]$/,'');
+    const classLifecycleRequest=classLifecycleRequests.get(operationId);
+    const requestContentType=operationId==='LessonMaterialsController_upload'?'multipart/form-data':'application/json';
+    if(classLifecycleRequest)operation.requestBody={required:true,content:{[requestContentType]:{
+      schema:{$ref:`#/components/schemas/${classLifecycleRequest}`},
+    }}};
     if(/^(?:IdentityController|AdminIdentityController)_/.test(operationId))
       operation.responses['422']={description:'Required server-verified evidence is invalid; never a score mismatch fallback',content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if(['AdminIdentityController_legacyRead','AdminIdentityController_legacyDecision','IdentityController_submitVerification'].includes(operationId)){
@@ -363,6 +509,11 @@ export function addResponseContracts(document) {
         content:{'image/png':{schema:{type:'string',format:'binary'}},'image/jpeg':{schema:{type:'string',format:'binary'}}}};
       continue;
     }
+    if(operationId==='LessonMaterialsController_download'){
+      operation.responses['200']={description:'Private file attachment for an authorized class participant',
+        content:{'application/octet-stream':{schema:binaryFile}}};
+      continue;
+    }
     if(/^EkycFaceGatewayController_/.test(operation.operationId)){
       for(const status of Object.keys(operation.responses))if(/^2\d\d$/.test(status))delete operation.responses[status];
       operation.description='BLOCKED: private Face SDK upload protocol lacks a verified pre-upload ownership contract. Returns 503 KYC_SDK_PROTOCOL_UNVERIFIED; no provider mutation is forwarded.';
@@ -372,9 +523,13 @@ export function addResponseContracts(document) {
       if(status==='204'){delete response.content;response.description='No response body';continue;}
       if(/^(?:Auth(?:Lifecycle)?Controller|SupabaseSmsHookController)_/.test(operationId)&&response.content?.['application/json']?.schema){response.description='Auth V5 source-contract response';continue;}
       const schema=responseNames.get(operationId);
-      if(!schema&&operation.operationId!=='AppController_getHello')throw new Error(`Missing success response contract ${operation.operationId}`);
+      if(!schema&&operation.operationId!=='AppController_getHello'){
+        missingContracts.add(operation.operationId);
+        continue;
+      }
       response.description='Successful source-contract response';
       response.content={[schema?'application/json':'text/html']:{schema:schema?{$ref:`#/components/schemas/${schema}`}:{type:'string'}}};
     }
   }
+  if(missingContracts.size)throw new Error(`Missing success response contracts: ${[...missingContracts].join(', ')}`);
 }

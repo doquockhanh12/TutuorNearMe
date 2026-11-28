@@ -14,7 +14,7 @@ export class RequestsQueryDto extends PageQueryDto {
   completion?: 'completed' | 'incomplete';
 
   @IsOptional()
-  @IsIn(['pending', 'accepted', 'rejected', 'cancelled', 'schedule_conflict'])
+  @IsIn(['pending', 'accepted', 'rejected', 'cancelled', 'schedule_conflict', 'expired'])
   status?: string;
 
   @IsIn(['created_at', 'updated_at'])

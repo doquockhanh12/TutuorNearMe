@@ -34,6 +34,11 @@ function harness() {
       if (sql.includes('FROM public.core_api_mutation_receipts')) return [];
       if (sql.includes('FROM public.users')) return [accounts[String(values[0])] ?? { identity_verification_status: 'verified', status: 'active', role: 'learner' }];
       if (sql.includes('tutor_new_class_allowed')) return [{ allowed: true }];
+      if (sql.includes('tutor_occupation_for_publication')) return [{ ready: true }];
+      if (sql.includes('accept_direct_request_consent')) return [{ result: {
+        id: String(values[0]), status: 'pending', consentStatus: 'approved', consentDeadline: '2030-10-14T10:00:00.000Z',
+        fundingRequestedAt: '2030-10-14T08:00:00.000Z', fundingDeadline: '2030-10-15T08:00:00.000Z',
+      } }];
       if (sql.includes('tnm_private.reserve_request_tuition(')) return [{ result: { requestId: String(values[0]), fundingStatus: 'reserved',
         amountMinor: '220000', currency: 'VND', sessionCount: 1, expiresAt: '2030-10-15T10:00:00.000Z' } }];
       if (sql.includes('class_post_schedule_public')) return [{ data: { timezone: 'UTC', weeklySlots: [{ id: 'class-proposal', weekday: 2, startsAt: '10:00', sessionMinutes: 45 }] } }];
@@ -50,7 +55,7 @@ function harness() {
     education_levels: { findMany: vi.fn().mockResolvedValue([{ id: 'grade' }]) },
     skill_levels: { findMany: vi.fn().mockResolvedValue([{ id: 'basic' }]) },
     tutor_offerings: { findFirst: vi.fn<() => Promise<typeof offering | null>>().mockResolvedValue(offering), create: vi.fn().mockResolvedValue({ id: 'new-offering', status: 'active' }), update: vi.fn().mockResolvedValue({ id: 'offering', status: 'archived' }) },
-    tutor_offering_formats: { findUnique: vi.fn().mockResolvedValue({ offering_id: offering.id }) },
+    tutor_offering_formats: { findUnique: vi.fn().mockResolvedValue({ offering_id: offering.id }), count: vi.fn().mockResolvedValue(1) },
     tutor_offering_education_levels: { findMany: vi.fn().mockResolvedValue([]) },
     tutor_offering_skill_levels: { findMany: vi.fn().mockResolvedValue([]) },
     class_post_skill_levels: { findMany: vi.fn().mockResolvedValue([]) },
@@ -107,6 +112,7 @@ describe('creator-owned class tuition', () => {
     expect(result.feePerSessionMinor).toBe('9007199254740993');
     expect(h.tx.tutor_offerings.create.mock.calls[0][0].data).toMatchObject({ tutor_id: tutor.id, fee_minor: null });
     expect(h.tx.$executeRaw.mock.calls.find(call => call[0].join('').includes('INSERT INTO public.class_listing_prices'))?.slice(1)).toEqual(['new-offering', 9007199254740993n]);
+    expect(h.tx.$executeRaw.mock.calls.find(call => call[0].join('').includes('tnm_private.set_offering_schedule'))?.slice(1)).toEqual(['new-offering', JSON.stringify(schedule)]);
     const participantReads = h.tx.$queryRaw.mock.calls.filter(call => /FROM public.users|FROM public.tutor_profiles/.test(call[0].join('')));
     expect(participantReads[0][0].join('')).toContain('FROM public.users');
     expect(participantReads[1][0].join('')).toContain('FROM public.tutor_profiles');
@@ -121,6 +127,7 @@ describe('creator-owned class tuition', () => {
     expect(h.tx.class_posts.create.mock.calls[0][0].data).toMatchObject({ learner_id: 'learner', budget_mode: 'fixed', budget_min_minor: 220000n,
       budget_max_minor: 220000n, allow_negotiation: false });
     expect(h.tx.$executeRaw.mock.calls.some(call => call[0].join('').includes('INSERT INTO public.class_listing_prices'))).toBe(false);
+    expect(h.tx.$executeRaw.mock.calls.find(call => call[0].join('').includes('tnm_private.set_class_post_schedule'))?.slice(1)).toEqual([post.id, JSON.stringify(schedule)]);
   });
   it('requires a concrete level for Learner posts and published offerings while allowing incomplete drafts', async () => {
     await expect(h.service.createClass('learner', { ...learnerInput, educationLevelIds: [] })).rejects.toThrow(BadRequestException);
@@ -128,6 +135,62 @@ describe('creator-owned class tuition', () => {
     expect(h.tx.class_posts.create).not.toHaveBeenCalled();
     expect(h.tx.tutor_offerings.create).not.toHaveBeenCalled();
     await expect(h.service.createOffering('owner', { ...tutorInput, status: 'draft', educationLevelIds: [] })).resolves.toMatchObject({ status: 'draft' });
+  });
+  it('requires a complete current occupation before creating an active Offering but keeps draft creation', async () => {
+    const query = h.tx.$queryRaw.getMockImplementation()!;
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('tutor_occupation_for_publication')
+      ? Promise.resolve([{ ready: false }]) : query(sql, ...values));
+    await expect(h.service.createOffering('owner', tutorInput)).rejects.toMatchObject({ response: { code: 'TUTOR_OCCUPATION_REQUIRED' } });
+    expect(h.tx.tutor_offerings.create).not.toHaveBeenCalled();
+    h.tx.$queryRaw.mockClear();
+    await expect(h.service.createOffering('owner', { ...tutorInput, status: 'draft' })).resolves.toMatchObject({ status: 'draft' });
+    expect(h.tx.$queryRaw.mock.calls.some(call => call[0].join('').includes('tutor_occupation_for_publication'))).toBe(false);
+  });
+  it('checks occupation at draft publish and preserves the existing active replay', async () => {
+    const query = h.tx.$queryRaw.getMockImplementation()!;
+    let status = 'draft';
+    let ready = false;
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => {
+      if (sql.join('').includes('FROM public.tutor_offerings')) return Promise.resolve([{ ...offering, status }]);
+      if (sql.join('').includes('tutor_occupation_for_publication')) return Promise.resolve([{ ready }]);
+      return query(sql, ...values);
+    });
+    h.tx.tutor_offering_education_levels.findMany.mockResolvedValue([{ education_level_id: 'grade' }]);
+    await expect(h.service.publishOffering('owner', offering.id)).rejects.toMatchObject({ response: { code: 'TUTOR_OCCUPATION_REQUIRED' } });
+    expect(h.tx.tutor_offerings.update).not.toHaveBeenCalled();
+    ready = true;
+    h.tx.tutor_offerings.update.mockResolvedValue({ id: offering.id, status: 'active' });
+    await expect(h.service.publishOffering('owner', offering.id)).resolves.toMatchObject({ status: 'active' });
+    expect(h.tx.tutor_offerings.update).toHaveBeenCalledOnce();
+    status = 'active';
+    ready = false;
+    h.tx.$queryRaw.mockClear();
+    await expect(h.service.publishOffering('owner', offering.id)).resolves.toMatchObject({ status: 'active' });
+    expect(h.tx.$queryRaw.mock.calls.some(call => call[0].join('').includes('tutor_occupation_for_publication'))).toBe(false);
+    expect(h.tx.tutor_offerings.update).toHaveBeenCalledOnce();
+  });
+  it.each(['unverified', 'verified'] as const)('reads owner Offering occupation without exposing %s identity metadata', async status => {
+    const occupation = { kind: 'other', source: 'self_declared', revision: 1, occupationName: 'Thiết kế', workplaceName: 'Kinh doanh tại nhà' };
+    const row = {
+      ...offering,
+      status: 'draft',
+      tutor_profiles: { id: tutor.id, users_tutor_profiles_user_idTousers: {
+        legal_name: 'Verified legal name', identity_verification_status: status,
+      } },
+      class_listing_prices: h.price,
+    };
+    h.accounts.owner.identity_verification_status = status;
+    h.tx.tutor_offerings.findFirst.mockResolvedValue(row);
+    const query = h.tx.$queryRaw.getMockImplementation()!;
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('tutor_occupation_for_owner')
+      ? Promise.resolve([{ occupation }]) : query(sql, ...values));
+
+    const detail = await h.service.offeringDetail('owner', offering.id);
+    expect(detail).toMatchObject({ occupation, tutorLegalName: status === 'verified' ? 'Verified legal name' : null });
+    expect(detail).not.toHaveProperty('tutor_profiles');
+    expect(h.tx.tutor_offerings.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: offering.id, tutor_profiles: { user_id: 'owner' } },
+    }));
   });
   it('does not substitute arts skill levels for academic levels', async () => {
     await expect(h.service.createClass('learner', { ...learnerInput, educationLevelIds: [], skillLevelIds: ['basic'] })).rejects.toThrow(BadRequestException);
@@ -137,7 +200,11 @@ describe('creator-owned class tuition', () => {
   it.each(['apply', 'request', 'accept'] as const)('blocks a restricted Tutor from new obligations through %s', async action => {
     h.tx.tutoring_requests.findFirst.mockResolvedValue(request as never);
     const query = h.tx.$queryRaw.getMockImplementation()!;
-    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('tutor_new_class_allowed') ? Promise.resolve([{ allowed: false }]) : query(sql, ...values));
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => {
+      if (sql.join('').includes('accept_direct_request_consent')) return Promise.reject({ code: 'TE001' });
+      if (sql.join('').includes('tutor_new_class_allowed')) return Promise.resolve([{ allowed: false }]);
+      return query(sql, ...values);
+    });
     const work = action === 'apply' ? h.service.apply('owner', 'class', { operationId: randomUUID() })
       : action === 'request' ? h.service.createRequest('learner', { operationId: randomUUID(), offeringId: 'offering', scheduleSlotIds: ['slot'], format: 'online' })
       : h.service.acceptRequest('owner', 'request', randomUUID());
@@ -191,10 +258,12 @@ describe('creator-owned class tuition', () => {
     await expect(h.service.createRequest('learner', { operationId: randomUUID(), offeringId: 'offering', scheduleSlotIds: ['slot'], format: 'online' })).rejects.toThrow(ConflictException);
     expect(h.tx.tutoring_requests.create).not.toHaveBeenCalled();
   });
-  it('accept preserves exact request fee in lessons and confirms the complete source schedule', async () => {
+  it('preliminary consent leaves the request pending, then funding queues the exact committed schedule', async () => {
     h.tx.tutoring_requests.findFirst.mockResolvedValue({ tutor_id: tutor.id, learner_id: 'learner', source_type: 'direct' } as never);
     const result = await h.service.acceptRequest('owner', 'request', randomUUID());
-    expect(result.status).toBe('queued');
+    expect(result.status).toBe('pending');
+    const funding = await h.service.fundPendingRequest('learner', 'request', randomUUID());
+    expect(funding.scheduling.status).toBe('queued');
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
     await finalize(h);
     expect(h.tx.lessons.create.mock.calls[0][0].data).toMatchObject({ fee_per_session_minor: request.fee_per_session_minor,
@@ -308,7 +377,7 @@ describe('creator-owned class tuition', () => {
   it('refuses a mismatched request snapshot before booking', async () => {
     h.tx.tutoring_requests.findFirst.mockResolvedValue({ tutor_id: tutor.id, learner_id: 'learner', source_type: 'direct' } as never);
     h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, fee_per_session_minor: 1n });
-    await expect(h.service.acceptRequest('owner', 'request', randomUUID())).rejects.toThrow(ConflictException);
+    await expect(h.service.fundPendingRequest('learner', 'request', randomUUID())).rejects.toThrow(ConflictException);
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
   });
   it('rejects acceptance by a different tutor', async () => {
@@ -316,9 +385,11 @@ describe('creator-owned class tuition', () => {
     await expect(h.service.acceptRequest('owner', 'request', randomUUID())).rejects.toThrow(NotFoundException);
     expect(h.tx.confirmed_schedule_slots.create).not.toHaveBeenCalled();
   });
-  it('accept retry returns existing immutable snapshot and creates no second lesson', async () => {
+  it('preserves the legacy accepted readback from the consent RPC without creating another lesson', async () => {
     h.tx.tutoring_requests.findFirst.mockResolvedValue({ tutor_id: tutor.id, learner_id: 'learner', source_type: 'direct' } as never);
-    h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, status: 'accepted' });
+    const query = h.tx.$queryRaw.getMockImplementation()!;
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('accept_direct_request_consent')
+      ? Promise.resolve([{ result: { status: 'accepted', feePerSessionMinor: '220000' } }]) : query(sql, ...values));
     expect(await h.service.acceptRequest('owner', 'request', randomUUID())).toMatchObject({ feePerSessionMinor: '220000', status: 'accepted' });
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
   });
@@ -699,14 +770,19 @@ describe('unconfirmed relationship terminal actions', () => {
     expect(h.tx.class_applications.update).not.toHaveBeenCalled();
   });
 
-  it('cannot edit approved or related listing and never edits price/schedule', async () => {
+  it('delegates owned text revision and preserves class errors without updating price or schedule', async () => {
+    const query = h.tx.$queryRaw.getMockImplementation()!;
+    let decision: object = { error: 'conflict' };
+    h.tx.$queryRaw.mockImplementation((sql, ...values) => sql.join('').includes('edit_owned_class_post_text')
+      ? Promise.resolve([{ result: decision }]) : query(sql, ...values));
     await expect(h.service.editClassText('learner', 'class', { title: 'New title' })).rejects.toThrow(ConflictException);
-    h.tx.class_posts.findUniqueOrThrow.mockResolvedValue({ ...post, moderation_status: 'pending' });
-    h.tx.class_applications.findFirst.mockResolvedValue(null as never);
-    h.tx.tutoring_requests.findFirst.mockResolvedValue(null);
-    h.tx.commercial_offers.findFirst.mockResolvedValue(null as never);
-    await h.service.editClassText('learner', 'class', { title: 'New title' });
-    expect(h.tx.class_posts.update).toHaveBeenCalledWith(expect.objectContaining({ data: { title: 'New title' } }));
+    decision = { error: 'not_found' };
+    await expect(h.service.editClassText('learner', 'class', { title: 'New title' })).rejects.toThrow(NotFoundException);
+    decision = { id: post.id, title: 'New title', learning_goal: post.learning_goal, status: 'open', moderation_status: 'pending' };
+    await expect(h.service.editClassText('learner', 'class', { title: 'New title' })).resolves.toEqual(decision);
+    expect(h.tx.$queryRaw.mock.calls.findLast(call => call[0].join('').includes('edit_owned_class_post_text'))?.slice(1))
+      .toEqual(['learner', 'class', 'New title', null]);
+    expect(h.tx.class_posts.update).not.toHaveBeenCalled();
   });
 
   it('archive is owned, soft, replay-safe and leaves accepted relationships unchanged', async () => {
@@ -837,6 +913,7 @@ describe('request tuition reservation before matching', () => {
     ['TF008', 'PRE_MATCH_FUNDING_REQUIRED'],
     ['TF009', 'FUNDING_EXPIRED'],
     ['TF010', 'INVALID_REQUEST_STATE'],
+    ['TS007', 'TUTOR_CONSENT_REQUIRED'],
   ])('maps funding SQLSTATE %s to safe actionable code %s', async (sqlState, responseCode) => {
     failFunding('reserve_request_tuition', sqlState);
     await expect(fundRequest()).rejects.toMatchObject({
@@ -846,14 +923,28 @@ describe('request tuition reservation before matching', () => {
   });
 
 
-  it('only explicit Learner funding reserves and returns the canonical full-schedule result without matching', async () => {
+  it('queues only after Learner funding and returns the full reserve without matching', async () => {
     const result = await fundRequest();
     expect(result).toEqual({ requestId: 'request', fundingStatus: 'reserved', amountMinor: '220000',
-      currency: 'VND', sessionCount: 1, expiresAt: '2030-10-15T10:00:00.000Z' });
+      currency: 'VND', sessionCount: 1, expiresAt: '2030-10-15T10:00:00.000Z',
+      scheduling: { requestId: 'request', batchId: 'batch', status: 'queued' } });
     expect(fundingCalls('reserve_request_tuition').map(call => call.slice(1))).toEqual([['request']]);
+    const enqueue = h.tx.$queryRaw.mock.calls.findIndex(call => call[0].join('').includes('enqueue_scheduling_candidate'));
+    expect(h.tx.$queryRaw.mock.calls[enqueue].slice(1, 3)).toEqual(['learner', 'request']);
+    expect(fundingOrder('reserve_request_tuition')).toBeLessThan(h.tx.$queryRaw.mock.invocationCallOrder[enqueue]);
     expect(h.tx.tutoring_requests.create).not.toHaveBeenCalled();
     expect(h.tx.tutoring_requests.update).not.toHaveBeenCalled();
     expect(h.tx.confirmed_schedule_slots.create).not.toHaveBeenCalled();
+    expect(h.tx.lessons.create).not.toHaveBeenCalled();
+  });
+
+  it('funds an accepted renewal proposal via its pending request without a listing price lookup', async () => {
+    h.tx.tutoring_requests.findFirst.mockResolvedValue({ ...request, source_type: 'renewal' } as never);
+    h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, source_type: 'renewal', offering_id: null });
+    expect(await fundRequest()).toMatchObject({ fundingStatus: 'reserved', scheduling: { status: 'queued' } });
+    expect(fundingCalls('reserve_request_tuition')).toHaveLength(1);
+    expect(fundingCalls('assert_request_tuition_reserved')).toHaveLength(1);
+    expect(h.tx.$queryRaw.mock.calls.some(call => call[0].join('').includes('FROM public.class_listing_prices'))).toBe(false);
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
   });
 
@@ -865,7 +956,7 @@ describe('request tuition reservation before matching', () => {
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
   });
 
-  it('hides another Learner request and rejects nonpending or non-direct funding without a debit', async () => {
+  it('hides another Learner request and rejects unsupported or nonpending funding without a debit', async () => {
     h.tx.tutoring_requests.findFirst.mockResolvedValue({ ...request } as never);
     await expect(h.service.fundPendingRequest('intruder', 'request', randomUUID())).rejects.toThrow(NotFoundException);
     for (const change of [{ status: 'accepted' }, { source_type: 'class_application' }]) {
@@ -946,13 +1037,11 @@ describe('request tuition reservation before matching', () => {
     await expect(pipe.transform({ operationId, amountMinor: '1' }, { type: 'body', metatype: FundPendingRequestDto })).rejects.toThrow(BadRequestException);
   });
 
-  it('Tutor acceptance verifies funding then queues without creating official sessions', async () => {
-    await directAcceptance();
+  it('Tutor records preliminary consent before funding or queue admission', async () => {
+    await expect(directAcceptance()).resolves.toMatchObject({ status: 'pending', consentStatus: 'approved' });
     expect(fundingCalls('reserve_request_tuition')).toHaveLength(0);
-    expect(fundingCalls('assert_request_tuition_reserved').map(call => call.slice(1))).toEqual([['request']]);
-    const enqueue = h.tx.$queryRaw.mock.calls.findIndex(call => call[0].join('').includes('enqueue_scheduling_candidate'));
-    expect(enqueue).toBeGreaterThanOrEqual(0);
-    expect(fundingOrder('assert_request_tuition_reserved')).toBeLessThan(h.tx.$queryRaw.mock.invocationCallOrder[enqueue]);
+    expect(fundingCalls('assert_request_tuition_reserved')).toHaveLength(0);
+    expect(fundingCalls('enqueue_scheduling_candidate')).toHaveLength(0);
     expect(h.tx.confirmed_schedule_slots.create).not.toHaveBeenCalled();
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
     expect(fundingCalls('bind_request_tuition')).toHaveLength(0);
@@ -960,8 +1049,8 @@ describe('request tuition reservation before matching', () => {
 
   it('rejects legacy or partially funded direct requests before creating even one session', async () => {
     failFunding('assert_request_tuition_reserved');
-    await expect(directAcceptance()).rejects.toThrow(ConflictException);
-    expect(fundingCalls('reserve_request_tuition')).toHaveLength(0);
+    await expect(fundRequest()).rejects.toThrow(ConflictException);
+    expect(fundingCalls('enqueue_scheduling_candidate')).toHaveLength(0);
     expect(h.tx.confirmed_schedule_slots.create).not.toHaveBeenCalled();
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
     expect(h.tx.tutoring_requests.update).not.toHaveBeenCalled();
@@ -1005,10 +1094,10 @@ describe('request tuition reservation before matching', () => {
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
   });
 
-  it.each(['direct', 'application', 'offer'])('accepted %s retry verifies bound funding without reserving or duplicating lessons', async kind => {
+  it.each(['application', 'offer'])('accepted %s retry verifies bound funding without reserving or duplicating lessons', async kind => {
     h.tx.tutoring_requests.findUniqueOrThrow.mockResolvedValue({ ...request, status: 'accepted' });
-    if (kind !== 'direct') h.tx.tutoring_requests.findFirst.mockResolvedValue({ ...request, status: 'accepted' } as never);
-    await (kind === 'direct' ? directAcceptance() : kind === 'application'
+    h.tx.tutoring_requests.findFirst.mockResolvedValue({ ...request, status: 'accepted' } as never);
+    await (kind === 'application'
       ? h.service.acceptApplication('learner', 'class', 'application', { operationId: randomUUID(), paymentConsent: true }) : h.service.acceptOffer('learner', 'offer', { operationId: randomUUID(), paymentConsent: true }));
     expect(fundingCalls('assert_request_tuition_reserved')).toHaveLength(1);
     expect(fundingCalls('reserve_request_tuition')).toHaveLength(0);

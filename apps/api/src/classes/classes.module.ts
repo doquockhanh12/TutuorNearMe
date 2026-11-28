@@ -12,11 +12,13 @@ import { OfferingsController } from '../offerings/offerings.controller.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
 import { SchedulingModule } from '../scheduling/scheduling.module.js';
 import { LocationModule } from '../common/location.module.js';
+import { RenewalRemindersService } from './renewal-reminders.service.js';
+import { RestrictedClassCleanupService } from './restricted-class-cleanup.service.js';
 
 @Module({
   imports: [SchedulingModule, LocationModule],
   controllers: [ClassesController, ClassesReadController, LearnerClassCancellationController, ClassManagementController, OfferingsController],
-  providers: [ClassesReadService, IdentityVerificationGuard, ClassCreationGuard, ClassesService, LearnerClassCancellationService],
+  providers: [ClassesReadService, IdentityVerificationGuard, ClassCreationGuard, ClassesService, LearnerClassCancellationService, RenewalRemindersService, RestrictedClassCleanupService],
   exports: [ClassesService],
 })
 export class ClassesModule {}

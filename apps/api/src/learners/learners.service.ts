@@ -9,6 +9,24 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateLearnerProfileDto } from './dto/update-learner-profile.dto.js';
 import { HereLocationService } from '../common/here-location.service.js';
 import { GEO_MAX_AGE_MS } from '../common/marketplace-distance.service.js';
+import { assertScopedSession, lockScopedSession } from '../auth/auth-scope.js';
+import { databaseErrorCode } from '../common/database-error.js';
+
+type StudentProfile = {
+  fullName: string;
+  ageCategory: 'adult' | 'minor';
+  schoolAttendance: 'enrolled' | 'not_enrolled';
+  schoolId: string | null;
+  schoolName: string | null;
+  schoolStatus: 'active' | 'archived' | null;
+  schoolCatalogRevision: number | null;
+  educationLevelId: string | null;
+  educationLevelName: string | null;
+  authorizedToEnroll: true;
+  voluntaryParticipation: true;
+  guardianConsent: boolean | null;
+  revision: number;
+};
 
 @Injectable()
 export class LearnersService {
@@ -40,14 +58,22 @@ export class LearnersService {
       const current = await this.prisma.user_addresses.findFirst({ where: { id: user.default_address_id, user_id: userId }, select: { id: true, label: true, address_line: true } });
       if (current) user.user_addresses = [current, ...(user.user_addresses || []).slice(0, 19)];
     }
-    return user;
+    const studentProfile = user.status === 'active' ? await this.prisma.$transaction(async tx => {
+      await lockScopedSession(tx, userId);
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id', ${userId}, true)`;
+      const [row] = await tx.$queryRaw<Array<{ profile: StudentProfile | null }>>`
+        SELECT tnm_private.learner_student_profile_for_owner(${userId}::uuid) AS profile`;
+      return row?.profile ?? null;
+    }) : null;
+    return { ...user, studentProfile };
   }
 
   async updateOwnProfile(userId: string, input: UpdateLearnerProfileDto) {
     const displayName = input.displayName?.replace(/\s+/g, ' ').trim();
     const addressLine = input.addressLine?.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 
-    if (displayName === undefined && addressLine === undefined && input.accountType === undefined) {
+    if (displayName === undefined && addressLine === undefined && input.accountType === undefined
+      && input.studentProfile === undefined) {
       throw new BadRequestException({
         code: 'EMPTY_PROFILE_UPDATE',
         message: 'At least one editable field is required',
@@ -82,6 +108,24 @@ export class LearnersService {
       }
       if (user.status !== 'active') {
         throw new ForbiddenException('Account is restricted');
+      }
+
+      if (input.studentProfile !== undefined) {
+        await assertScopedSession(tx, userId);
+        await tx.$executeRaw`SELECT set_config('tnm.actor_user_id', ${userId}, true)`;
+        try {
+          await tx.$queryRaw`SELECT tnm_private.learner_student_profile_replace(
+            ${userId}::uuid, ${JSON.stringify(input.studentProfile)}::jsonb)`;
+        } catch (error) {
+          if (databaseErrorCode(error) === '22023') {
+            throw new BadRequestException({
+              code: 'INVALID_LEARNER_STUDENT_PROFILE',
+              message: 'Check the student declaration, education level and school selection',
+            });
+          }
+          if (databaseErrorCode(error) === '42501') throw new ForbiddenException('Learner profile access denied');
+          throw error;
+        }
       }
 
       if (input.accountType !== undefined) {

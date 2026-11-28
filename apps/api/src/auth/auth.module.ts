@@ -22,6 +22,7 @@ import { AuthSessionService } from './auth-session.service.js';
 import { CsrfGuard } from './csrf.guard.js';
 import { CsrfService } from './csrf.service.js';
 import { RolesGuard } from './roles.guard.js';
+import { RolePoliciesController } from './role-policies.controller.js';
 import { SessionValidityService } from './session-validity.service.js';
 import { SessionRevocationService } from './session-revocation.service.js';
 import { SupabaseAuthGuard } from './supabase-auth.guard.js';
@@ -45,7 +46,7 @@ import { SupabaseJwtVerifier } from './supabase-jwt.verifier.js';
     }),
   ],
 
-  controllers: [AuthController, AuthLifecycleController],
+  controllers: [AuthController, AuthLifecycleController, RolePoliciesController],
 
   providers: [
     AuthSessionService,

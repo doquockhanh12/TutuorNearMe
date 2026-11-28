@@ -8,6 +8,7 @@ import { databaseErrorCode } from '../common/database-error.js';
 import { lockActiveActor } from '../common/active-actor.js';
 import { PageQueryDto,pageResult,dateRange } from '../common/read-api.js';
 import { FinanceQueryDto,ProviderEventDto } from './dto/payment.dto.js';
+import type { PayoutQuote } from './payout-remainder.js';
 import { payloadHash,providerKey,providerSignature,sandboxEnvironment,verifyProviderSignature } from './sandbox-provider.js';
 
 export interface SandboxOperation {id:string;kind:string;status:string;amountMinor:string;currency:string;lessonId:string|null;sandbox:boolean;namespace:string;createdAt?:Date;}
@@ -19,6 +20,11 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private timer?:ReturnType<typeof setInterval>;private processing=false;
   private expiryTimer?:ReturnType<typeof setInterval>;private expiring=false;
   private settlementTimer?:ReturnType<typeof setInterval>;private settling=false;
+  private closeoutMarkerTimer?:ReturnType<typeof setInterval>;private closingMarker=false;
+  private classSettlementTimer?:ReturnType<typeof setInterval>;
+  private classSettlementRun?:Promise<void>;
+  private classSettlementCursor:string|null=null;
+  private stoppingClassSettlement=false;
   private readonly logger=new Logger(PaymentsService.name);
   constructor(private readonly prisma:PrismaService,private readonly config:ConfigService){
     this.enabled=sandboxEnvironment(config.get('NODE_ENV'),config.get('SUPABASE_URL'),config.get('DATABASE_URL'));
@@ -68,16 +74,17 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     }
     await lockActiveActor(tx,actor);
   }
-  async command<T extends {operationId:string}>(actor:AuthPrincipal,action:string,input:T){
+  async command<T extends {operationId:string}>(actor:AuthPrincipal,action:string,input:T,declinedRemainder?:PayoutQuote){
     this.assertEnabled();
     if(action==='settle')throw new ForbiddenException({code:'LEARNER_CONFIRMATION_REQUIRED',message:'Settlement requires a verified learner confirmation or dispute decision'});
     return this.run(()=>this.prisma.$transaction(async tx=>{
       await this.bind(tx,actor,action,input);
       return withMutationReceipt(tx,{userId:actor.userId,kind:`sandbox.finance.${action}`,input},
         async()=>{await tx.$queryRaw`SELECT tnm_private.wallet_sandbox_authorize(${actor.userId}::uuid)::text`;},async()=>{
+          const rpcInput = declinedRemainder ? { ...input, amountMinor: declinedRemainder.wholeVnd } : input;
           const [row]=await tx.$queryRaw<Array<{data:SandboxOperation}>>`
-            SELECT tnm_private.wallet_sandbox_command(${actor.userId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS data`;
-          return row.data;
+            SELECT tnm_private.wallet_sandbox_command(${actor.userId}::uuid,${action},${JSON.stringify(rpcInput)}::jsonb) AS data`;
+          return declinedRemainder ? { ...row.data, ...declinedRemainder, donatedVnd: '0' } : row.data;
         });
     },{maxWait:5000,timeout:15000}));
   }
@@ -168,9 +175,50 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     if(this.enabled){
       this.expiryTimer=setInterval(()=>void this.expireReservations(),60000);this.expiryTimer.unref();
       this.settlementTimer=setInterval(()=>void this.settleDueLessons(),60000);this.settlementTimer.unref();
+      this.closeoutMarkerTimer=setInterval(()=>void this.markDueClassCloseout(),60000);this.closeoutMarkerTimer.unref();
+      if(this.config.get('PAYMENTS_SANDBOX_CLASS_SETTLEMENT')==='on'){
+        this.classSettlementTimer=setInterval(()=>{
+          if(!this.classSettlementRun&&!this.stoppingClassSettlement){
+            this.classSettlementRun=this.settleDueClasses().finally(()=>{this.classSettlementRun=undefined;});
+          }
+        },60000);
+        this.classSettlementTimer.unref();
+      }
     }
   }
-  onModuleDestroy(){if(this.timer)clearInterval(this.timer);if(this.expiryTimer)clearInterval(this.expiryTimer);if(this.settlementTimer)clearInterval(this.settlementTimer);}
+  async onModuleDestroy(){
+    if(this.timer)clearInterval(this.timer);
+    if(this.expiryTimer)clearInterval(this.expiryTimer);
+    if(this.settlementTimer)clearInterval(this.settlementTimer);
+    if(this.closeoutMarkerTimer)clearInterval(this.closeoutMarkerTimer);
+    this.stoppingClassSettlement=true;
+    if(this.classSettlementTimer)clearInterval(this.classSettlementTimer);
+    await this.classSettlementRun;
+  }
+  private async settleDueClasses(){
+    try{
+      for(let i=0;i<20&&!this.stoppingClassSettlement;i++){
+        const after=this.classSettlementCursor;
+        const [candidate]=await this.prisma.$transaction(tx=>tx.$queryRaw<Array<{request_id:string}>>`
+          SELECT request_id FROM tnm_private.try_settle_next_sandbox_class(${after}::uuid)`,
+          {maxWait:5000,timeout:15000});
+        this.classSettlementCursor=candidate?.request_id??null;
+        if(!candidate)return;
+      }
+    }catch{
+      this.logger.error('Sandbox class settlement scan interrupted; eligible classes remain queued for retry');
+    }
+  }
+  private async markDueClassCloseout(){
+    if(this.closingMarker)return;this.closingMarker=true;
+    try{
+      await this.run(()=>this.prisma.$transaction(async tx=>{
+        await tx.$queryRaw`SELECT tnm_private.finalize_due_class_closeout_marker()`;
+      },{maxWait:5000,timeout:15000}));
+    }catch{
+      this.logger.error('Class closeout marker failed; eligible classes remain queued for retry');
+    }finally{this.closingMarker=false;}
+  }
   private async settleDueLessons(){
     if(this.settling)return;this.settling=true;
     try{

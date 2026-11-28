@@ -125,9 +125,45 @@ describe('exact bounded batch scheduling', () => {
     expect(solve([candidate('a', 100n, sessions)], { tutorCommitments: [commitment], travelSeconds: () => 3601 }).winnerIds).toEqual([]);
   });
 
-  it('fails closed for missing routes or unknown physical location, including online', () => {
+  it('fails closed for missing routes or unknown physical locations', () => {
     expectCode(() => solve([candidate('a', 100n, [session(9, 'a')]), candidate('b', 200n, [session(11, 'b')])]), 'TRAVEL_DATA_UNAVAILABLE');
     expectCode(() => solve([candidate('a', 100n, [session(9, null)]), candidate('b', 200n, [session(11, null)])], { travelSeconds: () => 0 }), 'TRAVEL_DATA_UNAVAILABLE');
+  });
+
+  it.each([
+    ['online to online', true, true],
+    ['home to online', false, true],
+    ['online to home', true, false],
+  ])('requires a 15-minute Tutor gap for %s without routing', (_label, fromOnline, toOnline) => {
+    const end = date('2030-01-07T10:00:00Z');
+    const before = { startsAt: date('2030-01-07T09:00:00Z'), endsAt: end,
+      locationId: fromOnline ? null : 'home-a', online: fromOnline };
+    for (const [gap, accepted] of [[899_999, false], [900_000, true], [900_001, true]] as const) {
+      const after = { startsAt: new Date(end.getTime() + gap), endsAt: new Date(end.getTime() + gap + 3_600_000),
+        locationId: toOnline ? null : 'home-b', online: toOnline };
+      const routes: string[] = [];
+      const result = solve([candidate('after', 100n, [after])], { tutorCommitments: [before],
+        travelSeconds: (from, to) => { routes.push(`${from}->${to}`); return undefined; } });
+      expect(result.winnerIds).toEqual(accepted ? ['after'] : []);
+      expect(routes).toEqual([]);
+    }
+  });
+
+  it('routes consecutive home lessons using actual directional travel, without a blanket 15-minute gap', () => {
+    const a = candidate('a', 10n, [slot('2030-01-07T09:00:00Z', '2030-01-07T10:00:00Z', 'a')]);
+    const b = candidate('b', 20n, [slot('2030-01-07T10:10:00Z', '2030-01-07T11:10:00Z', 'b')]);
+    expect(solve([a, b], { travelSeconds: () => 600 }).winnerIds).toEqual(['a', 'b']);
+    expect(solve([a, b], { travelSeconds: () => 601 }).winnerIds).toEqual(['b']);
+  });
+
+  it('does not route across an intervening online lesson', () => {
+    const a = candidate('a', 10n, [slot('2030-01-07T09:00:00Z', '2030-01-07T10:00:00Z', 'a')]);
+    const online = candidate('b', 10n, [{ ...slot('2030-01-07T10:15:00Z', '2030-01-07T11:00:00Z', null), online: true }]);
+    const c = candidate('c', 10n, [slot('2030-01-07T11:15:00Z', '2030-01-07T12:00:00Z', 'c')]);
+    const routes: string[] = [];
+    expect(solve([a, online, c], { travelSeconds: (from, to) => { routes.push(`${from}->${to}`); return undefined; } }).winnerIds)
+      .toEqual(['a', 'b', 'c']);
+    expect(routes).toEqual([]);
   });
 
   it('preserves unrelated existing travel edges when inserting a feasible lesson', () => {
@@ -152,7 +188,7 @@ describe('exact bounded batch scheduling', () => {
     expect(solve([a, b, c], { travelSeconds: (from, to) => from === 'a' && to === 'c' ? 24 * 3600 : 1 }).winnerIds).toEqual(['a', 'b', 'c']);
   });
 
-  it('returns no partial plan on timeout or resource exhaustion and supports deterministic retry', () => {
+  it('retries a technical interruption before a complete feasible plan has been found', () => {
     const candidates = [candidate('a', 100n), candidate('b', 200n)];
     let tick = 0;
     expectCode(() => solve(candidates, { now: () => tick++, timeoutMs: 2 }), 'SCHEDULING_TIMEOUT');
@@ -162,9 +198,38 @@ describe('exact bounded batch scheduling', () => {
     expect(solve(candidates).winnerIds).toEqual(['b']);
   });
 
+  it('retains the verified incumbent if the time or node budget expires before proving optimality', () => {
+    const candidates = [candidate('a', 100n), candidate('b', 200n)];
+    let tick = 0;
+    for (const limits of [{ maxNodes: 6 }, { timeoutMs: 7, now: () => tick++ }]) {
+      expect(solve(candidates, limits)).toMatchObject({
+        winnerIds: ['a'], totalExpectedTutorNetIncome: 100n, provenOptimal: false,
+      });
+    }
+  });
+
+  it('keeps a feasible class with zero expected income at a 100% platform fee', () => {
+    expect(solve([candidate('a', 0n)])).toMatchObject({
+      winnerIds: ['a'], totalExpectedTutorNetIncome: 0n, provenOptimal: true,
+    });
+  });
+
   it('does not mutate immutable snapshots', () => {
     const item = candidate('a', 100n);
     Object.freeze(item.sessions); Object.freeze(item);
     expect(() => solve(Object.freeze([item]) as unknown as SchedulingCandidate[])).not.toThrow();
+  });
+
+  it('allows a learner zero gap on either side but rejects real overlaps without routing the learner', () => {
+    const item = candidate('a', 100n, [session(11, 'B')], 'learner');
+    for (const neighbor of [session(10, 'A'), session(12, 'C')]) {
+      const routes: string[] = [];
+      const travelSeconds = (from: string, to: string) => { routes.push(`${from}->${to}`); return undefined; };
+      expect(solve([item], { learnerCommitments: { learner: [neighbor] }, travelSeconds }).winnerIds).toEqual(['a']);
+      expect(routes).toEqual([]);
+    }
+    for (const overlap of [slot('2030-01-07T10:00:00Z', '2030-01-07T11:00:00.001Z'),
+      slot('2030-01-07T11:59:59.999Z', '2030-01-07T13:00:00Z')])
+      expect(solve([item], { learnerCommitments: { learner: [overlap] } }).winnerIds).toEqual([]);
   });
 });

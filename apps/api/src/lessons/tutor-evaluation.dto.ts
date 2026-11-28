@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsString, IsUUID, Length, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Min } from 'class-validator';
 import { FinanceOperationDto } from '../payments/dto/payment.dto.js';
 
 export class AttendanceDecisionDto extends FinanceOperationDto {
@@ -10,6 +10,16 @@ export class AttendanceDecisionDto extends FinanceOperationDto {
 
 export class AttendanceAppealDto extends FinanceOperationDto {
   @IsString() @Length(10, 2000) reason!: string;
+}
+
+export class AttendanceEventAppealDto extends AttendanceAppealDto {
+  @IsOptional() @IsInt() @Min(1) expectedRevision?: number;
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4', { each: true }) evidenceIds?: string[];
+}
+
+export class NoShowAppealDto extends AttendanceAppealDto {
+  @IsInt() @Min(1) expectedRevision!: number;
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4', { each: true }) evidenceIds!: string[];
 }
 
 export class NoShowDecisionDto extends AttendanceAppealDto {

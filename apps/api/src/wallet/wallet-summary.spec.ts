@@ -3,7 +3,7 @@ import { WalletService } from './wallet.service.js';
 
 const userId = '10000000-0000-4000-8000-000000000001';
 const data = [{ financial_account_id: 'account', account_type: 'user_available', currency: 'VND',
-  status: 'active', balance_minor: '9007199254740993' }];
+  status: 'active', balance_minor: '9007199254740993', balance_exact: '9007199254740993.25' }];
 const sandbox = { held: '100', payoutPending: '200', incoming: '300', enabled: true };
 
 function fixture(rows = data) {
@@ -40,6 +40,7 @@ describe('WalletService consistent wallet reads', () => {
     const sql = strings.join('?').replace(/\s+/g, ' ');
     expect(sql).toContain("WHERE b.owner_user_id = ?::uuid AND b.account_type = 'user_available'");
     expect(sql).toContain('b.balance_minor::text AS balance_minor');
+    expect(sql).toContain('b.balance_exact::text AS balance_exact');
     expect(owner).toBe(userId);
   });
 

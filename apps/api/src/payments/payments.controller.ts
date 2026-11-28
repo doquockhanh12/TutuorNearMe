@@ -1,12 +1,14 @@
 import { Body,CanActivate,Controller,ExecutionContext,Get,Header,HttpCode,Injectable,Param,ParseUUIDPipe,Post,Query,Req,SetMetadata,UnauthorizedException,UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { RawBodyRequest } from '@nestjs/common';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
+import { Res } from '@nestjs/common';
 import { Roles } from '../auth/roles.decorator.js';
 import { Public } from '../auth/public.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser,NoQueryDto } from '../common/read-api.js';
-import { CreatePaymentDto,FinanceOperationDto,FinanceQueryDto,HoldLessonDto,ProviderEventDto,RefundDto } from './dto/payment.dto.js';
+import { CreatePaymentDto,CreatePayoutDto,FinanceOperationDto,FinanceQueryDto,HoldLessonDto,ProviderEventDto,RefundDto } from './dto/payment.dto.js';
+import { payoutRemainderDecision } from './payout-remainder.js';
 import { PaymentsService } from './payments.service.js';
 import { PROVIDER_WEBHOOK_KEY } from './sandbox-provider.js';
 
@@ -43,7 +45,18 @@ export class PaymentsController {
 export class PayoutRequestsController {
   constructor(private readonly service:PaymentsService){}
   @Post() @Header('Cache-Control','no-store') @Throttle({default:{limit:20,ttl:60000}})
-  create(@CurrentUser() actor:AuthPrincipal,@Body() input:CreatePaymentDto,@Query() _q:NoQueryDto){return this.service.command(actor,'payout',input);}
+  create(@CurrentUser() actor:AuthPrincipal,@Body() input:CreatePayoutDto,@Query() _q:NoQueryDto,
+    @Res({passthrough:true}) response:Response){
+    const decision = payoutRemainderDecision(input);
+    if (decision.kind === 'no_payout') {
+      response.status(200);
+      return decision.result;
+    }
+    if (decision.kind === 'payout_without_donation') {
+      return this.service.command(actor, 'payout', input, decision.quote);
+    }
+    return this.service.command(actor,'payout',{...input,amountMinor:decision.wholeVnd});
+  }
   @Get() @Header('Cache-Control','no-store')
   list(@CurrentUser() actor:AuthPrincipal,@Query() q:FinanceQueryDto){return this.service.list(actor,'payout',q);}
   @Post(':id/cancel') @Header('Cache-Control','no-store')

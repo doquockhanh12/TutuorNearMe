@@ -9,6 +9,7 @@ import { AcceptClassDto, ApplyToClassDto, CreateClassDto, CreateClassOfferDto, C
 import { ClassesService } from './classes.service.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
 import { LearnerFundingConsentDto } from './class-management.dto.js';
+import { AcceptRenewalProposalDto, CreateRenewalProposalDto } from './renewal-proposal.dto.js';
 
 export class FundPendingRequestDto {
   @IsUUID('4') operationId!: string;
@@ -52,6 +53,30 @@ export class ClassesController {
   @UseGuards(IdentityVerificationGuard)
   createRequest(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassRequestDto) {
     return this.classes.createRequest(user.userId, body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/renewal-proposals') @Roles('learner','tutor')
+  @UseGuards(IdentityVerificationGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  createRenewal(@CurrentUser() user: AuthPrincipal, @Param('requestId', new ParseUUIDPipe({ version:'all' })) id: string,
+    @Body(new ValidationPipe({ whitelist:true, forbidNonWhitelisted:true, transform:true })) body: CreateRenewalProposalDto) {
+    return this.classes.createRenewalProposal(user,id,body);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Get('renewal-proposals') @Roles('learner','tutor')
+  listRenewals(@CurrentUser() user: AuthPrincipal) { return this.classes.listRenewalProposals(user); }
+
+  @Header('Cache-Control', 'private, no-store') @Get('renewal-proposals/:proposalId') @Roles('learner','tutor')
+  readRenewal(@CurrentUser() user: AuthPrincipal, @Param('proposalId', new ParseUUIDPipe({ version:'all' })) id: string) {
+    return this.classes.readRenewalProposal(user,id);
+  }
+
+  @Header('Cache-Control', 'private, no-store') @Post('renewal-proposals/:proposalId/accept') @Roles('learner','tutor') @HttpCode(200)
+  @UseGuards(IdentityVerificationGuard)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  acceptRenewal(@CurrentUser() user: AuthPrincipal, @Param('proposalId', new ParseUUIDPipe({ version:'all' })) id: string,
+    @Body(new ValidationPipe({ whitelist:true, forbidNonWhitelisted:true, transform:true })) body: AcceptRenewalProposalDto) {
+    return this.classes.acceptRenewalProposal(user,id,body.operationId,body.addressConfirmed);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('requests/:requestId/fund') @Roles('learner') @HttpCode(200)

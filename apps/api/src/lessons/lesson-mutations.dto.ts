@@ -8,3 +8,8 @@ export class UpdateLessonNotesDto {
 }
 
 export class CompleteLessonDto extends CompletionSubmitDto {}
+
+export class UpdateLessonMeetingUrlDto {
+  @IsUUID('4') operationId!: string;
+  @IsString() @MaxLength(2048) meetingUrl!: string;
+}

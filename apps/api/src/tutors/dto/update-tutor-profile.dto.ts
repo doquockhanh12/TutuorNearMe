@@ -1,4 +1,4 @@
-
+import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -6,6 +6,7 @@ import {
   IsISO8601,
   IsIn,
   IsInt,
+  IsObject,
   IsString,
   IsUUID,
   Matches,
@@ -14,9 +15,23 @@ import {
   Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+import { UpdateTutorOccupationDto } from './update-tutor-occupation.dto.js';
 
 export class UpdateTutorProfileDto {
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => UpdateTutorOccupationDto)
+  occupation?: UpdateTutorOccupationDto;
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @ArrayUnique((value: unknown) => typeof value === 'string' ? value.toLowerCase() : value)
+  @IsUUID('all', { each: true })
+  currentSchoolWorkplaceIds?: string[];
+
   @ValidateIf((_object, value) => value !== undefined)
   @IsArray()
   @ArrayMaxSize(2)

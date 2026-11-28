@@ -106,7 +106,7 @@ describe('Scheduling routing preparation with exact solver and synthetic HERE ad
   it('never substitutes zero for an invalid required destination or an unavailable provider cell', async () => {
     const h = fixture(); const rows = locations(); rows[1].longitude = 181;
     await expect(h.service.prepare(input(), rows)).rejects.toMatchObject({ code: 'TRAVEL_DATA_UNAVAILABLE' });
-    expect(h.here.timedMatrix.mock.calls[0][1][0]).toBeNull();
+    expect(h.here.timedMatrix).not.toHaveBeenCalled();
     const unavailable = fixture(); unavailable.here.timedMatrix.mockResolvedValue([null, null]);
     await expect(unavailable.service.prepare(input(), locations())).rejects.toMatchObject({ code: 'TRAVEL_DATA_UNAVAILABLE' });
   });
@@ -137,10 +137,12 @@ describe('Scheduling routing preparation with exact solver and synthetic HERE ad
     expect(h.here.timedMatrix).toHaveBeenCalledTimes(16);
   });
 
-  it('bounds destination groups before any provider call', async () => {
+  it('sends only the adjacent physical destination, even with unrelated venues and an intervening online lesson', async () => {
     const h = fixture(); const rows = [...locations(), ...Array.from({ length: 49 }, (_, i) => ({ ...locations()[2], id: `extra-${i}` }))];
-    await expect(h.service.prepare(input(), rows)).rejects.toMatchObject({ code: 'SCHEDULING_RESOURCE_LIMIT' });
-    expect(h.here.timedMatrix).not.toHaveBeenCalled();
+    const snapshot = input([session(31, 60, 'B'), { ...session(75, 100, ''), online: true, locationId: null }, session(115, 145, 'C')]);
+    const travel = await h.service.prepare(snapshot, rows);
+    expect(solveSchedulingBatch({ ...snapshot, travelSeconds: travel }).winnerIds).toEqual(['candidate']);
+    expect(h.here.timedMatrix.mock.calls).toEqual([[{ lat: 10, lng: 106 }, [{ lat: 10.1, lng: 106.1 }], time(30), 'car']]);
   });
 
   it('fails closed after the overall deadline even if a provider eventually returns a route', async () => {

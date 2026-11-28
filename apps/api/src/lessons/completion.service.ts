@@ -1,4 +1,4 @@
-import { BadRequestException,ConflictException,Injectable,Optional,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException,ConflictException,Injectable,Logger,OnModuleDestroy,OnModuleInit,Optional,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -7,19 +7,62 @@ import { PaymentsService } from '../payments/payments.service.js';
 import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { lockActiveActor } from '../common/active-actor.js';
 import { dateRange,pageResult } from '../common/read-api.js';
-import { DisputesQueryDto } from './completion.dto.js';
+import { DisputeResolveDto, DisputesQueryDto } from './completion.dto.js';
 import { AttendanceCaptureService } from './attendance-capture.service.js';
 import { evidenceImage } from './evidence-image.js';
+import { databaseErrorCode } from '../common/database-error.js';
 type EvidenceRow={id:string;lesson_id:string;object_path:string;purpose:string;status:string;owner_user_id:string;sha256:string|null;size_bytes:number|null;mime_type:string|null;uploaded_at:Date|null};
 export interface CompletionCommandResult {
  lessonId:string;status?:string|null;evidenceId?:string|null;evidenceStatus?:string|null;disputeId?:string|null;
  attendanceId?:string;eventType?:'check_in'|'check_out';recordedAt?:string;verificationResult?:'verified'|'review_required'|'rejected';
  distanceM?:string|number|null;anomalyFlags?:string[];
 }
+type CanonicalTeachingAppeal = { id: string; lessonId: string; revision: number };
 @Injectable()
-export class CompletionService {
+export class CompletionService implements OnModuleInit, OnModuleDestroy {
  private readonly bucket='lesson-evidence-private';
+ private readonly logger = new Logger(CompletionService.name);
+ private outcomeTimer?: NodeJS.Timeout;
+ private outcomeRun?: Promise<void>;
+ private stopping = false;
  constructor(private readonly prisma:PrismaService,private readonly payments:PaymentsService,private readonly config:ConfigService,@Optional() private readonly attendance?:AttendanceCaptureService){}
+ onModuleInit() {
+  if (!this.payments.enabled) return;
+  this.outcomeTimer = setInterval(() => {
+   if (!this.outcomeRun) {
+    this.outcomeRun = this.runDeadlines().finally(() => { this.outcomeRun = undefined; });
+   }
+  }, 30000);
+  this.outcomeTimer.unref();
+ }
+ async onModuleDestroy() {
+  this.stopping = true;
+  clearInterval(this.outcomeTimer);
+  await this.outcomeRun;
+ }
+ private async closeElapsedCompletionWindows() {
+  try {
+   for (let batch = 0; batch < 5 && !this.stopping; batch++) {
+    const [result] = await this.prisma.$queryRaw<Array<{ written: number }>>`
+     SELECT tnm_private.finalize_due_teaching_outcomes(20) AS written`;
+    if (!result?.written) return;
+   }
+  } catch (error) {
+   this.logger.error(`Teaching completion worker failed (${databaseErrorCode(error) ?? 'unknown'})`);
+  }
+ }
+ private async runDeadlines() {
+  await this.closeElapsedCompletionWindows();
+  try {
+   for (let processed = 0; processed < 20 && !this.stopping; processed++) {
+    const [result] = await this.prisma.$queryRaw<Array<{ written: number }>>`
+     SELECT tnm_private.finalize_due_teaching_appeals() AS written`;
+    if (!result?.written) return;
+   }
+  } catch (error) {
+   this.logger.error(`Teaching appeal deadline worker failed (${databaseErrorCode(error) ?? 'unknown'})`);
+  }
+ }
  private async bind(tx:Prisma.TransactionClient,actor:AuthPrincipal,lessonId?:string){
   await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
   if(lessonId){
@@ -52,12 +95,87 @@ export class CompletionService {
     if(action==='upload-intent'||action==='attendance-upload-intent'||action==='no-show-upload-intent')this.storageConfig();
     await authorize();
     const disputing=action==='dispute'||(action==='review'&&'decision' in input&&input.decision==='dispute');
+    if(disputing||action==='dispute-evidence'){
+     const [window]=await tx.$queryRaw<Array<{data:object|null}>>`
+      SELECT tnm_private.lesson_completion_window(${actor.userId}::uuid,${id}::uuid) AS data`;
+     if(window?.data){
+      const body=input as {operationId:string;expectedRevision?:number;assessment?:string;action?:string;reason?:string;evidenceIds?:string[];evidenceId?:string};
+      if(body.expectedRevision===undefined)throw new BadRequestException('Appeal revision is required');
+      if(disputing){
+       const appeal={operationId:body.operationId,expectedRevision:body.expectedRevision,reason:body.assessment,evidenceIds:body.evidenceIds};
+       const [result]=await tx.$queryRaw<Array<{data:CompletionCommandResult}>>`
+        SELECT tnm_private.submit_early_teaching_appeal(${actor.userId}::uuid,${actor.sessionId}::uuid,${id}::uuid,${JSON.stringify(appeal)}::jsonb) AS data`;
+       if(!result?.data)throw new ServiceUnavailableException('Teaching appeal result is unavailable');
+       return result.data;
+      }
+      const appeal=await this.canonicalAppeal(tx,actor,null,id);
+      if(!appeal)throw new NotFoundException('Appeal not found');
+      if(!body.action||body.evidenceId!==undefined)throw new BadRequestException('Appeal response or reconsideration is required');
+      return this.canonicalCommand(tx,actor,appeal.id,body.action,{
+       operationId:body.operationId,expectedRevision:body.expectedRevision,reason:body.reason,evidenceIds:body.evidenceIds,
+      });
+     }
+     const suppliedCanonicalFields='expectedRevision' in input&&input.expectedRevision!==undefined;
+     if(suppliedCanonicalFields)throw new ConflictException({code:'COMPLETION_WINDOW_UNAVAILABLE',message:'The lesson has no established completion window'});
+    }
+    if(action==='review'&&'decision' in input&&(input.decision==='approve'||input.decision==='decline')){
+     const [window]=await tx.$queryRaw<Array<{data:object|null}>>`
+      SELECT tnm_private.lesson_completion_window(${actor.userId}::uuid,${id}::uuid) AS data`;
+     if(window?.data){
+      if(!('expectedRevision' in input)||input.expectedRevision===undefined){
+       throw new BadRequestException('Completion window revision is required');
+      }
+      const [confirmation]=await tx.$queryRaw<Array<{data:CompletionCommandResult}>>`
+       SELECT tnm_private.confirm_lesson_teaching(${actor.userId}::uuid,${actor.sessionId}::uuid,${id}::uuid,${JSON.stringify(input)}::jsonb) AS data`;
+      if(!confirmation?.data)throw new ServiceUnavailableException('Teaching confirmation result is unavailable');
+      return confirmation.data;
+     }
+     if(input.decision==='decline'||('expectedRevision' in input&&input.expectedRevision!==undefined)||
+       ('tutorOnTime' in input&&input.tutorOnTime!==undefined)||
+       ('tutorTaughtFullDuration' in input&&input.tutorTaughtFullDuration!==undefined)){
+      throw new ConflictException({code:'COMPLETION_WINDOW_UNAVAILABLE',message:'The lesson has no established completion window'});
+     }
+    }
     await this.assertFunded(tx,actor,id,disputing);
     const [r]=await tx.$queryRaw<Array<{data:CompletionCommandResult}>>`
      SELECT tnm_private.lesson_workflow(${actor.userId}::uuid,${id}::uuid,${action},${JSON.stringify(input)}::jsonb) AS data`;
     if(!r?.data)throw new ServiceUnavailableException({code:'LESSON_WORKFLOW_UNAVAILABLE',message:'Lesson workflow result is unavailable'});
     return r.data;
    });
+  },{maxWait:5000,timeout:15000}));
+ }
+ private async canonicalAppeal(tx:Prisma.TransactionClient,actor:AuthPrincipal,caseId:string|null,lessonId:string|null){
+  const [result]=await tx.$queryRaw<Array<{data:CanonicalTeachingAppeal|null}>>`
+   SELECT tnm_private.canonical_teaching_appeal_read(${actor.userId}::uuid,${caseId}::uuid,${lessonId}::uuid) AS data`;
+  return result?.data??null;
+ }
+ private async canonicalCommand(tx:Prisma.TransactionClient,actor:AuthPrincipal,caseId:string,action:string,input:object){
+  const [result]=await tx.$queryRaw<Array<{data:CompletionCommandResult}>>`
+   SELECT tnm_private.canonical_teaching_appeal_mutate(${actor.userId}::uuid,${actor.sessionId}::uuid,${caseId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS data`;
+  if(!result?.data)throw new ServiceUnavailableException('Teaching appeal result is unavailable');
+  return result.data;
+ }
+ async resolveDispute(actor:AuthPrincipal,id:string,input:DisputeResolveDto){
+  const {action,outcome,...body}=input;
+  if(!action){
+   if(outcome!=='release'&&outcome!=='refund')throw new BadRequestException('An explicit canonical appeal decision is required');
+   const d=await this.dispute(actor,id);
+   if(d.canonicalAppeal?.id===id)throw new BadRequestException('An explicit canonical appeal decision is required');
+   return this.command(actor,d.lessonId,'resolve',{operationId:input.operationId,outcome:input.outcome,reason:input.reason,disputeId:id});
+  }
+  this.payments.assertEnabled();
+  return this.payments.run(()=>this.prisma.$transaction(async tx=>{
+   await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
+   const appeal=await this.canonicalAppeal(tx,actor,id,null);
+   if(!appeal)throw new NotFoundException('Appeal not found');
+   await this.bind(tx,actor,appeal.lessonId);
+   const canonicalOutcomes = { release:'completed', refund:'not_completed', verified:'attendance_verified', rejected:'attendance_rejected' } as const;
+   const decision = outcome && (outcome in canonicalOutcomes ? canonicalOutcomes[outcome as keyof typeof canonicalOutcomes] : outcome);
+   const payload={...body,...(decision?{outcome:decision}:{})};
+   const receiptInput={...payload,caseId:id,action:'appeal.'+action};
+   return withMutationReceipt(tx,{userId:actor.userId,kind:'lesson.workflow',input:receiptInput},async()=>{
+    if(!await this.canonicalAppeal(tx,actor,id,appeal.lessonId))throw new NotFoundException('Appeal not found');
+   },()=>this.canonicalCommand(tx,actor,id,action,payload));
   },{maxWait:5000,timeout:15000}));
  }
  async completion(actor:AuthPrincipal,id:string){
@@ -77,8 +195,12 @@ export class CompletionService {
    const [escrowRow]=await tx.$queryRaw<Array<{data:{id:string;status:string;amount_minor:string}|null}>>`SELECT tnm_private.lesson_completion_escrow(${actor.userId}::uuid,${id}::uuid) AS data`;
    const escrow=escrowRow?.data;
    const [window]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_financial_window(${actor.userId}::uuid,${id}::uuid) AS data`;
+   const [completionWindow]=await tx.$queryRaw<Array<{data:object|null}>>`SELECT tnm_private.lesson_completion_window(${actor.userId}::uuid,${id}::uuid) AS data`;
+   const [teachingOutcome]=completionWindow?.data ? await tx.$queryRaw<Array<{data:object|null}>>`
+    SELECT tnm_private.lesson_teaching_confirmation_state(${actor.userId}::uuid,${id}::uuid) AS data` : [];
+   const canonicalAppeal=completionWindow?.data ? await this.canonicalAppeal(tx,actor,null,id) : null;
    const [attendance]=await tx.$queryRaw<Array<{data:object}>>`SELECT tnm_private.lesson_attendance_summary(${actor.userId}::uuid,${id}::uuid) AS data`;
-   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,escrow:escrow??null,financialWindow:window?.data??null,attendance:attendance?.data??null};
+   return {lessonId:id,status:c?.status??'scheduled',report:c?.report??null,submittedAt:c?.submitted_at??null,evidence,assessment:assessment??null,dispute:dispute?{...dispute,decision:decisions[0]??null}:null,canonicalAppeal,escrow:escrow??null,financialWindow:window?.data??null,completionWindow:completionWindow?.data??null,teachingOutcome:teachingOutcome?.data??null,attendance:attendance?.data??null};
   }));
  }
  private async evidence(actor:AuthPrincipal,id:string,evidenceId:string){
@@ -119,7 +241,10 @@ export class CompletionService {
     return;
    }
    if(purpose==='attendance'){
-    if(actor.role!=='tutor'||lesson.format!=='in_person'||!['scheduled','in_progress'].includes(lesson.status)||lesson.completion_status!==null)
+    const [teaching] = await tx.$queryRaw<Array<{data:{outcome:string|null}|null}>>`
+      SELECT tnm_private.lesson_teaching_confirmation_state(${actor.userId}::uuid,${id}::uuid) AS data`;
+    const frozen = teaching?.data ? teaching.data.outcome !== null : lesson.completion_status !== null;
+    if(actor.role!=='tutor'||!['in_person','online'].includes(lesson.format)||!['scheduled','in_progress'].includes(lesson.status)||frozen)
      throw new ConflictException({code:'EVIDENCE_FROZEN',message:'Attendance evidence cannot be uploaded in the current lesson state'});
     await this.assertFunded(tx,actor,id);
     return;
@@ -161,11 +286,15 @@ export class CompletionService {
   }
   return this.command(actor,id,'record',{operationId:evidenceId,evidenceId,sha256:image.sha256,size:image.size});
  }
- async signedEvidence(actor:AuthPrincipal,id:string,evidenceId:string,variant:'original'|'watermark'='watermark'){
+ async signedEvidence(actor:AuthPrincipal,id:string,evidenceId:string,variant:'original'|'watermark'='watermark',canonicalCaseId?:string){
   this.payments.assertEnabled();
   const row=await this.payments.run(()=>this.prisma.$transaction(async tx=>{
-   await this.bind(tx,actor,id);const [r]=await tx.$queryRaw<Array<{data:{object_path:string;watermark_object_path?:string|null}}>>`
-    SELECT tnm_private.lesson_evidence_access(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid) AS data`;
+   await this.bind(tx,actor,id);const [r]=await tx.$queryRaw<Array<{data:{object_path:string;watermark_object_path?:string|null}|null}>>`
+    SELECT CASE WHEN ${canonicalCaseId??null}::uuid IS NOT NULL THEN
+      tnm_private.canonical_class_appeal_evidence(${actor.userId}::uuid,${canonicalCaseId??null}::uuid,${evidenceId}::uuid)
+    ELSE coalesce(tnm_private.canonical_teaching_appeal_evidence(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid),
+      tnm_private.lesson_evidence_access(${actor.userId}::uuid,${id}::uuid,${evidenceId}::uuid)) END AS data`;
+    if(!r?.data)throw new NotFoundException('Evidence not found');
     if(variant==='watermark'&&r.data.watermark_object_path)r.data.object_path=r.data.watermark_object_path;
     return r.data;
   },{maxWait:5000,timeout:15000}));
@@ -181,17 +310,22 @@ export class CompletionService {
   this.payments.assertEnabled();return this.payments.run(()=>this.prisma.$transaction(async tx=>{
    await this.bind(tx,actor);
    const rows=await tx.$queryRaw<Array<{id:string;lesson_id:string;status:string;reason:string;created_at:Date}>>`
-    SELECT id,lesson_id,status,reason,created_at FROM tnm_private.lesson_disputes WHERE (${q.status??null}::text IS NULL OR status=${q.status??null})
+    WITH cases AS (
+     SELECT id,lesson_id,status,reason,created_at,false AS attention_required FROM tnm_private.lesson_disputes
+     UNION ALL SELECT * FROM tnm_private.canonical_teaching_appeal_queue(${actor.userId}::uuid)
+    )
+    SELECT * FROM cases WHERE (${q.status??null}::text IS NULL OR status=${q.status??null})
     AND (${range?.gte??null}::timestamptz IS NULL OR created_at>=${range?.gte??null}::timestamptz)
     AND (${range?.lte??null}::timestamptz IS NULL OR created_at<=${range?.lte??null}::timestamptz)
-    ORDER BY CASE WHEN ${q.order}='asc' THEN created_at END ASC,CASE WHEN ${q.order}='desc' THEN created_at END DESC,
+    ORDER BY attention_required DESC,CASE WHEN ${q.order}='asc' THEN created_at END ASC,CASE WHEN ${q.order}='desc' THEN created_at END DESC,
      CASE WHEN ${q.order}='asc' THEN id END ASC,CASE WHEN ${q.order}='desc' THEN id END DESC
     LIMIT ${q.limit+1} OFFSET ${(q.page-1)*q.limit}`;
    return pageResult(rows,q);
   }));
  }
  async dispute(actor:AuthPrincipal,id:string){
-  const lesson=await this.prisma.$transaction(async tx=>{await this.bind(tx,actor);const [r]=await tx.$queryRaw<Array<{lesson_id:string}>>`SELECT lesson_id FROM tnm_private.lesson_disputes WHERE id=${id}::uuid`;if(!r)throw new NotFoundException('Dispute not found');return r.lesson_id;});
-  return this.completion(actor,lesson);
+  const {lessonId,canonical}=await this.prisma.$transaction(async tx=>{await this.bind(tx,actor);const canonical=await this.canonicalAppeal(tx,actor,id,null);if(canonical)return {lessonId:canonical.lessonId,canonical};const [r]=await tx.$queryRaw<Array<{lesson_id:string}>>`SELECT lesson_id FROM tnm_private.lesson_disputes WHERE id=${id}::uuid`;if(!r)throw new NotFoundException('Dispute not found');return {lessonId:r.lesson_id,canonical:null};});
+  const result=await this.completion(actor,lessonId);
+  return canonical?{...result,canonicalAppeal:canonical}:result;
  }
 }

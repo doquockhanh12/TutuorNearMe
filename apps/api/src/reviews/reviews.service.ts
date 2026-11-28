@@ -35,17 +35,12 @@ export class ReviewsService {
       };
       const receiptInput={operationId:input.operationId,rating:input.rating,comment:input.comment,lessonId};
       return withMutationReceipt(tx,{userId:actor.userId,kind:'lesson_review',input:receiptInput},async()=>{await authorize();},async()=>{
-        const lesson=await authorize();
-        const prior=await tx.lesson_reviews.findUnique({where:{lesson_id_reviewer_id:{lesson_id:lessonId,reviewer_id:actor.userId}},select:{id:true}});
-        if(prior) throw new ConflictException('Lesson already reviewed');
-        const tutor=await tx.tutor_profiles.findUniqueOrThrow({where:{id:lesson.tutor_id},select:{user_id:true}});
-        await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
-        const inserted=await tx.$queryRaw<Array<Prisma.lesson_reviewsGetPayload<{select:typeof createdReviewSelect}>>>`
-          INSERT INTO public.lesson_reviews(lesson_id,reviewer_id,reviewee_id,direction,rating,comment,moderation_status)
-          VALUES(${lessonId}::uuid,${actor.userId}::uuid,${tutor.user_id}::uuid,'learner_to_tutor',${input.rating}::smallint,${input.comment?.trim()??null},'pending')
-          RETURNING id,lesson_id,rating,comment,created_at,moderation_status`;
-        if(!inserted[0]) throw new ConflictException('Review was not created');
-        return inserted[0];
+        await authorize();
+        const written=await tx.$queryRaw<Array<Prisma.lesson_reviewsGetPayload<{select:typeof createdReviewSelect}>>>`
+          SELECT * FROM tnm_private.write_learner_lesson_rating(
+            ${lessonId}::uuid, ${input.rating}::smallint, ${input.comment?.trim()??null}::text)`;
+        if(!written[0]) throw new ConflictException({code:'LESSON_RATING_CLOSED',message:'The lesson rating can no longer be changed'});
+        return written[0];
       });
     },{maxWait:5000,timeout:15000});
   }

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createReadTestApp, OTHER_ID , READ_CONTEXT_HEADERS} from '../../test/read-test-app.js';
 import { CompletionService } from './completion.service.js';
 import { TutorEvaluationService } from './tutor-evaluation.service.js';
+import { AppealsService } from '../appeals/appeals.service.js';
 
 describe('Admin attendance adjudication and private class evaluation HTTP contracts (RPC doubles)', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -21,6 +22,8 @@ describe('Admin attendance adjudication and private class evaluation HTTP contra
     vi.spyOn(service, 'command'); vi.spyOn(service, 'evaluation'); vi.spyOn(service, 'attendanceCase'); vi.spyOn(service, 'noShowSummary');
     vi.spyOn(h.app.get(CompletionService), 'signedEvidence');
     vi.spyOn(h.app.get(CompletionService), 'command');
+    vi.spyOn(h.app.get(AppealsService), 'submitAbsence');
+    vi.spyOn(h.app.get(AppealsService), 'submitAttendance');
   });
   beforeEach(() => {
     h.identity.role = 'admin'; h.identity.status = 'active'; h.identity.identity_verification_status = 'verified';
@@ -30,6 +33,8 @@ describe('Admin attendance adjudication and private class evaluation HTTP contra
     vi.mocked(service.noShowSummary).mockReset().mockResolvedValue({ lessonId: OTHER_ID, decisions: [], appeals: [] });
     vi.mocked(h.app.get(CompletionService).signedEvidence).mockReset().mockResolvedValue({ id: evidenceId, url: 'https://storage.invalid/signed', expiresIn: 60 });
     vi.mocked(h.app.get(CompletionService).command).mockReset().mockResolvedValue({ lessonId: OTHER_ID, evidenceId });
+    vi.mocked(h.app.get(AppealsService).submitAbsence).mockReset().mockResolvedValue({ canonicalCaseId: eventId });
+    vi.mocked(h.app.get(AppealsService).submitAttendance).mockReset().mockResolvedValue({ canonicalCaseId: eventId });
   });
   afterAll(async () => { vi.restoreAllMocks(); await h?.app.close(); });
 
@@ -58,7 +63,8 @@ describe('Admin attendance adjudication and private class evaluation HTTP contra
     }
     await post(appeal, { operationId: randomUUID(), reason: 'Please review the original evidence again', decision: 'verified' }).expect(400);
     h.identity.role = 'admin'; await post(appeal, { operationId: randomUUID(), reason: 'Please review the original evidence again' }).expect(403);
-    expect(service.command).toHaveBeenCalledTimes(2);
+    expect(h.app.get(AppealsService).submitAttendance).toHaveBeenCalledTimes(2);
+    expect(service.command).not.toHaveBeenCalled();
   });
   it('provides a private Admin case and signs only the photo belonging to its requested event', async () => {
     await get(`/api/admin/lessons/${OTHER_ID}/attendance`).expect(200).expect('Cache-Control', 'private, no-store');
@@ -89,9 +95,11 @@ describe('Admin attendance adjudication and private class evaluation HTTP contra
     await post(`${path}/evidence/upload-intent`, input).expect(201).expect('Cache-Control', 'private, no-store');
     expect(h.app.get(CompletionService).command).toHaveBeenCalledWith(expect.objectContaining({ role: 'learner' }), OTHER_ID, 'no-show-upload-intent', input);
     await get(path).expect(200).expect('Cache-Control', 'private, no-store');
-    const appealInput = { operationId: randomUUID(), reason: 'Review the evidence and absence decision again' };
+    const appealInput = { operationId: randomUUID(), expectedRevision: 1, evidenceIds: [evidenceId],
+      reason: 'Review the evidence and absence decision again' };
     await post(`${path}/appeals`, appealInput).expect(201);
-    expect(service.command).toHaveBeenCalledWith(expect.objectContaining({ role: 'learner' }), OTHER_ID, 'no-show-appeal', OTHER_ID, appealInput);
+    expect(h.app.get(AppealsService).submitAbsence).toHaveBeenCalledWith(expect.objectContaining({ role: 'learner' }),
+      OTHER_ID, 'tutor', { operationId: appealInput.operationId, expectedRevision: 1, evidenceIds: [evidenceId], content: appealInput.reason });
     h.identity.role = 'admin'; await get(path).expect(403); await post(`${path}/appeals`, appealInput).expect(403);
   });
 

@@ -4,7 +4,7 @@ import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto } from '../common/read-api.js';
 import { LessonsQueryDto } from './lessons-query.dto.js';
 import { LessonsService } from './lessons.service.js';
-import { CompleteLessonDto, UpdateLessonNotesDto } from './lesson-mutations.dto.js';
+import { CompleteLessonDto, UpdateLessonMeetingUrlDto, UpdateLessonNotesDto } from './lesson-mutations.dto.js';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { Throttle } from '@nestjs/throttler';
 import { CompletionService } from './completion.service.js';
@@ -31,6 +31,13 @@ export class LessonsController {
   updateNotes(@CurrentUser() actor:AuthPrincipal,@Param('lessonId',new ParseUUIDPipe()) id:string,
     @Body() input:UpdateLessonNotesDto,@Query() _query:NoQueryDto) {
     return this.lessons.updateNotes(actor,id,input);
+  }
+
+  @Patch(':lessonId/meeting-url') @Roles('tutor') @UseGuards(IdentityVerificationGuard)
+  @Header('Cache-Control','private, no-store') @Throttle({default:{limit:30,ttl:60000}})
+  updateMeetingUrl(@CurrentUser() actor:AuthPrincipal,@Param('lessonId',new ParseUUIDPipe()) id:string,
+    @Body() input:UpdateLessonMeetingUrlDto,@Query() _query:NoQueryDto) {
+    return this.lessons.updateMeetingUrl(actor,id,input);
   }
 
   @Get()

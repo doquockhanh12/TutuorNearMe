@@ -12,9 +12,9 @@ function harness() {
     starts_at: new Date(Date.UTC(2030, 0, 7 + week * 7, 9)), ends_at: new Date(Date.UTC(2030, 0, 7 + week * 7, 10)),
     source_tutor_availability_slot_id: null, source_class_post_schedule_slot_id: null, source_offer_session_slot_id: null }));
   const request = { id: 'request', learner_id: 'learner', tutor_id: 'tutor', source_type: 'direct', status: 'pending',
-    class_post_id: null, class_application_id: null, commercial_offer_id: null, discipline_id: 'discipline', offering_id: 'offering',
-    address_id: 'address', fee_per_session_minor: 220001n, currency: 'VND', request_formats: [{ format: 'in_person' }] };
-  const wire = { feeBps: 1000, requests: [{ ...request, fundingValid: true, contractValid: true, fee_per_session_minor: '220001', class_applications: null,
+    class_post_id: null as string | null, class_application_id: null as string | null, commercial_offer_id: null, discipline_id: 'discipline', offering_id: 'offering',
+    address_id: 'address' as string | null, fee_per_session_minor: 220001n, currency: 'VND', request_formats: [{ format: 'in_person' }] };
+  const wire = { requests: [{ ...request, fundingValid: true, contractValid: true, fee_per_session_minor: '220001', platformFeeBps: 1000 as number | null,
     tutor_profiles: { user_id: 'owner', base_address_id: 'address' }, request_schedule_slots: slots.map(slot => ({ ...slot, starts_at: slot.starts_at.toISOString(), ends_at: slot.ends_at.toISOString() })) }],
     commitments: [] as Array<{ id: string; tutor_id: string; learner_id: string; starts_at: string; ends_at: string;
       tutoring_requests: { address_id: string; request_formats: Array<{ format: string }>; tutor_profiles: { base_address_id: string } } }> };
@@ -33,11 +33,11 @@ function harness() {
     tutoring_requests: { findUniqueOrThrow: vi.fn().mockResolvedValue(request), update: vi.fn() },
     tutor_offerings: { findFirst: vi.fn().mockResolvedValue({ id: 'offering' }) },
     user_addresses: { findFirst: vi.fn().mockResolvedValue({ id: 'address', address_line: 'Known address', latitude: '10.123456', longitude: '106.123456' }),
-      findMany: vi.fn().mockResolvedValue([]) },
+      findMany: vi.fn().mockResolvedValue([{ id: 'address', user_id: 'learner', latitude: 10, longitude: 106, updated_at: new Date('2030-01-01') }]) },
     request_levels: { findMany: vi.fn().mockResolvedValue([{ education_level_id: 'grade' }]) },
     request_schedule_slots: { findMany: vi.fn().mockResolvedValue(slots) },
     confirmed_schedule_slots: { create: vi.fn().mockResolvedValue({ id: 'confirmed' }) }, lessons: { create: vi.fn().mockResolvedValue({ id: 'lesson' }) },
-    class_applications: { update: vi.fn() }, class_posts: { update: vi.fn() },
+    class_applications: { update: vi.fn() }, class_posts: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
   };
   const db = { $queryRaw: query, $executeRaw: vi.fn().mockResolvedValue(1), user_addresses: tx.user_addresses, $transaction: vi.fn(async (work: (client: typeof tx) => Promise<unknown>) => work(tx)) };
   const scheduling = new SchedulingService(db as unknown as PrismaService);
@@ -51,13 +51,40 @@ function harness() {
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2030-01-01T00:00:00Z')); });
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 describe('authoritative scheduling processor', () => {
+  it('keeps unrelated requests eligible when one request lacks its frozen fee', async () => {
+    const h = harness();
+    h.wire.requests.push({ ...h.wire.requests[0], id:'older-request', platformFeeBps:null });
+    const prepared = await h.processor.prepare(batch);
+    expect(prepared.input.candidates.map(candidate => candidate.id)).toEqual(['request']);
+    expect(prepared.excludedRequestIds).toEqual(['older-request']);
+  });
   it('prepares a four-week optimum from the lease-scoped internal snapshot outside a booking transaction', async () => {
     const h = harness(); const prepared = await h.processor.prepare(batch);
     expect(h.db.$transaction).not.toHaveBeenCalled();
     expect(h.query.mock.calls[0][0].join('')).toContain('tnm_private.scheduling_batch_snapshot');
     expect(prepared.input.candidates[0].sessions).toHaveLength(4);
-    expect(prepared.input.candidates[0].expectedTutorNetIncome).toBe(792004n);
+    expect(prepared.input.candidates[0].expectedTutorNetIncome).toBe(79200360n);
     expect(solveSchedulingBatch(prepared.input).winnerIds).toEqual(['request']);
+  });
+
+  it('prepares and solves an online batch without any tutor or learner address', async () => {
+    const h = harness();
+    h.wire.requests[0].address_id = null;
+    h.wire.requests[0].request_formats = [{ format: 'online' }];
+    Object.assign(h.wire.requests[0].tutor_profiles, { base_address_id: null });
+    h.wire.commitments.push({ id: 'online-before', tutor_id: 'tutor', learner_id: 'other-learner',
+      starts_at: '2030-01-07T07:45:00Z', ends_at: '2030-01-07T08:45:00Z',
+      tutoring_requests: { address_id: 'stale-ignored-online-address', request_formats: [{ format: 'online' }], tutor_profiles: { base_address_id: 'stale-ignored-base' } } });
+    const route = vi.fn(() => undefined);
+    const prepare = vi.spyOn(h.routing, 'prepare').mockResolvedValue(route);
+    const prepared = await h.processor.prepare(batch);
+    expect(h.tx.user_addresses.findMany).not.toHaveBeenCalled();
+    expect(prepare.mock.calls[0][1]).toEqual([]);
+    expect(prepared.input.candidates[0].sessions).toHaveLength(4);
+    expect(prepared.input.candidates[0].sessions.every(slot => slot.locationId === null && slot.online === true)).toBe(true);
+    expect(prepared.input.tutorCommitments).toEqual([{ startsAt: new Date('2030-01-07T07:45:00Z'), endsAt: new Date('2030-01-07T08:45:00Z'), locationId: null, online: true }]);
+    expect(solveSchedulingBatch(prepared.input).winnerIds).toEqual(['request']);
+    expect(route).not.toHaveBeenCalled();
   });
 
   it('loads routing points once, rejects mismatched owners and rechecks changed coordinates before commit', async () => {
@@ -73,9 +100,20 @@ describe('authoritative scheduling processor', () => {
     expect(h.tx.user_addresses.findMany).toHaveBeenCalledTimes(1);
     expect(prepare.mock.calls[0][1]).toEqual([{ ...locations[0], latitude: 10.12, longitude: 106.12 }]);
     expect(h.db.$transaction).not.toHaveBeenCalled();
+    expect(() => solveSchedulingBatch(prepared.input)).toThrow('Physical lesson locations');
+    locations[1].user_id = 'other-learner';
+    const valid = await h.processor.prepare(batch);
+    const solution = solveSchedulingBatch(valid.input);
     locations[0].latitude = '10.14';
-    await expect(h.processor.commit(h.tx as never, batch, solveSchedulingBatch(prepared.input), prepared.snapshotToken)).rejects.toMatchObject({ code: 'INVALID_SCHEDULE' });
+    await expect(h.processor.commit(h.tx as never, batch, solution, valid.snapshotToken)).rejects.toMatchObject({ code: 'INVALID_SCHEDULE' });
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
+  });
+
+  it('verifies even a single in-person address before using it as a shared venue', async () => {
+    const h = harness();
+    h.tx.user_addresses.findMany.mockResolvedValue([{ id: 'address', user_id: 'different-owner',
+      latitude: 10, longitude: 106, updated_at: new Date() }]);
+    await expect(h.processor.prepare(batch)).rejects.toMatchObject({ code: 'TRAVEL_DATA_UNAVAILABLE' });
   });
 
   it('excludes restricted Tutor candidates before optimizing instead of retrying an unbookable winner forever', async () => {
@@ -95,6 +133,8 @@ describe('authoritative scheduling processor', () => {
     h.wire.commitments.push(
       commitment('old', '2030-01-01T07:00:00Z', '2030-01-01T08:00:00Z'),
       commitment('learner-old', '2030-01-02T07:00:00Z', '2030-01-02T08:00:00Z', 'other-tutor', 'learner'),
+      commitment('learner-zero-before', '2030-01-07T08:00:00Z', '2030-01-07T09:00:00Z', 'other-tutor', 'learner'),
+      commitment('learner-zero-after', '2030-01-07T10:00:00Z', '2030-01-07T11:00:00Z', 'other-tutor', 'learner'),
       commitment('before', '2030-01-07T07:00:00Z', '2030-01-07T08:00:00Z'),
       commitment('inside', '2030-01-14T11:00:00Z', '2030-01-14T12:00:00Z'),
       commitment('learner-inside', '2030-01-28T09:00:00Z', '2030-01-28T10:00:00Z', 'other-tutor', 'learner'),
@@ -106,8 +146,10 @@ describe('authoritative scheduling processor', () => {
     expect(prepared.input.tutorCommitments.map(slot => slot.startsAt.toISOString())).toEqual([
       '2030-01-07T07:00:00.000Z', '2030-01-14T11:00:00.000Z', '2030-01-28T11:00:00.000Z',
     ]);
-    expect(prepared.input.learnerCommitments.learner).toHaveLength(1);
-    expect(prepared.input.learnerCommitments.learner[0].startsAt.toISOString()).toBe('2030-01-28T09:00:00.000Z');
+    expect(prepared.input.learnerCommitments.learner).toEqual([
+      { startsAt: new Date('2030-01-07T10:00:00Z'), endsAt: new Date('2030-01-07T11:00:00Z') },
+      { startsAt: new Date('2030-01-28T09:00:00Z'), endsAt: new Date('2030-01-28T10:00:00Z') },
+    ]);
     expect(solveSchedulingBatch(prepared.input).winnerIds).toEqual([]);
   });
 
@@ -142,6 +184,30 @@ describe('authoritative scheduling processor', () => {
     await h.processor.commit(h.tx as never, batch, solution, prepared.snapshotToken);
     expect(h.tx.tutoring_requests.update).toHaveBeenCalledExactlyOnceWith({ where: { id: 'request' }, data: { status: 'schedule_conflict' } });
     expect(h.tx.lessons.create).not.toHaveBeenCalled();
+  });
+
+  it('finishes an outdated losing application without clearing a newer selection', async () => {
+    const h = harness();
+    Object.assign(h.wire.requests[0], { source_type: 'class_application', class_post_id: 'post', class_application_id: 'old', fundingValid: false });
+    h.tx.class_posts.updateMany.mockResolvedValue({ count: 0 });
+    const prepared = await h.processor.prepare(batch);
+    await h.processor.commit(h.tx as never, batch, solveSchedulingBatch(prepared.input), prepared.snapshotToken);
+    expect(h.tx.class_posts.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 'post', selected_application_id: 'old' }, data: { selected_application_id: null },
+    });
+    expect(h.tx.tutoring_requests.update).toHaveBeenCalledWith({ where: { id: 'request' }, data: { status: 'schedule_conflict' } });
+  });
+
+  it.each(['old', null])('aborts the winner transaction if the open post no longer matches selection %s', async applicationId => {
+    const h = harness();
+    Object.assign(h.wire.requests[0], { source_type: applicationId ? 'class_application' : 'chat_offer', class_post_id: 'post', class_application_id: applicationId });
+    h.tx.class_posts.updateMany.mockResolvedValue({ count: 0 });
+    const prepared = await h.processor.prepare(batch);
+    await expect(h.processor.commit(h.tx as never, batch, solveSchedulingBatch(prepared.input), prepared.snapshotToken))
+      .rejects.toMatchObject({ code: 'INVALID_SCHEDULE' });
+    expect(h.tx.class_posts.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 'post', status: 'open', selected_application_id: applicationId }, data: { status: 'matched' },
+    });
   });
 
   it.each(['cancelled', 'stale-funding'])('excludes a %s member while its valid funded sibling completes', async kind => {

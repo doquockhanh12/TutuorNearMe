@@ -3,7 +3,8 @@ import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto } from '../common/read-api.js';
 import { FinanceOperationDto } from '../payments/dto/payment.dto.js';
-import { AttendanceAppealDto, AttendanceDecisionDto, NoShowDecisionDto } from './tutor-evaluation.dto.js';
+import { AttendanceDecisionDto, AttendanceEventAppealDto, NoShowAppealDto, NoShowDecisionDto } from './tutor-evaluation.dto.js';
+import { AppealsService } from '../appeals/appeals.service.js';
 import { TutorEvaluationService } from './tutor-evaluation.service.js';
 import { AttendanceEvidenceQueryDto } from './completion.dto.js';
 import { CompletionService } from './completion.service.js';
@@ -11,7 +12,8 @@ import { IdentityVerificationGuard } from '../authorization/identity-verificatio
 
 @Controller('lessons') @Roles('tutor', 'learner')
 export class AttendanceAppealsController {
-  constructor(private readonly service: TutorEvaluationService, private readonly completion: CompletionService) {}
+  constructor(private readonly service: TutorEvaluationService, private readonly completion: CompletionService,
+    private readonly appeals: AppealsService) {}
   @Get(':id/no-show') @Header('Cache-Control', 'private, no-store')
   noShowRead(@CurrentUser() actor: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string, @Query() _query: NoQueryDto) {
     return this.service.noShowSummary(actor, id);
@@ -23,13 +25,15 @@ export class AttendanceAppealsController {
   }
   @Post(':id/no-show/appeals') @Header('Cache-Control', 'private, no-store')
   noShowAppeal(@CurrentUser() actor: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string,
-    @Body() input: AttendanceAppealDto, @Query() _query: NoQueryDto) {
-    return this.service.command(actor, id, 'no-show-appeal', id, input);
+    @Body() input: NoShowAppealDto, @Query() _query: NoQueryDto) {
+    const { reason, ...appeal } = input;
+    return this.appeals.submitAbsence(actor, id, 'tutor', { ...appeal, content: reason });
   }
   @Post(':id/attendance/:eventId/appeals') @Header('Cache-Control', 'private, no-store')
   appeal(@CurrentUser() actor: AuthPrincipal, @Param('id', new ParseUUIDPipe()) id: string,
-    @Param('eventId', new ParseUUIDPipe()) eventId: string, @Body() input: AttendanceAppealDto, @Query() _query: NoQueryDto) {
-    return this.service.command(actor, id, 'attendance-appeal', eventId, input);
+    @Param('eventId', new ParseUUIDPipe()) eventId: string, @Body() input: AttendanceEventAppealDto, @Query() _query: NoQueryDto) {
+    const { reason, ...appeal } = input;
+    return this.appeals.submitAttendance(actor, eventId, { ...appeal, content: reason }, id);
   }
 }
 

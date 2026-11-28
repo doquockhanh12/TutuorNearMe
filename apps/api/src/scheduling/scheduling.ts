@@ -13,7 +13,10 @@ export interface WeeklySlot {
 }
 
 export interface TimeInterval { startsAt: Date; endsAt: Date }
-export interface SchedulingSession extends TimeInterval { locationId: string | null }
+export interface SchedulingSession extends TimeInterval {
+  locationId: string | null;
+  online?: boolean;
+}
 export interface SchedulingCandidate {
   id: string;
   learnerId: string;
@@ -111,7 +114,7 @@ export interface SchedulingBatchInput {
   now?: () => number;
 }
 
-/** Exact bounded subset search. No partial incumbent is returned when proof is interrupted. */
+/** Search within the budget, retaining only complete subsets that pass the feasibility checks. */
 export function solveSchedulingBatch(input: SchedulingBatchInput) {
   const clock = input.now ?? (() => performance.now());
   const started = clock();
@@ -149,6 +152,9 @@ export function solveSchedulingBatch(input: SchedulingBatchInput) {
   const routeCache = new Map<string, number>();
   const travelFeasible = (selected: SchedulingCandidate[]) => {
     const inserted = new Set(selected.flatMap(item => item.sessions));
+    for (const slot of inserted) {
+      if (!slot.online && !slot.locationId) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Physical lesson locations are required for travel feasibility');
+    }
     const timeline = [...input.tutorCommitments, ...inserted].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
     for (let i = 1; i < timeline.length; i++) {
       checkBudget();
@@ -156,6 +162,10 @@ export function solveSchedulingBatch(input: SchedulingBatchInput) {
       if (overlaps(from, to)) return false;
       // Existing bookings keep their approved transitions; only insertion edges need routing.
       if (!inserted.has(from) && !inserted.has(to)) continue;
+      if (from.online || to.online) {
+        if (to.startsAt.getTime() - from.endsAt.getTime() < 15 * 60_000) return false;
+        continue;
+      }
       if (!from.locationId || !to.locationId) throw new SchedulingError('TRAVEL_DATA_UNAVAILABLE', 'Physical lesson locations are required for travel feasibility');
       let seconds = 0;
       if (from.locationId !== to.locationId) {
@@ -170,24 +180,31 @@ export function solveSchedulingBatch(input: SchedulingBatchInput) {
     }
     return true;
   };
-  const winsTie = (selected: SchedulingCandidate[]) => {
-    for (let i = 0; i < Math.min(selected.length, best.length); i++) {
-      if (selected[i].id !== best[i].id) return selected[i].id < best[i].id;
-    }
-    return selected.length < best.length;
-  };
   const visit = (index: number, selected: SchedulingCandidate[], income: bigint) => {
     checkBudget();
     if (income + suffix[index] < bestIncome) return;
     if (index === available.length) {
-      if (travelFeasible(selected) && (income > bestIncome || (income === bestIncome && winsTie(selected)))) { best = [...selected]; bestIncome = income; }
+      if (income > bestIncome || (income === bestIncome && !best.length && selected.length > 0)) {
+        if (travelFeasible(selected)) {
+          best = [...selected];
+          bestIncome = income;
+        }
+      }
       return;
     }
     const candidate = available[index];
     if (!selected.some(other => candidate.sessions.some(slot => other.sessions.some(otherSlot => overlaps(slot, otherSlot))))) visit(index + 1, [...selected, candidate], income + candidate.expectedTutorNetIncome);
     visit(index + 1, selected, income);
   };
-  visit(0, [], 0n);
+  let provenOptimal = true;
+  try {
+    visit(0, [], 0n);
+  } catch (error) {
+    const budgetExhausted = error instanceof SchedulingError &&
+      (error.code === 'SCHEDULING_TIMEOUT' || error.code === 'SCHEDULING_RESOURCE_LIMIT');
+    if (!budgetExhausted || best.length === 0) throw error;
+    provenOptimal = false;
+  }
   if (bestIncome < 0n) invalid('Existing tutor commitments are infeasible');
-  return { winnerIds: best.map(item => item.id), totalExpectedTutorNetIncome: bestIncome, provenOptimal: true as const, nodesVisited };
+  return { winnerIds: best.map(item => item.id), totalExpectedTutorNetIncome: bestIncome, provenOptimal, nodesVisited };
 }

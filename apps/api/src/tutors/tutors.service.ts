@@ -7,6 +7,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { lockScopedSession } from '../auth/auth-scope.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { HereLocationService } from '../common/here-location.service.js';
@@ -15,6 +16,8 @@ import type {
   CreateTutorSubjectDto,
   PatchTutorSubjectDto,
 } from './dto/tutor-subject.dto.js';
+import { readTutorOccupation, updateTutorOccupation } from './tutor-occupation.js';
+import { readTutorSchoolWorkplaces, updateTutorSchoolWorkplaces } from './tutor-school-workplaces.js';
 
 @Injectable()
 export class TutorsService {
@@ -34,7 +37,14 @@ export class TutorsService {
   }
 
   async getOwnProfile(userId: string) {
-    const profile = await this.prisma.tutor_profiles.findUnique({
+    return this.prisma.$transaction(async tx => {
+      await lockScopedSession(tx, userId);
+      return this.readOwnProfile(tx, userId);
+    }, { isolationLevel: 'RepeatableRead', maxWait: 2000, timeout: 10000 });
+  }
+
+  private async readOwnProfile(tx: Prisma.TransactionClient, userId: string) {
+    const profile = await tx.tutor_profiles.findUnique({
       where: { user_id: userId },
       select: {
         id: true,
@@ -104,6 +114,8 @@ export class TutorsService {
 
     return {
       ...profile,
+      occupation: await readTutorOccupation(tx, userId, profile.id),
+      currentSchoolWorkplaces: await readTutorSchoolWorkplaces(tx, userId, profile.id),
       availability_revision:
         profile.availability_revision.toString(),
     };
@@ -181,6 +193,8 @@ export class TutorsService {
       input.displayName === undefined &&
       input.formats === undefined &&
       input.educationLevelIds === undefined &&
+      input.occupation === undefined &&
+      input.currentSchoolWorkplaceIds === undefined &&
       Object.keys(profileData).length === 0
     ) {
       throw new BadRequestException({
@@ -426,12 +440,18 @@ export class TutorsService {
         if (displayName !== undefined) {
           await tx.public_users.update({ where: { id: userId }, data: { display_name: displayName }, select: { id: true } });
         }
+        const currentSchoolWorkplaces = input.currentSchoolWorkplaceIds === undefined ? undefined
+          : await updateTutorSchoolWorkplaces(tx, userId, tutor.id, input.currentSchoolWorkplaceIds, input.occupation?.schoolId);
+        const occupation = input.occupation === undefined ? undefined
+          : await updateTutorOccupation(tx, userId, tutor.id, input.occupation);
 
         return {
           ...(displayName !== undefined ? { displayName } : {}),
           ...profileData,
           ...(input.formats !== undefined ? { formats: input.formats } : {}),
           ...(input.educationLevelIds !== undefined ? { educationLevelIds: input.educationLevelIds } : {}),
+          ...(currentSchoolWorkplaces !== undefined ? { currentSchoolWorkplaces } : {}),
+          ...(occupation !== undefined ? { occupation } : {}),
           dateOfBirth: effectiveDob,
           address,
           ...(addressLine !== undefined ? { geocodingStatus: geocode ? 'resolved' : 'unresolved' } : {}),

@@ -34,11 +34,11 @@ export class CompletionController {
  completion(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Query() _q:NoQueryDto){return this.service.completion(a,id);}
  @Header('Cache-Control','private, no-store') @Post(':id/completion-review') @Roles('learner') @UseGuards(IdentityVerificationGuard) @HttpCode(200)
  review(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() b:CompletionReviewDto,@Query() _q:NoQueryDto){return this.service.command(a,id,'review',b);}
- @Header('Cache-Control','private, no-store') @Post(':id/disputes') @Roles('learner') @UseGuards(IdentityVerificationGuard)
- dispute(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() b:CreateLessonDisputeDto,@Query() _q:NoQueryDto){return this.service.command(a,id,'dispute',{operationId:b.operationId,assessment:b.reason});}
+ @Header('Cache-Control','private, no-store') @Post(':id/disputes') @UseGuards(IdentityVerificationGuard)
+ dispute(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() b:CreateLessonDisputeDto,@Query() _q:NoQueryDto){return this.service.command(a,id,'dispute',{operationId:b.operationId,assessment:b.reason,expectedRevision:b.expectedRevision,evidenceIds:b.evidenceIds});}
  @Header('Cache-Control','private, no-store') @Get(':id/disputes')
  disputes(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Query() _q:NoQueryDto){return this.service.completion(a,id);}
- @Header('Cache-Control','private, no-store') @Post(':id/disputes/evidence') @Roles('learner') @UseGuards(IdentityVerificationGuard)
+ @Header('Cache-Control','private, no-store') @Post(':id/disputes/evidence') @UseGuards(IdentityVerificationGuard)
  response(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() b:DisputeEvidenceDto,@Query() _q:NoQueryDto){return this.service.command(a,id,'dispute-evidence',b);}
 }
 @Controller('admin/finance/disputes') @Roles('admin')
@@ -47,7 +47,7 @@ export class FinanceDisputesController {
  @Header('Cache-Control','private, no-store') @Get() list(@CurrentUser() a:AuthPrincipal,@Query() q:DisputesQueryDto){return this.service.disputes(a,q);}
  @Header('Cache-Control','private, no-store') @Get(':id') detail(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Query() _q:NoQueryDto){return this.service.dispute(a,id);}
  @Header('Cache-Control','private, no-store') @Post(':id/resolve') @Throttle({default:{limit:20,ttl:60000}})
-  async resolve(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() b:DisputeResolveDto,@Query() _q:NoQueryDto){const d=await this.service.dispute(a,id);return this.service.command(a,d.lessonId,'resolve',{operationId:b.operationId,outcome:b.outcome,reason:b.reason,disputeId:id});}
+  resolve(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Body() b:DisputeResolveDto,@Query() _q:NoQueryDto){return this.service.resolveDispute(a,id,b);}
  @Header('Cache-Control','private, no-store') @Get(':id/evidence/:evidenceId')
- async evidence(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Param('evidenceId',new ParseUUIDPipe()) eid:string,@Query() _q:NoQueryDto){const d=await this.service.dispute(a,id);return this.service.signedEvidence(a,d.lessonId,eid);}
+ async evidence(@CurrentUser() a:AuthPrincipal,@Param('id',new ParseUUIDPipe()) id:string,@Param('evidenceId',new ParseUUIDPipe()) eid:string,@Query() _q:NoQueryDto){const d=await this.service.dispute(a,id);return this.service.signedEvidence(a,d.lessonId,eid,'watermark',d.canonicalAppeal?.id===id?id:undefined);}
 }

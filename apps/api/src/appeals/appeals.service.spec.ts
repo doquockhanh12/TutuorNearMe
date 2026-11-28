@@ -7,12 +7,24 @@ import { PageQueryDto } from '../common/read-api.js';
 const userId = '11111111-1111-4111-8111-111111111111';
 const issueId = '22222222-2222-4222-8222-222222222222';
 const appealId = '33333333-3333-4333-8333-333333333333';
+const canonicalId = '33333333-3333-4333-8333-333333333334';
 const operationId = '44444444-4444-4444-8444-444444444444';
-const actor = { userId, role: 'learner' } as AuthPrincipal;
+const actor = { userId, role: 'learner', sessionId: '11111111-0000-4000-8000-000000000002' } as AuthPrincipal;
 function fixture() {
   const tx = {
-    $queryRaw: vi.fn(async (parts: TemplateStringsArray) => String(parts[0]).includes('SELECT role, status')
-      ? [{ role: 'learner', status: 'active' }] : []),
+    $queryRaw: vi.fn(async (parts: TemplateStringsArray, ..._params: unknown[]) => {
+      const sql = parts.join('?');
+      if (sql.includes('SELECT role, status')) return [{ role: 'learner', status: 'active' }];
+      if (sql.includes('auth_v5_session_lookup')) return [{ allowed: true }];
+      if (sql.includes('teaching_appeal_issue')) return [{ data: { id: issueId, lessonId: issueId, expectedRevision: 2 } }];
+      if (sql.includes('WITH appeal_refs')) return [{ id: canonicalId, canonical: true }, { id: appealId, canonical: false }];
+      if (sql.includes('unnest')) return [{ id: canonicalId, data: { id: canonicalId, canonicalCaseId: canonicalId, issueKind: 'absence' } }];
+      if (sql.includes('canonical_teaching_appeal_read')) return [{ data: { id: appealId, lessonId: issueId } }];
+      if (sql.includes('submit_early_teaching_appeal') || sql.includes('canonical_teaching_appeal_mutate') || sql.includes('submit_class_absence_appeal')) {
+        return [{ data: { canonicalCaseId: appealId, lessonId: issueId } }];
+      }
+      return [];
+    }),
     $executeRaw: vi.fn().mockResolvedValue(1),
     issues: { findFirst: vi.fn().mockResolvedValue({ id: issueId }), findMany: vi.fn().mockResolvedValue([]) },
     appeals: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn().mockResolvedValue({ id: appealId, issue_id: issueId, appellant_id: userId,
@@ -28,6 +40,30 @@ function fixture() {
 const evidence = [{ url: 'https://evidence.example/document', description: 'Public record for comparison.' }];
 
 describe('Appeals participant API', () => {
+  it('uses the same canonical case for a class appeal and its response via /appeals', async () => {
+    const h = fixture();
+    const content = 'The original teaching outcome requires review.';
+    await expect(h.service.create(actor, { operationId, issueId, kind: 'teaching_outcome', reason: 'wrongful',
+      content, truthful: true, expectedRevision: 2 })).resolves.toMatchObject({ canonicalCaseId: appealId });
+    await expect(h.service.respond(actor, appealId, { operationId, canonicalAction: 'respond',
+      content, truthful: true, expectedRevision: 3, evidenceIds: [] })).resolves.toMatchObject({ canonicalCaseId: appealId });
+    expect(h.tx.appeals.create).not.toHaveBeenCalled();
+    expect(h.tx.appeal_responses.create).not.toHaveBeenCalled();
+    const submit = h.tx.$queryRaw.mock.calls.find(([parts]) => parts.join('').includes('submit_early_teaching_appeal'));
+    expect(submit?.slice(1,4)).toEqual([actor.userId,actor.sessionId,issueId]);
+    expect(JSON.parse(String(submit?.[4]))).toEqual({ operationId,expectedRevision:2,reason:content,evidenceIds:[] });
+  });
+
+  it('submits an absence issue to the same database command as the no-show route', async () => {
+    const h = fixture();
+    const content = 'The underlying absence evidence must be reviewed.';
+    const evidenceIds = ['55555555-5555-4555-8555-555555555555'];
+    await expect(h.service.create(actor, { operationId, issueId, kind: 'absence', subjectRole: 'tutor', reason: 'wrongful',
+      content, truthful: true, expectedRevision: 1, evidenceIds })).resolves.toMatchObject({ canonicalCaseId: appealId });
+    const submit = h.tx.$queryRaw.mock.calls.find(([parts]) => parts.join('').includes('submit_class_absence_appeal'));
+    expect(JSON.parse(String(submit?.[4]))).toEqual({ operationId,expectedRevision:1,reason:content,evidenceIds,subjectRole:'tutor' });
+    expect(h.tx.appeals.create).not.toHaveBeenCalled();
+  });
   it('creates only for an issue targeted to the authenticated user and stores links as metadata', async () => {
     const h = fixture();
     const created = await h.service.create(actor, { operationId, issueId, reason: 'misunderstanding',
@@ -67,12 +103,13 @@ describe('Appeals participant API', () => {
     }]);
     const page = await h.service.list(actor, new PageQueryDto());
     expect(h.tx.appeals.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { created_at: undefined, OR: [{ appellant_id: userId }, { issues: { reporter_id: userId } }] }, take: 21, skip: 0,
+      where: { id: { in: [appealId] }, OR: [{ appellant_id: userId }, { issues: { reporter_id: userId } }] },
     }));
     const select = h.tx.appeals.findMany.mock.calls[0][0].select;
     expect(select.appeal_evidence.select).not.toHaveProperty('storage_key');
-    expect(page.data[0].evidence[0]).toMatchObject({ url: 'https://evidence.example/source', description: 'Source.' });
-    expect(page.data[0].evidence[0]).not.toHaveProperty('storage_key');
+    expect(page.data[0]).toMatchObject({ canonicalCaseId: canonicalId, issueKind: 'absence' });
+    expect(page.data[1]).toMatchObject({ evidence: [{ url: 'https://evidence.example/source', description: 'Source.' }] });
+    expect(JSON.stringify(page.data)).not.toContain('storage_key');
   });
 
   it('applies the accepted date window to both eligible issues and appeals while retaining ownership', async () => {
@@ -82,8 +119,8 @@ describe('Appeals participant API', () => {
     await h.service.list(actor, query);
     const created_at = { gte: new Date(query.from), lte: new Date(query.to) };
     expect(h.tx.issues.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ target_user_id: userId, created_at }) }));
-    expect(h.tx.appeals.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { created_at,
-      OR: [{ appellant_id: userId }, { issues: { reporter_id: userId } }] } }));
+    const refs = h.tx.$queryRaw.mock.calls.find(([parts]) => parts.join('').includes('WITH appeal_refs'));
+    expect(refs?.slice(1)).toEqual(expect.arrayContaining([userId, created_at.gte, created_at.lte]));
   });
 
   it('rejects a reversed date range before querying private records', async () => {

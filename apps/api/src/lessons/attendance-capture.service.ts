@@ -32,6 +32,7 @@ interface Capture extends AttendanceStamp {
   expiresAt: string;
   state: string;
   attemptCount: number;
+  gpsRequired: boolean;
   gpsReady: boolean;
   geofencePassed: boolean;
   originalKey: string;
@@ -161,7 +162,7 @@ export class AttendanceCaptureService
         ],
         AT009: [
           'ATTENDANCE_EVIDENCE_INCOMPLETE',
-          'Upload the camera photo and complete GPS checks first',
+          'Upload the attendance image and complete the required checks first',
         ],
         AT010: [
           'ATTENDANCE_PROCESSING',
@@ -170,6 +171,12 @@ export class AttendanceCaptureService
         AT011: [
           'ATTENDANCE_CHECKOUT_TOO_EARLY',
           'Check-out is available only from the scheduled lesson end',
+        ],
+        AT012: ['ATTENDANCE_GPS_NOT_REQUIRED', 'Online lessons do not collect GPS'],
+        AT013: ['ATTENDANCE_GROUP_CHANGED', 'Use the current attendance group boundary and start a new capture'],
+        AT014: [
+          'ATTENDANCE_PRIOR_CHECKOUT_REQUIRED',
+          'An earlier lesson still has a check-out obligation',
         ],
         AT020: [
           'ATTENDANCE_CAPTURE_REQUIRED',
@@ -255,6 +262,7 @@ export class AttendanceCaptureService
           ? 'expired'
           : c.state,
       attemptCount: c.attemptCount,
+      gpsRequired: c.gpsRequired ?? true,
       gpsReady: c.gpsReady,
       geofencePassed: c.geofencePassed,
       gpsAttempts: c.gpsAttempts,
@@ -484,6 +492,7 @@ export class AttendanceCaptureService
           lessonId: c.lessonId,
           eventType: c.eventType,
           recordedAt: c.recordedAt,
+          gpsRequired: c.gpsRequired,
           latitude: c.latitude === null ? null : Number(c.latitude),
           longitude: c.longitude === null ? null : Number(c.longitude),
           accuracyM: c.accuracyM === null ? null : Number(c.accuracyM),

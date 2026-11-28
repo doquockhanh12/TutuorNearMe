@@ -1,6 +1,6 @@
 import { offlineHere } from '../../test/location-fixture.js';
 import 'reflect-metadata';
-import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { validate } from 'class-validator';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -10,6 +10,7 @@ import { TutorsService } from './tutors.service.js';
 function harness(status = 'active', identity = 'unverified') {
   const tx = {
     $queryRaw: vi.fn(async (sql: TemplateStringsArray): Promise<Array<{ id?: string; role?: string; status?: string }>> => sql.join('').includes('FROM public.users') ? [{ role: 'tutor', status }] : [{ id: 'tutor' }]),
+    $executeRaw: vi.fn(),
     tutor_profiles: { findUniqueOrThrow: vi.fn().mockResolvedValue({ id: 'tutor', session_minutes: 45 }), update: vi.fn().mockResolvedValue({}) },
     tutor_availability_slots: { findFirst: vi.fn().mockResolvedValue(null) },
     public_users: {
@@ -25,6 +26,64 @@ function harness(status = 'active', identity = 'unverified') {
 }
 
 describe('owned tutor profile updates', () => {
+  it('validates draft field types, trims self-declared text and rejects client-owned canonical fields', async () => {
+    const pipe = new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true });
+    const parse = (occupation: unknown) => pipe.transform({ occupation }, { type: 'body', metatype: UpdateTutorProfileDto });
+    await expect(parse({ kind: 'other', occupationName: ' Design ', workplaceName: '  At home  ' }))
+      .resolves.toMatchObject({ occupation: { kind: 'other', occupationName: 'Design', workplaceName: 'At home' } });
+    await expect(parse({ workplaceName: null })).resolves.toMatchObject({ occupation: { workplaceName: null } });
+    for (const occupation of [null, [], { kind: null }, { schoolId: 'PRIMARY' }, { assignedSubjects: [' '] },
+      { workplaceName: 42 }, { schoolName: 'Client supplied' }, { schoolType: 'PUBLIC' }]) {
+      await expect(parse(occupation)).rejects.toBeInstanceOf(BadRequestException);
+    }
+  });
+
+  it('reads the stored occupation in the existing profile transaction after a successful patch', async () => {
+    const h = harness();
+    const occupation = { kind: 'other', revision: 2, source: 'self_declared', occupationName: 'Design', workplaceName: 'At home' };
+    h.tx.$queryRaw.mockResolvedValueOnce([{ role: 'tutor', status: 'active' }])
+      .mockResolvedValueOnce([{ id: 'tutor' }]).mockResolvedValueOnce([{ occupation }] as never);
+    const result = await h.service.updateOwnProfile('user', { occupation: { workplaceName: 'At home' } });
+    expect(result.occupation).toEqual(occupation);
+    expect(h.tx.$executeRaw).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining('tutor_occupation_patch')]),
+      'user', 'tutor', '{"workplaceName":"At home"}');
+    expect(h.tx.$executeRaw.mock.invocationCallOrder[1]).toBeLessThan(h.tx.$queryRaw.mock.invocationCallOrder[2]);
+    expect(h.tx.tutor_profiles.update).not.toHaveBeenCalled();
+    expect(h.tx.$queryRaw.mock.calls.some(call => call[0].join('').includes('tutor_school_workplaces_patch'))).toBe(false);
+  });
+
+  it('patches independently declared schools before occupation when both are supplied', async () => {
+    const h = harness();
+    const workplaceId = '41c6698a-4588-4ce3-9f49-7258394638be';
+    const occupationId = '236193e0-9bc3-470f-8a36-54b6c3f6f673';
+    const workplaces = [{ schoolId: workplaceId, schoolName: 'Catalog school', schoolCatalogRevision: 1, source: 'self_declared' }];
+    const occupation = { kind: 'student', revision: 1, schoolId: occupationId, source: 'catalog' };
+    h.tx.$queryRaw.mockResolvedValueOnce([{ role: 'tutor', status: 'active' }])
+      .mockResolvedValueOnce([{ id: 'tutor' }]).mockResolvedValueOnce([{ workplaces }] as never)
+      .mockResolvedValueOnce([{ occupation }] as never);
+
+    const result = await h.service.updateOwnProfile('user', {
+      currentSchoolWorkplaceIds: [workplaceId], occupation: { kind: 'student', schoolId: occupationId },
+    });
+
+    expect(result).toMatchObject({ currentSchoolWorkplaces: workplaces, occupation });
+    expect(h.tx.$queryRaw).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining('tutor_school_workplaces_patch')]),
+      'user', 'tutor', [workplaceId], occupationId);
+    expect(h.tx.$queryRaw.mock.invocationCallOrder[2]).toBeLessThan(h.tx.$executeRaw.mock.invocationCallOrder[2]);
+    expect(h.tx.tutor_profiles.update).not.toHaveBeenCalled();
+  });
+
+  it('accepts explicitly clearing known workplaces and rejects wrong IDs or formats', async () => {
+    const pipe = new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true });
+    const parse = (currentSchoolWorkplaceIds: unknown) =>
+      pipe.transform({ currentSchoolWorkplaceIds }, { type: 'body', metatype: UpdateTutorProfileDto });
+    await expect(parse([])).resolves.toMatchObject({ currentSchoolWorkplaceIds: [] });
+    const id = '41c6698a-4588-4ce3-9f49-7258394638be';
+    for (const value of [null, 'PRIMARY', ['PRIMARY'], [id, id.toUpperCase()], [null]]) {
+      await expect(parse(value)).rejects.toBeInstanceOf(BadRequestException);
+    }
+  });
+
   it('geocodes and persists an owned base address without exposing the private coordinates', async () => {
     const h = harness(); const geocode = vi.spyOn(h.here, 'geocode').mockResolvedValue({ lat: 10.7, lng: 106.6 });
     const result = await h.service.updateOwnProfile('user', { addressLine: ' 123  Synthetic Street ' });

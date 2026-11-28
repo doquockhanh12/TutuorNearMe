@@ -30,6 +30,8 @@ function harness() {
     fundingRows: true,
     fundingError: null as Error | null,
     actorRole: 'tutor',
+    completionWindow: null as { revision: number } | null,
+    canonicalAppeal: null as null | { id: string; lessonId: string; revision: number },
   };
   const response = { lessonId, evidenceId, evidenceStatus: 'pending' };
   const query = vi.fn(async (parts: TemplateStringsArray, ...values: unknown[]) => {
@@ -42,6 +44,12 @@ function harness() {
     if (sql.includes('pg_advisory_xact_lock')) return [];
     if (sql.includes('FROM public.core_api_mutation_receipts')) return state.receipt ? [state.receipt] : [];
     if (sql.includes('lesson_financial_window')) return [{ data: {} }];
+    if (sql.includes('lesson_completion_window')) return [{ data: state.completionWindow }];
+    if (sql.includes('lesson_teaching_confirmation_state')) return [{ data: state.completionWindow ? { outcome: null } : null }];
+    if (sql.includes('confirm_lesson_teaching')) return [{ data: { lessonId, status: 'completed', completionRevision: 1 } }];
+    if (sql.includes('submit_early_teaching_appeal')) return [{ data: { lessonId, canonicalCaseId: evidenceId, revision: 1 } }];
+    if (sql.includes('canonical_teaching_appeal_read')) return [{ data: state.canonicalAppeal }];
+    if (sql.includes('canonical_teaching_appeal_mutate')) return [{ data: { lessonId, canonicalCaseId: evidenceId, revision: 2 } }];
     if (sql.includes('lesson_workflow_access') && !sql.includes('SELECT l.ends_at')) return [{ allowed: state.allowed }];
     if (sql.includes('lesson_workflow_funded')) {
       if (state.fundingError) throw state.fundingError;
@@ -75,6 +83,60 @@ function harness() {
   const service = new CompletionService(prisma as unknown as PrismaService, payments as unknown as PaymentsService, config as unknown as ConfigService,captures as unknown as AttendanceCaptureService);
   return { service, state, query, execute, response, prisma, captures };
 }
+
+describe('Completion review authority', () => {
+  const learner = { ...actor, role: 'learner', sessionId: '00000000-0000-4000-8000-000000000005' } as AuthPrincipal;
+  const approval = { operationId, decision: 'approve', assessment: 'This is my assessment' };
+
+  it('selects the anchored command only and preserves exact replay', async () => {
+    const h = harness(); h.state.completionWindow = { revision: 1 };
+    await expect(h.service.command(learner, lessonId, 'review', approval)).rejects.toBeInstanceOf(BadRequestException);
+    const input = { ...approval, expectedRevision: 1, tutorOnTime: false, tutorTaughtFullDuration: false };
+    const result = await h.service.command(learner, lessonId, 'review', input);
+    expect(result).toMatchObject({ lessonId, status: 'completed', completionRevision: 1 });
+    await expect(h.service.command(learner, lessonId, 'review', input)).resolves.toEqual(result);
+    const calls = h.query.mock.calls.filter(([parts]) => parts.join('?').includes('confirm_lesson_teaching'));
+    expect(calls).toHaveLength(1);
+    expect(calls[0].slice(1)).toEqual([learner.userId, learner.sessionId, lessonId, JSON.stringify(input)]);
+    expect(h.query.mock.calls.some(([parts]) => parts.join('?').includes('lesson_workflow('))).toBe(false);
+  });
+
+  it('keeps unanchored legacy approval and refuses the new payload on that fallback', async () => {
+    const h = harness();
+    await expect(h.service.command(learner, lessonId, 'review', approval)).resolves.toEqual(h.response);
+    h.state.receipt = null; // The receipt query is scoped to the fresh operation on PostgreSQL.
+    await expect(h.service.command(learner, lessonId, 'review', {
+      ...approval, operationId: learner.sessionId, expectedRevision: 1,
+    })).rejects.toMatchObject({ status: 409, response: { code: 'COMPLETION_WINDOW_UNAVAILABLE' } });
+    expect(h.query.mock.calls.filter(([parts]) => parts.join('?').includes('lesson_workflow('))).toHaveLength(1);
+  });
+});
+
+describe('Canonical teaching appeal HTTP service boundary', () => {
+  it('maps a Tutor dispute to one canonical intake while retaining original receipt fields', async () => {
+    const h = harness(); h.state.completionWindow = { revision: 1 };
+    const input = { operationId, assessment: 'Dispute about the teaching outcome', expectedRevision: 1, evidenceIds: [evidenceId] };
+    const result = await h.service.command(actor, lessonId, 'dispute', input);
+    await expect(h.service.command(actor, lessonId, 'dispute', input)).resolves.toEqual(result);
+    const calls = h.query.mock.calls.filter(([parts]) => parts.join('?').includes('submit_early_teaching_appeal'));
+    expect(calls).toHaveLength(1);
+    expect(JSON.parse(String(calls[0].at(-1)))).toEqual({ operationId, reason: input.assessment, expectedRevision: 1, evidenceIds: [evidenceId] });
+    expect(h.query.mock.calls.some(([parts]) => parts.join('?').includes('lesson_workflow('))).toBe(false);
+  });
+
+  it('requires a canonical case and retains one authorized Admin decision on replay', async () => {
+    const h = harness();
+    const admin = { ...actor, role: 'admin' } as AuthPrincipal;
+    const input = { operationId, action: 'initial', reason: 'Decision based on the record', outcome: 'refund', expectedRevision: 1 } as const;
+    await expect(h.service.resolveDispute(admin, evidenceId, input)).rejects.toBeInstanceOf(NotFoundException);
+    h.state.canonicalAppeal = { id: evidenceId, lessonId, revision: 1 };
+    const result = await h.service.resolveDispute(admin, evidenceId, input);
+    await expect(h.service.resolveDispute(admin, evidenceId, input)).resolves.toEqual(result);
+    const calls = h.query.mock.calls.filter(([parts]) => parts.join('?').includes('canonical_teaching_appeal_mutate'));
+    expect(calls).toHaveLength(1);
+    expect(JSON.parse(String(calls[0].at(-1)))).toMatchObject({ operationId, outcome: 'not_completed', expectedRevision: 1 });
+  });
+});
 
 describe('Private evidence authorization transaction budget', () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -127,8 +189,27 @@ describe('Completion upload side-effect boundary', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it.each(['online', 'hybrid'])('does not accept attendance photos for format %s', async format => {
-    const h = harness(); h.state.evidence.purpose = 'attendance'; h.state.lesson.format = format;
+  it('passes a funded online attendance photo through the capture validator', async () => {
+    const h = harness(); h.state.evidence.purpose = 'attendance'; h.state.lesson.format = 'online';
+    const nonce = '00000000-0000-4000-8000-000000000006';
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, nonce)).resolves.toEqual(h.response);
+    expect(h.captures.upload).toHaveBeenCalledExactlyOnceWith(actor, lessonId, evidenceId, file, nonce);
+    h.state.lesson.status = 'cancelled';
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, nonce)).rejects.toBeInstanceOf(ConflictException);
+    expect(h.captures.upload).toHaveBeenCalledOnce();
+  });
+  it('keeps evidence upload open after the Tutor report when no canonical outcome exists', async () => {
+    const h = harness();
+    h.state.evidence.purpose = 'attendance';
+    h.state.lesson.completion_status = 'awaiting_learner_confirmation';
+    h.state.completionWindow = { revision: 1 };
+    const nonce = '00000000-0000-4000-8000-000000000006';
+    await expect(h.service.upload(actor, lessonId, evidenceId, file, nonce)).resolves.toEqual(h.response);
+    expect(h.captures.upload).toHaveBeenCalledExactlyOnceWith(actor, lessonId, evidenceId, file, nonce);
+  });
+
+  it('does not accept attendance photos for hybrid format', async () => {
+    const h = harness(); h.state.evidence.purpose = 'attendance'; h.state.lesson.format = 'hybrid';
     await expect(h.service.upload(actor, lessonId, evidenceId, file)).rejects.toBeInstanceOf(ConflictException);
     expect(fetch).not.toHaveBeenCalled();
   });

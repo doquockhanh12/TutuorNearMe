@@ -2,6 +2,50 @@ import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+describe('Class Post canonical acceptance (isolated PostgreSQL fixture)', () => {
+  let scheduleDb: PGlite;
+
+  beforeAll(async () => {
+    scheduleDb = new PGlite();
+    await scheduleDb.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+      CREATE ROLE supabase_auth_admin; CREATE ROLE tnm_backend;
+      CREATE SCHEMA tnm_private;
+      CREATE TABLE public.tutoring_requests(id integer PRIMARY KEY, class_post_id integer, source_type text,
+        status text, created_at timestamptz DEFAULT now());
+      CREATE TABLE public.request_schedule_slots(id integer PRIMARY KEY, request_id integer,
+        source_class_post_schedule_slot_id integer, status text);
+      CREATE TABLE public.confirmed_schedule_slots(request_id integer, source_request_schedule_slot_id integer UNIQUE,
+        source_class_post_schedule_slot_id integer, status text);
+      CREATE TABLE public.class_post_schedule_slots(id integer PRIMARY KEY, class_post_id integer);
+      CREATE TABLE tnm_private.class_post_schedule_proposals(class_post_id integer, created_at timestamptz, retired_at timestamptz);
+      INSERT INTO public.class_post_schedule_slots VALUES (99, 1), (100, 2);
+      INSERT INTO tnm_private.class_post_schedule_proposals VALUES (1, now() - interval '1 minute', NULL);
+      INSERT INTO public.tutoring_requests(id,class_post_id,source_type,status)
+        VALUES (1,1,'class_application','pending'), (2,1,'class_application','pending'), (3,2,'class_application','pending');
+      INSERT INTO public.request_schedule_slots VALUES (1,1,NULL,'proposed'), (2,2,NULL,'proposed'), (3,3,NULL,'proposed');
+      INSERT INTO public.confirmed_schedule_slots VALUES (1,1,NULL,'confirmed'), (3,3,NULL,'confirmed');`);
+    await scheduleDb.exec(await readFile(new URL('../../../../supabase/migrations/20261128034000_class_application_canonical_schedule_acceptance.sql', import.meta.url), 'utf8'));
+    await scheduleDb.exec(`CREATE TRIGGER require_schedule BEFORE UPDATE OF status ON public.tutoring_requests
+      FOR EACH ROW EXECUTE FUNCTION public.require_schedule_before_request_accept_v3();`);
+  }, 30_000);
+
+  afterAll(async () => { await scheduleDb?.close(); });
+
+  it('accepts canonical request slots without legacy Class Post pointers and still requires every confirmed slot', async () => {
+    await expect(scheduleDb.exec("UPDATE public.tutoring_requests SET status='accepted' WHERE id=1")).resolves.toBeDefined();
+    await expect(scheduleDb.exec("UPDATE public.tutoring_requests SET status='accepted' WHERE id=2"))
+      .rejects.toThrow('Accept requires exactly one confirmed slot');
+  });
+
+  it('preserves the legacy fixed-slot pointer requirement', async () => {
+    await expect(scheduleDb.exec("UPDATE public.tutoring_requests SET status='accepted' WHERE id=3"))
+      .rejects.toThrow('All class schedule slots must be confirmed');
+    await scheduleDb.exec('UPDATE public.request_schedule_slots SET source_class_post_schedule_slot_id=100 WHERE id=3');
+    await scheduleDb.exec('UPDATE public.confirmed_schedule_slots SET source_class_post_schedule_slot_id=100 WHERE request_id=3');
+    await expect(scheduleDb.exec("UPDATE public.tutoring_requests SET status='accepted' WHERE id=3")).resolves.toBeDefined();
+  });
+});
+
 const tutor = '11111111-1111-4111-8111-111111111111';
 const learner = '22222222-2222-4222-8222-222222222222';
 const tutorUser = '33333333-3333-4333-8333-333333333333';

@@ -56,6 +56,7 @@ function createHarness() {
   const tx = {
     learner_profiles: { updateMany: updateAccountType },
     $queryRaw,
+    $executeRaw: vi.fn().mockResolvedValue(0),
     public_users: { findUniqueOrThrow, update },
     user_addresses: { findFirst: findAddress, create: createAddress },
   };
@@ -118,6 +119,21 @@ describe('LearnersService', () => {
     await h.service.updateOwnProfile(USER_ID, { accountType: 'parent' });
     expect(h.mocks.updateAccountType).toHaveBeenCalledWith({ where: { user_id: USER_ID }, data: { account_type: 'parent' } });
     expect(h.record.role).toBe('learner');
+  });
+  it('writes the student declaration through the current owner profile without updating legal identity', async () => {
+    const declaration = {
+      fullName: 'Tên học viên',
+      ageCategory: 'adult',
+      schoolAttendance: 'not_enrolled',
+      authorizedToEnroll: true,
+      voluntaryParticipation: true,
+    } as const;
+    await h.service.updateOwnProfile(USER_ID, { studentProfile: declaration });
+    expect(h.mocks.$queryRaw).toHaveBeenCalledWith(expect.arrayContaining([
+      expect.stringContaining('learner_student_profile_replace'),
+    ]), USER_ID, JSON.stringify(declaration));
+    expect(h.mocks.update).toHaveBeenCalledWith(expect.objectContaining({ data: {} }));
+    expect(h.record.display_name).toBe('Người học');
   });
   it('rejects invalid account types and absent learner profile', async () => {
     await expect(h.service.updateOwnProfile(USER_ID, { accountType: 'admin' } as never)).rejects.toMatchObject({ status: 400 });

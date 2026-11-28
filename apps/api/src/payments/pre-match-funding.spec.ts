@@ -21,6 +21,41 @@ function fixture(enabled = true) {
 const actor = { userId } as never;
 
 describe('Pre-match funding compatibility boundary', () => {
+  it('keeps the original payout request in the receipt and calls the sandbox with whole VND only', async () => {
+    const { service, prisma } = fixture();
+    const principal = { userId, role: 'tutor' } as AuthPrincipal;
+    const input = { operationId, amountMinor: '10000.50', currency: 'VND' as const, donateRemainder: false };
+    const quote = { requestedVnd: '10000.50', wholeVnd: '10000', remainderVnd: '0.50', currency: 'VND' as const };
+    const rpcBodies: unknown[] = [];
+    const receipts: { operation_kind: unknown; payload_hash: unknown; response: unknown }[] = [];
+    const tx = {
+      $queryRaw: vi.fn(async (parts: TemplateStringsArray, ...values: unknown[]) => {
+        const sql = parts.join('?');
+        if (sql.includes('SELECT role, status')) return [{ role: 'tutor', status: 'active' }];
+        if (sql.includes('core_api_mutation_receipts')) return receipts;
+        if (sql.includes('wallet_sandbox_command')) {
+          rpcBodies.push(JSON.parse(String(values[2])));
+          return [{ data: { id: operationId, kind: 'payout', amountMinor: '10000', status: 'pending', sandbox: true } }];
+        }
+        return [];
+      }),
+      $executeRaw: vi.fn(async (parts: TemplateStringsArray, ...values: unknown[]) => {
+        if (parts.join('?').includes('INSERT INTO public.core_api_mutation_receipts')) {
+          receipts.push({ operation_kind: values[2], payload_hash: values[3], response: JSON.parse(String(values[4])) });
+        }
+        return 1;
+      }),
+    };
+    prisma.$transaction.mockImplementation(async work => work(tx));
+    const original = await service.command(principal, 'payout', input, quote);
+    expect(original).toMatchObject({ ...quote, donatedVnd: '0', amountMinor: '10000', status: 'pending', sandbox: true });
+    await expect(service.command(principal, 'payout', input, quote)).resolves.toEqual(original);
+    await expect(service.command(principal, 'payout', { ...input, amountMinor: '10000.75' },
+      { ...quote, requestedVnd: '10000.75', remainderVnd: '0.75' })).rejects.toThrow(ConflictException);
+    expect(receipts).toHaveLength(1);
+    expect(rpcBodies).toEqual([{ ...input, amountMinor: '10000' }]);
+  });
+
   it('locks the complete participant set in UUID order and rejects a revoked V5 session before any financial command', async () => {
     const { service, prisma } = fixture();
     const principal: AuthPrincipal = { userId, authUserId: operationId, sessionId: operationId,
