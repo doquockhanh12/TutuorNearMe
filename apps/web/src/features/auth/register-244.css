@@ -1,0 +1,32 @@
+/* Lucian UX/UI Prompt #244 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#244 */
+.register244-summary{display:grid;grid-template-rows:0fr;margin-top:0;transition:grid-template-rows .4s cubic-bezier(.3,1,.4,1),margin .4s}
+.register244-summary[data-open=true]{grid-template-rows:1fr;margin-top:14px}
+.register244-summary>section,.register244-message>span{min-height:0;overflow:hidden}
+.register244-panel{margin:2px;padding:11px 13px;border-radius:13px;background:color-mix(in srgb,#e11d48 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#e11d48 30%,transparent);color:#be123c}
+.register244-panel b{display:flex;align-items:center;gap:6px;font-weight:850}
+.register244-panel b i{width:18px;height:18px;border-radius:50%;background:#e11d48;color:#fff;font-style:normal;display:grid;place-items:center;font-size:12px}
+.register244-panel ul{margin:6px 0 0;padding:0 0 0 23px;font-size:.87rem;font-weight:700}
+.register244-panel li{margin-top:2px;transition:opacity .25s}
+.register244-panel li[data-fixed=true]{opacity:.4;text-decoration:line-through}
+.register244-panel a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.register244-box{position:relative;min-width:0}
+.register244-box>input,.register244-box>select{width:100%}
+.nl-v4 .auth-form .register244-box input,.nl-v4 .auth-form .register244-box select{transition:box-shadow .2s,border-color .2s}
+.nl-v4 .auth-form .auth-field[data-244-state=bad] .register244-box :is(input,select){border-color:#e11d48;box-shadow:inset 0 0 0 1px #e11d48}
+.nl-v4 .auth-form .auth-field[data-244-state=good] .register244-box :is(input,select){border-color:#10b981;box-shadow:inset 0 0 0 1px #10b98150}
+.nl-v4 .auth-form .register244-box :is(input,select):focus-visible{outline:2px solid var(--nl-accent,#f26457);outline-offset:2px}
+.register244-check{position:absolute;right:11px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:#10b981;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
+.register244-box:has(select) .register244-check,.register244-box:has(input[type=date]) .register244-check,.auth-password.register244-box .register244-check{right:43px}
+.register244-check::after{content:"";position:absolute;right:7px;top:4px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+[data-244-state=good] .register244-check{transform:none}
+[data-244-state=good] .register244-box>input:not([type=date]){padding-inline-end:38px}
+[data-244-state=good] .auth-password.register244-box input{padding-inline-end:70px}
+.register244-message{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.3,1,.4,1);color:#be123c;font-size:.79rem;font-weight:750}
+.register244-message > span > span{display:block;padding-top:5px}
+[data-244-state=bad] .register244-message{grid-template-rows:1fr}
+:root[data-theme=dark] .nl-v4 :is(.register244-panel,.register244-message){color:#fda4af}
+@media(prefers-reduced-motion:reduce){.register244-summary,.register244-message,.register244-check{transition:none}}
+.auth-form .register244-summary[data-open=false]{margin-block-end:calc(-1 * 18px)}
+
+.auth-field .register244-message[aria-hidden=true]{margin-block-start:-7px}
+.auth-field > .register244-message{line-height:1.45}

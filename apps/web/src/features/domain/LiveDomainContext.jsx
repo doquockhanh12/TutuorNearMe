@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useMatch } from 'react-router-dom';
 import { apiPage, financeView } from '../../api/page.js';
 import { invitationPayload, loadInvitationOfferings } from '../../api/invitations.js';
 import { financialError } from '../../api/payments.js';
@@ -63,6 +63,9 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
 export function LiveDomainProvider({ children }) {
   const { user, error: authError } = useDemoAuth();
   const location = useLocation(), route = location.pathname + location.search;
+  // /login is public and renders no domain data. Keep it mounted through the
+  // confirmed-login transition; every protected destination still waits below.
+  const isLogin = Boolean(useMatch('/login'));
   const [state, setState] = useState(empty), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const stateRef = useRef(state), version = useRef(0), operations = useRef(new Map()), pending = useRef(null);
   const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0), invitationVersion = useRef(0);
@@ -180,6 +183,6 @@ export function LiveDomainProvider({ children }) {
   }, [user?.id, refresh, setListQuery]);
   openChatRef.current = actions.openChat;
   notificationsRef.current = actions.loadNotifications;
-  return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError }}>{(error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{user && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError }}>{(error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && user && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
 }
 export function useLiveDomain() { const value = useContext(Context); if (!value) throw new Error('LiveDomainProvider missing'); return value; }

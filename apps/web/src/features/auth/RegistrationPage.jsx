@@ -17,6 +17,30 @@ import {
   validateTutorOccupationProfile,
 } from '../../data/schoolCatalog.js';
 import '../../components/legal-compliance.css';
+import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
+
+const fieldLabels244 = {
+  fullName: 'Họ và tên đầy đủ', birthDate: 'Ngày sinh', accountType: 'Vai trò', username: 'Username',
+  phone: 'Số điện thoại', email: 'Email', address: 'Địa chỉ đang sinh sống', password: 'Mật khẩu', confirmPassword: 'Xác nhận mật khẩu',
+};
+
+function registrationIssues244(values) {
+  const errors = {};
+  for (const key of Object.keys(fieldLabels244)) {
+    if (!String(values[key]).trim()) errors[key] = key === 'accountType' ? 'Vui lòng chọn vai trò.' : `Vui lòng nhập ${fieldLabels244[key].toLocaleLowerCase('vi')}.`;
+  }
+  const add = (key, when, text) => { if (when && !errors[key]) errors[key] = text; };
+  add('birthDate', !isAdultAtVietnamDate(values.birthDate), 'Chủ tài khoản giao kết bắt buộc từ đủ 18 tuổi theo ngày sinh xác minh (Điều 1 Điều khoản sử dụng & Điều 20 Bộ luật Dân sự 91/2015/QH13).');
+  add('accountType', !['learner','parent','tutor'].includes(values.accountType), 'Vui lòng chọn vai trò: Người học, Phụ huynh hoặc Gia sư.');
+  add('username', !/^[A-Za-z0-9._-]{4,30}$/.test(values.username), 'Username cần 4–30 ký tự; dùng chữ, số, dấu chấm, gạch dưới hoặc gạch ngang, không có khoảng trắng.');
+  const phone = normalizePhone(values.phone);
+  add('phone', phone.length < 10 || phone.length > 11, 'Số điện thoại chưa hợp lệ.');
+  add('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email), 'Email chưa đúng định dạng.');
+  add('password', values.password.length < 8, 'Mật khẩu cần có ít nhất 8 ký tự.');
+  add('confirmPassword', values.password !== values.confirmPassword, 'Mật khẩu xác nhận chưa khớp.');
+  return errors;
+}
+
 
 export default function RegistrationPage({ role }) {
   return isApiMode() ? <ApiRegistrationPage role={role} /> : <PrototypeRegistrationPage role={role} />;
@@ -154,59 +178,12 @@ function PrototypeRegistrationPage({ role }) {
     setNotice('Số điện thoại đã xác minh bằng OTP. Bạn vẫn cần tạo mật khẩu TutorNearMe.');
   };
 
+  const feedback = useRegistrationFeedback(fieldLabels244, registrationIssues244(values), 'auth');
   const submit = (event) => {
     event.preventDefault();
     setError('');
-
-    const required = [
-      'fullName',
-      'birthDate',
-      'accountType',
-      'username',
-      'phone',
-      'email',
-      'address',
-      'password',
-      'confirmPassword',
-    ];
-    const missing = required.find((key) => !String(values[key]).trim());
-    if (missing) {
-      setError('Vui lòng điền đầy đủ các thông tin bắt buộc.');
-      document.getElementById(`auth-${missing}`)?.focus();
-      return;
-    }
-
-    if (!isAdultAtVietnamDate(values.birthDate)) {
-      setError('Chủ tài khoản giao kết bắt buộc từ đủ 18 tuổi theo ngày sinh xác minh (Điều 1 Điều khoản sử dụng & Điều 20 Bộ luật Dân sự 91/2015/QH13).');
-      document.getElementById('auth-birthDate')?.focus();
-      return;
-    }
-
-    if (!/^[A-Za-z0-9._-]{4,30}$/.test(values.username)) {
-      setError('Username cần 4–30 ký tự, không có khoảng trắng; chỉ dùng chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      setError('Email chưa đúng định dạng.');
-      return;
-    }
+    if (!feedback.validate()) return;
     const phone = normalizePhone(values.phone);
-    if (phone.length < 10 || phone.length > 11) {
-      setError('Số điện thoại chưa hợp lệ.');
-      return;
-    }
-    if (values.password.length < 8) {
-      setError('Mật khẩu cần có ít nhất 8 ký tự.');
-      return;
-    }
-    if (values.password !== values.confirmPassword) {
-      setError('Mật khẩu xác nhận chưa khớp.');
-      return;
-    }
-    if (!['learner', 'parent', 'tutor'].includes(values.accountType)) {
-      setError('Vui lòng chọn vai trò: Người học, Phụ huynh hoặc Gia sư.');
-      return;
-    }
 
     const registeredRole = values.accountType === 'tutor' ? 'tutor' : 'learner';
     let normalizedOccupation = null;
@@ -264,13 +241,13 @@ function PrototypeRegistrationPage({ role }) {
   };
 
   const field = (key, label, options = {}) => (
-    <div className={`auth-field ${options.className || ''}`} key={key}>
-      <label htmlFor={`auth-${key}`}>
+    <div className={`auth-field ${options.className || ''}`} data-244-state={feedback.state(key)} key={key}>
+      <label htmlFor={feedback.id(key)}>
         <span>{label} *</span>
       </label>
-      {options.select ? (
+      <div className="register244-box">{options.select ? (
         <select
-          id={`auth-${key}`}
+          {...feedback.inputProps(key)}
           required
           value={values[key]}
           onChange={(e) => setField(key, e.target.value)}
@@ -283,7 +260,7 @@ function PrototypeRegistrationPage({ role }) {
         </select>
       ) : (
         <input
-          id={`auth-${key}`}
+          {...feedback.inputProps(key)}
           required
           type={options.type || 'text'}
           inputMode={options.inputMode}
@@ -297,6 +274,8 @@ function PrototypeRegistrationPage({ role }) {
           }
         />
       )}
+      <RegistrationFieldTick /></div>
+      <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />
       {key === 'email' && <VerificationState active={verified.email} changed={needsVerification.email} />}
       {key === 'phone' && <VerificationState active={verified.phone} changed={needsVerification.phone} />}
       {options.hint && <small>{options.hint}</small>}
@@ -304,13 +283,13 @@ function PrototypeRegistrationPage({ role }) {
   );
 
   const passwordField = (key, label, visible, setVisible) => (
-    <div className="auth-field" key={key}>
-      <label htmlFor={`auth-${key}`}>
+    <div className="auth-field" data-244-state={feedback.state(key)} key={key}>
+      <label htmlFor={feedback.id(key)}>
         <span>{label} *</span>
       </label>
-      <div className="auth-password">
+      <div className="auth-password register244-box">
         <input
-          id={`auth-${key}`}
+          {...feedback.inputProps(key)}
           required
           type={visible ? 'text' : 'password'}
           autoComplete="new-password"
@@ -326,7 +305,9 @@ function PrototypeRegistrationPage({ role }) {
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
+        <RegistrationFieldTick />
       </div>
+      <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />
     </div>
   );
 
@@ -374,6 +355,7 @@ function PrototypeRegistrationPage({ role }) {
         )}
 
         <form className="auth-form" onSubmit={submit} noValidate>
+          <RegistrationErrorSummary feedback={feedback} />
           <div className="auth-form__grid">
             {field('fullName', 'Họ và tên đầy đủ', { autoComplete: 'name', placeholder: 'Họ và tên trên CCCD' })}
             {field('birthDate', 'Ngày sinh (bắt buộc ≥ 18 tuổi)', { type: 'date' })}

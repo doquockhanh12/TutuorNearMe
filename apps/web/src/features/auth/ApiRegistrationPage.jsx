@@ -6,6 +6,7 @@ import useAuth from './DemoAuthContext.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
 
 export default function ApiRegistrationPage({ role }) {
   const { register, loginProvider } = useAuth();
@@ -16,6 +17,7 @@ export default function ApiRegistrationPage({ role }) {
   );
   const [method, setMethod] = useState('email_password');
   const [identity, setIdentity] = useState('');
+  const [identityTypeMismatch, setIdentityTypeMismatch] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -23,18 +25,26 @@ export default function ApiRegistrationPage({ role }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const isEmail = method === 'email_password';
+  const labels = {
+    identity: isEmail ? 'Email chính' : 'Số điện thoại chính',
+    password: 'Mật khẩu của vai trò này',
+    confirmation: 'Xác nhận mật khẩu',
+  };
+  const issues = {};
+  if (!identity) issues.identity = isEmail ? 'Vui lòng nhập email chính.' : 'Vui lòng nhập số điện thoại chính.';
+  else if (isEmail && identityTypeMismatch) issues.identity = 'Email chưa đúng định dạng.';
+  if (password.length < 12 || password.length > 128) issues.password = 'Mật khẩu phải dài từ 12 đến 128 ký tự.';
+  if (!confirmation) issues.confirmation = 'Vui lòng nhập lại mật khẩu.';
+  else if (password !== confirmation) issues.confirmation = 'Mật khẩu xác nhận không khớp.';
+
+  const feedback = useRegistrationFeedback(labels, issues);
+  const message = key => <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />;
   const submit = async event => {
     event.preventDefault();
     if (busy) return;
     setError('');
-    if (password !== confirmation) {
-      setError('Mật khẩu xác nhận không khớp.');
-      return;
-    }
-    if (password.length < 12 || password.length > 128) {
-      setError('Mật khẩu phải dài từ 12 đến 128 ký tự.');
-      return;
-    }
+    if (!feedback.validate()) return;
     setBusy(true);
     try {
       const result = await register(selectedRole, {
@@ -97,7 +107,8 @@ export default function ApiRegistrationPage({ role }) {
           <span>Hoặc đăng ký bằng thông tin chính</span>
         </div>
 
-        <form className="auth-form" onSubmit={submit}>
+        <form className="auth-form" onSubmit={submit} noValidate>
+          <RegistrationErrorSummary feedback={feedback} />
           <label className="auth-field">
             <span>Bạn là</span>
             <select value={selectedRole} onChange={event => setRole(event.target.value)}>
@@ -107,26 +118,34 @@ export default function ApiRegistrationPage({ role }) {
           </label>
           <label className="auth-field">
             <span>Phương thức đăng ký</span>
-            <select value={method} onChange={event => { setMethod(event.target.value); setIdentity(''); }}>
+            <select value={method} onChange={event => { setMethod(event.target.value); setIdentity(''); setIdentityTypeMismatch(false); }}>
               <option value="email_password">Email và mật khẩu</option>
               <option value="phone_password">Số điện thoại và mật khẩu</option>
             </select>
           </label>
-          <label className="auth-field">
-            <span>{method === 'email_password' ? 'Email chính' : 'Số điện thoại chính'}</span>
-            <input
+          <label className="auth-field" data-244-state={feedback.state('identity')}>
+            <span id={`${feedback.id('identity')}-label`}>{labels.identity}</span>
+            <span className="register244-box"><input
+              {...feedback.inputProps('identity')}
+                aria-labelledby={`${feedback.id('identity')}-label`}
               type={method === 'email_password' ? 'email' : 'tel'}
               autoComplete={method === 'email_password' ? 'email' : 'tel'}
               value={identity}
               placeholder={method === 'email_password' ? 'name@example.com' : '09xx xxx xxx hoặc +84…'}
-              onChange={event => setIdentity(event.target.value)}
+              onChange={event => {
+                setIdentity(event.target.value);
+                setIdentityTypeMismatch(event.target.validity.typeMismatch);
+              }}
               required
-            />
+            /><RegistrationFieldTick /></span>
+            {message('identity')}
           </label>
-          <label className="auth-field">
-            <span>Mật khẩu của vai trò này</span>
-            <div className="auth-password">
+          <label className="auth-field" data-244-state={feedback.state('password')}>
+            <span id={`${feedback.id('password')}-label`}>{labels.password}</span>
+            <span className="auth-password register244-box">
               <input
+                {...feedback.inputProps('password')}
+                aria-labelledby={`${feedback.id('password')}-label`}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 minLength={12}
@@ -144,12 +163,16 @@ export default function ApiRegistrationPage({ role }) {
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
+              <RegistrationFieldTick />
+            </span>
+            {message('password')}
           </label>
-          <label className="auth-field">
-            <span>Xác nhận mật khẩu</span>
-            <div className="auth-password">
+          <label className="auth-field" data-244-state={feedback.state('confirmation')}>
+            <span id={`${feedback.id('confirmation')}-label`}>{labels.confirmation}</span>
+            <span className="auth-password register244-box">
               <input
+                {...feedback.inputProps('confirmation')}
+                aria-labelledby={`${feedback.id('confirmation')}-label`}
                 type={showConfirm ? 'text' : 'password'}
                 autoComplete="new-password"
                 minLength={12}
@@ -167,7 +190,9 @@ export default function ApiRegistrationPage({ role }) {
               >
                 {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
+              <RegistrationFieldTick />
+            </span>
+            {message('confirmation')}
           </label>
           <p className="auth-form__foot">
             Username được hệ thống tạo. Họ tên pháp lý được cập nhật qua eKYC; bạn sẽ bổ sung địa điểm trước khi tạo hoặc đăng ký lớp.

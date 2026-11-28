@@ -1,0 +1,62 @@
+/* Success motion inspired by Chunky Apps: https://codepen.io/chunkyapps/pen/XWNjxMO. */
+.auth-card[data-login-motion=rejected]{border-color:#e0495a;box-shadow:0 0 0 2px #e0495a,0 15px 46px #d0354d36}
+.auth-card[data-login-motion=rejected] .auth-message--error{animation:login-error-in .22s ease-out both}
+.auth-card[data-login-motion=accepted]{animation:login-exit .19s .26s ease-in both}
+.auth-card[data-login-motion=accepted] .auth-button--primary{background:#16804d;color:white;opacity:1;box-shadow:0 4px 24px #16804d62;transform:none}
+.login-check{width:24px;height:24px;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.login-lock-path{animation:login-lock .15s ease-in both}
+.login-tick-path{animation:login-tick .17s .12s ease-out both}
+@keyframes login-lock{from{stroke-dasharray:1;stroke-dashoffset:0;opacity:1}to{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}}
+@keyframes login-tick{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes login-exit{to{opacity:0;transform:translateY(-5px) scale(.985)}}
+@keyframes login-error-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.login-wheel{width:16px;height:16px;border:2px solid #ffffff65;border-top-color:#fff;border-radius:50%;animation:login-spin .65s linear infinite}
+@keyframes login-spin{to{rotate:360deg}}
+.login-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.auth-card[data-login-motion=accepted],.auth-card[data-login-motion=rejected] .auth-message--error,.login-wheel,.login-lock-path,.login-tick-path{animation:none}.login-lock-path{display:none}}
+.auth-card[data-login-motion=rejected] .auth-password input[aria-invalid=true],
+.auth-card[data-login-motion=rejected] .auth-password input[aria-invalid=true]:focus {
+  border-color:#e3485e;
+  background:color-mix(in srgb,#e3485e 13%,var(--auth-surface,transparent));
+  box-shadow:0 0 0 3px #e3485e33;
+}
+.login-confirm-field{position:relative;--login-field-delay:0ms}
+.login-confirm-field--password{--login-field-delay:110ms}
+.auth-card[data-login-motion=accepted]{animation-delay:810ms}
+.auth-card[data-login-motion=accepted] .login-confirm-field > :not(.login-field-tick){
+  animation:login-hide-field 160ms var(--login-field-delay) ease-out both;
+}
+.login-field-tick{
+  display:grid;place-items:center;position:absolute;inset:auto 0 0;height:44px;z-index:3;
+  margin-inline:auto;width:100%;max-width:100%;border-radius:12px;
+  background:#16804d;color:#fff;box-shadow:0 3px 16px #16804d70;pointer-events:none;
+  animation:login-field-collapse 290ms var(--login-field-delay) cubic-bezier(.18,.85,.26,1.14) both,
+            login-field-fly 450ms calc(375ms + var(--login-field-delay)) cubic-bezier(.53,-.28,.48,1) forwards;
+}
+.login-field-tick svg{width:25px;height:25px;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.login-field-tick path{stroke-dasharray:1;animation:login-tick 170ms calc(190ms + var(--login-field-delay)) ease-out both}
+@keyframes login-hide-field{to{opacity:0}}
+@keyframes login-field-collapse{from{width:100%;opacity:.38}to{width:44px;opacity:1;border-radius:50%}}
+@keyframes login-field-fly{
+  0%{transform:translateY(0) scale(1);opacity:1}
+  20%{transform:translateY(7px) scale(.92);opacity:1}
+  60%{opacity:1}
+  100%{transform:translateY(-205px) scale(.52);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-card[data-login-motion=accepted] .login-confirm-field > :not(.login-field-tick){animation:none}
+  .login-field-tick,.login-field-tick path{animation:none}
+  .login-field-tick{display:none}
+}
+:root[data-theme] .nl-v4 .auth-card[data-login-motion=rejected]{
+  border-color:#e0495a;
+  box-shadow:0 0 0 2px #e0495a,0 15px 46px #d0354d36;
+}
+:root[data-theme] .nl-v4 .auth-card[data-login-motion=rejected] .auth-password input[aria-invalid=true]{
+  border-color:#e3485e;
+  background:color-mix(in srgb,#e3485e 15%,var(--nl-surface,#fff));
+  box-shadow:0 0 0 3px #e3485e33;
+}
+:root[data-theme] .nl-v4 .auth-card[data-login-motion=accepted] .auth-button--primary{
+  background:#16804d;color:#fff;opacity:1;box-shadow:0 4px 24px #16804d62;transform:none;
+}

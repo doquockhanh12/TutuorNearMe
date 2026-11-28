@@ -1,19 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AuthProviderButtons from './AuthProviderButtons.jsx';
 import PhoneAuthModal from './PhoneAuthModal.jsx';
-import useDemoAuth from './DemoAuthContext.jsx';
+import useDemoAuth, { INVALID_CREDENTIALS_ERROR } from './DemoAuthContext.jsx';
 import { authPath, registrationPathFor } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { identityPayload, roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
+import './login-motion.css';
+
+function LoginFieldTick() {
+  return <span className="login-field-tick" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path pathLength="1" d="m6 14 5.5 5.5L22 8.5"/></svg></span>;
+}
+
 export default function LoginPage() {
-  const { login, loginProvider, forgotPassword } = useDemoAuth();
+  const { user, login, loginProvider, forgotPassword } = useDemoAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -26,11 +32,44 @@ export default function LoginPage() {
   const [recovering, setRecovering] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [motionPhase, setMotionPhase] = useState('idle');
+  const [retryPassword, setRetryPassword] = useState(false);
+  const cardRef = useRef(null);
+  const shakeRef = useRef(null);
+  const [destination, setDestination] = useState(null);
+  useEffect(() => () => shakeRef.current?.cancel(), []);
+  useEffect(() => {
+    if (!destination) return;
+    if (!user) {
+      setDestination(null);
+      setMotionPhase('idle');
+      return;
+    }
+    const timer = setTimeout(() => navigate(destination, { replace: true }), 1010);
+    return () => clearTimeout(timer);
+  }, [destination, navigate, user]);
+  const rejectMotion = () => {
+    setMotionPhase('rejected');
+    setPassword('');
+    setShowPassword(false);
+    setRetryPassword(true);
+    setError('Tài khoản hoặc mật khẩu đã sai.');
+    const card = cardRef.current;
+    shakeRef.current?.cancel();
+    if (card?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      shakeRef.current = card.animate([
+        { transform: 'none', offset: 0 }, { transform: 'translateX(-9px) rotate(-.6deg)', offset: .15 },
+        { transform: 'translateX(8px) rotate(.5deg)', offset: .30 }, { transform: 'translateX(-6px)', offset: .45 },
+        { transform: 'translateX(4px)', offset: .60 }, { transform: 'translateX(-2px)', offset: .75 },
+        { transform: 'none', offset: 1 },
+      ], { duration: 500, easing: 'cubic-bezier(.36,.07,.19,.97)' });
+    }
+  };
   const [selectedRole, setSelectedRole] = useState('');
   const [availableAccounts, setAvailableAccounts] = useState([]);
 
   const recoverPassword = async () => {
-    if (recovering) return;
+    if (recovering || signingIn || destination) return;
     setError('');
     setRecoveryMessage('');
     if (!isApiMode()) {
@@ -69,9 +108,11 @@ export default function LoginPage() {
 
   const submit = async (e, role = selectedRole) => {
     e.preventDefault();
-    if (signingIn) return;
+    if (signingIn || destination) return;
     setError('');
     setRecoveryMessage('');
+    setMotionPhase('idle');
+    setRetryPassword(false);
     if (!identity.trim() || !password) {
       setError(isApiMode() ? 'Nhập email hoặc số điện thoại chính và mật khẩu.' : 'Nhập username/email/số điện thoại và mật khẩu.');
       return;
@@ -84,7 +125,11 @@ export default function LoginPage() {
     try {
       const result = await login(identity, password, remember, role || undefined);
       if (result.error || result.ok === false) {
-        setError(isApiMode() ? authErrorMessage(result, 'login') : result.error);
+        const invalidCredentials = isApiMode()
+          ? result.code === 'AUTH_INVALID_CREDENTIALS'
+          : result.error === INVALID_CREDENTIALS_ERROR;
+        if (invalidCredentials) rejectMotion();
+        else setError(isApiMode() ? authErrorMessage(result, 'login') : result.error);
         return;
       }
       if (result.data?.state === 'account_selection_required') {
@@ -93,7 +138,14 @@ export default function LoginPage() {
       }
       setPassword('');
       if (result.user) {
-        navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+        const target = authSuccessTarget(location.search, result.user.role);
+        // The isolated Super Admin router deliberately does not mount LoginPage.
+        if (result.user.role === 'super_admin' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          navigate(target, { replace: true });
+        } else {
+          setMotionPhase('accepted');
+          setDestination(target);
+        }
       } else if (result.data?.flowId) {
         navigate(`/auth/onboarding?flow=${encodeURIComponent(result.data.flowId)}`);
       }
@@ -103,7 +155,7 @@ export default function LoginPage() {
   };
 
   const provider = async (name) => {
-    if (signingIn) return;
+    if (signingIn || destination) return;
     setSigningIn(true);
     setError('');
     try {
@@ -135,7 +187,7 @@ export default function LoginPage() {
 
   return (
     <AuthFrame kind="login">
-      <section className="auth-card" aria-labelledby="auth-login-title">
+      <section ref={cardRef} data-login-motion={motionPhase} className="auth-card" aria-labelledby="auth-login-title">
         <header className="auth-card__head">
           <div className="auth-card__icon-header">
             <TNMIcon name="login_security" size={44} animated />
@@ -146,36 +198,50 @@ export default function LoginPage() {
         </header>
 
         <form className="auth-form" onSubmit={submit} noValidate>
-          <label className="auth-field">
+          <label className="auth-field login-confirm-field login-confirm-field--identity">
             <span>{isApiMode() ? 'Email hoặc số điện thoại chính *' : 'Username / Email / Số điện thoại *'}</span>
             <input
               id="auth-login-identity"
+              readOnly={Boolean(destination)}
               autoComplete="username"
               value={identity}
               onChange={(e) => { setIdentity(e.target.value); setAvailableAccounts([]); }}
               placeholder={isApiMode() ? 'Email hoặc +84…' : 'Nhập thông tin tài khoản'}
             />
+            {motionPhase === 'accepted' && <LoginFieldTick />}
           </label>
 
-          <label className="auth-field">
+          <label className="auth-field login-confirm-field login-confirm-field--password">
             <span>Mật khẩu *</span>
             <div className="auth-password">
               <input
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
+                readOnly={Boolean(destination)}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={retryPassword || undefined}
+                aria-describedby={retryPassword && error ? 'login-login-error' : undefined}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (retryPassword) {
+                    setRetryPassword(false);
+                    setMotionPhase('idle');
+                    setError('');
+                  }
+                }}
                 placeholder="Nhập mật khẩu"
               />
               <button
                 type="button"
                 aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 aria-pressed={showPassword}
+                disabled={Boolean(destination)}
                 onClick={() => setShowPassword((v) => !v)}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
+            {motionPhase === 'accepted' && <LoginFieldTick />}
           </label>
 
           {isApiMode() && (
@@ -203,7 +269,7 @@ export default function LoginPage() {
               type="button"
               className="auth-text-button"
               onClick={recoverPassword}
-              disabled={recovering || signingIn}
+              disabled={recovering || signingIn || Boolean(destination)}
             >
               {recovering ? 'Đang gửi...' : 'Quên mật khẩu?'}
             </button>
@@ -218,7 +284,7 @@ export default function LoginPage() {
                     className="auth-button auth-button--secondary"
                     type="button"
                     key={account.id}
-                    disabled={signingIn}
+                    disabled={signingIn || Boolean(destination)}
                     onClick={(event) => submit(event, account.role)}
                   >
                     {roleLabel(account.role)}
@@ -229,10 +295,15 @@ export default function LoginPage() {
           )}
 
           {recoveryMessage && <p className="auth-message auth-message--info" role="status">{recoveryMessage}</p>}
-          {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
+          {error && <p id="login-login-error" className="auth-message auth-message--error" role="alert">{error}</p>}
 
-          <button className="auth-button auth-button--primary" type="submit" disabled={signingIn}>
-            {signingIn ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          <button className="auth-button auth-button--primary" type="submit" disabled={signingIn || Boolean(destination)}>
+            {motionPhase === 'accepted' ? <>
+              <svg className="login-check" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path className="login-lock-path" pathLength="1" d="M10 12V8a4 4 0 0 1 8 0v4m-9 0h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/>
+                <path className="login-tick-path" pathLength="1" d="m6 14 5.5 5.5L22 8.5"/>
+              </svg><span className="login-sr">Đăng nhập thành công</span>
+            </> : signingIn ? <><span className="login-wheel" aria-hidden="true"/>Đang đăng nhập...</> : 'Đăng nhập'}
           </button>
 
           <p className="auth-form__foot">
@@ -245,7 +316,7 @@ export default function LoginPage() {
 
           <AuthProviderButtons
             onProvider={provider}
-            disabled={signingIn || recovering}
+            disabled={signingIn || recovering || Boolean(destination)}
             onPhone={() => isApiMode()
               ? (setRecoveryMessage('Dùng số điện thoại chính và mật khẩu của đúng vai trò. OTP không dùng để đăng nhập.'), document.getElementById('auth-login-identity')?.focus())
               : setPhoneOpen(true)}
