@@ -75,6 +75,7 @@ function createHarness() {
     record,
     mocks: {
       $queryRaw,
+      $executeRaw: tx.$executeRaw,
       updateAccountType,
       findUniqueOrThrow,
       update,
@@ -129,7 +130,7 @@ describe('LearnersService', () => {
       voluntaryParticipation: true,
     } as const;
     await h.service.updateOwnProfile(USER_ID, { studentProfile: declaration });
-    expect(h.mocks.$queryRaw).toHaveBeenCalledWith(expect.arrayContaining([
+    expect(h.mocks.$executeRaw).toHaveBeenCalledWith(expect.arrayContaining([
       expect.stringContaining('learner_student_profile_replace'),
     ]), USER_ID, JSON.stringify(declaration));
     expect(h.mocks.update).toHaveBeenCalledWith(expect.objectContaining({ data: {} }));

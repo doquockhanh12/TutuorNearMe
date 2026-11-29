@@ -41,11 +41,12 @@ describe('Response mapping source helper',()=>{
     expect(schemas.LessonNoShowEvidenceIntent.required).toEqual(['lessonId','evidenceId','objectPath','status']);
     expect(schemas.CreatedAppealResponse.properties.evidence.items.properties).not.toHaveProperty('id');
   });
-  it('states the currently unresolved evaluation result without implying a posted penalty or rank decision',()=>{
+  it('describes class evaluation states without implying a posted penalty or rank decision',()=>{
     const fields=document.components.schemas.TutorClassEvaluation.properties;
     expect(fields.evaluationId.nullable).toBe(true);
     expect(fields.averageRating).toMatchObject({type:'number',nullable:true,minimum:1,maximum:10});
-    expect(fields.evaluationComplete.enum).toEqual([false]);
+    expect(fields.evaluationComplete.type).toBe('boolean');
+    expect(fields.assessmentStatus.enum).toEqual(['pending_financial_closeout','pending_class_maturity','ready_for_admin','finalized']);
     expect(fields.rankEligible.enum).toEqual([null]);
     expect(fields.penaltyPosted.enum).toEqual([false]);
     expect(fields.noShowPenaltyNumeratorMinor.type).toBe('string');
@@ -101,6 +102,33 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.paths['/api/wallet/me/escrows'].post.deprecated).toBe(true);
     expect(api.paths['/api/wallet/me/escrows'].post.responses).not.toHaveProperty('201');
   });
+  it('documents separate owner support intake, private PNG evidence and the read-only Admin queue',()=>{
+    const owner='/api/post-settlement-support',admin='/api/admin/post-settlement-support';
+    const create=api.paths[owner].post, append=api.paths[`${owner}/{id}/evidence`].post;
+    for(const operation of [create,append,api.paths[owner].get,api.paths[`${owner}/{id}`].get,api.paths[`${owner}/{id}/evidence/{evidenceId}`].get]) {
+      expect(operation['x-roles']).toEqual(['learner','tutor']);
+      expect(operation.description).toContain('business or limited session');
+    }
+    expect(create.requestBody.content['application/json'].schema.$ref).toBe('#/components/schemas/CreateSupportCaseDto');
+    expect(api.components.schemas.CreateSupportCaseDto).toMatchObject({required:['operationId','requestId','content'],additionalProperties:false});
+    expect(create.responses['201'].content['application/json'].schema.$ref).toBe('#/components/schemas/PostSettlementSupportReceipt');
+    expect(append.parameters.filter((p:{name:string;in:string})=>p.in==='query'&&p.name==='operationId')).toEqual([
+      expect.objectContaining({required:true,schema:expect.objectContaining({format:'uuid',pattern:expect.stringContaining('-4')})}),
+    ]);
+    expect(append.requestBody.content['multipart/form-data'].schema.$ref).toBe('#/components/schemas/UploadSupportEvidenceDto');
+    expect(api.components.schemas.UploadSupportEvidenceDto).toMatchObject({required:['file'],additionalProperties:false});
+    expect(append.responses['201'].content['application/json'].schema.$ref).toBe('#/components/schemas/PostSettlementSupportEvidence');
+    for(const suffix of ['', '/{id}', '/{id}/evidence/{evidenceId}']) {
+      expect(Object.keys(api.paths[admin+suffix])).toEqual(['get']);
+      expect(api.paths[admin+suffix].get['x-roles']).toEqual(['admin']);
+    }
+    for(const base of [owner,admin]) {
+      const download=api.paths[`${base}/{id}/evidence/{evidenceId}`].get.responses['200'];
+      expect(download.content).toEqual({'image/png':{schema:{type:'string',format:'binary'}}});
+      expect(download.headers['Cache-Control'].schema.example).toBe('private, no-store');
+      expect(download.headers['Content-Disposition'].schema.example).toBe('attachment; filename="evidence.png"');
+    }
+  });
   it('keeps Admin, Super Admin and Wallet roles separate and documents fail-closed identity approval',()=>{
     expect(api.paths['/api/admin/dashboard'].get['x-roles']).toEqual(['admin']);
     expect(api.paths['/api/super-admin/admins'].get['x-roles']).toEqual(['super_admin']);
@@ -120,7 +148,10 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.components.schemas.CompletionSubmitDto.required).toEqual(expect.arrayContaining(['operationId','report','evidenceIds']));
     expect(api.components.schemas.SandboxOperation.properties.amountMinor.type).toBe('string');
     expect(api.components.schemas.SandboxOperation.properties).not.toHaveProperty('providerSecret');
-    expect(api.paths['/api/payments/intents'].post.description).toContain('STAGING SANDBOX ONLY');
+    expect(api.paths['/api/payments/intents'].post.description).toContain('Staging uses the simulator');
+    expect(api.paths['/api/payments/webhooks/payos'].post.security).toEqual([]);
+    expect(api.paths['/api/payments/intents'].post.responses['201'].content['application/json'].schema.anyOf)
+      .toEqual(expect.arrayContaining([{$ref:'#/components/schemas/PaymentTopup'}]));
   });
   it('pins strict immutable creation, safe text/review DTOs and real secure-cookie contract',()=>{
     expect(api.components.schemas.CreateMessageDto).toMatchObject({additionalProperties:false,required:['operationId','text']});
@@ -201,8 +232,8 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.paths['/api/lessons/{id}/attendance'].post.responses['200'].content['application/json'].schema)
       .toEqual({$ref:'#/components/schemas/LessonAttendance'});
     expect(api.paths['/api/lessons/{id}/attendance/evidence/upload-intent'].post.responses['201'].content['application/json'].schema)
-      .toEqual({$ref:'#/components/schemas/LessonWorkflow'});
-    expect(api.components.schemas.LessonAttendanceDto.required).toEqual(expect.arrayContaining(['operationId','eventType','evidenceId','latitude','longitude','accuracyM']));
+      .toEqual({$ref:'#/components/schemas/AttendanceCapture'});
+    expect(api.components.schemas.LessonAttendanceDto.required).toEqual(expect.arrayContaining(['operationId','captureId','captureNonce']));
     const completion=api.components.schemas.LessonCompletion.properties;
     expect(completion.financialWindow.properties.settlementPolicy.enum).toEqual(['class_end_plus_24_hours']);
     expect(completion.attendance.properties.events.items.properties.distanceM).toMatchObject({type:'number',nullable:true});

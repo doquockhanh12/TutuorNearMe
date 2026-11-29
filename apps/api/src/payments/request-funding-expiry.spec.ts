@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
 import { PaymentsService } from './payments.service.js';
 
-function fixture(environment='test',authUrl='https://gxplhjprdiomwdrmjwge.supabase.co',enableClassSettlement=false){
+function fixture(environment='test',authUrl='https://gxplhjprdiomwdrmjwge.supabase.co',enableClassSettlement=false,ledgerMode?:string){
   const query=vi.fn().mockResolvedValue([{expired:1}]);
   const settlement=vi.fn().mockResolvedValue([{finalized:0}]);
   const marker=vi.fn().mockResolvedValue([{finalized:0}]);
@@ -16,6 +16,7 @@ function fixture(environment='test',authUrl='https://gxplhjprdiomwdrmjwge.supaba
     SUPABASE_URL:authUrl,
     DATABASE_URL:'postgresql://tnm_backend.gxplhjprdiomwdrmjwge:unused@aws-1.pooler.supabase.com/postgres',
     PAYMENTS_SANDBOX_CLASS_SETTLEMENT:enableClassSettlement?'on':'off',
+    CLASS_LEDGER_WORKERS:ledgerMode,
     CSRF_HMAC_KEY:Buffer.alloc(32).toString('base64url')}));
   return {service,query,settlement,marker,classSettlement,prisma};
 }
@@ -71,5 +72,32 @@ describe('Autonomous pending tuition expiry worker (transaction mocks)',()=>{
     for(const h of [disabled,enabled,production]) await h.service.onModuleDestroy();
     await vi.advanceTimersByTimeAsync(60000);
     expect(enabled.classSettlement).toHaveBeenCalledTimes(3);
+  });
+  it('runs the canonical class ledger with the sandbox provider disabled',async()=>{
+    vi.useFakeTimers();
+    const h=fixture('test','https://unrelated.invalid',false,'on');
+    expect(h.service.enabled).toBe(false);
+    expect(()=>h.service.assertEnabled()).toThrow();
+    h.service.onModuleInit();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(h.query).toHaveBeenCalledOnce();
+    expect(h.marker).toHaveBeenCalledOnce();
+    expect(h.classSettlement).toHaveBeenCalledWith(null);
+    expect(h.settlement).not.toHaveBeenCalled();
+    await h.service.onModuleDestroy();
+  });
+  it('lets explicit off supersede the legacy class flags without changing the legacy Lesson worker',async()=>{
+    vi.useFakeTimers();
+    const h=fixture('test','https://gxplhjprdiomwdrmjwge.supabase.co',true,'off');
+    h.service.onModuleInit();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(h.query).not.toHaveBeenCalled();
+    expect(h.marker).not.toHaveBeenCalled();
+    expect(h.classSettlement).not.toHaveBeenCalled();
+    expect(h.settlement).toHaveBeenCalledOnce();
+    await h.service.onModuleDestroy();
+  });
+  it('rejects a misspelled class ledger setting at startup',()=>{
+    expect(()=>fixture(undefined,undefined,false,'enabled')).toThrow('CLASS_LEDGER_WORKERS must be on or off');
   });
 });

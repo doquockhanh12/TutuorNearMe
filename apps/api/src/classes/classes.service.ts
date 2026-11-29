@@ -213,7 +213,7 @@ export class ClassesService implements OnModuleInit {
       if (code === 'TE002') throw new ConflictException({ code: 'SAME_AUTH_UID', message: 'The parties must use separate authenticated identities' });
       if (code === 'TE003') throw new ConflictException({ code: 'EDUCATION_COMPLIANCE_REQUIRED', message: 'The parties must have distinct verified identities and meet the minimum age' });
       if (code === 'TE004') throw new ConflictException({ code: 'LEARNER_NEW_CLASSES_RESTRICTED', message: 'Learner cannot create new class obligations' });
-      if (code === 'TE005') throw error;
+      if (code === 'TE005' || code === 'TE006' || code === 'TE007' || code === 'TE008') throw error;
       if (code === 'TS001') throw new ForbiddenException('Scheduling acceptance owner required');
       if (code === 'TS002') throw new ConflictException({ code: 'SCHEDULING_OPERATION_REUSED', message: 'Acceptance operation does not match its existing admission' });
       if (code === 'TS003') throw new ConflictException({ code: 'REQUEST_SCHEDULE_UNAVAILABLE', message: 'Request no longer has a valid future schedule' });
@@ -336,8 +336,9 @@ export class ClassesService implements OnModuleInit {
       await tx.$executeRaw`INSERT INTO public.class_listing_prices (tutor_offering_id, fee_per_session_minor, currency)
         VALUES (${row.id}::uuid, ${fee}::bigint, 'VND')`;
       if (input.schedule) await tx.$executeRaw`SELECT tnm_private.set_offering_schedule(${row.id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
-      if (input.status !== 'draft') await tx.tutor_offerings.update({ where: { id: row.id }, data: { status: 'active' }, select: { id: true } });
-      return { ...row, status: input.status ?? 'active', feePerSessionMinor: fee.toString(), currency: 'VND' };
+      const publication = input.status === 'draft'
+        ? { ...row, moderation_status: null } : await this.screenOfferingPublication(tx, userId, row.id);
+      return { ...publication, feePerSessionMinor: fee.toString(), currency: 'VND' };
     }, { userId, role: 'tutor', kind: 'tutor_class', input, draft: input.status === 'draft' });
   }
 
@@ -389,8 +390,11 @@ export class ClassesService implements OnModuleInit {
       const [profile] = await tx.$queryRaw<Array<{ occupation: TutorOccupation | null }>>`
         SELECT coalesce(tnm_private.tutor_occupation_for_publication(${userId}::uuid, ${owner.id}::uuid),
           tnm_private.tutor_occupation_for_owner(${userId}::uuid, ${owner.id}::uuid)) AS occupation`;
+      const [moderation] = await tx.$queryRaw<Array<{ moderation_status: 'pending' | 'approved' | 'rejected' | null }>>`
+        SELECT tnm_private.read_owned_offering_moderation(${userId}::uuid,${id}::uuid) AS moderation_status`;
       return {
         ...offering,
+        moderation_status: moderation?.moderation_status ?? null,
         tutorLegalName: identity.identity_verification_status === 'verified' ? identity.legal_name : null,
         occupation: profile?.occupation ?? null,
         schedule: proposal?.data ?? null,
@@ -401,13 +405,22 @@ export class ClassesService implements OnModuleInit {
   }
 
   async patchOffering(userId: string, id: string, input: PatchOfferingDto) {
-    if (!Object.keys(input).length) throw new BadRequestException('Offering update cannot be empty');
+    const changes = Object.entries(input).filter(([, value]) => value !== undefined);
+    if (!changes.length) throw new BadRequestException('Offering update cannot be empty');
     return this.transaction(async tx => {
       const tutor = await this.lockOfferingOwner(tx, userId);
       const rows = await tx.$queryRaw<Array<{ id: string; status: string; discipline_id: string }>>`
         SELECT id,status,discipline_id FROM public.tutor_offerings WHERE id=${id}::uuid AND tutor_id=${tutor.id}::uuid FOR UPDATE`;
       const row = rows[0];
       if (!row) throw new NotFoundException('Offering not found');
+      if (row.status === 'paused') {
+        if (changes.some(([key]) => key !== 'title' && key !== 'description')) {
+          throw new ConflictException('Only public title and description can be corrected while moderation has paused an Offering');
+        }
+        const [{ result }] = await tx.$queryRaw<Array<{ result: { id: string; status: 'paused' } }>>`
+          SELECT tnm_private.edit_paused_offering_public_content(${userId}::uuid,${id}::uuid,${JSON.stringify(input)}::jsonb) AS result`;
+        return result;
+      }
       if (row.status !== 'draft') throw new ConflictException('Only draft offering content may be edited; published tuition and contract are immutable');
       const disciplineId = input.disciplineId ?? row.discipline_id;
       await this.discipline(tx, disciplineId);
@@ -420,6 +433,7 @@ export class ClassesService implements OnModuleInit {
       }
       if (input.skillLevelIds !== undefined) await tx.tutor_offering_skill_levels.deleteMany({ where: { offering_id: id } });
       await tx.tutor_offerings.update({ where: { id }, data: {
+        updated_at: new Date(),
         ...(input.disciplineId !== undefined ? { discipline_id: input.disciplineId } : {}),
         ...(input.title !== undefined ? { title: input.title } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
@@ -449,7 +463,12 @@ export class ClassesService implements OnModuleInit {
         SELECT id,status,discipline_id,session_minutes FROM public.tutor_offerings WHERE id=${id}::uuid AND tutor_id=${tutor.id}::uuid FOR UPDATE`;
       const row = rows[0];
       if (!row) throw new NotFoundException('Offering not found');
-      if (row.status === 'active') return { id, status: 'active' };
+      if (row.status === 'active') return { id, status: 'active', moderation_status: 'approved' as const };
+      if (row.status === 'paused') {
+        const [{ result }] = await tx.$queryRaw<Array<{ result: { id: string; status: 'paused' | 'active'; moderation_status: 'pending' | 'approved' | 'rejected' } }>>`
+          SELECT tnm_private.resubmit_paused_offering_public_content(${userId}::uuid,${id}::uuid) AS result`;
+        return result;
+      }
       if (row.status !== 'draft') throw new ConflictException('Only draft offerings can be published');
       await this.discipline(tx, row.discipline_id);
       await this.offeringLevels(tx, row.discipline_id, (await tx.tutor_offering_education_levels.findMany({ where: { offering_id: id }, select: { education_level_id: true } })).map(level => level.education_level_id), (await tx.tutor_offering_skill_levels.findMany({ where: { offering_id: id }, select: { skill_level_id: true } })).map(level => level.skill_level_id), true);
@@ -459,8 +478,16 @@ export class ClassesService implements OnModuleInit {
       expandFourWeekSchedule({ timezone: proposal.data.timezone, weeklySlots: proposal.data.weeklySlots }, new Date());
       await this.price(tx, null, id);
       await this.requireTutorOccupationForPublication(tx, userId, tutor.id);
-      return tx.tutor_offerings.update({ where: { id }, data: { status: 'active' }, select: { id: true, status: true } });
+      return this.screenOfferingPublication(tx, userId, id);
     });
+  }
+
+  private async screenOfferingPublication(tx: Tx, userId: string, id: string) {
+    const [{ result }] = await tx.$queryRaw<Array<{ result: { moderation_status: 'pending' | 'approved' | 'rejected' } }>>`
+      SELECT tnm_private.screen_offering_publication(${userId}::uuid,${id}::uuid) AS result`;
+    if (result.moderation_status !== 'approved') return { id, status: 'draft', ...result };
+    const offering = await tx.tutor_offerings.update({ where: { id }, data: { status: 'active' }, select: { id: true, status: true } });
+    return { ...offering, ...result };
   }
 
   async createClass(userId: string, input: CreateClassDto) {
@@ -484,7 +511,10 @@ export class ClassesService implements OnModuleInit {
       await tx.$executeRaw`SELECT tnm_private.set_class_post_schedule(${row.id}::uuid,${JSON.stringify(input.schedule)}::jsonb)`;
       // The already-applied AFTER INSERT trigger inserts the canonical Learner price.
       const price = await this.price(tx, row.id, null);
-      return { ...row, feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
+      const [screen] = await tx.$queryRaw<Array<{ result: Pick<typeof row, 'moderation_status'> }>>`
+        SELECT tnm_private.screen_class_post_publication(${userId}::uuid,${row.id}::uuid,true) AS result`;
+      return { ...row, moderation_status: screen.result.moderation_status,
+        feePerSessionMinor: price.fee_per_session_minor.toString(), currency: price.currency };
     }, { userId, role: 'learner', kind: 'learner_class', input });
   }
 

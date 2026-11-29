@@ -51,6 +51,7 @@ interface CaptureInput {
   captureId?: string;
   captureNonce?: string;
   eventType?: string;
+  groupRevision?: string;
   outcome?: string;
   latitude?: number;
   longitude?: number;
@@ -178,6 +179,7 @@ export class AttendanceCaptureService
           'ATTENDANCE_PRIOR_CHECKOUT_REQUIRED',
           'An earlier lesson still has a check-out obligation',
         ],
+        AT015: ['CLASS_LEGALLY_TERMINATED', 'The class has ended under a verified legal decision'],
         AT020: [
           'ATTENDANCE_CAPTURE_REQUIRED',
           'Create a camera capture session first',
@@ -292,7 +294,7 @@ export class AttendanceCaptureService
               null,
               null,
               input.operationId,
-              { eventType: input.eventType },
+              { eventType: input.eventType, groupRevision: input.groupRevision },
             ),
             true,
           ),

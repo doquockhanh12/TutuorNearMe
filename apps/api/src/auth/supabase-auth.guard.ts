@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { AccountSessionService } from './account-session.service.js';
+import { AccountSessionService, type AccountAccessScope } from './account-session.service.js';
 import { bindRequestPrincipal } from './auth-scope.js';
 import type { AccountLoginMethod } from './app-session-token.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
@@ -31,6 +31,7 @@ export interface AuthPrincipal {
   loginMethod?: AccountLoginMethod;
   credentialRevision?: string;
   grantRevision?: string;
+  accessScope?: AccountAccessScope;
 }
 export type AuthenticatedRequest = Request & {
   cookies?: Record<string, unknown>;
@@ -40,6 +41,59 @@ export type AuthenticatedRequest = Request & {
 const roles = new Set(['learner', 'tutor', 'admin', 'super_admin']);
 const contextUuid =
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const routeId = '[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}';
+const walletLimitedGet = new RegExp(`^/api/wallet/me(?:/transactions(?:/${routeId})?)?$`, 'u');
+const payoutLimitedCancel = new RegExp(`^/api/payout-requests/${routeId}/cancel$`, 'u');
+const appealsLimitedGet = new RegExp(`^/api/appeals(?:/issues|/${routeId})?$`, 'u');
+const appealsLimitedPost = new RegExp(`^/api/appeals(?:/${routeId}/(?:responses|decision/accept))?$`, 'u');
+const supportLimitedGet = new RegExp(`^/api/post-settlement-support(?:/${routeId}(?:/evidence/${routeId})?)?$`, 'u');
+const supportLimitedPost = new RegExp(`^/api/post-settlement-support(?:/${routeId}/evidence)?$`, 'u');
+const onboardingIdentityReads = new Set(['status', 'challenge']);
+const onboardingIdentityWrites = new Set([
+  'start', 'submit', 'submit-provider', 'document/start', 'document/complete',
+  'document/transport-grant', 'face/start', 'face/complete', 'nfc/start', 'nfc/complete',
+]);
+
+function permitsOnboardingSession(method: string, path: string, controller: string, role: string) {
+  if (role !== 'learner' && role !== 'tutor') return false;
+  if (controller === 'AuthController') {
+    return (method === 'GET' && ['/api/auth/me', '/api/auth/csrf/session'].includes(path)) ||
+      (method === 'POST' && ['/api/auth/logout', '/api/auth/logout-all'].includes(path));
+  }
+  if (controller === 'RolePoliciesController') {
+    return (method === 'GET' && path === '/api/auth/role-policies') ||
+      (method === 'POST' && path === '/api/auth/role-policies/acceptances');
+  }
+  if (controller === 'CatalogController') return method === 'GET' && path === '/api/catalog/schools';
+  if (controller === 'AuthOnboardingController') return method === 'POST' && path === '/api/auth/onboarding/activate';
+  if (controller === 'IdentityController' && path.startsWith('/api/identity/verification/')) {
+    const operation = path.slice('/api/identity/verification/'.length);
+    return (method === 'GET' && onboardingIdentityReads.has(operation)) ||
+      (method === 'POST' && onboardingIdentityWrites.has(operation));
+  }
+  if (method !== 'GET' && method !== 'PATCH') return false;
+  return role === 'learner'
+    ? controller === 'LearnersController' && path === '/api/learners/me/profile'
+    : controller === 'TutorsController' && path === '/api/tutors/me/profile';
+}
+
+function permitsLimitedSession(method: string, path: string, controller: string, role: string) {
+  if (role !== 'learner' && role !== 'tutor') return false;
+  if (controller === 'AuthController') {
+    return (method === 'GET' && ['/api/auth/me', '/api/auth/restrictions', '/api/auth/csrf/session'].includes(path)) ||
+      (method === 'POST' && path === '/api/auth/logout');
+  }
+  if (controller === 'WalletController') return method === 'GET' && walletLimitedGet.test(path);
+  if (controller === 'AppealsController') {
+    return (method === 'GET' && appealsLimitedGet.test(path)) || (method === 'POST' && appealsLimitedPost.test(path));
+  }
+  if (controller === 'PostSettlementSupportController') {
+    return (method === 'GET' && supportLimitedGet.test(path)) || (method === 'POST' && supportLimitedPost.test(path));
+  }
+  return controller === 'PayoutRequestsController' && role === 'tutor' &&
+    ((['GET', 'POST'].includes(method) && path === '/api/payout-requests') ||
+      (method === 'POST' && payoutLimitedCancel.test(path)));
+}
 const denied = () =>
   new UnauthorizedException({
     code: 'AUTH_SESSION_INVALID',
@@ -113,6 +167,20 @@ export class SupabaseAuthGuard implements CanActivate {
         code: 'AUTH_ROLE_INVALID',
         message: 'Role unavailable',
       });
+    if (verified.accessScope === 'onboarding' &&
+      !permitsOnboardingSession(request.method, path, context.getClass().name, verified.role)) {
+      throw new ForbiddenException({
+        code: 'AUTH_ONBOARDING_SCOPE',
+        message: 'Activate this role before using business features',
+      });
+    }
+    if (verified.accessScope === 'limited' &&
+      !permitsLimitedSession(request.method, path, context.getClass().name, verified.role)) {
+      throw new ForbiddenException({
+        code: 'AUTH_LIMITED_SCOPE',
+        message: 'This account session permits only restrictions, appeals, post-settlement support, wallet transactions, and available payouts',
+      });
+    }
     if (
       verified.role === 'super_admin' &&
       !/^\/api\/(?:auth(?:\/|$)|super-admin(?:\/|$)|users\/me\/profile(?:\/|$))/.test(
@@ -133,6 +201,7 @@ export class SupabaseAuthGuard implements CanActivate {
       loginMethod: verified.loginMethod,
       credentialRevision: verified.credentialRevision,
       grantRevision: verified.grantRevision,
+      accessScope: verified.accessScope,
     };
     bindRequestPrincipal(request.auth);
     return true;

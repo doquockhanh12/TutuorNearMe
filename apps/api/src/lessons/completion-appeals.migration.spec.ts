@@ -169,6 +169,7 @@ describe('early teaching appeals and class HOLD', () => {
           SELECT tx.posted_at>closeout.closed_at+interval '24 hours'
           FROM (SELECT now() AS posted_at) tx CROSS JOIN (SELECT now() AS closed_at) closeout $$;`);
       await db.exec(migration('20261128035300_bilateral_appeal_decision_acceptance'));
+      await db.exec(migration('20261128102000_keep_published_appeal_open_for_responses'));
       const row = (await db.query<{ case_id: string; id: string }>(
         "SELECT case_id,id FROM tnm_private.class_appeal_decisions WHERE phase='initial'",
       )).rows[0];
@@ -194,6 +195,17 @@ describe('early teaching appeals and class HOLD', () => {
     const gate = async () => (await db.query<{ ready: boolean }>(
       "SELECT tnm_private.class_settlement_appeal_gate($1,now()-interval '1 minute',now()) AS ready", [request],
     )).rows[0].ready;
+    async function respond(actor: string, operation: number, evidenceIds: string[]) {
+      await db.query("SELECT set_config('tnm.actor_user_id',$1,false)", [actor]);
+      const [{ revision }] = (await db.query<{ revision: number }>(
+        'SELECT revision FROM tnm_private.class_appeal_cases WHERE id=$1', [caseId],
+      )).rows;
+      return (await db.query<{ data: object }>(
+        "SELECT tnm_private.canonical_teaching_appeal_mutate($1,$1,$2,'respond',$3) AS data",
+        [actor, caseId, { operationId: id(operation), expectedRevision: revision,
+          reason: 'Additional explanation regarding the published decision', evidenceIds }],
+      )).rows[0].data;
+    }
 
     it('keeps one confirmation on HOLD and rejects an unbound decision or wrong actor', async () => {
       await expect(accept(admin, 40)).rejects.toMatchObject({ code: 'TF003' });
@@ -202,6 +214,20 @@ describe('early teaching appeals and class HOLD', () => {
       expect(await accept(learner, 40)).toMatchObject({ finalizedAt: null,
         decisionAcceptance: { acceptedRoles: ['learner'], finalizedByAgreement: false } });
       expect(await gate()).toBe(false);
+    });
+
+    it('accepts the other party’s ordinary response after publication and keeps the original reconsideration window', async () => {
+      const readState = async () => (await db.query(`SELECT queued_at,original_reconsideration_deadline_at,reopened_at,finalized_at
+        FROM tnm_private.class_appeal_cases WHERE id=$1`, [caseId])).rows[0];
+      const state = await readState();
+      await expect(respond(tutor, 45, [id(10)])).rejects.toMatchObject({ code:'TF001' });
+      const response = await respond(tutor, 45, [id(31)]);
+      expect(response).toMatchObject({ canonicalCaseId:caseId, submissionId:expect.any(String) });
+      expect(await readState()).toEqual(state);
+      expect((await db.query(`SELECT submission_kind,actor_account_id FROM tnm_private.class_appeal_submissions WHERE operation_id=$1`,
+        [id(45)])).rows).toEqual([{submission_kind:'response',actor_account_id:tutor}]);
+      expect(await gate()).toBe(false);
+      await expect(respond(tutor, 46, [id(31)])).rejects.toMatchObject({ code:'TF004' });
     });
 
     it('rejects confirmation during reconsideration, then allows early closure and checks other case HOLD', async () => {
@@ -215,6 +241,7 @@ describe('early teaching appeals and class HOLD', () => {
         decisionAcceptance: { acceptedRoles: ['learner', 'tutor'], finalizedByAgreement: true } });
       expect(await accept(tutor, 43)).toEqual(confirmed);
       expect(await gate()).toBe(true);
+      await expect(respond(tutor, 47, [])).rejects.toMatchObject({ code:'TF004' });
       await db.query(`INSERT INTO tnm_private.class_appeal_cases(id,request_id,lesson_id,issue_kind,subject_id,affects_class_totals,
         queued_at,review_deadline_at) VALUES($1,$2,$3,'financial_calculation',$1,true,now(),now()+interval '24 hours')`,
         [id(44), request, lesson]);
@@ -225,6 +252,7 @@ describe('early teaching appeals and class HOLD', () => {
       await db.query('DELETE FROM tnm_private.class_appeal_decision_acceptances WHERE case_id=$1', [caseId]);
       await db.query(`UPDATE tnm_private.class_appeal_cases SET finalized_at=NULL,early_finalized_at=NULL,
         resolved_at=now()-interval '25 hours',original_reconsideration_deadline_at=now()-interval '1 hour' WHERE id=$1`, [caseId]);
+      await expect(respond(tutor, 48, [])).rejects.toMatchObject({ code:'TF004' });
       const result = await db.query('SELECT tnm_private.finalize_due_teaching_appeals() AS written');
       expect(result.rows).toEqual([{ written: 1 }]);
       expect((await db.query(`SELECT finalized_at IS NOT NULL AS finalized,early_finalized_at IS NULL AS auto

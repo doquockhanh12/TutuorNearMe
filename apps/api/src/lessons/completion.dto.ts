@@ -1,4 +1,4 @@
-import { ArrayMaxSize,ArrayMinSize,ArrayUnique,IsArray,IsBoolean,IsIn,IsInt,IsNumber,IsOptional,IsString,IsUUID,Length,Max,Min,ValidateIf } from 'class-validator';
+import { ArrayMaxSize,ArrayMinSize,ArrayUnique,IsArray,IsBoolean,IsIn,IsInt,IsNumber,IsOptional,IsString,IsUUID,Length,Matches,Max,Min,ValidateIf } from 'class-validator';
 import { FinanceOperationDto } from '../payments/dto/payment.dto.js';
 import { PageQueryDto } from '../common/read-api.js';
 export class CompletionSubmitDto extends FinanceOperationDto {
@@ -17,6 +17,7 @@ export class CompletionReviewDto extends FinanceOperationDto {
 }
 export class AttendanceCaptureIntentDto extends FinanceOperationDto {
  @IsIn(['check_in','check_out']) eventType!:'check_in'|'check_out';
+ @ValidateIf((_input,value)=>value!==undefined) @IsString() @Length(64,64) @Matches(/^[0-9a-f]{64}$/u) groupRevision?:string;
 }
 export class LessonAttendanceDto extends FinanceOperationDto {
  @IsUUID('4') captureId!:string;
@@ -48,8 +49,10 @@ export class CreateLessonDisputeDto extends FinanceOperationDto {
 }
 export class DisputeResolveDto extends FinanceOperationDto {
  @ValidateIf(input=>!input.action||['initial','final'].includes(input.action)||input.outcome!==undefined)
- @IsIn(['release','refund','verified_absence','not_verified','force_majeure','verified','rejected','termination_exempt','termination_chargeable'])
- outcome?:'release'|'refund'|'verified_absence'|'not_verified'|'force_majeure'|'verified'|'rejected'|'termination_exempt'|'termination_chargeable';
+ @IsIn(['release','refund','verified_absence','not_verified','force_majeure','verified','rejected','termination_exempt','termination_chargeable',
+   'material_qualified','material_not_qualified','ledger_reconcile','ledger_no_discrepancy'])
+ outcome?:'release'|'refund'|'verified_absence'|'not_verified'|'force_majeure'|'verified'|'rejected'|'termination_exempt'|'termination_chargeable'
+   |'material_qualified'|'material_not_qualified'|'ledger_reconcile'|'ledger_no_discrepancy';
  @ValidateIf(input=>input.action!=='assign'||input.reason!==undefined) @IsString() @Length(10,2000) reason?:string;
  @ValidateIf((_input,value)=>value!==undefined) @IsIn(['assign','initial','review_reconsideration','final'])
  action?:'assign'|'initial'|'review_reconsideration'|'final';

@@ -9,9 +9,22 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const rel=p=>relative(root,p).replaceAll('\\','/');
 const read=p=>readFileSync(p,'utf8');
 function files(dir,predicate){return readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.isDirectory()?['node_modules','generated','dist'].includes(x.name)?[]:files(resolve(dir,x.name),predicate):predicate(x.name)?[resolve(dir,x.name)]:[]);}
-const source=files(resolve(root,'apps/api/src'),n=>n.endsWith('.ts')&&!n.endsWith('.spec.ts'));
-const tests=[...files(resolve(root,'apps/api/src'),n=>n.endsWith('.spec.ts')),...files(resolve(root,'apps/api/test'),n=>n.endsWith('.spec.ts'))];
-const frontend=files(resolve(root,'apps/web/src'),n=>/\.(jsx?|tsx?)$/.test(n));
+const output=resolve(root,'docs/api/full-api-conformance.json');
+const outputArgument=process.argv.find(arg=>arg.startsWith('--output='))?.slice('--output='.length);
+const architectureOnly=process.argv.includes('--architecture-only');
+const previous=architectureOnly?JSON.parse(read(output)):null;
+const architectureDirs=['auth','payments','post-settlement-support'];
+const architectureOperations=new Set([
+ 'AuthController_getMe','AuthController_login','AuthController_refresh','AuthOnboardingController_activate','AuthRealtimeController_stream',
+ 'PaymentsController_create','PaymentsController_list','PaymentsController_detail','PaymentsController_process','PaymentsController_payosWebhook',
+ 'PostSettlementSupportController_detail','AdminPostSettlementSupportController_detail',
+ 'AdminPostSettlementSupportController_proposeLegal','AdminPostSettlementSupportController_reviewLegal',
+]);
+const codeDirs=architectureOnly?architectureDirs.map(dir=>resolve(root,'apps/api/src',dir)):[resolve(root,'apps/api/src')];
+const source=codeDirs.flatMap(dir=>files(dir,n=>n.endsWith('.ts')&&!n.endsWith('.spec.ts')));
+const testDirs=architectureOnly?codeDirs:[...codeDirs,resolve(root,'apps/api/test')];
+const tests=testDirs.flatMap(dir=>files(dir,n=>n.endsWith('.spec.ts')));
+const frontend=architectureOnly?[]:files(resolve(root,'apps/web/src'),n=>/\.(jsx?|tsx?)$/.test(n));
 const openapi=JSON.parse(read(resolve(root,'docs/api/openapi.json')));
 const classes=new Map(), controllers=[], jobs=[];
 const decorators=node=>(ts.getDecorators(node)||[]).map(d=>({name:ts.isCallExpression(d.expression)?d.expression.expression.getText():d.expression.getText(),args:ts.isCallExpression(d.expression)?d.expression.arguments.map(x=>ts.isStringLiteral(x)?x.text:x.getText()):[]}));
@@ -42,13 +55,16 @@ for(const file of frontend){const ast=ts.createSourceFile(file,read(file),ts.Scr
  walk(ast);
 }
 const evidence=tests.map(file=>({file:rel(file),text:read(file)}));
-const specFor=(module,route)=>module==='auth'?'Existing Auth contract; spec has no dedicated Auth policy':route.includes('tutors')?'1.1–1.3 / 2.2–2.4':module==='classes'||module==='requests'||module==='offerings'?'1.5–1.10 / 2.5–2.8':module==='lessons'?'1.10 / 2.3':module==='wallet'||module==='payments'?'1.11 / 2.9 / 3.8':module==='messaging'?'1.12 / 2.10':module==='admin'||module==='super-admin'||module==='appeals'?'3.1–3.9 (headings only; preserve evidenced domain)':module==='learners'||module==='users'?'1.4': 'Existing auxiliary contract; no new policy inferred';
+const specFor=(module,route)=>module==='post-settlement-support'?'4.10 / 4.14 / 4.15 / 4.19 (separate post-settlement support intake)':module==='auth'?'Existing Auth contract; spec has no dedicated Auth policy':route.includes('tutors')?'1.1–1.3 / 2.2–2.4':module==='classes'||module==='requests'||module==='offerings'?'1.5–1.10 / 2.5–2.8':module==='lessons'?'1.10 / 2.3':module==='wallet'||module==='payments'?'1.11 / 2.9 / 3.8':module==='messaging'?'1.12 / 2.10':module==='admin'||module==='super-admin'||module==='appeals'?'3.1–3.9 (headings only; preserve evidenced domain)':module==='learners'||module==='users'?'1.4': 'Existing auxiliary contract; no new policy inferred';
 const endpoints=[];
 for(const {node,file,methods}of controllers){const dec=decorators(node),prefix=dec.find(d=>d.name==='Controller')?.args[0]||'',cName=node.name.text;
  for(const [handler,m]of methods){const ds=decorators(m.node);
-  for(const route of ds.filter(d=>['Get','Post','Put','Patch','Delete','Head','Options','All'].includes(d.name))){
+  for(const route of ds.filter(d=>['Get','Post','Put','Patch','Delete','Head','Options','All','Sse'].includes(d.name))){
    const path=('/api/'+prefix+'/'+(route.args[0]||'')).replace(/\/{2,}/g,'/').replace(/\/$/,'').replace(/:([\w]+)/g,'{$1}');
-   const method=route.name.toUpperCase(),operation=openapi.paths[path]?.[method.toLowerCase()],chain=trace(cName,handler),body=chain.map(x=>x.body).join('\n');
+   const method=route.name==='Sse'?'GET':route.name.toUpperCase(),operation=openapi.paths[path]?.[method.toLowerCase()];
+   if(architectureOnly&&!architectureOperations.has(operation?.operationId))continue;
+   const old=previous?.endpoints.find(e=>e.method===method&&e.route===path);
+   const chain=trace(cName,handler),body=chain.map(x=>x.body).join('\n');
    const module=rel(file).split('/')[3],kyc=module==='identity'||rel(file).includes('/admin/identity/');
    const roles=ds.find(d=>d.name==='Roles')?.args??dec.find(d=>d.name==='Roles')?.args??operation?.['x-roles']??[];
    const sql=[...new Set([...body.matchAll(/\b(?:tnm_private|public)\.[a-z_][a-z_0-9]*(?=\s*\()/g)].map(x=>x[0]))];
@@ -57,8 +73,10 @@ for(const {node,file,methods}of controllers){const dec=decorators(node),prefix=d
    endpoints.push({method,route:path,module,controller:cName,handler,source:rel(file),services:chain.filter(x=>x.id!==key(cName,handler)).map(x=>({handler:x.id,file:x.file})),
     dto:m.node.parameters.map(p=>({name:p.name.getText(),type:p.type?.getText()||'inferred',decorators:decorators(p)})),
     auth:{roles,guards:ds.filter(d=>d.name==='UseGuards').concat(dec.filter(d=>d.name==='UseGuards')),global:'AuthModule global JWT/session/Roles/CSRF/Throttle; endpoint runtime verification pending',ownership:'Service/query/SQL manual review required; not established by decorator'},
-    db:{tables,functions:sql,rlsGrants:'Live metadata and restricted-role execution required'},businessRule:specFor(module,path),
-    frontendCallers:[...(frontendRefs.get(normal(path))||[])],
+    db:{tables,functions:sql,rlsGrants:'Live metadata and restricted-role execution required'},businessRule:
+      architectureOnly&&module==='auth'?'4.15 / 4.19 (Auth V5 role, grant and session binding)':
+        architectureOnly&&module==='payments'?'4.13.2 (payment admission and reconciliation)':specFor(module,path),
+    frontendCallers:old?.frontendCallers??[...(frontendRefs.get(normal(path))||[])],
     dataContract:{parameters:operation?.parameters||[],requestBody:operation?.requestBody||null,success:Object.fromEntries(Object.entries(operation?.responses||{}).filter(([s])=>s.startsWith('2')))},
     errorContract:Object.keys(operation?.responses||{}).filter(s=>s.startsWith('4')||s.startsWith('5')),
     performance:{boundedQueries:/pagination\(|\btake\s*:|\bLIMIT\s+[\d$]/i.test(body),transaction:/\$transaction|withMutationReceipt/.test(body),review:'Static hints only; representative-data query count/plan pending'},
@@ -69,12 +87,7 @@ for(const {node,file,methods}of controllers){const dec=decorators(node),prefix=d
  }
 }
 endpoints.sort((a,b)=>a.route.localeCompare(b.route)||a.method.localeCompare(b.method));
-const sourceKeys=new Set(endpoints.map(e=>`${e.method} ${e.route}`));
-assert(endpoints.length>0 && controllers.length>0,'No controllers discovered');
-assert.equal(sourceKeys.size,endpoints.length,'Duplicate method/route in controller inventory');
-assert(endpoints.every(e=>(e.route==='/api'||e.route.startsWith('/api/')) && e.source && e.controller && e.handler),'Incomplete endpoint inventory');
-const metadataOnly=Object.entries(openapi.paths).flatMap(([path,item])=>Object.keys(item).filter(m=>['get','post','put','patch','delete','head','options'].includes(m)).map(m=>`${m.toUpperCase()} ${path}`)).filter(k=>!sourceKeys.has(k));
-const migrations=files(resolve(root,'supabase/migrations'),n=>n.endsWith('.sql')).sort().map(file=>({version:file.split(/[\\/]/).at(-1).split('_')[0],file:rel(file),sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
+const migrations=files(resolve(root,'supabase/migrations'),n=>n.endsWith('.sql')&&(!architectureOnly||/^202611291(?:33000|34000|35000)_/.test(n))).sort().map(file=>({version:file.split(/[\\/]/).at(-1).split('_')[0],file:rel(file),sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
  functions:[...read(file).matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w.]+)\s*\(/gi)].map(m=>m[1]),
  dependencies:[...new Set([...read(file).matchAll(/\b(?:tnm_private|public)\.[a-z_][a-z_0-9]*\s*\(/g)].map(m=>m[0].replace(/\s*\($/,'')))],
  kycSpecific:/identity|idv01/.test(file.split(/[\\/]/).at(-1))}));
@@ -95,8 +108,21 @@ for(const endpoint of endpoints){
  if(test?.status==='passed')endpoint.tests.authBoundary={file:'apps/api/test/auth-admin-conformance.http.spec.ts',name:test.fullName,result:'PASS',
   scope:'Real guards with injected JWT/session/account adapters; no successful DB-backed business action is established'};
 }
-const result={generatedAt:new Date().toISOString(),basis:'Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.',
- counts:{controllers:controllers.length,endpoints:endpoints.length,excludedKyc:endpoints.filter(e=>e.status==='EXCLUDED_KYC').length,metadataOnly:metadataOnly.length,migrations:migrations.length},
- reconciliation:{metadataOnly,missingOpenapi:endpoints.filter(e=>!e.openapi).map(e=>`${e.method} ${e.route}`),duplicates:[...sourceKeys].filter(k=>endpoints.filter(e=>`${e.method} ${e.route}`===k).length>1)},endpoints,jobs,migrations,protectedKyc};
-const output=resolve(root,'docs/api/full-api-conformance.json');writeFileSync(output,JSON.stringify(result,null,2)+'\n');
-console.log(JSON.stringify({output:rel(output),...result.counts,reconciliation:result.reconciliation}));
+const merge=(base,updates,id)=>[...new Map([...base,...updates].map(entry=>[id(entry),entry])).values()];
+const endpointKey=e=>`${e.method} ${e.route}`;
+const current=previous?merge(previous.endpoints,endpoints,endpointKey):endpoints;
+const sourceKeys=new Set(current.map(endpointKey));
+assert(current.length>0&&controllers.length>0,'No controllers discovered');
+if(architectureOnly)assert.equal(endpoints.length,architectureOperations.size,'Incomplete architecture inventory');
+assert.equal(sourceKeys.size,current.length,'Duplicate method/route in controller inventory');
+assert(current.every(e=>(e.route==='/api'||e.route.startsWith('/api/'))&&e.source&&e.controller&&e.handler),'Incomplete endpoint inventory');
+const metadataOnly=Object.entries(openapi.paths).flatMap(([path,item])=>Object.keys(item).filter(m=>['get','post','put','patch','delete','head','options'].includes(m)).map(m=>`${m.toUpperCase()} ${path}`)).filter(k=>!sourceKeys.has(k));
+const currentMigrations=previous?merge(previous.migrations,migrations,m=>m.version):migrations;
+const result={generatedAt:new Date().toISOString(),basis:previous?.basis??'Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.',
+ counts:{controllers:previous?new Set(current.map(e=>e.controller)).size:controllers.length,endpoints:current.length,excludedKyc:current.filter(e=>e.status==='EXCLUDED_KYC').length,metadataOnly:metadataOnly.length,migrations:currentMigrations.length},
+ reconciliation:{metadataOnly,missingOpenapi:current.filter(e=>!e.openapi).map(endpointKey),duplicates:[]},
+ endpoints:current.sort((a,b)=>a.route.localeCompare(b.route)||a.method.localeCompare(b.method)),
+ jobs:previous?merge(previous.jobs,jobs,j=>j.handler):jobs,migrations:currentMigrations,protectedKyc:previous?.protectedKyc??protectedKyc};
+const destination=outputArgument?resolve(outputArgument):output;
+writeFileSync(destination,JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({output:destination,...result.counts,reconciliation:result.reconciliation}));

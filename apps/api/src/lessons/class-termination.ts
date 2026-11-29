@@ -3,7 +3,7 @@ import {
   Header, HttpCode, Injectable, NotFoundException, Param, ParseUUIDPipe, Post, Query,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { assertScopedSession } from '../auth/auth-scope.js';
 import { Roles } from '../auth/roles.decorator.js';
@@ -35,6 +35,14 @@ class AuditTerminationDto {
   @IsBoolean() exempt!: boolean;
   @IsString() @MinLength(10) @MaxLength(2000) reason!: string;
   @IsOptional() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4', { each: true }) evidenceIds?: string[];
+}
+
+class VerifyLegalTerminationDto {
+  @IsUUID('4') operationId!: string;
+  @IsString() @MinLength(1) @MaxLength(160) decisionReference!: string;
+  @IsString() @MinLength(1) @MaxLength(300) issuingAuthority!: string;
+  @IsString() @MinLength(10) @MaxLength(2000) legalBasis!: string;
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(10) @ArrayUnique() @IsUUID('4', { each: true }) evidenceIds!: string[];
 }
 
 type Mutation = 'request' | 'respond' | 'confirm';
@@ -73,10 +81,10 @@ export class ClassTerminationService {
     });
   }
 
-  audit(actor: AuthPrincipal, requestId: string, input: AuditTerminationDto) {
-    const { operationId, exempt, reason, evidenceIds = [] } = input;
+  private adminMutation(actor: AuthPrincipal, requestId: string, action: 'audit' | 'legal',
+    input: { operationId: string }, work: (tx: Prisma.TransactionClient) => Promise<object>) {
     const receipt = { userId: actor.userId, kind: 'lesson.workflow',
-      input: { operationId, requestId, exempt, reason, evidenceIds, action: 'class.termination.audit' } };
+      input: { ...input, requestId, action: `class.termination.${action}` } };
     return this.run(async tx => {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${actor.userId},true)`;
       await tx.$queryRaw`
@@ -97,14 +105,32 @@ export class ClassTerminationService {
           ) AS allowed`;
         if (!session?.allowed) throw new ForbiddenException('Class termination audit access denied');
       };
-      return withMutationReceipt(tx, receipt, authorizeReplay, async () => {
-        const [row] = await tx.$queryRaw<Array<{ data: object }>>`
-          SELECT tnm_private.class_unilateral_termination_audit(
-            ${actor.userId}::uuid, ${actor.sessionId}::uuid, ${requestId}::uuid,
-            ${exempt}, ${reason}, ${evidenceIds}::uuid[]
-          ) AS data`;
-        return row.data;
-      });
+      return withMutationReceipt(tx, receipt, authorizeReplay, () => work(tx));
+    });
+  }
+
+  audit(actor: AuthPrincipal, requestId: string, input: AuditTerminationDto) {
+    const { operationId, exempt, reason, evidenceIds = [] } = input;
+    const normalized = { operationId, exempt, reason, evidenceIds };
+    return this.adminMutation(actor, requestId, 'audit', normalized, async tx => {
+      const [row] = await tx.$queryRaw<Array<{ data: object }>>`
+        SELECT tnm_private.class_unilateral_termination_audit(
+          ${actor.userId}::uuid, ${actor.sessionId}::uuid, ${requestId}::uuid,
+          ${exempt}, ${reason}, ${evidenceIds}::uuid[]
+        ) AS data`;
+      return row.data;
+    });
+  }
+
+  verifyLegal(actor: AuthPrincipal, requestId: string, input: VerifyLegalTerminationDto) {
+    const { decisionReference, issuingAuthority, legalBasis, evidenceIds } = input;
+    return this.adminMutation(actor, requestId, 'legal', input, async tx => {
+      const [row] = await tx.$queryRaw<Array<{ data: object }>>`
+        SELECT tnm_private.verify_class_legal_termination(
+          ${actor.userId}::uuid, ${actor.sessionId}::uuid, ${requestId}::uuid,
+          ${decisionReference}, ${issuingAuthority}, ${legalBasis}, ${evidenceIds}::uuid[]
+        ) AS data`;
+      return row.data;
     });
   }
 
@@ -139,6 +165,12 @@ export class ClassTerminationAuditController {
   audit(@CurrentUser() actor: AuthPrincipal, @Param('requestId', new ParseUUIDPipe()) requestId: string,
     @Body() input: AuditTerminationDto, @Query() _query: NoQueryDto) {
     return this.service.audit(actor, requestId, input);
+  }
+
+  @Post('legal-decision') @HttpCode(200) @Header('Cache-Control', 'private, no-store')
+  verifyLegal(@CurrentUser() actor: AuthPrincipal, @Param('requestId', new ParseUUIDPipe()) requestId: string,
+    @Body() input: VerifyLegalTerminationDto, @Query() _query: NoQueryDto) {
+    return this.service.verifyLegal(actor, requestId, input);
   }
 }
 

@@ -15,6 +15,7 @@ export interface SandboxOperation {id:string;kind:string;status:string;amountMin
 @Injectable()
 export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   readonly enabled:boolean;
+  private readonly classLedgerMode:'on'|'off'|'legacy';
   private readonly key:Buffer;
   private readonly callbackPort:number;
   private timer?:ReturnType<typeof setInterval>;private processing=false;
@@ -28,6 +29,11 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
   private readonly logger=new Logger(PaymentsService.name);
   constructor(private readonly prisma:PrismaService,private readonly config:ConfigService){
     this.enabled=sandboxEnvironment(config.get('NODE_ENV'),config.get('SUPABASE_URL'),config.get('DATABASE_URL'));
+    const ledgerMode=this.config.get<string>('CLASS_LEDGER_WORKERS');
+    if(ledgerMode!==undefined&&ledgerMode!=='on'&&ledgerMode!=='off'){
+      throw new Error('CLASS_LEDGER_WORKERS must be on or off');
+    }
+    this.classLedgerMode=ledgerMode??'legacy';
     this.key=providerKey(config.getOrThrow<string>('CSRF_HMAC_KEY'));
     this.callbackPort=Number(config.get('PORT')??3000);
     if(!Number.isInteger(this.callbackPort)||this.callbackPort<1||this.callbackPort>65535)throw new Error('Invalid sandbox callback port');
@@ -171,19 +177,22 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     if(this.enabled&&this.config.get('PAYMENTS_SANDBOX_AUTOPROCESS')==='on'){
       this.timer=setInterval(()=>void this.deliverPending(),2500);this.timer.unref();
     }
-    // Expiry must not depend on incoming API calls or the optional provider-delivery worker.
+    // Keep the historical single-Lesson sandbox worker isolated from canonical class settlement.
     if(this.enabled){
-      this.expiryTimer=setInterval(()=>void this.expireReservations(),60000);this.expiryTimer.unref();
       this.settlementTimer=setInterval(()=>void this.settleDueLessons(),60000);this.settlementTimer.unref();
+    }
+    const legacyClassWorkers=this.classLedgerMode==='legacy'&&this.enabled;
+    if(this.classLedgerMode==='on'||legacyClassWorkers){
+      this.expiryTimer=setInterval(()=>void this.expireReservations(),60000);this.expiryTimer.unref();
       this.closeoutMarkerTimer=setInterval(()=>void this.markDueClassCloseout(),60000);this.closeoutMarkerTimer.unref();
-      if(this.config.get('PAYMENTS_SANDBOX_CLASS_SETTLEMENT')==='on'){
-        this.classSettlementTimer=setInterval(()=>{
-          if(!this.classSettlementRun&&!this.stoppingClassSettlement){
-            this.classSettlementRun=this.settleDueClasses().finally(()=>{this.classSettlementRun=undefined;});
-          }
-        },60000);
-        this.classSettlementTimer.unref();
-      }
+    }
+    if(this.classLedgerMode==='on'||(legacyClassWorkers&&this.config.get('PAYMENTS_SANDBOX_CLASS_SETTLEMENT')==='on')){
+      this.classSettlementTimer=setInterval(()=>{
+        if(!this.classSettlementRun&&!this.stoppingClassSettlement){
+          this.classSettlementRun=this.settleDueClasses().finally(()=>{this.classSettlementRun=undefined;});
+        }
+      },60000);
+      this.classSettlementTimer.unref();
     }
   }
   async onModuleDestroy(){
@@ -206,7 +215,7 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
         if(!candidate)return;
       }
     }catch{
-      this.logger.error('Sandbox class settlement scan interrupted; eligible classes remain queued for retry');
+      this.logger.error('Class Ledger settlement scan interrupted; eligible classes remain queued for retry');
     }
   }
   private async markDueClassCloseout(){
@@ -245,7 +254,8 @@ export class PaymentsService implements OnModuleInit,OnModuleDestroy {
     try{
       const rows=await this.prisma.$queryRaw<Array<{id:string;amount:string;currency:string}>>`SELECT * FROM tnm_private.wallet_sandbox_pending()`;
       for(const row of rows){
-        await this.deliver(row);
+        try { await this.deliver(row); }
+        catch { /* The DB lease expires so this operation can retry without blocking other rows. */ }
       }
     }catch{/* Pending durable operations remain retryable; no automatic ledger success is assumed. */}
     finally{this.processing=false;}

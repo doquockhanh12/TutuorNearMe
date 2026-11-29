@@ -88,9 +88,13 @@ export class ClassesReadService {
       const row = await tx.class_posts.findFirst({ where: { ...this.scope(user), id }, select: participantSelection(user) });
       if (!row) throw new NotFoundException('Class not found');
       const result = this.present(row, user);
-      const [proposal] = await tx.$queryRaw<Array<{ schedule: unknown }>>`SELECT tnm_private.class_post_schedule_public(${id}::uuid) AS schedule`;
-      return { ...result, schedule: proposal?.schedule ?? null, availabilityWarnings: [] };
-    });
+      const [proposal] = await tx.$queryRaw<Array<{ schedule: unknown; publicRevision: string }>>`
+        SELECT tnm_private.class_post_schedule_public(c.id) AS schedule,
+          c.public_content_revision::text AS "publicRevision"
+        FROM public.class_posts c WHERE c.id=${id}::uuid`;
+      if (!proposal) throw new NotFoundException('Class not found');
+      return { ...result, schedule: proposal.schedule ?? null, publicRevision: proposal.publicRevision, availabilityWarnings: [] };
+    }, { isolationLevel: 'RepeatableRead' });
   }
 
   async applications(user: AuthPrincipal, query: ApplicationListQueryDto, classId?: string) {

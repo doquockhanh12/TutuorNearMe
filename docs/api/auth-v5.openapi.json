@@ -1076,6 +1076,171 @@
         "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend."
       }
     },
+    "/api/auth/restrictions": {
+      "get": {
+        "operationId": "AuthController_disciplineHistory",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Auth V5 source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthV5DisciplineHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "x-roles": [
+          "learner",
+          "tutor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend."
+      }
+    },
     "/api/auth/accounts": {
       "get": {
         "operationId": "AuthController_accounts",
@@ -4990,6 +5155,348 @@
         "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend."
       }
     },
+    "/api/auth/onboarding/activate": {
+      "post": {
+        "operationId": "AuthOnboardingController_activate",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOnboardingActivation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AuthOnboarding"
+        ],
+        "x-roles": [
+          "learner",
+          "tutor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend.\n\nRequires an onboarding App Session. Activates only the bound role after verifying current requirements and revokes its onboarding sessions. Reload role policies and retry if requirements changed."
+      }
+    },
+    "/api/auth/realtime": {
+      "get": {
+        "operationId": "AuthRealtimeController_stream",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account-scoped change signal",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "private, no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AuthRealtime"
+        ],
+        "x-roles": [
+          "learner",
+          "tutor",
+          "admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend.\n\nBusiness App Session only. SSE emits ready or notifications.changed with an empty JSON object. Consumers reload notifications through the owner API. The service rechecks the session every five seconds and limits streams to five minutes."
+      }
+    },
     "/api/auth/hooks/send-sms": {
       "post": {
         "operationId": "SupabaseSmsHookController_receive",
@@ -5931,6 +6438,14 @@
           "context": {
             "$ref": "#/components/schemas/AuthV5Context"
           },
+          "accessScope": {
+            "type": "string",
+            "enum": [
+              "business",
+              "limited",
+              "onboarding"
+            ]
+          },
           "csrfToken": {
             "type": "string"
           }
@@ -5956,6 +6471,14 @@
           },
           "context": {
             "$ref": "#/components/schemas/AuthV5Context"
+          },
+          "accessScope": {
+            "type": "string",
+            "enum": [
+              "business",
+              "limited",
+              "onboarding"
+            ]
           },
           "tokens": {
             "type": "object",
@@ -5995,11 +6518,105 @@
           },
           "context": {
             "$ref": "#/components/schemas/AuthV5Context"
+          },
+          "accessScope": {
+            "type": "string",
+            "enum": [
+              "business",
+              "limited",
+              "onboarding"
+            ]
           }
         },
         "required": [
           "user",
           "context"
+        ],
+        "additionalProperties": false
+      },
+      "AuthV5DisciplineHistory": {
+        "type": "object",
+        "properties": {
+          "restrictions": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "type": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "liftedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "reason",
+                "type",
+                "startsAt",
+                "endsAt",
+                "liftedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "issuedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "revokedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "reason",
+                "issuedAt",
+                "revokedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "restrictions",
+          "warnings"
         ],
         "additionalProperties": false
       },
@@ -6254,6 +6871,28 @@
           "operationId",
           "generation",
           "upstreamRevocation"
+        ],
+        "additionalProperties": false
+      },
+      "AuthOnboardingActivation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          },
+          "reloginRequired": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "reloginRequired"
         ],
         "additionalProperties": false
       }

@@ -249,6 +249,109 @@ describe('preliminary consent and pending funding in isolated PostgreSQL', () =>
       .toEqual([{ transaction_type: 'escrow_hold' }, { transaction_type: 'refund' }]);
   });
 
+  it('releases only the Learner-selected Tutor after a failed BIND and keeps the other application available', async () => {
+    const secondTutor = id(60), secondProfile = id(61), secondUid = id(62), post = id(63);
+    const first = { application: id(64), request: id(66), profile, operation: id(68), slot: id(70) };
+    const second = { application: id(65), request: id(67), profile: secondProfile, operation: id(69), slot: id(71) };
+    await run(`INSERT INTO public.users VALUES ($1,'tutor','active','verified',$2,'1993-01-01')`, [secondTutor, secondUid]);
+    await run(`INSERT INTO public.user_identity_fingerprints VALUES (decode(repeat('c3',32),'hex'),$1)`, [secondUid]);
+    await run(`INSERT INTO public.user_identity_documents VALUES ($1,decode(repeat('c3',32),'hex'),'1993-01-01','verified')`, [secondTutor]);
+    await run('INSERT INTO tnm_private.wallet_sandbox_users VALUES ($1)', [secondTutor]);
+    await run(`INSERT INTO public.tutor_profiles VALUES ($1,$2,'approved')`, [secondProfile, secondTutor]);
+    await run(`INSERT INTO public.class_posts VALUES ($1,$2,'open',NULL,clock_timestamp()+interval '3 days')`, [post, learner]);
+    await run(`INSERT INTO public.class_listing_prices VALUES ($1,NULL,63000,'VND')`, [post]);
+    await run(`INSERT INTO public.class_applications VALUES
+      ($1,$3,$4,'submitted',clock_timestamp(),63000,'VND',clock_timestamp()),
+      ($2,$3,$5,'submitted',clock_timestamp(),63000,'VND',clock_timestamp())`, [first.application, second.application, post, profile, secondProfile]);
+
+    const select = (candidate: typeof first) => db.transaction(async tx => {
+      await tx.query("SELECT set_config('tnm.actor_user_id',$1,true)", [learner]);
+      await tx.query('SELECT id FROM public.class_posts WHERE id=$1 FOR UPDATE', [post]);
+      await tx.query('SELECT tnm_private.assert_class_application_consent_open($1,$2)', [post, candidate.application]);
+      await tx.query("UPDATE public.class_applications SET status='selected' WHERE id=$1", [candidate.application]);
+      await tx.query('UPDATE public.class_posts SET selected_application_id=$1 WHERE id=$2', [candidate.application, post]);
+      await tx.query(`INSERT INTO public.tutoring_requests(id,learner_id,tutor_id,class_post_id,class_application_id,
+        source_type,status,fee_per_session_minor,currency,created_at)
+        VALUES($1,$2,$3,$4,$5,'class_application','pending',63000,'VND',clock_timestamp())`,
+      [candidate.request, learner, candidate.profile, post, candidate.application]);
+      await tx.query("INSERT INTO public.request_formats VALUES ($1,'online')", [candidate.request]);
+      await tx.query(`INSERT INTO public.request_schedule_slots
+        SELECT CASE WHEN week=0 THEN $1::uuid ELSE gen_random_uuid() END,$2,start_at,start_at+interval '1 hour','proposed',NULL,NULL,NULL
+        FROM generate_series(0,3) AS week
+        CROSS JOIN LATERAL (SELECT statement_timestamp()+interval '3 days'+week*interval '7 days' AS start_at) AS dates`,
+      [candidate.slot, candidate.request]);
+      await tx.query('SELECT tnm_private.reserve_request_tuition($1)', [candidate.request]);
+      return (await tx.query('SELECT tnm_private.enqueue_scheduling_candidate($1,$2,$3) AS result',
+        [learner, candidate.request, candidate.operation])).rows;
+    });
+    const selected = async () => (await run('SELECT status,selected_application_id FROM public.class_posts WHERE id=$1', [post])).rows;
+    const applications = async () => (await run('SELECT id,status FROM public.class_applications WHERE class_post_id=$1 ORDER BY id', [post])).rows;
+    const requests = async () => (await run('SELECT id,status FROM public.tutoring_requests WHERE class_post_id=$1 ORDER BY id', [post])).rows;
+    const ledger = async () => (await run(`SELECT r.request_id,t.id,t.transaction_type,t.status,
+      array_agg(e.amount_minor::text ORDER BY e.financial_account_id) AS entries
+      FROM tnm_private.request_tuition_reservations r JOIN public.ledger_transactions t ON t.id IN (r.initial_transaction_id,r.final_transaction_id)
+      JOIN public.ledger_entries e ON e.transaction_id=t.id
+      GROUP BY r.request_id,t.id ORDER BY r.request_id,t.transaction_type`)).rows;
+    const ledgerTotals = async () => (await run(`SELECT (SELECT count(*)::int FROM public.ledger_transactions) AS transactions,
+      count(*)::int AS entries, coalesce(sum(amount_minor),0)::text AS net FROM public.ledger_entries`)).rows;
+
+    expect(await selected()).toEqual([{ status: 'open', selected_application_id: null }]);
+    expect(await applications()).toEqual([{ id: first.application, status: 'submitted' }, { id: second.application, status: 'submitted' }]);
+    expect(await requests()).toEqual([]);
+    expect(await ledger()).toEqual([]);
+    expect(await ledgerTotals()).toEqual([{ transactions: 0, entries: 0, net: '0' }]);
+    expect(await select(first)).toEqual([{
+      result: expect.objectContaining({ requestId: first.request, status: 'queued' }),
+    }]);
+    await expect(select(second)).rejects.toMatchObject({ code: 'TF003' });
+    expect(await selected()).toEqual([{ status: 'open', selected_application_id: first.application }]);
+    expect(await applications()).toEqual([{ id: first.application, status: 'selected' }, { id: second.application, status: 'submitted' }]);
+    expect(await requests()).toEqual([{ id: first.request, status: 'pending' }]);
+    const held = await ledger();
+    expect(held).toEqual([expect.objectContaining({ request_id: first.request, id: expect.any(String),
+      transaction_type: 'escrow_hold', status: 'posted', entries: ['-252000', '252000'] })]);
+
+    for (const attempt of [1, 2, 3]) {
+      await run(`SELECT pg_sleep(greatest(0,extract(epoch FROM greatest(b.closes_at,b.retry_after)-clock_timestamp())))
+        FROM tnm_private.scheduling_batches b JOIN tnm_private.scheduling_candidates c ON c.batch_id=b.id
+        WHERE c.request_id=$1`, [first.request]);
+      const [{ result: lease }] = (await run<{ result: { id: string; leaseToken: string } }>(
+        'SELECT tnm_private.claim_scheduling_batch() AS result',
+      )).rows;
+      expect(lease).toMatchObject({ attempt, members: [{ requestId: first.request, actorId: learner, operationId: first.operation }] });
+      await run('SELECT tnm_private.retry_scheduling_batch($1,$2,$3)', [lease.id, lease.leaseToken, 'INVALID_SCHEDULE']);
+      if (attempt < 3) {
+        expect((await run('SELECT tnm_private.expire_request_tuitions(10) AS ended')).rows).toEqual([{ ended: 0 }]);
+        expect(await selected()).toEqual([{ status: 'open', selected_application_id: first.application }]);
+        expect(await ledger()).toEqual(held);
+      }
+    }
+    expect((await run('SELECT tnm_private.expire_request_tuitions(10) AS ended')).rows).toEqual([{ ended: 1 }]);
+    expect(await selected()).toEqual([{ status: 'open', selected_application_id: null }]);
+    expect(await applications()).toEqual([{ id: first.application, status: 'schedule_conflict' }, { id: second.application, status: 'submitted' }]);
+    expect(await requests()).toEqual([{ id: first.request, status: 'schedule_conflict' }]);
+    const released = await ledger();
+    expect(released).toEqual([...held, expect.objectContaining({ request_id: first.request, id: expect.any(String),
+      transaction_type: 'refund', status: 'posted', entries: ['252000', '-252000'] })]);
+    expect(await ledgerTotals()).toEqual([{ transactions: 2, entries: 4, net: '0' }]);
+
+    expect(await select(second)).toEqual([{
+      result: expect.objectContaining({ requestId: second.request, status: 'queued' }),
+    }]);
+    const afterReselection = await ledger();
+    expect(afterReselection).toEqual([...released, expect.objectContaining({ request_id: second.request, id: expect.any(String),
+      transaction_type: 'escrow_hold', status: 'posted', entries: ['-252000', '252000'] })]);
+    expect((await run('SELECT tnm_private.close_due_pending_request($1,false) AS changed', [first.request])).rows).toEqual([{ changed: false }]);
+    expect((await run('SELECT tnm_private.expire_request_tuitions(10) AS ended')).rows).toEqual([{ ended: 0 }]);
+    expect(await applications()).toEqual([{ id: first.application, status: 'schedule_conflict' }, { id: second.application, status: 'selected' }]);
+    expect(await selected()).toEqual([{ status: 'open', selected_application_id: second.application }]);
+    expect(await requests()).toEqual([{ id: first.request, status: 'schedule_conflict' }, { id: second.request, status: 'pending' }]);
+    expect(await ledger()).toEqual(afterReselection);
+    expect(await ledgerTotals()).toEqual([{ transactions: 3, entries: 6, net: '0' }]);
+    expect((await run('SELECT count(*)::int AS bound FROM public.lessons')).rows).toEqual([{ bound: 0 }]);
+    expect((await run('SELECT count(*)::int AS bound FROM public.confirmed_schedule_slots')).rows).toEqual([{ bound: 0 }]);
+  });
+
   it('keeps authenticated clients out of the direct RPC and consent store', async () => {
     await db.exec('SET ROLE authenticated');
     await expect(approve()).rejects.toMatchObject({ code: '42501' });

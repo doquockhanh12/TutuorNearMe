@@ -17,11 +17,12 @@ function harness() {
       teaching_approach: 'Practice', experience_months: 30, users_tutor_profiles_user_idTousers: { display_name: 'Tutor' } },
   };
   const schedule = { timezone: 'Asia/Ho_Chi_Minh', weeklySlots: [{ id: 'proposal', weekday: 1, startsAt: '09:00', sessionMinutes: 90 }] };
-  const prisma = {
+  const tx = {
     tutor_offerings: { findFirst: vi.fn(async (_query: unknown) => offering as typeof offering | null) },
     lesson_reviews: { aggregate: vi.fn(async (_query: unknown) => ({ _avg: { rating: 4.5 }, _count: { rating: 2 } })) },
-    $queryRaw: vi.fn(async (..._args: any[]) => [{ schedule }]),
+    $queryRaw: vi.fn(async (..._args: any[]) => [{ schedule, public_revision: '42' }]),
   };
+  const prisma = { ...tx, $transaction: vi.fn(async (read: (client: typeof tx) => Promise<unknown>) => read(tx)) };
   return { prisma, schedule, service: new TutorDiscoveryService(prisma as unknown as PrismaService, offlineDistances()) };
 }
 
@@ -29,13 +30,14 @@ describe('rich public offering detail', () => {
   it('fetches one matching visible published offering, exact price, catalog, tutor and weekly proposals', async () => {
     const h = harness();
     const result = await h.service.offeringDetail('tutor', 'offering');
+    expect(h.prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'RepeatableRead' });
     expect(h.prisma.tutor_offerings.findFirst.mock.calls[0][0]).toMatchObject({ where: {
       id: 'offering', tutor_id: 'tutor', status: 'active', disciplines: { is_active: true },
       class_listing_prices: { isNot: null }, tutor_profiles: { is: {
         moderation_status: 'approved', users_tutor_profiles_user_idTousers: { role: 'tutor', status: 'active', identity_verification_status: 'verified' },
       } },
     } });
-    expect(result).toMatchObject({ id: 'offering', tutorId: 'tutor', sessionMinutes: 90, feePerSessionMinor: '9007199254740993',
+    expect(result).toMatchObject({ id: 'offering', tutorId: 'tutor', sessionMinutes: 90, feePerSessionMinor: '9007199254740993', publicRevision: '42',
       formats: ['online'], discipline: { id: 'math', name: 'Math' }, educationLevels: [{ id: 'grade10', name: 'Grade 10' }],
       topics: [{ id: 'algebra', name: 'Algebra' }], skillLevels: [{ id: 'beginner', name: 'Beginner' }], schedule: h.schedule,
       tutor: { displayName: 'Tutor', rating: { average: 4.5, count: 2 } },
@@ -44,7 +46,7 @@ describe('rich public offering detail', () => {
       reviewee_id: 'private-routing-id', direction: 'learner_to_tutor', moderation_status: 'approved',
     }, _avg: { rating: true }, _count: { rating: true } });
     const [sql, ...values] = h.prisma.$queryRaw.mock.calls[0];
-    expect(sql.join('')).toContain('tnm_private.offering_schedule_public('); expect(values).toEqual(['offering']);
+    expect(sql.join('')).toContain('tnm_private.offering_schedule_public('); expect(values).toEqual(['offering','tutor']);
     const projection = JSON.stringify(h.prisma.tutor_offerings.findFirst.mock.calls[0][0]);
     const response = JSON.stringify(result);
     expect(response).not.toContain('private-routing-id');

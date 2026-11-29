@@ -20,6 +20,7 @@ import { AuthFlowService } from './auth-flow.service.js';
 import { AuthTransportService } from './auth-transport.service.js';
 import { NativeAuth, OptionalLinkAuth } from './native-auth.decorator.js';
 import { Public } from './public.decorator.js';
+import { Roles } from './roles.decorator.js';
 import type { AuthenticatedRequest } from './supabase-auth.guard.js';
 import {
   AuthCompleteDto,
@@ -192,7 +193,15 @@ export class AuthController {
     return {
       user: { id: principal.userId, role: principal.role },
       context: { accountId: principal.userId, context: principal.context },
+      ...(principal.accessScope ? { accessScope: principal.accessScope } : {}),
     };
+  }
+
+  @Get('restrictions')
+  @Roles('learner', 'tutor')
+  disciplineHistory(@Req() request: AuthenticatedRequest, @Res({ passthrough: true }) response: Response) {
+    response.setHeader('Cache-Control', 'private, no-store');
+    return this.sessions.disciplineHistory(this.transport.principal(request));
   }
 
   @Get('accounts')

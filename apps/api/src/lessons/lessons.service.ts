@@ -24,10 +24,15 @@ const lessonSelect = {
 } satisfies Prisma.lessonsSelect;
 
 type SelectedLesson = Prisma.lessonsGetPayload<{ select: typeof lessonSelect }>;
-const present = (row: SelectedLesson, user: AuthPrincipal) => ({
+type LessonStatus = { id: string; status: string; outcome: 'completed' | 'not_completed' | null;
+  outcome_at: Date | null; completed_at: Date | null; join_allowed: boolean };
+const present = (row: SelectedLesson, status: LessonStatus, user: AuthPrincipal) => ({
   ...row,
-  meeting_url: user.role === 'learner' && row.format === 'online'
-    && ['scheduled', 'in_progress'].includes(row.status) ? row.meeting_url : null,
+  status: status.status,
+  completed_at: status.completed_at,
+  teachingOutcome: status.outcome ? { outcome: status.outcome, recordedAt: status.outcome_at } : null,
+  meeting_url: status.join_allowed && user.role === 'learner' && row.format === 'online'
+    && ['scheduled', 'in_progress'].includes(status.status) ? row.meeting_url : null,
   fee_per_session_minor: row.fee_per_session_minor.toString(),
 });
 
@@ -138,19 +143,47 @@ export class LessonsService {
 
   async list(user: AuthPrincipal, query: LessonsQueryDto) {
     if (query.summary && user.role !== 'tutor') throw new ForbiddenException('Tutor income summary required');
+    const participant = scope(user);
     const q = query.q?.trim();
-    const rows = await this.prisma.lessons.findMany({
-      where: { ...scope(user), ...(query.status ? { status: query.status } : {}), starts_at: dateRange(query),
-        ...(query.requestId ? { request_id: query.requestId } : {}),
-        AND: [ ...(query.statuses ? [{ status: { in: query.statuses } }] : []), ...(query.relationshipId ? [{ OR: [{ id: query.relationshipId }, { request_id: query.relationshipId }] }] : []),
-          ...(q ? [{ OR: [{ learning_title_snapshot: { contains: q, mode: 'insensitive' as const } }, { users: { display_name: { contains: q, mode: 'insensitive' as const } } }, { disciplines: { name: { contains: q, mode: 'insensitive' as const } } }] }] : []) ] },
-      select: lessonSelect, orderBy: [{ [query.sort]: query.order }, { id: query.order }], ...pagination(query),
-    });
-    return { ...pageResult(rows.map(row => present(row, user)), query), ...(query.summary ? { summary: await this.income(user.userId) } : {}) };
+    const range = dateRange(query);
+    const { skip, take } = pagination(query);
+    return this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
+      const statuses = await tx.$queryRaw<LessonStatus[]>`
+        SELECT effective.id,effective.status,effective.outcome,effective.outcome_at,effective.completed_at,
+          tnm_private.lesson_join_allowed(${user.userId}::uuid,l.id) AS join_allowed
+        FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+        LEFT JOIN public.users learner ON learner.id=l.learner_id
+        LEFT JOIN public.disciplines d ON d.id=l.discipline_id
+        JOIN LATERAL tnm_private.lesson_participant_status(${user.userId}::uuid,l.id) effective ON true
+        WHERE (${user.role}='learner' AND l.learner_id=${user.userId}::uuid
+          OR ${user.role}='tutor' AND t.user_id=${user.userId}::uuid)
+          AND (${query.status??null}::text IS NULL OR effective.status=${query.status??null}::text)
+          AND (${query.statuses??null}::text[] IS NULL OR effective.status=ANY(${query.statuses??null}::text[]))
+          AND (${range?.gte??null}::timestamptz IS NULL OR l.starts_at>=${range?.gte??null}::timestamptz)
+          AND (${range?.lte??null}::timestamptz IS NULL OR l.starts_at<=${range?.lte??null}::timestamptz)
+          AND (${query.requestId??null}::uuid IS NULL OR l.request_id=${query.requestId??null}::uuid)
+          AND (${query.relationshipId??null}::uuid IS NULL OR ${query.relationshipId??null}::uuid IN (l.id,l.request_id))
+          AND (${q||null}::text IS NULL OR l.learning_title_snapshot ILIKE '%'||${q||null}||'%'
+            OR learner.display_name ILIKE '%'||${q||null}||'%' OR d.name ILIKE '%'||${q||null}||'%')
+        ORDER BY CASE WHEN ${query.order}='asc' THEN CASE WHEN ${query.sort}='created_at' THEN l.created_at ELSE l.starts_at END END ASC,
+          CASE WHEN ${query.order}='desc' THEN CASE WHEN ${query.sort}='created_at' THEN l.created_at ELSE l.starts_at END END DESC,
+          CASE WHEN ${query.order}='asc' THEN l.id END ASC,CASE WHEN ${query.order}='desc' THEN l.id END DESC
+        LIMIT ${take} OFFSET ${skip}`;
+      const rows = statuses.length ? await tx.lessons.findMany({
+        where: { ...participant, id: { in: statuses.map(item => item.id) } }, select: lessonSelect,
+      }) : [];
+      const byId = new Map(rows.map(row => [row.id, row]));
+      const page = pageResult(statuses.flatMap(status => {
+        const row = byId.get(status.id);
+        return row ? [present(row, status, user)] : [];
+      }), query);
+      return { ...page, ...(query.summary ? { summary: await this.income(tx,user.userId) } : {}) };
+    }, { isolationLevel: 'RepeatableRead' });
   }
 
-  private async income(userId: string) {
-    const groups = await this.prisma.$queryRaw<Array<{ key: string; subject: string | null; total: string; count: number }>>`
+  private async income(tx: Prisma.TransactionClient,userId: string) {
+    const groups = await tx.$queryRaw<Array<{ key: string; subject: string | null; total: string; count: number }>>`
       SELECT to_char(l.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM') AS key,
         coalesce(d.name,s.name,l.learning_title_snapshot) AS subject,sum(l.fee_per_session_minor)::text AS total,count(*)::int AS count
       FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
@@ -159,14 +192,16 @@ export class LessonsService {
         AND l.starts_at >= (date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')-interval '5 months') AT TIME ZONE 'Asia/Ho_Chi_Minh'
         AND l.starts_at < (date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')+interval '1 month') AT TIME ZONE 'Asia/Ho_Chi_Minh'
       GROUP BY key,coalesce(d.name,s.name,l.learning_title_snapshot) ORDER BY key,subject`;
-    const clock = await this.prisma.$queryRaw<Array<{ month: string; activeLessons: number; completedLessons: number; eligibleLessons: number; pendingCount: number }>>`
+    const clock = await tx.$queryRaw<Array<{ month: string; activeLessons: number; completedLessons: number; eligibleLessons: number; pendingCount: number }>>`
       SELECT to_char(now() AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM') AS month,
-        count(*) FILTER(WHERE l.status NOT IN ('completed','cancelled'))::int AS "activeLessons",
-        count(*) FILTER(WHERE l.status='completed')::int AS "completedLessons",
-        count(*) FILTER(WHERE l.status<>'cancelled')::int AS "eligibleLessons",
+        count(*) FILTER(WHERE effective.status NOT IN ('completed','cancelled'))::int AS "activeLessons",
+        count(*) FILTER(WHERE effective.status='completed')::int AS "completedLessons",
+        count(*) FILTER(WHERE NOT effective.physically_cancelled)::int AS "eligibleLessons",
         (SELECT count(*)::int FROM public.tutoring_requests r JOIN public.tutor_profiles tr ON tr.id=r.tutor_id
           WHERE tr.user_id=${userId}::uuid AND r.status='pending') AS "pendingCount"
-      FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id WHERE t.user_id=${userId}::uuid`;
+      FROM public.lessons l JOIN public.tutor_profiles t ON t.id=l.tutor_id
+      JOIN LATERAL tnm_private.lesson_participant_status(${userId}::uuid,l.id) effective ON true
+      WHERE t.user_id=${userId}::uuid`;
     const anchor = new Date(`${clock[0].month}-01T00:00:00Z`);
     const months = Array.from({ length: 6 }, (_, index) => {
       const date = new Date(anchor); date.setUTCMonth(date.getUTCMonth() - 5 + index);
@@ -186,36 +221,18 @@ export class LessonsService {
       await tx.$executeRaw`SELECT set_config('tnm.actor_user_id',${user.userId},true)`;
       const row = await tx.lessons.findFirst({ where: { id, ...participant }, select: lessonSelect });
       if (!row) throw new NotFoundException('Lesson not found');
+      const [status] = await tx.$queryRaw<LessonStatus[]>`
+        SELECT id,status,outcome,outcome_at,completed_at,
+          tnm_private.lesson_join_allowed(${user.userId}::uuid,id) AS join_allowed
+        FROM tnm_private.lesson_participant_status(${user.userId}::uuid,${id}::uuid)`;
+      if (!status) throw new NotFoundException('Lesson not found');
       const [group] = await tx.$queryRaw<Array<{
         groupLessonIds: string[]; groupRevision: string; startsAt: Date; endsAt: Date;
       }>>`
-        WITH slots AS (
-          SELECT l.id, l.starts_at, l.ends_at,
-            coalesce(l.status <> 'cancelled' AND s.status = 'confirmed', false) AS active
-          FROM public.lessons l
-          JOIN public.tutoring_requests r ON r.id = l.request_id AND r.status = 'accepted'
-          JOIN public.tutor_profiles t ON t.id = l.tutor_id
-          LEFT JOIN public.confirmed_schedule_slots s ON s.id = l.confirmed_schedule_slot_id
-            AND s.request_id = l.request_id AND s.learner_id = l.learner_id AND s.tutor_id = l.tutor_id
-            AND s.starts_at = l.starts_at AND s.ends_at = l.ends_at
-          WHERE l.request_id = ${row.request_id}::uuid AND (
-            (${user.role} = 'learner' AND l.learner_id = ${user.userId}::uuid)
-            OR (${user.role} = 'tutor' AND t.user_id = ${user.userId}::uuid))
-        ), boundaries AS (
-          SELECT *, CASE WHEN active AND lag(active) OVER ord
-            AND starts_at = lag(ends_at) OVER ord THEN 0 ELSE 1 END AS boundary
-          FROM slots WINDOW ord AS (ORDER BY starts_at, id)
-        ), members AS (
-          SELECT *, sum(boundary) OVER (ORDER BY starts_at, id) AS group_number FROM boundaries
-        )
-        SELECT array_agg(id ORDER BY starts_at, id) AS "groupLessonIds",
-          encode(sha256(convert_to(string_agg(concat_ws('/',id,extract(epoch FROM starts_at),
-            extract(epoch FROM ends_at)), ',' ORDER BY starts_at, id),'UTF8')),'hex') AS "groupRevision",
-          min(starts_at) AS "startsAt", max(ends_at) AS "endsAt"
-        FROM members WHERE active AND group_number = (
-          SELECT group_number FROM members WHERE id = ${id}::uuid AND active)
-        HAVING count(*) >= 2`;
-      return { ...present(row, user), attendanceGroup: group ?? null };
+        SELECT lesson_ids AS "groupLessonIds", revision AS "groupRevision",
+          starts_at AS "startsAt", ends_at AS "endsAt"
+        FROM tnm_private.lesson_attendance_group(${user.userId}::uuid,${id}::uuid)`;
+      return { ...present(row, status, user), attendanceGroup: group ?? null };
     }, { isolationLevel: 'RepeatableRead' });
   }
 }

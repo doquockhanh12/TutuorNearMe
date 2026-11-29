@@ -30,7 +30,7 @@ describe('bilateral admission restriction', () => {
       CREATE TABLE tnm_private.lesson_no_show_decisions(lesson_id uuid, revision integer, decision text);
       CREATE TABLE tnm_private.request_tuition_reservations(tutor_user_id uuid, learner_id uuid, status text);
       CREATE TABLE tnm_private.class_fee_snapshots(request_id uuid, platform_fee_bps integer);
-      CREATE TABLE tnm_private.school_catalog(id uuid PRIMARY KEY,successor_id uuid);
+      CREATE TABLE tnm_private.school_catalog(id uuid PRIMARY KEY,successor_id uuid,status text DEFAULT 'active');
       CREATE TABLE tnm_private.tutor_occupations(tutor_id uuid,kind text,school_id uuid);
       CREATE TABLE tnm_private.tutor_school_workplace_declarations(tutor_id uuid,school_id uuid,ended_at timestamptz);
       CREATE TABLE tnm_private.fixture_student(id uuid,attendance text,canonical_school_id uuid);
@@ -62,6 +62,7 @@ describe('bilateral admission restriction', () => {
     await db.exec(load('20261127191843_scheduling_frozen_class_fee.sql'));
     await db.exec(load('20261128004213_bilateral_new_class_restrictions.sql'));
     await db.exec(load('20261128010047_class_school_conflict_admission.sql'));
+    await db.exec(load('20261128101000_class_school_conflict_independent_workplaces.sql'));
   }, 60_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => { await db.exec('BEGIN'); });
@@ -135,6 +136,41 @@ describe('bilateral admission restriction', () => {
     await deny(requestClass,'TE005');
     expect((await snapshot()).rows).toEqual([{ contract_valid:false,fee:1500 }]);
     await db.exec("UPDATE tnm_private.fixture_student SET attendance='not_enrolled',canonical_school_id=NULL");
+    await requestClass();
+    expect((await snapshot()).rows).toEqual([{ contract_valid:true,fee:1500 }]);
+  });
+
+  it('enforces independent current workplaces after a Tutor changes or clears occupation', async () => {
+    await db.query(`INSERT INTO tnm_private.school_catalog VALUES ($1,NULL,'active'),($2,$1,'archived')`, [school,oldSchool]);
+    await db.query("INSERT INTO tnm_private.tutor_occupations VALUES ($1,'school_teacher',NULL)", [profile]);
+    await db.query('INSERT INTO tnm_private.tutor_school_workplace_declarations VALUES ($1,$2,NULL)', [profile,oldSchool]);
+    await db.query("INSERT INTO tnm_private.fixture_student VALUES ($1,'enrolled',$2)", [learner,school]);
+    await deny(requestClass,'TE005');
+    await db.exec("UPDATE tnm_private.tutor_occupations SET kind='other'");
+
+    await deny(requestClass,'TE005');
+    await deny(() => db.query('INSERT INTO public.class_applications VALUES($1,$2)', [profile,post]),'TE005');
+    await deny(() => db.query("INSERT INTO tnm_private.request_tuition_reservations VALUES($1,$2,'reserved')", [tutor,learner]),'TE005');
+    expect((await snapshot()).rows).toEqual([{ contract_valid:false,fee:1500 }]);
+    await deny(() => db.query('INSERT INTO public.confirmed_schedule_slots VALUES($1,$2)', [profile,learner]),'TE005');
+    await db.exec('DELETE FROM tnm_private.tutor_occupations');
+    await deny(requestClass,'TE005');
+
+    await db.exec("UPDATE tnm_private.school_catalog SET status='archived'");
+    await requestClass();
+    expect((await snapshot()).rows).toEqual([{ contract_valid:true,fee:1500 }]);
+    await db.query("UPDATE tnm_private.school_catalog SET status='active' WHERE id=$1", [school]);
+    await db.exec('UPDATE tnm_private.tutor_school_workplace_declarations SET ended_at=clock_timestamp()');
+    await requestClass();
+    expect((await snapshot()).rows).toEqual([{ contract_valid:true,fee:1500 }]);
+  });
+
+  it('retains an active school-teacher occupation conflict without a workplace declaration', async () => {
+    await db.query('INSERT INTO tnm_private.school_catalog VALUES ($1,NULL)', [school]);
+    await db.query("INSERT INTO tnm_private.tutor_occupations VALUES ($1,'school_teacher',$2)", [profile,school]);
+    await db.query("INSERT INTO tnm_private.fixture_student VALUES ($1,'enrolled',$2)", [learner,school]);
+    await deny(requestClass,'TE005');
+    await db.exec("UPDATE tnm_private.tutor_occupations SET kind='other'");
     await requestClass();
     expect((await snapshot()).rows).toEqual([{ contract_valid:true,fee:1500 }]);
   });

@@ -7,7 +7,7 @@ import { withMutationReceipt } from '../common/mutation-receipt.js';
 import { PageQueryDto, dateRange, pageResult, pagination } from '../common/read-api.js';
 import { databaseErrorCode } from '../common/database-error.js';
 import type { AppealEvidenceDto } from './dto/appeal-evidence.dto.js';
-import type { CreateAppealDto } from './dto/create-appeal.dto.js';
+import type { CreateAppealDto, IndependentClassAppealKind } from './dto/create-appeal.dto.js';
 import type { AppealResponseDto } from './dto/appeal-response.dto.js';
 
 const appealSelect = {
@@ -94,7 +94,8 @@ export class AppealsService {
 
   private async canonicalMutation(actor: AuthPrincipal, id: string, action: 'submit' | 'respond' | 'reconsider', input: {
     operationId: string; content: string; expectedRevision?: number; evidenceIds?: string[]; evidence?: AppealEvidenceDto[];
-  }, subjectRole?: 'learner' | 'tutor', attendance?: { lessonId?: string }, termination = false) {
+  }, subjectRole?: 'learner' | 'tutor', attendance?: { lessonId?: string }, termination = false,
+  independent?: { sourceId: string; kind: IndependentClassAppealKind }) {
     const reason = input.content.trim();
     const revisionRequired = !attendance || input.expectedRevision !== undefined;
     if (reason.length < (subjectRole || attendance ? 10 : 20) || reason.length > 2000 || input.evidence !== undefined
@@ -111,7 +112,10 @@ export class AppealsService {
           SELECT tnm_private.class_attendance_appeal_lesson(${actor.userId}::uuid,${id}::uuid,${attendance.lessonId??null}::uuid) AS lesson_id` : [];
         const terminationAnchor = termination ? await tx.$queryRaw<Array<{ lesson_id: string | null }>>`
           SELECT tnm_private.class_termination_appeal_lesson(${actor.userId}::uuid,${id}::uuid) AS lesson_id` : [];
-        const lessonId = termination ? terminationAnchor[0]?.lesson_id
+        const independentAnchor = independent ? await tx.$queryRaw<Array<{ lesson_id: string | null }>>`
+          SELECT tnm_private.class_independent_appeal_anchor(${actor.userId}::uuid,${independent.sourceId}::uuid,
+            ${id}::uuid,${independent.kind}::text) AS lesson_id` : [];
+        const lessonId = independent ? independentAnchor[0]?.lesson_id : termination ? terminationAnchor[0]?.lesson_id
           : attendance ? attendanceAnchor[0]?.lesson_id : action === 'submit' ? id : canonical?.lessonId;
         if (!lessonId) throw new NotFoundException('Class appeal not found');
         await tx.$queryRaw`SELECT u.id FROM public.users u WHERE u.id IN (
@@ -122,13 +126,18 @@ export class AppealsService {
           WHERE l.id=${lessonId}::uuid AND ${actor.userId}::uuid IN (l.learner_id,t.user_id)
         ) ORDER BY u.id FOR UPDATE OF u`;
         await lockActiveActor(tx, actor);
-        const receipt = { userId: actor.userId, kind: 'lesson.workflow', input: { ...body, id,
-          action: termination ? 'appeal.termination.submit' : attendance ? 'appeal.attendance.submit' : 'appeal.' + action } };
+        const receipt = { userId: actor.userId, kind: 'lesson.workflow', input: { ...body, id, ...independent,
+          action: independent ? `appeal.${independent.kind}.submit`
+            : termination ? 'appeal.termination.submit' : attendance ? 'appeal.attendance.submit' : 'appeal.' + action } };
         return withMutationReceipt(tx, receipt, async () => {
           await this.bindCanonicalActor(tx, actor);
           if (canonical && !await this.canonicalCase(tx, actor, id)) throw new NotFoundException('Class appeal not found');
         }, async () => {
-          const rows = termination
+          const rows = independent
+            ? await tx.$queryRaw<Array<{ data: object }>>`SELECT tnm_private.submit_class_independent_appeal(
+                ${actor.userId}::uuid,${actor.sessionId}::uuid,${independent.sourceId}::uuid,${id}::uuid,
+                ${independent.kind}::text,${JSON.stringify(body)}::jsonb) AS data`
+            : termination
             ? await tx.$queryRaw<Array<{ data: object }>>`SELECT tnm_private.submit_class_termination_appeal(
                 ${actor.userId}::uuid,${actor.sessionId}::uuid,${id}::uuid,${JSON.stringify(body)}::jsonb) AS data`
             : attendance
@@ -175,9 +184,12 @@ export class AppealsService {
     return this.run(actor, async tx => {
       if (query.requestId) {
         await this.bindCanonicalActor(tx, actor);
-        const [issue] = await tx.$queryRaw<Array<{ data: object | null }>>`
-          SELECT tnm_private.class_termination_appeal_issue(${actor.userId}::uuid,${query.requestId}::uuid) AS data`;
-        return pageResult(issue?.data && query.page === 1 ? [issue.data] : [], query);
+        const issues = await tx.$queryRaw<Array<{ data: object | null }>>`
+          SELECT tnm_private.class_termination_appeal_issue(${actor.userId}::uuid,${query.requestId}::uuid) AS data
+          UNION ALL
+          SELECT data FROM tnm_private.class_independent_appeal_issues(${actor.userId}::uuid,NULL::uuid,${query.requestId}::uuid) AS issue(data)`;
+        const start = (query.page - 1) * query.limit;
+        return pageResult(issues.flatMap(issue => issue.data ? [issue.data] : []).slice(start, start + query.limit + 1), query);
       }
       if (query.lessonId) {
         await this.bindCanonicalActor(tx, actor);
@@ -186,7 +198,9 @@ export class AppealsService {
           UNION ALL
           SELECT data FROM tnm_private.class_absence_appeal_issues(${actor.userId}::uuid,${query.lessonId}::uuid) AS issue(data)
           UNION ALL
-          SELECT data FROM tnm_private.class_attendance_appeal_issues(${actor.userId}::uuid,${query.lessonId}::uuid) AS issue(data)`;
+          SELECT data FROM tnm_private.class_attendance_appeal_issues(${actor.userId}::uuid,${query.lessonId}::uuid) AS issue(data)
+          UNION ALL
+          SELECT data FROM tnm_private.class_independent_appeal_issues(${actor.userId}::uuid,${query.lessonId}::uuid,NULL::uuid) AS issue(data)`;
         const start = (query.page - 1) * query.limit;
         return pageResult(issues.flatMap(issue => issue.data ? [issue.data] : []).slice(start, start + query.limit + 1), query);
       }
@@ -248,6 +262,12 @@ export class AppealsService {
       || typeof input.content !== 'string' || input.content.trim().length < 20 || input.content.trim().length > 10000 || input.truthful !== true) {
       throw new BadRequestException('Appeal reason, explanation, and declaration are invalid');
     }
+    if (input.kind === 'learning_material' || input.kind === 'financial_calculation') {
+      if (!input.sourceId || input.subjectRole !== undefined) throw new BadRequestException('A class appeal source ID is required');
+      return this.canonicalMutation(actor, input.issueId, 'submit', input, undefined, undefined, false,
+        { sourceId: input.sourceId, kind: input.kind });
+    }
+    if (input.sourceId !== undefined) throw new BadRequestException('Source ID is only accepted for a material or Ledger issue');
     if (input.kind === 'teaching_outcome') return this.canonicalMutation(actor, input.issueId, 'submit', input);
     if (input.kind === 'termination') {
       if (input.subjectRole !== undefined) throw new BadRequestException('The termination issue determines the responsible party');

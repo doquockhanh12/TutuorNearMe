@@ -18,7 +18,8 @@ describe('restricted pending class cleanup', () => {
       CREATE SCHEMA tnm_private;
       GRANT USAGE ON SCHEMA tnm_private TO tnm_backend;
       CREATE TABLE public.users(id uuid PRIMARY KEY, status text DEFAULT 'active');
-      CREATE TABLE public.account_restrictions(user_id uuid, starts_at timestamptz, restriction_type text, lifted_at timestamptz);
+      CREATE TABLE public.account_restrictions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id uuid, starts_at timestamptz, restriction_type text, lifted_at timestamptz, ends_at timestamptz);
       CREATE TABLE public.tutor_profiles(id uuid PRIMARY KEY,user_id uuid);
       CREATE TABLE public.class_posts(id uuid PRIMARY KEY,learner_id uuid,status text,selected_application_id uuid);
       CREATE TABLE public.class_applications(id uuid PRIMARY KEY,class_post_id uuid,tutor_id uuid,status text
@@ -30,12 +31,21 @@ describe('restricted pending class cleanup', () => {
       CREATE TABLE public.confirmed_schedule_slots(request_id uuid);
       CREATE TABLE public.audit_logs(actor_user_id uuid,action text,entity_type text,entity_id uuid,metadata jsonb);
       CREATE TABLE tnm_private.request_tuition_reservations(request_id uuid PRIMARY KEY,status text);
+      CREATE TABLE tnm_private.direct_request_consents(request_id uuid PRIMARY KEY);
       CREATE TABLE tnm_private.request_tuition_allocations(request_id uuid);
       CREATE TABLE tnm_private.fixture_refunds(request_id uuid PRIMARY KEY);
       CREATE FUNCTION tnm_private.wallet_sandbox_ready() RETURNS void LANGUAGE sql AS 'SELECT';
       CREATE FUNCTION tnm_private.class_restriction_active(uuid,boolean) RETURNS boolean LANGUAGE sql AS $$
         SELECT EXISTS(SELECT 1 FROM public.account_restrictions ar WHERE ar.user_id=$1
-          AND ar.starts_at <= clock_timestamp() AND ar.restriction_type='cannot_accept_classes')
+          AND ar.starts_at <= clock_timestamp() AND ar.lifted_at IS NULL
+          AND (ar.ends_at IS NULL OR ar.ends_at > clock_timestamp())
+          AND ar.restriction_type='cannot_accept_classes')
+      $$;
+      CREATE FUNCTION tnm_private.scheduling_batch_snapshot_v4(uuid,uuid) RETURNS jsonb
+      LANGUAGE sql SECURITY DEFINER AS $$
+        SELECT jsonb_build_object('requests',coalesce(jsonb_agg(r.data || jsonb_build_object('contractValid',true
+          AND NOT tnm_private.class_restriction_active((r.data->>'learner_id')::uuid,false))),'[]'::jsonb))
+        FROM (SELECT to_jsonb(q) AS data FROM public.tutoring_requests q WHERE class_post_id = $1) r
       $$;
       CREATE FUNCTION tnm_private.request_tuition_lock(uuid,boolean) RETURNS public.tutoring_requests LANGUAGE sql AS $$
         SELECT r FROM public.tutoring_requests r WHERE r.id=$1 FOR UPDATE
@@ -64,6 +74,7 @@ describe('restricted pending class cleanup', () => {
         FOR EACH ROW EXECUTE FUNCTION tnm_private.release_terminal_request_tuition();
     `);
     await db.exec(load('20261128010742_restricted_pending_class_cleanup.sql'));
+    await db.exec(load('20261129110000_preserve_restricted_class_cleanup_targets.sql'));
   }, 60_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
@@ -130,5 +141,53 @@ describe('restricted pending class cleanup', () => {
     expect((await db.query(`SELECT has_function_privilege('authenticated',
       'tnm_private.close_next_restricted_class_relationship(integer,uuid)','EXECUTE') AS allowed`)).rows)
       .toEqual([{ allowed: false }]);
+  });
+
+  it('keeps exact decision-time cleanup targets after lift without blocking restored account work', async () => {
+    await restrict(learner);
+    await db.query('UPDATE public.account_restrictions SET lifted_at=clock_timestamp() WHERE user_id=$1',[learner]);
+    await db.query('INSERT INTO public.tutoring_requests VALUES($1,$2,$3,NULL,NULL,\'pending\',NULL)',[id(14),learner,profile]);
+    await db.query('INSERT INTO public.class_applications(id,class_post_id,tutor_id,status) VALUES($1,$2,$3,\'submitted\')',
+      [id(15),standalonePost,profile]);
+
+    const blocked = async (sql: string, params: string[]) => {
+      await db.exec('SAVEPOINT denied');
+      await expect(db.query(sql,params)).rejects.toMatchObject({code:'TF004'});
+      await db.exec('ROLLBACK TO SAVEPOINT denied');
+    };
+    await blocked("UPDATE public.tutoring_requests SET status='accepted' WHERE id=$1",[pendingRequest]);
+    await blocked('INSERT INTO public.confirmed_schedule_slots VALUES($1)',[pendingRequest]);
+    await blocked('INSERT INTO tnm_private.direct_request_consents VALUES($1)',[pendingRequest]);
+    await blocked("INSERT INTO tnm_private.request_tuition_reservations VALUES($1,'reserved')",[pendingRequest]);
+    await blocked("UPDATE public.class_applications SET status='selected' WHERE id=$1",[standalone]);
+    const snapshot = (await db.query<{data:{requests:Array<{contractValid:boolean}>}}>(
+      'SELECT tnm_private.scheduling_batch_snapshot_v4($1,$2) AS data',[selectedPost,id(30)])).rows[0].data;
+    expect(snapshot.requests).toEqual([expect.objectContaining({contractValid:false})]);
+
+    expect((await close()).rows).toEqual([{kind:0,relationship_id:pendingRequest,outcome:'cancelled'}]);
+    expect((await close()).rows).toEqual([{kind:1,relationship_id:standalone,outcome:'cancelled'}]);
+    expect((await close()).rows).toEqual([]);
+    expect((await db.query('SELECT request_id FROM tnm_private.fixture_refunds')).rows).toEqual([{request_id:pendingRequest}]);
+    expect((await db.query('SELECT status FROM public.tutoring_requests WHERE id=$1',[id(14)])).rows).toEqual([{status:'pending'}]);
+    expect((await db.query('SELECT status FROM public.class_applications WHERE id=$1',[id(15)])).rows).toEqual([{status:'submitted'}]);
+    await db.query("UPDATE public.tutoring_requests SET status='accepted' WHERE id=$1",[id(14)]);
+    await db.query("UPDATE public.class_applications SET status='selected' WHERE id=$1",[id(15)]);
+  });
+
+  it('retains pending cleanup after a restriction naturally expires', async () => {
+    await db.query(`INSERT INTO public.account_restrictions(user_id,starts_at,restriction_type,ends_at)
+      VALUES($1,clock_timestamp()-interval '1 day','cannot_accept_classes',clock_timestamp()+interval '200 milliseconds')`,[learner]);
+    await db.query('SELECT pg_sleep(0.25)');
+    expect((await db.query<{active:boolean}>('SELECT tnm_private.class_restriction_active($1,false) AS active',[learner])).rows)
+      .toEqual([{active:false}]);
+    expect((await close()).rows).toEqual([{kind:0,relationship_id:pendingRequest,outcome:'cancelled'}]);
+    expect((await close()).rows).toEqual([{kind:1,relationship_id:standalone,outcome:'cancelled'}]);
+  });
+
+  it('keeps durable cleanup records and their writers private', async () => {
+    const {rows} = await db.query(
+      `SELECT has_table_privilege('tnm_backend','tnm_private.restricted_class_cleanup_targets','SELECT') AS read,
+        has_function_privilege('tnm_backend','tnm_private.record_restricted_class_cleanup_targets(uuid,uuid)','EXECUTE') AS call`);
+    expect(rows).toEqual([{read:false,call:false}]);
   });
 });

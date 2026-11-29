@@ -114,7 +114,7 @@ export class LearnersService {
         await assertScopedSession(tx, userId);
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id', ${userId}, true)`;
         try {
-          await tx.$queryRaw`SELECT tnm_private.learner_student_profile_replace(
+          await tx.$executeRaw`SELECT tnm_private.learner_student_profile_replace(
             ${userId}::uuid, ${JSON.stringify(input.studentProfile)}::jsonb)`;
         } catch (error) {
           if (databaseErrorCode(error) === '22023') {

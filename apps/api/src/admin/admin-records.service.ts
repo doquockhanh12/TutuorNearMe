@@ -19,6 +19,13 @@ type ClassPostModeration = {
   moderated_by: string | null;
   moderated_at: string | null;
   moderation_note: string | null;
+  risk_codes: string[];
+  rules_version: string;
+};
+
+type OfferingModeration = Omit<ClassPostModeration, 'learning_goal' | 'format' | 'moderation_status'> & {
+  description: string | null;
+  moderation_status: ClassPostModeration['moderation_status'] | null;
 };
 
 @Injectable()
@@ -57,6 +64,40 @@ export class AdminRecordsService {
       if ('error' in row.result) {
         if (row.result.error === 'not_found') throw new NotFoundException('Class post not found');
         throw new ConflictException('Class post changed, is no longer reviewable, or owner is ineligible');
+      }
+      return row.result;
+    });
+  }
+  offeringModerationQueue(actor: AuthPrincipal, query: PageQueryDto) {
+    if (query.order !== 'desc' || query.from || query.to) {
+      throw new BadRequestException('Offering moderation queue has a fixed priority order without date filters');
+    }
+    const { skip, take } = pagination(query);
+    return this.data.run(actor, async tx => {
+      const rows = await tx.$queryRaw<Array<{ result: OfferingModeration }>>`
+        SELECT result FROM tnm_private.admin_offering_moderation(
+          ${actor.userId}::uuid, NULL::uuid, ${take}::int, ${skip}::int) AS review(result)`;
+      return pageResult(rows.map(row => row.result), query);
+    });
+  }
+  offeringModeration(actor: AuthPrincipal, id: string) {
+    return this.data.run(actor, async tx => {
+      const [row] = await tx.$queryRaw<Array<{ result: OfferingModeration }>>`
+        SELECT result FROM tnm_private.admin_offering_moderation(
+          ${actor.userId}::uuid, ${id}::uuid, 1, 0) AS review(result)`;
+      if (!row) throw new NotFoundException('Offering not found');
+      return row.result;
+    });
+  }
+  decideOfferingModeration(actor: AuthPrincipal, id: string, input: ClassPostModerationDecisionDto) {
+    return this.data.mutate(actor, 'admin.offering.moderation', id, input, async tx => {
+      const [row] = await tx.$queryRaw<Array<{ result: OfferingModeration | { error: 'not_found' | 'conflict' } }>>`
+        SELECT tnm_private.admin_decide_offering_moderation(
+          ${actor.userId}::uuid, ${id}::uuid, ${input.action}::text, ${input.expectedRevision}::text,
+          ${input.reason}::text) AS result`;
+      if ('error' in row.result) {
+        if (row.result.error === 'not_found') throw new NotFoundException('Offering not found');
+        throw new ConflictException('Offering changed, is no longer reviewable, or owner is ineligible');
       }
       return row.result;
     });

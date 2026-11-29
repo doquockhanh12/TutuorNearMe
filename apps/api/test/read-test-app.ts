@@ -61,7 +61,8 @@ export async function createReadTestApp() {
     const session = await db.sessions.findUnique({ where: { id: TUTOR_ID } });
     if(!session || session.user_id !== OTHER_ID || session.not_after && session.not_after <= new Date() || identity.status !== 'active') return [];
     return [{ account_id: USER_ID, auth_user_id: OTHER_ID, role: identity.role, grant_id: READ_GRANT_ID,
-      method: 'email_password', context_id: READ_CONTEXT_ID, credential_revision:'1', grant_revision:'1', expires_at:new Date(2000000000000) }];
+      method: 'email_password', context_id: READ_CONTEXT_ID, credential_revision:'1', grant_revision:'1',
+      expires_at:new Date(2000000000000), access_scope:'business' }];
   };
   const query = async (parts:TemplateStringsArray,...args:unknown[]) => {
     if(parts.join('?').includes('tnm_private.auth_v5_session_lookup')) return accountRow();

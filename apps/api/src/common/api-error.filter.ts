@@ -8,6 +8,14 @@ import { PayoutRemainderConsentRequired } from '../payments/payout-remainder.js'
 
 const codes: Record<number, string> = {400:'INVALID_INPUT',401:'UNAUTHENTICATED',403:'FORBIDDEN',404:'NOT_FOUND',
   409:'CONFLICT',413:'PAYLOAD_TOO_LARGE',422:'EVIDENCE_INVALID',429:'RATE_LIMITED',500:'INTERNAL_ERROR',502:'UPSTREAM_UNAVAILABLE',503:'SERVICE_UNAVAILABLE'};
+const educationLaw = 'Article 4, VBHN 04/VBHN-BGDĐT, https://chinhphu.vn/?classid=2629&docid=217950&pageid=27160';
+const classConflicts: Record<string,{code:string;message:string}> = {
+  TE004: { code: 'LEARNER_NEW_CLASSES_RESTRICTED', message: 'Learner cannot take this new class obligation' },
+  TE005: { code: 'SCHOOL_CONFLICT', message: `TutorNearMe school conflict policy prevents matching. Reference: Clause 2, ${educationLaw}` },
+  TE006: { code: 'PRIMARY_CURRICULUM_NOT_ALLOWED', message: `TutorNearMe does not allow tutoring general curriculum content for primary school. Reference: ${educationLaw}` },
+  TE007: { code: 'EDUCATION_COMPLIANCE_REQUIRED', message: `This content requires an approved primary school classification. Reference: ${educationLaw}` },
+  TE008: { code: 'EDUCATION_COMPLIANCE_REQUIRED', message: 'Required class declarations and current role document acceptances must be complete' },
+};
 
 // Only classifications are logged, never provider messages, SQL, stack traces or credentials.
 function diagnostics(error: unknown, depth = 0): Array<{ code?: string; stage?: string }> {
@@ -30,11 +38,8 @@ export class ApiErrorFilter implements ExceptionFilter {
     const dbCode=databaseErrorCode(exception);
     const conflict = typeof dbCode === 'string' && ['23505','23P01','40001','40P01','P2002','P2034'].includes(dbCode);
     const parserStatus = 'type' in raw && raw.type==='entity.parse.failed' ? 400 : 'type' in raw && raw.type==='entity.too.large' ? 413 : undefined;
-    const publicException = dbCode === 'TE004'
-      ? new ConflictException({ code: 'LEARNER_NEW_CLASSES_RESTRICTED', message: 'Learner cannot take this new class obligation' })
-      : dbCode === 'TE005'
-        ? new ConflictException({ code: 'SCHOOL_CONFLICT', message: 'TutorNearMe school conflict policy prevents matching. Reference: Clause 2, Article 4, VBHN 04/VBHN-BGDĐT, https://chinhphu.vn/?classid=2629&docid=217950&pageid=27160' })
-        : exception;
+    const classConflict = dbCode && classConflicts[dbCode];
+    const publicException = classConflict ? new ConflictException(classConflict) : exception;
     const status = publicException instanceof HttpException ? publicException.getStatus() : parserStatus ?? (conflict ? 409 : 500);
     const value = publicException instanceof HttpException ? publicException.getResponse() : undefined;
     const payload = value && typeof value === 'object' ? value : {};
@@ -45,6 +50,7 @@ export class ApiErrorFilter implements ExceptionFilter {
       ? payload.code : undefined;
     // Only known, intentionally public 5xx classifications may override the generic status code.
     const safeServerCodes = ['FRACTIONAL_PAYOUT_UNAVAILABLE', 'AUTH_SESSION_CLEANUP_UNCONFIRMED', 'ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'SANDBOX_PROVIDER_DELIVERY_PENDING',
+      'EXTERNAL_PAYOUT_BLOCKED', 'PAYOS_DEPOSITS_BLOCKED', 'PAYOS_RESULT_UNCONFIRMED',
       'VIDEO_PROCESSING_PENDING', 'VIDEO_PROCESSING_FAILED', 'VIDEO_PLAYBACK_CAPACITY',
       'KYC_PROVIDER_TIMEOUT','KYC_PROVIDER_NETWORK_ERROR','KYC_PROVIDER_HTTP_ERROR','KYC_PROVIDER_SCHEMA_INVALID',
       'KYC_PROVIDER_NOT_CONFIGURED','KYC_PROVIDER_URL_INVALID','KYC_PROVIDER_PATH_INVALID','KYC_PROVIDER_RESPONSE_TOO_LARGE',
@@ -59,10 +65,13 @@ export class ApiErrorFilter implements ExceptionFilter {
     if(code==='AUTH_SESSION_CLEANUP_UNCONFIRMED') message='Authentication operation may have completed; temporary session revocation was not confirmed';
     if(code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED') message='Provisioning state requires administrator review and reconciliation before retrying';
     if(code==='SANDBOX_PROVIDER_DELIVERY_PENDING') message='Provider result is not confirmed; reload or retry processing the same payment';
+    if(code==='EXTERNAL_PAYOUT_BLOCKED') message='External payout requires verified bank destinations and attributable teaching earnings';
+    if(code==='PAYOS_DEPOSITS_BLOCKED') message='External deposits are unavailable for this environment or wallet configuration';
+    if(code==='PAYOS_RESULT_UNCONFIRMED') message='Payment result is unconfirmed. Reuse the same operationId before retrying';
     if(code==='VIDEO_PROCESSING_PENDING') { message='Video processing is pending; retry confirmation with the same operationId'; response.setHeader('Retry-After','2'); }
     if(code==='VIDEO_PLAYBACK_CAPACITY') { message='Video playback is temporarily at capacity; retry shortly'; response.setHeader('Retry-After','2'); }
     if(code==='VIDEO_PROCESSING_FAILED') message='Video processing could not be completed after bounded retries';
-    const retryable = code==='ADMIN_PROVISIONING_RECONCILIATION_REQUIRED' ? false : undefined;
+    const retryable = ['ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'EXTERNAL_PAYOUT_BLOCKED', 'PAYOS_DEPOSITS_BLOCKED'].includes(code) ? false : undefined;
     const localRevocation = 'localRevocation' in payload && ['committed','not_enabled'].includes(String(payload.localRevocation)) ? payload.localRevocation : undefined;
     const upstream = 'upstreamRevocation' in payload && payload.upstreamRevocation && typeof payload.upstreamRevocation === 'object' ? payload.upstreamRevocation : {};
     const upstreamRevocation = 'status' in upstream && upstream.status==='not_confirmed' && 'reason' in upstream

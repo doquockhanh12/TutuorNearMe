@@ -49,9 +49,13 @@ interface SessionRow {
   credential_revision: string;
   grant_revision: string;
   expires_at: Date;
+  access_scope: AccountAccessScope;
 }
+export type AccountAccessScope = 'business' | 'limited' | 'onboarding';
+type OpenedSession = AppSessionClaims & { role: string; accessScope: AccountAccessScope; expiresAt: string };
 export interface AccountSessionResult {
   state: 'authenticated';
+  accessScope?: AccountAccessScope;
   user: { id: string; role: string };
   context: { accountId: string; context: string };
   tokens: { accessToken: string; refreshToken: string; expiresIn: number };
@@ -180,7 +184,7 @@ export class AccountSessionService {
       !roles.includes(row.role)
     )
       throw denied();
-    return { ...claims, role: row.role };
+    return { ...claims, role: row.role, accessScope: row.access_scope };
   }
 
   async refresh(
@@ -211,6 +215,7 @@ export class AccountSessionService {
       this.rowClaims(row, sid),
       row.role,
       nextRefresh,
+      row.access_scope,
       row.expires_at,
     );
     const sealed = this.seal(result, sid, operationId);
@@ -279,14 +284,14 @@ export class AccountSessionService {
         );
         if (repeated) return repeated.result;
         const rowsOpened = await tx.$queryRaw<
-          Array<{ result: AppSessionClaims & { role: string } }>
+          Array<{ result: OpenedSession }>
         >`
       SELECT tnm_private.auth_v5_session_switch(${source.sessionId}::uuid,${target}::uuid,${candidate.grant_id}::uuid,
         ${candidate.credential_revision}::bigint,${candidate.grant_revision}::bigint,${sid}::uuid,${context}::uuid,
         ${digest(refresh)}::text,${replacement ?? null}::text) AS result`;
         const confirmed = rowsOpened[0]?.result;
         if (!confirmed) throw this.unavailable();
-        const result = await this.result(confirmed, confirmed.role, refresh);
+        const result = await this.result(confirmed, confirmed.role, refresh, confirmed.accessScope, new Date(confirmed.expiresAt));
         const sealed = this.seal(result, source.sessionId, operationId);
         await tx.$queryRaw`SELECT tnm_private.auth_v5_switch_receipt_store(${source.sessionId}::uuid,${operationId}::uuid,
       ${payload}::text,${sid}::uuid,${sealed}::text)`;
@@ -322,7 +327,7 @@ export class AccountSessionService {
       this.switchDigest(claims.sessionId, target, password),
     );
     if (!receipt || receipt.result.user.id !== target) throw denied();
-    return { ...claims, role: receipt.role };
+    return { ...claims, role: receipt.role, accessScope: 'business' as const };
   }
   private switchDigest(source: string, target: string, password?: string) {
     return createHmac('sha256', this.operationKey)
@@ -431,7 +436,7 @@ export class AccountSessionService {
       refresh = this.refreshToken(sid);
     const rows = await this.database(
       () => (transaction ?? this.prisma).$queryRaw<
-        Array<{ result: AppSessionClaims & { role: string } }>
+        Array<{ result: OpenedSession }>
       >`
       SELECT tnm_private.auth_v5_session_open(${candidate.account_id}::uuid,${candidate.grant_id}::uuid,
         ${candidate.credential_revision}::bigint,${candidate.grant_revision}::bigint,${sid}::uuid,${context}::uuid,
@@ -439,15 +444,25 @@ export class AccountSessionService {
     );
     const opened = rows[0]?.result;
     if (!opened) throw this.unavailable();
-    return this.result(opened, opened.role, refresh);
+    return this.result(opened, opened.role, refresh, opened.accessScope, new Date(opened.expiresAt));
   }
   private async lookup(sid: string) {
     const rows = await this.database(
       () => this.prisma.$queryRaw<SessionRow[]>`
-      SELECT * FROM tnm_private.auth_v5_session_lookup(${sid}::uuid)`,
+      SELECT s.*, tnm_private.auth_v5_session_access_scope(${sid}::uuid) AS access_scope
+      FROM tnm_private.auth_v5_session_lookup(${sid}::uuid) s`,
     );
-    if (!rows[0]) throw denied();
+    if (!rows[0] || !this.validScope(rows[0].access_scope)) throw denied();
     return rows[0];
+  }
+  async disciplineHistory(actor: {sessionId:string; userId:string}) {
+    const [row] = await this.database(() => this.prisma.$queryRaw<Array<{ data: object | null }>>`
+      SELECT tnm_private.auth_v5_account_discipline_history(${actor.userId}::uuid, ${actor.sessionId}::uuid) AS data`);
+    if (!row?.data) throw denied();
+    return row.data;
+  }
+  private validScope(scope: unknown): scope is AccountAccessScope {
+    return scope === 'business' || scope === 'limited' || scope === 'onboarding';
   }
   private rowClaims(row: SessionRow, sid: string): AppSessionClaims {
     return {
@@ -465,15 +480,17 @@ export class AccountSessionService {
     claims: AppSessionClaims,
     role: string,
     refreshToken: string,
+    accessScope: AccountAccessScope,
     deadline?: Date,
   ): Promise<AccountSessionResult> {
     const expiresIn = Math.min(
       900,
       deadline ? Math.floor((deadline.getTime() - Date.now()) / 1000) : 900,
     );
-    if (expiresIn < 1 || !roles.includes(role)) throw denied();
+    if (!Number.isFinite(expiresIn) || expiresIn < 1 || !roles.includes(role) || !this.validScope(accessScope)) throw denied();
     return {
       state: 'authenticated',
+      accessScope,
       user: { id: claims.accountId, role },
       context: { accountId: claims.accountId, context: claims.context },
       tokens: {

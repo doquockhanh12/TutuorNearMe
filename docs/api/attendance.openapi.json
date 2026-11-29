@@ -325,7 +325,7 @@
             "csrfToken": []
           }
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.\nIn-person Tutor attendance only: private validated PNG, location/accuracy, server timestamp and full held escrow. Capture may remain review_required; it is not automatic verification or settlement. Summaries omit private coordinates."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nPass the optional groupRevision from Lesson detail to assert the current attendance group. An outdated revision returns 409 ATTENDANCE_GROUP_CHANGED.\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.\nIn-person Tutor attendance only: private validated PNG, location/accuracy, server timestamp and full held escrow. Capture may remain review_required; it is not automatic verification or settlement. Summaries omit private coordinates."
       }
     },
     "/api/lessons/{id}/attendance/gps-attempts": {
@@ -3698,11 +3698,18 @@
             "format": "uuid"
           },
           "eventType": {
+            "type": "string",
             "enum": [
               "check_in",
               "check_out"
-            ],
-            "type": "string"
+            ]
+          },
+          "groupRevision": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The group revision returned by Lesson detail. A stale revision returns 409 ATTENDANCE_GROUP_CHANGED."
           }
         },
         "required": [

@@ -30,7 +30,8 @@ export const verified = { accountId: ACCOUNT_ID, authUserId: AUTH_USER_ID, sessi
   loginMethod: 'email_password' as const, context: CONTEXT_ID, credentialRevision: '1', grantRevision: '1',
   issuedAt: Math.floor(Date.now() / 1000), expiresAt: Math.floor(Date.now() / 1000) + 300 };
 export const validAccountRow = { account_id: ACCOUNT_ID, auth_user_id: AUTH_USER_ID, role: 'learner', grant_id: GRANT_ID,
-  method: 'email_password', context_id: CONTEXT_ID, credential_revision: '1', grant_revision: '1', expires_at: new Date(Date.now() + 300_000) };
+  method: 'email_password', context_id: CONTEXT_ID, credential_revision: '1', grant_revision: '1',
+  expires_at: new Date(Date.now() + 300_000), access_scope: 'business' };
 
 @Injectable()
 class AuthTestMutationProbe {

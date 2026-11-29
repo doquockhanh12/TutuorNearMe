@@ -52,6 +52,22 @@ describe('completion reanchoring and class appeal settlement dependencies', () =
     'SELECT group_lesson_ids, opens_at, deadline_at, revision FROM tnm_private.lesson_completion_windows WHERE lesson_id=$1', [id(lesson)],
   )).rows[0];
 
+  async function seedContiguousClass(requestId: number, firstLesson: number, firstHour: number, count: number) {
+    const lessonIds = Array.from({ length: count }, (_, offset) => id(firstLesson + offset));
+    await db.query("INSERT INTO public.tutoring_requests VALUES ($1, 'pending')", [id(requestId)]);
+    await db.query("INSERT INTO tnm_private.request_tuition_reservations VALUES ($1, 'bound', $2)", [id(requestId), count]);
+    for (const [offset, lessonId] of lessonIds.entries()) {
+      const hour = firstHour + offset;
+      const args = [lessonId, id(requestId), student, tutor,
+        new Date(Date.UTC(2031, 1, 2, hour)), new Date(Date.UTC(2031, 1, 2, hour + 1))];
+      await db.query("INSERT INTO public.confirmed_schedule_slots VALUES ($1,$2,$3,$4,$5,$6,'confirmed')", args);
+      await db.query("INSERT INTO public.lessons VALUES ($1,$2,$3,$4,$1,$5,$6,'scheduled')", args);
+      await db.query('INSERT INTO tnm_private.request_tuition_allocations VALUES ($1,$2)', [id(requestId), lessonId]);
+    }
+    await db.query("UPDATE public.tutoring_requests SET status='accepted' WHERE id=$1", [id(requestId)]);
+    return lessonIds;
+  }
+
   it('reanchors only the group losing a member even when that calendar slot is still occupied', async () => {
     const unrelated = await window(5);
     await db.query('UPDATE public.lessons SET status=\'cancelled\' WHERE id=$1', [id(2)]);
@@ -67,6 +83,38 @@ describe('completion reanchoring and class appeal settlement dependencies', () =
     expect(await window(4)).toMatchObject({ group_lesson_ids: [id(4)], revision: 3, deadline_at: new Date('2031-02-01T16:00Z') });
     expect(await window(5)).toEqual(unrelated);
     expect((await window(2)).revision).toBe(1);
+  });
+
+  it.each([
+    { first: 100, label: 'the first member', cancelled: [0], remaining: [1, 2, 3, 4], endHour: 13 },
+    { first: 120, label: 'the last member', cancelled: [4], remaining: [0, 1, 2, 3], endHour: 12 },
+    { first: 140, label: 'both ends', cancelled: [0, 4], remaining: [1, 2, 3], endHour: 12 },
+    { first: 160, label: 'the entire group', cancelled: [0, 1, 2, 3, 4], remaining: [], endHour: 13 },
+  ])('preserves original ordinals and allocations when cancellation removes $label', async ({ first, cancelled, remaining, endHour }) => {
+    const requestId = first + 8;
+    const lessonIds = await seedContiguousClass(requestId, first, 8, 5);
+    const adjacent = first + 10;
+    await seedContiguousClass(first + 18, adjacent, 13, 1);
+    const neighbor = await window(adjacent);
+    const original = await window(first);
+    expect(original).toEqual({ group_lesson_ids: lessonIds, opens_at: new Date('2031-02-02T13:00Z'),
+      deadline_at: new Date('2031-02-03T01:00Z'), revision: 1 });
+    expect(neighbor).toMatchObject({ group_lesson_ids: [id(adjacent)], revision: 1 });
+
+    const cancelledIds = cancelled.map(offset => lessonIds[offset]);
+    await db.query("UPDATE public.confirmed_schedule_slots SET status='cancelled' WHERE id=ANY($1::uuid[])", [cancelledIds]);
+    for (const offset of remaining) {
+      expect(await window(first + offset)).toEqual({
+        group_lesson_ids: remaining.map(member => lessonIds[member]), opens_at: new Date(Date.UTC(2031, 1, 2, endHour)),
+        deadline_at: new Date(Date.UTC(2031, 1, 2, endHour + 12)), revision: 2,
+      });
+    }
+    for (const offset of cancelled) expect(await window(first + offset)).toEqual(original);
+    expect(await window(adjacent)).toEqual(neighbor);
+    const { rows } = await db.query(`SELECT w.lesson_id,w.original_ordinal FROM tnm_private.lesson_completion_windows w
+      JOIN tnm_private.request_tuition_allocations a USING (request_id,lesson_id)
+      WHERE w.request_id=$1 ORDER BY w.original_ordinal`, [id(requestId)]);
+    expect(rows).toEqual(lessonIds.map((lessonId, index) => ({ lesson_id: lessonId, original_ordinal: index + 1 })));
   });
 
   it('combines all nonfinal dependencies without holding unrelated allocations', async () => {

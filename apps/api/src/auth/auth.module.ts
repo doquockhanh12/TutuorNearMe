@@ -11,6 +11,8 @@ import { AuthAdmissionGuard } from './auth-admission.guard.js';
 
 import { AuthController } from './auth.controller.js';
 import { AuthLifecycleController } from './auth-lifecycle.controller.js';
+import { AuthOnboardingController } from './auth-onboarding.controller.js';
+import { AuthRealtimeController } from './auth-realtime.controller.js';
 import { AccountSessionService } from './account-session.service.js';
 import { AuthFlowService } from './auth-flow.service.js';
 import { AuthTransportService } from './auth-transport.service.js';
@@ -46,7 +48,7 @@ import { SupabaseJwtVerifier } from './supabase-jwt.verifier.js';
     }),
   ],
 
-  controllers: [AuthController, AuthLifecycleController, RolePoliciesController],
+  controllers: [AuthController, AuthLifecycleController, AuthOnboardingController, AuthRealtimeController, RolePoliciesController],
 
   providers: [
     AuthSessionService,

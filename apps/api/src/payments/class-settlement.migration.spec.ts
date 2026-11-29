@@ -339,13 +339,51 @@ describe('class closeout SQL in an isolated fixture', () => {
     expect((await db.query<{amount:string}>('SELECT amount_exact::text amount FROM public.ledger_entries ORDER BY amount_exact')).rows.map(x=>x.amount)).toEqual(['-2.00','0.50','0.50','1.00']);
     expect((await db.query<{status:string}>('SELECT status FROM tnm_private.wallet_sandbox_operations ORDER BY status')).rows.map(x=>x.status)).toEqual(['refunded','settled']);
   });
-  it('keeps funds held for contradictory completed and verified-absence evidence', async () => {
-    await setup(); await db.query("INSERT INTO tnm_private.class_financial_closeouts VALUES ($1,now()-interval '25 hours')",[uid(3)]);
-    await db.query("INSERT INTO tnm_private.test_liabilities VALUES ($1,'learner','verified',2)",[uid(5)]);
-    expect((await db.query<{id:string|null}>('SELECT tnm_private.class_settlement_post_clean($1) id',[uid(3)])).rows[0].id).toBeNull();
-    expect((await db.query('SELECT * FROM public.ledger_transactions')).rows).toHaveLength(0);
-    expect((await db.query<{status:string}>('SELECT status FROM tnm_private.wallet_sandbox_operations')).rows[0].status).toBe('held');
-  });
+  it.each(['before closeout','after closeout'] as const)(
+    'puts conflicting verified absence in Admin reconciliation %s and resumes only after correction', async phase => {
+      await setup();
+      await db.exec(`CREATE TABLE public.notifications(recipient_id uuid,type text,title text,body text);
+        CREATE FUNCTION tnm_private.auth_v5_session_lookup(uuid) RETURNS TABLE(account_id uuid,role text,expires_at timestamptz)
+        LANGUAGE sql AS $$ SELECT '${uid(20)}'::uuid,'admin',now()+interval '1 day' WHERE $1='${uid(21)}' $$;`);
+      await db.query("INSERT INTO public.users VALUES ($1,'admin','active'),($2,'admin','suspended')",[uid(20),uid(22)]);
+      await db.exec(migration('20261128005736_handle_due_class_settlement_sandbox.sql'));
+      const conflicts = migration('20261128102100_route_class_absence_conflicts_to_reconciliation.sql');
+      // This fixture supplies explicit liability states. The companion absence
+      // fixture verifies the source query emits 'conflict' only for this case.
+      await db.exec(between(conflicts,'ALTER TABLE tnm_private.class_settlement_worker_retries',
+        "SELECT pg_temp.patch_class_reconciliation('tnm_private.class_absence_liability_rows"));
+      await db.exec(between(conflicts,'CREATE FUNCTION tnm_private.class_verified_absence_conflicts','COMMIT;'));
+
+      const beforeCloseout = phase === 'before closeout';
+      if (!beforeCloseout) await db.query("INSERT INTO tnm_private.class_financial_closeouts VALUES ($1,now()-interval '25 hours')",[uid(3)]);
+      const mark = () => db.query('SELECT tnm_private.finalize_due_class_closeout_marker() AS count');
+      const settle = () => db.query('SELECT * FROM tnm_private.try_settle_next_sandbox_class(NULL)');
+      const advance = beforeCloseout ? mark : settle;
+      await db.query("INSERT INTO tnm_private.test_liabilities VALUES ($1,'learner','conflict',NULL)",[uid(5)]);
+      await db.exec('UPDATE tnm_private.test_facts SET appeal_hold=true');
+      await advance();
+      expect((await db.query('SELECT request_id FROM tnm_private.class_settlement_worker_retries')).rows).toEqual([]);
+      await db.exec('UPDATE tnm_private.test_facts SET appeal_hold=false');
+      await advance();
+      await advance();
+
+      await db.query("SELECT set_config('tnm.actor_user_id',$1,true)",[uid(20)]);
+      expect((await db.query(`SELECT request_id,failure_count FROM tnm_private.admin_class_settlement_reconciliation(
+        $1,$2,NULL,NULL,'desc',20,0)`,[uid(20),uid(21)])).rows).toEqual([{request_id:uid(3),failure_count:1}]);
+      expect((await db.query(`SELECT metadata FROM public.audit_logs WHERE action='class.settlement.reconciliation_required'`)).rows)
+        .toEqual([{ metadata:{ databaseCode:'TF018',reason:'verified_absence_conflicts_with_completed_teaching',lessonIds:[uid(5)] } }]);
+      expect((await db.query('SELECT recipient_id FROM public.notifications')).rows).toEqual([{ recipient_id:uid(20) }]);
+      expect((await db.query('SELECT * FROM public.ledger_transactions')).rows).toHaveLength(0);
+      expect((await db.query('SELECT status,final_transaction_id FROM tnm_private.wallet_sandbox_operations')).rows)
+        .toEqual([{status:'held',final_transaction_id:null}]);
+      expect((await db.query('SELECT request_id FROM tnm_private.class_financial_closeouts')).rows).toHaveLength(beforeCloseout ? 0 : 1);
+
+      await db.exec("UPDATE tnm_private.test_liabilities SET state='clear',weight=0");
+      if (beforeCloseout) expect((await mark()).rows).toEqual([{count:1}]);
+      else expect((await settle()).rows).toEqual([{request_id:uid(3),posted:true}]);
+      expect((await db.query('SELECT request_id FROM tnm_private.class_settlement_worker_retries')).rows).toEqual([]);
+    },
+  );
   it('does not post before the closeout appeal window ends', async () => {
     await setup(); await db.query('INSERT INTO tnm_private.class_financial_closeouts VALUES ($1,clock_timestamp())',[uid(3)]);
     expect((await db.query<{id:string|null}>('SELECT tnm_private.class_settlement_post_clean($1) id',[uid(3)])).rows[0].id).toBeNull();

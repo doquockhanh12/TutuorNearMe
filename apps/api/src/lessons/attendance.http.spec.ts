@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
@@ -44,6 +44,25 @@ describe('Private attendance HTTP admission', () => {
     await post({ ...body(), verificationResult: 'verified' }).expect(400);
     await post({ ...body(), recordedAt: new Date().toISOString() }).expect(400);
     expect(command).not.toHaveBeenCalled();
+  });
+
+  it('accepts an optional displayed group revision for intent and reports a stale revision', async () => {
+    const path = `lessons/${OTHER_ID}/attendance/evidence/upload-intent`;
+    const intent = {operationId:randomUUID(),eventType:'check_in'};
+    for (const invalid of [null, 1, 'a'.repeat(63), 'A'.repeat(64), 'a'.repeat(64)+'\n']) {
+      await post({...intent,groupRevision:invalid},path).expect(400);
+    }
+    expect(command).not.toHaveBeenCalled();
+    command.mockResolvedValueOnce({captureId:randomUUID()});
+    await post(intent,path).expect(201);
+    expect(command).toHaveBeenLastCalledWith(expect.objectContaining({role:'tutor'}),OTHER_ID,'attendance-upload-intent',
+      expect.objectContaining(intent));
+    command.mockRejectedValueOnce(new ConflictException({code:'ATTENDANCE_GROUP_CHANGED',message:'Use the current attendance group boundary'}));
+    const withRevision = {...intent,operationId:randomUUID(),groupRevision:'a'.repeat(64)};
+    const stale=await post(withRevision,path).expect(409);
+    expect(stale.body.code).toBe('ATTENDANCE_GROUP_CHANGED');
+    expect(command).toHaveBeenLastCalledWith(expect.objectContaining({role:'tutor'}),OTHER_ID,'attendance-upload-intent',
+      expect.objectContaining(withRevision));
   });
 
   it('returns the backend review-required result with no public storage key', async () => {

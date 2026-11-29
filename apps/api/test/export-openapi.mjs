@@ -2,8 +2,8 @@
 import 'reflect-metadata';
 import { ModulesContainer, NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AppModule } from '../dist/app.module.js';
 import { ROLES_KEY } from '../dist/auth/roles.decorator.js';
 import { addResponseContracts } from './openapi-responses.mjs';
@@ -11,22 +11,42 @@ import { addAuthV5Contracts } from './openapi-auth-v5.mjs';
 
 const attendanceOnly=process.argv.includes('--attendance-only');
 const authOnly=process.argv.includes('--auth-only');
-const checkClassLifecycle=process.argv.includes('--check-class-lifecycle');
+const outputArgument=process.argv.find(arg=>arg.startsWith('--output='))?.slice('--output='.length);
+const updateArchitecture=process.argv.includes('--update-architecture');
+const checkClassLifecycle=updateArchitecture||process.argv.includes('--check-class-lifecycle');
+const architectureRoutes=new Set([
+  '/api/auth/login','/api/auth/refresh','/api/auth/me','/api/auth/onboarding/activate','/api/auth/realtime','/api/payments/intents',
+  '/api/payments/{id}','/api/payments/{id}/process','/api/payments/webhooks/payos',
+  '/api/post-settlement-support/{id}','/api/admin/post-settlement-support/{id}',
+  '/api/admin/post-settlement-support/{id}/legal-instructions',
+  '/api/admin/post-settlement-support/{id}/legal-instructions/{instructionId}/review',
+]);
 const classLifecycleOperations=new Set([
   'ClassesController_createRenewal','ClassesController_listRenewals','ClassesController_readRenewal','ClassesController_acceptRenewal',
   'RolePoliciesController_current','RolePoliciesController_accept','LearnersController_getOwnProfile','LearnersController_updateOwnProfile',
   'AdminFinanceController_classReconciliation','WalletController_getWallet','WalletController_earnings',
   'ClassTerminationController_read','ClassTerminationController_request','ClassTerminationController_respond',
-  'ClassTerminationController_confirm','ClassTerminationAuditController_audit',
+  'ClassTerminationController_confirm','ClassTerminationAuditController_audit','ClassTerminationAuditController_verifyLegal',
   'AdminRecordsController_classPostModerationQueue','AdminRecordsController_classPostModeration',
   'AdminRecordsController_decideClassPostModeration',
+  'AdminRecordsController_offeringModerationQueue','AdminRecordsController_offeringModeration',
+  'AdminRecordsController_decideOfferingModeration','ClassPostReportsController_report',
+  'ClassesReadController_detail','ClassesController_createOffering','OfferingsController_detail','OfferingsController_publish',
+  'TutorDiscoveryController_offeringDetail','OfferingReportsController_report',
   'CatalogController_getSchools','AdminSchoolCatalogController_list','AdminSchoolCatalogController_create',
   'AdminSchoolCatalogController_update','AdminSchoolCatalogController_archive','LessonsController_updateMeetingUrl',
+  'AdminEducationContentController_list','AdminEducationContentController_update',
   'AbsenceNoticesController_list','AbsenceNoticesController_report','AbsenceNoticesController_respond','AbsenceNoticesController_withdraw',
   'ClassAbsenceAdjudicationController_decide','LessonMaterialsController_list','LessonMaterialsController_upload',
   'LessonMaterialsController_download',
   'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
-  'AppealsController_acceptDecision',
+  'AppealsController_create','AppealsController_eligibleIssues','AppealsController_acceptDecision','CompletionController_attendanceIntent',
+  'PostSettlementSupportController_create','PostSettlementSupportController_list','PostSettlementSupportController_detail',
+  'PostSettlementSupportController_append','PostSettlementSupportController_download',
+  'AdminPostSettlementSupportController_list','AdminPostSettlementSupportController_detail','AdminPostSettlementSupportController_download',
+  'AdminPostSettlementSupportController_proposeLegal','AdminPostSettlementSupportController_reviewLegal',
+  'AuthController_login','AuthController_refresh','AuthController_getMe','AuthOnboardingController_activate','AuthRealtimeController_stream',
+  'PaymentsController_create','PaymentsController_list','PaymentsController_detail','PaymentsController_process','PaymentsController_payosWebhook',
 ]);
 const dist=new URL('../dist/',import.meta.url);
 const models=[];
@@ -55,7 +75,7 @@ try {
     ]).filter(([,item])=>Object.keys(item).length));
   }
   if(attendanceOnly||authOnly){
-    const controllers=new Set(authOnly?['AuthController','AuthLifecycleController','SupabaseSmsHookController']:['CompletionController','AttendanceAppealsController','AttendanceDecisionsController']);
+    const controllers=new Set(authOnly?['AuthController','AuthLifecycleController','AuthOnboardingController','AuthRealtimeController','SupabaseSmsHookController']:['CompletionController','AttendanceAppealsController','AttendanceDecisionsController']);
     document.paths=Object.fromEntries(Object.entries(document.paths).map(([path,item])=>[path,Object.fromEntries(Object.entries(item).filter(([,operation])=>controllers.has(operation.operationId?.split('_')[0]))) ]).filter(([,item])=>Object.keys(item).length));
   }
   document.components.schemas.ApiError={type:'object',required:['statusCode','error','code','message','requestId'],properties:{
@@ -72,7 +92,7 @@ try {
     {required:['tokenHash'],not:{required:['recoveryAccessToken']}},
     {required:['recoveryAccessToken'],not:{required:['tokenHash']}}
   ];
-  const publicPaths=new Set(['/api/auth/csrf','/api/auth/login','/api/auth/refresh','/api/auth/password/forgot','/api/auth/password/reset','/api/auth/email/verify']);
+  const publicPaths=new Set(['/api/auth/csrf','/api/auth/login','/api/auth/refresh','/api/auth/password/forgot','/api/auth/password/reset','/api/auth/email/verify','/api/payments/webhooks/payos']);
   let operations=0;
   for(const [path,item] of Object.entries(document.paths))for(const method of ['get','post','put','patch','delete']) {
     const operation=item[method];if(!operation)continue;operations++;
@@ -85,8 +105,14 @@ try {
     if(path==='/api/auth/refresh')operation.security=[{refreshCookie:[],csrfToken:[]}];
     else if(publicPaths.has(path)&&unsafe)operation.security=[{csrfToken:[]}];
     if(path==='/api/payments/webhooks/provider')operation.security=[{providerTimestamp:[],providerSignature:[]}];
-    if(path.startsWith('/api/payments')||path.startsWith('/api/payout-requests')||path.startsWith('/api/wallet/me/escrows'))
-      operation.description='STAGING SANDBOX ONLY: designated fixture users, pinned environment, signed raw-body webhook, exact posted ledger, no real bank/provider. Settlement requires evidence plus Learner confirmation or an Admin dispute decision. Tutor payout is limited to attributed confirmed settlement earnings; fixture/top-up and old unconfirmed settlements are excluded. Real-provider contracts remain blocked.';
+    if(path==='/api/payments/webhooks/payos'){
+      operation.security=[];
+      operation.description='Merchant callback. The payOS SDK verifies the signature in the payload before the API accepts a durable receipt. Acknowledgement does not confirm a Ledger credit.';
+    } else if(/^PaymentsController_(create|list|detail|process)$/.test(operation.operationId)){
+      operation.description='Environment-scoped deposit. Staging uses the simulator. Isolated real-money operation requires an explicit API and DB opt-in. New checkout additionally requires real class funding and external payouts to be ready. The backend credits the Ledger after signed payOS readback and exact receipt verification. Processing an existing real intent reconciles status and never creates a new checkout.';
+    } else if(path.startsWith('/api/payments')||path.startsWith('/api/payout-requests')||path.startsWith('/api/wallet/me/escrows')){
+      operation.description='Staging sandbox operation for designated fixtures. No real bank movement. Tutor payout is limited to attributed confirmed settlement earnings. External payout remains blocked.';
+    }
     operation.description=[operation.description,
       'Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.',
       path.startsWith('/api/auth/register')?'Application provisioning follows Supabase Auth signup. No public Admin registration or client-assigned KYC.':'',
@@ -98,6 +124,12 @@ try {
       path.includes('review')?'Completed owned lesson only for creation; pending moderation. Listing exposes approved reviews only.':'',
       path.includes('applications')&&method==='post'&&!/accept|reject|withdraw/.test(path)?'Creation requires UUIDv4 operationId; actor/key/path/payload replay atomically.':''
     ].filter(Boolean).join('\n\n');
+    if(operation.operationId==='CompletionController_attendanceIntent'){
+      operation.description+='\n\nPass the optional groupRevision from Lesson detail to assert the current attendance group. An outdated revision returns 409 ATTENDANCE_GROUP_CHANGED.';
+    }
+    if(operation.operationId==='AppealsController_create'){
+      operation.description+='\n\nFor learning_material or financial_calculation, use the sourceId, issueId and revision returned by GET /api/appeals/issues. Independent material decisions can correct the grade only. Confirmed calculation discrepancies go to Finance reconciliation.';
+    }
     if(path.endsWith('/settle')){operation.deprecated=true;operation.description+='\nDirect Tutor settlement is disabled: 403 LEARNER_CONFIRMATION_REQUIRED.';delete operation.responses['201'];delete operation.responses['200'];}
     if(path==='/api/wallet/me/escrows'&&method==='post'){
       operation.deprecated=true;operation.description+='\nLate per-lesson funding is blocked by the pre-match migration (409 PRE_MATCH_FUNDING_REQUIRED). Fund the entire pending direct request instead; acceptance only binds that existing hold.';
@@ -106,7 +138,7 @@ try {
     if(path==='/api/requests/{requestId}/fund')operation.description+='\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result.';
     if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.description+='\nHERE road estimates travel from Tutor base to the session-owned Learner default address (Offering search) or the Class Post address (Tutor marketplace only). maxDistanceKm=0.1..200 and sort=distance_asc filter/sort before pagination. Online listings are exempt from radius. Missing coordinates remain null; provider failures never become zero distances. At most200 candidates after SQL prefilter; broader requests return422 DISTANCE_SEARCH_TOO_BROAD. No residential address or private coordinates in search responses. No provider request before user search submission.';
     if(operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')operation.description+='\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.';
-    if(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes'))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
+    if(!path.includes('/post-settlement-support')&&(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes')))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
     operation.responses??={};
     if(operation.operationId==='TutorsController_patchOwnSubject') {
       delete operation.responses['200'];
@@ -137,6 +169,32 @@ try {
   addResponseContracts(document);
   if(checkClassLifecycle){
     if(operations!==classLifecycleOperations.size)throw new Error('Class lifecycle contract selection is incomplete');
+    if(updateArchitecture){
+      const output=new URL('../../../docs/api/openapi.json',import.meta.url);
+      const existing=JSON.parse(readFileSync(output,'utf8'));
+      const copyRefs=value=>{
+        if(!value||typeof value!=='object')return;
+        for(const [key,item] of Object.entries(value)){
+          if(key==='$ref'&&typeof item==='string'&&item.startsWith('#/components/schemas/')){
+            const name=item.split('/').at(-1);
+            if(seen.has(name))continue;
+            seen.add(name);
+            const schema=document.components.schemas[name];
+            if(!schema)throw new Error(`Missing architecture schema ${name}`);
+            existing.components.schemas[name]=schema;
+            copyRefs(schema);
+          }else copyRefs(item);
+        }
+      };
+      const seen=new Set();
+      for(const path of architectureRoutes){
+        const generated=document.paths[path];
+        if(!generated)throw new Error(`Missing architecture route ${path}`);
+        existing.paths[path]={...existing.paths[path],...generated};
+        copyRefs(generated);
+      }
+      writeFileSync(output,JSON.stringify(existing,null,2)+'\n');
+    }
     console.log(`Verified ${operations} class lifecycle OpenAPI operations`);
   } else {
   if(attendanceOnly||authOnly){
@@ -144,7 +202,7 @@ try {
     const visit=value=>{if(!value||typeof value!=='object')return;for(const [key,item] of Object.entries(value)){if(key==='$ref'&&typeof item==='string'&&item.startsWith('#/components/schemas/')){const name=item.split('/').at(-1);if(!used.has(name)){used.add(name);visit(document.components.schemas[name]);}}else visit(item);}};
     visit(document.paths);document.components.schemas=Object.fromEntries(Object.entries(document.components.schemas).filter(([name])=>used.has(name)));
   }
-  const output=new URL(authOnly?'../../../docs/api/auth-v5.openapi.json':attendanceOnly?'../../../docs/api/attendance.openapi.json':'../../../docs/api/openapi.json',import.meta.url);
+  const output=outputArgument?pathToFileURL(outputArgument):new URL(authOnly?'../../../docs/api/auth-v5.openapi.json':attendanceOnly?'../../../docs/api/attendance.openapi.json':'../../../docs/api/openapi.json',import.meta.url);
   mkdirSync(new URL('../../../docs/api/',import.meta.url),{recursive:true});
   writeFileSync(output,JSON.stringify(document,null,2)+'\n');
   const rows=[];

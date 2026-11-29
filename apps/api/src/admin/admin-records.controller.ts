@@ -24,6 +24,19 @@ export class AdminRecordsController {
     @Body() input: ClassPostModerationDecisionDto) {
     return this.records.decideClassPostModeration(actor, id, input);
   }
+  @Get('offerings/moderation-queue') @Header('Cache-Control', 'private, no-store')
+  offeringModerationQueue(@CurrentUser() actor: AuthPrincipal, @Query() query: PageQueryDto) {
+    return this.records.offeringModerationQueue(actor, query);
+  }
+  @Get('offerings/:id/moderation') @Header('Cache-Control', 'private, no-store')
+  offeringModeration(@CurrentUser() actor: AuthPrincipal, @Param('id', ParseUUIDPipe) id: string) {
+    return this.records.offeringModeration(actor, id);
+  }
+  @Post('offerings/:id/moderation') @HttpCode(200) @Header('Cache-Control', 'private, no-store')
+  decideOfferingModeration(@CurrentUser() actor: AuthPrincipal, @Param('id', ParseUUIDPipe) id: string,
+    @Body() input: ClassPostModerationDecisionDto) {
+    return this.records.decideOfferingModeration(actor, id, input);
+  }
   @Get('reviews') @Header('Cache-Control','private, no-store')
   reviews(@CurrentUser() actor:AuthPrincipal,@Query() q:PageQueryDto){return this.records.reviews(actor,q);}
   @Get('appeals') @Header('Cache-Control','private, no-store')

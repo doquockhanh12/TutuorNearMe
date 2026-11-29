@@ -14,11 +14,14 @@ const offering = (id = 'math', amount = 150000n) => ({
     users_tutor_profiles_user_idTousers: { display_name: 'Gia sư' }, tutor_subjects: [], tutor_formats: [], tutor_levels: [] },
 });
 function harness() {
-  const prisma = {
-    tutor_offerings: { findMany: vi.fn(async (_query: Prisma.tutor_offeringsFindManyArgs) => [offering()]) },
+  const tx = {
+    tutor_offerings: { findMany: vi.fn(async (_query: Prisma.tutor_offeringsFindManyArgs) => [offering()]),
+      findFirst: vi.fn().mockResolvedValue({ ...offering(), tutor_offering_topics: [], tutor_offering_skill_levels: [] }) },
     tutor_profiles: { findFirst: vi.fn(async (_query: unknown): Promise<{ id: string; tutor_offerings: [] } | null> => ({ id: 'tutor', tutor_offerings: [] })) },
+    lesson_reviews: { aggregate: vi.fn().mockResolvedValue({ _avg: { rating: null }, _count: { rating: 0 } }) },
     $queryRaw: vi.fn(),
   };
+  const prisma = { ...tx, $transaction: vi.fn(async (read: (client: typeof tx) => Promise<unknown>) => read(tx)) };
   return { prisma, service: new TutorDiscoveryService(prisma as unknown as PrismaService, offlineDistances()) };
 }
 
@@ -92,6 +95,13 @@ describe('offering discovery contract', () => {
     await expect(h.service.availability('tutor', new Date('2030-01-01'), new Date('2030-01-02'))).rejects.toMatchObject({
       status: 410, response: { code: 'SHARED_AVAILABILITY_RETIRED' } });
     expect(h.prisma.$queryRaw).not.toHaveBeenCalled();
+  });
+  it('returns the exact public revision for a visible Offering and hides it when publication is paused', async () => {
+    const h = harness();
+    h.prisma.$queryRaw.mockResolvedValueOnce([{ schedule: null, public_revision: '9007199254740993' }]).mockResolvedValueOnce([]);
+    await expect(h.service.offeringDetail('tutor', 'math')).resolves.toMatchObject({ publicRevision: '9007199254740993' });
+    expect(h.prisma.$transaction).toHaveBeenLastCalledWith(expect.any(Function), { isolationLevel: 'RepeatableRead' });
+    await expect(h.service.offeringDetail('tutor', 'math')).rejects.toThrow(NotFoundException);
   });
 });
 function queryText(h: ReturnType<typeof harness>) { return JSON.stringify(h.prisma.tutor_offerings.findMany.mock.calls[0][0].where); }

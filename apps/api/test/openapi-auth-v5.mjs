@@ -1,6 +1,9 @@
 const ref = name => ({ $ref: `#/components/schemas/${name}` });
 const uuid = { type: 'string', format: 'uuid' };
 const role = { type: 'string', enum: ['learner', 'tutor', 'admin', 'super_admin'] };
+const accessScope = { type: 'string', enum: ['business', 'limited', 'onboarding'] };
+const timestamp = { type: 'string', format: 'date-time' };
+const optionalTimestamp = { ...timestamp, nullable: true };
 const object = (properties, required = Object.keys(properties)) => ({ type: 'object', properties, required, additionalProperties: false });
 
 /** Override the legacy Supabase-session contracts after the shared response catalogue is applied. */
@@ -12,10 +15,14 @@ export function addAuthV5Contracts(document) {
   Object.assign(schemas, {
     AuthV5Context: object({ accountId: uuid, context: uuid }),
     AuthV5User: object({ id: uuid, role }),
-    AuthV5BrowserSession: object({ state: { const: 'authenticated' }, user: ref('AuthV5User'), context: ref('AuthV5Context'), csrfToken: { type: 'string' } }),
+    AuthV5BrowserSession: object({ state: { const: 'authenticated' }, user: ref('AuthV5User'), context: ref('AuthV5Context'), accessScope, csrfToken: { type: 'string' } }, ['state', 'user', 'context', 'csrfToken']),
     AuthV5NativeSession: object({ state: { const: 'authenticated' }, user: ref('AuthV5User'), context: ref('AuthV5Context'),
-      tokens: object({ accessToken: { type: 'string' }, refreshToken: { type: 'string' }, expiresIn: { type: 'integer', minimum: 1 } }) }),
-    AuthV5Me: object({ user: ref('AuthV5User'), context: ref('AuthV5Context') }),
+      accessScope, tokens: object({ accessToken: { type: 'string' }, refreshToken: { type: 'string' }, expiresIn: { type: 'integer', minimum: 1 } }) }, ['state', 'user', 'context', 'tokens']),
+    AuthV5Me: object({ user: ref('AuthV5User'), context: ref('AuthV5Context'), accessScope }, ['user', 'context']),
+    AuthV5DisciplineHistory: object({
+      restrictions: { type: 'array', maxItems: 100, items: object({ id: uuid, reason: { type: 'string', nullable: true }, type: { type: 'string' }, startsAt: timestamp, endsAt: optionalTimestamp, liftedAt: optionalTimestamp }) },
+      warnings: { type: 'array', maxItems: 100, items: object({ id: uuid, reason: { type: 'string', nullable: true }, issuedAt: timestamp, revokedAt: optionalTimestamp }) },
+    }),
     AuthV5Flow: { type: 'object', required: ['flowId'], properties: { flowId: uuid, state: { type: 'string' }, nextStep: { type: 'string' },
       flowNonce: { type: 'string', description: 'Native only. Browser proof is an HttpOnly per-flow cookie. Never a business access token.' },
       authorizationUrl: { type: 'string', format: 'uri' }, verificationTarget: { enum: ['current_phone', 'new_primary'] } } },
@@ -50,6 +57,7 @@ export function addAuthV5Contracts(document) {
         if (!status.startsWith('2') || status === '204') continue;
         let schema;
         if (path === '/api/auth/me') schema = ref('AuthV5Me');
+        else if (path === '/api/auth/restrictions') schema = ref('AuthV5DisciplineHistory');
         else if (path === '/api/auth/accounts' && method === 'get') schema = ref('AuthV5Accounts');
         else if (path === '/api/auth/methods') schema = ref('AuthV5Settings');
         else if (path === '/api/auth/contacts' || path === '/api/auth/methods/{method}') schema = ref('AuthV5State');

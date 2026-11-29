@@ -56,8 +56,8 @@ describe('owned class application/offering reads (unit boundary adapter)', () =>
   it('returns saved weekly proposals on detail and batches list reads with an actor-bound transaction', async () => {
     const schedule = { timezone: 'UTC', weeklySlots: [{ id: 'proposal', weekday: 1, startsAt: '09:00', sessionMinutes: 60 }] };
     const row = { id: 'class', status: 'open', class_listing_prices: { fee_per_session_minor: 150000n, currency: 'VND' }, tutoring_requests: [] };
-    db.class_posts.findFirst.mockResolvedValue(row); db.$queryRaw.mockResolvedValue([{ schedule }]);
-    expect(await service.detail(actor, 'class')).toMatchObject({ schedule });
+    db.class_posts.findFirst.mockResolvedValue(row); db.$queryRaw.mockResolvedValue([{ schedule, publicRevision: '7' }]);
+    expect(await service.detail(actor, 'class')).toMatchObject({ schedule, publicRevision: '7' });
     expect(db.$executeRaw.mock.calls[0][1]).toBe(actor.userId);
     db.class_posts.findMany.mockResolvedValue([row]); db.$queryRaw.mockResolvedValue([{ id: 'class', schedule }]);
     expect((await service.list(actor, new PageQueryDto())).data[0]).toMatchObject({ schedule });

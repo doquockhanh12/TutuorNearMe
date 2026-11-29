@@ -30,7 +30,9 @@ CREATE SCHEMA tnm_private;
 GRANT USAGE ON SCHEMA public,tnm_private TO tnm_backend;
 CREATE TABLE public.users(id uuid PRIMARY KEY,role text,status text DEFAULT 'active',identity_verification_status text DEFAULT 'verified');
 CREATE TABLE public.tutor_profiles(id uuid PRIMARY KEY,user_id uuid REFERENCES public.users(id));
-CREATE TABLE public.lessons(id uuid PRIMARY KEY,request_id uuid NOT NULL DEFAULT gen_random_uuid(),tutor_id uuid,learner_id uuid,format text DEFAULT 'in_person',status text DEFAULT 'scheduled',starts_at timestamptz,ends_at timestamptz,latitude numeric,longitude numeric,meeting_url text,updated_at timestamptz DEFAULT clock_timestamp());
+CREATE TABLE public.tutoring_requests(id uuid PRIMARY KEY,status text);
+CREATE TABLE public.confirmed_schedule_slots(id uuid PRIMARY KEY,request_id uuid,learner_id uuid,tutor_id uuid,starts_at timestamptz,ends_at timestamptz,status text);
+CREATE TABLE public.lessons(id uuid PRIMARY KEY,request_id uuid NOT NULL DEFAULT gen_random_uuid(),tutor_id uuid,learner_id uuid,format text DEFAULT 'in_person',status text DEFAULT 'scheduled',starts_at timestamptz,ends_at timestamptz,latitude numeric,longitude numeric,meeting_url text,updated_at timestamptz DEFAULT clock_timestamp(),confirmed_schedule_slot_id uuid);
 CREATE TABLE public.audit_logs(actor_user_id uuid,action text,entity_type text,entity_id uuid,metadata jsonb);
 CREATE TABLE tnm_private.lesson_evidence(id uuid PRIMARY KEY,lesson_id uuid REFERENCES public.lessons(id),owner_user_id uuid,purpose text,object_path text UNIQUE,status text DEFAULT 'pending',sha256 text,size_bytes integer,mime_type text,uploaded_at timestamptz);
 CREATE TABLE tnm_private.lesson_completions(lesson_id uuid PRIMARY KEY,status text);
@@ -87,6 +89,10 @@ describe('Attendance capture migration and geofence invariants', () => {
     ), 'utf8'));
     await db.exec(readFileSync(new URL(
       '../../../../supabase/migrations/20261128003215_prior_checkout_obligation.sql',
+      import.meta.url,
+    ), 'utf8'));
+    await db.exec(readFileSync(new URL(
+      '../../../../supabase/migrations/20261128103000_attendance_intent_group_revision.sql',
       import.meta.url,
     ), 'utf8'));
   });
@@ -343,7 +349,56 @@ describe('Attendance capture migration and geofence invariants', () => {
     const laterCapture = await call('intent', null, null, { eventType: 'check_in' }, randomUUID(), following);
     expect(laterCapture.lessonId).toBe(following);
   });
-  it('checks a different class for the same tutor and waits for the whole earlier group', async () => {
+  it('checks the displayed revision and current boundary before allocating evidence', async () => {
+    const following = randomUUID();
+    await db.exec('RESET ROLE');
+    await db.query(`INSERT INTO public.tutoring_requests
+      SELECT request_id,'accepted' FROM public.lessons WHERE id=$1`, [ids.lesson]);
+    await db.query(`INSERT INTO public.lessons(id,request_id,tutor_id,learner_id,starts_at,ends_at,latitude,longitude)
+      SELECT $2,request_id,tutor_id,learner_id,ends_at,ends_at+interval '10 minutes',latitude,longitude
+      FROM public.lessons WHERE id=$1`, [ids.lesson, following]);
+    await db.query(`UPDATE public.lessons SET confirmed_schedule_slot_id=id WHERE id IN ($1,$2)`, [ids.lesson,following]);
+    await db.query(`INSERT INTO public.confirmed_schedule_slots
+      SELECT confirmed_schedule_slot_id,request_id,learner_id,tutor_id,starts_at,ends_at,'confirmed'
+      FROM public.lessons WHERE id IN ($1,$2)`, [ids.lesson,following]);
+    await db.exec('SET LOCAL ROLE tnm_backend');
+    const group = (actor: string, lesson: string) => db.query<{revision:string;lesson_ids:string[]}>(
+      'SELECT lesson_ids,revision FROM tnm_private.lesson_attendance_group($1,$2)', [actor,lesson]);
+    const [displayed] = (await group(ids.tutor,ids.lesson)).rows;
+    expect(displayed.lesson_ids).toEqual([ids.lesson,following]);
+    expect(displayed.revision).toMatch(/^[0-9a-f]{64}$/u);
+    expect((await group(ids.tutor,following)).rows).toEqual([displayed]);
+    expect((await group(ids.other,ids.lesson)).rows).toEqual([]);
+    await db.query("SELECT set_config('tnm.actor_user_id',$1,true)", [ids.learner]);
+    expect((await group(ids.learner,ids.lesson)).rows).toEqual([displayed]);
+    await db.query("SELECT set_config('tnm.actor_user_id',$1,true)", [ids.tutor]);
+
+    const withRevision = (revision: unknown, lesson = ids.lesson, operation = randomUUID()) =>
+      call('intent', null, null, {eventType:'check_in',groupRevision:revision}, operation, lesson);
+    await denied(() => withRevision(null), 'AT001');
+    await denied(() => withRevision('0'.repeat(64)), 'AT013');
+    await denied(() => withRevision(displayed.revision,following), 'AT013');
+    await db.exec('RESET ROLE');
+    expect((await db.query('SELECT id FROM tnm_private.lesson_evidence')).rows).toEqual([]);
+    await db.exec('SET LOCAL ROLE tnm_backend');
+    const operation = randomUUID();
+    const capture = await withRevision(displayed.revision,ids.lesson,operation);
+    expect(await withRevision(displayed.revision,ids.lesson,operation)).toMatchObject({captureId:capture.captureId});
+    await denied(() => withRevision('0'.repeat(64),ids.lesson,operation), 'AT004');
+
+    await db.exec('RESET ROLE');
+    await db.query("UPDATE public.confirmed_schedule_slots SET status='cancelled' WHERE id=$1", [following]);
+    await db.exec('SET LOCAL ROLE tnm_backend');
+    expect((await group(ids.tutor,ids.lesson)).rows).toEqual([]);
+    await denied(() => withRevision(displayed.revision), 'AT013');
+    await denied(() => gps(capture), 'AT013');
+    await db.exec('RESET ROLE');
+    expect((await db.query('SELECT id FROM tnm_private.lesson_evidence')).rows).toEqual([{id:capture.evidenceId}]);
+  });
+  it.each([
+    { source: 'a Learner outcome', completion: `INSERT INTO tnm_private.lesson_teaching_outcomes(lesson_id,outcome) VALUES($1,'completed')` },
+    { source: 'a legacy confirmation', completion: `INSERT INTO tnm_private.lesson_completions VALUES($1,'completion_confirmed')` },
+  ])('checks a different class and waits for the whole earlier group closed by $source', async ({ completion }) => {
     const [first, second, earlierRequest, otherProfile, otherLesson] = Array.from({ length: 5 }, randomUUID);
     await db.exec('RESET ROLE');
     await db.query('INSERT INTO public.tutor_profiles VALUES ($1,$2)', [otherProfile, ids.other]);
@@ -363,9 +418,45 @@ describe('Attendance capture migration and geofence invariants', () => {
     await db.exec('SET LOCAL ROLE tnm_backend');
     await denied(() => intent(), 'AT014');
     await db.exec('RESET ROLE');
-    await db.query(`INSERT INTO tnm_private.lesson_completions VALUES($1,'completion_confirmed')`, [second]);
+    await db.query(completion, [second]);
     await db.exec('SET LOCAL ROLE tnm_backend');
     expect(await intent()).toMatchObject({ lessonId: ids.lesson });
+  });
+
+  it.each(['completed', 'not_completed', 'cancelled'])('stops an in-flight checkout when the lesson becomes %s and permits the next lesson', async (finalState) => {
+    const next = randomUUID();
+    await db.exec('RESET ROLE');
+    await db.query(`UPDATE public.lessons SET format='online', starts_at=clock_timestamp()-interval '2 hours',
+      ends_at=clock_timestamp()-interval '1 hour' WHERE id=$1`, [ids.lesson]);
+    await db.query(`INSERT INTO public.lessons(id,tutor_id,learner_id,format,starts_at,ends_at) VALUES
+      ($1,$2,$3,'online',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '15 minutes')`, [next, ids.profile, ids.learner]);
+    // The earlier check-in is historical fixture data, separate from the checkout being tested.
+    await db.exec('ALTER TABLE tnm_private.lesson_attendance_events DISABLE TRIGGER validate_attendance');
+    await db.query(`INSERT INTO tnm_private.lesson_attendance_events
+      (lesson_id,tutor_user_id,event_type,evidence_id,recorded_at,verification_result)
+      SELECT id,$2,'check_in',$3,starts_at,'verified' FROM public.lessons WHERE id=$1`, [ids.lesson, ids.tutor, randomUUID()]);
+    await db.exec('ALTER TABLE tnm_private.lesson_attendance_events ENABLE TRIGGER validate_attendance');
+    await db.exec('SET LOCAL ROLE tnm_backend');
+    const capture = await intent('check_out');
+    await photo(capture);
+    const operation = randomUUID();
+    const frozen = await call('prepare', capture.captureId, capture.captureNonce, {}, operation);
+
+    await db.exec('RESET ROLE');
+    if (finalState === 'cancelled') {
+      await db.query(`UPDATE public.lessons SET status='cancelled' WHERE id=$1`, [ids.lesson]);
+    } else {
+      await db.query('INSERT INTO tnm_private.lesson_teaching_outcomes(lesson_id,outcome) VALUES($1,$2)', [ids.lesson, finalState]);
+    }
+    await db.exec('SET LOCAL ROLE tnm_backend');
+    await denied(() => call('complete', capture.captureId, capture.captureNonce, {
+      processingLease: frozen.processingLease, sha256: 'b'.repeat(64), size: 256, etag: '"wm-v1"',
+    }, operation), 'AT004');
+    await denied(() => intent('check_out'), 'AT004');
+    expect(await call('intent', null, null, { eventType: 'check_in' }, randomUUID(), next)).toMatchObject({ lessonId: next });
+    await db.exec('RESET ROLE');
+    expect((await db.query('SELECT event_type FROM tnm_private.lesson_attendance_events')).rows).toEqual([{ event_type: 'check_in' }]);
+    expect((await db.query(`SELECT id FROM tnm_private.lesson_evidence WHERE status='ready'`)).rows).toEqual([]);
   });
   it('requires verified checkout or a valid no-class finding and honors a finalized absence reversal', async () => {
     const [previous, fakeEvidence] = Array.from({ length: 2 }, randomUUID);

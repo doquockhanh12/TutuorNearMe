@@ -20,6 +20,8 @@ function fixture() {
       if (sql.includes('WITH appeal_refs')) return [{ id: canonicalId, canonical: true }, { id: appealId, canonical: false }];
       if (sql.includes('unnest')) return [{ id: canonicalId, data: { id: canonicalId, canonicalCaseId: canonicalId, issueKind: 'absence' } }];
       if (sql.includes('canonical_teaching_appeal_read')) return [{ data: { id: appealId, lessonId: issueId } }];
+      if (sql.includes('class_independent_appeal_anchor')) return [{ lesson_id: issueId }];
+      if (sql.includes('submit_class_independent_appeal')) return [{ data: { canonicalCaseId: appealId, lessonId: issueId } }];
       if (sql.includes('submit_early_teaching_appeal') || sql.includes('canonical_teaching_appeal_mutate') || sql.includes('submit_class_absence_appeal')) {
         return [{ data: { canonicalCaseId: appealId, lessonId: issueId } }];
       }
@@ -62,6 +64,19 @@ describe('Appeals participant API', () => {
       content, truthful: true, expectedRevision: 1, evidenceIds })).resolves.toMatchObject({ canonicalCaseId: appealId });
     const submit = h.tx.$queryRaw.mock.calls.find(([parts]) => parts.join('').includes('submit_class_absence_appeal'));
     expect(JSON.parse(String(submit?.[4]))).toEqual({ operationId,expectedRevision:1,reason:content,evidenceIds,subjectRole:'tutor' });
+    expect(h.tx.appeals.create).not.toHaveBeenCalled();
+  });
+
+  it.each(['learning_material','financial_calculation'] as const)('routes %s submission through its anchored canonical issue', async kind => {
+    const h = fixture();
+    const sourceId = '55555555-5555-4555-8555-555555555555';
+    const content = 'I dispute this independent authoritative source finding.';
+    const input = { operationId, issueId, kind, reason:'wrongful', content, truthful:true as const, expectedRevision:1 };
+    expect(() => h.service.create(actor,input)).toThrow(BadRequestException);
+    await expect(h.service.create(actor,{...input,sourceId})).resolves.toMatchObject({canonicalCaseId:appealId});
+    const submit = h.tx.$queryRaw.mock.calls.find(([parts]) => parts.join('').includes('submit_class_independent_appeal'));
+    expect(submit?.slice(1,6)).toEqual([actor.userId,actor.sessionId,sourceId,issueId,kind]);
+    expect(JSON.parse(String(submit?.[6]))).toEqual({operationId,expectedRevision:1,reason:content,evidenceIds:[]});
     expect(h.tx.appeals.create).not.toHaveBeenCalled();
   });
   it('creates only for an issue targeted to the authenticated user and stores links as metadata', async () => {

@@ -26,6 +26,7 @@ import { AdminModule } from './admin/admin.module.js';
 import { SuperAdminModule } from './super-admin/super-admin.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { AppealsModule } from './appeals/appeals.module.js';
+import { PostSettlementSupportModule } from './post-settlement-support/post-settlement-support.module.js';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { AppealsModule } from './appeals/appeals.module.js';
     WalletModule,
     PaymentsModule,
     AppealsModule,
+    PostSettlementSupportModule,
     NotificationsModule,
     LearnersModule,
     IdentityModule,

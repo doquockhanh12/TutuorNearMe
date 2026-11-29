@@ -12,11 +12,12 @@ import type { AuthenticatedRequest } from '../auth/supabase-auth.guard.js';
 describe('payout HTTP contract with isolated payment service', () => {
   let app: INestApplication;
   const command = vi.fn();
+  const service = { command, enabled: true };
   const input = { operationId: 'be8400dd-7e4b-4639-92f2-e732a6151460', amountMinor: '0.50', currency: 'VND' };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       controllers: [PayoutRequestsController],
-      providers: [{ provide: PaymentsService, useValue: { command } }],
+      providers: [{ provide: PaymentsService, useValue: service }],
     }).compile();
     app = module.createNestApplication();
     app.useGlobalGuards({
@@ -62,5 +63,18 @@ describe('payout HTTP contract with isolated payment service', () => {
       .set('Authorization', 'Bearer unit-owner').send(body).expect(201);
     expect(command).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'tutor' }), 'payout', body, quote);
     expect(response.body).toMatchObject({ ...quote, status: 'pending', donatedVnd: '0', sandbox: true });
+  });
+
+  it('holds external payout disabled when the environment has no sandbox', async () => {
+    service.enabled = false;
+    command.mockClear();
+    try {
+      const response = await request(app.getHttpServer()).post('/payout-requests')
+        .set('Authorization', 'Bearer unit-owner').send({ ...input, amountMinor: '10000' }).expect(503);
+      expect(response.body).toMatchObject({ code: 'EXTERNAL_PAYOUT_BLOCKED' });
+      expect(command).not.toHaveBeenCalled();
+    } finally {
+      service.enabled = true;
+    }
   });
 });

@@ -53,6 +53,12 @@ export class CompletionService implements OnModuleInit, OnModuleDestroy {
  }
  private async runDeadlines() {
   await this.closeElapsedCompletionWindows();
+  if (this.stopping) return;
+  try {
+   await this.prisma.$queryRaw`SELECT tnm_private.send_due_class_appeal_sla_warnings()`;
+  } catch (error) {
+   this.logger.error(`Appeal SLA notification worker failed (${databaseErrorCode(error) ?? 'unknown'})`);
+  }
   try {
    for (let processed = 0; processed < 20 && !this.stopping; processed++) {
     const [result] = await this.prisma.$queryRaw<Array<{ written: number }>>`

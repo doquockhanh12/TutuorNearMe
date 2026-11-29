@@ -69,7 +69,7 @@ const db = {
     findFirst: vi.fn(async ({ where, select }: { where: ProfileWhere; select: Select }) => visible(where) ? project(fixture, select) : null),
   },
   $queryRaw: vi.fn(async (parts: TemplateStringsArray) => parts.join('').includes('auth_v5_session_lookup')
-    ? sessionActive && identity.status==='active' ? [{ account_id:USER,auth_user_id:AUTH,role:identity.role,grant_id:GRANT,method:'email_password',context_id:CONTEXT,credential_revision:'1',grant_revision:'1',expires_at:new Date(Date.now()+300000) }] : []
+    ? sessionActive && identity.status==='active' ? [{ account_id:USER,auth_user_id:AUTH,role:identity.role,grant_id:GRANT,method:'email_password',context_id:CONTEXT,credential_revision:'1',grant_revision:'1',expires_at:new Date(Date.now()+300000),access_scope:'business' }] : []
     : [{ id: SUBJECT, starts_at: new Date('2030-10-15T10:00:00Z'), ends_at: new Date('2030-10-15T10:45:00Z'), session_minutes_snapshot: 45 }]),
 };
 

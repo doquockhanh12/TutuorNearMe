@@ -91,6 +91,109 @@ describe('class absence evidence and liability', () => {
     'SELECT actor_role,state,weight_half_units FROM tnm_private.class_absence_liability_rows($1) ORDER BY actor_role',[request],
   )).rows;
 
+  it('deduplicates an obligation appeal and routes an independent final Ledger finding without any new entry', async () => {
+    await db.exec('BEGIN');
+    try {
+      const voluntary = migration('20261127162826_voluntary_class_termination');
+      const audited = migration('20261128025415_audited_unilateral_class_termination');
+      const material = migration('20261127194358_lesson_materials_ready_storage');
+      const evaluation = migration('20261021163415_lesson_adjudication_and_class_evaluation');
+      const independent = migration('20261128104000_canonical_material_and_ledger_appeals');
+      await db.exec(`
+        ALTER TABLE public.lessons ADD COLUMN confirmed_schedule_slot_id uuid;
+        ALTER TABLE tnm_private.lesson_completion_windows ADD COLUMN request_id uuid, ADD COLUMN original_ordinal integer;
+        CREATE TABLE public.confirmed_schedule_slots(id uuid PRIMARY KEY,request_id uuid,status text,cancelled_at timestamptz,cancellation_reason text);
+        CREATE TABLE public.ledger_transactions(id uuid PRIMARY KEY,status text,transaction_type text,reference_type text,reference_id uuid,
+          idempotency_key text,currency text,metadata jsonb);
+        CREATE TABLE public.ledger_entries(transaction_id uuid,amount_exact numeric);
+        CREATE TABLE tnm_private.request_tuition_reservations(request_id uuid PRIMARY KEY,status text,learner_id uuid,tutor_user_id uuid,initial_transaction_id uuid);
+        CREATE TABLE tnm_private.class_financial_settlements(request_id uuid PRIMARY KEY);
+        CREATE TABLE tnm_private.class_settlement_worker_retries(request_id uuid PRIMARY KEY,failure_count integer,retry_at timestamptz,
+          reconciliation_required boolean,last_sqlstate text,updated_at timestamptz);
+        CREATE TABLE tnm_private.tutor_class_evaluations(materials_max_points integer CHECK(materials_max_points>0));
+        CREATE TABLE tnm_private.lesson_material_uploads(id uuid PRIMARY KEY,lesson_id uuid,uploaded_by uuid,kind text,size_bytes integer,
+          sha256 text,ready_at timestamptz,deadline_at timestamptz);
+        CREATE TABLE public.lesson_materials(id uuid PRIMARY KEY,lesson_id uuid,uploaded_by uuid,kind text,size_bytes integer,sha256 text,created_at timestamptz);
+        CREATE FUNCTION tnm_private.canonical_bound_funding_valid(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+        CREATE FUNCTION tnm_private.guard_class_financial_closeout_immutable() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'immutable'; END $$;
+        ${voluntary.slice(voluntary.indexOf('CREATE TABLE tnm_private.class_terminations'), voluntary.indexOf('ALTER TABLE public.lesson_cancellations ADD COLUMN'))}
+        ${audited.slice(audited.indexOf('CREATE TABLE tnm_private.class_termination_financial_audits'), audited.indexOf('CREATE FUNCTION tnm_private.class_unilateral_termination_liable_role'))}
+        CREATE FUNCTION tnm_private.class_settlement_post_clean(uuid) RETURNS boolean LANGUAGE sql AS $$
+          SELECT NOT EXISTS(SELECT 1 FROM tnm_private.class_appeal_cases c WHERE c.request_id=$1 AND NOT coalesce(
+            (c.issue_kind='teaching_outcome' AND c.finalized_at IS NOT NULL)
+            OR tnm_private.class_termination_appeal_verdict(c) IS NOT NULL,false)) $$;
+        ${material.slice(material.indexOf('CREATE OR REPLACE FUNCTION tnm_private.class_material_obligation_state'),material.indexOf('CREATE OR REPLACE FUNCTION tnm_private.class_material_obligations_ready'))}
+        ${evaluation.slice(evaluation.indexOf('CREATE FUNCTION tnm_private.tutor_class_evaluate'),evaluation.lastIndexOf('COMMIT;'))}
+      `);
+      // This fixture substitutes the unrelated classes/ledger posting writer;
+      // canonical intake, source facts, decisions, finalizer and scoring are SQL source.
+      await db.exec(independent.slice(independent.indexOf('CREATE FUNCTION'),independent.lastIndexOf('COMMIT;')));
+      const {request,lesson,evidence}=await fixture();
+      const {lesson:second,evidence:otherEvidence}=await fixture('completed',request);
+      const holdTransaction = randomUUID(), uploadId = randomUUID();
+      await db.query(`UPDATE tnm_private.lesson_completion_windows SET request_id=$1,original_ordinal=CASE WHEN lesson_id=$2 THEN 1 ELSE 2 END
+        WHERE lesson_id IN ($2,$3)`,[request,lesson,second]);
+      await db.query("UPDATE public.lessons SET starts_at=starts_at+interval '12 hours',ends_at=ends_at+interval '12 hours' WHERE id=$1",[second]);
+      await db.query(`INSERT INTO public.ledger_transactions VALUES ($1,'posted','escrow_hold','wallet_staging_sandbox',$2,
+        'request-tuition-v1:hold:'||$2::uuid::text,'VND','{"namespace":"wallet-staging-v1","sandbox":true}')`,[holdTransaction,request]);
+      await db.query('INSERT INTO public.ledger_entries VALUES ($1,-120000),($1,120000)',[holdTransaction]);
+      await db.query("INSERT INTO tnm_private.request_tuition_reservations VALUES ($1,'bound',$2,$3,$4)",[request,learner,tutor,holdTransaction]);
+      await db.query('INSERT INTO tnm_private.class_financial_closeouts VALUES ($1,now())',[request]);
+      await db.query(`INSERT INTO tnm_private.lesson_material_uploads
+        SELECT $1,id,$2,'lesson_material',4,repeat('f',64),starts_at-interval '1 minute',starts_at FROM public.lessons WHERE id=$3`,
+      [uploadId,tutor,lesson]);
+      await db.query('INSERT INTO public.lesson_materials SELECT id,lesson_id,uploaded_by,kind,size_bytes,sha256,ready_at FROM tnm_private.lesson_material_uploads');
+      const grade=async()=>(await db.query('SELECT * FROM tnm_private.canonical_lesson_material_points($1)',[lesson])).rows;
+      const actor=async(id:string)=>db.query("SELECT set_config('tnm.actor_user_id',$1,true)",[id]);
+      const list=async(l:string|null,r:string|null)=>(await db.query<{data:{id:string;obligationKind:string;expectedRevision:number}}>(
+        'SELECT tnm_private.class_independent_appeal_issues($1,$2,$3) data',[learner,l,r])).rows.map(x=>x.data);
+      const submit=async(who:string,session:string,source:string,subject:string,kind:string,evidenceIds:string[],expectedRevision=1)=>{
+        await actor(who);
+        const json={operationId:randomUUID(),expectedRevision,reason:'Please review this authoritative finding for the class.',evidenceIds};
+        return (await db.query<{data:{canonicalCaseId:string;queuedAt:string;revision:number}}>(
+          'SELECT tnm_private.submit_class_independent_appeal($1,$2,$3,$4,$5,$6) data',[who,session,source,subject,kind,json])).rows[0].data;
+      };
+      await actor(learner);
+      expect(await grade()).toEqual([{points:5,max_points:10}]);
+      const homework=(await list(lesson,null)).find(x=>x.obligationKind==='homework')!;
+      const [financial]=await list(null,request);
+      expect(financial.id).toBe(holdTransaction);
+      await db.exec('SAVEPOINT invalid_appeal');
+      await expect(submit(learner,learnerSession,second,homework.id,'learning_material',[evidence])).rejects.toMatchObject({code:'TF003'});
+      await db.exec('ROLLBACK TO SAVEPOINT invalid_appeal');
+      const materials=await submit(learner,learnerSession,lesson,homework.id,'learning_material',[evidence]);
+      const repeatedByTutor=await submit(tutor,tutorSession,lesson,homework.id,'learning_material',[]);
+      expect(repeatedByTutor).toMatchObject({canonicalCaseId:materials.canonicalCaseId,queuedAt:materials.queuedAt,revision:2});
+      const ledger=await submit(learner,learnerSession,request,financial.id,'financial_calculation',[otherEvidence]);
+      const onHold=async()=>(await db.query('SELECT tnm_private.lesson_settlement_has_appeal_hold($1,NULL) held',[request])).rows;
+      expect(await onHold()).toEqual([{held:true}]);
+      await actor(admin);
+      expect((await db.query<{data:object}>('SELECT tnm_private.canonical_teaching_appeal_read($1,$2,NULL) data',
+        [admin,materials.canonicalCaseId])).rows[0].data).toMatchObject({independentSubject:{kind:'homework',qualifiedOnTime:false}});
+      const decide=async(id:string, revision:number,outcome:string,evidenceIds:string[])=>db.query(
+        "SELECT tnm_private.canonical_teaching_appeal_mutate($1,$2,$3,'initial',$4)",
+        [admin,adminSession,id,{operationId:randomUUID(),expectedRevision:revision,outcome,reason:'Reviewed the supporting evidence for this finding',evidenceIds}]);
+      await decide(materials.canonicalCaseId,2,'material_qualified',[evidence]);
+      await decide(ledger.canonicalCaseId,1,'ledger_reconcile',[otherEvidence]);
+      expect(await grade()).toEqual([{points:5,max_points:10}]);
+      expect((await db.query('SELECT * FROM tnm_private.class_settlement_worker_retries')).rows).toEqual([]);
+      await db.query(`UPDATE tnm_private.class_appeal_cases SET resolved_at=now()-interval '25 hours',
+        original_reconsideration_deadline_at=now()-interval '1 hour' WHERE request_id=$1`,[request]);
+      expect((await db.query('SELECT tnm_private.finalize_due_teaching_appeals() count')).rows).toEqual([{count:1}]);
+      expect((await db.query('SELECT tnm_private.finalize_due_teaching_appeals() count')).rows).toEqual([{count:1}]);
+      expect((await db.query('SELECT tnm_private.finalize_due_teaching_appeals() count')).rows).toEqual([{count:0}]);
+      expect(await grade()).toEqual([{points:10,max_points:10}]);
+      expect(await onHold()).toEqual([{held:false}]);
+      expect((await db.query('SELECT request_id,last_sqlstate,reconciliation_required FROM tnm_private.class_settlement_worker_retries')).rows)
+        .toEqual([{request_id:request,last_sqlstate:'TF019',reconciliation_required:true}]);
+      expect((await db.query('SELECT tnm_private.class_settlement_post_clean($1) paid',[request])).rows).toEqual([{paid:false}]);
+      expect((await db.query('SELECT status,transaction_type FROM public.ledger_transactions')).rows).toEqual([{status:'posted',transaction_type:'escrow_hold'}]);
+      expect((await db.query('SELECT amount_exact::text amount FROM public.ledger_entries ORDER BY amount_exact')).rows)
+        .toEqual([{amount:'-120000'},{amount:'120000'}]);
+      expect((await db.query('SELECT count(*)::integer count FROM public.lesson_materials')).rows).toEqual([{count:1}]);
+    } finally { await db.exec('ROLLBACK'); }
+  });
+
   it('queues a class termination appeal with evidence from a different lesson in that class and holds the complete escrow', async () => {
     await db.exec('BEGIN');
     try {
@@ -267,11 +370,21 @@ describe('class absence evidence and liability', () => {
     expect(await facts(request)).toContainEqual({actor_role:'tutor',state:'pending',weight_half_units:null});
   });
 
-  it('holds contradictory absence evidence for a completed lesson instead of charging it',async()=>{
-    const {request,lesson,evidence}=await fixture();
-    await notice(lesson,'learner',false,false);
-    await decision(lesson,evidence,'learner');
-    expect(await facts(request)).toContainEqual({actor_role:'learner',state:'pending',weight_half_units:null});
+  it('flags contradictory completed teaching without charging it and clears the conflict when corrected',async()=>{
+    await db.exec('BEGIN');
+    try {
+      const conflict=migration('20261128102100_route_class_absence_conflicts_to_reconciliation');
+      const start=conflict.indexOf('CREATE FUNCTION pg_temp.patch_class_reconciliation');
+      await db.exec(conflict.slice(start,conflict.indexOf('CREATE FUNCTION tnm_private.record_class_absence_reconciliation')));
+      const {request,lesson,evidence}=await fixture();
+      await notice(lesson,'learner',false,false);
+      await decision(lesson,evidence,'learner');
+      expect(await facts(request)).toContainEqual({actor_role:'learner',state:'conflict',weight_half_units:null});
+      expect((await db.query('SELECT tnm_private.class_verified_absence_conflicts($1) AS ids',[request])).rows).toEqual([{ids:[lesson]}]);
+      await decision(lesson,evidence,'learner','force_majeure',1);
+      expect(await facts(request)).toContainEqual({actor_role:'learner',state:'clear',weight_half_units:0});
+      expect((await db.query('SELECT tnm_private.class_verified_absence_conflicts($1) AS ids',[request])).rows).toEqual([{ids:[]}]);
+    } finally { await db.exec('ROLLBACK'); }
   });
 
   it('keeps the original absence facts until a conflicting teaching correction is final',async()=>{

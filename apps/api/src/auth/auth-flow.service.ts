@@ -1593,6 +1593,11 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
           });
         case 'TA409':
           throw conflict();
+        case 'TA423':
+          throw new ConflictException({
+            code: 'AUTH_ONBOARDING_PRIMARY_IN_USE',
+            message: 'Activate the role that uses this credential before changing its primary identifier',
+          });
         case 'TA429':
           throw new HttpException(
             {

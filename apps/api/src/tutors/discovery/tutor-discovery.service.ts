@@ -173,22 +173,27 @@ export class TutorDiscoveryService {
   }
 
   async offeringDetail(tutorId: string, offeringId: string) {
-    const offering = await this.prisma.tutor_offerings.findFirst({
-      where: { id: offeringId, tutor_id: tutorId, status: 'active',
-        disciplines: { is_active: true }, class_listing_prices: { isNot: null },
-        tutor_profiles: { is: visibleTutor } },
-      select: publicOffering,
-    });
-    if (!offering) throw new NotFoundException('Offering not found');
-    const [rating, schedules] = await Promise.all([
-      this.prisma.lesson_reviews.aggregate({ where: {
-        reviewee_id: offering.tutor_profiles.user_id, direction: 'learner_to_tutor', moderation_status: 'approved',
-      }, _avg: { rating: true }, _count: { rating: true } }),
-      this.prisma.$queryRaw<Array<{ schedule: Prisma.JsonValue }>>`
-        SELECT tnm_private.offering_schedule_public(${offeringId}::uuid) AS schedule`,
-    ]);
+    const { offering, proposal } = await this.prisma.$transaction(async tx => {
+      const offering = await tx.tutor_offerings.findFirst({
+        where: { id: offeringId, tutor_id: tutorId, status: 'active',
+          disciplines: { is_active: true }, class_listing_prices: { isNot: null },
+          tutor_profiles: { is: visibleTutor } },
+        select: publicOffering,
+      });
+      if (!offering) throw new NotFoundException('Offering not found');
+      const [proposal] = await tx.$queryRaw<Array<{ schedule: Prisma.JsonValue; public_revision: string }>>`
+        SELECT tnm_private.offering_schedule_public(o.id) AS schedule, o.public_content_revision::text AS public_revision
+        FROM public.tutor_offerings o
+        WHERE o.id=${offeringId}::uuid AND o.tutor_id=${tutorId}::uuid AND o.status='active'`;
+      if (!proposal) throw new NotFoundException('Offering not found');
+      return { offering, proposal };
+    }, { isolationLevel: 'RepeatableRead' });
+    const rating = await this.prisma.lesson_reviews.aggregate({ where: {
+      reviewee_id: offering.tutor_profiles.user_id, direction: 'learner_to_tutor', moderation_status: 'approved',
+    }, _avg: { rating: true }, _count: { rating: true } });
     return {
       id: offering.id, tutorId, title: offering.title, description: offering.description,
+      publicRevision: proposal.public_revision,
       discipline: { id: offering.discipline_id, name: offering.disciplines.name },
       educationLevels: offering.tutor_offering_education_levels.map(row => ({ id: row.education_level_id, name: row.education_levels.name })),
       topics: offering.tutor_offering_topics.map(row => row.discipline_topics),
@@ -198,7 +203,7 @@ export class TutorDiscoveryService {
       feePerSessionMinor: offering.class_listing_prices!.fee_per_session_minor.toString(),
       currency: offering.class_listing_prices!.currency,
       minAge: offering.min_age, maxAge: offering.max_age,
-      schedule: schedules[0]?.schedule ?? null,
+      schedule: proposal.schedule,
       tutor: {
         id: offering.tutor_profiles.id, publicSlug: offering.tutor_profiles.public_slug,
         displayName: offering.tutor_profiles.users_tutor_profiles_user_idTousers.display_name,

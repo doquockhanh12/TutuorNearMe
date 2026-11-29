@@ -116,6 +116,7 @@ export class AuthTransportService {
     });
     return {
       state: result.state,
+      ...(result.accessScope ? { accessScope: result.accessScope } : {}),
       user: result.user,
       context: result.context,
       csrfToken,
