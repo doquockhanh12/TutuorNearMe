@@ -425,10 +425,17 @@ schemas.DecideClassAbsenceDto=object({operationId:uuid,subjectRole:renewalRole,d
 const lessonMaterialKind={type:'string',enum:['lesson_material','homework','reference']};
 const binaryFile={type:'string',format:'binary'};
 const lessonMaterial=object({id:uuid,kind:lessonMaterialKind,originalName:string,sizeBytes:integer,readyAt:nullable(date),
-  deadlineAt:nullable(date),onTime:nullable(boolean)});
+  deadlineAt:nullable(date),onTime:nullable(boolean),submissionDeadlineAt:nullable({...date,
+    description:'Learner deadline set by the Tutor for this homework. Null for other materials and legacy homework without a deadline.'})});
 schemas.LessonMaterial=lessonMaterial;
 schemas.LessonMaterials=object({items:array(lessonMaterial)});
-schemas.UploadLessonMaterialDto=object({operationId:uuid,kind:lessonMaterialKind,originalName:{...string,minLength:1,maxLength:255},file:binaryFile});
+schemas.UploadLessonMaterialDto=object({operationId:uuid,kind:lessonMaterialKind,originalName:{...string,minLength:1,maxLength:255},file:binaryFile,
+  submissionDeadlineAt:{...date,description:'Required for new homework only. Future timestamp including time zone.'}},
+  ['operationId','kind','originalName','file']);
+schemas.UploadHomeworkSubmissionDto=object({operationId:uuid,originalName:{...string,minLength:1,maxLength:255},file:binaryFile});
+schemas.HomeworkSubmission=object({id:uuid,originalName:string,sizeBytes:integer,submittedAt:date});
+schemas.HomeworkSubmissionPage=object({items:array({$ref:'#/components/schemas/HomeworkSubmission'}),
+  page:integer,limit:integer,hasMore:boolean});
 schemas.AcceptAppealDecisionDto=object({operationId:uuid,decisionId:uuid});
 schemas.AttendanceCaptureIntentDto=object({operationId:uuid,eventType:{type:'string',enum:['check_in','check_out']},
   groupRevision:{...attendanceRevision,description:'The group revision returned by Lesson detail. A stale revision returns 409 ATTENDANCE_GROUP_CHANGED.'}},
@@ -503,12 +510,13 @@ const classLifecycleRequests=new Map([
   ['AbsenceNoticesController_report','ReportAbsenceDto'],['AbsenceNoticesController_respond','RespondToAbsenceDto'],
   ['AbsenceNoticesController_withdraw','ReviseAbsenceNoticeDto'],['ClassAbsenceAdjudicationController_decide','DecideClassAbsenceDto'],
   ['LessonMaterialsController_upload','UploadLessonMaterialDto'],
+  ['LessonMaterialsController_submitHomework','UploadHomeworkSubmissionDto'],
   ['PostSettlementSupportController_create','CreateSupportCaseDto'],['PostSettlementSupportController_append','UploadSupportEvidenceDto'],
   ['AdminPostSettlementSupportController_proposeLegal','ProposeLegalInstructionDto'],
   ['AdminPostSettlementSupportController_reviewLegal','ReviewLegalInstructionDto'],
   ['PaymentsController_payosWebhook','PayOsMerchantWebhook'],
 ]);
-const multipartOperations=new Set(['LessonMaterialsController_upload','PostSettlementSupportController_append']);
+const multipartOperations=new Set(['LessonMaterialsController_upload','LessonMaterialsController_submitHomework','PostSettlementSupportController_append']);
 const groups={
   TutorCredentials:['TutorDocumentsController_list'],
   TutorCredentialIntent:['TutorDocumentsController_createUploadIntent'],
@@ -583,6 +591,7 @@ const groups={
   LessonAbsenceNotices:['AbsenceNoticesController_list','AbsenceNoticesController_report','AbsenceNoticesController_respond'],
   WithdrawnLessonAbsenceNotice:['AbsenceNoticesController_withdraw'],ClassAbsenceResolution:['ClassAbsenceAdjudicationController_decide'],
   LessonMaterials:['LessonMaterialsController_list'],LessonMaterial:['LessonMaterialsController_upload'],
+  HomeworkSubmission:['LessonMaterialsController_submitHomework'],HomeworkSubmissionPage:['LessonMaterialsController_listHomework'],
   StateMutation:['LearnerClassCancellationController_cancel','ClassManagementController_rejectApplication','ClassManagementController_withdrawApplication','ClassManagementController_archive','OfferingsController_patch','InvitationLifecycleController_reject','InvitationLifecycleController_cancel','AdminUsersController_updateUserStatus','AdminReportsController_decide','SuperAdminController_lock','SuperAdminController_unlock'],
   Offering:['OfferingsController_detail'],ConversationStarted:['MessagingController_start'],InvitationCreated:['MessagingController_invite'],
   PrivateNotes:['LessonsController_notes'],PrivateNoteUpdated:['LessonsController_updateNotes'],
@@ -609,6 +618,10 @@ export function addResponseContracts(document) {
   for(const item of Object.values(document.paths))for(const method of ['get','post','put','patch','delete']) {
     const operation=item[method];if(!operation)continue;
     const operationId=operation.operationId.replace(/\[\d+\]$/,'');
+    if(operationId==='LessonMaterialsController_submitHomework'){
+      operation.responses['409']={description:'HOMEWORK_SUBMISSION_CLOSED when the file is ready at or after its deadline, or the lesson is closed.',
+        content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
+    }
     const classLifecycleRequest=classLifecycleRequests.get(operationId);
     const requestContentType=multipartOperations.has(operationId)?'multipart/form-data':'application/json';
     if(classLifecycleRequest)operation.requestBody={required:true,content:{[requestContentType]:{
@@ -660,7 +673,7 @@ export function addResponseContracts(document) {
         content:{'image/png':{schema:{type:'string',format:'binary'}},'image/jpeg':{schema:{type:'string',format:'binary'}}}};
       continue;
     }
-    if(operationId==='LessonMaterialsController_download'){
+    if(['LessonMaterialsController_download','LessonMaterialsController_downloadHomework'].includes(operationId)){
       operation.responses['200']={description:'Private file attachment for an authorized class participant',
         content:{'application/octet-stream':{schema:binaryFile}}};
       continue;

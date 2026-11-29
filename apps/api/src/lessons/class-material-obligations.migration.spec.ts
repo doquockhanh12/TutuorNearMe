@@ -21,6 +21,8 @@ CREATE TABLE public.tutor_profiles(id uuid PRIMARY KEY,user_id uuid);
 CREATE TABLE public.lesson_cancellations(lesson_id uuid PRIMARY KEY,cancelled_at timestamptz,absence_notice_id uuid);
 CREATE TABLE public.lesson_materials(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),lesson_id uuid,uploaded_by uuid,
   kind text,storage_key text,original_name text,mime_type text,size_bytes bigint,sha256 text,created_at timestamptz);
+CREATE TABLE public.homework_submissions(id uuid PRIMARY KEY,lesson_id uuid,learner_id uuid,
+  storage_key text,original_name text,mime_type text,size_bytes bigint,sha256 text,submitted_at timestamptz);
 CREATE TABLE tnm_private.class_terminations(request_id uuid PRIMARY KEY,effective_at timestamptz);
 CREATE TABLE tnm_private.lesson_completion_windows(lesson_id uuid PRIMARY KEY,request_id uuid,original_ordinal integer,
   UNIQUE(request_id,original_ordinal));
@@ -28,6 +30,8 @@ CREATE TABLE tnm_private.request_tuition_reservations(request_id uuid PRIMARY KE
 CREATE TABLE tnm_private.test_sessions(id uuid PRIMARY KEY,account_id uuid,role text,expires_at timestamptz);
 CREATE FUNCTION tnm_private.auth_v5_session_lookup(uuid) RETURNS TABLE(account_id uuid,role text,expires_at timestamptz)
 LANGUAGE sql AS $$ SELECT account_id,role,expires_at FROM tnm_private.test_sessions WHERE id=$1 $$;
+CREATE FUNCTION tnm_private.auth_v5_session_access_scope(uuid) RETURNS text
+LANGUAGE sql AS $$ SELECT 'business'::text FROM tnm_private.test_sessions WHERE id=$1 $$;
 CREATE FUNCTION tnm_private.request_tuition_lock(uuid,boolean) RETURNS public.tutoring_requests
 LANGUAGE sql AS $$ SELECT * FROM public.tutoring_requests WHERE id=$1 FOR UPDATE $$;
 `;
@@ -42,6 +46,8 @@ describe('material eligibility before class closeout', () => {
     await db.exec(schema);
     await db.exec(migration);
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261127194358_lesson_materials_ready_storage.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130090000_learner_homework_submissions.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130091000_homework_assignment_deadline.sql',import.meta.url),'utf8'));
   }, 60000);
   afterAll(async () => { await db?.close(); });
 
@@ -145,5 +151,80 @@ describe('material eligibility before class closeout', () => {
     await expect(call('download',{materialId:pending.id},s.learner,s.learnerSession,s.next)).rejects.toMatchObject({code:'LM004'});
     expect((await db.query('SELECT mime_type FROM public.lesson_materials WHERE id=$1',[pending.id])).rows)
       .toEqual([{mime_type:'application/octet-stream'}]);
+  });
+
+  it('binds a ready Learner submission to one assignment and allows the assigned Tutor to read it', async () => {
+    const s = await fixture();
+    const stranger = await fixture();
+    const assignment = randomUUID();
+    await db.query(`INSERT INTO public.lesson_materials(id,lesson_id,uploaded_by,kind) VALUES($1,$2,$3,'homework')`,
+      [assignment,s.first,s.tutorAccount]);
+    await db.query(`INSERT INTO tnm_private.lesson_material_uploads(id,operation_id,lesson_id,uploaded_by,kind,original_name,size_bytes,sha256,ready_at)
+      VALUES($1,$2,$3,$4,'homework','Exercise.pdf',3,repeat('a',64),clock_timestamp())`, [assignment,randomUUID(),s.first,s.tutorAccount]);
+    const call = async (action: string, body: object, actor = s.learner, session = s.learnerSession, lesson = s.first) => {
+      await db.query("SELECT set_config('tnm.actor_user_id',$1,false)",[actor]);
+      return (await db.query<{data:{id:string;objectKey:string;items:object[]}}>(
+        'SELECT tnm_private.homework_submission_command($1,$2,$3,$4,$5,$6) AS data',
+        [actor,session,lesson,assignment,action,JSON.stringify(body)])).rows[0].data;
+    };
+    const op = { operationId:randomUUID(),originalName:'Answers.zip',sizeBytes:15,sha256:'b'.repeat(64) };
+    await expect(call('intent',op,s.tutorAccount,s.tutorSession)).rejects.toMatchObject({code:'LM002'});
+    const intent = await call('intent',op);
+    await expect(call('complete',{ operationId:op.operationId })).rejects.toMatchObject({code:'LM009'});
+    expect(await call('list',{ limit:21,offset:0 },s.tutorAccount,s.tutorSession)).toEqual({items:[]});
+    await db.query("INSERT INTO storage.objects VALUES ('lesson-materials-private',$1,jsonb_build_object('size',15))",[intent.objectKey]);
+    const submitted = await call('complete',{ operationId:op.operationId });
+    expect(submitted).toMatchObject({id:intent.id,originalName:'Answers.zip',sizeBytes:15,submittedAt:expect.any(String)});
+    expect(submitted).not.toHaveProperty('objectKey');
+    expect(await call('complete',{ operationId:op.operationId })).toEqual(submitted);
+    expect(await call('list',{ limit:21,offset:0 },s.tutorAccount,s.tutorSession)).toEqual({items:[submitted]});
+    const download = { materialId:intent.id };
+    expect(await call('download',download,s.tutorAccount,s.tutorSession)).toMatchObject({objectKey:intent.objectKey,sha256:op.sha256});
+    await expect(call('download',download,stranger.tutorAccount,stranger.tutorSession)).rejects.toMatchObject({code:'LM004'});
+    await expect(call('download',download,s.tutorAccount,s.tutorSession,s.next)).rejects.toMatchObject({code:'LM004'});
+    await db.query("UPDATE public.lessons SET status='cancelled' WHERE id=$1",[s.first]);
+    await expect(call('intent',{...op,operationId:randomUUID()})).rejects.toMatchObject({code:'LM009'});
+    expect(await call('complete',{operationId:op.operationId})).toEqual(submitted);
+  });
+
+  it('exposes the Tutor deadline and locks a new or in-flight submission at the cutoff without changing an existing receipt', async () => {
+    const s = await fixture();
+    const material = async (action: string, body: object, actor = s.tutorAccount, session = s.tutorSession) => {
+      await db.query("SELECT set_config('tnm.actor_user_id',$1,false)",[actor]);
+      return (await db.query<{data:{id:string;objectKey:string;deadlineAt:string;submissionDeadlineAt:string;items:object[]}}>(
+        'SELECT tnm_private.lesson_material_command($1,$2,$3,$4,$5) AS data',
+        [actor,session,s.first,action,JSON.stringify(body)])).rows[0].data;
+    };
+    const operationId = randomUUID();
+    const fields = {operationId,kind:'homework',originalName:'Assignment.txt',sizeBytes:3,sha256:'a'.repeat(64)};
+    const submissionDeadlineAt = new Date(Date.now()+60_000).toISOString();
+    await expect(material('intent',fields)).rejects.toMatchObject({code:'LM011'});
+    await expect(material('intent',{...fields,submissionDeadlineAt:'2020-01-01T12:00:00+07:00'})).rejects.toMatchObject({code:'LM011'});
+    await expect(material('intent',{...fields,kind:'reference',submissionDeadlineAt})).rejects.toMatchObject({code:'LM001'});
+    const assignment = await material('intent',{...fields,submissionDeadlineAt});
+    await expect(material('intent',{...fields,submissionDeadlineAt:new Date(Date.now()+90_000).toISOString()})).rejects.toMatchObject({code:'LM009'});
+    await db.query("INSERT INTO storage.objects VALUES ('lesson-materials-private',$1,jsonb_build_object('size',3))",[assignment.objectKey]);
+    const ready = await material('complete',{operationId});
+    expect(Date.parse(ready.submissionDeadlineAt)).toBe(Date.parse(submissionDeadlineAt));
+    expect(ready.deadlineAt).not.toEqual(ready.submissionDeadlineAt);
+    expect(await material('list',{},s.learner,s.learnerSession)).toEqual({items:[ready]});
+
+    const call = async (action: string, body: object) => (await db.query<{data:{id:string;objectKey:string;submittedAt:string}}>(
+      'SELECT tnm_private.homework_submission_command($1,$2,$3,$4,$5,$6) AS data',
+      [s.learner,s.learnerSession,s.first,assignment.id,action,JSON.stringify(body)])).rows[0].data;
+    const submission = {operationId:randomUUID(),originalName:'Answer.txt',sizeBytes:3,sha256:'b'.repeat(64)};
+    const inFlight = {...submission,operationId:randomUUID()};
+    for (const input of [submission,inFlight]) {
+      const intent = await call('intent',input);
+      await db.query("INSERT INTO storage.objects VALUES ('lesson-materials-private',$1,jsonb_build_object('size',3))",[intent.objectKey]);
+    }
+    const receipt = await call('complete',{operationId:submission.operationId});
+    expect(Date.parse(receipt.submittedAt)).toBeLessThan(Date.parse(submissionDeadlineAt));
+    await db.query('UPDATE tnm_private.lesson_material_uploads SET submission_deadline_at=clock_timestamp() WHERE id=$1',[assignment.id]);
+    await expect(call('intent',{...submission,operationId:randomUUID()})).rejects.toMatchObject({code:'LM010'});
+    await expect(call('complete',{operationId:inFlight.operationId})).rejects.toMatchObject({code:'LM010'});
+    expect(await call('complete',{operationId:submission.operationId})).toEqual(receipt);
+    expect((await db.query('SELECT count(*)::int AS count FROM public.homework_submissions WHERE assignment_id=$1',[assignment.id])).rows)
+      .toEqual([{count:1}]);
   });
 });

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-29T05:57:19.076Z",
+  "generatedAt": "2026-11-29T23:08:20.221Z",
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
     "controllers": 59,
-    "endpoints": 230,
+    "endpoints": 233,
     "excludedKyc": 9,
     "metadataOnly": 14,
-    "migrations": 62
+    "migrations": 65
   },
   "reconciliation": {
     "metadataOnly": [
@@ -25205,18 +25205,6 @@
         {
           "handler": "LessonMaterialsService.upload",
           "file": "apps/api/src/lessons/lesson-materials.service.ts"
-        },
-        {
-          "handler": "LessonMaterialsService.objectUrl",
-          "file": "apps/api/src/lessons/lesson-materials.service.ts"
-        },
-        {
-          "handler": "LessonMaterialsService.readVerified",
-          "file": "apps/api/src/lessons/lesson-materials.service.ts"
-        },
-        {
-          "handler": "LessonMaterialsService.unavailable",
-          "file": "apps/api/src/lessons/lesson-materials.service.ts"
         }
       ],
       "dto": [
@@ -25371,6 +25359,614 @@
         "coverage": "Candidate files, not proof of execution or individual endpoint coverage"
       },
       "openapi": "LessonMaterialsController_upload",
+      "status": "BLOCKED",
+      "blockers": [
+        "Runtime DB and HTTP evidence not yet established"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "NOT_VERIFIED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/lessons/{lessonId}/materials/{assignmentId}/submissions",
+      "module": "lessons",
+      "controller": "LessonMaterialsController",
+      "handler": "listHomework",
+      "source": "apps/api/src/lessons/lesson-materials.controller.ts",
+      "services": [
+        {
+          "handler": "LessonMaterialsService.listHomework",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        }
+      ],
+      "dto": [
+        {
+          "name": "actor",
+          "type": "AuthPrincipal",
+          "decorators": [
+            {
+              "name": "CurrentUser",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "lessonId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "lessonId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignmentId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "assignmentId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "query",
+          "type": "ListHomeworkSubmissionsDto",
+          "decorators": [
+            {
+              "name": "Query",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor"
+        ],
+        "guards": [],
+        "global": "AuthModule global JWT/session/Roles/CSRF/Throttle; endpoint runtime verification pending",
+        "ownership": "Service/query/SQL manual review required; not established by decorator"
+      },
+      "db": {
+        "tables": [],
+        "functions": [],
+        "rlsGrants": "Live metadata and restricted-role execution required"
+      },
+      "businessRule": "1.10 / 2.3",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkSubmissionPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": false,
+        "review": "Static hints only; representative-data query count/plan pending"
+      },
+      "security": {
+        "review": "Not established by schema presence; auth/IDOR/CSRF evidence required"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/lessons/lesson-materials.spec.ts"
+        ],
+        "coverage": "Candidate files, not proof of execution or individual endpoint coverage"
+      },
+      "openapi": "LessonMaterialsController_listHomework",
+      "status": "BLOCKED",
+      "blockers": [
+        "Runtime DB and HTTP evidence not yet established"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "NOT_VERIFIED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/api/lessons/{lessonId}/materials/{assignmentId}/submissions",
+      "module": "lessons",
+      "controller": "LessonMaterialsController",
+      "handler": "submitHomework",
+      "source": "apps/api/src/lessons/lesson-materials.controller.ts",
+      "services": [
+        {
+          "handler": "LessonMaterialsService.submitHomework",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        }
+      ],
+      "dto": [
+        {
+          "name": "actor",
+          "type": "AuthPrincipal",
+          "decorators": [
+            {
+              "name": "CurrentUser",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "lessonId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "lessonId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignmentId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "assignmentId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "input",
+          "type": "UploadHomeworkSubmissionDto",
+          "decorators": [
+            {
+              "name": "Body",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "file",
+          "type": "{ buffer: Buffer } | undefined",
+          "decorators": [
+            {
+              "name": "UploadedFile",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_query",
+          "type": "NoQueryDto",
+          "decorators": [
+            {
+              "name": "Query",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "roles": [
+          "learner"
+        ],
+        "guards": [],
+        "global": "AuthModule global JWT/session/Roles/CSRF/Throttle; endpoint runtime verification pending",
+        "ownership": "Service/query/SQL manual review required; not established by decorator"
+      },
+      "db": {
+        "tables": [],
+        "functions": [],
+        "rlsGrants": "Live metadata and restricted-role execution required"
+      },
+      "businessRule": "1.10 / 2.3",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadHomeworkSubmissionDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "201": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkSubmission"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": false,
+        "review": "Static hints only; representative-data query count/plan pending"
+      },
+      "security": {
+        "review": "Not established by schema presence; auth/IDOR/CSRF evidence required"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/lessons/lesson-materials.spec.ts"
+        ],
+        "coverage": "Candidate files, not proof of execution or individual endpoint coverage"
+      },
+      "openapi": "LessonMaterialsController_submitHomework",
+      "status": "BLOCKED",
+      "blockers": [
+        "Runtime DB and HTTP evidence not yet established"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "NOT_VERIFIED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}/download",
+      "module": "lessons",
+      "controller": "LessonMaterialsController",
+      "handler": "downloadHomework",
+      "source": "apps/api/src/lessons/lesson-materials.controller.ts",
+      "services": [
+        {
+          "handler": "LessonMaterialsService.download",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        },
+        {
+          "handler": "LessonMaterialsService.readVerified",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        },
+        {
+          "handler": "LessonMaterialsService.unavailable",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        },
+        {
+          "handler": "LessonMaterialsService.objectUrl",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        }
+      ],
+      "dto": [
+        {
+          "name": "actor",
+          "type": "AuthPrincipal",
+          "decorators": [
+            {
+              "name": "CurrentUser",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "lessonId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "lessonId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignmentId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "assignmentId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "submissionId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "submissionId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "_query",
+          "type": "NoQueryDto",
+          "decorators": [
+            {
+              "name": "Query",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "roles": [
+          "learner",
+          "tutor"
+        ],
+        "guards": [],
+        "global": "AuthModule global JWT/session/Roles/CSRF/Throttle; endpoint runtime verification pending",
+        "ownership": "Service/query/SQL manual review required; not established by decorator"
+      },
+      "db": {
+        "tables": [],
+        "functions": [],
+        "rlsGrants": "Live metadata and restricted-role execution required"
+      },
+      "businessRule": "1.10 / 2.3",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "submissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Private file attachment for an authorized class participant",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": false,
+        "review": "Static hints only; representative-data query count/plan pending"
+      },
+      "security": {
+        "review": "Not established by schema presence; auth/IDOR/CSRF evidence required"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/lessons/lesson-materials.spec.ts"
+        ],
+        "coverage": "Candidate files, not proof of execution or individual endpoint coverage"
+      },
+      "openapi": "LessonMaterialsController_downloadHomework",
       "status": "BLOCKED",
       "blockers": [
         "Runtime DB and HTTP evidence not yet established"
@@ -26773,6 +27369,8 @@
       "tests": {
         "candidates": [
           "apps/api/src/auth/supabase-auth.guard.spec.ts",
+          "apps/api/src/lessons/completion.service.spec.ts",
+          "apps/api/src/lessons/tutor-evaluation.service.spec.ts",
           "apps/api/src/payments/payment-validation.spec.ts",
           "apps/api/src/payments/payments-summary.spec.ts",
           "apps/api/src/payments/payout-remainder.http.spec.ts",
@@ -27037,6 +27635,8 @@
       "tests": {
         "candidates": [
           "apps/api/src/auth/supabase-auth.guard.spec.ts",
+          "apps/api/src/lessons/completion.service.spec.ts",
+          "apps/api/src/lessons/tutor-evaluation.service.spec.ts",
           "apps/api/src/payments/payment-validation.spec.ts",
           "apps/api/src/payments/payments-summary.spec.ts",
           "apps/api/src/payments/payos-provider.spec.ts",
@@ -27473,6 +28073,8 @@
       "tests": {
         "candidates": [
           "apps/api/src/auth/supabase-auth.guard.spec.ts",
+          "apps/api/src/lessons/completion.service.spec.ts",
+          "apps/api/src/lessons/tutor-evaluation.service.spec.ts",
           "apps/api/src/payments/payment-validation.spec.ts",
           "apps/api/src/payments/payments-summary.spec.ts",
           "apps/api/src/payments/payout-remainder.http.spec.ts",
@@ -27703,6 +28305,8 @@
       "tests": {
         "candidates": [
           "apps/api/src/auth/supabase-auth.guard.spec.ts",
+          "apps/api/src/lessons/completion.service.spec.ts",
+          "apps/api/src/lessons/tutor-evaluation.service.spec.ts",
           "apps/api/src/payments/payment-validation.spec.ts",
           "apps/api/src/payments/payments-summary.spec.ts",
           "apps/api/src/payments/payos-provider.spec.ts",
@@ -40358,6 +40962,24 @@
       "file": "apps/api/src/payments/payos-topup.service.ts",
       "calls": [],
       "kind": "BACKGROUND_REVIEW_REQUIRED"
+    },
+    {
+      "handler": "AbsenceNoticesService.onModuleInit",
+      "file": "apps/api/src/lessons/absence-notices.service.ts",
+      "calls": [],
+      "kind": "BACKGROUND_REVIEW_REQUIRED"
+    },
+    {
+      "handler": "AttendanceCaptureService.onModuleInit",
+      "file": "apps/api/src/lessons/attendance-capture.service.ts",
+      "calls": [],
+      "kind": "BACKGROUND_REVIEW_REQUIRED"
+    },
+    {
+      "handler": "CompletionService.onModuleInit",
+      "file": "apps/api/src/lessons/completion.service.ts",
+      "calls": [],
+      "kind": "BACKGROUND_REVIEW_REQUIRED"
     }
   ],
   "migrations": [
@@ -41842,6 +42464,68 @@
         "tnm_private.payos_assert_owner",
         "tnm_private.payos_topup_lookup_due",
         "tnm_private.payos_topup_lookup_observe"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261129136000",
+      "file": "supabase/migrations/20261129136000_auth_v5_same_uid_identity_reuse.sql",
+      "sha256": "7d8107b6cc9bc4661c0180ba21fb1d33260aec71f95d8d9f10bcf51ea4ce2607",
+      "functions": [
+        "tnm_private.auth_v5_reused_identity_document",
+        "tnm_private.auth_v5_reuse_sibling_identity",
+        "tnm_private.auth_v5_class_identity_fingerprints",
+        "tnm_private.new_class_identity_failure",
+        "tnm_private.auth_v5_invalidate_reused_identity"
+      ],
+      "dependencies": [
+        "tnm_private.auth_v5_reused_identity",
+        "public.users",
+        "public.user_identity_documents",
+        "tnm_private.auth_v5_reused_identity_document",
+        "public.validate_user_profile_identity_v3",
+        "tnm_private.auth_v5_reuse_sibling_identity",
+        "public.audit_logs",
+        "tnm_private.auth_v5_activate_role",
+        "tnm_private.class_party_onboarding_prerequisites",
+        "tnm_private.auth_v5_class_identity_fingerprints",
+        "tnm_private.new_class_identity_failure",
+        "tnm_private.auth_v5_invalidate_reused_identity"
+      ],
+      "kycSpecific": true
+    },
+    {
+      "version": "20261130090000",
+      "file": "supabase/migrations/20261130090000_learner_homework_submissions.sql",
+      "sha256": "1934f4a31339262a2029abe70c6a5d71fae3302fe36faa113b8bd6429d0b9d62",
+      "functions": [
+        "tnm_private.homework_submission_command"
+      ],
+      "dependencies": [
+        "public.lesson_materials",
+        "public.homework_submissions",
+        "tnm_private.homework_upload_intents",
+        "public.users",
+        "tnm_private.homework_submission_command",
+        "tnm_private.request_tuition_lock",
+        "tnm_private.auth_v5_session_access_scope",
+        "tnm_private.auth_v5_session_lookup"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261130091000",
+      "file": "supabase/migrations/20261130091000_homework_assignment_deadline.sql",
+      "sha256": "3d1d255c9a6a4f757960e93b4263ea3c04d09d64f5e6f12acc29ef29b251ed54",
+      "functions": [
+        "tnm_private.lesson_material_metadata"
+      ],
+      "dependencies": [
+        "tnm_private.lesson_material_metadata",
+        "tnm_private.lesson_material_command",
+        "tnm_private.lesson_material_uploads",
+        "tnm_private.homework_submission_command",
+        "public.homework_submissions"
       ],
       "kycSpecific": false
     }

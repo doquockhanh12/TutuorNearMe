@@ -1,17 +1,24 @@
 import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { IsIn, IsString, IsUUID, Length } from 'class-validator';
+import { PickType } from '@nestjs/swagger';
+import { IsIn, IsISO8601, IsString, IsUUID, Length, Matches, ValidateIf } from 'class-validator';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
-import { CurrentUser, NoQueryDto } from '../common/read-api.js';
+import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
 import { LESSON_MATERIAL_KINDS, LESSON_MATERIAL_MAX_BYTES, LessonMaterialsService } from './lesson-materials.service.js';
 
 export class UploadLessonMaterialDto {
   @IsUUID('4') operationId!: string;
   @IsIn([...LESSON_MATERIAL_KINDS]) kind!: typeof LESSON_MATERIAL_KINDS[number];
   @IsString() @Length(1, 255) originalName!: string;
+  @ValidateIf((_dto, value: unknown) => value !== undefined)
+  @IsISO8601({ strict: true }) @Matches(/T.*(?:Z|[+-]\d{2}:\d{2})$/u)
+  submissionDeadlineAt?: string;
 }
+
+export class UploadHomeworkSubmissionDto extends PickType(UploadLessonMaterialDto, ['operationId', 'originalName'] as const) {}
+export class ListHomeworkSubmissionsDto extends PickType(PageQueryDto, ['page', 'limit'] as const) {}
 
 @Controller('lessons/:lessonId/materials')
 @Roles('learner', 'tutor')
@@ -20,7 +27,7 @@ export class LessonMaterialsController {
 
   @Post() @Roles('tutor') @Header('Cache-Control', 'private, no-store')
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 3, files: 1, parts: 5 } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 4, files: 1, parts: 6 } }))
   upload(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
     @Body() input: UploadLessonMaterialDto, @UploadedFile() file: { buffer: Buffer } | undefined,
     @Query() _query: NoQueryDto) {
@@ -37,6 +44,31 @@ export class LessonMaterialsController {
   async download(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
     @Param('materialId', ParseUUIDPipe) materialId: string, @Query() _query: NoQueryDto) {
     const file = await this.materials.download(actor, lessonId, materialId);
+    return new StreamableFile(file.bytes, { type: 'application/octet-stream', disposition: file.disposition, length: file.bytes.length });
+  }
+
+  @Post(':assignmentId/submissions') @Roles('learner') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 2, files: 1, parts: 4 } }))
+  submitHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Body() input: UploadHomeworkSubmissionDto,
+    @UploadedFile() file: { buffer: Buffer } | undefined, @Query() _query: NoQueryDto) {
+    return this.materials.submitHomework(actor, lessonId, assignmentId, input, file?.buffer);
+  }
+
+  @Get(':assignmentId/submissions') @Header('Cache-Control', 'private, no-store')
+  listHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Query() query: ListHomeworkSubmissionsDto) {
+    return this.materials.listHomework(actor, lessonId, assignmentId, query.page, query.limit);
+  }
+
+  @Get(':assignmentId/submissions/:submissionId/download')
+  @Header('Cache-Control', 'private, no-store') @Header('X-Content-Type-Options', 'nosniff')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  async downloadHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Param('submissionId', ParseUUIDPipe) submissionId: string,
+    @Query() _query: NoQueryDto) {
+    const file = await this.materials.download(actor, lessonId, submissionId, assignmentId);
     return new StreamableFile(file.bytes, { type: 'application/octet-stream', disposition: file.disposition, length: file.bytes.length });
   }
 }

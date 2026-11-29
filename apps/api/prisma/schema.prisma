@@ -1183,6 +1183,7 @@ model homework_submissions {
   id                                                         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   lesson_id                                                  String       @db.Uuid
   learner_id                                                 String       @db.Uuid
+  assignment_id                                              String?      @db.Uuid
   storage_key                                                String
   original_name                                              String
   mime_type                                                  String       @db.VarChar(120)
@@ -1190,10 +1191,12 @@ model homework_submissions {
   sha256                                                     String?      @db.Char(64)
   submitted_at                                               DateTime     @default(now()) @db.Timestamptz(6)
   users                                                      public_users @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
+  assignment                                                 lesson_materials? @relation(fields: [assignment_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   lessons_homework_submissions_lesson_id_learner_idTolessons lessons      @relation("homework_submissions_lesson_id_learner_idTolessons", fields: [lesson_id, learner_id], references: [id, learner_id], onUpdate: NoAction, map: "homework_submissions_learner_matches_lesson_fk")
   lessons_homework_submissions_lesson_idTolessons            lessons      @relation("homework_submissions_lesson_idTolessons", fields: [lesson_id], references: [id], onUpdate: NoAction)
 
   @@index([lesson_id, submitted_at], map: "homework_submissions_lesson_idx")
+  @@index([assignment_id, submitted_at(sort: Desc), id(sort: Desc)], map: "homework_submissions_assignment_idx")
   @@schema("public")
 }
 
@@ -1364,6 +1367,7 @@ model lesson_materials {
   created_at    DateTime     @default(now()) @db.Timestamptz(6)
   lessons       lessons      @relation(fields: [lesson_id], references: [id], onUpdate: NoAction)
   users         public_users @relation(fields: [uploaded_by], references: [id], onUpdate: NoAction)
+  submissions   homework_submissions[]
 
   @@index([lesson_id, created_at], map: "lesson_materials_lesson_idx")
   @@schema("public")

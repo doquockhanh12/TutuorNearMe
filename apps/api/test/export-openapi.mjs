@@ -15,6 +15,9 @@ const outputArgument=process.argv.find(arg=>arg.startsWith('--output='))?.slice(
 const updateArchitecture=process.argv.includes('--update-architecture');
 const checkClassLifecycle=updateArchitecture||process.argv.includes('--check-class-lifecycle');
 const architectureRoutes=new Set([
+  '/api/lessons/{lessonId}/materials',
+  '/api/lessons/{lessonId}/materials/{assignmentId}/submissions',
+  '/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}/download',
   '/api/auth/login','/api/auth/refresh','/api/auth/me','/api/auth/onboarding/activate','/api/auth/realtime','/api/payments/intents',
   '/api/payments/{id}','/api/payments/{id}/process','/api/payments/webhooks/payos',
   '/api/post-settlement-support/{id}','/api/admin/post-settlement-support/{id}',
@@ -38,7 +41,8 @@ const classLifecycleOperations=new Set([
   'AdminEducationContentController_list','AdminEducationContentController_update',
   'AbsenceNoticesController_list','AbsenceNoticesController_report','AbsenceNoticesController_respond','AbsenceNoticesController_withdraw',
   'ClassAbsenceAdjudicationController_decide','LessonMaterialsController_list','LessonMaterialsController_upload',
-  'LessonMaterialsController_download',
+  'LessonMaterialsController_download','LessonMaterialsController_submitHomework',
+  'LessonMaterialsController_listHomework','LessonMaterialsController_downloadHomework',
   'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
   'AppealsController_create','AppealsController_eligibleIssues','AppealsController_acceptDecision','CompletionController_attendanceIntent',
   'PostSettlementSupportController_create','PostSettlementSupportController_list','PostSettlementSupportController_detail',

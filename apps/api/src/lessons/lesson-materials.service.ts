@@ -10,19 +10,21 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export const LESSON_MATERIAL_MAX_BYTES = 6 * 1024 * 1024;
 export const LESSON_MATERIAL_KINDS = ['lesson_material', 'homework', 'reference'] as const;
 type MaterialKind = typeof LESSON_MATERIAL_KINDS[number];
-type MaterialUpload = { operationId: string; kind: MaterialKind; originalName: string };
+type MaterialUpload = { operationId: string; kind: MaterialKind; originalName: string; submissionDeadlineAt?: string };
 type MaterialMetadata = { id: string; kind: MaterialKind; originalName: string; sizeBytes: number;
-  readyAt: string | null; deadlineAt: string | null; onTime: boolean | null };
+  readyAt: string | null; deadlineAt: string | null; onTime: boolean | null; submissionDeadlineAt: string | null };
 type ObjectReference = { id: string; objectKey: string; sizeBytes: number; sha256: string; originalName: string };
 type UploadIntent = Pick<ObjectReference, 'id' | 'objectKey'> & { readyAt?: string | null };
+type HomeworkUpload = Pick<MaterialUpload, 'operationId' | 'originalName'>;
+type HomeworkSubmission = { id: string; originalName: string; sizeBytes: number; submittedAt: string };
 
 function digest(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
 function safeMetadata(row: MaterialMetadata): MaterialMetadata {
-  const { id, kind, originalName, sizeBytes, readyAt, deadlineAt, onTime } = row;
-  return { id, kind, originalName, sizeBytes, readyAt, deadlineAt, onTime };
+  const { id, kind, originalName, sizeBytes, readyAt, deadlineAt, onTime, submissionDeadlineAt } = row;
+  return { id, kind, originalName, sizeBytes, readyAt, deadlineAt, onTime, submissionDeadlineAt };
 }
 
 export function materialAttachment(name: string) {
@@ -44,19 +46,29 @@ export class LessonMaterialsService extends PrivateUploadStorage {
     return new ServiceUnavailableException({ code: 'LESSON_MATERIAL_STORAGE_UNAVAILABLE', message: 'Private lesson material storage is temporarily unavailable' });
   }
 
-  private async command<T>(actor: AuthPrincipal, lessonId: string, action: 'intent' | 'complete' | 'list' | 'download', body: object) {
+  private async command<T>(actor: AuthPrincipal, lessonId: string, action: 'intent' | 'complete' | 'list' | 'download', body: object, assignmentId?: string) {
     try {
       return await this.prisma.$transaction(async tx => {
         await assertScopedSession(tx, actor.userId);
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id', ${actor.userId}, true)`;
-        const [row] = await tx.$queryRaw<Array<{ data: T | null }>>`
+        const [row] = assignmentId
+          ? await tx.$queryRaw<Array<{ data: T | null }>>`
+          SELECT tnm_private.homework_submission_command(${actor.userId}::uuid,${actor.sessionId}::uuid,${lessonId}::uuid,
+            ${assignmentId}::uuid,${action},${JSON.stringify(body)}::jsonb) AS data`
+          : await tx.$queryRaw<Array<{ data: T | null }>>`
           SELECT tnm_private.lesson_material_command(${actor.userId}::uuid,${actor.sessionId}::uuid,${lessonId}::uuid,${action},${JSON.stringify(body)}::jsonb) AS data`;
         if (!row?.data) throw new NotFoundException('Lesson material not found');
         return row.data;
       }, { maxWait: 5000, timeout: 15000 });
     } catch (error) {
       const code = databaseErrorCode(error);
-      if (code === 'LM001' || code === 'TF001' || code === '22023') throw new BadRequestException('Invalid lesson material');
+      if (code === 'LM011') throw new BadRequestException({
+        code: 'HOMEWORK_DEADLINE_REQUIRED', message: 'Homework requires a future submissionDeadlineAt',
+      });
+      if (code === 'LM010') throw new ConflictException({
+        code: 'HOMEWORK_SUBMISSION_CLOSED', message: 'The homework submission deadline has passed',
+      });
+      if (code && ['LM001','TF001','22023','22007','22008'].includes(code)) throw new BadRequestException('Invalid lesson material');
       if (code === 'LM002' || code === 'TF002' || code === '42501') throw new ForbiddenException('Lesson material access denied');
       if (code === 'LM004' || code === 'TF003') throw new NotFoundException('Lesson material not found');
       if (code && ['LM009', 'TF004', '23505', '40001', '40P01'].includes(code)) {
@@ -88,6 +100,21 @@ export class LessonMaterialsService extends PrivateUploadStorage {
   }
 
   async upload(actor: AuthPrincipal, lessonId: string, input: MaterialUpload, file: Buffer | undefined) {
+    return safeMetadata(await this.saveFile<MaterialMetadata>(actor, lessonId, input, file));
+  }
+
+  submitHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, input: HomeworkUpload, file: Buffer | undefined) {
+    return this.saveFile<HomeworkSubmission>(actor, lessonId, input, file, assignmentId);
+  }
+
+  async listHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, page: number, limit: number) {
+    const { items } = await this.command<{ items: HomeworkSubmission[] }>(actor, lessonId, 'list',
+      { limit: limit + 1, offset: (page - 1) * limit }, assignmentId);
+    return { items: items.slice(0, limit), page, limit, hasMore: items.length > limit };
+  }
+
+  private async saveFile<T>(actor: AuthPrincipal, lessonId: string, input: MaterialUpload | HomeworkUpload,
+    file: Buffer | undefined, assignmentId?: string) {
     if (!Buffer.isBuffer(file) || file.length < 1 || file.length > LESSON_MATERIAL_MAX_BYTES) {
       throw new BadRequestException('A nonempty file of at most 6 MiB is required');
     }
@@ -95,8 +122,8 @@ export class LessonMaterialsService extends PrivateUploadStorage {
     if (!originalName || /[\u0000-\u001f\u007f/\\]/u.test(originalName)) throw new BadRequestException('Invalid lesson material filename');
     const sizeBytes = file.length;
     const sha256 = digest(file);
-    const { operationId, kind } = input;
-    const intent = await this.command<UploadIntent>(actor, lessonId, 'intent', { operationId, kind, originalName, sizeBytes, sha256 });
+    const { operationId } = input;
+    const intent = await this.command<UploadIntent>(actor, lessonId, 'intent', { ...input, originalName, sizeBytes, sha256 }, assignmentId);
     if (!intent.readyAt) {
       await this.boundedFileWork(async () => {
         await this.assertPrivateBucket();
@@ -112,15 +139,15 @@ export class LessonMaterialsService extends PrivateUploadStorage {
         await this.readVerified(intent.objectKey, sizeBytes, sha256);
       });
     }
-    return safeMetadata(await this.command<MaterialMetadata>(actor, lessonId, 'complete', { operationId }));
+    return this.command<T>(actor, lessonId, 'complete', { operationId }, assignmentId);
   }
 
-  async download(actor: AuthPrincipal, lessonId: string, materialId: string) {
-    const reference = await this.command<ObjectReference>(actor, lessonId, 'download', { materialId });
+  async download(actor: AuthPrincipal, lessonId: string, materialId: string, assignmentId?: string) {
+    const reference = await this.command<ObjectReference>(actor, lessonId, 'download', { materialId }, assignmentId);
     return this.boundedFileWork(async () => {
       await this.assertPrivateBucket();
       const bytes = await this.readVerified(reference.objectKey, reference.sizeBytes, reference.sha256);
-      const current = await this.command<ObjectReference>(actor, lessonId, 'download', { materialId });
+      const current = await this.command<ObjectReference>(actor, lessonId, 'download', { materialId }, assignmentId);
       if (current.id !== reference.id || current.objectKey !== reference.objectKey || current.sha256 !== reference.sha256
         || current.sizeBytes !== reference.sizeBytes) throw this.unavailable();
       return { bytes, disposition: materialAttachment(current.originalName) };

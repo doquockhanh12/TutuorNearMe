@@ -341,8 +341,13 @@ async function preparation(ctx) {
     ['homework', 'class-qa-homework.csv', 'item,exercise\n1,Đối chiếu hai nguồn dữ liệu\n'],
   ]) {
     if (!state.materials?.[kind]) {
-      const item = await call('POST', path, tutor,
-        fileForm(content, originalName, 'text/plain', { kind, originalName, operationId: operation('material-' + kind) }), 201);
+      const fields = { kind, originalName, operationId: operation('material-' + kind) };
+      if (kind === 'homework') {
+        state.homeworkSubmissionDeadline ??= state.sessions[1].startsAt;
+        save();
+        fields.submissionDeadlineAt = state.homeworkSubmissionDeadline;
+      }
+      const item = await call('POST', path, tutor, fileForm(content, originalName, 'text/plain', fields), 201);
       assert.ok(item.id);
       (state.materials ??= {})[kind] = item.id;
       save();

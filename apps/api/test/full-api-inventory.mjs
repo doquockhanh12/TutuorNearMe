@@ -13,12 +13,14 @@ const output=resolve(root,'docs/api/full-api-conformance.json');
 const outputArgument=process.argv.find(arg=>arg.startsWith('--output='))?.slice('--output='.length);
 const architectureOnly=process.argv.includes('--architecture-only');
 const previous=architectureOnly?JSON.parse(read(output)):null;
-const architectureDirs=['auth','payments','post-settlement-support'];
+const architectureDirs=['auth','lessons','payments','post-settlement-support'];
 const architectureOperations=new Set([
  'AuthController_getMe','AuthController_login','AuthController_refresh','AuthOnboardingController_activate','AuthRealtimeController_stream',
  'PaymentsController_create','PaymentsController_list','PaymentsController_detail','PaymentsController_process','PaymentsController_payosWebhook',
  'PostSettlementSupportController_detail','AdminPostSettlementSupportController_detail',
  'AdminPostSettlementSupportController_proposeLegal','AdminPostSettlementSupportController_reviewLegal',
+ 'LessonMaterialsController_submitHomework','LessonMaterialsController_listHomework','LessonMaterialsController_downloadHomework',
+ 'LessonMaterialsController_list','LessonMaterialsController_upload',
 ]);
 const codeDirs=architectureOnly?architectureDirs.map(dir=>resolve(root,'apps/api/src',dir)):[resolve(root,'apps/api/src')];
 const source=codeDirs.flatMap(dir=>files(dir,n=>n.endsWith('.ts')&&!n.endsWith('.spec.ts')));
@@ -87,7 +89,7 @@ for(const {node,file,methods}of controllers){const dec=decorators(node),prefix=d
  }
 }
 endpoints.sort((a,b)=>a.route.localeCompare(b.route)||a.method.localeCompare(b.method));
-const migrations=files(resolve(root,'supabase/migrations'),n=>n.endsWith('.sql')&&(!architectureOnly||/^202611291(?:33000|34000|35000)_/.test(n))).sort().map(file=>({version:file.split(/[\\/]/).at(-1).split('_')[0],file:rel(file),sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
+const migrations=files(resolve(root,'supabase/migrations'),n=>n.endsWith('.sql')&&(!architectureOnly||/^(?:202611291(?:33000|34000|35000|36000)|2026113009(?:00|10)00)_/.test(n))).sort().map(file=>({version:file.split(/[\\/]/).at(-1).split('_')[0],file:rel(file),sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
  functions:[...read(file).matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w.]+)\s*\(/gi)].map(m=>m[1]),
  dependencies:[...new Set([...read(file).matchAll(/\b(?:tnm_private|public)\.[a-z_][a-z_0-9]*\s*\(/g)].map(m=>m[0].replace(/\s*\($/,'')))],
  kycSpecific:/identity|idv01/.test(file.split(/[\\/]/).at(-1))}));
