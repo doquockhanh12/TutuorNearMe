@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-29T23:53:51.508Z",
+  "generatedAt": "2026-11-30T03:43:30.824Z",
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
     "controllers": 59,
     "endpoints": 234,
     "excludedKyc": 9,
     "metadataOnly": 14,
-    "migrations": 66
+    "migrations": 67
   },
   "reconciliation": {
     "metadataOnly": [
@@ -41191,6 +41191,12 @@
       "file": "apps/api/src/lessons/completion.service.ts",
       "calls": [],
       "kind": "BACKGROUND_REVIEW_REQUIRED"
+    },
+    {
+      "handler": "LessonMaterialsService.onModuleInit",
+      "file": "apps/api/src/lessons/lesson-materials.service.ts",
+      "calls": [],
+      "kind": "BACKGROUND_REVIEW_REQUIRED"
     }
   ],
   "migrations": [
@@ -42760,6 +42766,20 @@
         "tnm_private.auth_v5_session_access_scope",
         "tnm_private.auth_v5_session_lookup",
         "tnm_private.homework_submission_command"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261130093000",
+      "file": "supabase/migrations/20261130093000_homework_storage_deadline_cleanup.sql",
+      "sha256": "8dbbde43d46f5f964c0eb0395972b9b897cb80d1f88cead5bfc5d8d00d1a761c",
+      "functions": [
+        "tnm_private.homework_late_upload_cleanup_claim"
+      ],
+      "dependencies": [
+        "tnm_private.homework_submission_command",
+        "public.homework_submissions",
+        "tnm_private.homework_late_upload_cleanup_claim"
       ],
       "kycSpecific": false
     }

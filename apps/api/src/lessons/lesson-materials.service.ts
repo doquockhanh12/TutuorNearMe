@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -14,9 +14,12 @@ type MaterialUpload = { operationId: string; kind: MaterialKind; originalName: s
 type MaterialMetadata = { id: string; kind: MaterialKind; originalName: string; sizeBytes: number;
   readyAt: string | null; deadlineAt: string | null; onTime: boolean | null; submissionDeadlineAt: string | null };
 type ObjectReference = { id: string; objectKey: string; sizeBytes: number; sha256: string; originalName: string };
-type UploadIntent = Pick<ObjectReference, 'id' | 'objectKey'> & { readyAt?: string | null };
+type UploadIntent = Pick<ObjectReference, 'id' | 'objectKey'> & {
+  readyAt?: string | null; storageObjectId?: string | null; storageVersion?: string | null;
+};
+type LateUpload = { rejected: 'deadline'; intentId: string };
 type HomeworkUpload = Pick<MaterialUpload, 'operationId' | 'originalName'>;
-type HomeworkSubmission = { id: string; originalName: string; sizeBytes: number; submittedAt: string };
+type HomeworkSubmission = { id: string; originalName: string; sizeBytes: number; submittedAt: string; readyAt: string };
 type HomeworkGrade = { score: number; feedback: string; gradedAt: string; revision: number };
 type HomeworkGradeInput = Pick<HomeworkGrade, 'score' | 'feedback'> & { operationId: string; expectedRevision: number };
 
@@ -39,9 +42,38 @@ export function materialAttachment(name: string) {
 }
 
 @Injectable()
-export class LessonMaterialsService extends PrivateUploadStorage {
+export class LessonMaterialsService extends PrivateUploadStorage implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(LessonMaterialsService.name);
+  private cleanupTimer?: ReturnType<typeof setInterval>;
+  private cleanupRun?: Promise<void>;
+
   constructor(config: ConfigService, private readonly prisma: PrismaService) {
     super(config, 'lesson-materials-private', 'DOCUMENT');
+  }
+
+  onModuleInit() {
+    if (this.config.get('HOMEWORK_STORAGE_SWEEP_ENABLED') === 'false') return;
+    this.cleanupTimer = setInterval(() => this.scheduleCleanup(), 60_000);
+    this.cleanupTimer.unref();
+  }
+
+  async onModuleDestroy() {
+    clearInterval(this.cleanupTimer);
+    await this.cleanupRun;
+  }
+
+  private scheduleCleanup(intentId?: string) {
+    this.cleanupRun ??= this.cleanupLateHomework(intentId)
+      .catch(() => this.logger.warn('Late homework cleanup will retry'))
+      .finally(() => { this.cleanupRun = undefined; });
+  }
+
+  private async cleanupLateHomework(intentId?: string) {
+    const items = await this.prisma.$queryRaw<Array<{ object_key: string }>>`
+      SELECT object_key FROM tnm_private.homework_late_upload_cleanup_claim(${intentId ?? null}::uuid)`;
+    const removed = await Promise.allSettled(items.map(({ object_key }) =>
+      this.boundedFileWork(() => this.deleteObjectAndVerify(object_key))));
+    if (removed.some(result => result.status === 'rejected')) throw this.unavailable();
   }
 
   protected override unavailable() {
@@ -51,26 +83,30 @@ export class LessonMaterialsService extends PrivateUploadStorage {
   private async command<T>(actor: AuthPrincipal, lessonId: string, action: 'intent' | 'complete' | 'list' | 'download' | 'grade',
     body: object, assignmentId?: string) {
     try {
-      return await this.prisma.$transaction(async tx => {
+      const result = await this.prisma.$transaction(async tx => {
         await assertScopedSession(tx, actor.userId);
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id', ${actor.userId}, true)`;
         const [row] = assignmentId
-          ? await tx.$queryRaw<Array<{ data: T | null }>>`
+          ? await tx.$queryRaw<Array<{ data: T | LateUpload | null }>>`
           SELECT tnm_private.homework_submission_command(${actor.userId}::uuid,${actor.sessionId}::uuid,${lessonId}::uuid,
-            ${assignmentId}::uuid,${action},${JSON.stringify(body)}::jsonb) AS data`
+            ${assignmentId}::uuid,${action},${JSON.stringify({ ...body, storageProtocol: 2 })}::jsonb) AS data`
           : await tx.$queryRaw<Array<{ data: T | null }>>`
           SELECT tnm_private.lesson_material_command(${actor.userId}::uuid,${actor.sessionId}::uuid,${lessonId}::uuid,${action},${JSON.stringify(body)}::jsonb) AS data`;
         if (!row?.data) throw new NotFoundException('Lesson material not found');
         return row.data;
       }, { maxWait: 5000, timeout: 15000 });
+      // Commit the rejection and its cleanup record before returning the HTTP error.
+      if (result && typeof result === 'object' && 'rejected' in result && result.rejected === 'deadline' && 'intentId' in result) {
+        this.scheduleCleanup(String(result.intentId));
+        throw this.homeworkClosed();
+      }
+      return result as T;
     } catch (error) {
       const code = databaseErrorCode(error);
       if (code === 'LM011') throw new BadRequestException({
         code: 'HOMEWORK_DEADLINE_REQUIRED', message: 'Homework requires a future submissionDeadlineAt',
       });
-      if (code === 'LM010') throw new ConflictException({
-        code: 'HOMEWORK_SUBMISSION_CLOSED', message: 'The homework submission deadline has passed',
-      });
+      if (code === 'LM010') throw this.homeworkClosed();
       if (code === 'LM012') throw new ConflictException({
         code: 'HOMEWORK_GRADE_CONFLICT', message: 'The grade changed or the operation was already used. Reload the submission before saving.',
       });
@@ -83,6 +119,10 @@ export class LessonMaterialsService extends PrivateUploadStorage {
       if (code && ['TF006', '42883', '42P01'].includes(code)) throw this.unavailable();
       throw error;
     }
+  }
+
+  private homeworkClosed() {
+    return new ConflictException({ code: 'HOMEWORK_SUBMISSION_CLOSED', message: 'The homework submission deadline has passed' });
   }
 
   private objectUrl(key: string) {
@@ -133,23 +173,34 @@ export class LessonMaterialsService extends PrivateUploadStorage {
     const sizeBytes = file.length;
     const sha256 = digest(file);
     const { operationId } = input;
-    const intent = await this.command<UploadIntent>(actor, lessonId, 'intent', { ...input, originalName, sizeBytes, sha256 }, assignmentId);
+    const payload = { ...input, originalName, sizeBytes, sha256 };
+    let intent = await this.command<UploadIntent>(actor, lessonId, 'intent', payload, assignmentId);
     if (!intent.readyAt) {
       await this.boundedFileWork(async () => {
         await this.assertPrivateBucket();
-        // An UNKNOWN or collision is recovered only by reading the immutable object and verifying every byte.
-        try {
-          const response = await this.request(this.objectUrl(intent.objectKey), {
-            method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-upsert': 'false' }, body: new Uint8Array(file),
-          });
-          await response.body?.cancel();
-        } catch (error) {
-          if (!(error instanceof ServiceUnavailableException)) throw error;
+        if (!intent.storageObjectId) {
+          let uploadOutcomeUnknown = true;
+          // A retry cannot overwrite a saved object. Look up the actual object after an uncertain response.
+          try {
+            const response = await this.request(this.objectUrl(intent.objectKey), {
+              method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-upsert': 'false' }, body: new Uint8Array(file),
+            });
+            uploadOutcomeUnknown = !response.ok;
+            await response.body?.cancel();
+          } catch (error) {
+            if (!(error instanceof ServiceUnavailableException)) throw error;
+          }
+          if (assignmentId) {
+            intent = await this.command<UploadIntent>(actor, lessonId, 'intent', { ...payload, uploadOutcomeUnknown }, assignmentId);
+            if (!intent.readyAt && !intent.storageObjectId) throw this.unavailable();
+          }
         }
-        await this.readVerified(intent.objectKey, sizeBytes, sha256);
+        if (!intent.readyAt) await this.readVerified(intent.objectKey, sizeBytes, sha256);
       });
     }
-    return this.command<T>(actor, lessonId, 'complete', { operationId }, assignmentId);
+    return this.command<T>(actor, lessonId, 'complete', assignmentId
+      ? { operationId, storageObjectId: intent.storageObjectId, storageVersion: intent.storageVersion }
+      : { operationId }, assignmentId);
   }
 
   async download(actor: AuthPrincipal, lessonId: string, materialId: string, assignmentId?: string) {

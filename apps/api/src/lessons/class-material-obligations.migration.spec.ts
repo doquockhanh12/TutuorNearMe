@@ -12,7 +12,8 @@ CREATE ROLE tnm_backend;
 CREATE SCHEMA tnm_private;
 CREATE SCHEMA storage;
 CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
-CREATE TABLE storage.objects(bucket_id text,name text,metadata jsonb);
+CREATE TABLE storage.objects(bucket_id text,name text,metadata jsonb,created_at timestamptz DEFAULT clock_timestamp(),
+  id uuid NOT NULL DEFAULT gen_random_uuid(),version text DEFAULT 'fixture-original');
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 CREATE TABLE public.users(id uuid PRIMARY KEY,role text,status text);
 CREATE TABLE public.tutoring_requests(id uuid PRIMARY KEY,status text);
@@ -49,6 +50,7 @@ describe('material eligibility before class closeout', () => {
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130090000_learner_homework_submissions.sql',import.meta.url),'utf8'));
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130091000_homework_assignment_deadline.sql',import.meta.url),'utf8'));
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130092000_homework_submission_grades.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130093000_homework_storage_deadline_cleanup.sql',import.meta.url),'utf8'));
   }, 60000);
   afterAll(async () => { await db?.close(); });
 
@@ -174,7 +176,8 @@ describe('material eligibility before class closeout', () => {
     await expect(call('complete',{ operationId:op.operationId })).rejects.toMatchObject({code:'LM009'});
     expect(await call('list',{ limit:21,offset:0 },s.tutorAccount,s.tutorSession)).toEqual({items:[]});
     await db.query("INSERT INTO storage.objects VALUES ('lesson-materials-private',$1,jsonb_build_object('size',15))",[intent.objectKey]);
-    const submitted = await call('complete',{ operationId:op.operationId });
+    const proof = await call('intent',op) as {storageObjectId?:string;storageVersion?:string};
+    const submitted = await call('complete',{ operationId:op.operationId,storageObjectId:proof.storageObjectId,storageVersion:proof.storageVersion });
     expect(submitted).toMatchObject({id:intent.id,originalName:'Answers.zip',sizeBytes:15,submittedAt:expect.any(String)});
     expect(submitted).not.toHaveProperty('objectKey');
     expect(await call('complete',{ operationId:op.operationId })).toEqual(submitted);
@@ -205,7 +208,7 @@ describe('material eligibility before class closeout', () => {
     expect(await call('complete',{operationId:op.operationId})).toEqual(submitted);
   });
 
-  it('exposes the Tutor deadline and locks a new or in-flight submission at the cutoff without changing an existing receipt', async () => {
+  it('uses Storage time at the cutoff, permits late verification and claims only late files for cleanup', async () => {
     const s = await fixture();
     const material = async (action: string, body: object, actor = s.tutorAccount, session = s.tutorSession) => {
       await db.query("SELECT set_config('tnm.actor_user_id',$1,false)",[actor]);
@@ -227,21 +230,47 @@ describe('material eligibility before class closeout', () => {
     expect(ready.deadlineAt).not.toEqual(ready.submissionDeadlineAt);
     expect(await material('list',{},s.learner,s.learnerSession)).toEqual({items:[ready]});
 
-    const call = async (action: string, body: object) => (await db.query<{data:{id:string;objectKey:string;submittedAt:string}}>(
+    const call = async (action: string, body: object) => (await db.query<{data:{id:string;objectKey:string;submittedAt:string;readyAt:string;
+      storageObjectId:string;storageVersion:string}}>(
       'SELECT tnm_private.homework_submission_command($1,$2,$3,$4,$5,$6) AS data',
-      [s.learner,s.learnerSession,s.first,assignment.id,action,JSON.stringify(body)])).rows[0].data;
+      [s.learner,s.learnerSession,s.first,assignment.id,action,JSON.stringify({...body,storageProtocol:2})])).rows[0].data;
     const submission = {operationId:randomUUID(),originalName:'Answer.txt',sizeBytes:3,sha256:'b'.repeat(64)};
     const inFlight = {...submission,operationId:randomUUID()};
-    for (const input of [submission,inFlight]) {
-      const intent = await call('intent',input);
-      await db.query("INSERT INTO storage.objects VALUES ('lesson-materials-private',$1,jsonb_build_object('size',3))",[intent.objectKey]);
-    }
-    const receipt = await call('complete',{operationId:submission.operationId});
-    expect(Date.parse(receipt.submittedAt)).toBeLessThan(Date.parse(submissionDeadlineAt));
-    await db.query('UPDATE tnm_private.lesson_material_uploads SET submission_deadline_at=clock_timestamp() WHERE id=$1',[assignment.id]);
+    const missing = {...submission,operationId:randomUUID()};
+    const timely = await call('intent',submission);
+    const late = await call('intent',inFlight);
+    await call('intent',missing);
+    // Synthetic object rows only in embedded PostgreSQL. The Staging check stores bytes through the real provider.
+    const cutoff = new Date(Date.now()-2000).toISOString();
+    const savedAt = new Date(Date.parse(cutoff)-1).toISOString();
+    await db.query('UPDATE tnm_private.lesson_material_uploads SET submission_deadline_at=$2 WHERE id=$1',[assignment.id,cutoff]);
+    await db.query(`INSERT INTO storage.objects VALUES
+      ('lesson-materials-private',$1,jsonb_build_object('size',3),$2),
+      ('lesson-materials-private',$3,jsonb_build_object('size',3),$4)`,[timely.objectKey,savedAt,late.objectKey,cutoff]);
+    const claim = (id: string | null) => db.query('SELECT object_key FROM tnm_private.homework_late_upload_cleanup_claim($1)',[id]);
+    expect((await claim(timely.id)).rows).toEqual([]);
+    expect(await call('complete',{operationId:inFlight.operationId})).toMatchObject({rejected:'deadline',intentId:late.id});
+    expect((await db.query(`SELECT rejected_at IS NOT NULL AS rejected,late_object_id IS NOT NULL AS bound
+      FROM tnm_private.homework_upload_intents WHERE id=$1`,[late.id])).rows).toEqual([{rejected:true,bound:true}]);
+    expect((await claim(null)).rows).toEqual([{object_key:late.objectKey}]);
+    expect((await claim(late.id)).rows).toEqual([]);
+    await db.query("UPDATE tnm_private.homework_upload_intents SET cleanup_retry_at=clock_timestamp() WHERE id=$1",[late.id]);
+    expect((await claim(late.id)).rows).toEqual([{object_key:late.objectKey}]);
+    // No accepted file may be deleted, even if a record happened to predate this deadline policy.
+    const proof = await call('intent',submission);
+    expect(proof).toMatchObject({id:timely.id,storageObjectId:expect.any(String)});
+    await expect(call('complete',{operationId:submission.operationId,storageObjectId:proof.storageObjectId,storageVersion:'replaced'}))
+      .rejects.toMatchObject({code:'LM009'});
+    const receipt = await call('complete',{operationId:submission.operationId,storageObjectId:proof.storageObjectId,storageVersion:proof.storageVersion});
+    expect(Date.parse(receipt.submittedAt)).toBe(Date.parse(savedAt));
+    expect(Date.parse(receipt.readyAt)).toBeGreaterThanOrEqual(Date.parse(cutoff));
     await expect(call('intent',{...submission,operationId:randomUUID()})).rejects.toMatchObject({code:'LM010'});
-    await expect(call('complete',{operationId:inFlight.operationId})).rejects.toMatchObject({code:'LM010'});
+    expect(await call('complete',{operationId:inFlight.operationId})).toMatchObject({rejected:'deadline',intentId:late.id});
+    await db.query('DELETE FROM storage.objects WHERE name=$1',[late.objectKey]); // Synthetic fixture only.
+    await expect(call('intent',inFlight)).rejects.toMatchObject({code:'LM010'});
+    await expect(call('complete',{operationId:missing.operationId})).rejects.toMatchObject({code:'LM010'});
     expect(await call('complete',{operationId:submission.operationId})).toEqual(receipt);
+    expect((await claim(timely.id)).rows).toEqual([]);
     expect((await db.query('SELECT count(*)::int AS count FROM public.homework_submissions WHERE assignment_id=$1',[assignment.id])).rows)
       .toEqual([{count:1}]);
   });

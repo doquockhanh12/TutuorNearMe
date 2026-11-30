@@ -90,7 +90,7 @@ for(const {node,file,methods}of controllers){const dec=decorators(node),prefix=d
  }
 }
 endpoints.sort((a,b)=>a.route.localeCompare(b.route)||a.method.localeCompare(b.method));
-const migrations=files(resolve(root,'supabase/migrations'),n=>n.endsWith('.sql')&&(!architectureOnly||/^(?:202611291(?:33000|34000|35000|36000)|2026113009(?:00|10|20)00)_/.test(n))).sort().map(file=>({version:file.split(/[\\/]/).at(-1).split('_')[0],file:rel(file),sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
+const migrations=files(resolve(root,'supabase/migrations'),n=>n.endsWith('.sql')&&(!architectureOnly||/^(?:202611291(?:33000|34000|35000|36000)|2026113009(?:00|10|20|30)00)_/.test(n))).sort().map(file=>({version:file.split(/[\\/]/).at(-1).split('_')[0],file:rel(file),sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
  functions:[...read(file).matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w.]+)\s*\(/gi)].map(m=>m[1]),
  dependencies:[...new Set([...read(file).matchAll(/\b(?:tnm_private|public)\.[a-z_][a-z_0-9]*\s*\(/g)].map(m=>m[0].replace(/\s*\($/,'')))],
  kycSpecific:/identity|idv01/.test(file.split(/[\\/]/).at(-1))}));

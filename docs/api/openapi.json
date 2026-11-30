@@ -42917,7 +42917,7 @@
             }
           },
           "409": {
-            "description": "HOMEWORK_SUBMISSION_CLOSED when the file is ready at or after its deadline, or the lesson is closed.",
+            "description": "HOMEWORK_SUBMISSION_CLOSED when Storage has not saved the file before its deadline. A closed lesson may also reject the submission.",
             "content": {
               "application/json": {
                 "schema": {
@@ -63253,14 +63253,21 @@
           },
           "submittedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Time when Supabase Storage committed the immutable submission object."
+          },
+          "readyAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time when the verified submission became available."
           }
         },
         "required": [
           "id",
           "originalName",
           "sizeBytes",
-          "submittedAt"
+          "submittedAt",
+          "readyAt"
         ],
         "additionalProperties": false
       },
@@ -63284,7 +63291,13 @@
                 },
                 "submittedAt": {
                   "type": "string",
-                  "format": "date-time"
+                  "format": "date-time",
+                  "description": "Time when Supabase Storage committed the immutable submission object."
+                },
+                "readyAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Time when the verified submission became available."
                 },
                 "grade": {
                   "type": "object",
@@ -63324,6 +63337,7 @@
                 "originalName",
                 "sizeBytes",
                 "submittedAt",
+                "readyAt",
                 "grade"
               ],
               "additionalProperties": false

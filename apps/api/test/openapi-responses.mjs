@@ -433,7 +433,9 @@ schemas.UploadLessonMaterialDto=object({operationId:uuid,kind:lessonMaterialKind
   submissionDeadlineAt:{...date,description:'Required for new homework only. Future timestamp including time zone.'}},
   ['operationId','kind','originalName','file']);
 schemas.UploadHomeworkSubmissionDto=object({operationId:uuid,originalName:{...string,minLength:1,maxLength:255},file:binaryFile});
-schemas.HomeworkSubmission=object({id:uuid,originalName:string,sizeBytes:integer,submittedAt:date});
+schemas.HomeworkSubmission=object({id:uuid,originalName:string,sizeBytes:integer,
+  submittedAt:{...date,description:'Time when Supabase Storage committed the immutable submission object.'},
+  readyAt:{...date,description:'Time when the verified submission became available.'}});
 const homeworkScore={type:'number',minimum:0,maximum:10,multipleOf:0.01};
 const homeworkFeedback={...string,minLength:1,maxLength:2000};
 schemas.HomeworkGrade=object({score:homeworkScore,feedback:homeworkFeedback,gradedAt:date,revision:{...integer,minimum:1}});
@@ -626,7 +628,7 @@ export function addResponseContracts(document) {
     const operation=item[method];if(!operation)continue;
     const operationId=operation.operationId.replace(/\[\d+\]$/,'');
     if(operationId==='LessonMaterialsController_submitHomework'){
-      operation.responses['409']={description:'HOMEWORK_SUBMISSION_CLOSED when the file is ready at or after its deadline, or the lesson is closed.',
+      operation.responses['409']={description:'HOMEWORK_SUBMISSION_CLOSED when Storage has not saved the file before its deadline. A closed lesson may also reject the submission.',
         content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     }
     const classLifecycleRequest=classLifecycleRequests.get(operationId);

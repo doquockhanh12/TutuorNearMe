@@ -103,6 +103,7 @@ async function launch(stage, port, buildPath) {
   const config = new ConfigService({
     ...env, PORT: String(port), ATTENDANCE_CLEANUP_ENABLED: 'false',
     PAYMENTS_SANDBOX_AUTOPROCESS: 'off', PAYMENTS_SANDBOX_CLASS_SETTLEMENT: 'off',
+    HOMEWORK_STORAGE_SWEEP_ENABLED: 'false',
   });
   config.skipProcessEnv = true;
   const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(ConfigService).useValue(config).compile();

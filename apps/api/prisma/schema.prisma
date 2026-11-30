@@ -1190,6 +1190,7 @@ model homework_submissions {
   size_bytes                                                 BigInt
   sha256                                                     String?      @db.Char(64)
   submitted_at                                               DateTime     @default(now()) @db.Timestamptz(6)
+  ready_at                                                   DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   users                                                      public_users @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
   assignment                                                 lesson_materials? @relation(fields: [assignment_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   lessons_homework_submissions_lesson_id_learner_idTolessons lessons      @relation("homework_submissions_lesson_id_learner_idTolessons", fields: [lesson_id, learner_id], references: [id, learner_id], onUpdate: NoAction, map: "homework_submissions_learner_matches_lesson_fk")
