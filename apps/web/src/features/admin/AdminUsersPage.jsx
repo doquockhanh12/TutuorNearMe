@@ -27,7 +27,8 @@ const USER_TABS = ['Tất cả', 'Học viên/Phụ huynh', 'Gia sư', 'Đang ho
 
 export default function AdminUsersPage() { return isApiMode() ? <AdminApiWorkspace kind="users" /> : <AdminUsersPageDemo />; }
 function AdminUsersPageDemo() {
-  const { users, toggleSuspendUser, setUserSuspension } = useAdminUsers();
+  const { users: domainUsers, toggleSuspendUser, setUserSuspension } = useAdminUsers();
+  const users = useMemo(() => domainUsers.filter(user => ['learner', 'tutor'].includes(user.role)), [domainUsers]);
 
   const [activeTab, setActiveTab] = useState('Tất cả');
   const [searchQuery, setSearchQuery] = useState('');
@@ -44,7 +45,7 @@ function AdminUsersPageDemo() {
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
       // Tab filter
-      if (activeTab === 'Học viên/Phụ huynh' && u.role !== 'learner' && u.role !== 'parent') return false;
+      if (activeTab === 'Học viên/Phụ huynh' && u.role !== 'learner') return false;
       if (activeTab === 'Gia sư' && u.role !== 'tutor') return false;
       if (activeTab === 'Đang hoạt động' && (u.status || 'active') !== 'active') return false;
       if (activeTab === 'Đang bị khóa' && u.status !== 'suspended') return false;

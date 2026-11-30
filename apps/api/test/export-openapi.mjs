@@ -24,6 +24,7 @@ const architectureRoutes=new Set([
   '/api/post-settlement-support/{id}','/api/admin/post-settlement-support/{id}',
   '/api/admin/post-settlement-support/{id}/legal-instructions',
   '/api/admin/post-settlement-support/{id}/legal-instructions/{instructionId}/review',
+  '/api/super-admin/settings','/api/super-admin/audit','/api/admin/finance','/api/admin/finance/class-reconciliation',
 ]);
 const classLifecycleOperations=new Set([
   'ClassesController_createRenewal','ClassesController_listRenewals','ClassesController_readRenewal','ClassesController_acceptRenewal',
@@ -46,6 +47,7 @@ const classLifecycleOperations=new Set([
   'LessonMaterialsController_listHomework','LessonMaterialsController_downloadHomework',
   'LessonMaterialsController_saveHomeworkGrade',
   'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
+  'SuperAdminController_settings','SuperAdminController_updateSettings','SuperAdminController_audit','AdminFinanceController_summary',
   'AppealsController_create','AppealsController_eligibleIssues','AppealsController_acceptDecision','CompletionController_attendanceIntent',
   'PostSettlementSupportController_create','PostSettlementSupportController_list','PostSettlementSupportController_detail',
   'PostSettlementSupportController_append','PostSettlementSupportController_download',
@@ -178,6 +180,7 @@ try {
     if(updateArchitecture){
       const output=new URL('../../../docs/api/openapi.json',import.meta.url);
       const existing=JSON.parse(readFileSync(output,'utf8'));
+      delete existing.paths['/api/admin/audit'];
       const copyRefs=value=>{
         if(!value||typeof value!=='object')return;
         for(const [key,item] of Object.entries(value)){

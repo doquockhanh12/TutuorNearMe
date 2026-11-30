@@ -68,6 +68,23 @@ describe('Response mapping source helper',()=>{
 
 describe('Generated OpenAPI source contract',()=>{
   const api=JSON.parse(readFileSync(new URL('../../../docs/api/openapi.json',import.meta.url),'utf8'));
+  it('documents exclusive Super Admin settings and audit and read-only Finance fee snapshots',()=>{
+    expect(api.paths['/api/admin/audit']).toBeUndefined();
+    const settings=api.paths['/api/super-admin/settings'];
+    expect(settings.get['x-roles']).toEqual(['super_admin']);
+    expect(settings.patch['x-roles']).toEqual(['super_admin']);
+    const input=settings.patch.requestBody.content['application/json'].schema;
+    expect(input.required).toEqual(['platformFeeBps','revision','reason']);
+    expect(input.additionalProperties).toBe(false);
+    expect(input.properties.platformFeeBps).toMatchObject({type:'integer',minimum:0,maximum:10000});
+    const audit=api.paths['/api/super-admin/audit'];
+    expect(Object.keys(audit)).toEqual(['get']);
+    expect(audit.get['x-roles']).toEqual(['super_admin']);
+    expect(audit.get.parameters.filter((p:{in:string})=>p.in==='query').map((p:{name:string})=>p.name))
+      .toEqual(['page','limit','actorId','actorRole','action','entityType','entityId','from','to']);
+    expect(api.components.schemas.AdminClassReconciliation.properties.data.items.properties.platform_fee_bps_snapshot)
+      .toMatchObject({type:'integer',nullable:true});
+  });
   it('documents every success/error schema and keeps references resolvable',()=>{
     const rebuilt = structuredClone(api);
     addResponseContracts(rebuilt);

@@ -37,6 +37,10 @@
 .sa-register-grid label{display:flex;flex-direction:column;gap:9px;font-size:13px;font-weight:800;color:#41516a}
 .sa-register-grid input{box-sizing:border-box;width:100%;min-width:0;padding:13px 14px;border:1px solid #dce3eb;border-radius:10px;font:inherit;font-size:14px;color:#182337;background:#fff;outline:none}
 .sa-register-grid input:focus,.sa-password-field:focus-within{border-color:#3876d7;box-shadow:0 0 0 3px #3876d719}
+.sa-tabs a.sa-tab{text-decoration:none}
+.sa-register-grid textarea,.sa-register-grid select{box-sizing:border-box;width:100%;min-width:0;padding:13px 14px;border:1px solid #dce3eb;border-radius:10px;font:inherit;font-size:14px;color:#182337;background:#fff}
+.sa-register-grid textarea{resize:vertical}
+.sa-policy,.sa-audit-table{margin-top:24px}.sa-policy{border-top:1px solid #eef1f6;padding-top:24px}.sa-policy li{margin-bottom:8px;line-height:1.5}.sa-setting-current{margin:0;color:#41516a}
 .sa-password-field{position:relative;border:1px solid #dce3eb;border-radius:10px;display:flex;align-items:center;overflow:hidden}
 .sa-password-field:focus-within input{box-shadow:none;border-color:transparent}
 .sa-password-field input{border:0;box-shadow:none!important;padding-right:5px;flex:1}
@@ -52,3 +56,4 @@
 .sa-tab{background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 20px;font:inherit;font-size:14px;font-weight:800;color:#64748b;display:inline-flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:-2px;border-radius:8px 8px 0 0;transition:all .15s ease}
 .sa-tab:hover{color:#2468d1;background:#edf3fc}
 .sa-tab.is-active{color:#2468d1;border-bottom-color:#2468d1;background:#fff;box-shadow:0 -2px 8px #213a5d08}
+@media(max-width:550px){.sa-tabs{flex-wrap:wrap;gap:4px}.sa-tab{padding:10px 12px}}

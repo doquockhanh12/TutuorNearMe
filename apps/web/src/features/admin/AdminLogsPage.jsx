@@ -1,156 +1,136 @@
-import { useState, useMemo } from 'react';
-import { Search, ClipboardList, Shield, User, Clock, FileText } from 'lucide-react';
-import Badge from '../../components/Badge.jsx';
-import AdminShell from './AdminShell.jsx';
-import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { useEffect, useState } from 'react';
+import { ClipboardList, Search } from 'lucide-react';
+import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
-import useDemoDomain from '../domain/DemoDomainContext.jsx';
-import { formatRecordCount } from './AdminTutorsPage.jsx';
 
-export default function AdminLogsPage() { return isApiMode() ? <AdminApiWorkspace kind="logs" /> : <AdminLogsPageDemo />; }
+const pageSize = 20;
+const fields = [
+  ['actorId', 'Mã người thực hiện', 'text', 36],
+  ['action', 'Hành động', 'text', 100],
+  ['entityType', 'Loại đối tượng', 'text', 80],
+  ['entityId', 'Mã đối tượng', 'text', 36],
+  ['from', 'Từ thời điểm', 'datetime-local'],
+  ['to', 'Đến thời điểm', 'datetime-local'],
+];
+const roleLabels = { super_admin: 'Super Admin', admin: 'Admin', learner: 'Learner', tutor: 'Tutor', system: 'Hệ thống' };
+const resultLabels = { success: 'Thành công', failed: 'Thất bại', denied: 'Từ chối', pending: 'Đang xử lý', recorded: 'Đã ghi nhận' };
+const timeFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh' });
+const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+
+function feePercent(value) {
+  const bps = value?.platformFeeBps ?? value?.platform_fee_bps;
+  return Number.isInteger(bps) && bps >= 0 && bps <= 10000 ? (bps / 100).toLocaleString('vi-VN') + '%' : null;
+}
 
 export function AdminLogsContent() {
-  let domain = {};
-  try {
-    domain = useDemoDomain();
-  } catch (err) {
-    console.warn('AdminLogsContent: domain context not found', err);
-  }
-  const { auditLogs = [] } = domain || {};
+  const [draft, setDraft] = useState({});
+  const [query, setQuery] = useState({ page: 1, limit: pageSize });
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(isApiMode);
+  const [loadError, setLoadError] = useState('');
+  const [filterError, setFilterError] = useState('');
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedAction, setSelectedAction] = useState('ALL');
-
-  const actionTypes = useMemo(() => {
-    const set = new Set(auditLogs.map((log) => log.action).filter(Boolean));
-    return ['ALL', ...Array.from(set)];
-  }, [auditLogs]);
-
-  const filteredLogs = useMemo(() => {
-    return auditLogs.filter((log) => {
-      if (selectedAction !== 'ALL' && log.action !== selectedAction) return false;
-
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.trim().toLowerCase();
-      return (
-        (log.actorName && log.actorName.toLowerCase().includes(q)) ||
-        (log.action && log.action.toLowerCase().includes(q)) ||
-        (log.details && log.details.toLowerCase().includes(q)) ||
-        (log.targetType && log.targetType.toLowerCase().includes(q))
-      );
+  useEffect(() => {
+    if (!isApiMode()) return;
+    const request = new AbortController();
+    apiClient('/api/super-admin/audit?' + new URLSearchParams(query), { signal: request.signal }).then(response => {
+      if (request.signal.aborted) return;
+      setLoading(false);
+      if (response.ok && Array.isArray(response.data?.items) && response.data?.meta) setResult(response.data);
+      else setLoadError('Không thể tải nhật ký hệ thống. Hãy thử lại.');
     });
-  }, [auditLogs, selectedAction, searchQuery]);
+    return () => request.abort();
+  }, [query]);
 
-  return (
-    <div className="admin-page-container">
-        <div className="admin-page-header">
-          <div>
-            <h1 className="admin-page-title">Nhật ký Hoạt động Hệ thống (Audit Trail)</h1>
-            <p className="admin-page-subtitle">
-              Ghi nhận đầy đủ, bất biến mọi thao tác phê duyệt, xử lý tranh chấp, đổi biểu phí và quyết định của ban quản trị.
-            </p>
-          </div>
-        </div>
+  function load(next) {
+    setLoading(true);
+    setLoadError('');
+    setResult(null);
+    setQuery(next);
+  }
 
-        <div className="admin-controls-card" style={{ background: '#fff', borderRadius: '12px', padding: '1rem', marginBottom: '1.25rem', border: '1px solid #E2E8F0', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#475569' }}>Lọc theo hành động:</span>
-            <select
-              value={selectedAction}
-              onChange={(e) => setSelectedAction(e.target.value)}
-              style={{ padding: '0.5rem 0.75rem', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.875rem', background: '#FFF' }}
-            >
-              <option value="ALL">Tất cả hành động ({auditLogs.length})</option>
-              {actionTypes.filter((a) => a !== 'ALL').map((act) => (
-                <option key={act} value={act}>{act}</option>
-              ))}
+  function applyFilters(event) {
+    event.preventDefault();
+    const next = { page: 1, limit: pageSize };
+    for (const [key, value] of Object.entries(draft)) {
+      const text = value.trim();
+      if (text) next[key] = text;
+    }
+    setFilterError('');
+    if (['actorId', 'entityId'].some(key => next[key] && !uuid.test(next[key]))) {
+      setFilterError('Mã người thực hiện và mã đối tượng phải là UUID hợp lệ.');
+      return;
+    }
+    for (const key of ['from', 'to']) {
+      if (!next[key]) continue;
+      const date = new Date(next[key] + '+07:00');
+      if (Number.isNaN(date.getTime())) {
+        setFilterError('Thời điểm lọc không hợp lệ.');
+        return;
+      }
+      next[key] = date.toISOString();
+    }
+    if (next.from && next.to && next.from > next.to) {
+      setFilterError('Thời điểm kết thúc phải từ thời điểm bắt đầu trở đi.');
+      return;
+    }
+    load(next);
+  }
+
+  return <>
+    <div className="sa-panel-heading"><div>
+      <h2 id="logs-heading"><ClipboardList size={20} aria-hidden="true" /> Nhật ký hoạt động hệ thống</h2>
+      <p>Lọc và xem lịch sử kiểm toán. Bộ lọc thời gian dùng giờ Việt Nam.</p>
+    </div></div>
+    {!isApiMode() && <p role="status">Cần kết nối API để xem nhật ký hệ thống.</p>}
+    {isApiMode() && <>
+      <form className="sa-register" onSubmit={applyFilters}>
+        <div className="sa-register-grid">
+          <label>Vai trò người thực hiện
+            <select value={draft.actorRole ?? ''} onChange={event => setDraft(value => ({ ...value, actorRole: event.target.value }))}>
+              <option value="">Mọi vai trò</option>
+              {Object.entries(roleLabels).map(([role, label]) => <option key={role} value={role}>{label}</option>)}
             </select>
-          </div>
-
-          <div className="admin-search-wrap" style={{ position: 'relative', minWidth: '280px' }}>
-            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
-            <input
-              type="text"
-              placeholder="Tìm kiếm tác nhân, chi tiết thao tác..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.5rem 0.75rem 0.5rem 2.25rem',
-                borderRadius: '8px',
-                border: '1px solid #CBD5E1',
-                fontSize: '0.875rem',
-              }}
-            />
-          </div>
+          </label>
+          {fields.map(([key, label, type, maxLength]) => <label key={key}>{label}
+            <input type={type} maxLength={maxLength} value={draft[key] ?? ''}
+              onChange={event => setDraft(value => ({ ...value, [key]: event.target.value }))} />
+          </label>)}
         </div>
-
-        <div style={{ marginBottom: '0.75rem', fontSize: '0.875rem', color: '#64748B', fontWeight: 600 }}>
-          {formatRecordCount(filteredLogs.length, auditLogs.length)}
+        <div className="sa-register-footer">
+          <button className="sa-primary" type="submit"><Search size={17} aria-hidden="true" /> Lọc nhật ký</button>
         </div>
-
-        <div className="admin-table-container" style={{ background: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', overflowX: 'auto' }}>
-          <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-            <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', color: '#475569', fontWeight: 700 }}>
-                <th style={{ padding: '0.875rem 1rem' }}>Thời gian</th>
-                <th style={{ padding: '0.875rem 1rem' }}>Tác nhân</th>
-                <th style={{ padding: '0.875rem 1rem' }}>Hành động</th>
-                <th style={{ padding: '0.875rem 1rem' }}>Đối tượng</th>
-                <th style={{ padding: '0.875rem 1rem' }}>Chi tiết thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={5} style={{ padding: '3rem 1rem', textAlign: 'center', color: '#94A3B8' }}>
-                    <ClipboardList size={36} style={{ margin: '0 auto 0.5rem auto', opacity: 0.5 }} />
-                    <p>Không có nhật ký thao tác nào.</p>
-                  </td>
-                </tr>
-              ) : (
-                filteredLogs.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '0.875rem 1rem', color: '#64748B', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <Clock size={14} />
-                        {new Date(log.createdAt).toLocaleString('vi-VN')}
-                      </div>
-                    </td>
-                    <td style={{ padding: '0.875rem 1rem', fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <User size={14} color="#2563EB" />
-                        {log.actorName || 'Hệ thống'}
-                      </div>
-                    </td>
-                    <td style={{ padding: '0.875rem 1rem', whiteSpace: 'nowrap' }}>
-                      <Badge tone={log.action.includes('APPROVE') ? 'success' : log.action.includes('DISPUTE') || log.action.includes('SUSPEND') ? 'danger' : 'info'}>
-                        {log.action}
-                      </Badge>
-                    </td>
-                    <td style={{ padding: '0.875rem 1rem', color: '#475569', whiteSpace: 'nowrap' }}>
-                      <span style={{ background: '#F1F5F9', padding: '0.2rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem', fontFamily: 'monospace' }}>
-                        {log.targetType}: {log.targetId || '-'}
-                      </span>
-                    </td>
-                    <td style={{ padding: '0.875rem 1rem', color: '#334155' }}>
-                      {log.details}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
+      </form>
+      {filterError && <p className="sa-alert sa-alert--error" role="alert">{filterError}</p>}
+      {loadError && <p className="sa-alert sa-alert--error" role="alert">{loadError}</p>}
+      {loading && <p className="sa-empty" role="status">Đang tải nhật ký…</p>}
+      {result && <>
+        <div className="sa-table-scroll sa-audit-table" tabIndex={0} role="region" aria-label="Bảng nhật ký hệ thống">
+          <table className="sa-table">
+            <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Kết quả</th></tr></thead>
+            <tbody>{result.items.map(log => {
+              const before = feePercent(log.before);
+              const after = feePercent(log.after);
+              const date = new Date(log.createdAt ?? NaN);
+              return <tr key={log.id}>
+                <td>{Number.isNaN(date.getTime()) ? '—' : timeFormatter.format(date)}</td>
+                <td><strong>{roleLabels[log.actorRole] ?? (log.actorId ? 'Tài khoản' : 'Hệ thống')}</strong>{log.actorId && <span>{log.actorId}</span>}</td>
+                <td>{log.action}{log.correlationId && <span>Tham chiếu {log.correlationId}</span>}</td>
+                <td>{log.entityType ?? '—'}{log.entityId && <span>{log.entityId}</span>}</td>
+                <td>{resultLabels[log.result] ?? log.result ?? '—'}{before && after && <span>{before} → {after}</span>}</td>
+              </tr>;
+            })}</tbody>
           </table>
+          {result.items.length === 0 && <p className="sa-empty">Không có nhật ký phù hợp.</p>}
         </div>
-      </div>
-  );
+        <div className="sa-pagination">
+          <span>Trang {result.meta.page}</span>
+          <div>
+            <button type="button" disabled={query.page <= 1} onClick={() => load({ ...query, page: query.page - 1 })}>Trang trước</button>
+            <button type="button" disabled={!result.meta.hasNext} onClick={() => load({ ...query, page: query.page + 1 })}>Trang sau</button>
+          </div>
+        </div>
+      </>}
+    </>}
+  </>;
 }
-
-export function AdminLogsPageDemo() {
-  return (
-    <AdminShell title="Nhật ký Hoạt động (Audit Log - A14)">
-      <AdminLogsContent />
-    </AdminShell>
-  );
-}
-

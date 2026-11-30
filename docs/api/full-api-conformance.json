@@ -3,7 +3,7 @@
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
     "controllers": 59,
-    "endpoints": 234,
+    "endpoints": 236,
     "excludedKyc": 9,
     "metadataOnly": 14,
     "migrations": 67
@@ -349,190 +349,6 @@
         }
       },
       "openapi": "AdminRecordsController_appeals",
-      "status": "BLOCKED",
-      "blockers": [
-        "Runtime DB and HTTP evidence not yet established"
-      ],
-      "deprecated": false,
-      "implementationStatus": "SOURCE_PRESENT",
-      "verificationLayers": {
-        "openapi": "RECONCILED",
-        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
-        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
-        "stagingBusiness": "NOT_RUN",
-        "production": "NOT_VERIFIED"
-      }
-    },
-    {
-      "method": "GET",
-      "route": "/api/admin/audit",
-      "module": "admin",
-      "controller": "AdminRecordsController",
-      "handler": "audit",
-      "source": "apps/api/src/admin/admin-records.controller.ts",
-      "services": [
-        {
-          "handler": "AdminDataService.history",
-          "file": "apps/api/src/admin/admin-data.service.ts"
-        },
-        {
-          "handler": "AdminDataService.run",
-          "file": "apps/api/src/admin/admin-data.service.ts"
-        }
-      ],
-      "dto": [
-        {
-          "name": "actor",
-          "type": "AuthPrincipal",
-          "decorators": [
-            {
-              "name": "CurrentUser",
-              "args": []
-            }
-          ]
-        },
-        {
-          "name": "q",
-          "type": "PageQueryDto",
-          "decorators": [
-            {
-              "name": "Query",
-              "args": []
-            }
-          ]
-        }
-      ],
-      "auth": {
-        "roles": [
-          "admin"
-        ],
-        "guards": [],
-        "global": "AuthModule global JWT/session/Roles/CSRF/Throttle; endpoint runtime verification pending",
-        "ownership": "Service/query/SQL manual review required; not established by decorator"
-      },
-      "db": {
-        "tables": [],
-        "functions": [
-          "tnm_private.admin_audit_history"
-        ],
-        "rlsGrants": "Live metadata and restricted-role execution required"
-      },
-      "businessRule": "3.1–3.9 (headings only; preserve evidenced domain)",
-      "frontendCallers": [],
-      "dataContract": {
-        "parameters": [
-          {
-            "name": "page",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 10000,
-              "default": 1,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
-            }
-          },
-          {
-            "name": "order",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "default": "desc",
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "pattern": "T.*(?:Z|[+-]\\d{2}:\\d{2})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": null,
-        "success": {
-          "200": {
-            "description": "Successful source-contract response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminHistory"
-                }
-              }
-            }
-          }
-        }
-      },
-      "errorContract": [
-        "400",
-        "401",
-        "403",
-        "404",
-        "409",
-        "410",
-        "413",
-        "429",
-        "500",
-        "502",
-        "503"
-      ],
-      "performance": {
-        "boundedQueries": false,
-        "transaction": true,
-        "review": "Static hints only; representative-data query count/plan pending"
-      },
-      "security": {
-        "review": "Not established by schema presence; auth/IDOR/CSRF evidence required"
-      },
-      "tests": {
-        "candidates": [
-          "apps/api/src/admin/admin-data.service.spec.ts",
-          "apps/api/src/admin/identity/admin-identity.service.spec.ts",
-          "apps/api/src/admin/users/admin-users.controller.spec.ts"
-        ],
-        "coverage": "Candidate files, not proof of execution or individual endpoint coverage",
-        "authBoundary": {
-          "file": "apps/api/test/auth-admin-conformance.http.spec.ts",
-          "name": "Mounted non-identity endpoint authentication boundaries (real guards, mocked adapters) get /api/admin/audit denies anonymous, invalid/revoked/foreign session, suspended and wrong-role access",
-          "result": "PASS",
-          "scope": "Real guards with injected JWT/session/account adapters; no successful DB-backed business action is established"
-        }
-      },
-      "openapi": "AdminRecordsController_audit",
       "status": "BLOCKED",
       "blockers": [
         "Runtime DB and HTTP evidence not yet established"
@@ -2591,7 +2407,7 @@
       "db": {
         "tables": [],
         "functions": [
-          "tnm_private.admin_class_settlement_reconciliation"
+          "tnm_private.admin_class_reconciliation_with_fee"
         ],
         "rlsGrants": "Live metadata and restricted-role execution required"
       },
@@ -41115,6 +40931,464 @@
         "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
         "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
         "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/super-admin/settings",
+      "module": "super-admin",
+      "controller": "SuperAdminController",
+      "handler": "settings",
+      "source": "apps/api/src/super-admin/super-admin.controller.ts",
+      "services": [
+        {
+          "handler": "SuperAdminSystemService.settings",
+          "file": "apps/api/src/super-admin/super-admin-system.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "super_admin"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Privileged account and session are verified individually"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.super_admin_get_settings"
+        ],
+        "rlsGrants": "Private RPC with client execution revoked"
+      },
+      "businessRule": "API §3.1, §4.12 and §4.13.3",
+      "frontendCallers": [
+        "apps/web/src/features/super-admin/SuperAdminDashboard.jsx"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuperAdminSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "Scoped audit query and row-locked fee update"
+      },
+      "security": {
+        "review": "Verified role and session guard, SQL allowlist and redacted audit projection"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/test/super-admin-boundaries.http.spec.ts",
+          "apps/api/src/super-admin/super-admin-boundaries.migration.spec.ts",
+          "apps/api/test/super-admin-staging-http.mjs"
+        ],
+        "coverage": "Authenticated local API with Staging results in the Admin and Super Admin acceptance report"
+      },
+      "openapi": "SuperAdminController_settings",
+      "status": "STAGING_VERIFIED",
+      "blockers": [],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "VERIFIED_LOCAL_API_WITH_STAGING",
+        "stagingBusiness": "VERIFIED",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "PATCH",
+      "route": "/api/super-admin/settings",
+      "module": "super-admin",
+      "controller": "SuperAdminController",
+      "handler": "updateSettings",
+      "source": "apps/api/src/super-admin/super-admin.controller.ts",
+      "services": [
+        {
+          "handler": "SuperAdminSystemService.updateSettings",
+          "file": "apps/api/src/super-admin/super-admin-system.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "super_admin"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Privileged account and session are verified individually"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.super_admin_update_settings"
+        ],
+        "rlsGrants": "Private RPC with client execution revoked"
+      },
+      "businessRule": "API §3.1, §4.12 and §4.13.3",
+      "frontendCallers": [
+        "apps/web/src/features/super-admin/SuperAdminDashboard.jsx"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "platformFeeBps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "revision": {
+                    "type": "string",
+                    "description": "Opaque revision from GET settings"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "platformFeeBps",
+                  "revision",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuperAdminSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "Scoped audit query and row-locked fee update"
+      },
+      "security": {
+        "review": "Verified role and session guard, SQL allowlist and redacted audit projection"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/test/super-admin-boundaries.http.spec.ts",
+          "apps/api/src/super-admin/super-admin-boundaries.migration.spec.ts",
+          "apps/api/test/super-admin-staging-http.mjs"
+        ],
+        "coverage": "Authenticated local API with Staging results in the Admin and Super Admin acceptance report"
+      },
+      "openapi": "SuperAdminController_updateSettings",
+      "status": "STAGING_VERIFIED",
+      "blockers": [],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "VERIFIED_LOCAL_API_WITH_STAGING",
+        "stagingBusiness": "VERIFIED",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/super-admin/audit",
+      "module": "super-admin",
+      "controller": "SuperAdminController",
+      "handler": "audit",
+      "source": "apps/api/src/super-admin/super-admin.controller.ts",
+      "services": [
+        {
+          "handler": "SuperAdminSystemService.audit",
+          "file": "apps/api/src/super-admin/super-admin-system.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "super_admin"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Privileged account and session are verified individually"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.super_admin_list_audit"
+        ],
+        "rlsGrants": "Private RPC with client execution revoked"
+      },
+      "businessRule": "API §3.1, §4.12 and §4.13.3",
+      "frontendCallers": [
+        "apps/web/src/features/super-admin/SuperAdminDashboard.jsx"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actorRole",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "learner",
+                "tutor",
+                "admin",
+                "super_admin",
+                "system"
+              ]
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuperAdminAudit"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "Scoped audit query and row-locked fee update"
+      },
+      "security": {
+        "review": "Verified role and session guard, SQL allowlist and redacted audit projection"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/test/super-admin-boundaries.http.spec.ts",
+          "apps/api/src/super-admin/super-admin-boundaries.migration.spec.ts",
+          "apps/api/test/super-admin-staging-http.mjs"
+        ],
+        "coverage": "Authenticated local API with Staging results in the Admin and Super Admin acceptance report"
+      },
+      "openapi": "SuperAdminController_audit",
+      "status": "STAGING_VERIFIED",
+      "blockers": [],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "VERIFIED_LOCAL_API_WITH_STAGING",
+        "stagingBusiness": "VERIFIED",
         "production": "NOT_VERIFIED"
       }
     }

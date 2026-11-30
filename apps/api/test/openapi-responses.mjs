@@ -191,8 +191,8 @@ Object.assign(schemas,{
   AdminReports:page(adminReport),AdminReport:object({...adminReport.properties,...row('issues','description,resolution_action,resolution_note,request_id,lesson_id,review_id').properties}),
   AdminDashboard:object({counts:object(Object.fromEntries(['learners','tutors','active','suspended','pending_tutors','pending_identity','open_reports','requests','classes','lessons'].map(k=>[k,integer]))),
     months:array(object({month:string,learners:integer,tutors:integer})),source:string,timezone:string}),
-  AdminFinance:object({balances:array(object({account_type:string,currency:string,balance_minor:decimal})),
-    reconciliation:object({unbalanced_posted:integer,empty_posted:integer}),source:string,moneyMutations:string}),
+  AdminFinance:object({balances:array(object({account_type:string,currency:string,balance_minor:decimal,balance_exact:string})),
+    reconciliation:object({unbalanced_posted:integer,empty_posted:integer}),platformFeeBps:nullable({...integer,minimum:0,maximum:10000}),source:string,moneyMutations:string}),
   AdminTransactions:page(adminTransaction),AdminTransaction:adminTransaction,
   AdminEntries:page(row('ledger_entries','id,transaction_id,financial_account_id,amount_minor',{
     financial_accounts:row('financial_accounts','account_type,currency,owner_user_id')})),
@@ -203,6 +203,12 @@ Object.assign(schemas,{
   AdminAppeals:page(row('appeals','id,issue_id,appellant_id,reason,status,reviewed_at,created_at')),
   SuperAdmins:page(row('public_users','id,full_name,display_name,email,username,role,status,created_at')),
   CreatedAdmin:object({id:uuid,email:string,full_name:string,role:string,status:string}),
+  SuperAdminSettings:object({platformFeeBps:{...integer,minimum:0,maximum:10000},revision:string,updatedAt:date,
+    accountSafety:object({editable:{type:'boolean',enum:[false]}})}),
+  SuperAdminAudit:object({items:array(object({id:uuid,actorId:nullable(uuid),actorRole:nullable(string),action:string,
+    entityType:nullable(string),entityId:nullable(uuid),correlationId:nullable(uuid),createdAt:date,result:string,
+    before:nullable(object({platformFeeBps:integer,revision:string})),after:nullable(object({platformFeeBps:integer,revision:string}))})),
+    meta:object({page:integer,limit:integer,hasNext:boolean})}),
 });
 schemas.AdminUsers.properties.meta.properties.total=integer;
 schemas.AdminTutors.properties.meta.properties.total=integer;
@@ -307,7 +313,8 @@ schemas.CurrentRolePolicies=object({role:{type:'string',enum:['learner','tutor']
     effectiveAt:date,acceptedAt:nullable(date)}))});
 schemas.AcceptedRolePolicy=object({acceptanceId:uuid,kind:policyKind,version:string,contentHash,acceptedAt:date});
 schemas.AcceptRolePolicyDto=object({operationId:uuid,kind:policyKind,version:string,contentHash,accepted:{type:'boolean',enum:[true]}});
-schemas.AdminClassReconciliation=page(object({request_id:uuid,failure_count:integer,updated_at:date}));
+schemas.AdminClassReconciliation=page(object({request_id:uuid,failure_count:integer,updated_at:date,
+  platform_fee_bps_snapshot:nullable({...integer,minimum:0,maximum:10000})}));
 const renewalRole={type:'string',enum:['learner','tutor']};
 const renewalProposal=object({proposalId:uuid,originalRequestId:uuid,
   terms:object({format:{type:'string',enum:['online','in_person']},feePerSessionMinor:decimal,addressId:uuid,
@@ -559,7 +566,7 @@ const groups={
   ProviderAcknowledgement:['PaymentsController_webhook'],WalletTransaction:['WalletController_transaction'],
   PayOsAcknowledgement:['PaymentsController_payosWebhook'],
   AdminDashboard:['AdminDashboardController_getDashboard'],AdminUsers:['AdminUsersController_getUsers'],AdminUser:['AdminUsersController_getUserDetails'],
-  AdminHistory:['AdminUsersController_history','AdminTutorsController_history','AdminIdentityController_history','AdminReportsController_history','AdminRecordsController_audit'],
+  AdminHistory:['AdminUsersController_history','AdminTutorsController_history','AdminIdentityController_history','AdminReportsController_history'],
   AdminTutors:['AdminTutorsController_list'],AdminTutor:['AdminTutorsController_detail'],AdminTutorDecision:['AdminTutorsController_decide'],
   AdminIdentities:['AdminIdentityController_list'],AdminIdentity:['AdminIdentityController_detail'],AdminIdentityDecision:['AdminIdentityController_reject'],
   AdminReports:['AdminReportsController_list'],AdminReport:['AdminReportsController_detail'],
@@ -568,6 +575,7 @@ const groups={
   AdminEntries:['AdminFinanceController_entries'],AdminEscrows:['AdminFinanceController_escrows'],AdminPayouts:['AdminFinanceController_payouts'],
   AdminClasses:['AdminRecordsController_classes'],AdminReviews:['AdminRecordsController_reviews'],AdminAppeals:['AdminRecordsController_appeals'],
   SuperAdmins:['SuperAdminController_list'],CreatedAdmin:['SuperAdminController_create'],
+  SuperAdminSettings:['SuperAdminController_settings','SuperAdminController_updateSettings'],SuperAdminAudit:['SuperAdminController_audit'],
   CsrfToken:['AuthController_getAnonymousCsrf','AuthController_getRegistrationCsrf','AuthController_getSessionCsrf'],
   AuthUser:['AuthController_getMe'],AuthSession:['AuthController_login','AuthController_refresh'],LogoutAll:['AuthController_logoutAll'],ForgotAccepted:['AuthLifecycleController_forgot'],
   CurrentRolePolicies:['RolePoliciesController_current'],AcceptedRolePolicy:['RolePoliciesController_accept'],
@@ -627,6 +635,16 @@ export function addResponseContracts(document) {
   for(const item of Object.values(document.paths))for(const method of ['get','post','put','patch','delete']) {
     const operation=item[method];if(!operation)continue;
     const operationId=operation.operationId.replace(/\[\d+\]$/,'');
+    if(operationId==='SuperAdminController_updateSettings')operation.requestBody={required:true,content:{'application/json':{
+      schema:object({platformFeeBps:{...integer,minimum:0,maximum:10000},revision:{...string,description:'Opaque revision from GET settings'},
+        reason:{...string,minLength:10,maxLength:500}})}}};
+    if(operationId==='SuperAdminController_audit'){
+      const filters={page:{...integer,minimum:1,maximum:10000,default:1},limit:{...integer,minimum:1,maximum:50,default:20},
+        actorId:uuid,actorRole:{...string,enum:['learner','tutor','admin','super_admin','system']},action:{...string,maxLength:100},
+        entityType:{...string,maxLength:80},entityId:uuid,from:date,to:date};
+      operation.parameters=[...(operation.parameters??[]).filter(p=>p.in!=='query'),
+        ...Object.entries(filters).map(([name,schema])=>({name,in:'query',required:false,schema}))];
+    }
     if(operationId==='LessonMaterialsController_submitHomework'){
       operation.responses['409']={description:'HOMEWORK_SUBMISSION_CLOSED when Storage has not saved the file before its deadline. A closed lesson may also reject the submission.',
         content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};

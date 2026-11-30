@@ -32,7 +32,8 @@ export class SuperAdminService {
     private readonly config: ConfigService,
   ) {}
 
-  async listAdmins(query: AdminDirectoryQueryDto) {
+  async listAdmins(actor: AuthPrincipal, query: AdminDirectoryQueryDto) {
+    if (actor.role !== 'super_admin') throw new ForbiddenException('Super Admin authorization required');
     const search = query.search?.trim();
     const where: Prisma.public_usersWhereInput = {
       role: 'admin',
@@ -44,18 +45,21 @@ export class SuperAdminService {
         { username: { contains: search, mode: 'insensitive' } },
       ] } : {}),
     };
-    const [rows, total] = await Promise.all([
-      this.prisma.public_users.findMany({
-        where,
-        select: { id: true, full_name: true, display_name: true, email: true,
-          username: true, role: true, status: true, created_at: true },
-        orderBy: [{ created_at: query.order }, { id: query.order }],
-        ...pagination(query),
-      }),
-      this.prisma.public_users.count({ where }),
-    ]);
-    const result = pageResult(rows, query);
-    return { ...result, meta: { ...result.meta, total } };
+    return this.prisma.$transaction(async tx => {
+      await lockActiveActor(tx, actor);
+      const [rows, total] = await Promise.all([
+        tx.public_users.findMany({
+          where,
+          select: { id: true, full_name: true, display_name: true, email: true,
+            username: true, role: true, status: true, created_at: true },
+          orderBy: [{ created_at: query.order }, { id: query.order }],
+          ...pagination(query),
+        }),
+        tx.public_users.count({ where }),
+      ]);
+      const result = pageResult(rows, query);
+      return { ...result, meta: { ...result.meta, total } };
+    }, { isolationLevel: 'RepeatableRead', maxWait: 2000, timeout: 5000 });
   }
 
   async changeStatus(actor: AuthPrincipal, id: string, status: 'active' | 'suspended', input: ChangeAdminStatusDto) {

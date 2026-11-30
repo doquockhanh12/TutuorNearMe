@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { ShieldCheck, UserPlus, LockKeyhole, LockKeyholeOpen, LogOut, Search, RefreshCw, Eye, EyeOff, Settings, ClipboardList, Users } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
@@ -10,23 +10,10 @@ import './super-admin.css';
 
 const PAGE_SIZE = 10;
 
-export default function SuperAdminDashboard({ initialTab = 'admins' }) {
+export default function SuperAdminDashboard({ tab = 'admins' }) {
   const navigate = useNavigate();
   const { user, logout } = useDemoAuth();
-  const [activeTab, setActiveTab] = useState(initialTab);
-
-  useEffect(() => {
-    if (initialTab && initialTab !== activeTab) {
-      setActiveTab(initialTab);
-    }
-  }, [initialTab]);
-
-  const handleTabChange = (tab) => {
-    setActiveTab(tab);
-    if (tab === 'admins') navigate('/super-admin');
-    else if (tab === 'settings') navigate('/super-admin/settings');
-    else if (tab === 'logs') navigate('/super-admin/logs');
-  };
+  const activeTab = tab;
   const [admins, setAdmins] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: PAGE_SIZE, hasMore: false, total: 0 });
   const [page, setPage] = useState(1);
@@ -43,7 +30,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
   const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
-    if (!isApiMode()) return;
+    if (!isApiMode() || activeTab !== 'admins') return;
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
     if (search) params.set('search', search);
@@ -58,7 +45,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
       setError(result.error || 'Không thể tải danh sách Admin.');
     }
     setLoading(false);
-  }, [page, search, status]);
+  }, [activeTab, page, search, status]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -141,7 +128,7 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
               {activeTab === 'admins'
                 ? 'Chỉ quản lý việc tạo, khóa và mở khóa tài khoản quản trị.'
                 : activeTab === 'settings'
-                ? 'Thiết lập các tham số vận hành cốt lõi, biểu phí nền tảng và ngưỡng an toàn.'
+                ? 'Cập nhật biểu phí nền tảng và xem chính sách an toàn tài khoản.'
                 : 'Theo dõi nhật ký bất biến của các quyết định quản trị trên toàn hệ thống.'}
             </p>
           </div>
@@ -149,27 +136,15 @@ export default function SuperAdminDashboard({ initialTab = 'admins' }) {
         </div>
 
         <nav className="sa-tabs" aria-label="Các phân hệ Super Admin">
-          <button
-            type="button"
-            className={`sa-tab ${activeTab === 'admins' ? 'is-active' : ''}`}
-            onClick={() => handleTabChange('admins')}
-          >
+          <NavLink to="/super-admin" end className={({ isActive }) => isActive ? 'sa-tab is-active' : 'sa-tab'}>
             <Users size={18} /> Quản lý Admin
-          </button>
-          <button
-            type="button"
-            className={`sa-tab ${activeTab === 'settings' ? 'is-active' : ''}`}
-            onClick={() => handleTabChange('settings')}
-          >
+          </NavLink>
+          <NavLink to="/super-admin/settings" end className={({ isActive }) => isActive ? 'sa-tab is-active' : 'sa-tab'}>
             <Settings size={18} /> Cài đặt hệ thống
-          </button>
-          <button
-            type="button"
-            className={`sa-tab ${activeTab === 'logs' ? 'is-active' : ''}`}
-            onClick={() => handleTabChange('logs')}
-          >
+          </NavLink>
+          <NavLink to="/super-admin/logs" end className={({ isActive }) => isActive ? 'sa-tab is-active' : 'sa-tab'}>
             <ClipboardList size={18} /> Nhật ký hoạt động
-          </button>
+          </NavLink>
         </nav>
 
         {activeTab === 'admins' && (

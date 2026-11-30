@@ -22,7 +22,7 @@ export class AdminUsersService {
     const search = query.search?.trim();
     const where: Prisma.public_usersWhereInput = {
       // Admin management is a separate Super Admin responsibility.
-      role: query.role ?? { in: ['learner', 'tutor'] },
+      role: { in: ['learner', 'tutor'], ...(query.role && { equals: query.role }) },
       ...(query.status && { status: query.status }),
       created_at: dateRange(query),
       ...(search && {
@@ -87,10 +87,6 @@ export class AdminUsersService {
     if (admin.role !== 'admin') {
       throw new ForbiddenException('Admin permission required');
     }
-    if (admin.userId === id) {
-      throw new ForbiddenException('Cannot change your own account status');
-    }
-
     const reason = typeof input?.reason === 'string' ? input.reason.trim() : '';
     if (reason.length < 10 || reason.length > 500) {
       throw new BadRequestException('Reason must contain 10-500 characters');
@@ -104,14 +100,11 @@ export class AdminUsersService {
       // cannot substitute for authorization at the moment of mutation.
       await lockActiveActor(tx, admin);
       const work=async()=>{
-      const target = await tx.public_users.findUnique({
-        where: { id },
-        select: { role: true, status: true },
+      const target = await tx.public_users.findFirst({
+        where: { id, role: { in: ['learner', 'tutor'] } },
+        select: { status: true },
       });
       if (!target) throw new NotFoundException('User not found');
-      if (target.role !== 'learner' && target.role !== 'tutor') {
-        throw new ForbiddenException('Only Learner and Tutor accounts may be changed');
-      }
       if (target.status === input.status) {
         throw new ConflictException('Account already has this status');
       }

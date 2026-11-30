@@ -1,4 +1,4 @@
-import { BadRequestException,ForbiddenException,HttpException,Injectable,ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException,ForbiddenException,HttpException,Injectable,NotFoundException,ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -18,6 +18,7 @@ export class AdminDataService {
       if(error instanceof HttpException)throw error;
       const code=databaseErrorCode(error);
       if(code==='22023')throw new BadRequestException({code:'INVALID_ADMIN_OPERATION',message:'Invalid administration operation'});
+      if(code==='P0002')throw new NotFoundException('Record not found');
       if(code==='42501'||code==='42883')throw new ServiceUnavailableException({code:'ADMIN_DATABASE_CAPABILITY_UNAVAILABLE',
         message:'Reviewed Admin database capabilities are not available'}, {cause:error});
       throw error;
@@ -29,7 +30,7 @@ export class AdminDataService {
     return this.run(actor, tx => withMutationReceipt(tx, { userId: actor.userId, kind, input: payload },
       async () => {}, () => work(tx)));
   }
-  history(actor: AuthPrincipal, entity: string, id: string|null, query: PageQueryDto) {
+  history(actor: AuthPrincipal, entity: 'users' | 'tutor_profiles' | 'issues', id: string, query: PageQueryDto) {
     if(query.order!=='desc'||query.from||query.to)throw new BadRequestException('History supports descending order without date filters');
     return this.run(actor, async tx => pageResult(await tx.$queryRaw<Array<{
       id: string; action: string; created_at: Date; actor_user_id: string; reason: string | null;

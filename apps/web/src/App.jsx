@@ -19,8 +19,6 @@ import AdminAppealsPage from './features/admin/AdminAppealsPage.jsx';
 import AdminClassesPage from './features/admin/AdminClassesPage.jsx';
 import AdminFinancePage from './features/admin/AdminFinancePage.jsx';
 import AdminSubjectsPage from './features/admin/AdminSubjectsPage.jsx';
-import AdminSettingsPage from './features/admin/AdminSettingsPage.jsx';
-import AdminLogsPage from './features/admin/AdminLogsPage.jsx';
 import SuperAdminDashboard from './features/super-admin/SuperAdminDashboard.jsx';
 import UserAppealsPage from './features/appeals/UserAppealsPage.jsx';
 import HomePage from './features/public/HomePage.jsx';
@@ -66,9 +64,9 @@ export default function App() {
   if (user?.role === 'super_admin') return (
     <DemoDomainProvider>
       <Routes>
-        <Route path="/super-admin" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="admins" /></Protected>} />
-        <Route path="/super-admin/settings" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="settings" /></Protected>} />
-        <Route path="/super-admin/logs" element={<Protected role="super_admin"><SuperAdminDashboard initialTab="logs" /></Protected>} />
+        <Route path="/super-admin" element={<Protected role="super_admin"><SuperAdminDashboard /></Protected>} />
+        <Route path="/super-admin/settings" element={<Protected role="super_admin"><SuperAdminDashboard tab="settings" /></Protected>} />
+        <Route path="/super-admin/logs" element={<Protected role="super_admin"><SuperAdminDashboard tab="logs" /></Protected>} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/auth/onboarding" element={<OnboardingPage />} />
@@ -107,6 +105,8 @@ export default function App() {
         <Route path="/messages" element={<Protected><MessagesPage /></Protected>} />
         <Route path="/tutor/dashboard" element={<Protected role="tutor"><TutorDashboard /></Protected>} /><Route path="/tutor/profile" element={<Protected role="tutor"><TutorProfile /></Protected>} /><Route path="/tutor/availability" element={<Protected role="tutor"><Navigate to="/tutor/timetable" replace /></Protected>} /><Route path="/tutor/requests" element={<Protected role="tutor"><TutorRequests /></Protected>} /><Route path="/tutor/requests/:id" element={<Protected role="tutor"><TutorRequestDetail /></Protected>} /><Route path="/tutor/lessons" element={<Protected role="tutor"><Navigate to="/tutor/timetable" replace /></Protected>} />
         <Route path="/super-admin" element={<Protected role="super_admin"><SuperAdminDashboard /></Protected>} />
+        <Route path="/super-admin/settings" element={<Protected role="super_admin"><SuperAdminDashboard tab="settings" /></Protected>} />
+        <Route path="/super-admin/logs" element={<Protected role="super_admin"><SuperAdminDashboard tab="logs" /></Protected>} />
         <Route path="/admin/dashboard" element={<Protected role="admin"><AdminDashboard /></Protected>} />
         <Route path="/admin/tutors" element={<Protected role="admin"><AdminTutorsPage /></Protected>} />
         <Route path="/admin/users" element={<Protected role="admin"><AdminUsersPage /></Protected>} />

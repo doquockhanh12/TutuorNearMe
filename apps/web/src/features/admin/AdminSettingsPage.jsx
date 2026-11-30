@@ -1,142 +1,131 @@
-import { useState, useEffect } from 'react';
-import { CheckCircle2, DollarSign, Save, ShieldAlert, ShieldCheck, UserRoundCheck, BookOpen } from 'lucide-react';
-import Button from '../../components/Button.jsx';
-import AdminShell from './AdminShell.jsx';
-import AdminApiWorkspace from './AdminApiWorkspace.jsx';
+import { useEffect, useState } from 'react';
+import { DollarSign, RefreshCw, Save, ShieldAlert } from 'lucide-react';
+import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
-import useDemoDomain from '../domain/DemoDomainContext.jsx';
 
-const cardStyle = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, padding: '1.5rem' };
-const hintStyle = { color: '#64748B', fontSize: '0.875rem', lineHeight: 1.6 };
+const endpoint = '/api/super-admin/settings';
 
-export default function AdminSettingsPage() { return isApiMode() ? <AdminApiWorkspace kind="settings" /> : <AdminSettingsPageDemo />; }
+function settingsFrom(response) {
+  const settings = response.data;
+  if (!response.ok || !Number.isInteger(settings?.platformFeeBps) ||
+      settings.platformFeeBps < 0 || settings.platformFeeBps > 10000 ||
+      typeof settings.revision !== 'string' || !settings.revision) return null;
+  return settings;
+}
 
 export function AdminSettingsContent() {
-  let domain = {};
-  try {
-    domain = useDemoDomain();
-  } catch (err) {
-    console.warn('AdminSettingsContent: domain context not found', err);
-  }
-  const { systemSettings = {}, updateSystemSettings = () => ({}), logAudit = () => {} } = domain || {};
-  const [fee, setFee] = useState(String(systemSettings.platformFeePercent ?? 10));
-  const [threshold, setThreshold] = useState(String(systemSettings.autoSuspendThreshold ?? 3));
-  const [feedback, setFeedback] = useState('');
+  const [settings, setSettings] = useState(null);
+  const [fee, setFee] = useState('');
+  const [reason, setReason] = useState('');
+  const [loadVersion, setLoadVersion] = useState(0);
+  const [loading, setLoading] = useState(isApiMode);
+  const [saving, setSaving] = useState(false);
+  const [stale, setStale] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    if (systemSettings.platformFeePercent != null) {
-      setFee(String(systemSettings.platformFeePercent));
-    }
-    if (systemSettings.autoSuspendThreshold != null) {
-      setThreshold(String(systemSettings.autoSuspendThreshold));
-    }
-  }, [systemSettings.platformFeePercent, systemSettings.autoSuspendThreshold]);
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    setError('');
-    setFeedback('');
-    const platformFeePercent = Number(fee);
-    const autoSuspendThreshold = Number(threshold);
-    if (!fee.trim() || !Number.isFinite(platformFeePercent) || platformFeePercent < 0 || platformFeePercent > 50 ||
-      !threshold.trim() || !Number.isInteger(autoSuspendThreshold) || autoSuspendThreshold < 1 || autoSuspendThreshold > 10) {
-      setError('Phí nền tảng phải nằm trong khoảng 0–50%, số cảnh cáo phải là số nguyên từ 1 đến 10.');
-      return;
-    }
-    const result = updateSystemSettings({ platformFeePercent, autoSuspendThreshold });
-    if (result?.error) {
-      setError(result.error);
-      return;
-    }
-    logAudit({
-      actorId: 'super-admin',
-      actorName: 'Super Admin',
-      role: 'super_admin',
-      action: 'UPDATE_SYSTEM_SETTINGS',
-      targetType: 'system_settings',
-      details: `Cập nhật phí nền tảng tiêu chuẩn: ${platformFeePercent}%; ngưỡng cảnh cáo: ${autoSuspendThreshold}.`,
+    if (!isApiMode()) return;
+    const request = new AbortController();
+    apiClient(endpoint, { signal: request.signal }).then(response => {
+      if (request.signal.aborted) return;
+      const value = settingsFrom(response);
+      setSettings(value);
+      setLoading(false);
+      if (!value) {
+        setError('Không thể tải cấu hình hệ thống. Hãy thử lại.');
+        return;
+      }
+      setFee(String(value.platformFeeBps / 100));
+      setStale(false);
     });
-    setFeedback('Đã lưu cấu hình và ghi nhận nhật ký thao tác.');
-  };
+    return () => request.abort();
+  }, [loadVersion]);
 
-  return (
-    <div className="admin-page-container" style={{ maxWidth: 940, margin: '0 auto' }}>
-      <div className="admin-page-header">
-          <div>
-            <h1 className="admin-page-title">Cài đặt hệ thống</h1>
-            <p className="admin-page-subtitle">
-              Chỉ quản lý các tham số thực sự áp dụng cho TutorNearMe. Quy trình đăng lớp,
-              đăng ký tài khoản và địa chỉ cụ thể tuân theo quy tắc sản phẩm đã chốt.
-            </p>
-          </div>
-        </div>
+  function reload() {
+    setLoading(true);
+    setError('');
+    setNotice('');
+    setLoadVersion(value => value + 1);
+  }
 
-        {feedback && <div className="admin-feedback-banner is-success" role="status" style={{ marginBottom: 16, padding: 14, borderRadius: 8, background: '#ECFDF5', color: '#065F46', display: 'flex', gap: 8, alignItems: 'center' }}><CheckCircle2 size={18} />{feedback}</div>}
-        {error && <p className="admin-form-error" role="alert">{error}</p>}
+  async function submit(event) {
+    event.preventDefault();
+    if (!settings || loading || saving || stale) return;
+    const decimal = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(fee.trim());
+    const platformFeeBps = decimal ? Number(decimal[1]) * 100 + Number((decimal[2] ?? '').padEnd(2, '0')) : NaN;
+    const explanation = reason.trim();
+    setNotice('');
+    if (!Number.isInteger(platformFeeBps) || platformFeeBps > 10000 || explanation.length < 10 || explanation.length > 500) {
+      setError('Nhập phí từ 0 đến 100% với tối đa hai chữ số thập phân và lý do từ 10 đến 500 ký tự.');
+      return;
+    }
 
-        <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gap: '1.5rem' }}>
-          <section style={cardStyle} aria-labelledby="platform-fee-heading">
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 18 }}>
-              <DollarSign size={23} color="#2563EB" aria-hidden="true" />
-              <div>
-                <h2 id="platform-fee-heading" style={{ margin: 0, fontSize: '1.1rem' }}>Phí nền tảng tiêu chuẩn</h2>
-                <p style={{ ...hintStyle, margin: '6px 0 0' }}>Một mức phí nền tảng áp dụng chung; không có ưu đãi hay phân hạng phí cho gia sư.</p>
-              </div>
-            </div>
-            <label htmlFor="admin-platform-fee" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>Phí nền tảng (%)</label>
-            <input id="admin-platform-fee" type="number" min="0" max="50" step="0.1" required
-              value={fee} onChange={(event) => setFee(event.target.value)}
-              style={{ width: '100%', maxWidth: 280, padding: '0.7rem', borderRadius: 8, border: '1px solid #CBD5E1' }} />
-            <p style={{ ...hintStyle, marginBottom: 0 }}>Mức phí tiêu chuẩn hiện tại: {systemSettings.platformFeePercent ?? 10}%. Chỉ thay đổi biểu phí trong bản DEMO; chưa cập nhật cấu hình trên Cloud.</p>
-          </section>
+    setSaving(true);
+    setError('');
+    const response = await apiClient(endpoint, {
+      method: 'PATCH',
+      body: { platformFeeBps, revision: settings.revision, reason: explanation },
+    });
+    setSaving(false);
+    const value = settingsFrom(response);
+    if (!value) {
+      if (response.status === 409) {
+        setStale(true);
+        setError('Cấu hình đã thay đổi. Hãy tải lại cấu hình trước khi lưu.');
+      } else {
+        setError('Chưa xác nhận được thay đổi. Hãy tải lại cấu hình để kiểm tra giá trị hiện tại.');
+      }
+      return;
+    }
+    setSettings(value);
+    setFee(String(value.platformFeeBps / 100));
+    setReason('');
+    setNotice('Đã lưu cấu hình');
+  }
 
-          <section style={cardStyle} aria-labelledby="account-safety-heading">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
-              <ShieldAlert size={23} color="#B45309" aria-hidden="true" />
-              <div>
-                <h2 id="account-safety-heading" style={{ margin: 0, fontSize: '1.1rem' }}>Cảnh cáo và an toàn tài khoản</h2>
-                <p style={{ ...hintStyle, margin: '6px 0 0' }}>Theo dõi vi phạm và xử lý sau đăng ký, không phải bước xét duyệt tài khoản mới.</p>
-              </div>
-            </div>
-            <label htmlFor="admin-warning-threshold" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>Ngưỡng cảnh cáo dẫn đến khóa tự động (DEMO)</label>
-            <input id="admin-warning-threshold" type="number" min="1" max="10" step="1" required
-              value={threshold} onChange={(event) => setThreshold(event.target.value)}
-              style={{ width: '100%', maxWidth: 280, padding: '0.7rem', borderRadius: 8, border: '1px solid #CBD5E1' }} />
-            <p style={{ ...hintStyle, marginBottom: 0 }}>Thông số này chỉ điều khiển cơ chế mô phỏng xử lý vi phạm trong DEMO; không áp dụng cho việc đăng ký hoặc đăng lớp mới.</p>
-          </section>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button type="submit" variant="primary" icon={Save}>Lưu cấu hình DEMO</Button>
-          </div>
-        </form>
-
-        <section style={{ ...cardStyle, marginTop: 24 }} aria-labelledby="product-rules-heading">
-          <h2 id="product-rules-heading" style={{ fontSize: '1.1rem', margin: '0 0 16px' }}>Quy tắc vận hành đã thống nhất</h2>
-          <div style={{ display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <BookOpen color="#2563EB" size={21} aria-hidden="true" />
-              <div><strong>Đăng lớp trực tiếp</strong><p style={{ ...hintStyle, margin: '4px 0 0' }}>Học viên và gia sư tạo lớp/gói dạy trực tiếp, không cần Admin duyệt trước. Admin có thể ẩn hoặc khóa nội dung khi có báo cáo, vi phạm hay rủi ro an toàn.</p></div>
-            </div>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <UserRoundCheck color="#2563EB" size={21} aria-hidden="true" />
-              <div><strong>Đăng ký và sử dụng tài khoản ngay</strong><p style={{ ...hintStyle, margin: '4px 0 0' }}>Admin chỉ tiếp nhận sự cố đăng ký, xác minh CCCD, thay đổi họ tên cần đối chiếu và các trường hợp vi phạm. Xác minh danh tính là quy trình riêng, không phải phê duyệt đăng ký.</p></div>
-            </div>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <ShieldCheck color="#2563EB" size={21} aria-hidden="true" />
-              <div><strong>Địa chỉ cụ thể và lịch linh hoạt</strong><p style={{ ...hintStyle, margin: '4px 0 0' }}>Không có danh mục khu vực hoặc địa bàn do Admin quản lý, không đặt thời lượng buổi học hay giờ vận hành toàn sàn. Thời gian do các bên chọn theo lớp và lịch trống thực tế.</p></div>
-            </div>
-          </div>
-        </section>
+  return <>
+    <div className="sa-panel-heading">
+      <div>
+        <h2 id="settings-heading"><DollarSign size={20} aria-hidden="true" /> Phí nền tảng tiêu chuẩn</h2>
+        <p>Biểu phí mới áp dụng khi chốt điều kiện thương mại mới. Lớp đã chốt giữ mức phí trong hợp đồng.</p>
       </div>
-  );
+      {isApiMode() && <button type="button" className="sa-refresh" onClick={reload} disabled={loading || saving}>
+        <RefreshCw size={17} aria-hidden="true" /> Tải lại cấu hình
+      </button>}
+    </div>
+    {!isApiMode() && <p role="status">Cần kết nối API để đọc hoặc cập nhật cấu hình.</p>}
+    {loading && <p role="status">Đang tải cấu hình…</p>}
+    {error && <p className="sa-alert sa-alert--error" role="alert">{error}</p>}
+    {notice && <p className="sa-alert sa-alert--success" role="status">{notice}</p>}
+    {settings && <form className="sa-register" onSubmit={submit}>
+      <p className="sa-setting-current">Mức phí hiện tại <strong>{(settings.platformFeeBps / 100).toLocaleString('vi-VN')}%</strong></p>
+      <div className="sa-register-grid">
+        <label>Phí nền tảng (%)
+          <input type="number" min="0" max="100" step="0.01" required disabled={loading || saving}
+            value={fee} onChange={event => setFee(event.target.value)} />
+        </label>
+        <label>Lý do thay đổi
+          <textarea rows={2} minLength={10} maxLength={500} required disabled={loading || saving}
+            value={reason} onChange={event => setReason(event.target.value)} />
+        </label>
+      </div>
+      <div className="sa-register-footer">
+        <button className="sa-primary" type="submit" disabled={loading || saving || stale}>
+          <Save size={17} aria-hidden="true" /> {saving ? 'Đang lưu…' : 'Lưu cấu hình'}
+        </button>
+      </div>
+    </form>}
+    <section className="sa-policy" aria-labelledby="account-safety-heading">
+      <div className="sa-panel-heading"><div>
+        <h2 id="account-safety-heading"><ShieldAlert size={20} aria-hidden="true" /> Cảnh cáo và an toàn tài khoản</h2>
+        <p>Chính sách hiện hành chỉ cho xem tại đây. Thay đổi ngưỡng cần được phê duyệt.</p>
+      </div></div>
+      <ul>
+        <li>Đi trễ của Tutor. Cảnh cáo khi có ít nhất 3 buổi vi phạm trong 5 ngày cùng lớp. Thêm cảnh cáo cuối lớp nếu số buổi trễ vượt 30% số buổi đủ điều kiện đánh giá.</li>
+        <li>Vi phạm vắng mặt. Cảnh cáo ở lần 3. Quyết định khóa xét khi có từ 5 buổi báo muộn không được đồng ý hoặc vắng không báo trước đã xác minh trong cùng lớp.</li>
+        <li>Hủy ngang. Cảnh cáo ở lần 5 và quyết định khóa ở lần 6 trong cửa sổ một tháng, sau khi xét miễn trừ.</li>
+      </ul>
+    </section>
+  </>;
 }
-
-export function AdminSettingsPageDemo() {
-  return (
-    <AdminShell title="Cài đặt hệ thống">
-      <AdminSettingsContent />
-    </AdminShell>
-  );
-}
-

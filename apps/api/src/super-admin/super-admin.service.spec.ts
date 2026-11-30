@@ -22,7 +22,7 @@ describe('SuperAdminService', () => {
     $transaction: vi.fn(async (fn: Function) => fn({
       $queryRaw: queryRaw,
       $executeRaw: executeRaw,
-      public_users: { findUnique, findFirst },
+      public_users: { ...prisma.public_users, findUnique },
     })),
   };
   const config = { get: vi.fn(), getOrThrow: vi.fn() };
@@ -37,7 +37,7 @@ describe('SuperAdminService', () => {
         return await fn({
           $queryRaw: queryRaw,
           $executeRaw: executeRaw,
-          public_users: { findUnique, findFirst },
+          public_users: { ...prisma.public_users, findUnique },
         });
       } finally {
         transactionOpen = false;
@@ -53,7 +53,7 @@ describe('SuperAdminService', () => {
   it('only lists Admin accounts with server-side pagination', async () => {
     prisma.public_users.findMany.mockResolvedValue([{ id: target, role: 'admin' }]);
     prisma.public_users.count.mockResolvedValue(1);
-    const result = await service.listAdmins({ page: 1, limit: 10, order: 'desc', status: 'active' });
+    const result = await service.listAdmins(actor, { page: 1, limit: 10, order: 'desc', status: 'active' });
     expect(result.meta.total).toBe(1);
     expect(prisma.public_users.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ role: 'admin', status: 'active' }),

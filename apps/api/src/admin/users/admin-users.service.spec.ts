@@ -30,7 +30,7 @@ describe('AdminUsersService', () => {
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn({
       $queryRaw: raw,
       $executeRaw: exec,
-      public_users: { findUnique: txUser },
+      public_users: { findFirst: txUser },
     })),
   };
   const service = new AdminUsersService(prisma as unknown as PrismaService);
@@ -51,11 +51,11 @@ describe('AdminUsersService', () => {
     expect(result.data).toEqual([{ id: 'one' }]);
     expect(result.meta.total).toBe(1);
     expect(prisma.public_users.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ role: 'tutor' }),
+      where: expect.objectContaining({ role: { in: ['learner', 'tutor'], equals: 'tutor' } }),
       skip: 0, take: 21,
     }));
     expect(prisma.public_users.count).toHaveBeenCalledWith({
-      where: expect.objectContaining({ role: 'tutor' }),
+      where: expect.objectContaining({ role: { in: ['learner', 'tutor'], equals: 'tutor' } }),
     });
   });
 
@@ -78,13 +78,6 @@ describe('AdminUsersService', () => {
 
   it('rejects non-Admin actors before entering a transaction', async () => {
     await expect(service.updateUserStatus({ ...admin, role: 'super_admin' }, learnerId, {
-      status: 'suspended', reason: 'Policy violation',
-    })).rejects.toBeInstanceOf(ForbiddenException);
-    expect(prisma.$transaction).not.toHaveBeenCalled();
-  });
-
-  it('rejects self-suspension', async () => {
-    await expect(service.updateUserStatus(admin, admin.userId, {
       status: 'suspended', reason: 'Policy violation',
     })).rejects.toBeInstanceOf(ForbiddenException);
     expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -127,11 +120,12 @@ describe('AdminUsersService', () => {
     })).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it.each(['admin', 'super_admin'])('never changes a %s account', async role => {
-    txUser.mockResolvedValue({ role, status: 'active' });
-    await expect(service.updateUserStatus(admin, learnerId, {
+  it.each([admin.userId, '10000000-0000-4000-8000-000000000099'])('uses the same not-found result for out-of-scope targets', async targetId => {
+    txUser.mockResolvedValue(null);
+    await expect(service.updateUserStatus(admin, targetId, {
       status: 'suspended', reason: 'Policy violation',
-    })).rejects.toBeInstanceOf(ForbiddenException);
+    })).rejects.toBeInstanceOf(NotFoundException);
+    expect(txUser).toHaveBeenCalledWith({ where: { id: targetId, role: { in: ['learner', 'tutor'] } }, select: { status: true } });
     expect(raw).toHaveBeenCalledTimes(1);
   });
 
