@@ -1,4 +1,4 @@
-import { UnauthorizedException, ValidationPipe, type INestApplication } from '@nestjs/common';
+import { Logger, UnauthorizedException, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -14,6 +14,8 @@ import { LESSON_MATERIAL_MAX_BYTES, LessonMaterialsService, materialAttachment }
 const lessonId = randomUUID();
 const materialId = randomUUID();
 const actor = { userId: randomUUID(), authUserId: randomUUID(), sessionId: randomUUID(), role: 'tutor', expiresAt: 2000000000 } as AuthPrincipal;
+const learner = { ...actor, role: 'learner' } as AuthPrincipal;
+const assignmentId = randomUUID();
 const uploaded = Buffer.from([0, 255, 6, 51, 7]);
 const sha256 = createHash('sha256').update(uploaded).digest('hex');
 const input = { operationId: randomUUID(), kind: 'homework', originalName: 'Bài tập.zip' } as const;
@@ -21,7 +23,7 @@ const metadata = { id: materialId, kind: input.kind, originalName: input.origina
   readyAt: '2031-01-01T08:00:00Z', deadlineAt: '2031-01-01T09:00:00Z', onTime: true };
 const objectKey = `${lessonId}/${materialId}`;
 
-function storageFixture() {
+function storageFixture(homework = false) {
   const command = vi.fn(async (action: string, _body?: object): Promise<unknown> => {
     if (action === 'intent') return { id: materialId, objectKey, readyAt: null };
     if (action === 'list') return { items: [{ ...metadata, objectKey, sha256 }] };
@@ -30,9 +32,12 @@ function storageFixture() {
   });
   const tx = { $executeRaw: vi.fn(), $queryRaw: vi.fn(async (_parts: TemplateStringsArray, ...args: string[]) => {
     expect(args.slice(0, 3)).toEqual([actor.userId, actor.sessionId, lessonId]);
-    return [{ data: await command(args[3], JSON.parse(args[4])) }];
+    if (homework) expect(args[3]).toBe(assignmentId);
+    const index = homework ? 4 : 3;
+    return [{ data: await command(args[index], JSON.parse(args[index + 1])) }];
   }) };
-  const db = { $transaction: async (work: (value: typeof tx) => Promise<unknown>) => work(tx) } as unknown as PrismaService;
+  const cleanup = vi.fn(async (_parts: TemplateStringsArray, ..._args: unknown[]): Promise<unknown[]> => []);
+  const db = { $transaction: async (work: (value: typeof tx) => Promise<unknown>) => work(tx), $queryRaw: cleanup } as unknown as PrismaService;
   const config = new ConfigService({ SUPABASE_URL: 'https://storage.invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-secret' });
   const transport = vi.fn(async (url: URL, options: RequestInit) => {
     if (url.pathname.startsWith('/storage/v1/bucket/')) return Response.json({ id: 'lesson-materials-private', public: false });
@@ -40,7 +45,7 @@ function storageFixture() {
     return new Response(new Uint8Array(uploaded));
   });
   vi.stubGlobal('fetch', transport);
-  return { service: new LessonMaterialsService(config, db), command, transport };
+  return { service: new LessonMaterialsService(config, db), command, transport, cleanup };
 }
 
 describe('private lesson material transport', () => {
@@ -84,10 +89,155 @@ describe('private lesson material transport', () => {
   });
 });
 
+describe('versioned homework Storage boundary', () => {
+  const operationId = randomUUID();
+  const uploadInput = { operationId, originalName: 'Bài làm.txt' };
+  const intentId = randomUUID();
+  const storageObjectId = randomUUID();
+  const storageVersion = randomUUID();
+  const proof = { operationId, storageObjectId, storageVersion };
+  const objectKey = `${lessonId}/homework-submissions/${intentId}`;
+  const observed = { id: intentId, objectKey, storageObjectId, storageVersion };
+  const replacement = { ...uploadInput, expectedRevision: 1 };
+  const reference = { ...observed, id: materialId, contentRevision: 2, sha256,
+    sizeBytes: uploaded.length, originalName: uploadInput.originalName };
+  const receipt = { id: materialId, contentRevision: 2, grade: null };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('captures a replacement intent then completes the verified version under the same operation', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce({ id: intentId, objectKey, allowUpload: true }).mockResolvedValueOnce(observed)
+      .mockResolvedValueOnce(receipt);
+    await expect(h.service.replaceHomework(learner, lessonId, assignmentId, materialId, replacement, uploaded)).resolves.toEqual(receipt);
+    const plan = { ...replacement, submissionId: materialId, sizeBytes: uploaded.length, sha256, storageProtocol: 2 };
+    expect(h.command.mock.calls).toEqual([
+      ['replace-intent', plan],
+      ['replace-intent', { ...plan, uploadOutcomeUnknown: true }],
+      ['complete', { ...proof, storageProtocol: 2 }],
+    ]);
+    expect(h.transport.mock.calls.filter(([, options]) => options.method === 'POST')).toHaveLength(1);
+    await h.service.onModuleDestroy();
+    expect(h.cleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips Storage if the operation is already committed and waits when another writer holds the lease', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce({ id: intentId, objectKey, allowUpload: false });
+    await expect(h.service.submitHomework(learner, lessonId, assignmentId, uploadInput, uploaded)).rejects.toMatchObject({ status: 503 });
+    expect(h.command.mock.calls.map(([action]) => action)).toEqual(['intent']);
+
+    h.command.mockResolvedValueOnce({ id: intentId, objectKey, readyAt: metadata.readyAt }).mockResolvedValueOnce(receipt);
+    await expect(h.service.submitHomework(learner, lessonId, assignmentId, uploadInput, uploaded)).resolves.toEqual(receipt);
+    expect(h.transport).not.toHaveBeenCalled();
+  });
+
+  it('discards a definitively mismatched persisted file without promoting it', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce(observed)
+      .mockResolvedValueOnce({ rejected: true, reason: 'verification', intentId });
+    h.transport.mockImplementation(async url => url.pathname.startsWith('/storage/v1/bucket/')
+      ? Response.json({ id: 'lesson-materials-private', public: false }) : new Response(new Uint8Array(uploaded.length)));
+    await expect(h.service.replaceHomework(learner, lessonId, assignmentId, materialId, replacement, uploaded))
+      .rejects.toMatchObject({ status: 409, response: { code: 'HOMEWORK_UPLOAD_VERIFICATION_FAILED' } });
+    expect(h.command.mock.calls.slice(1)).toEqual([['discard', { ...proof, storageProtocol: 2 }]]);
+    await h.service.onModuleDestroy();
+    expect(h.cleanup.mock.calls[0][1]).toBe(intentId);
+  });
+
+  it('returns the committed Storage deadline rejection and schedules the matching intent cleanup', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce({ rejected: true, reason: 'deadline', intentId });
+    await expect(h.service.submitHomework(learner, lessonId, assignmentId, uploadInput, uploaded))
+      .rejects.toMatchObject({ status: 409, response: { code: 'HOMEWORK_SUBMISSION_CLOSED' } });
+    await h.service.onModuleDestroy();
+    expect(h.cleanup.mock.calls[0][1]).toBe(intentId);
+    expect(h.transport).not.toHaveBeenCalled();
+  });
+
+  it('keeps observed uploads private and retryable when verification is interrupted', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce(observed);
+    h.transport.mockImplementation(async url => url.pathname.startsWith('/storage/v1/bucket/')
+      ? Response.json({ id: 'lesson-materials-private', public: false }) : new Response(null, { status: 503 }));
+    await expect(h.service.replaceHomework(learner, lessonId, assignmentId, materialId, replacement, uploaded))
+      .rejects.toMatchObject({ status: 503 });
+    expect(h.command.mock.calls.map(([action]) => action)).toEqual(['replace-intent']);
+    expect(h.cleanup).not.toHaveBeenCalled();
+  });
+
+  it('passes authoritative submission permission through even on an empty page', async () => {
+    const h = storageFixture(true);
+    const submissionState = { canSubmit: true, kind: 'resubmission', awaitingGrade: false };
+    h.command.mockResolvedValueOnce({ items: [], submissionState });
+    await expect(h.service.listHomework(learner, lessonId, assignmentId, 3, 5)).resolves.toEqual({
+      items: [], page: 3, limit: 5, hasMore: false, submissionState,
+    });
+    expect(h.command.mock.calls).toEqual([['list', { limit: 6, offset: 10, storageProtocol: 2 }]]);
+  });
+
+  it('invokes the download command before Storage I/O and uses a read-only post-I/O version check', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce(reference).mockResolvedValueOnce(reference);
+    await expect(h.service.downloadHomework(actor, lessonId, assignmentId, materialId)).resolves.toMatchObject({ bytes: uploaded });
+    expect(h.command.mock.invocationCallOrder[0]).toBeLessThan(h.transport.mock.invocationCallOrder[0]);
+    expect(h.command.mock.invocationCallOrder[1]).toBeGreaterThan(h.transport.mock.invocationCallOrder.at(-1)!);
+    expect(h.command.mock.calls).toEqual([
+      ['download', { materialId, storageProtocol: 2 }],
+      ['download-check', { submissionId: materialId, contentRevision: 2, storageProtocol: 2 }],
+    ]);
+  });
+
+  it('does not return bytes on Storage failure or a changed version', async () => {
+    const h = storageFixture(true);
+    h.command.mockResolvedValueOnce(reference).mockResolvedValueOnce({ ...reference, contentRevision: 3 });
+    await expect(h.service.downloadHomework(actor, lessonId, assignmentId, materialId))
+      .rejects.toMatchObject({ status: 409, response: { code: 'HOMEWORK_SUBMISSION_CONFLICT' } });
+    h.transport.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    h.command.mockClear().mockResolvedValueOnce(reference);
+    await expect(h.service.downloadHomework(actor, lessonId, assignmentId, materialId)).rejects.toMatchObject({ status: 503 });
+    expect(h.command.mock.calls.map(([action]) => action)).toEqual(['download']);
+  });
+
+  it('acknowledges cleanup only after verification of Storage absence', async () => {
+    const h = storageFixture(true);
+    const cleanupId = randomUUID();
+    h.command.mockResolvedValueOnce({ id: materialId, deletedAt: metadata.readyAt });
+    h.cleanup.mockResolvedValueOnce([{ id: cleanupId, object_key: objectKey }]).mockResolvedValueOnce([{ acknowledged: true }]);
+    h.transport.mockImplementation(async (url, options) => {
+      if (url.pathname.startsWith('/storage/v1/bucket/')) return Response.json({ id: 'lesson-materials-private', public: false });
+      if (options.method === 'DELETE') return new Response(null, { status: 200 });
+      return new Response(null, { status: 404 });
+    });
+    await h.service.deleteHomework(learner, lessonId, assignmentId, materialId, { operationId, expectedRevision: 2 });
+    await h.service.onModuleDestroy();
+    expect(h.cleanup.mock.calls[1].slice(1)).toEqual([cleanupId, objectKey]);
+    expect(h.cleanup.mock.invocationCallOrder[1]).toBeGreaterThan(h.transport.mock.invocationCallOrder.at(-1)!);
+  });
+
+  it('warns about overdue cleanup on a periodic worker pass', async () => {
+    const h = storageFixture(true);
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    h.cleanup.mockResolvedValueOnce([]).mockResolvedValueOnce([{ overdue: true }]);
+    vi.useFakeTimers();
+    try {
+      h.service.onModuleInit();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(h.cleanup.mock.calls[1][0].join('')).toContain('homework_storage_cleanup_overdue()');
+      expect(warn).toHaveBeenCalledWith('Homework Storage cleanup has unresolved files older than six minutes');
+    } finally {
+      await h.service.onModuleDestroy();
+      vi.useRealTimers();
+      warn.mockRestore();
+    }
+  });
+});
+
 describe('lesson material multipart HTTP and attachments', () => {
   let app: INestApplication;
   const path = `/lessons/${lessonId}/materials`;
-  const materials = { upload: vi.fn(), list: vi.fn(), download: vi.fn() };
+  const submissionPath = `${path}/${assignmentId}/submissions/${materialId}`;
+  const materials = { upload: vi.fn(), list: vi.fn(), download: vi.fn(), downloadHomework: vi.fn(),
+    replaceHomework: vi.fn(), deleteHomework: vi.fn(), saveHomeworkGrade: vi.fn() };
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({ controllers: [LessonMaterialsController],
@@ -105,6 +255,10 @@ describe('lesson material multipart HTTP and attachments', () => {
     materials.upload.mockResolvedValue(metadata);
     materials.list.mockResolvedValue({ items: [metadata] });
     materials.download.mockResolvedValue({ bytes: uploaded, disposition: materialAttachment('Bài tập\r\n/x.zip') });
+    materials.downloadHomework.mockResolvedValue({ bytes: uploaded, disposition: materialAttachment('Bài làm.txt') });
+    materials.replaceHomework.mockResolvedValue({ id: materialId, contentRevision: 2 });
+    materials.deleteHomework.mockResolvedValue({ id: materialId, deletedAt: metadata.readyAt });
+    materials.saveHomeworkGrade.mockResolvedValue({ score: 0 });
   });
   afterAll(async () => { await app?.close(); });
 
@@ -129,5 +283,40 @@ describe('lesson material multipart HTTP and attachments', () => {
     expect(response.headers['content-disposition']).toMatch(/^attachment; filename="[^"]+"; filename\*=UTF-8''/u);
     expect(response.headers['content-disposition']).not.toMatch(/[\r\n/]/u);
     expect(response.body).toEqual(uploaded);
+  });
+
+  it('routes Learner file replacement and deletion with an exact content revision', async () => {
+    const replace = (role: string, revision: string) => request(app.getHttpServer()).patch(submissionPath).set('x-role', role)
+      .field('operationId', input.operationId).field('originalName', input.originalName).field('expectedRevision', revision)
+      .attach('file', uploaded, { filename: 'work.zip' });
+    await replace('tutor', '1').expect(403);
+    await replace('learner', '1.5').expect(400);
+    await replace('learner', '1').expect(200).expect({ id: materialId, contentRevision: 2 });
+    const mutation = { operationId: input.operationId, expectedRevision: 1 };
+    expect(materials.replaceHomework).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'learner' }), lessonId,
+      assignmentId, materialId, { ...mutation, originalName: input.originalName }, uploaded);
+    await request(app.getHttpServer()).delete(submissionPath).set('x-role', 'learner')
+      .send({ ...mutation, expectedRevision: '1' }).expect(400);
+    await request(app.getHttpServer()).delete(submissionPath).set('x-role', 'learner').send(mutation).expect(200);
+    expect(materials.deleteHomework).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'learner' }), lessonId,
+      assignmentId, materialId, mutation);
+  });
+
+  it('accepts explicit attachment downloads and skips HEAD or prefetch without invoking the download command', async () => {
+    const url = `${submissionPath}/download`;
+    await request(app.getHttpServer()).head(url).set('x-role', 'tutor').expect(405);
+    await request(app.getHttpServer()).get(url).set('x-role', 'tutor').set('sec-purpose', 'prefetch;prerender').expect(405);
+    expect(materials.downloadHomework).not.toHaveBeenCalled();
+    await request(app.getHttpServer()).get(url).set('x-role', 'tutor').expect(200).expect('Content-Type', 'application/octet-stream');
+    expect(materials.downloadHomework).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes a score of zero and leaves downloadable content revision under database control', async () => {
+    const grade = { operationId: input.operationId, expectedRevision: 0, score: 0, feedback: 'Hãy sửa bước cuối.' };
+    await request(app.getHttpServer()).post(`${submissionPath}/grade`).set('x-role', 'tutor')
+      .send({ ...grade, contentRevision: 2 }).expect(400);
+    await request(app.getHttpServer()).post(`${submissionPath}/grade`).set('x-role', 'tutor').send(grade).expect(200).expect({ score: 0 });
+    expect(materials.saveHomeworkGrade).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'tutor' }), lessonId,
+      assignmentId, materialId, grade);
   });
 });

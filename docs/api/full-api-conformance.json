@@ -3,7 +3,7 @@
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
     "controllers": 59,
-    "endpoints": 236,
+    "endpoints": 238,
     "excludedKyc": 9,
     "metadataOnly": 14,
     "migrations": 67
@@ -41389,6 +41389,306 @@
         "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
         "businessHttp": "VERIFIED_LOCAL_API_WITH_STAGING",
         "stagingBusiness": "VERIFIED",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "PATCH",
+      "route": "/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}",
+      "module": "lessons",
+      "controller": "LessonMaterialsController",
+      "handler": "replaceHomework",
+      "source": "apps/api/src/lessons/lesson-materials.controller.ts",
+      "services": [
+        {
+          "handler": "LessonMaterialsService.replaceHomework",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "learner"
+        ],
+        "guards": [],
+        "global": "Auth V5 active business session",
+        "ownership": "Learner, request, lesson, assignment and target validated by RPC"
+      },
+      "db": {
+        "tables": [
+          "public.homework_submissions",
+          "tnm_private.homework_submission_versions"
+        ],
+        "functions": [
+          "tnm_private.homework_submission_command"
+        ],
+        "rlsGrants": "Private command accessible to tnm_backend only"
+      },
+      "businessRule": "API §4.6 HW-01–HW-07",
+      "frontendCallers": [
+        "apps/web/src/api/lessons.js"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "submissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceHomeworkSubmissionDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkSubmission"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "Storage I/O outside SQL transaction"
+      },
+      "security": {
+        "review": "Content revision, scoped lock and role admission"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/lessons/lesson-materials.spec.ts",
+          "apps/api/src/lessons/homework-submission-lifecycle.migration.spec.ts",
+          "apps/api/test/homework-lifecycle-staging.mjs"
+        ],
+        "coverage": "See homework acceptance report for environment and exact cases"
+      },
+      "openapi": "LessonMaterialsController_replaceHomework",
+      "status": "BLOCKED",
+      "blockers": [
+        "Hosted evidence tracked separately in homework acceptance"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "VERIFIED",
+        "businessHttp": "LOCAL_CONTRACT_ONLY",
+        "stagingBusiness": "REFER_TO_ACCEPTANCE_REPORT",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}",
+      "module": "lessons",
+      "controller": "LessonMaterialsController",
+      "handler": "deleteHomework",
+      "source": "apps/api/src/lessons/lesson-materials.controller.ts",
+      "services": [
+        {
+          "handler": "LessonMaterialsService.deleteHomework",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "learner"
+        ],
+        "guards": [],
+        "global": "Auth V5 active business session",
+        "ownership": "Learner, request, lesson, assignment and target validated by RPC"
+      },
+      "db": {
+        "tables": [
+          "public.homework_submissions",
+          "tnm_private.homework_submission_versions"
+        ],
+        "functions": [
+          "tnm_private.homework_submission_command"
+        ],
+        "rlsGrants": "Private command accessible to tnm_backend only"
+      },
+      "businessRule": "API §4.6 HW-01–HW-07",
+      "frontendCallers": [
+        "apps/web/src/api/lessons.js"
+      ],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "submissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteHomeworkSubmissionDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkSubmissionDeleted"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "Storage I/O outside SQL transaction"
+      },
+      "security": {
+        "review": "Content revision, scoped lock and role admission"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/lessons/lesson-materials.spec.ts",
+          "apps/api/src/lessons/homework-submission-lifecycle.migration.spec.ts",
+          "apps/api/test/homework-lifecycle-staging.mjs"
+        ],
+        "coverage": "See homework acceptance report for environment and exact cases"
+      },
+      "openapi": "LessonMaterialsController_deleteHomework",
+      "status": "BLOCKED",
+      "blockers": [
+        "Hosted evidence tracked separately in homework acceptance"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "VERIFIED",
+        "businessHttp": "LOCAL_CONTRACT_ONLY",
+        "stagingBusiness": "REFER_TO_ACCEPTANCE_REPORT",
         "production": "NOT_VERIFIED"
       }
     }

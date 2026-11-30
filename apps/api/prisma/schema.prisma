@@ -1191,6 +1191,12 @@ model homework_submissions {
   sha256                                                     String?      @db.Char(64)
   submitted_at                                               DateTime     @default(now()) @db.Timestamptz(6)
   ready_at                                                   DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  attempt_kind                                               String?
+  attempt_number                                             Int?
+  content_revision                                          Int          @default(1)
+  tutor_download_requested_at                               DateTime?    @db.Timestamptz(6)
+  tutor_download_revision                                   Int?
+  deleted_at                                                 DateTime?    @db.Timestamptz(6)
   users                                                      public_users @relation(fields: [learner_id], references: [id], onUpdate: NoAction)
   assignment                                                 lesson_materials? @relation(fields: [assignment_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   lessons_homework_submissions_lesson_id_learner_idTolessons lessons      @relation("homework_submissions_lesson_id_learner_idTolessons", fields: [lesson_id, learner_id], references: [id, learner_id], onUpdate: NoAction, map: "homework_submissions_learner_matches_lesson_fk")
@@ -1198,6 +1204,7 @@ model homework_submissions {
 
   @@index([lesson_id, submitted_at], map: "homework_submissions_lesson_idx")
   @@index([assignment_id, submitted_at(sort: Desc), id(sort: Desc)], map: "homework_submissions_assignment_idx")
+  @@unique([assignment_id, lesson_id, learner_id, attempt_number], map: "homework_submission_attempt_key")
   @@schema("public")
 }
 

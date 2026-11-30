@@ -24,6 +24,7 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { learnerPage, mapApplication } from '../../api/learner.js';
 import { validLocalFile } from '../domain/learning.js';
+import LessonHomework from '../domain/LessonHomework.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Avatar from '../../components/Avatar.jsx';
@@ -164,8 +165,9 @@ const createDefaultSessions = (post, user) => {
 
 export default function LearnerClassDetail() {
   const { id } = useParams();
+  const apiMode = isApiMode();
   const { user } = useDemoAuth();
-  const { classPosts = [], lessons = [], requests = [], proposals = [], profiles = [], openConversation, cancelClass, editClass } = useDemoDomain();
+  const { classPosts = [], lessons = [], requests = [], proposals = [], profiles = [], listMeta, setListQuery, openConversation, cancelClass, editClass } = useDemoDomain();
   const navigate = useNavigate();
   const [notice, setNotice] = useState('');
   const [editGoal, setEditGoal] = useState('');
@@ -199,6 +201,7 @@ export default function LearnerClassDetail() {
 
   // Fallback 5 standard sessions when class has no linked sessions in demo data
   const [customSessions, setCustomSessions] = useState(() => {
+    if (apiMode) return null;
     try {
       const saved = localStorage.getItem(`tnm.learner.class.${id}.sessions`);
       if (saved) return JSON.parse(saved);
@@ -207,7 +210,7 @@ export default function LearnerClassDetail() {
   });
 
   const sessionsList = useMemo(() => {
-    if (customSessions) return customSessions;
+    if (!apiMode && customSessions) return customSessions;
     if (linked.length > 0) {
       return linked.map((l, idx) => ({
         id: l.id,
@@ -221,7 +224,7 @@ export default function LearnerClassDetail() {
         notes: l.notes || 'Chưa có ghi chú từ gia sư.',
         topics: [post?.subject || 'Môn học'],
         materials: l.materials?.filter(validLocalFile) || [],
-        homeworkList: l.homeworkList || (l.submissions?.length ? [{
+        homeworkList: apiMode ? [] : l.homeworkList || (l.submissions?.length ? [{
           id: `hw-legacy-${l.id}`,
           title: 'Bài tập về nhà',
           description: 'Bài tập rèn luyện củng cố kiến thức.',
@@ -241,10 +244,10 @@ export default function LearnerClassDetail() {
         }] : [])
       }));
     }
-    return createDefaultSessions(post, user);
-  }, [customSessions, linked, post, user]);
+    return apiMode ? [] : createDefaultSessions(post, user);
+  }, [apiMode, customSessions, linked, post, user]);
 
-  const totalSessions = sessionsList.length || 5;
+  const totalSessions = sessionsList.length;
   const completedCount = sessionsList.filter(s => s.status === 'completed').length;
   const currentSession = sessionsList[Math.min(Math.max(1, activeSessionIndex), totalSessions) - 1] || sessionsList[0];
 
@@ -391,7 +394,7 @@ export default function LearnerClassDetail() {
             <div className="learner-class-layout learner-class-detail-layout">
               <div className="learner-class-detail-main">
                 {/* 1. Thanh trượt tiến độ buổi học (Session Scrubber) */}
-                <section className="session-scrubber-panel">
+                {currentSession && <section className="session-scrubber-panel">
                   <div className="session-scrubber-header">
                     <h2>Tiến độ học tập khóa học</h2>
                     <span className="session-scrubber-badge">
@@ -460,17 +463,23 @@ export default function LearnerClassDetail() {
                       Buổi kế tiếp <ChevronRight size={16} />
                     </button>
                   </div>
-                </section>
+                </section>}
+                {apiMode && (listMeta.lessons?.hasMore || listMeta.lessons?.page > 1) && (
+                  <ApiPagination resource="lessons" label="Danh sách buổi học" onPageChange={page => {
+                    setActiveSessionIndex(1);
+                    setListQuery('lessons', { page });
+                  }} />
+                )}
 
                 {/* 2. Chi tiết Buổi học được chọn */}
-                {currentSession.status === 'unopened' ? (
+                {!currentSession ? <p>Chưa có buổi học trong lớp.</p> : currentSession.status === 'unopened' ? (
                   <section className="session-locked-card">
                     <div className="session-locked-icon">
                       <Lock size={36} />
                     </div>
                     <h2 className="session-locked-title">Buổi học này chưa mở</h2>
                     <p className="session-locked-notice">
-                      Chỉ có học viên là không xem trước được buổi học. Toàn bộ nội dung bài giảng, tài liệu học tập và bài tập về nhà của buổi học này sẽ được mở sau khi buổi học bắt đầu theo lịch đào tạo.
+                      {apiMode ? 'Nội dung buổi học được mở theo lịch đào tạo.' : 'Chỉ có học viên là không xem trước được buổi học. Toàn bộ nội dung bài giảng, tài liệu học tập và bài tập về nhà của buổi học này sẽ được mở sau khi buổi học bắt đầu theo lịch đào tạo.'}
                     </p>
                     <div className="session-locked-details">
                       <div>
@@ -555,7 +564,7 @@ export default function LearnerClassDetail() {
                     </div>
 
                     {/* Section 3: Bài tập về nhà đã nộp */}
-                    <div className="session-block session-block--homework">
+                    {!apiMode && <div className="session-block session-block--homework">
                       <div className="session-block-heading">
                         <FileCheck size={20} />
                         <h3>Bài tập về nhà đã nộp</h3>
@@ -675,9 +684,10 @@ export default function LearnerClassDetail() {
                       ) : (
                         <p className="learner-class-empty-copy">Không có bài tập về nhà được giao cho buổi này.</p>
                       )}
-                    </div>
+                    </div>}
                   </section>
                 )}
+                {apiMode && currentSession && <LessonHomework key={currentSession.id} lessonId={currentSession.id} role="learner" />}
               </div>
 
               <aside className="learner-class-detail-sidebar">

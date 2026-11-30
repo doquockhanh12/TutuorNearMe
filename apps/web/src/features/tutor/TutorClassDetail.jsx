@@ -28,6 +28,9 @@ import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import { groupTutorLessons, isSpecificAddress } from './TutorClasses.jsx';
 import { formatFee } from '../../data/tutorClassSearch.js';
 import { timeLabel, localDateKey } from '../../data/tutorSchedule.js';
+import { isApiMode } from '../../api/mode.js';
+import LessonHomework from '../domain/LessonHomework.jsx';
+import ApiPagination from '../../components/ApiPagination.jsx';
 import SosHoldButton from './SosHoldButton.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
 import './tutor-classes-stitch.css';
@@ -276,6 +279,7 @@ function buildStandardLessons(group, todayStr) {
 
 export default function TutorClassDetail() {
   const { id } = useParams();
+  const apiMode = isApiMode();
   const {
     lessons,
     saveLessonNotes,
@@ -286,24 +290,37 @@ export default function TutorClassDetail() {
     checkInLessonProof,
     logSafety,
     triggerSOS,
+    listMeta,
+    setListQuery,
     user,
   } = useTutorWorkspace();
 
+  const [relationship, setRelationship] = useState(null);
+  const relationshipId = relationship?.routeId === id ? relationship.requestId : id;
   const group = useMemo(() => {
     return groupTutorLessons(lessons).find(
       (item) =>
         item.id === id ||
         item.lessons.some(
-          (lesson) => lesson.id === id || lesson.requestId === id,
+          (lesson) => lesson.id === id || lesson.requestId === relationshipId,
         ),
     );
-  }, [lessons, id]);
+  }, [lessons, id, relationshipId]);
+
+  const requestId = group?.lessons[0]?.requestId;
+  useEffect(() => {
+    if (!apiMode || !requestId || requestId === relationshipId) return;
+    // Class cards link to the first lesson; the timeline needs the whole class.
+    setRelationship({ routeId: id, requestId });
+    setListQuery('lessons', { relationshipId: requestId });
+  }, [apiMode, id, relationshipId, requestId, setListQuery]);
 
   const todayStr = useMemo(() => {
     return new Date().toISOString().slice(0, 10);
   }, []);
 
   const [customLessons, setCustomLessons] = useState(() => {
+    if (apiMode) return group?.lessons ?? [];
     if (!group) return [];
     const storageKey = `tnm.tutor.lessons.${group.id}`;
     const saved = localStorage.getItem(storageKey);
@@ -317,8 +334,12 @@ export default function TutorClassDetail() {
     return buildStandardLessons(group, todayStr);
   });
 
-  // Sync when group id changes
+  const lessonSource = apiMode ? group?.lessons : group?.id;
   useEffect(() => {
+    if (apiMode) {
+      setCustomLessons(lessonSource ?? []);
+      return;
+    }
     if (!group) return;
     const storageKey = `tnm.tutor.lessons.${group.id}`;
     const saved = localStorage.getItem(storageKey);
@@ -331,10 +352,12 @@ export default function TutorClassDetail() {
       }
     }
     setCustomLessons(buildStandardLessons(group, todayStr));
-  }, [group?.id, todayStr]);
+  }, [apiMode, lessonSource, todayStr]);
 
   // Default to lesson index 1 (Buổi 2 - Ongoing)
-  const [selectedLessonIndex, setSelectedLessonIndex] = useState(1);
+  const [chosenLessonIndex, setSelectedLessonIndex] = useState(apiMode ? null : 1);
+  useEffect(() => { if (apiMode) setSelectedLessonIndex(null); }, [apiMode, id]);
+  const selectedLessonIndex = chosenLessonIndex ?? Math.max(0, group?.lessons.findIndex(lesson => lesson.id === id) ?? 0);
   const [selectedLessonIdModal, setSelectedLessonIdModal] = useState(null);
 
   // Editing lesson title state
@@ -1167,6 +1190,14 @@ export default function TutorClassDetail() {
             </section>
 
             {/* QUẢN LÝ BÀI TẬP VỀ NHÀ & CHẤM ĐIỂM (HOMEWORK & GRADING) */}
+            {apiMode && (listMeta.lessons?.hasMore || listMeta.lessons?.page > 1) && (
+              <ApiPagination resource="lessons" label="Danh sách buổi học" onPageChange={page => {
+                setSelectedLessonIndex(null);
+                setListQuery('lessons', { page });
+              }} />
+            )}
+            {apiMode ? (group.lessons.some(lesson => lesson.id === currentLesson.id) &&
+              <LessonHomework key={currentLesson.id} lessonId={currentLesson.id} role="tutor" />) : (
             <section className="tutor-class-detail__panel tutor-homework-panel">
               <div className="tutor-class-detail__section-title">
                 <span className="tutor-class-detail__icon is-amber">
@@ -1659,6 +1690,8 @@ export default function TutorClassDetail() {
                 )}
               </div>
             </section>
+
+            )}
 
             {/* GHI CHÚ RIÊNG CỦA GIA SƯ */}
             <section className="tutor-class-detail__panel">

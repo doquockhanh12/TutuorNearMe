@@ -2,3 +2,49 @@ import { apiClient } from './client.js';
 import { tutorPages } from './tutor.js';
 export const fetchLessons = () => tutorPages('/api/lessons');
 export const completeLessonApi = (id, input) => apiClient(`/api/lessons/${id}/completion-submit`, { method: 'POST', body: input });
+
+const materialsPath = lessonId => `/api/lessons/${encodeURIComponent(lessonId)}/materials`;
+const assignmentPath = (lessonId, assignmentId) => `${materialsPath(lessonId)}/${encodeURIComponent(assignmentId)}`;
+const submissionsPath = (lessonId, assignmentId) => `${assignmentPath(lessonId, assignmentId)}/submissions`;
+const submissionPath = (lessonId, assignmentId, submissionId) => `${submissionsPath(lessonId, assignmentId)}/${encodeURIComponent(submissionId)}`;
+
+function uploadBody(file, fields) {
+  const body = new FormData();
+  body.set('originalName', file.name);
+  for (const [field, value] of Object.entries(fields)) body.set(field, String(value));
+  body.set('file', file);
+  return body;
+}
+
+const downloadOptions = { responseType: 'blob', cache: 'no-store', maxResponseBytes: 6 * 1024 * 1024, refresh: false, attachmentDisposition: true };
+
+async function downloadAttachment(path) {
+  const result = await apiClient(path, downloadOptions);
+  if (!result.ok) return result;
+  const header = result.attachmentDisposition || '';
+  const encodedName = /(?:^|;)\s*filename\*=UTF-8''([^;]+)/i.exec(header)?.[1];
+  let name = /(?:^|;)\s*filename="([^"]+)"/i.exec(header)?.[1];
+  if (encodedName) {
+    try { name = decodeURIComponent(encodedName); } catch { /* keep the ASCII filename */ }
+  }
+  return { ...result, filename: name?.replace(/[\u0000-\u001f\u007f/\\]/g, '_') };
+}
+
+export const fetchLessonMaterials = (lessonId, signal) => apiClient(materialsPath(lessonId), { signal, cache: 'no-store' });
+export const assignLessonHomework = (lessonId, file, submissionDeadlineAt, operationId) =>
+  apiClient(materialsPath(lessonId), { method: 'POST', body: uploadBody(file, { kind: 'homework', submissionDeadlineAt, operationId }) });
+export const downloadHomeworkAssignment = (lessonId, assignmentId) =>
+  downloadAttachment(`${assignmentPath(lessonId, assignmentId)}/download`);
+
+export const fetchHomeworkSubmissions = (lessonId, assignmentId, page, signal) =>
+  apiClient(`${submissionsPath(lessonId, assignmentId)}?page=${page}&limit=20`, { signal, cache: 'no-store' });
+export const submitHomework = (lessonId, assignmentId, file, operationId) =>
+  apiClient(submissionsPath(lessonId, assignmentId), { method: 'POST', body: uploadBody(file, { operationId }) });
+export const replaceHomeworkSubmission = (lessonId, assignmentId, submissionId, file, expectedRevision, operationId) =>
+  apiClient(submissionPath(lessonId, assignmentId, submissionId), { method: 'PATCH', body: uploadBody(file, { expectedRevision, operationId }) });
+export const deleteHomeworkSubmission = (lessonId, assignmentId, submissionId, expectedRevision, operationId) =>
+  apiClient(submissionPath(lessonId, assignmentId, submissionId), { method: 'DELETE', body: { expectedRevision, operationId } });
+export const gradeHomeworkSubmission = (lessonId, assignmentId, submissionId, score, feedback, expectedRevision, operationId) =>
+  apiClient(`${submissionPath(lessonId, assignmentId, submissionId)}/grade`, { method: 'POST', body: { score, feedback, expectedRevision, operationId } });
+export const downloadHomeworkSubmission = (lessonId, assignmentId, submissionId) =>
+  downloadAttachment(`${submissionPath(lessonId, assignmentId, submissionId)}/download`);

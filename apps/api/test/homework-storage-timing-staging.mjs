@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { launch, loadFixtures, login, readStaging, transport } from './class-lifecycle-journey-staging.mjs';
 
@@ -19,8 +19,9 @@ function form(content, originalName, fields) {
 }
 
 function storageRow(key) {
-  return readStaging(`SELECT created_at::text AS created_at FROM storage.objects
-    WHERE bucket_id=$1 AND name=$2 AND archived_at IS NULL`, bucket, key);
+  return readStaging(`SELECT o.created_at::text AS created_at FROM storage.objects o
+    WHERE o.bucket_id=$1 AND o.name=$2 AND to_jsonb(o)->>'archived_at' IS NULL
+      AND coalesce(to_jsonb(o)->>'is_delete_marker','false')='false'`, bucket, key);
 }
 
 async function run() {
@@ -33,13 +34,15 @@ async function run() {
   assert.equal(fixture?.id, lessonId);
   const port = 44594;
   const { app } = await launch('status', port, './dist/');
+  const { LessonMaterialsService } = await import('../dist/lessons/lesson-materials.service.js');
   const call = transport(port);
   const providerFetch = globalThis.fetch;
   const sessions = [];
   try {
     const learnerSession = await login(call, learner); sessions.push(learnerSession);
     const tutorSession = await login(call, tutor); sessions.push(tutorSession);
-    const { due } = await readStaging("SELECT date_trunc('milliseconds',clock_timestamp()+interval '16 seconds') AS due");
+    // Keep the controlled delay below the application's 20-second Storage request timeout.
+    const { due } = await readStaging("SELECT date_trunc('milliseconds',clock_timestamp()+interval '12 seconds') AS due");
     const assignment = await call('POST', materials, tutorSession, form('Explain how the sources differ.', 'exercise-storage-clock.txt', {
       kind: 'homework', operationId: randomUUID(), submissionDeadlineAt: due.toISOString(),
     }), 201);
@@ -47,6 +50,8 @@ async function run() {
     const answer = { timely: 'Source A gives a date.', late: 'Source B gives a location.' };
     const operations = { timely: randomUUID(), late: randomUUID() };
     const saved = {};
+    const lateReachedCutoff = Promise.withResolvers();
+    const allowLateUpload = Promise.withResolvers();
     const waitForCutoff = async () => {
       const { delay } = await readStaging(`
         SELECT greatest(ceil(extract(epoch FROM ($1::timestamptz-clock_timestamp()))*1000),0)::int AS delay
@@ -64,7 +69,11 @@ async function run() {
       const kind = content === answer.timely ? 'timely' : content === answer.late ? 'late' : null;
       if (!kind) return providerFetch(input, init);
       const key = decodeURIComponent(url.pathname.slice(`/storage/v1/object/${bucket}/`.length));
-      if (kind === 'late') await waitForCutoff();
+      if (kind === 'late') {
+        await waitForCutoff();
+        lateReachedCutoff.resolve(key);
+        await allowLateUpload.promise;
+      }
       const response = await providerFetch(input, init);
       assert.ok(response.ok, `Storage fixture upload failed for ${kind}`);
       const { created_at } = await storageRow(key);
@@ -72,6 +81,7 @@ async function run() {
       if (kind === 'timely') {
         // Simulate a lost ACK after the provider has stored the bytes. The API recovers after the cutoff.
         await waitForCutoff();
+        await allowLateUpload.promise;
         const { verifiedAfterCutoff } = await readStaging('SELECT clock_timestamp()>=$1::timestamptz AS "verifiedAfterCutoff"', due.toISOString());
         assert.equal(verifiedAfterCutoff, true);
         await response.body?.cancel();
@@ -81,8 +91,21 @@ async function run() {
     };
     const submit = (kind, status) => call('POST', submissions, learnerSession,
       form(answer[kind], `${kind}-storage-clock.txt`, { operationId: operations[kind] }), status);
-    const [accepted, rejected] = await Promise.all([submit('timely', 201), submit('late', 409)]);
+    const assertUnknownReplay = async () => {
+      try {
+        const key = await Promise.race([lateReachedCutoff.promise, wait(17_000, null, { ref: false })]);
+        assert.ok(key, 'Timed out waiting for the fixture to reach cutoff');
+        assert.equal(await storageRow(key), undefined);
+        const pending = await submit('late', 503);
+        assert.equal(pending.code, 'SERVICE_UNAVAILABLE');
+      } finally { allowLateUpload.resolve(); }
+    };
+    const attempts = await Promise.allSettled([submit('timely', 201), submit('late', 409), assertUnknownReplay()]);
     globalThis.fetch = providerFetch;
+    const [accepted, rejected] = attempts.map(result => {
+      if (result.status === 'rejected') throw result.reason;
+      return result.value;
+    });
     assert.equal(rejected.code, 'HOMEWORK_SUBMISSION_CLOSED');
     assert.ok(Date.parse(saved.timely.created_at) < due.getTime());
     assert.ok(Date.parse(saved.late.created_at) >= due.getTime());
@@ -92,20 +115,45 @@ async function run() {
       FROM public.homework_submissions WHERE assignment_id=$1
     `, assignment.id, saved.timely.created_at, due.toISOString());
     assert.deepEqual(recorded, { count: 1, exact: true });
-    for (let i=0; i<10 && await storageRow(saved.late.key); i++) await wait(500);
+    const cleanupStatus = () => readStaging(`
+      SELECT i.id, i.rejection_reason, q.completed_at IS NOT NULL AS completed,
+        greatest(ceil(extract(epoch FROM (i.upload_lease_until-clock_timestamp()))*1000),0)::int AS delay
+      FROM tnm_private.homework_upload_intents i
+      JOIN tnm_private.homework_storage_cleanup q ON q.intent_id=i.id AND q.storage_key=$3
+      WHERE i.assignment_id=$1 AND i.operation_id=$2
+    `, assignment.id, operations.late, saved.late.key);
+    const rejection = await cleanupStatus();
+    assert.equal(rejection.rejection_reason, 'deadline');
+    assert.ok(rejection.delay <= 120_000);
+    console.log(JSON.stringify({status:'cutoff-verified',assignmentId:assignment.id,deadline:due.toISOString(),
+      timelySavedAt:saved.timely.created_at,lateSavedAt:saved.late.created_at,recorded,unknownReplayStatus:503,cleanupLeaseMs:rejection.delay}));
+    // Honor the real writer lease, then run the application's worker for this one fixture intent.
+    await wait(rejection.delay + 150);
+    const worker = app.get(LessonMaterialsService);
+    await worker.cleanupHomework(rejection.id);
     assert.equal(await storageRow(saved.late.key), undefined, 'Late Storage object was not removed');
-    const rejection = await readStaging(`
-      SELECT rejected_at IS NOT NULL AND late_object_id IS NOT NULL AS recorded FROM tnm_private.homework_upload_intents
-      WHERE assignment_id=$1 AND operation_id=$2
-    `, assignment.id, operations.late);
-    assert.equal(rejection.recorded, true);
+    assert.equal((await cleanupStatus()).completed, true);
     assert.ok(await storageRow(saved.timely.key));
     assert.deepEqual(await call('GET', `${submissions}/${accepted.id}/download`, tutorSession), Buffer.from(answer.timely));
     assert.deepEqual(await submit('timely', 201), accepted);
     assert.equal((await submit('late', 409)).code, 'HOMEWORK_SUBMISSION_CLOSED');
+    // Clean only proven-late files from interrupted runs of this exact QA fixture.
+    const { leftovers } = await readStaging(`
+      SELECT coalesce(jsonb_agg(jsonb_build_object('id',i.id,'key',s.name)),'[]'::jsonb) AS leftovers
+      FROM tnm_private.homework_upload_intents i JOIN tnm_private.lesson_material_uploads a ON a.id=i.assignment_id
+      JOIN storage.objects s ON s.bucket_id=$1 AND s.name=a.lesson_id::text||'/homework-submissions/'||i.id::text
+      WHERE a.lesson_id=$2 AND a.uploaded_by=$3 AND i.learner_id=$4 AND i.sha256=$5
+        AND a.original_name='exercise-storage-clock.txt' AND i.original_name='late-storage-clock.txt'
+        AND s.created_at>=a.submission_deadline_at AND s.created_at>clock_timestamp()-interval '1 hour'
+        AND i.result IS NULL AND i.upload_lease_until<=clock_timestamp()
+    `, bucket, lessonId, tutor.userId, learner.userId, createHash('sha256').update(answer.late).digest('hex'));
+    for (const { id, key } of leftovers) {
+      await worker.cleanupHomework(id);
+      assert.equal(await storageRow(key), undefined);
+    }
     console.log(JSON.stringify({status:'passed', lessonId, assignmentId:assignment.id, submissionId:accepted.id, deadline:due.toISOString(),
       timelySavedAt:saved.timely.created_at, lateSavedAt:saved.late.created_at, submittedAt:accepted.submittedAt,
-      readyAt:accepted.readyAt, lateRemoved:true, rejectionRecorded:true, receiptCount:recorded.count}));
+      readyAt:accepted.readyAt, lateRemoved:true, rejectionRecorded:true, receiptCount:recorded.count, earlierFixtureFilesRemoved:leftovers.length}));
   } finally {
     globalThis.fetch = providerFetch;
     for (const session of sessions.reverse()) {

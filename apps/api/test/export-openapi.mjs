@@ -17,6 +17,7 @@ const checkClassLifecycle=updateArchitecture||process.argv.includes('--check-cla
 const architectureRoutes=new Set([
   '/api/lessons/{lessonId}/materials',
   '/api/lessons/{lessonId}/materials/{assignmentId}/submissions',
+  '/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}',
   '/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}/download',
   '/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}/grade',
   '/api/auth/login','/api/auth/refresh','/api/auth/me','/api/auth/onboarding/activate','/api/auth/realtime','/api/payments/intents',
@@ -45,6 +46,7 @@ const classLifecycleOperations=new Set([
   'ClassAbsenceAdjudicationController_decide','LessonMaterialsController_list','LessonMaterialsController_upload',
   'LessonMaterialsController_download','LessonMaterialsController_submitHomework',
   'LessonMaterialsController_listHomework','LessonMaterialsController_downloadHomework',
+  'LessonMaterialsController_replaceHomework','LessonMaterialsController_deleteHomework',
   'LessonMaterialsController_saveHomeworkGrade',
   'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
   'SuperAdminController_settings','SuperAdminController_updateSettings','SuperAdminController_audit','AdminFinanceController_summary',

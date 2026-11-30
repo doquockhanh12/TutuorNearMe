@@ -440,16 +440,23 @@ schemas.UploadLessonMaterialDto=object({operationId:uuid,kind:lessonMaterialKind
   submissionDeadlineAt:{...date,description:'Required for new homework only. Future timestamp including time zone.'}},
   ['operationId','kind','originalName','file']);
 schemas.UploadHomeworkSubmissionDto=object({operationId:uuid,originalName:{...string,minLength:1,maxLength:255},file:binaryFile});
-schemas.HomeworkSubmission=object({id:uuid,originalName:string,sizeBytes:integer,
-  submittedAt:{...date,description:'Time when Supabase Storage committed the immutable submission object.'},
-  readyAt:{...date,description:'Time when the verified submission became available.'}});
+const homeworkRevision={...integer,minimum:1,maximum:2147483646};
+const attemptKind={...string,enum:['initial','resubmission']};
+schemas.ReplaceHomeworkSubmissionDto=object({...schemas.UploadHomeworkSubmissionDto.properties,expectedRevision:homeworkRevision});
+schemas.DeleteHomeworkSubmissionDto=object({operationId:uuid,expectedRevision:homeworkRevision});
+schemas.HomeworkSubmissionDeleted=object({id:uuid,deletedAt:date});
 const homeworkScore={type:'number',minimum:0,maximum:10,multipleOf:0.01};
 const homeworkFeedback={...string,minLength:1,maxLength:2000};
 schemas.HomeworkGrade=object({score:homeworkScore,feedback:homeworkFeedback,gradedAt:date,revision:{...integer,minimum:1}});
+schemas.HomeworkSubmission=object({id:uuid,originalName:string,sizeBytes:integer,
+  submittedAt:{...date,description:'Time when Supabase Storage committed the immutable submission object.'},
+  readyAt:{...date,description:'Time when the verified submission became available.'},
+  attemptKind,attemptNumber:{...integer,minimum:1},contentRevision:homeworkRevision,tutorDownloadRequestedAt:nullable(date),
+  grade:nullable(schemas.HomeworkGrade),canEdit:boolean,canDelete:boolean,canGrade:boolean});
 schemas.SaveHomeworkGradeDto=object({operationId:uuid,expectedRevision:{...integer,minimum:0,maximum:2147483646},
   score:homeworkScore,feedback:homeworkFeedback});
-schemas.HomeworkSubmissionPage=object({items:array(object({...schemas.HomeworkSubmission.properties,grade:nullable(schemas.HomeworkGrade)})),
-  page:integer,limit:integer,hasMore:boolean});
+schemas.HomeworkSubmissionPage=object({items:array(schemas.HomeworkSubmission),page:integer,limit:integer,hasMore:boolean,
+  submissionState:object({canSubmit:boolean,kind:{...attemptKind,enum:['initial','resubmission',null],nullable:true},awaitingGrade:boolean})});
 schemas.AcceptAppealDecisionDto=object({operationId:uuid,decisionId:uuid});
 schemas.AttendanceCaptureIntentDto=object({operationId:uuid,eventType:{type:'string',enum:['check_in','check_out']},
   groupRevision:{...attendanceRevision,description:'The group revision returned by Lesson detail. A stale revision returns 409 ATTENDANCE_GROUP_CHANGED.'}},
@@ -525,13 +532,15 @@ const classLifecycleRequests=new Map([
   ['AbsenceNoticesController_withdraw','ReviseAbsenceNoticeDto'],['ClassAbsenceAdjudicationController_decide','DecideClassAbsenceDto'],
   ['LessonMaterialsController_upload','UploadLessonMaterialDto'],
   ['LessonMaterialsController_submitHomework','UploadHomeworkSubmissionDto'],
+  ['LessonMaterialsController_replaceHomework','ReplaceHomeworkSubmissionDto'],
+  ['LessonMaterialsController_deleteHomework','DeleteHomeworkSubmissionDto'],
   ['LessonMaterialsController_saveHomeworkGrade','SaveHomeworkGradeDto'],
   ['PostSettlementSupportController_create','CreateSupportCaseDto'],['PostSettlementSupportController_append','UploadSupportEvidenceDto'],
   ['AdminPostSettlementSupportController_proposeLegal','ProposeLegalInstructionDto'],
   ['AdminPostSettlementSupportController_reviewLegal','ReviewLegalInstructionDto'],
   ['PaymentsController_payosWebhook','PayOsMerchantWebhook'],
 ]);
-const multipartOperations=new Set(['LessonMaterialsController_upload','LessonMaterialsController_submitHomework','PostSettlementSupportController_append']);
+const multipartOperations=new Set(['LessonMaterialsController_upload','LessonMaterialsController_submitHomework','LessonMaterialsController_replaceHomework','PostSettlementSupportController_append']);
 const groups={
   TutorCredentials:['TutorDocumentsController_list'],
   TutorCredentialIntent:['TutorDocumentsController_createUploadIntent'],
@@ -607,7 +616,8 @@ const groups={
   LessonAbsenceNotices:['AbsenceNoticesController_list','AbsenceNoticesController_report','AbsenceNoticesController_respond'],
   WithdrawnLessonAbsenceNotice:['AbsenceNoticesController_withdraw'],ClassAbsenceResolution:['ClassAbsenceAdjudicationController_decide'],
   LessonMaterials:['LessonMaterialsController_list'],LessonMaterial:['LessonMaterialsController_upload'],
-  HomeworkSubmission:['LessonMaterialsController_submitHomework'],HomeworkSubmissionPage:['LessonMaterialsController_listHomework'],
+  HomeworkSubmission:['LessonMaterialsController_submitHomework','LessonMaterialsController_replaceHomework'],HomeworkSubmissionPage:['LessonMaterialsController_listHomework'],
+  HomeworkSubmissionDeleted:['LessonMaterialsController_deleteHomework'],
   HomeworkGrade:['LessonMaterialsController_saveHomeworkGrade'],
   StateMutation:['LearnerClassCancellationController_cancel','ClassManagementController_rejectApplication','ClassManagementController_withdrawApplication','ClassManagementController_archive','OfferingsController_patch','InvitationLifecycleController_reject','InvitationLifecycleController_cancel','AdminUsersController_updateUserStatus','AdminReportsController_decide','SuperAdminController_lock','SuperAdminController_unlock'],
   Offering:['OfferingsController_detail'],ConversationStarted:['MessagingController_start'],InvitationCreated:['MessagingController_invite'],
@@ -645,7 +655,7 @@ export function addResponseContracts(document) {
       operation.parameters=[...(operation.parameters??[]).filter(p=>p.in!=='query'),
         ...Object.entries(filters).map(([name,schema])=>({name,in:'query',required:false,schema}))];
     }
-    if(operationId==='LessonMaterialsController_submitHomework'){
+    if(['LessonMaterialsController_submitHomework','LessonMaterialsController_replaceHomework','LessonMaterialsController_deleteHomework'].includes(operationId)){
       operation.responses['409']={description:'HOMEWORK_SUBMISSION_CLOSED when Storage has not saved the file before its deadline. A closed lesson may also reject the submission.',
         content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     }

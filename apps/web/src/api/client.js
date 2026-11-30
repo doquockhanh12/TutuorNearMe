@@ -18,8 +18,9 @@ async function request(endpoint, options = {}) {
     const response = await fetch(endpoint, { ...options, credentials: 'include', headers: { Accept: 'application/json', ...options.headers } });
     const requestId = response.headers.get('X-Request-Id') || undefined;
     if (response.ok && options.responseType === 'blob') {
+      const attachment = options.attachmentDisposition ? { attachmentDisposition: response.headers.get('Content-Disposition') } : {};
       const maximum = options.maxResponseBytes;
-      if (!maximum) return { ok: true, data: await response.blob(), status: response.status, source: 'API' };
+      if (!maximum) return { ok: true, data: await response.blob(), status: response.status, source: 'API', ...attachment };
       const length = response.headers.get('Content-Length');
       if (length && (!/^\d+$/.test(length) || Number(length) > maximum)) {
         await response.body?.cancel();
@@ -41,7 +42,7 @@ async function request(endpoint, options = {}) {
           parts.push(chunk.value);
         }
       } finally { reader.releaseLock(); }
-      return { ok: true, data: new Blob(parts, { type: response.headers.get('Content-Type') || '' }), status: response.status, source: 'API' };
+      return { ok: true, data: new Blob(parts, { type: response.headers.get('Content-Type') || '' }), status: response.status, source: 'API', ...attachment };
     }
     const text = await response.text();
     let data = null;

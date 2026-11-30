@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, MethodNotAllowedException, Param, ParseUUIDPipe, Patch, Post, Query, Req, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { PickType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsISO8601, IsNumber, IsString, IsUUID, Length, Matches, Max, Min, ValidateIf } from 'class-validator';
+import type { Request } from 'express';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
@@ -19,6 +21,14 @@ export class UploadLessonMaterialDto {
 
 export class UploadHomeworkSubmissionDto extends PickType(UploadLessonMaterialDto, ['operationId', 'originalName'] as const) {}
 export class ListHomeworkSubmissionsDto extends PickType(PageQueryDto, ['page', 'limit'] as const) {}
+export class ReplaceHomeworkSubmissionDto extends UploadHomeworkSubmissionDto {
+  @Transform(({ value }: { value: unknown }) => typeof value === 'string' && /^\d+$/u.test(value) ? Number(value) : value)
+  @IsInt() @Min(1) @Max(2147483646) expectedRevision!: number;
+}
+export class DeleteHomeworkSubmissionDto {
+  @IsUUID('4') operationId!: string;
+  @IsInt() @Min(1) @Max(2147483646) expectedRevision!: number;
+}
 export class SaveHomeworkGradeDto {
   @IsUUID('4') operationId!: string;
   @IsInt() @Min(0) @Max(2147483646) expectedRevision!: number;
@@ -68,6 +78,24 @@ export class LessonMaterialsController {
     return this.materials.listHomework(actor, lessonId, assignmentId, query.page, query.limit);
   }
 
+  @Patch(':assignmentId/submissions/:submissionId') @Roles('learner') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 3, files: 1, parts: 5 } }))
+  replaceHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Param('submissionId', ParseUUIDPipe) submissionId: string,
+    @Body() input: ReplaceHomeworkSubmissionDto, @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Query() _query: NoQueryDto) {
+    return this.materials.replaceHomework(actor, lessonId, assignmentId, submissionId, input, file?.buffer);
+  }
+
+  @Delete(':assignmentId/submissions/:submissionId') @Roles('learner') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  deleteHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Param('submissionId', ParseUUIDPipe) submissionId: string,
+    @Body() input: DeleteHomeworkSubmissionDto, @Query() _query: NoQueryDto) {
+    return this.materials.deleteHomework(actor, lessonId, assignmentId, submissionId, input);
+  }
+
   @Post(':assignmentId/submissions/:submissionId/grade') @Roles('tutor') @HttpCode(200)
   @Header('Cache-Control', 'private, no-store')
   @Throttle({ default: { limit: 20, ttl: 60000 } })
@@ -82,8 +110,13 @@ export class LessonMaterialsController {
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   async downloadHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
     @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Param('submissionId', ParseUUIDPipe) submissionId: string,
-    @Query() _query: NoQueryDto) {
-    const file = await this.materials.download(actor, lessonId, submissionId, assignmentId);
+    @Query() _query: NoQueryDto, @Req() request: Request) {
+    // Express can route HEAD through GET. Neither it nor browser speculation records a Tutor download.
+    if (request.method !== 'GET' || ['sec-purpose', 'purpose', 'x-moz'].some(header =>
+      /\b(?:prefetch|prerender)\b/iu.test(request.get(header) ?? ''))) {
+      throw new MethodNotAllowedException('An explicit homework download request is required');
+    }
+    const file = await this.materials.downloadHomework(actor, lessonId, assignmentId, submissionId);
     return new StreamableFile(file.bytes, { type: 'application/octet-stream', disposition: file.disposition, length: file.bytes.length });
   }
 }
