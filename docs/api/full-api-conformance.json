@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-29T23:08:20.221Z",
+  "generatedAt": "2026-11-29T23:53:51.508Z",
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
     "controllers": 59,
-    "endpoints": 233,
+    "endpoints": 234,
     "excludedKyc": 9,
     "metadataOnly": 14,
-    "migrations": 65
+    "migrations": 66
   },
   "reconciliation": {
     "metadataOnly": [
@@ -25982,6 +25982,217 @@
       }
     },
     {
+      "method": "POST",
+      "route": "/api/lessons/{lessonId}/materials/{assignmentId}/submissions/{submissionId}/grade",
+      "module": "lessons",
+      "controller": "LessonMaterialsController",
+      "handler": "saveHomeworkGrade",
+      "source": "apps/api/src/lessons/lesson-materials.controller.ts",
+      "services": [
+        {
+          "handler": "LessonMaterialsService.saveHomeworkGrade",
+          "file": "apps/api/src/lessons/lesson-materials.service.ts"
+        }
+      ],
+      "dto": [
+        {
+          "name": "actor",
+          "type": "AuthPrincipal",
+          "decorators": [
+            {
+              "name": "CurrentUser",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "lessonId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "lessonId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignmentId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "assignmentId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "submissionId",
+          "type": "string",
+          "decorators": [
+            {
+              "name": "Param",
+              "args": [
+                "submissionId",
+                "ParseUUIDPipe"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "input",
+          "type": "SaveHomeworkGradeDto",
+          "decorators": [
+            {
+              "name": "Body",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "_query",
+          "type": "NoQueryDto",
+          "decorators": [
+            {
+              "name": "Query",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "AuthModule global JWT/session/Roles/CSRF/Throttle; endpoint runtime verification pending",
+        "ownership": "Service/query/SQL manual review required; not established by decorator"
+      },
+      "db": {
+        "tables": [],
+        "functions": [],
+        "rlsGrants": "Live metadata and restricted-role execution required"
+      },
+      "businessRule": "1.10 / 2.3",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "submissionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveHomeworkGradeDto"
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkGrade"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": false,
+        "review": "Static hints only; representative-data query count/plan pending"
+      },
+      "security": {
+        "review": "Not established by schema presence; auth/IDOR/CSRF evidence required"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/lessons/lesson-materials.spec.ts"
+        ],
+        "coverage": "Candidate files, not proof of execution or individual endpoint coverage"
+      },
+      "openapi": "LessonMaterialsController_saveHomeworkGrade",
+      "status": "BLOCKED",
+      "blockers": [
+        "Runtime DB and HTTP evidence not yet established"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "NOT_VERIFIED",
+        "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
+        "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
       "method": "GET",
       "route": "/api/lessons/{lessonId}/materials/{materialId}/download",
       "module": "lessons",
@@ -42526,6 +42737,29 @@
         "tnm_private.lesson_material_uploads",
         "tnm_private.homework_submission_command",
         "public.homework_submissions"
+      ],
+      "kycSpecific": false
+    },
+    {
+      "version": "20261130092000",
+      "file": "supabase/migrations/20261130092000_homework_submission_grades.sql",
+      "sha256": "0a5e856b262eddf184f01e3c16c8d028758ad9a339f64f36afc6581b893a2e71",
+      "functions": [
+        "tnm_private.homework_grade_metadata",
+        "tnm_private.homework_current_grade",
+        "tnm_private.homework_grade_save"
+      ],
+      "dependencies": [
+        "tnm_private.homework_submission_grades",
+        "public.homework_submissions",
+        "public.users",
+        "tnm_private.homework_grade_metadata",
+        "tnm_private.homework_current_grade",
+        "tnm_private.homework_grade_save",
+        "tnm_private.request_tuition_lock",
+        "tnm_private.auth_v5_session_access_scope",
+        "tnm_private.auth_v5_session_lookup",
+        "tnm_private.homework_submission_command"
       ],
       "kycSpecific": false
     }

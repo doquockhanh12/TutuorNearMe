@@ -434,7 +434,12 @@ schemas.UploadLessonMaterialDto=object({operationId:uuid,kind:lessonMaterialKind
   ['operationId','kind','originalName','file']);
 schemas.UploadHomeworkSubmissionDto=object({operationId:uuid,originalName:{...string,minLength:1,maxLength:255},file:binaryFile});
 schemas.HomeworkSubmission=object({id:uuid,originalName:string,sizeBytes:integer,submittedAt:date});
-schemas.HomeworkSubmissionPage=object({items:array({$ref:'#/components/schemas/HomeworkSubmission'}),
+const homeworkScore={type:'number',minimum:0,maximum:10,multipleOf:0.01};
+const homeworkFeedback={...string,minLength:1,maxLength:2000};
+schemas.HomeworkGrade=object({score:homeworkScore,feedback:homeworkFeedback,gradedAt:date,revision:{...integer,minimum:1}});
+schemas.SaveHomeworkGradeDto=object({operationId:uuid,expectedRevision:{...integer,minimum:0,maximum:2147483646},
+  score:homeworkScore,feedback:homeworkFeedback});
+schemas.HomeworkSubmissionPage=object({items:array(object({...schemas.HomeworkSubmission.properties,grade:nullable(schemas.HomeworkGrade)})),
   page:integer,limit:integer,hasMore:boolean});
 schemas.AcceptAppealDecisionDto=object({operationId:uuid,decisionId:uuid});
 schemas.AttendanceCaptureIntentDto=object({operationId:uuid,eventType:{type:'string',enum:['check_in','check_out']},
@@ -511,6 +516,7 @@ const classLifecycleRequests=new Map([
   ['AbsenceNoticesController_withdraw','ReviseAbsenceNoticeDto'],['ClassAbsenceAdjudicationController_decide','DecideClassAbsenceDto'],
   ['LessonMaterialsController_upload','UploadLessonMaterialDto'],
   ['LessonMaterialsController_submitHomework','UploadHomeworkSubmissionDto'],
+  ['LessonMaterialsController_saveHomeworkGrade','SaveHomeworkGradeDto'],
   ['PostSettlementSupportController_create','CreateSupportCaseDto'],['PostSettlementSupportController_append','UploadSupportEvidenceDto'],
   ['AdminPostSettlementSupportController_proposeLegal','ProposeLegalInstructionDto'],
   ['AdminPostSettlementSupportController_reviewLegal','ReviewLegalInstructionDto'],
@@ -592,6 +598,7 @@ const groups={
   WithdrawnLessonAbsenceNotice:['AbsenceNoticesController_withdraw'],ClassAbsenceResolution:['ClassAbsenceAdjudicationController_decide'],
   LessonMaterials:['LessonMaterialsController_list'],LessonMaterial:['LessonMaterialsController_upload'],
   HomeworkSubmission:['LessonMaterialsController_submitHomework'],HomeworkSubmissionPage:['LessonMaterialsController_listHomework'],
+  HomeworkGrade:['LessonMaterialsController_saveHomeworkGrade'],
   StateMutation:['LearnerClassCancellationController_cancel','ClassManagementController_rejectApplication','ClassManagementController_withdrawApplication','ClassManagementController_archive','OfferingsController_patch','InvitationLifecycleController_reject','InvitationLifecycleController_cancel','AdminUsersController_updateUserStatus','AdminReportsController_decide','SuperAdminController_lock','SuperAdminController_unlock'],
   Offering:['OfferingsController_detail'],ConversationStarted:['MessagingController_start'],InvitationCreated:['MessagingController_invite'],
   PrivateNotes:['LessonsController_notes'],PrivateNoteUpdated:['LessonsController_updateNotes'],

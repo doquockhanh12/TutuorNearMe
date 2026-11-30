@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { PickType } from '@nestjs/swagger';
-import { IsIn, IsISO8601, IsString, IsUUID, Length, Matches, ValidateIf } from 'class-validator';
+import { IsIn, IsInt, IsISO8601, IsNumber, IsString, IsUUID, Length, Matches, Max, Min, ValidateIf } from 'class-validator';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
@@ -19,6 +19,12 @@ export class UploadLessonMaterialDto {
 
 export class UploadHomeworkSubmissionDto extends PickType(UploadLessonMaterialDto, ['operationId', 'originalName'] as const) {}
 export class ListHomeworkSubmissionsDto extends PickType(PageQueryDto, ['page', 'limit'] as const) {}
+export class SaveHomeworkGradeDto {
+  @IsUUID('4') operationId!: string;
+  @IsInt() @Min(0) @Max(2147483646) expectedRevision!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(10) score!: number;
+  @IsString() @Length(1, 2000) @Matches(/\S/u) feedback!: string;
+}
 
 @Controller('lessons/:lessonId/materials')
 @Roles('learner', 'tutor')
@@ -60,6 +66,15 @@ export class LessonMaterialsController {
   listHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
     @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Query() query: ListHomeworkSubmissionsDto) {
     return this.materials.listHomework(actor, lessonId, assignmentId, query.page, query.limit);
+  }
+
+  @Post(':assignmentId/submissions/:submissionId/grade') @Roles('tutor') @HttpCode(200)
+  @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  saveHomeworkGrade(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Param('submissionId', ParseUUIDPipe) submissionId: string,
+    @Body() input: SaveHomeworkGradeDto, @Query() _query: NoQueryDto) {
+    return this.materials.saveHomeworkGrade(actor, lessonId, assignmentId, submissionId, input);
   }
 
   @Get(':assignmentId/submissions/:submissionId/download')

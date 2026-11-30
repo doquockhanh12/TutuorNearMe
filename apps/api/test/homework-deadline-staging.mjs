@@ -57,13 +57,31 @@ async function run() {
     assert.equal(elapsed, true);
     assert.equal((await submit(learner, randomUUID(), 409)).code, 'HOMEWORK_SUBMISSION_CLOSED');
     assert.deepEqual(await submit(learner, operationId, 201), receipt);
-    assert.deepEqual((await call('GET', submissions, tutor)).items, [receipt]);
+    assert.deepEqual((await call('GET', submissions, tutor)).items, [{ ...receipt, grade: null }]);
     assert.deepEqual(await call('GET', `${submissions}/${receipt.id}/download`, tutor), Buffer.from(answer));
+    const gradePath = `${submissions}/${receipt.id}/grade`;
+    const grade = { operationId: randomUUID(), expectedRevision: 0, score: 8.25, feedback: 'Cần dẫn thêm trích đoạn minh chứng.' };
+    await call('POST', gradePath, learner, grade, 403);
+    await call('POST', gradePath, tutor, { ...grade, score: 11 }, 400);
+    const firstGrade = await call('POST', gradePath, tutor, grade);
+    assert.equal(firstGrade.revision, 1);
+    assert.deepEqual((await call('GET', submissions, learner)).items[0].grade, firstGrade);
+    const edit = { operationId: randomUUID(), expectedRevision: 1, score: 9.5, feedback: 'Lập luận rõ ràng. Đã đối chiếu đúng hai nguồn.' };
+    const updatedGrade = await call('POST', gradePath, tutor, edit);
+    assert.equal(updatedGrade.revision, 2);
+    assert.equal(updatedGrade.feedback, edit.feedback);
+    assert.equal(updatedGrade.score, edit.score);
+    assert.deepEqual((await call('GET', submissions, learner)).items[0].grade, updatedGrade);
+    assert.deepEqual(await call('POST', gradePath, tutor, grade), firstGrade);
+    assert.equal((await call('POST', gradePath, tutor, { ...grade, operationId: randomUUID() }, 409)).code, 'HOMEWORK_GRADE_CONFLICT');
+    const { revisions } = await readStaging('SELECT count(*)::int AS revisions FROM tnm_private.homework_submission_grades WHERE submission_id=$1', receipt.id);
+    assert.equal(revisions, 2);
     const { recorded } = await readStaging('SELECT count(*)::int AS recorded FROM public.homework_submissions WHERE assignment_id=$1', assignment.id);
     assert.equal(recorded, 1);
     console.log(JSON.stringify({ status: 'passed', requestId, lessonId, assignmentId: assignment.id,
       submissionId: receipt.id, submissionDeadlineAt: due.toISOString(), submittedAt: receipt.submittedAt,
-      replayCount: recorded, cutoff: '409 HOMEWORK_SUBMISSION_CLOSED', download: 'exact bytes after cutoff' }));
+      replayCount: recorded, cutoff: '409 HOMEWORK_SUBMISSION_CLOSED', download: 'exact bytes after cutoff',
+      gradeVisible: { score: updatedGrade.score, revision: updatedGrade.revision, gradedAt: updatedGrade.gradedAt }, revisions }));
   } finally {
     for (const session of sessions.reverse()) await call('POST', '/auth/logout', session, undefined, 204).catch(() => {
       console.error('Staging fixture session logout failed');

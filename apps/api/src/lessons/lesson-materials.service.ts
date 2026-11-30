@@ -17,6 +17,8 @@ type ObjectReference = { id: string; objectKey: string; sizeBytes: number; sha25
 type UploadIntent = Pick<ObjectReference, 'id' | 'objectKey'> & { readyAt?: string | null };
 type HomeworkUpload = Pick<MaterialUpload, 'operationId' | 'originalName'>;
 type HomeworkSubmission = { id: string; originalName: string; sizeBytes: number; submittedAt: string };
+type HomeworkGrade = { score: number; feedback: string; gradedAt: string; revision: number };
+type HomeworkGradeInput = Pick<HomeworkGrade, 'score' | 'feedback'> & { operationId: string; expectedRevision: number };
 
 function digest(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest('hex');
@@ -46,7 +48,8 @@ export class LessonMaterialsService extends PrivateUploadStorage {
     return new ServiceUnavailableException({ code: 'LESSON_MATERIAL_STORAGE_UNAVAILABLE', message: 'Private lesson material storage is temporarily unavailable' });
   }
 
-  private async command<T>(actor: AuthPrincipal, lessonId: string, action: 'intent' | 'complete' | 'list' | 'download', body: object, assignmentId?: string) {
+  private async command<T>(actor: AuthPrincipal, lessonId: string, action: 'intent' | 'complete' | 'list' | 'download' | 'grade',
+    body: object, assignmentId?: string) {
     try {
       return await this.prisma.$transaction(async tx => {
         await assertScopedSession(tx, actor.userId);
@@ -67,6 +70,9 @@ export class LessonMaterialsService extends PrivateUploadStorage {
       });
       if (code === 'LM010') throw new ConflictException({
         code: 'HOMEWORK_SUBMISSION_CLOSED', message: 'The homework submission deadline has passed',
+      });
+      if (code === 'LM012') throw new ConflictException({
+        code: 'HOMEWORK_GRADE_CONFLICT', message: 'The grade changed or the operation was already used. Reload the submission before saving.',
       });
       if (code && ['LM001','TF001','22023','22007','22008'].includes(code)) throw new BadRequestException('Invalid lesson material');
       if (code === 'LM002' || code === 'TF002' || code === '42501') throw new ForbiddenException('Lesson material access denied');
@@ -108,9 +114,13 @@ export class LessonMaterialsService extends PrivateUploadStorage {
   }
 
   async listHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, page: number, limit: number) {
-    const { items } = await this.command<{ items: HomeworkSubmission[] }>(actor, lessonId, 'list',
+    const { items } = await this.command<{ items: Array<HomeworkSubmission & { grade: HomeworkGrade | null }> }>(actor, lessonId, 'list',
       { limit: limit + 1, offset: (page - 1) * limit }, assignmentId);
     return { items: items.slice(0, limit), page, limit, hasMore: items.length > limit };
+  }
+
+  saveHomeworkGrade(actor: AuthPrincipal, lessonId: string, assignmentId: string, submissionId: string, input: HomeworkGradeInput) {
+    return this.command<HomeworkGrade>(actor, lessonId, 'grade', { ...input, submissionId, feedback: input.feedback.trim() }, assignmentId);
   }
 
   private async saveFile<T>(actor: AuthPrincipal, lessonId: string, input: MaterialUpload | HomeworkUpload,

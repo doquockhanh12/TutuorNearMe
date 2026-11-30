@@ -48,6 +48,7 @@ describe('material eligibility before class closeout', () => {
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261127194358_lesson_materials_ready_storage.sql',import.meta.url),'utf8'));
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130090000_learner_homework_submissions.sql',import.meta.url),'utf8'));
     await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130091000_homework_assignment_deadline.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../../../../supabase/migrations/20261130092000_homework_submission_grades.sql',import.meta.url),'utf8'));
   }, 60000);
   afterAll(async () => { await db?.close(); });
 
@@ -177,13 +178,30 @@ describe('material eligibility before class closeout', () => {
     expect(submitted).toMatchObject({id:intent.id,originalName:'Answers.zip',sizeBytes:15,submittedAt:expect.any(String)});
     expect(submitted).not.toHaveProperty('objectKey');
     expect(await call('complete',{ operationId:op.operationId })).toEqual(submitted);
-    expect(await call('list',{ limit:21,offset:0 },s.tutorAccount,s.tutorSession)).toEqual({items:[submitted]});
+    expect(await call('list',{ limit:21,offset:0 },s.tutorAccount,s.tutorSession)).toEqual({items:[{...submitted,grade:null}]});
     const download = { materialId:intent.id };
     expect(await call('download',download,s.tutorAccount,s.tutorSession)).toMatchObject({objectKey:intent.objectKey,sha256:op.sha256});
     await expect(call('download',download,stranger.tutorAccount,stranger.tutorSession)).rejects.toMatchObject({code:'LM004'});
     await expect(call('download',download,s.tutorAccount,s.tutorSession,s.next)).rejects.toMatchObject({code:'LM004'});
+    const grade = {submissionId:intent.id,operationId:randomUUID(),expectedRevision:0,score:8.25,feedback:'Well explained.'};
+    const save = (input: typeof grade) => call('grade',input,s.tutorAccount,s.tutorSession);
+    await expect(call('grade',grade)).rejects.toMatchObject({code:'LM004'});
+    await expect(call('grade',grade,stranger.tutorAccount,stranger.tutorSession)).rejects.toMatchObject({code:'LM004'});
+    await expect(save({...grade,score:10.01})).rejects.toMatchObject({code:'LM001'});
+    await expect(save({...grade,feedback:'   '})).rejects.toMatchObject({code:'LM001'});
+    const firstGrade=await save(grade);
+    expect(firstGrade).toMatchObject({score:8.25,feedback:grade.feedback,revision:1});
+    expect(await call('list',{ limit:21,offset:0 })).toEqual({items:[{...submitted,grade:firstGrade}]});
+    const revision={...grade,operationId:randomUUID(),expectedRevision:1,score:10,feedback:'Updated after review.'};
+    const secondGrade=await save(revision);
+    expect(secondGrade).toMatchObject({score:10,feedback:revision.feedback,revision:2});
+    expect(await save(grade)).toEqual(firstGrade);
+    await expect(save({...grade,operationId:randomUUID()})).rejects.toMatchObject({code:'LM012'});
+    await expect(save({...revision,score:9})).rejects.toMatchObject({code:'LM012'});
+    expect(await call('list',{ limit:21,offset:0 })).toEqual({items:[{...submitted,grade:secondGrade}]});
     await db.query("UPDATE public.lessons SET status='cancelled' WHERE id=$1",[s.first]);
     await expect(call('intent',{...op,operationId:randomUUID()})).rejects.toMatchObject({code:'LM009'});
+    await expect(save({...revision,operationId:randomUUID(),expectedRevision:2})).rejects.toMatchObject({code:'LM009'});
     expect(await call('complete',{operationId:op.operationId})).toEqual(submitted);
   });
 
