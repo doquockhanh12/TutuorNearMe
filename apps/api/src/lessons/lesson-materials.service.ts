@@ -371,7 +371,10 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
       const bytes = receipt.bytes ?? await this.boundedFileWork(async () => {
         await this.assertPrivateBucket(receipt.signal);
         return this.readVerified(reference.objectKey, reference.sizeBytes, reference.sha256, undefined, receipt.signal);
-      }, receipt.signal);
+      }, receipt.signal).catch(error => {
+        receipt.reportReadFailure?.();
+        throw error;
+      });
       await receipt.check();
       if (signal?.aborted) throw this.unavailable();
       return { bytes, disposition: materialAttachment(authorized.originalName) };

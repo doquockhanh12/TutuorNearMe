@@ -120,6 +120,33 @@ describe('Security V1 fixture gate orchestration', () => {
     }
   });
 
+  it('audits a terminal error when scanner readiness cannot be established', async () => {
+    const { make, expected } = setup();
+    fixture.probe.mockRejectedValueOnce(new Error('fixture scanner unavailable'));
+    const audit = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      await expect(make().download(expected)).rejects.toMatchObject({ status: 503 });
+      expect(JSON.parse(String(audit.mock.calls[0]?.[0]))).toMatchObject({ result: 'GATE_REJECTED', elapsedMs: expect.any(Number) });
+    } finally {
+      audit.mockRestore();
+    }
+  });
+
+  it('correlates a cache-hit Storage read failure with its scan ID', async () => {
+    const { make, expected } = setup();
+    const audit = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      const gate = make();
+      await (await gate.download(expected)).check();
+      const hit = await gate.download(expected);
+      hit.reportReadFailure?.();
+      const events = audit.mock.calls.map(([event]) => JSON.parse(String(event)));
+      expect(events.at(-1)).toMatchObject({ result: 'STORAGE_READ_FAILED', scanId: events.at(-2)?.scanId });
+    } finally {
+      audit.mockRestore();
+    }
+  });
+
   it('cancels an active scan on HTTP disconnect and rejects the incomplete receipt', async () => {
     const { make, expected } = setup();
     const client = new AbortController();

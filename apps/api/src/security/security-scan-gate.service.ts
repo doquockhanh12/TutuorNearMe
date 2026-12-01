@@ -20,6 +20,13 @@ export interface LearningScanInput {
   verify: (signal: AbortSignal) => Promise<boolean>;
 }
 
+interface LearningScanReceipt {
+  signal: AbortSignal;
+  bytes?: Buffer;
+  check: () => Promise<void>;
+  reportReadFailure?: () => void;
+}
+
 export const learningFileProtocolRevision = 'lesson-attachment-v1';
 const stagingOrigin = 'https://gxplhjprdiomwdrmjwge.supabase.co';
 type WorkflowScope = { scope: number; releaseEnvironment: string | null; storageOrigin: string | null };
@@ -184,7 +191,7 @@ export class SecurityScanGateService {
     this.currentInstance = runtime.instanceId;
   }
 
-  private async gate(input: LearningScanInput, purpose: 'upload' | 'download') {
+  private async gate(input: LearningScanInput, purpose: 'upload' | 'download'): Promise<LearningScanReceipt> {
     const { probe, scanner, cache } = this;
     const timeout = AbortSignal.timeout(5000);
     const budget = input.signal ? AbortSignal.any([timeout, input.signal]) : timeout;
@@ -241,7 +248,12 @@ export class SecurityScanGateService {
       })();
       if (cached && cached.status === 'HIT') {
         this.audit(input, object, runtime, purpose, 'CACHE_HIT', cached.record.scanId);
-        return { check: () => check(cached.record.scanId, true), signal: budget };
+        return {
+          check: () => check(cached.record.scanId, true), signal: budget,
+          reportReadFailure: () => this.audit(input, object, runtime, purpose,
+            input.signal?.aborted ? 'REQUEST_CANCELLED' : 'STORAGE_READ_FAILED', cached.record.scanId,
+            { elapsedMs: performance.now() - startedAt }),
+        };
       }
       ticket = this.admission.admit(input.actorAccountId, purpose);
       while (!(lease = this.admission.acquire(ticket))) await delay(30, undefined, { signal: budget });
@@ -335,10 +347,9 @@ export class SecurityScanGateService {
       if (purpose === 'upload') return { check: () => check(record.scanId, false, wasInvalidated), signal: budget };
       return { check: () => check(record.scanId, true), signal: budget, bytes };
     } catch (error) {
-      if (auditedRuntime && (budget.aborted || error instanceof AdmissionError)) {
-        const outcome = input.signal?.aborted ? 'REQUEST_CANCELLED' : budget.aborted ? 'REQUEST_TIMEOUT' : 'ADMISSION_REJECTED';
-        this.audit(input, object, auditedRuntime, purpose, outcome, auditScanId, { queueWaitMs, elapsedMs: performance.now() - startedAt });
-      }
+      const outcome = input.signal?.aborted ? 'REQUEST_CANCELLED' : budget.aborted ? 'REQUEST_TIMEOUT'
+        : error instanceof AdmissionError ? 'ADMISSION_REJECTED' : 'GATE_REJECTED';
+      this.audit(input, object, auditedRuntime, purpose, outcome, auditScanId, { queueWaitMs, elapsedMs: performance.now() - startedAt });
       if (error instanceof HttpException) throw error;
       if (error instanceof AdmissionError) throw new HttpException({ code: 'FILE_SCAN_CAPACITY', message: error.message }, error.status);
       throw unavailable();
@@ -351,12 +362,12 @@ export class SecurityScanGateService {
     }
   }
 
-  private audit(input: LearningScanInput, object: ScanObject, runtime: ScannerRuntime, purpose: string, result: string, scanId: string,
+  private audit(input: LearningScanInput, object: ScanObject, runtime: ScannerRuntime | undefined, purpose: string, result: string, scanId: string,
     timing: { staleReason?: string; queueWaitMs?: number; elapsedMs?: number } = {}) {
     this.logger.log(JSON.stringify({ actorAccountId: input.actorAccountId, lessonId: input.lessonId, fileId: object.fileId,
       sha256: object.sha256, objectVersion: object.objectVersion, sizeBytes: object.sizeBytes, policyRevision: object.policyRevision,
-      environment: runtime.environment, mode: runtime.mode, signatureProfile: runtime.signatureProfile,
-      manifestSha256: runtime.manifestSha256, generation: runtime.generation, instanceId: runtime.instanceId,
-      engineVersion: runtime.engineVersion, purpose, result, scanId, waitingScans: this.admission.waitingCount, ...timing }));
+      environment: runtime?.environment, mode: runtime?.mode, signatureProfile: runtime?.signatureProfile,
+      manifestSha256: runtime?.manifestSha256, generation: runtime?.generation, instanceId: runtime?.instanceId,
+      engineVersion: runtime?.engineVersion, purpose, result, scanId, waitingScans: this.admission.waitingCount, ...timing }));
   }
 }
