@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { createHash, randomUUID } from 'node:crypto';
+import { get } from 'node:http';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -93,6 +94,19 @@ describe('isolated learning file gate at the business boundary', () => {
     expect(f.command.mock.invocationCallOrder.at(-1)!).toBeLessThan(gate.check.mock.invocationCallOrder[0]);
   });
 
+  it('passes the caller signal to the upload gate and does not complete a disconnected upload', async () => {
+    const gate = securityFixture(), f = storageFixture(false, gate);
+    const client = new AbortController();
+    f.command.mockResolvedValue({ id: materialId, objectKey, readyAt: null, storageObjectId, storageVersion });
+    gate.upload.mockImplementationOnce(async operation => {
+      expect(operation.signal).toBe(client.signal);
+      client.abort();
+      return { check: async () => {} };
+    });
+    await expect(f.service.upload(actor, lessonId, input, uploaded, client.signal)).rejects.toMatchObject({ status: 503 });
+    expect(f.command.mock.calls.map(([action]) => action)).toEqual(['intent']);
+  });
+
   it('fails closed before scan for unauthorized lesson roles and missing Storage identity',async()=>{
     const gate=securityFixture(),f=storageFixture(false,gate);
     f.command.mockRejectedValueOnce({code:'LM002'});
@@ -151,6 +165,45 @@ describe('isolated learning file gate at the business boundary', () => {
       await request(app.getHttpServer()).get(path).expect(503).expect('Content-Type',/json/);
       expect(gate.download).toHaveBeenCalledTimes(2);
     } finally {await app.close();}
+  });
+
+  it('cancels an in-flight homework scan on client disconnect after recording the Tutor request lock', async () => {
+    const gate = securityFixture(), f = storageFixture(true, gate);
+    f.command.mockResolvedValue(reference);
+    const started = Promise.withResolvers<AbortSignal | undefined>();
+    const cancelled = Promise.withResolvers<void>();
+    gate.download.mockImplementationOnce(async operation => {
+      started.resolve(operation.signal);
+      if (!operation.signal) throw new ServiceUnavailableException();
+      await new Promise<void>(resolve => operation.signal!.addEventListener('abort', () => resolve(), { once: true }));
+      cancelled.resolve();
+      throw new ServiceUnavailableException();
+    });
+    const module = await Test.createTestingModule({ controllers: [LessonMaterialsController],
+      providers: [{ provide: LessonMaterialsService, useValue: f.service }] }).compile();
+    const app = module.createNestApplication();
+    app.useGlobalGuards({ canActivate(context) {
+      context.switchToHttp().getRequest<AuthenticatedRequest>().auth = actor;
+      return true;
+    } }, new RolesGuard(new Reflector()));
+    await app.listen(0, '127.0.0.1');
+    const path = `/lessons/${lessonId}/materials/${assignmentId}/submissions/${materialId}/download`;
+    const client = get(new URL(path, await app.getUrl()));
+    client.on('error', () => {});
+    try {
+      const signal = await started.promise;
+      expect(signal).toBeInstanceOf(AbortSignal);
+      expect(signal?.aborted).toBe(false);
+      expect(f.command.mock.calls.map(([action]) => action)).toEqual(['download']);
+      client.destroy();
+      await cancelled.promise;
+      expect(signal?.aborted).toBe(true);
+      expect(f.command.mock.calls.map(([action]) => action)).toEqual(['download']);
+      expect(f.transport).not.toHaveBeenCalled();
+    } finally {
+      client.destroy();
+      await app.close();
+    }
   });
 
   it('serves the original verified homework bytes and refuses a recovered Storage identity that changes before delivery',async()=>{
@@ -367,7 +420,7 @@ describe('lesson material multipart HTTP and attachments', () => {
   let app: INestApplication;
   const path = `/lessons/${lessonId}/materials`;
   const submissionPath = `${path}/${assignmentId}/submissions/${materialId}`;
-  const materials = { upload: vi.fn(), list: vi.fn(), download: vi.fn(), downloadHomework: vi.fn(),
+  const materials = { upload: vi.fn(), list: vi.fn(), download: vi.fn(), downloadHomework: vi.fn(), submitHomework: vi.fn(),
     replaceHomework: vi.fn(), deleteHomework: vi.fn(), saveHomeworkGrade: vi.fn() };
 
   beforeAll(async () => {
@@ -387,6 +440,7 @@ describe('lesson material multipart HTTP and attachments', () => {
     materials.list.mockResolvedValue({ items: [metadata] });
     materials.download.mockResolvedValue({ bytes: uploaded, disposition: materialAttachment('Bài tập\r\n/x.zip') });
     materials.downloadHomework.mockResolvedValue({ bytes: uploaded, disposition: materialAttachment('Bài làm.txt') });
+    materials.submitHomework.mockResolvedValue({ id: materialId });
     materials.replaceHomework.mockResolvedValue({ id: materialId, contentRevision: 2 });
     materials.deleteHomework.mockResolvedValue({ id: materialId, deletedAt: metadata.readyAt });
     materials.saveHomeworkGrade.mockResolvedValue({ score: 0 });
@@ -401,9 +455,9 @@ describe('lesson material multipart HTTP and attachments', () => {
     await attach(uploaded, 'learner').expect(403);
     await attach(Buffer.alloc(LESSON_MATERIAL_MAX_BYTES + 1)).expect(413);
     await attach(uploaded).expect(201).expect('Cache-Control', 'private, no-store');
-    expect(materials.upload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'tutor' }), lessonId, input, uploaded);
+    expect(materials.upload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'tutor' }), lessonId, input, uploaded, expect.any(AbortSignal));
     await attach(Buffer.alloc(LESSON_MATERIAL_MAX_BYTES)).expect(201);
-    expect(materials.upload.mock.calls[1].at(-1)).toHaveLength(LESSON_MATERIAL_MAX_BYTES);
+    expect(materials.upload.mock.calls[1].at(-2)).toHaveLength(LESSON_MATERIAL_MAX_BYTES);
   });
 
   it('serves only an inert attachment while retaining scoped list/download roles', async () => {
@@ -414,6 +468,16 @@ describe('lesson material multipart HTTP and attachments', () => {
     expect(response.headers['content-disposition']).toMatch(/^attachment; filename="[^"]+"; filename\*=UTF-8''/u);
     expect(response.headers['content-disposition']).not.toMatch(/[\r\n/]/u);
     expect(response.body).toEqual(uploaded);
+    expect(materials.download).toHaveBeenCalledWith(expect.objectContaining({ role: 'learner' }), lessonId, materialId, expect.any(AbortSignal));
+  });
+
+  it('passes a live disconnect signal when the Learner submits homework', async () => {
+    await request(app.getHttpServer()).post(`${path}/${assignmentId}/submissions`).set('x-role', 'learner')
+      .field('operationId', input.operationId).field('originalName', input.originalName)
+      .attach('file', uploaded, { filename: 'work.zip' }).expect(201);
+    expect(materials.submitHomework).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'learner' }), lessonId,
+      assignmentId, { operationId: input.operationId, originalName: input.originalName }, uploaded, expect.any(AbortSignal));
+    expect(materials.submitHomework.mock.calls[0].at(-1).aborted).toBe(false);
   });
 
   it('routes Learner file replacement and deletion with an exact content revision', async () => {
@@ -425,7 +489,7 @@ describe('lesson material multipart HTTP and attachments', () => {
     await replace('learner', '1').expect(200).expect({ id: materialId, contentRevision: 2 });
     const mutation = { operationId: input.operationId, expectedRevision: 1 };
     expect(materials.replaceHomework).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'learner' }), lessonId,
-      assignmentId, materialId, { ...mutation, originalName: input.originalName }, uploaded);
+      assignmentId, materialId, { ...mutation, originalName: input.originalName }, uploaded, expect.any(AbortSignal));
     await request(app.getHttpServer()).delete(submissionPath).set('x-role', 'learner')
       .send({ ...mutation, expectedRevision: '1' }).expect(400);
     await request(app.getHttpServer()).delete(submissionPath).set('x-role', 'learner').send(mutation).expect(200);
@@ -439,7 +503,8 @@ describe('lesson material multipart HTTP and attachments', () => {
     await request(app.getHttpServer()).get(url).set('x-role', 'tutor').set('sec-purpose', 'prefetch;prerender').expect(405);
     expect(materials.downloadHomework).not.toHaveBeenCalled();
     await request(app.getHttpServer()).get(url).set('x-role', 'tutor').expect(200).expect('Content-Type', 'application/octet-stream');
-    expect(materials.downloadHomework).toHaveBeenCalledTimes(1);
+    expect(materials.downloadHomework).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ role: 'tutor' }), lessonId,
+      assignmentId, materialId, expect.any(AbortSignal));
   });
 
   it('passes a score of zero and leaves downloadable content revision under database control', async () => {

@@ -107,7 +107,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
   }
 
   private async command<T>(actor: AuthPrincipal, lessonId: string, action: MaterialAction,
-    body: object, assignmentId?: string, gated = false, checkBlock?: LearningScanInput['object']) {
+    body: object, assignmentId?: string, gated = false, checkBlock?: LearningScanInput['object'], signal?: AbortSignal) {
     try {
       const result = await this.prisma.$transaction(async tx => {
         await assertScopedSession(tx, actor.userId);
@@ -120,6 +120,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
               ${checkBlock.storageKey}::text,${checkBlock.objectVersion}::text) AS blocked`;
           if (fence?.blocked !== false) throw this.unavailable();
         }
+        if (signal?.aborted) throw this.unavailable();
         const [row] = assignmentId
           ? await tx.$queryRaw<Array<{ data: T | HomeworkRejection | null }>>`
           SELECT tnm_private.homework_submission_command(${actor.userId}::uuid,${actor.sessionId}::uuid,${lessonId}::uuid,
@@ -198,17 +199,18 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
     return { items: result.items.map(safeMetadata) };
   }
 
-  async upload(actor: AuthPrincipal, lessonId: string, input: MaterialUpload, file: Buffer | undefined) {
-    return safeMetadata(await this.saveFile<MaterialMetadata>(actor, lessonId, input, file));
+  async upload(actor: AuthPrincipal, lessonId: string, input: MaterialUpload, file: Buffer | undefined, signal?: AbortSignal) {
+    return safeMetadata(await this.saveFile<MaterialMetadata>(actor, lessonId, input, file, signal));
   }
 
-  submitHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, input: HomeworkUpload, file: Buffer | undefined) {
-    return this.saveFile<HomeworkSubmission>(actor, lessonId, input, file, assignmentId);
+  submitHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, input: HomeworkUpload,
+    file: Buffer | undefined, signal?: AbortSignal) {
+    return this.saveFile<HomeworkSubmission>(actor, lessonId, input, file, signal, assignmentId);
   }
 
   async replaceHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, submissionId: string,
-    input: HomeworkUpload & HomeworkMutation, file: Buffer | undefined) {
-    const receipt = await this.saveFile<HomeworkSubmission>(actor, lessonId, input, file, assignmentId, submissionId);
+    input: HomeworkUpload & HomeworkMutation, file: Buffer | undefined, signal?: AbortSignal) {
+    const receipt = await this.saveFile<HomeworkSubmission>(actor, lessonId, input, file, signal, assignmentId, submissionId);
     this.scheduleCleanup();
     return receipt;
   }
@@ -230,7 +232,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
   }
 
   private async saveFile<T>(actor: AuthPrincipal, lessonId: string, input: MaterialUpload | HomeworkUpload | (HomeworkUpload & HomeworkMutation),
-    file: Buffer | undefined, assignmentId?: string, submissionId?: string) {
+    file: Buffer | undefined, signal?: AbortSignal, assignmentId?: string, submissionId?: string) {
     if (!Buffer.isBuffer(file) || file.length < 1 || file.length > LESSON_MATERIAL_MAX_BYTES) {
       throw new BadRequestException('A nonempty file of at most 6 MiB is required');
     }
@@ -242,6 +244,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
     const payload = { ...input, originalName, sizeBytes, sha256, ...(submissionId && { submissionId }) };
     const intentAction = submissionId ? 'replace-intent' : 'intent';
     const gated = await this.gate?.scope(lessonId, actor.userId, 'upload') === true;
+    if (signal?.aborted) throw this.unavailable();
     const secureMaterial = gated && !assignmentId;
     const intentFor = (outcome?: boolean) => this.command<UploadIntent>(actor, lessonId, intentAction,
       assignmentId && outcome !== undefined ? { ...payload, uploadOutcomeUnknown: outcome } : payload, assignmentId, gated);
@@ -250,13 +253,13 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
     if (!intent.readyAt) {
       await this.boundedFileWork(async () => {
         if (assignmentId && !intent.storageObjectId && intent.allowUpload !== true) throw this.unavailable();
-        await this.assertPrivateBucket();
+        await this.assertPrivateBucket(signal);
         if (!intent.storageObjectId) {
           let uploadOutcomeUnknown = true;
           // A retry cannot overwrite a saved object. Look up the actual object after an uncertain response.
           try {
             const response = await this.request(this.objectUrl(intent.objectKey), {
-              method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-upsert': 'false' }, body: new Uint8Array(file!),
+              method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-upsert': 'false' }, body: new Uint8Array(file!), signal,
             });
             uploadOutcomeUnknown = !response.ok;
             await response.body?.cancel();
@@ -278,10 +281,10 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
               const current = await intentFor();
               return !current.readyAt && current.id === intent.id && current.objectKey === intent.objectKey
                 && current.storageObjectId === ref.storageObjectId && current.storageVersion === ref.storageVersion;
-            }, onMismatch);
-          } else await this.readVerified(intent.objectKey, sizeBytes, sha256, onMismatch);
+            }, signal, onMismatch);
+          } else await this.readVerified(intent.objectKey, sizeBytes, sha256, onMismatch, signal);
         }
-      });
+      }, signal);
     }
     // Stop retaining the multipart body once immutable Storage owns the bytes.
     file = undefined;
@@ -307,18 +310,19 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
         throw error;
       }
     }
+    if (signal?.aborted) throw this.unavailable();
     return this.command<T>(actor, lessonId, 'complete', assignmentId || secureMaterial
       ? { operationId, storageObjectId: intent.storageObjectId, storageVersion: intent.storageVersion }
-      : { operationId }, assignmentId, gated, guard?.object);
+      : { operationId }, assignmentId, gated, guard?.object, signal);
   }
 
-  async download(actor: AuthPrincipal, lessonId: string, materialId: string) {
+  async download(actor: AuthPrincipal, lessonId: string, materialId: string, signal?: AbortSignal) {
     const gated = await this.gate?.scope(lessonId, actor.userId) === true;
     const authorize = () => this.command<ObjectReference>(actor, lessonId, 'download', { materialId }, undefined, gated);
-    return this.deliverFile(actor, lessonId, await authorize(), authorize, gated);
+    return this.deliverFile(actor, lessonId, await authorize(), authorize, gated, signal);
   }
 
-  async downloadHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, submissionId: string) {
+  async downloadHomework(actor: AuthPrincipal, lessonId: string, assignmentId: string, submissionId: string, signal?: AbortSignal) {
     const gated = await this.gate?.scope(lessonId, actor.userId) === true;
     const reference = await this.command<HomeworkReference>(actor, lessonId, 'download', { materialId: submissionId }, assignmentId, gated);
     return this.deliverFile(actor, lessonId, reference, async () => {
@@ -327,13 +331,13 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
       if (current.contentRevision !== reference.contentRevision || current.storageObjectId !== reference.storageObjectId
         || current.storageVersion !== reference.storageVersion) throw this.homeworkConflict();
       return current;
-    }, gated);
+    }, gated, signal);
   }
 
   private scanInput(actor: AuthPrincipal, lessonId: string, ref: ObjectReference, verify: () => Promise<boolean>,
-    onMismatch?: () => Promise<unknown>): LearningScanInput {
+    signal?: AbortSignal, onMismatch?: () => Promise<unknown>): LearningScanInput {
     if (!ref.storageObjectId || !ref.storageVersion) throw this.unavailable();
-    return { lessonId, actorAccountId: actor.userId, object: { fileId: ref.id, storageKey: ref.objectKey,
+    return { lessonId, actorAccountId: actor.userId, signal, object: { fileId: ref.id, storageKey: ref.objectKey,
       objectVersion: JSON.stringify([ref.storageObjectId, ref.storageVersion]), sha256: ref.sha256, sizeBytes: ref.sizeBytes },
     read: signal => this.boundedFileWork(async () => {
       await this.assertPrivateBucket(signal);
@@ -348,7 +352,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
   }
 
   private async deliverFile(actor: AuthPrincipal, lessonId: string, reference: ObjectReference,
-    authorize: () => Promise<ObjectReference>, gated: boolean) {
+    authorize: () => Promise<ObjectReference>, gated: boolean, signal?: AbortSignal) {
     const recheck = async () => {
       const current = await authorize();
       if (current.id !== reference.id || current.objectKey !== reference.objectKey || current.sha256 !== reference.sha256
@@ -360,7 +364,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
     const receipt = gated ? await this.gate!.download(this.scanInput(actor, lessonId, reference, async () => {
       authorized = await recheck();
       return true;
-    })) : undefined;
+    }, signal)) : undefined;
     if (receipt) {
       // Cold scans already read and validated the exact immutable bytes. A
       // cache hit contains metadata only and still requires a private read.
@@ -369,13 +373,15 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
         return this.readVerified(reference.objectKey, reference.sizeBytes, reference.sha256, undefined, receipt.signal);
       }, receipt.signal);
       await receipt.check();
+      if (signal?.aborted) throw this.unavailable();
       return { bytes, disposition: materialAttachment(authorized.originalName) };
     }
     return this.boundedFileWork(async () => {
-      await this.assertPrivateBucket();
-      const bytes = await this.readVerified(reference.objectKey, reference.sizeBytes, reference.sha256);
+      await this.assertPrivateBucket(signal);
+      const bytes = await this.readVerified(reference.objectKey, reference.sizeBytes, reference.sha256, undefined, signal);
       const current = await recheck();
+      if (signal?.aborted) throw this.unavailable();
       return { bytes, disposition: materialAttachment(current.originalName) };
-    });
+    }, signal);
   }
 }

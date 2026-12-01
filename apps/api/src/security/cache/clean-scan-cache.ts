@@ -23,8 +23,14 @@ export type CleanScanRecord = Readonly<{
   expiresAt: number;
 }>;
 
-type FileSlot = { key: string; retainUntil: number; clean?: CleanScanRecord; expiresMonotonic?: number; staleUntil?: number };
-export type CacheLookup = { status: 'HIT'; record: CleanScanRecord } | { status: 'MISS' | 'STALE' | 'UNAVAILABLE' };
+export type CacheStaleReason = 'TTL_EXPIRED' | 'CLOCK_ROLLBACK' | 'STORAGE_KEY_CHANGED' | 'OBJECT_VERSION_CHANGED' |
+  'HASH_CHANGED' | 'SIZE_CHANGED' | 'POLICY_CHANGED' | 'SCANNER_GENERATION_CHANGED' | 'SCANNER_CONTEXT_CHANGED' | 'AUTHORITY_REVISION_CHANGED';
+type Identity = Readonly<{ fileId: string; storageKey: string; version: string; hash: string; size: number;
+  policy: string; generation: string; scanner: string; revision: string }>;
+type FileSlot = { key: Identity; retainUntil: number; clean?: CleanScanRecord; expiresMonotonic?: number;
+  stale?: { until: number; reason: CacheStaleReason } };
+export type CacheLookup = { status: 'HIT'; record: CleanScanRecord } | { status: 'STALE'; reason: CacheStaleReason } |
+  { status: 'MISS' | 'UNAVAILABLE' };
 export type CacheScanTicket = Readonly<{ scanId: string }>;
 export type CacheDomain = Readonly<{ environment: ScannerRuntime['environment']; internalTestScanners: boolean }>;
 const staleRetentionMs = 60_000;
@@ -33,7 +39,7 @@ function objectKey(o: ScanObject) {
   return JSON.stringify([o.fileId, o.storageKey, o.objectVersion, o.sha256, o.sizeBytes]);
 }
 
-function key(s: FileScanSnapshot, domain: CacheDomain): string | undefined {
+function key(s: FileScanSnapshot, domain: CacheDomain): Identity | undefined {
   const r = s.runtime;
   const o = s.object;
   const fields = [s.revision, o.fileId, o.storageKey, o.objectVersion, o.policyRevision, r.engineVersion,
@@ -44,8 +50,20 @@ function key(s: FileScanSnapshot, domain: CacheDomain): string | undefined {
     || r.environment !== domain.environment
     || !['LITE_REAL', 'FULL', 'MOCK', 'TEST_SIGNATURES'].includes(r.mode)
     || ((r.mode === 'MOCK' || r.mode === 'TEST_SIGNATURES') && !domain.internalTestScanners)) return;
-  return JSON.stringify([objectKey(o), o.policyRevision, s.revision, r.environment, r.mode,
-    r.engineVersion, r.signatureProfile, r.manifestSha256, r.generation, r.instanceId]);
+  return { fileId:o.fileId, storageKey:o.storageKey, version:o.objectVersion, hash:o.sha256, size:o.sizeBytes,
+    policy:o.policyRevision, generation:JSON.stringify([r.manifestSha256,r.generation]),
+    scanner:JSON.stringify([r.environment,r.mode,r.engineVersion,r.signatureProfile,r.instanceId]), revision:s.revision };
+}
+
+function changed(a: Identity, b: Identity): CacheStaleReason | undefined {
+  if (a.fileId !== b.fileId || a.storageKey !== b.storageKey) return 'STORAGE_KEY_CHANGED';
+  if (a.version !== b.version) return 'OBJECT_VERSION_CHANGED';
+  if (a.hash !== b.hash) return 'HASH_CHANGED';
+  if (a.size !== b.size) return 'SIZE_CHANGED';
+  if (a.policy !== b.policy) return 'POLICY_CHANGED';
+  if (a.generation !== b.generation) return 'SCANNER_GENERATION_CHANGED';
+  if (a.scanner !== b.scanner) return 'SCANNER_CONTEXT_CHANGED';
+  if (a.revision !== b.revision) return 'AUTHORITY_REVISION_CHANGED';
 }
 
 // A ticket is consumed once. The cache stores no list of concurrent scans.
@@ -96,11 +114,13 @@ export class CleanScanCache {
     const slot = this.matchSlot(fileId, snapshot.key);
     const record = slot?.clean;
     const monotonic = performance.now();
-    if (!slot || !record) return { status: (slot?.staleUntil ?? 0) > monotonic ? 'STALE' : 'MISS' };
+    if (!slot || !record) return slot?.stale && slot.stale.until > monotonic
+      ? { status: 'STALE', reason: slot.stale.reason } : { status: 'MISS' };
     const now = Date.now();
     if (now < record.scannedAt || now >= record.expiresAt || monotonic >= slot.expiresMonotonic!) {
-      const stale = this.replaceSlot(fileId, slot, snapshot.key, monotonic);
-      return { status: stale ? 'STALE' : 'MISS' };
+      const reason = now < record.scannedAt ? 'CLOCK_ROLLBACK' : 'TTL_EXPIRED';
+      const stale = this.replaceSlot(fileId, slot, snapshot.key, monotonic, reason);
+      return stale ? { status: 'STALE', reason } : { status: 'MISS' };
     }
     return { status: 'HIT', record };
   }
@@ -138,7 +158,7 @@ export class CleanScanCache {
     if (this.slots.get(fileId) !== pending.slot) return;
     // A failed current scan drops its previous positive and outstanding fences.
     // The next eligible request may independently scan again.
-    if (!snapshot || pending.slot.key !== snapshot.key || performance.now() >= pending.deadline
+    if (!snapshot || changed(pending.slot.key,snapshot.key) || performance.now() >= pending.deadline
       || result.status !== 'CLEAN' || result.settlement !== 'SETTLED' || !result.object || !result.runtime) {
       this.invalidate(fileId);
       return;
@@ -146,7 +166,7 @@ export class CleanScanCache {
     const verified = key({ ...snapshot.state, object: result.object, runtime: result.runtime }, this.domain);
     const now = Date.now();
     const expiresAt = scannedAt + this.ttlMs;
-    if (verified !== snapshot.key || !Number.isSafeInteger(scannedAt) || !Number.isSafeInteger(expiresAt)
+    if (!verified || changed(verified,snapshot.key) || !Number.isSafeInteger(scannedAt) || !Number.isSafeInteger(expiresAt)
       || scannedAt < pending.startedAt || scannedAt > now || expiresAt <= now) return;
     // Independent scans may finish out of order. Older results cannot replace
     // newer observations or extend an existing observation's lifetime.
@@ -154,7 +174,7 @@ export class CleanScanCache {
     const record = Object.freeze({ scanId: ticket.scanId, scannedAt, expiresAt });
     pending.slot.clean = record;
     pending.slot.expiresMonotonic = performance.now() + (expiresAt - now);
-    delete pending.slot.staleUntil;
+    delete pending.slot.stale;
     this.scheduleSweep();
     return record;
   }
@@ -163,18 +183,21 @@ export class CleanScanCache {
     this.slots.delete(fileId);
   }
 
-  private matchSlot(fileId: string, currentKey: string) {
+  private matchSlot(fileId: string, currentKey: Identity) {
     const slot = this.slots.get(fileId);
-    if (!slot || slot.key === currentKey) return slot;
-    return this.replaceSlot(fileId, slot, currentKey, performance.now());
+    if (!slot) return;
+    const reason = changed(slot.key,currentKey);
+    return reason ? this.replaceSlot(fileId, slot, currentKey, performance.now(), reason) : slot;
   }
 
-  private replaceSlot(fileId: string, slot: FileSlot, currentKey: string, now: number) {
+  private replaceSlot(fileId: string, slot: FileSlot, currentKey: Identity, now: number, reason: CacheStaleReason) {
     this.invalidate(fileId);
-    const staleUntil = slot.expiresMonotonic === undefined ? slot.staleUntil : Math.min(now, slot.expiresMonotonic) + staleRetentionMs;
-    if (staleUntil === undefined || staleUntil <= now) return;
-    // A new slot fences old tickets. Only the fact that verified CLEAN existed survives.
-    const replacement: FileSlot = { key: currentKey, retainUntil: 0, staleUntil };
+    const stale = slot.expiresMonotonic === undefined ? slot.stale : {
+      until: Math.min(now, slot.expiresMonotonic) + staleRetentionMs, reason,
+    };
+    if (!stale || stale.until <= now) return;
+    // A new slot fences old tickets. Subsequent changes retain the first reason and its original expiry.
+    const replacement: FileSlot = { key: currentKey, retainUntil: 0, stale };
     this.slots.set(fileId, replacement);
     this.scheduleSweep();
     return replacement;
@@ -188,14 +211,14 @@ export class CleanScanCache {
     let next = Infinity;
     for (const [id, slot] of this.slots) {
       if (slot.expiresMonotonic !== undefined && slot.expiresMonotonic <= now) {
-        slot.staleUntil = slot.expiresMonotonic + staleRetentionMs;
+        slot.stale = { until: slot.expiresMonotonic + staleRetentionMs, reason: 'TTL_EXPIRED' };
         delete slot.clean;
         delete slot.expiresMonotonic;
       }
-      if (slot.staleUntil !== undefined && slot.staleUntil <= now) delete slot.staleUntil;
-      const retainUntil = Math.max(slot.retainUntil, slot.staleUntil ?? 0);
+      if (slot.stale && slot.stale.until <= now) delete slot.stale;
+      const retainUntil = Math.max(slot.retainUntil, slot.stale?.until ?? 0);
       if (!slot.clean && retainUntil <= now) this.invalidate(id);
-      else next = Math.min(next, slot.expiresMonotonic ?? retainUntil, slot.staleUntil ?? Infinity);
+      else next = Math.min(next, slot.expiresMonotonic ?? retainUntil, slot.stale?.until ?? Infinity);
     }
     if (Number.isFinite(next)) {
       this.sweep = setTimeout(() => this.scheduleSweep(), Math.min(2_147_483_647, Math.max(1, Math.ceil(next - now))));

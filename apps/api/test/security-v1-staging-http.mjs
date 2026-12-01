@@ -193,6 +193,7 @@ try {
     ({ app } = await launch('status', port, 'dist/', { envFile: apiEnvFile, loopbackHealth: true, logger: ['log', 'warn', 'error'], config: {
       DATABASE_URL: compatibleCertificatePath(parse(readFileSync(apiEnvFile)).DATABASE_URL),
       SECURITY_LEARNING_APPROVED_SCAN_ENV: approvedRun ? 'staging' : '',
+      SECURITY_LEARNING_SCAN_CACHE_TTL_SECONDS: gated ? '86400' : '',
       SECURITY_LEARNING_FIXTURE_SCAN: gated && !approvedRun ? 'on' : 'off',
       ...(gated && !approvedRun && { SECURITY_LEARNING_FIXTURE_ENV: 'staging', SECURITY_LEARNING_FIXTURE_LESSONS: lesson.id,
         SECURITY_LEARNING_FIXTURE_ACCOUNTS: Object.values(expected).join(',') }),
@@ -308,7 +309,8 @@ try {
       assert.deepEqual(await allowed('GET', link, tutor, undefined, 200), submission.bytes);
       const scannedSubmission = scanProof(saved.id, 'upload', 'CLEAN');
       assert.deepEqual(scanEvents.filter(event => event.fileId === saved.id && event.purpose === 'download')
-        .map(event => [event.result, event.scanId]), [['CACHE_HIT', scannedSubmission.scanId], ['CACHE_HIT', scannedSubmission.scanId]]);
+        .map(event => [event.result, event.scanId]),
+      ['CACHE_HIT', 'GATE_VERIFIED', 'CACHE_HIT', 'GATE_VERIFIED'].map(result => [result, scannedSubmission.scanId]));
       const { items } = await allowed('GET', homework, learner, undefined, 200);
       assert.ok(items.find(row => row.id === saved.id && row.tutorDownloadRequestedAt && !row.canEdit && !row.canDelete));
       proof.push('submission Storage timestamp, exact download, replay and durable edit lock');

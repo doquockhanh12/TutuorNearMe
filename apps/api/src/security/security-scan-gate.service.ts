@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, HttpException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -14,6 +15,7 @@ export interface LearningScanInput {
   lessonId: string;
   actorAccountId: string;
   object: Omit<ScanObject, 'policyRevision'>;
+  signal?: AbortSignal;
   read: (signal: AbortSignal) => Promise<Buffer>;
   verify: (signal: AbortSignal) => Promise<boolean>;
 }
@@ -49,7 +51,7 @@ export class SecurityScanGateService {
   private readonly accounts: ReadonlySet<string>;
   private readonly probe?: RuntimeProbe;
   private readonly scanner?: ClamdInstreamScanner;
-  private readonly cache: CleanScanCache;
+  private readonly cache?: CleanScanCache;
   private cacheState?: FileScanSnapshot;
   private readonly invalidationFences = new Map<string, { revision: number; requests: Set<AbortSignal> }>();
   private currentInstance?: string;
@@ -85,10 +87,15 @@ export class SecurityScanGateService {
       this.probe = liteAttestation(environment);
       this.scanner = ClamdInstreamScanner.unix('LITE_REAL', this.probe, clamavSocket);
     }
-    this.cache = new CleanScanCache({
-      read: fileId => this.cacheState?.object.fileId === fileId ? this.cacheState : undefined,
-      blockObject: () => { throw new Error('Durable infection block must precede cache invalidation'); },
-    }, 24 * 60 * 60 * 1000, 512, { environment, internalTestScanners: false });
+    const configuredTtl = config.get<string>('SECURITY_LEARNING_SCAN_CACHE_TTL_SECONDS');
+    const ttlMs = configuredTtl === undefined && fixtureEnabled && !this.approved
+      ? 86_400_000 : /^[1-9][0-9]*$/u.test(configuredTtl ?? '') ? Number(configuredTtl) * 1000 : 0;
+    if (ttlMs > 0 && Number.isSafeInteger(Date.now() + ttlMs)) {
+      this.cache = new CleanScanCache({
+        read: fileId => this.cacheState?.object.fileId === fileId ? this.cacheState : undefined,
+        blockObject: () => { throw new Error('Durable infection block must precede cache invalidation'); },
+      }, ttlMs, 512, { environment, internalTestScanners: false });
+    }
   }
 
   private scopes(lessonId: string, actorAccountId: string) {
@@ -144,7 +151,7 @@ export class SecurityScanGateService {
   private invalidate(fileId: string) {
     const fence = this.invalidationFences.get(fileId);
     if (fence) fence.revision++;
-    this.cache.invalidate(fileId);
+    this.cache?.invalidate(fileId);
   }
 
   private trackInvalidation(fileId: string, budget: AbortSignal) {
@@ -178,14 +185,20 @@ export class SecurityScanGateService {
   }
 
   private async gate(input: LearningScanInput, purpose: 'upload' | 'download') {
-    const { probe, scanner } = this;
-    const budget = AbortSignal.timeout(5000);
+    const { probe, scanner, cache } = this;
+    const timeout = AbortSignal.timeout(5000);
+    const budget = input.signal ? AbortSignal.any([timeout, input.signal]) : timeout;
+    const startedAt = performance.now();
     const object = Object.freeze({ ...input.object, policyRevision: learningFileProtocolRevision });
+    let auditedRuntime: ScannerRuntime | undefined;
+    let auditScanId: string = randomUUID();
+    let queueWaitMs: number | undefined;
     let ticket: ReturnType<LiteScanAdmission['admit']> | undefined;
     let lease: ScanLease | undefined;
     let released = false;
     let dispatched = false;
     try {
+      budget.throwIfAborted();
       if (!probe || !scanner || !id.test(object.fileId) || !Number.isSafeInteger(object.sizeBytes) || object.sizeBytes < 1
         || object.sizeBytes > learningFileMaxBytes || !/^[a-f0-9]{64}$/u.test(object.sha256)) throw unavailable();
       const scopeAllowed = async () => {
@@ -194,36 +207,55 @@ export class SecurityScanGateService {
       };
       if (!(await scopeAllowed()) || !(await this.guard(input, object, budget))) throw unavailable();
       const runtime = await probe(budget);
+      auditedRuntime = runtime;
       this.confirmInstance(runtime);
       if (this.recoveryPending) throw unavailable();
-      const check = async (scanId?: string) => {
+      const check = async (scanId: string, requireCache: boolean, wasInvalidated?: () => boolean) => {
         try {
           budget.throwIfAborted();
           if (this.recoveryPending || !(await scopeAllowed()) || !(await this.guard(input, object, budget))
             || !sameRuntime(runtime, await probe(budget)) || this.recoveryPending) throw unavailable();
           budget.throwIfAborted();
-          if (scanId) {
-            const current = this.allowSnapshot(object, runtime, () => this.cache.lookup(object.fileId));
-            if (current.status !== 'HIT' || current.record.scanId !== scanId) throw unavailable();
+          if (requireCache) {
+            const current = this.allowSnapshot(object, runtime, () => cache?.lookup(object.fileId));
+            if (current?.status !== 'HIT' || current.record.scanId !== scanId) throw unavailable();
           }
-        } catch { throw unavailable(); }
+          if (wasInvalidated && (wasInvalidated() || this.currentInstance !== runtime.instanceId)) throw unavailable();
+        } catch {
+          const outcome = input.signal?.aborted ? 'REQUEST_CANCELLED' : 'GATE_REJECTED';
+          this.audit(input, object, runtime, purpose, outcome, scanId, { elapsedMs: performance.now() - startedAt });
+          throw unavailable();
+        }
+        this.audit(input, object, runtime, purpose, 'GATE_VERIFIED', scanId, { elapsedMs: performance.now() - startedAt });
       };
+      let cacheReadFailed = false;
       const cached = purpose === 'download' && (() => {
         this.admission.chargeDownload(input.actorAccountId);
-        return this.allowSnapshot(object, runtime, () => this.cache.lookup(object.fileId));
+        if (!cache) return;
+        try {
+          return this.allowSnapshot(object, runtime, () => cache.lookup(object.fileId));
+        } catch {
+          cache.invalidate(object.fileId);
+          cacheReadFailed = true;
+        }
       })();
       if (cached && cached.status === 'HIT') {
         this.audit(input, object, runtime, purpose, 'CACHE_HIT', cached.record.scanId);
-        return { check: () => check(cached.record.scanId), signal: budget };
+        return { check: () => check(cached.record.scanId, true), signal: budget };
       }
       ticket = this.admission.admit(input.actorAccountId, purpose);
       while (!(lease = this.admission.acquire(ticket))) await delay(30, undefined, { signal: budget });
+      queueWaitMs = performance.now() - ticket.admittedAt;
       const active = AbortSignal.any([budget, lease.signal]);
-      const gateTicket = this.allowSnapshot(object, runtime, () => this.cache.begin(object.fileId));
-      if (!gateTicket) throw unavailable();
+      const gateTicket = cache && this.allowSnapshot(object, runtime, () => cache.begin(object.fileId));
+      if (cache && !gateTicket) throw unavailable();
+      const scanId = gateTicket?.scanId ?? auditScanId;
+      auditScanId = scanId;
       const wasInvalidated = this.trackInvalidation(object.fileId, budget);
       if (purpose === 'download') {
-        this.audit(input, object, runtime, purpose, cached && cached.status === 'STALE' ? 'CACHE_STALE' : 'CACHE_MISS', gateTicket.scanId);
+        const staleReason = cached && cached.status === 'STALE' ? cached.reason : undefined;
+        const event = !cache ? 'CACHE_DISABLED' : cacheReadFailed ? 'CACHE_READ_FAILED' : staleReason ? 'CACHE_STALE' : 'CACHE_MISS';
+        this.audit(input, object, runtime, purpose, event, scanId, { staleReason, queueWaitMs });
       }
       const bytes = await waitFor(input.read(within(active, 15_000)), active);
       // Only this scoped lesson workflow uses the existing private attachment policy.
@@ -260,7 +292,7 @@ export class SecurityScanGateService {
         if (this.uncertain?.lease === lease) this.uncertain = undefined;
         released = true;
       }
-      this.audit(input, object, runtime, purpose, result.status, gateTicket.scanId);
+      this.audit(input, object, runtime, purpose, result.status, scanId, { queueWaitMs, elapsedMs: performance.now() - startedAt });
       if (result.status === 'INFECTED') {
         throw new BadRequestException({ code: 'FILE_SCAN_INFECTED', message: 'The file was rejected' });
       }
@@ -287,24 +319,26 @@ export class SecurityScanGateService {
       // VerifiedScanner just checked both the object guard and loaded scanner
       // instance after scanning these bytes. Delivery still calls check after I/O.
       budget.throwIfAborted();
+      const uncached = () => ({ signal: budget, ...(purpose === 'download' && { bytes }), check: () => check(scanId, false, wasInvalidated) });
+      if (!cache || !gateTicket) return uncached();
       let record: ReturnType<CleanScanCache['record']>;
       try {
-        record = this.allowSnapshot(object, runtime, () => this.cache.record(gateTicket, result, Date.now()));
+        record = this.allowSnapshot(object, runtime, () => cache.record(gateTicket, result, Date.now()));
       } catch {
         // Discard a partially published record. The request's attested proof
         // can survive a storage exception only while its local fence survives.
-        this.cache.invalidate(object.fileId);
-        this.audit(input, object, runtime, purpose, 'CACHE_WRITE_FAILED', gateTicket.scanId);
-        const checkUncached = async () => {
-          await check();
-          if (wasInvalidated() || this.currentInstance !== runtime.instanceId) throw unavailable();
-        };
-        return purpose === 'upload' ? { check: checkUncached, signal: budget } : { check: checkUncached, signal: budget, bytes };
+        cache.invalidate(object.fileId);
+        this.audit(input, object, runtime, purpose, 'CACHE_WRITE_FAILED', scanId);
+        return uncached();
       }
       if (!record) throw unavailable();
-      if (purpose === 'upload') return { check: () => check(), signal: budget };
-      return { check: () => check(record.scanId), signal: budget, bytes };
+      if (purpose === 'upload') return { check: () => check(record.scanId, false, wasInvalidated), signal: budget };
+      return { check: () => check(record.scanId, true), signal: budget, bytes };
     } catch (error) {
+      if (auditedRuntime && (budget.aborted || error instanceof AdmissionError)) {
+        const outcome = input.signal?.aborted ? 'REQUEST_CANCELLED' : budget.aborted ? 'REQUEST_TIMEOUT' : 'ADMISSION_REJECTED';
+        this.audit(input, object, auditedRuntime, purpose, outcome, auditScanId, { queueWaitMs, elapsedMs: performance.now() - startedAt });
+      }
       if (error instanceof HttpException) throw error;
       if (error instanceof AdmissionError) throw new HttpException({ code: 'FILE_SCAN_CAPACITY', message: error.message }, error.status);
       throw unavailable();
@@ -317,11 +351,12 @@ export class SecurityScanGateService {
     }
   }
 
-  private audit(input: LearningScanInput, object: ScanObject, runtime: ScannerRuntime, purpose: string, result: string, scanId: string) {
+  private audit(input: LearningScanInput, object: ScanObject, runtime: ScannerRuntime, purpose: string, result: string, scanId: string,
+    timing: { staleReason?: string; queueWaitMs?: number; elapsedMs?: number } = {}) {
     this.logger.log(JSON.stringify({ actorAccountId: input.actorAccountId, lessonId: input.lessonId, fileId: object.fileId,
       sha256: object.sha256, objectVersion: object.objectVersion, sizeBytes: object.sizeBytes, policyRevision: object.policyRevision,
       environment: runtime.environment, mode: runtime.mode, signatureProfile: runtime.signatureProfile,
       manifestSha256: runtime.manifestSha256, generation: runtime.generation, instanceId: runtime.instanceId,
-      engineVersion: runtime.engineVersion, purpose, result, scanId }));
+      engineVersion: runtime.engineVersion, purpose, result, scanId, waitingScans: this.admission.waitingCount, ...timing }));
   }
 }

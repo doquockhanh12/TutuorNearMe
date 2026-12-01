@@ -86,6 +86,54 @@ describe('Security V1 fixture gate orchestration', () => {
     expect(fixture.scan).toHaveBeenCalledOnce();
   });
 
+  it.each([[undefined, false], ['invalid', false], ['60', true]] as const)(
+    'enables approved-workflow cache hits only with a valid TTL (TTL: %s)', async (ttl, cached) => {
+      const config = { SECURITY_LEARNING_APPROVED_SCAN_ENV: 'staging', SUPABASE_URL: 'https://gxplhjprdiomwdrmjwge.supabase.co',
+        ...(ttl === undefined ? {} : { SECURITY_LEARNING_SCAN_CACHE_TTL_SECONDS: ttl }) };
+      const activeRuntime = { ...runtime, environment: 'staging' };
+      fixture.probe.mockResolvedValue(activeRuntime);
+      fixture.scan.mockImplementation(async ({ object }) => ({ status: 'CLEAN', settlement: 'SETTLED', runtime: activeRuntime, object }));
+      const { make, expected } = setup(3, false, config);
+      const gate = make();
+      await (await gate.download(expected)).check();
+      const second = await gate.download(expected);
+      await second.check();
+      expect(second.bytes).toBe(cached ? undefined : bytes);
+      expect(fixture.scan).toHaveBeenCalledTimes(cached ? 1 : 2);
+    },
+  );
+
+  it('runs a fresh scan when the initial cache read throws', async () => {
+    const { make, expected } = setup();
+    const gate = make();
+    const lookup = vi.spyOn(CleanScanCache.prototype, 'lookup').mockImplementationOnce(() => { throw new Error('fixture read failed'); });
+    const audit = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      const receipt = await gate.download(expected);
+      expect(receipt.bytes).toBe(bytes);
+      await receipt.check();
+      expect(fixture.scan).toHaveBeenCalledOnce();
+      expect(audit.mock.calls.map(([event]) => JSON.parse(String(event)).result)).toEqual(['CACHE_READ_FAILED', 'CLEAN', 'GATE_VERIFIED']);
+    } finally {
+      lookup.mockRestore();
+      audit.mockRestore();
+    }
+  });
+
+  it('cancels an active scan on HTTP disconnect and rejects the incomplete receipt', async () => {
+    const { make, expected } = setup();
+    const client = new AbortController();
+    fixture.scan.mockImplementationOnce(async ({ signal }) => {
+      client.abort();
+      expect(signal.aborted).toBe(true);
+      return { status: 'ERROR', settlement: 'SETTLED' };
+    });
+    const gate = make();
+    await expect(gate.download({ ...expected, signal: client.signal })).rejects.toMatchObject({ status: 503 });
+    expect(fixture.scan).toHaveBeenCalledOnce();
+    expect((await gate.download(expected)).bytes).toBe(bytes);
+  });
+
   it('audits a stale result separately when a new engine generation requires a scan', async () => {
     const { make, expected } = setup();
     const gate = make();
@@ -97,7 +145,9 @@ describe('Security V1 fixture gate orchestration', () => {
       fixture.scan.mockImplementationOnce(async ({ object }) => ({ status: 'CLEAN', settlement: 'SETTLED', runtime: next, object }));
       await (await gate.download(expected)).check();
       expect(audit.mock.calls.map(([event]) => JSON.parse(String(event)).result))
-        .toEqual(['CACHE_MISS', 'CLEAN', 'CACHE_STALE', 'CLEAN']);
+        .toEqual(['CACHE_MISS', 'CLEAN', 'GATE_VERIFIED', 'CACHE_STALE', 'CLEAN', 'GATE_VERIFIED']);
+      expect(audit.mock.calls.map(([event]) => JSON.parse(String(event))).find(event => event.result === 'CACHE_STALE'))
+        .toMatchObject({ staleReason: 'SCANNER_GENERATION_CHANGED', waitingScans: 0, queueWaitMs: expect.any(Number) });
     } finally {
       audit.mockRestore();
     }
@@ -134,7 +184,7 @@ describe('Security V1 fixture gate orchestration', () => {
       await next.check();
       expect(fixture.scan).toHaveBeenCalledTimes(2);
       expect(audit.mock.calls.map(([event]) => JSON.parse(String(event)).result))
-        .toEqual(['CACHE_MISS', 'CLEAN', 'CACHE_WRITE_FAILED', 'CACHE_MISS', 'CLEAN']);
+        .toEqual(['CACHE_MISS', 'CLEAN', 'CACHE_WRITE_FAILED', 'GATE_VERIFIED', 'CACHE_MISS', 'CLEAN', 'GATE_VERIFIED']);
     } finally {
       audit.mockRestore();
       cacheWrite.mockRestore();

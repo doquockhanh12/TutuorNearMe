@@ -61,6 +61,8 @@ export class LiteScanAdmission {
   private readonly scans = new UserTokenBucket(2, 10_000);
   private readonly downloads = new UserTokenBucket(10, 2_000);
 
+  get waitingCount(): number { return this.waiting.length; }
+
   // The supervisor must first verify exclusive ownership and absence of leftover
   // work. A replacement coordinator starts closed even after a process restart.
   confirmStartup(proof: { instanceId: string; exclusiveEngineIdle: true; resourcesClosed: true }) {

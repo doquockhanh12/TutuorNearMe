@@ -57,6 +57,8 @@ Use the Linux x64 Node.js `24.23.0` binary in a dedicated WSL fixture directory.
 
 ## GitHub Actions references
 
+For an approved learning attachment workflow, set `SECURITY_LEARNING_SCAN_CACHE_TTL_SECONDS` only after the release TTL has been approved. The Backend requires a positive whole number of seconds. If the setting is absent or invalid, authorized downloads use a fresh scan. The isolated fixture keeps a 24-hour default for its regression cases.
+
 The `Security Module ClamAV references` workflow runs T1–T3 Backend checks with an exact Node version and `npm ci`. A push to `codex/security-v1-ci` selects both official scanner inventories on distinct Ubuntu runner jobs. For manual dispatch, select `both` for the same coverage. The Lite job also runs a standalone custom-signature check and a T4 HTTP fixture using the real Nest route and attested scanner with isolated database and storage doubles. The summary reports those checks independently from private Staging, release enforcement, and the laptop benchmark.
 
 Manual dispatch requires the workflow on the default branch and repository write access or a token with Actions write permission for API dispatch. Repository and organization policy must allow Actions, the pinned actions, and GitHub-hosted runners. The owner must verify included Linux minutes or an approved budget. A run with both profiles can use up to 67 Linux runner minutes based on the three job timeouts. [GitHub manual dispatch requirements](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub-hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
