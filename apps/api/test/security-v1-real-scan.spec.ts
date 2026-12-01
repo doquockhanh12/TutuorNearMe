@@ -16,18 +16,21 @@ import { SecurityScanGateService } from '../src/security/security-scan-gate.serv
 
 // Opt-in only. The supervised backend-run process must own the lease for the real Linux clamd socket.
 describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gate with attested ClamAV Lite', () => {
-  it('scans a private PDF on first Tutor download, rechecks cached delivery, rejects unsupported bytes', async () => {
+  it('scans private PDF and WebAssembly attachments and rechecks cached delivery', async () => {
     const lessonId = randomUUID(), assignmentId = randomUUID();
     const actor: AuthPrincipal = { userId: randomUUID(), sessionId: randomUUID(), authUserId: randomUUID(),
       role: 'tutor', expiresAt: Math.floor(Date.now()/1000) + 60 };
     const pdf = await PDFDocument.create({ updateMetadata: false });
     pdf.addPage().drawText('Ordinary homework fixture');
     const valid = Buffer.from(await pdf.save({ useObjectStreams: false }));
-    const objects = [valid, Buffer.from('ordinary unapproved text')].map(bytes => {
+    // A valid empty WebAssembly module. It is only streamed and delivered as an attachment.
+    const wasm = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+    const objects = [[valid, 'fixture.pdf'], [wasm, 'fixture.wasm']] as const;
+    const attachments = objects.map(([bytes, originalName]) => {
       const id = randomUUID();
       return { bytes, reference: { id, storageObjectId: randomUUID(), storageVersion: '1', contentRevision: 1,
         objectKey: lessonId + '/' + id, sizeBytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
-        originalName: 'fixture.pdf' } };
+        originalName } };
     });
     const events: string[] = [];
     const tx = {
@@ -38,7 +41,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
         expect([account, session, lesson, assignment]).toEqual([actor.userId, actor.sessionId, lessonId, assignmentId]);
         const body = JSON.parse(String(json)) as { materialId?: string; submissionId?: string; contentRevision?: number };
         expect(['download','download-check']).toContain(action);
-        const object = objects.find(o => o.reference.id === (body.materialId ?? body.submissionId));
+        const object = attachments.find(o => o.reference.id === (body.materialId ?? body.submissionId));
         if (!object) throw new Error('Unknown local fixture');
         if (action === 'download-check') expect(body.contentRevision).toBe(object.reference.contentRevision);
         events.push(String(action));
@@ -53,7 +56,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
           return Promise.resolve([{ scope: 1 }]);
         }
         if (sql.join('').includes('learning_file_is_blocked')) {
-          const ref = objects.find(o => o.reference.id === args[0])?.reference;
+          const ref = attachments.find(o => o.reference.id === args[0])?.reference;
           expect(ref).toBeDefined();
           expect(args.slice(1)).toEqual([ref!.objectKey, JSON.stringify([ref!.storageObjectId,ref!.storageVersion])]);
           return Promise.resolve([{ blocked: false }]);
@@ -76,7 +79,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
           events.push('bucket');
           return Promise.resolve(Response.json({ id: 'lesson-materials-private', public: false }));
         }
-        const obj = objects.find(o => url.pathname === '/storage/v1/object/lesson-materials-private/' + o.reference.objectKey);
+        const obj = attachments.find(o => url.pathname === '/storage/v1/object/lesson-materials-private/' + o.reference.objectKey);
         if (!obj) throw new Error('Unknown local Storage path');
         events.push('storage-read');
         return Promise.resolve(new Response(new Uint8Array(obj.bytes)));
@@ -95,7 +98,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
       const client = request(app.getHttpServer());
       for (const expectedReads of [1,1]) {
         events.length = 0;
-        const response = await client.get(path + objects[0].reference.id + '/download').expect(200);
+        const response = await client.get(path + attachments[0].reference.id + '/download').expect(200);
         expect(response.headers['content-type']).toContain('application/octet-stream');
         expect(response.headers['x-content-type-options']).toBe('nosniff');
         expect(response.body).toEqual(valid);
@@ -105,14 +108,20 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
         expect(scan).toHaveBeenCalledTimes(1);
         const result = await scan.mock.results[0].value;
         expect(result).toMatchObject({ status: 'CLEAN', settlement: 'SETTLED', runtime: {
-          mode: 'LITE_REAL', ready: true, signatureProfile: 'LITE_DAILY_BYTECODE' }, object: { sha256: objects[0].reference.sha256 } });
+          mode: 'LITE_REAL', ready: true, signatureProfile: 'LITE_DAILY_BYTECODE' }, object: { sha256: attachments[0].reference.sha256 } });
       }
       events.length = 0;
-      const denied = await client.get(path + objects[1].reference.id + '/download').expect(400);
-      expect(denied.body).toMatchObject({ code: 'FILE_POLICY_REJECTED' });
+      const response = await client.get(path + attachments[1].reference.id + '/download').expect(200);
+      expect(response.headers['content-type']).toContain('application/octet-stream');
+      expect(response.headers['content-disposition']).toMatch(/^attachment;.*fixture\.wasm/u);
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+      expect(response.body).toEqual(wasm);
       expect(events[0]).toBe('download');
       expect(events.filter(e => e === 'storage-read')).toHaveLength(1);
-      expect(scan).toHaveBeenCalledTimes(1);
+      expect(scan).toHaveBeenCalledTimes(2);
+      expect(await scan.mock.results[1].value).toMatchObject({
+        status: 'CLEAN', settlement: 'SETTLED', object: { sha256: attachments[1].reference.sha256 },
+      });
     } finally {
       await app?.close();
       vi.unstubAllGlobals();

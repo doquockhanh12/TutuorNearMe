@@ -1,14 +1,12 @@
 import { BadRequestException, ForbiddenException, HttpException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AdmissionError, LiteScanAdmission, type ScanLease } from './admission/lite-scan-admission.js';
 import { CleanScanCache, type FileScanSnapshot } from './cache/clean-scan-cache.js';
 import { clamavSocket, liteAttestation } from './clamav-attestation.js';
-import { FilePolicyService, learningFileMaxBytes, type ValidationAttestation } from './policy/file-policy.js';
-import { learningFixtureFormats, validateLearningFixture } from './policy/fixture-learning-document.js';
+import { FilePolicyService, learningFileMaxBytes } from './policy/file-policy.js';
 import { ClamdInstreamScanner } from './scanner/clamd-instream.js';
 import { waitFor, within, type RuntimeProbe, type ScanObject, type ScanResult, type ScannerRuntime } from './scanner/malware-scanner.js';
 
@@ -20,7 +18,7 @@ export interface LearningScanInput {
   verify: (signal: AbortSignal) => Promise<boolean>;
 }
 
-const policyRevision = 'learning-fixture-v1';
+const policyRevision = 'lesson-attachment-v1';
 const stageRef = 'gxplhjprdiomwdrmjwge';
 const id = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
 
@@ -60,7 +58,7 @@ export class SecurityScanGateService {
     this.enabled = config.get('SECURITY_LEARNING_FIXTURE_SCAN') === 'on';
     const env = config.get<string>('SECURITY_LEARNING_FIXTURE_ENV');
     if (this.enabled && (config.get('NODE_ENV') === 'production' || (env !== 'staging' && env !== 'test'))) {
-      throw new Error('Candidate learning formats require a non-production fixture environment');
+      throw new Error('Learning scan fixtures require a non-production environment');
     }
     this.lessons = this.enabled ? configuredIds(config.get('SECURITY_LEARNING_FIXTURE_LESSONS')) : new Set();
     this.accounts = this.enabled ? configuredIds(config.get('SECURITY_LEARNING_FIXTURE_ACCOUNTS')) : new Set();
@@ -171,19 +169,9 @@ export class SecurityScanGateService {
       if (!gateTicket) throw unavailable();
       if (purpose === 'download') this.audit(input, object, runtime, purpose, 'CACHE_MISS', gateTicket.scanId);
       const bytes = await waitFor(input.read(within(active, 15_000)), active);
-      if (bytes.length !== object.sizeBytes || createHash('sha256').update(bytes).digest('hex') !== object.sha256) throw unavailable();
-      const detected = await waitFor(validateLearningFixture(bytes, active), active);
+      // Only this scoped lesson workflow uses the existing private attachment policy.
+      if (FilePolicyService.lessonAttachment(object, bytes) !== 'SCAN_REQUIRED') throw unavailable();
       active.throwIfAborted();
-      const policy = new FilePolicyService(policyRevision, [{ purpose: 'fixture', workflow: 'LEARNING_ORIGINAL',
-        maxBytes: learningFileMaxBytes, entries: learningFixtureFormats.map(entry => ({ ...entry, policy: 'SCAN_REQUIRED',
-          validate: (version): Promise<ValidationAttestation | null> => Promise.resolve(detected ? { ...version, ...detected,
-            purpose: 'fixture', policyRevision, validatorRevision: 'v1', magicAndMimeVerified: true, structureVerified: true } : null) })) }],
-      () => Promise.resolve(detected));
-      const decision = await policy.decide('fixture', object, active);
-      active.throwIfAborted();
-      if (decision.policy !== 'SCAN_REQUIRED') {
-        throw new BadRequestException({ code: 'FILE_POLICY_REJECTED', message: 'File does not meet the supported document policy' });
-      }
       const run = (current: ScanLease): Promise<ScanResult> => {
         this.uncertain = { lease: current, instanceId: runtime.instanceId };
         dispatched = true;

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 export const learningFileMaxBytes = 6 * 1024 * 1024;
 export type FilePolicy = 'PREVIEW_POLICY' | 'SCAN_REQUIRED' | 'TEXT_SOURCE_RESTRICTED' | 'REJECT';
 type Workflow = 'LEARNING_ORIGINAL' | 'OTHER_ORIGINAL' | 'PREVIEW_OCR';
@@ -58,6 +60,15 @@ const formats = (row: Pick<DetectedFormat, 'format' | 'mime'>) => JSON.stringify
 
 export class FilePolicyService {
   private readonly purposes = new Map<string, { workflow: Workflow; maxBytes: number; entries: Map<string, CatalogEntry> }>();
+
+  // The existing lesson workflow serves admitted objects as private octet-stream attachments.
+  // Its technical policy is object integrity. Workflows with a format catalog use decide().
+  static lessonAttachment(file: Readonly<FileRevision>, bytes: Buffer): 'SCAN_REQUIRED' | 'REJECT' {
+    return file.fileId && file.objectVersion && Number.isSafeInteger(file.sizeBytes)
+      && file.sizeBytes > 0 && file.sizeBytes <= learningFileMaxBytes && bytes.length === file.sizeBytes
+      && createHash('sha256').update(bytes).digest('hex') === file.sha256
+      ? 'SCAN_REQUIRED' : 'REJECT';
+  }
 
   constructor(private readonly revision: string, catalog: readonly CatalogPurpose[], private readonly detect: Detector) {
     if (!revision.trim()) throw new Error('FilePolicy revision is required');

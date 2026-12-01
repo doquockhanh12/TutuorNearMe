@@ -29,7 +29,7 @@ jobs:
   backend-tests:
     name: Backend T1–T3 automated checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 18
     defaults:
       run:
         working-directory: apps/api
@@ -83,7 +83,7 @@ jobs:
   scanner:
     name: ${{ matrix.profile }} scanner reference
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ matrix.profile == 'LITE_REAL' && 30 || 17 }}
+    timeout-minutes: ${{ matrix.profile == 'LITE_REAL' && 28 || 16 }}
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -159,7 +159,7 @@ jobs:
             printf -- '- Real scanner smoke **%s**\n' "$scanner_status"
             printf -- '- T3 standalone custom-signature fixture: **%s**\n' "${TEST_SIGNATURES_OUTCOME:-skipped}"
             printf -- '- T4 Lite HTTP fixture with real scanner and DB/Storage doubles: **%s**\n' "${T4_HTTP_OUTCOME:-skipped}"
-            printf -- '- T4 private Staging storage/provider and T5 laptop benchmark: **SKIP**\n'
+            printf -- '- T4 private Staging storage/provider and T5 production-equivalent Staging: **SKIP**\n'
             printf -- '- Required release checks **SKIP** (follow-up after runner allowance and required checks are verified)\n'
             printf -- '- Git commit `%s`\n' "$GITHUB_SHA"
           } >> "$GITHUB_STEP_SUMMARY"

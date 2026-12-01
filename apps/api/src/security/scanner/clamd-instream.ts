@@ -32,6 +32,7 @@ function responseStatus(bytes: Buffer): ScanStatus {
   if (bytes.length < 2 || bytes.at(-1) !== 0) throw new ScanFailure('ERROR');
   const record = bytes.subarray(0, -1).toString('latin1');
   if (!/^[\x20-\x7e]+$/u.test(record)) throw new ScanFailure('ERROR');
+  // CLEAN records no detection under the scanner's current engine and signatures.
   if (record === 'stream: OK') return 'CLEAN';
   if (/^INSTREAM size limit exceeded\.? ERROR$/u.test(record)) return 'LIMIT_EXCEEDED';
   const found = /^stream: ([A-Za-z0-9_.:-]+) FOUND$/u.exec(record);

@@ -2,7 +2,15 @@
 
 Kết quả ngày 02/12/2026, giờ Việt Nam. Nhánh `rebuildallsrouce`, bản nền `9b27ef06c2b6cf1bd44f1b5d5af5acb84913c8f0`. Thay đổi Security V1 đang ở worktree và chưa commit. Các phần đang làm ở Tutor Rewards có trước lượt này.
 
-Trạng thái nghiệm thu **PARTIAL**. Backend, ClamAV Lite và Supabase Staging đã chạy thật trên fixture học tập. Hai chế độ GitHub Actions chưa có lượt chạy được xác nhận. T5 laptop chưa đạt ngưỡng RAM, còn thiếu đo tải API và cache theo tiêu chí T5. Chưa đủ bằng chứng để xác nhận ngưỡng QA 9,5/10.
+Trạng thái nghiệm thu **PARTIAL**. Các lượt quét và CI trước đây thuộc commit `682b168`. Bản sửa phạm vi định dạng cần E2E và T5 trên runtime Staging chạy Backend cùng clamd. Các phép đo laptop dưới đây là bằng chứng lịch sử. Security Spec hiện hành đặt tiêu chí phát hành theo các gate bắt buộc.
+
+## Đính chính phạm vi định dạng và CLEAN
+
+- Luồng tài liệu học tập dùng chính sách tệp đính kèm hiện có. Backend xác minh quyền, Storage private, ID và phiên bản object, kích thước và SHA-256 trước Scan Gate. FilePolicy của luồng này quyết định `SCAN_REQUIRED` trên đúng bytes được nghiệp vụ chấp nhận. Các luồng có catalog và decoder riêng tiếp tục dùng chính sách của chính chúng.
+- PDF và OOXML trong các phép đo lịch sử là dữ liệu thử. Gate học tập đã bỏ ràng buộc bắt tệp phải khớp bộ nhận dạng fixture. Backend lưu và phát tệp gốc dưới dạng attachment, với `nosniff`, và không chạy hoặc biên dịch nội dung người dùng.
+- `CLEAN` nghĩa là lần quét đã hoàn tất và không phát hiện mã độc trong phạm vi bộ chữ ký đã nạp. Kết quả gắn với đúng file/hash/version, scanner profile và generation. Kết quả không hoàn tất, quá giới hạn hoặc lỗi scanner tiếp tục chặn phát tệp; chỉ phát hiện mã độc mới đi theo nhánh cách ly và cleanup của Scan Gate.
+- Kiểm tra đọc-only trên Supabase Staging lúc 03:57:50 ngày 02/12/2026 (UTC+7) xác nhận bucket học tập private, giới hạn 6 MiB và `allowed_mime_types=NULL`. Cả 5 migration Security V1 hiện diện. Scope gồm 1 buổi và 2 tài khoản fixture. Client không gọi được RPC scope và runtime không ghi được marker trực tiếp. Đây là xác nhận DB/Storage, chưa phải lượt chạy Backend mới với ClamAV.
+- Fixture hồi quy cho bản sửa dùng đề PDF, script JavaScript chỉ gồm chú thích và một module WebAssembly rỗng, qua cùng đường upload hoặc download private và cache. Kết quả HTTP Staging của bản sửa đang **BLOCKED** vì cấu hình hiện có chỉ xác định Supabase Staging, chưa có kết nối tới runtime Linux Staging chạy Backend và ClamAV cùng nhau.
 
 ## Đối chiếu nguồn chuẩn
 
@@ -39,7 +47,7 @@ Lượt FreshClam đầu lỗi vì `/etc/resolv.conf` trỏ vào phần `/mnt` b
 
 Smoke chỉ chứng minh đường phát hiện EICAR và xử lý văn bản tổng hợp vô hại. Chưa có dữ liệu hợp lệ để chấm coverage theo nhóm Trojan, downloader/dropper, ransomware/infostealer, Office, PDF, malware trong container hay kích thước nén. Bỏ `main` giảm phạm vi chữ ký so với FULL. Số chữ ký không đo tỷ lệ nhận diện. FULL, đối chiếu coverage định dạng, corpus đại diện và Profile B chưa nghiệm thu. [Nguồn và định dạng chữ ký](https://docs.clamav.net/manual/Signatures.html)
 
-## Truy vết gate
+## Truy vết gate trong lượt kiểm tra ban đầu
 
 | Gate | Trạng thái | Source, bằng chứng và khoảng trống |
 |---|---|---|
@@ -55,7 +63,7 @@ Smoke chỉ chứng minh đường phát hiện EICAR và xử lý văn bản t�
 
 Các trạng thái trong bảng trên ghi lại đợt kiểm chứng đầu tiên. Các thay đổi tích hợp và lần chạy tiếp theo được ghi ở mục bên dưới.
 
-## Kết quả T1–T5
+## Kết quả T1–T5 trong lượt kiểm tra ban đầu
 
 | Phần | Lệnh hoặc kiểm tra | Kết quả |
 |---|---|---|
@@ -66,13 +74,13 @@ Các trạng thái trong bảng trên ghi lại đợt kiểm chứng đầu ti�
 | T4 engine thật | `gate0.sh start` và `gate0.sh smoke` trong WSL2 | **PASS ở smoke Lite**. T4 đầy đủ **PARTIAL**. FULL, đường TypeScript đến daemon và kiểm thử API/Supabase còn **NOT RUN**. Workflow GitHub Actions chỉ kiểm tra tĩnh. |
 | T5 | API và scanner 30 phút trên laptop, corpus đại diện, tải Staging | **NOT RUN**. Chưa có P95, cache TTFB hoặc bằng chứng phản hồi API dưới tải. |
 
-## QA độc lập và điều kiện còn mở
+## QA độc lập trong lượt kiểm tra ban đầu
 
 QA đã đối chiếu source và điều kiện vận hành. Các kết quả cục bộ có giá trị theo đúng lớp đã kiểm thử. Trọng số chấm gồm tuân thủ 20%, bảo mật 30%, nghiệp vụ 15%, tài nguyên 15%, kiểm thử 15%, vận hành 5%. Chưa đủ bằng chứng để chấm điểm tổng hay đạt mốc 9,5/10.
 
 1. Duyệt danh mục và ngoại lệ cho định dạng học tập, bao gồm cách xử lý tài liệu lịch sử chưa có định danh phiên bản đủ mạnh. Chốt TTL production riêng. API §4.16 và Security §3A mô tả 24 giờ là giá trị đề xuất.
 2. Hoàn thiện supervisor và luồng Upload/Download trong fixture cách ly. Nối quyền, slot và kết quả scan với cùng hash/Storage version ngay tại quyết định commit/delivery. Soát lại RLS, audit, trạng thái thu hồi, migration và ERD nếu cần lưu trạng thái mới.
-3. Chạy T1–T4 trên mã tích hợp với LITE_REAL và FULL. Chạy T5 laptop và Staging với API và bộ dữ liệu kiểm thử đại diện. Xác minh ngân sách GitHub Actions và phê duyệt profile trước khi mở cho người dùng thật.
+3. Chạy T1–T4 trên mã tích hợp với LITE_REAL và FULL. Chạy T5 trên runtime Staging tương đương production với API và bộ dữ liệu kiểm thử đại diện.
 
 ## Lượt tích hợp Backend và Staging ngày 02/12/2026
 
@@ -96,12 +104,11 @@ ERD tại [HW_01_07_ERD.md](../../docs/api/HW_01_07_ERD.md) đã bổ sung quan 
 
 Log trích xuất đã lọc trong workspace: [Staging HTTP](../../artifacts/security-v1-20261202/staging-http-first.jsonl), [audit Staging](../../artifacts/security-v1-20261202/staging-scan-audit.jsonl), [benchmark lần đầu](../../artifacts/security-v1-20261202/laptop-benchmark-first.jsonl), [benchmark lần hai](../../artifacts/security-v1-20261202/laptop-benchmark-retry.jsonl). Không dùng các bản ghi này như kết quả CI hoặc coverage chữ ký.
 
-### Các điều kiện chưa được nghiệm thu phát hành
+### Điều kiện nghiệm thu phát hành
 
-- T4 GitHub Actions cần cả `LITE_REAL` và `FULL`. Workflow đã soạn, trigger giới hạn đúng nhánh `codex/security-v1-ci`. Việc chạy thật phụ thuộc quyền commit/push cho nhánh riêng và số phút runner được duyệt.
-- T5 cần duy trì workload và lấy đủ mẫu 30 phút trên laptop. Kết quả direct INSTREAM đồng thời với API chỉ chứng minh độ trễ của scanner và khả năng phản hồi health. Cache TTFB, hỗn hợp tải 1.000 yêu cầu Staging và quá trình restart/update dưới tải cần lượt đo riêng.
-- Catalog dùng bộ định dạng thụ động dành cho fixture. Hold việc kích hoạt đối với tài liệu thật cho đến khi có whitelist phát hành, coverage Lite so với FULL, TTL phát hành và các điều kiện nghiệm thu đã duyệt.
-- Các nhóm điểm của Security V1 vẫn giữ trọng số từ đề bài. Điểm tổng và ngưỡng 9,5/10 chờ bằng chứng các gate còn thiếu và chấm QA độc lập. Các lần test doubles, local, WSL runtime, Staging và runner GitHub được báo theo đúng nguồn.
+- Bằng chứng CI theo đúng SHA và profile. Kết quả của commit `682b168` được ghi ở mục bên dưới.
+- T5 chạy trên runtime Staging tương đương production với Backend, ClamAV, Supabase DB và Storage. Kết quả cần đo cache TTFB, tải hỗn hợp và phục hồi hoặc cập nhật scanner dưới tải theo Security Spec.
+- Quyết định kích hoạt cho người dùng thật dựa trên profile, phạm vi chữ ký, TTL và các gate bắt buộc đã được nghiệm thu. Danh mục định dạng theo nghiệp vụ và các quyết định đã duyệt. Dữ liệu thử không đặt danh mục phát hành.
 
 ## Kiểm tra lại Download Scan Gate và phục hồi scanner
 
@@ -117,4 +124,20 @@ Log trích xuất đã lọc trong workspace: [Staging HTTP](../../artifacts/sec
 | T1–T3 hồi quy sau hai migration cleanup | **137 PASS, 0 FAIL, 0 SKIP** trong 9 suite trên Ubuntu WSL2, chạy lúc 02:29:22 trong 39,48 giây. Từ `apps/api`, chạy `node node_modules/vitest/vitest.mjs run --pool threads --maxWorkers 1 --reporter=dot src/security src/lessons/lesson-materials.spec.ts src/lessons/homework-submission-lifecycle.migration.spec.ts test/private-files.http.spec.ts`. Lượt Windows sandbox ghi 134 PASS và 3 FAIL ở nhánh tạo tiến trình parser. Chạy riêng validator với Windows Job Object hoạt động đạt **18/18** lúc 02:28:05. |
 | Cập nhật chữ ký cùng Backend | **PASS** lúc 02:31. `gate0.sh refresh` chạy sau mốc hai giờ của lần kiểm tra chính thức trước. Cisco Talos xác nhận bản daily 28198 vẫn mới nhất tại thời điểm đo. Hai archive qua xác minh chữ ký, hash manifest giữ nguyên, thời điểm check tiến và daemon có invocation mới. API health trả `200` ở ba lần đo khi scanner dừng trong quá trình cập nhật. Updater peak **20,4 MiB**, swap 0. Vì lần này không có bản chữ ký mới, kết quả đo phản ánh một lượt kiểm tra chữ ký đã cập nhật và chưa đo tải khi tải xuống hoặc thay manifest. [Log lượt cập nhật](../../artifacts/security-v1-20261202/lite-signature-refresh.jsonl) |
 
-Recovery đã kiểm tra lượt tải sau khi khởi động lại với chữ ký đã xác minh. Còn cần T5 đủ tải, thay manifest khi có phiên bản chữ ký mới và kết quả CI cho hai profile.
+Recovery đã kiểm tra lượt tải sau khi khởi động lại với chữ ký đã xác minh. Còn cần T5 đủ tải và một lượt thay manifest khi có phiên bản chữ ký mới.
+
+## GitHub Actions trên nhánh Security V1
+
+Ngày 02/12/2026, giờ Việt Nam, commit `682b16825a5c5b4ca9341c1e8927e388e1d603f1` được push lên `codex/security-v1-ci` từ checkout riêng. Commit có 55 file Security V1, gồm mã, cấu hình, migration, các ca hồi quy và log fixture đã lọc. Gitleaks kiểm tra index và không phát hiện bí mật. Kết quả dưới đây thuộc attempt 1 của [workflow 46732160574](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46732160574).
+
+| Job | Kết quả | Runner |
+|---|---|---:|
+| [Backend T1–T3](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46732160574/job/142946180448) | **PASS**. Build và lint sạch. T2 78/78 và T3 59/59, tổng 137 ca. | 73 giây |
+| [LITE_REAL](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46732160574/job/142946180203) | **PASS**. ClamAV 1.4.7 với daily/bytecode chính thức, EICAR và fixture sạch đúng kỳ vọng, chữ ký mẫu PASS. Nest HTTP với ClamAV thật và DB/Storage fixture đạt 1/1. | 56 giây |
+| [FULL](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46732160574/job/142946180545) | **PASS** ở scanner reference với main/daily/bytecode và 3.628.220 chữ ký đã nạp. Bước HTTP thuộc job Lite và được đánh dấu SKIP ở FULL theo thiết kế. | 28 giây |
+
+Tổng thời lượng job từ timestamp GitHub là **2 phút 37 giây**, trong giới hạn 67 phút runner Linux. Bản source cùng SHA được đóng gói bằng `git archive`. Build WSL2 đạt sau khi generate Prisma client bằng config của repository.
+
+### Lịch sử phép đo laptop
+
+Từ 02:59:59 đến 03:02:13 ngày 02/12/2026, RAM Windows khả dụng dao động từ **900,73 đến 1.547,56 MiB** khi scanner đã dừng. Lượt đo trước đó dừng sau 16 lượt quét do RAM khả dụng rơi dưới 1.024 MiB. Từ đính chính này, T5 tiếp tục trên runtime Staging tương đương production.

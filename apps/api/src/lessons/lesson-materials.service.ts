@@ -291,7 +291,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
       } catch (error) {
         const response = error instanceof BadRequestException ? error.getResponse() : undefined;
         const code = response && typeof response === 'object' ? Reflect.get(response, 'code') : undefined;
-        if (code === 'FILE_SCAN_INFECTED' || code === 'FILE_POLICY_REJECTED') {
+        if (code === 'FILE_SCAN_INFECTED') {
           const proof = { storageObjectId: intent.storageObjectId, storageVersion: intent.storageVersion };
           try {
             await this.command(actor, lessonId, 'discard', assignmentId ? { operationId, ...proof } : { ...payload, ...proof },

@@ -1,4 +1,8 @@
-# TutorNearMe Gate 0 – ClamAV laptop fixture
+# TutorNearMe Gate 0 – ClamAV Lite
+
+Current acceptance uses a production-equivalent Linux Staging runtime with Backend, clamd and Supabase Staging. The laptop commands and results below document the earlier fixture setup.
+
+Learning file uploads accepted by the existing lesson route are private attachments. The scan gate verifies size, SHA-256, version and access, then inspects the stored bytes without using the fixture corpus as a format policy. Deliver the original as an attachment. Never execute or compile uploaded content. `CLEAN` records no detection under the currently loaded signatures and does not certify file safety.
 
 This runbook implements `LITE_DAILY_BYTECODE` for the Security Module V1 attachment §5–6 and Security Spec §8B. Run in the designated Linux x86_64 WSL2 distro. Shell commands below assume Bash and an operator with `sudo` in that distro. The scanner and updater run as separate systemd dynamic users. The scanner has no IP network, uses a Unix socket with mode `0660`, and has a private 512 MiB tmpfs. The updater runs once while the scanner is stopped.
 
@@ -57,7 +61,7 @@ The `Security Module ClamAV references` workflow runs T1–T3 Backend checks wit
 
 Manual dispatch requires the workflow on the default branch and repository write access or a token with Actions write permission for API dispatch. Repository and organization policy must allow Actions, the pinned actions, and GitHub-hosted runners. The owner must verify included Linux minutes or an approved budget. A run with both profiles can use up to 67 Linux runner minutes based on the three job timeouts. [GitHub manual dispatch requirements](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub-hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
-## Collect the 30-minute benchmark
+## Historical laptop benchmark
 
 Run with an authorized Backend fixture health URL on WSL loopback. Confirm Windows has at least 1 GiB of available physical memory before starting the timed run. A real Backend health endpoint supplies the responsiveness evidence.
 

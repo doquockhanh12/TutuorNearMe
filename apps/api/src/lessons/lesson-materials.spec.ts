@@ -111,7 +111,7 @@ describe('isolated learning file gate at the business boundary', () => {
       const perform=()=>homework
         ? f.service.submitHomework(learner,lessonId,assignmentId,input,uploaded)
         : f.service.upload(actor,lessonId,input,uploaded);
-      gate.upload.mockRejectedValueOnce(new BadRequestException({code:'FILE_POLICY_REJECTED'}));
+      gate.upload.mockRejectedValueOnce(new BadRequestException({code:'FILE_SCAN_INFECTED'}));
       await expect(perform()).rejects.toMatchObject({status:400});
       expect(f.command.mock.calls.at(-1)).toEqual(['discard',expect.objectContaining({storageObjectId,storageVersion})]);
       f.command.mockClear();

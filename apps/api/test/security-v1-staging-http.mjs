@@ -67,8 +67,8 @@ const auditLogger = {
     if (!args.includes('SecurityScanGateService') || typeof message !== 'string' || !message.startsWith('{')) return;
     const event = JSON.parse(message);
     if (event.mode === 'LITE_REAL' && event.signatureProfile === 'LITE_DAILY_BYTECODE' && event.environment === 'staging') {
-      const { fileId, sha256, sizeBytes, engineVersion, generation, instanceId, purpose, result, scanId } = event;
-      scanEvents.push({ fileId, sha256, sizeBytes, engineVersion, generation, instanceId, purpose, result, scanId });
+      const { fileId, sha256, sizeBytes, policyRevision, engineVersion, generation, instanceId, purpose, result, scanId } = event;
+      scanEvents.push({ fileId, sha256, sizeBytes, policyRevision, engineVersion, generation, instanceId, purpose, result, scanId });
     }
   },
   error() {}, warn() {},
@@ -78,6 +78,7 @@ function scanProof(fileId, purpose, result, scanId) {
   const matches = scanEvents.filter(row => row.fileId === fileId && row.purpose === purpose && row.result === result
     && (scanId === undefined || row.scanId === scanId));
   assert.equal(matches.length, 1);
+  assert.equal(matches[0].policyRevision, 'lesson-attachment-v1');
   return matches[0];
 }
 
@@ -103,18 +104,23 @@ async function awaitScannerState(predicate, timeoutMs) {
   throw new Error('Fixture scanner did not reach the expected state');
 }
 
-async function body(label, extra = {}, input) {
-  const document = await PDFDocument.create();
-  document.addPage().drawText(`TutorNearMe isolated Security V1 ${label}`);
-  const bytes = input ?? Buffer.from(await document.save({ useObjectStreams: false }));
+async function body(label, extra = {}, fixture) {
+  let bytes = fixture?.bytes;
+  if (!bytes) {
+    const document = await PDFDocument.create();
+    document.addPage().drawText(`TutorNearMe isolated Security V1 ${label}`);
+    bytes = Buffer.from(await document.save({ useObjectStreams: false }));
+  }
+  const filename = `security-v1-${label}.${fixture?.extension ?? 'pdf'}`;
   const form = new FormData();
-  for (const [key, val] of Object.entries({ originalName: `security-v1-${label}.pdf`, operationId: randomUUID(), ...extra })) {
+  for (const [key, val] of Object.entries({ originalName: filename, operationId: randomUUID(), ...extra })) {
     form.set(key, val);
   }
-  form.set('file', new Blob([bytes], { type: 'application/pdf' }), `security-v1-${label}.pdf`);
+  form.set('file', new Blob([bytes], { type: fixture ? 'application/octet-stream' : 'application/pdf' }), filename);
   return { bytes, form };
 }
 
+// Replay cleanup evidence for the rejected attachment from the original fixture run.
 async function rejectedFixture(lesson) {
   const { rows } = await db.query(`SELECT m.id,m.ready_at IS NULL AS pending,m.security_rejected_at,
     c.completed_at,c.retry_at,c.storage_object_id IS NOT NULL AND c.storage_version IS NOT NULL AS exact_cleanup_identity,
@@ -162,7 +168,7 @@ try {
       )`, [lesson.id, knownAssignment, knownSubmission, expected.learner]);
     assert.equal(retained.ready_files, 2);
     await db.query('ROLLBACK');
-    console.log(JSON.stringify({ mode, project, lessonId: lesson.id, checkedAt: new Date().toISOString(),
+    console.log(JSON.stringify({ mode, project, lessonId: lesson.id, legacyFixture: true, checkedAt: new Date().toISOString(),
       outcome: 'PASS', rejected, retainedReadyFiles: retained.ready_files }));
   } else {
     const { rows: [fence] } = await db.query(`SELECT to_regprocedure('tnm_private.learning_file_fixture_scope(uuid,uuid)') IS NOT NULL
@@ -199,7 +205,7 @@ try {
       if (before.completed_at) assert.deepEqual(after.completed_at, before.completed_at);
       await cleanup.cleanupHomework({ materialId: before.id });
       assert.deepEqual(await rejectedFixture(lesson.id), after);
-      console.log(JSON.stringify({ mode, project, lessonId: lesson.id, outcome: 'PASS', checkedAt: new Date().toISOString(),
+      console.log(JSON.stringify({ mode, project, lessonId: lesson.id, legacyFixture: true, outcome: 'PASS', checkedAt: new Date().toISOString(),
         rejectedId: before.id, wasPresent: before.storage_present, beforeCompletedAt: before.completed_at,
         completedAt: after.completed_at, replayUnchanged: true }));
     } else {
@@ -211,10 +217,11 @@ try {
       const route = `/lessons/${lesson.id}/materials`;
       if (verifyExisting) {
         phase = 'verify existing Staging submission metadata';
-        const { rows: [record] } = await db.query(`SELECT h.id,h.sha256,h.size_bytes,h.submitted_at,h.ready_at,h.tutor_download_requested_at
+        const { rows: [record] } = await db.query(`SELECT h.id,h.original_name,h.sha256,h.size_bytes,h.submitted_at,h.ready_at,h.tutor_download_requested_at
           FROM public.homework_submissions h JOIN tnm_private.lesson_material_uploads m ON m.id=h.assignment_id
           WHERE h.lesson_id=$1 AND h.learner_id=$2 AND m.id=$3 AND h.id=$4 AND h.deleted_at IS NULL
-          AND m.original_name='security-v1-assignment.pdf' AND h.original_name='security-v1-submission.pdf'`,
+          AND m.original_name='security-v1-assignment.pdf'
+          AND h.original_name IN ('security-v1-submission.pdf','security-v1-submission.wasm')`,
         [lesson.id, expected.learner, knownAssignment, knownSubmission]);
         assert.ok(record?.tutor_download_requested_at);
         assert.ok(record.submitted_at <= record.ready_at);
@@ -238,7 +245,8 @@ try {
         assert.equal(Date.parse(items.find(row => row.id === knownSubmission)?.tutorDownloadRequestedAt),
           record.tutor_download_requested_at.getTime());
         console.log(JSON.stringify({ mode, project, lessonId: lesson.id, assignmentId: knownAssignment, submissionId: knownSubmission,
-          outcome: 'PASS', download: ['CACHE_MISS', 'CLEAN', 'CACHE_HIT'], scan: scanned, lockUnchangedOnReplay: true }));
+          outcome: 'PASS', submissionName: record.original_name, download: ['CACHE_MISS', 'CLEAN', 'CACHE_HIT'],
+          scan: scanned, lockUnchangedOnReplay: true }));
         if (mode === '--verify-recovery') {
           const previousEventCount = scanEvents.length;
           phase = 'verify warm cache fails closed while local scanner is offline';
@@ -279,7 +287,8 @@ try {
       proof.push('assignment upload and exact attachment bytes');
       phase = 'Learner submission scan and Tutor lock';
       const homework = `${route}/${assignment.id}/submissions`;
-      const submission = await body('submission');
+      const submission = await body('submission', {}, { extension: 'wasm',
+        bytes: Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]) });
       const saved = await allowed('POST', homework, learner, submission.form, 201);
       assert.ok(Date.parse(saved.submittedAt) < Date.parse(assignment.submissionDeadlineAt));
       assert.ok(Date.parse(saved.submittedAt) <= Date.parse(saved.readyAt));
@@ -292,12 +301,21 @@ try {
       const { items } = await allowed('GET', homework, learner, undefined, 200);
       assert.ok(items.find(row => row.id === saved.id && row.tutorDownloadRequestedAt && !row.canEdit && !row.canDelete));
       proof.push('submission Storage timestamp, exact download, replay and durable edit lock');
-      phase = 'ordinary policy rejection';
-      const rejected = await body('not-a-pdf', { kind: 'reference' }, Buffer.from('Ordinary plain text outside fixture policy.'));
-      await allowed('POST', route, tutor, rejected.form, 400);
-      proof.push('out-of-policy ordinary file rejected');
+      phase = 'original attachment admission for a benign script';
+      const script = await body('reference', { kind: 'reference' }, { extension: 'js',
+        bytes: Buffer.from('// TutorNearMe isolated attachment fixture.\n') });
+      const storedScript = await allowed('POST', route, tutor, script.form, 201);
+      assert.ok(storedScript.readyAt);
+      const replayedScript = await allowed('POST', route, tutor, script.form, 201);
+      assert.deepEqual(replayedScript, storedScript);
+      const fetchedScript = await allowed('GET', `${route}/${storedScript.id}/download`, learner, undefined, 200);
+      assert.deepEqual(fetchedScript, script.bytes);
+      const scannedScript = scanProof(storedScript.id, 'upload', 'CLEAN');
+      assert.equal(scanProof(storedScript.id, 'download', 'CACHE_HIT').scanId, scannedScript.scanId);
+      proof.push('script and WebAssembly passed the same attachment scan path');
       console.log(JSON.stringify({ mode, project, lessonId: lesson.id, assignmentId: assignment.id, submissionId: saved.id,
-        outcome: 'PASS', proof, scans: [scannedAssignment, scannedSubmission] }));
+        outcome: 'PASS', submissionName: saved.originalName, scriptMaterialId: storedScript.id,
+        proof, scans: [scannedAssignment, scannedSubmission, scannedScript] }));
       if (mode === '--run-and-serve') {
         await Promise.allSettled(sessions.splice(0).map(session => allowed('POST', '/auth/logout', session, undefined, 204)));
         console.log(JSON.stringify({ benchmarkReady: true, apiHealth: `http://127.0.0.1:${port}/api/health` }));
