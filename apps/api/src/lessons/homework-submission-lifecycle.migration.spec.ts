@@ -210,6 +210,27 @@ describe('HW-01–HW-07 sequential homework migration', () => {
     expect((await fresh.list()).items[0]).toMatchObject({id:result.id,contentRevision:1,tutorDownloadRequestedAt:expect.any(String)});
   });
 
+  it('persists an attested non-infection rejection without adding an infection block or changing a READY file',async()=>{
+    const f=await fixture(), pending=await stage(f);
+    const reject=(entry:typeof pending,version=entry.proof.storageVersion)=>db.query<{rejected:boolean}>(
+      'SELECT tnm_private.learning_file_reject_pending($1,$2,$3,$4,$5) AS rejected',
+      [entry.intent.id,entry.intent.objectKey,JSON.stringify([entry.proof.storageObjectId,version]),sha256,objectSize]);
+    expect((await reject(pending,'other-version')).rows).toEqual([{rejected:false}]);
+    expect((await reject(pending)).rows).toEqual([{rejected:true}]);
+    expect((await reject(pending)).rows).toEqual([{rejected:true}]);
+    expect((await db.query('SELECT file_id FROM tnm_private.learning_file_security_blocks WHERE file_id=$1',[pending.intent.id])).rows).toEqual([]);
+    expect((await db.query('SELECT storage_object_id,storage_version FROM tnm_private.homework_storage_cleanup WHERE intent_id=$1',[pending.intent.id])).rows)
+      .toEqual([{storage_object_id:pending.proof.storageObjectId,storage_version:pending.proof.storageVersion}]);
+    expect((await db.query('SELECT * FROM tnm_private.homework_storage_cleanup_claim($1)',[pending.intent.id])).rows).toEqual([]);
+    await pastLease(pending.intent.id);
+    expect((await db.query('SELECT object_key FROM tnm_private.homework_storage_cleanup_claim($1)',[pending.intent.id])).rows)
+      .toEqual([{object_key:pending.intent.objectKey}]);
+    const other=await fixture(), ready=await stage(other);
+    await ready.complete();
+    expect((await reject(ready)).rows).toEqual([{rejected:false}]);
+    expect((await db.query('SELECT id FROM tnm_private.homework_storage_cleanup WHERE storage_key=$1',[ready.intent.objectKey])).rows).toEqual([]);
+  });
+
   it('blocks a pending replacement key without treating the current homework file as its cleanup target',async()=>{
     const f=await fixture(), original=await stage(f), item=await original.complete();
     const candidate=await f.invoke('replace-intent',{...operation('Updated.txt'),submissionId:item.id,expectedRevision:1});

@@ -248,6 +248,12 @@ export class SecurityScanGateService {
       if ((result.status === 'UNSCANNABLE' || result.status === 'LIMIT_EXCEEDED') && released
         && sameObject(object, result.object) && result.runtime && sameRuntime(runtime, result.runtime)) {
         this.invalidate(object.fileId);
+        if (purpose === 'upload') {
+          const [pending] = await waitFor(this.prisma.$queryRaw<Array<{ rejected: boolean }>>`
+            SELECT tnm_private.learning_file_reject_pending(${object.fileId}::uuid,${object.storageKey},
+              ${object.objectVersion},${object.sha256},${BigInt(object.sizeBytes)}) AS rejected`, budget);
+          if (pending?.rejected !== true) throw unavailable();
+        }
         throw new BadRequestException({
           code: result.status === 'UNSCANNABLE' ? 'FILE_SCAN_UNSCANNABLE' : 'FILE_SCAN_LIMIT_EXCEEDED',
           message: 'The scanner could not fully inspect this file',

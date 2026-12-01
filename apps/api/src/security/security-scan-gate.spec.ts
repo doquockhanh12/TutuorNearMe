@@ -19,13 +19,15 @@ const runtime = { ready: true, mode: 'LITE_REAL', environment: 'test', engineVer
 
 function setup(marker = 1, flag = true, overrides: Record<string, string> = {}, storageOrigin = 'https://gxplhjprdiomwdrmjwge.supabase.co') {
   let blocked = false;
-  const $queryRaw = vi.fn((strings: TemplateStringsArray) => {
+  const rejectPending = vi.fn((..._args: unknown[]) => true);
+  const $queryRaw = vi.fn((strings: TemplateStringsArray, ...args: unknown[]) => {
     const query = strings.join('');
     if (query.includes('learning_file_workflow_scope')) return Promise.resolve([{
       scope: marker, releaseEnvironment: marker === 3 ? 'staging' : null, storageOrigin: marker === 3 ? storageOrigin : null,
     }]);
     if (query.includes('learning_file_is_blocked')) return Promise.resolve([{ blocked }]);
     if (query.includes('learning_file_block(')) { blocked = true; return Promise.resolve([{ blocked }]); }
+    if (query.includes('learning_file_reject_pending(')) return Promise.resolve([{ rejected: rejectPending(...args) }]);
     throw new Error('Unexpected SQL');
   });
   const config = new ConfigService({ ...(flag ? { SECURITY_LEARNING_FIXTURE_SCAN: 'on', SECURITY_LEARNING_FIXTURE_ENV: 'test',
@@ -34,7 +36,7 @@ function setup(marker = 1, flag = true, overrides: Record<string, string> = {}, 
     storageKey: `${lesson}/${file}`, objectVersion: '["object","revision"]', sizeBytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex') }, read: vi.fn().mockResolvedValue(bytes), verify: vi.fn().mockResolvedValue(true) };
   const make = () => new SecurityScanGateService(config, { $queryRaw } as unknown as PrismaService);
-  return { make, expected, $queryRaw };
+  return { make, expected, $queryRaw, rejectPending };
 }
 
 describe('Security V1 fixture gate orchestration', () => {
@@ -228,7 +230,7 @@ describe('Security V1 fixture gate orchestration', () => {
   });
 
   it('keeps an incomplete scan retryable without recording CLEAN or a permanent block', async () => {
-    const { make, expected, $queryRaw } = setup();
+    const { make, expected, $queryRaw, rejectPending } = setup();
     const gate = make();
     fixture.scan.mockResolvedValueOnce({ status: 'UNSCANNABLE', settlement: 'SETTLED' });
     await expect(gate.upload(expected)).rejects.toMatchObject({ status: 503 });
@@ -237,18 +239,36 @@ describe('Security V1 fixture gate orchestration', () => {
     expect(download.bytes).toBe(bytes);
     expect(fixture.scan).toHaveBeenCalledTimes(2);
     expect($queryRaw.mock.calls.some(([sql]) => sql.join('').includes('learning_file_block('))).toBe(false);
+    expect(rejectPending).not.toHaveBeenCalled();
   });
 
   it.each([
     ['UNSCANNABLE', 'FILE_SCAN_UNSCANNABLE'], ['LIMIT_EXCEEDED', 'FILE_SCAN_LIMIT_EXCEEDED'],
   ])('returns a terminal upload error only for an attested %s result', async (status, code) => {
-    const { make, expected, $queryRaw } = setup();
+    const { make, expected, $queryRaw, rejectPending } = setup();
     const gate = make();
     fixture.scan.mockImplementationOnce(async ({ object }) => ({ status, settlement: 'SETTLED', runtime, object }));
     await expect(gate.upload(expected)).rejects.toMatchObject({ status: 400, response: { code } });
+    const ref = expected.object;
+    expect(rejectPending).toHaveBeenCalledExactlyOnceWith(ref.fileId, ref.storageKey, ref.objectVersion, ref.sha256, BigInt(ref.sizeBytes));
     expect($queryRaw.mock.calls.some(([sql]) => sql.join('').includes('learning_file_block('))).toBe(false);
     await (await gate.download(expected)).check();
     expect(fixture.scan).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the upload retryable when the database cannot durably reject the exact version', async () => {
+    const { make, expected, rejectPending } = setup();
+    rejectPending.mockReturnValueOnce(false);
+    fixture.scan.mockImplementationOnce(async ({ object }) => ({ status: 'UNSCANNABLE', settlement: 'SETTLED', runtime, object }));
+    await expect(make().upload(expected)).rejects.toMatchObject({ status: 503 });
+    expect(rejectPending).toHaveBeenCalledOnce();
+  });
+
+  it('fails closed on an unreadable READY download without scheduling deletion', async () => {
+    const { make, expected, rejectPending } = setup();
+    fixture.scan.mockImplementationOnce(async ({ object }) => ({ status: 'LIMIT_EXCEEDED', settlement: 'SETTLED', runtime, object }));
+    await expect(make().download(expected)).rejects.toMatchObject({ status: 400, response: { code: 'FILE_SCAN_LIMIT_EXCEEDED' } });
+    expect(rejectPending).not.toHaveBeenCalled();
   });
 
   it('retries once after a settled transient scanner error within the same request', async () => {

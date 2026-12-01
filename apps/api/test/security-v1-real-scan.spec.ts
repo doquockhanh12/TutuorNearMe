@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { createHash, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
@@ -125,7 +126,12 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
       expect(await scan.mock.results[1].value).toMatchObject({
         status: 'CLEAN', settlement: 'SETTLED', object: { sha256: attachments[1].reference.sha256 },
       });
-      const replay = await client.get(path + attachments[1].reference.id + '/download').expect(200);
+      const wasmDownload = path + attachments[1].reference.id + '/download';
+      // The fresh scan after a cache write failure still uses the same account's quota.
+      await client.get(wasmDownload).expect(429);
+      expect(scan).toHaveBeenCalledTimes(2);
+      await delay(10_050);
+      const replay = await client.get(wasmDownload).expect(200);
       expect(replay.body).toEqual(wasm);
       expect(scan).toHaveBeenCalledTimes(3);
     } finally {

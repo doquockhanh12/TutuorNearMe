@@ -173,7 +173,9 @@ try {
       outcome: 'PASS', rejected, retainedReadyFiles: retained.ready_files }));
   } else {
     const { rows: [fence] } = await db.query(`SELECT to_regprocedure('tnm_private.learning_file_workflow_scope(uuid,uuid)') IS NOT NULL
-      AND EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version='20261202090500') AS available`);
+      AND to_regprocedure('tnm_private.learning_file_reject_pending(uuid,text,text,text,bigint)') IS NOT NULL
+      AND (SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version IN
+        ('20261202090500','20261202090600','20261202090700'))=3 AS available`);
     if (gated) assert.equal(fence.available, true, 'Staging migrations not verified');
     if (approvedRun) {
       const { rows } = await db.query(`SELECT a.account_id, s.scope,s.release_environment,s.storage_origin

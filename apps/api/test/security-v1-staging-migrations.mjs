@@ -56,9 +56,12 @@ try {
       has_function_privilege('authenticated','tnm_private.learning_material_cleanup_claim(uuid)','EXECUTE') AS client_cleanup,
       has_function_privilege('tnm_backend','tnm_private.learning_file_workflow_scope(uuid,uuid)','EXECUTE') AS backend_workflow_scope,
       has_function_privilege('authenticated','tnm_private.learning_file_workflow_scope(uuid,uuid)','EXECUTE') AS client_workflow_scope,
+      has_function_privilege('tnm_backend','tnm_private.learning_file_reject_pending(uuid,text,text,text,bigint)','EXECUTE') AS backend_reject_pending,
+      has_function_privilege('authenticated','tnm_private.learning_file_reject_pending(uuid,text,text,text,bigint)','EXECUTE') AS client_reject_pending,
       has_table_privilege('tnm_backend','tnm_private.learning_file_workflow_approval','INSERT,UPDATE,DELETE') AS backend_approval_write`);
     assert.deepEqual(grants, { backend_scope: true, client_scope: false, backend_direct_block: false, backend_fixture_write: false,
       backend_cleanup: true, client_cleanup: false, backend_workflow_scope: true, client_workflow_scope: false,
+      backend_reject_pending: true, client_reject_pending: false,
       backend_approval_write: false });
     const { rows: [approval] } = await db.query(`SELECT count(*)::int AS approvals FROM tnm_private.learning_file_workflow_approval`);
     workflow = { approvalCount: approval.approvals };
