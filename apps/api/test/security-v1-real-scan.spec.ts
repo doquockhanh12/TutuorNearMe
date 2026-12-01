@@ -1,0 +1,122 @@
+import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import { createHash, randomUUID } from 'node:crypto';
+import { PDFDocument } from 'pdf-lib';
+import request from 'supertest';
+import { describe, expect, it, vi } from 'vitest';
+import { RolesGuard } from '../src/auth/roles.guard.js';
+import type { AuthenticatedRequest, AuthPrincipal } from '../src/auth/supabase-auth.guard.js';
+import { LessonMaterialsController } from '../src/lessons/lesson-materials.controller.js';
+import { LessonMaterialsService } from '../src/lessons/lesson-materials.service.js';
+import type { PrismaService } from '../src/prisma/prisma.service.js';
+import { ClamdInstreamScanner } from '../src/security/scanner/clamd-instream.js';
+import { SecurityScanGateService } from '../src/security/security-scan-gate.service.js';
+
+// Opt-in only. The supervised backend-run process must own the lease for the real Linux clamd socket.
+describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gate with attested ClamAV Lite', () => {
+  it('scans a private PDF on first Tutor download, rechecks cached delivery, rejects unsupported bytes', async () => {
+    const lessonId = randomUUID(), assignmentId = randomUUID();
+    const actor: AuthPrincipal = { userId: randomUUID(), sessionId: randomUUID(), authUserId: randomUUID(),
+      role: 'tutor', expiresAt: Math.floor(Date.now()/1000) + 60 };
+    const pdf = await PDFDocument.create({ updateMetadata: false });
+    pdf.addPage().drawText('Ordinary homework fixture');
+    const valid = Buffer.from(await pdf.save({ useObjectStreams: false }));
+    const objects = [valid, Buffer.from('ordinary unapproved text')].map(bytes => {
+      const id = randomUUID();
+      return { bytes, reference: { id, storageObjectId: randomUUID(), storageVersion: '1', contentRevision: 1,
+        objectKey: lessonId + '/' + id, sizeBytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+        originalName: 'fixture.pdf' } };
+    });
+    const events: string[] = [];
+    const tx = {
+      $executeRaw: () => Promise.resolve(1),
+      $queryRaw: (sql: TemplateStringsArray, ...args: unknown[]) => {
+        if (!sql.join('').includes('tnm_private.homework_submission_command')) throw new Error('Unexpected fixture transaction');
+        const [account, session, lesson, assignment, action, json] = args;
+        expect([account, session, lesson, assignment]).toEqual([actor.userId, actor.sessionId, lessonId, assignmentId]);
+        const body = JSON.parse(String(json)) as { materialId?: string; submissionId?: string; contentRevision?: number };
+        expect(['download','download-check']).toContain(action);
+        const object = objects.find(o => o.reference.id === (body.materialId ?? body.submissionId));
+        if (!object) throw new Error('Unknown local fixture');
+        if (action === 'download-check') expect(body.contentRevision).toBe(object.reference.contentRevision);
+        events.push(String(action));
+        return Promise.resolve([{ data: object.reference }]);
+      },
+    };
+    const db = {
+      $transaction: (work: (t: typeof tx) => Promise<unknown>) => work(tx),
+      $queryRaw: (sql: TemplateStringsArray, ...args: unknown[]) => {
+        if (sql.join('').includes('learning_file_fixture_scope')) {
+          expect(args).toEqual([lessonId,actor.userId]);
+          return Promise.resolve([{ scope: 1 }]);
+        }
+        if (sql.join('').includes('learning_file_is_blocked')) {
+          const ref = objects.find(o => o.reference.id === args[0])?.reference;
+          expect(ref).toBeDefined();
+          expect(args.slice(1)).toEqual([ref!.objectKey, JSON.stringify([ref!.storageObjectId,ref!.storageVersion])]);
+          return Promise.resolve([{ blocked: false }]);
+        }
+        throw new Error('Unexpected fixture database query');
+      },
+    } as unknown as PrismaService;
+    const config = new ConfigService({ SECURITY_LEARNING_FIXTURE_SCAN: 'on', SECURITY_LEARNING_FIXTURE_ENV: 'test',
+      SECURITY_LEARNING_FIXTURE_LESSONS: lessonId, SECURITY_LEARNING_FIXTURE_ACCOUNTS: actor.userId,
+      HOMEWORK_STORAGE_SWEEP_ENABLED: 'false', SUPABASE_URL: 'https://storage.invalid', SUPABASE_SERVICE_ROLE_KEY: 'isolated-test' });
+    const gate = new SecurityScanGateService(config, db);
+    const materials = new LessonMaterialsService(config, db, gate);
+    const scan = vi.spyOn(ClamdInstreamScanner.prototype, 'scan'); // observe calls and results without replacing the implementation
+    let app: INestApplication | undefined;
+    try {
+      vi.stubGlobal('fetch', (url: URL, init: RequestInit) => {
+        expect(url.origin).toBe('https://storage.invalid');
+        expect(init.method ?? 'GET').toBe('GET');
+        if (url.pathname === '/storage/v1/bucket/lesson-materials-private') {
+          events.push('bucket');
+          return Promise.resolve(Response.json({ id: 'lesson-materials-private', public: false }));
+        }
+        const obj = objects.find(o => url.pathname === '/storage/v1/object/lesson-materials-private/' + o.reference.objectKey);
+        if (!obj) throw new Error('Unknown local Storage path');
+        events.push('storage-read');
+        return Promise.resolve(new Response(new Uint8Array(obj.bytes)));
+      });
+      const module = await Test.createTestingModule({ controllers: [LessonMaterialsController],
+        providers: [{ provide: LessonMaterialsService, useValue: materials }] }).compile();
+      app = module.createNestApplication();
+      // Start at the authenticated application boundary with a fixed local account; run the real route role check.
+      app.useGlobalGuards({ canActivate(context) {
+        context.switchToHttp().getRequest<AuthenticatedRequest>().auth = actor;
+        return true;
+      } }, new RolesGuard(new Reflector()));
+      app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));
+      await app.init();
+      const path = '/lessons/' + lessonId + '/materials/' + assignmentId + '/submissions/';
+      const client = request(app.getHttpServer());
+      for (const expectedReads of [1,1]) {
+        events.length = 0;
+        const response = await client.get(path + objects[0].reference.id + '/download').expect(200);
+        expect(response.headers['content-type']).toContain('application/octet-stream');
+        expect(response.headers['x-content-type-options']).toBe('nosniff');
+        expect(response.body).toEqual(valid);
+        expect(events[0]).toBe('download');
+        expect(events.filter(e => e === 'storage-read')).toHaveLength(expectedReads);
+        expect(events.lastIndexOf('download-check')).toBeGreaterThan(events.lastIndexOf('storage-read'));
+        expect(scan).toHaveBeenCalledTimes(1);
+        const result = await scan.mock.results[0].value;
+        expect(result).toMatchObject({ status: 'CLEAN', settlement: 'SETTLED', runtime: {
+          mode: 'LITE_REAL', ready: true, signatureProfile: 'LITE_DAILY_BYTECODE' }, object: { sha256: objects[0].reference.sha256 } });
+      }
+      events.length = 0;
+      const denied = await client.get(path + objects[1].reference.id + '/download').expect(400);
+      expect(denied.body).toMatchObject({ code: 'FILE_POLICY_REJECTED' });
+      expect(events[0]).toBe('download');
+      expect(events.filter(e => e === 'storage-read')).toHaveLength(1);
+      expect(scan).toHaveBeenCalledTimes(1);
+    } finally {
+      await app?.close();
+      vi.unstubAllGlobals();
+      scan.mockRestore();
+    }
+  }, 30_000);
+});

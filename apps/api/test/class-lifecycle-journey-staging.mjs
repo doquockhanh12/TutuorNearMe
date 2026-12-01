@@ -93,17 +93,25 @@ function stateFor(statePath, firstStart, format, stage) {
   return { state, save, operation };
 }
 
-async function launch(stage, port, buildPath) {
-  const env = parse(readFileSync(new URL('.env', appRoot)));
+async function launch(stage, port, buildPath, options = {}) {
+  const env = parse(readFileSync(options.envFile ?? new URL('.env', appRoot)));
   assert.equal(new URL(env.SUPABASE_URL).origin, `https://${project}.supabase.co`);
   assertStagingDsn(env.DATABASE_URL, 'tnm_backend');
   assert.notEqual(env.NODE_ENV, 'production');
   const read = name => import(new URL(`${buildPath}${name}.js`, appRoot));
   const { AppModule } = await read('app.module');
+  if (options.loopbackHealth === true) {
+    const { HealthController } = await read('health/health.controller');
+    const { IS_PUBLIC_KEY } = await read('auth/public.decorator');
+    // This launch helper only listens on loopback. Keep the protected DB health
+    // endpoint and business guards intact even in this fixture process.
+    Reflect.defineMetadata(IS_PUBLIC_KEY, true, HealthController.prototype.check);
+  }
   const config = new ConfigService({
     ...env, PORT: String(port), ATTENDANCE_CLEANUP_ENABLED: 'false',
     PAYMENTS_SANDBOX_AUTOPROCESS: 'off', PAYMENTS_SANDBOX_CLASS_SETTLEMENT: 'off',
     HOMEWORK_STORAGE_SWEEP_ENABLED: 'false',
+    ...options.config,
   });
   config.skipProcessEnv = true;
   const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(ConfigService).useValue(config).compile();
@@ -124,7 +132,7 @@ async function launch(stage, port, buildPath) {
     assert.ok(target, `Missing lifecycle target ${name}`);
     module.get(target).onModuleInit = () => {};
   }
-  const app = module.createNestApplication({ logger: false, rawBody: true });
+  const app = module.createNestApplication({ logger: options.logger ?? false, rawBody: true });
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));

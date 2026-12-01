@@ -1,4 +1,4 @@
-import { Logger, UnauthorizedException, ValidationPipe, type INestApplication } from '@nestjs/common';
+import { BadRequestException, Logger, ServiceUnavailableException, UnauthorizedException, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { RolesGuard } from '../auth/roles.guard.js';
 import type { AuthenticatedRequest, AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { LearningScanInput, SecurityScanGateService } from '../security/security-scan-gate.service.js';
 import { LessonMaterialsController } from './lesson-materials.controller.js';
 import { LESSON_MATERIAL_MAX_BYTES, LessonMaterialsService, materialAttachment } from './lesson-materials.service.js';
 
@@ -23,14 +24,16 @@ const metadata = { id: materialId, kind: input.kind, originalName: input.origina
   readyAt: '2031-01-01T08:00:00Z', deadlineAt: '2031-01-01T09:00:00Z', onTime: true };
 const objectKey = `${lessonId}/${materialId}`;
 
-function storageFixture(homework = false) {
+function storageFixture(homework = false, gate?: Pick<SecurityScanGateService, 'upload' | 'download' | 'scope'>) {
   const command = vi.fn(async (action: string, _body?: object): Promise<unknown> => {
     if (action === 'intent') return { id: materialId, objectKey, readyAt: null };
     if (action === 'list') return { items: [{ ...metadata, objectKey, sha256 }] };
     if (action === 'download') return { ...metadata, objectKey, sha256 };
     return { ...metadata, objectKey, sha256 };
   });
+  const blocked = vi.fn(() => false);
   const tx = { $executeRaw: vi.fn(), $queryRaw: vi.fn(async (_parts: TemplateStringsArray, ...args: string[]) => {
+    if (_parts.join('').includes('learning_file_is_blocked')) return [{ blocked: blocked() }];
     expect(args.slice(0, 3)).toEqual([actor.userId, actor.sessionId, lessonId]);
     if (homework) expect(args[3]).toBe(assignmentId);
     const index = homework ? 4 : 3;
@@ -45,8 +48,100 @@ function storageFixture(homework = false) {
     return new Response(new Uint8Array(uploaded));
   });
   vi.stubGlobal('fetch', transport);
-  return { service: new LessonMaterialsService(config, db), command, transport, cleanup };
+  return { service: new LessonMaterialsService(config, db, gate as SecurityScanGateService | undefined), command, transport, cleanup, blocked };
 }
+
+describe('isolated learning file gate at the business boundary', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const storageObjectId=randomUUID(), storageVersion=randomUUID();
+  const reference={...metadata,id:materialId,objectKey,storageObjectId,storageVersion,sha256,contentRevision:2};
+  function securityFixture() {
+    const check=vi.fn(async()=>{});
+    const inspect=vi.fn(async (operation: LearningScanInput)=>{
+      const signal=new AbortController().signal;
+      expect(operation.object).toEqual({fileId:materialId,storageKey:objectKey,
+        objectVersion:JSON.stringify([storageObjectId,storageVersion]),sizeBytes:uploaded.length,sha256});
+      expect(await operation.verify(signal)).toBe(true);
+      expect(await operation.read(signal)).toEqual(uploaded);
+      return {check: async () => { expect(await operation.verify(signal)).toBe(true); await check(); }};
+    });
+    return {scope:vi.fn(async()=>true),upload:inspect,download:inspect,check};
+  }
+
+  it('checks the persisted object then the durable block fence immediately before material READY',async()=>{
+    const gate=securityFixture(), f=storageFixture(false,gate);
+    f.command.mockImplementation(async action=>action==='intent'
+      ? {id:materialId,objectKey,readyAt:null,storageObjectId,storageVersion} : metadata);
+    await expect(f.service.upload(actor,lessonId,input,uploaded)).resolves.toMatchObject({id:materialId});
+    expect(gate.upload).toHaveBeenCalledTimes(1);
+    expect(gate.check.mock.invocationCallOrder[0]).toBeLessThan(f.blocked.mock.invocationCallOrder[0]);
+    expect(f.blocked.mock.invocationCallOrder[0]).toBeLessThan(f.command.mock.invocationCallOrder.at(-1)!);
+    expect(f.command.mock.calls.at(-1)).toEqual(['complete',{operationId:input.operationId,storageObjectId,storageVersion}]);
+    f.blocked.mockReturnValue(true);
+    f.command.mockClear();
+    await expect(f.service.upload(actor,lessonId,input,uploaded)).rejects.toMatchObject({status:503});
+    expect(f.command.mock.calls.some(([action])=>action==='complete')).toBe(false);
+  });
+
+  it('keeps final delivery behind the durable Tutor lock, current revision and final gate check',async()=>{
+    const gate=securityFixture(),f=storageFixture(true,gate);
+    f.command.mockResolvedValue(reference);
+    gate.check.mockRejectedValueOnce(new Error('scanner generation changed'));
+    await expect(f.service.downloadHomework(actor,lessonId,assignmentId,materialId)).rejects.toThrow('generation changed');
+    expect(f.command.mock.calls.map(([action])=>action)).toEqual(['download','download-check','download-check']);
+    expect(f.command.mock.invocationCallOrder[0]).toBeLessThan(gate.download.mock.invocationCallOrder[0]);
+    expect(f.command.mock.invocationCallOrder.at(-1)!).toBeLessThan(gate.check.mock.invocationCallOrder[0]);
+  });
+
+  it('fails closed before scan for unauthorized lesson roles and missing Storage identity',async()=>{
+    const gate=securityFixture(),f=storageFixture(false,gate);
+    f.command.mockRejectedValueOnce({code:'LM002'});
+    await expect(f.service.download(actor,lessonId,materialId)).rejects.toMatchObject({status:403});
+    f.command.mockResolvedValueOnce({...reference,storageVersion:null});
+    await expect(f.service.download(actor,lessonId,materialId)).rejects.toMatchObject({status:503});
+    expect(gate.download).not.toHaveBeenCalled();
+    expect(f.transport).not.toHaveBeenCalled();
+  });
+
+  it('queues only terminal upload rejections and keeps temporary scanner failure retryable',async()=>{
+    for (const homework of [false,true]) {
+      const gate=securityFixture(), f=storageFixture(homework,gate);
+      const observed={id:materialId,objectKey,storageObjectId,storageVersion,readyAt:null};
+      f.command.mockResolvedValue(observed);
+      const perform=()=>homework
+        ? f.service.submitHomework(learner,lessonId,assignmentId,input,uploaded)
+        : f.service.upload(actor,lessonId,input,uploaded);
+      gate.upload.mockRejectedValueOnce(new BadRequestException({code:'FILE_POLICY_REJECTED'}));
+      await expect(perform()).rejects.toMatchObject({status:400});
+      expect(f.command.mock.calls.at(-1)).toEqual(['discard',expect.objectContaining({storageObjectId,storageVersion})]);
+      f.command.mockClear();
+      gate.upload.mockRejectedValueOnce(new ServiceUnavailableException());
+      await expect(perform()).rejects.toMatchObject({status:503});
+      expect(f.command.mock.calls.map(([action])=>action)).toEqual(['intent']);
+    }
+  });
+
+  it('passes an ordinary homework attachment through the gated HTTP route only when final authorization succeeds',async()=>{
+    const gate=securityFixture(), f=storageFixture(true,gate);
+    f.command.mockResolvedValue(reference);
+    const module=await Test.createTestingModule({controllers:[LessonMaterialsController],
+      providers:[{provide:LessonMaterialsService,useValue:f.service}]}).compile();
+    const app=module.createNestApplication();
+    app.useGlobalGuards({canActivate(context) {
+      context.switchToHttp().getRequest<AuthenticatedRequest>().auth=actor;
+      return true;
+    }},new RolesGuard(new Reflector()));
+    await app.init();
+    try {
+      const path=`/lessons/${lessonId}/materials/${assignmentId}/submissions/${materialId}/download`;
+      const good=await request(app.getHttpServer()).get(path).expect(200).expect('X-Content-Type-Options','nosniff');
+      expect(good.body).toEqual(uploaded);
+      gate.check.mockRejectedValueOnce(new ServiceUnavailableException());
+      await request(app.getHttpServer()).get(path).expect(503).expect('Content-Type',/json/);
+      expect(gate.download).toHaveBeenCalledTimes(2);
+    } finally {await app.close();}
+  });
+});
 
 describe('private lesson material transport', () => {
   afterEach(() => vi.unstubAllGlobals());

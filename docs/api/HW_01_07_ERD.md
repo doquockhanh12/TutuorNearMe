@@ -26,3 +26,33 @@ erDiagram
 | `tnm_private.homework_storage_cleanup` | PK `id`, unique `(storage_key, storage_object_id)`. Chỉ claim đúng phiên bản không còn tham chiếu hiện hành. ACK sau khi xác minh object đã bị xóa qua Storage API. |
 
 Upload mới dùng key bất biến theo intent. `submittedAt` lấy từ Storage, `readyAt` lấy khi xác minh và finalize. Hạn `submissionDeadlineAt` chỉ áp dụng bài đầu và file thay thế của bài đầu. Các lượt nộp lại chỉ mở sau khi chấm bài còn hiệu lực liền trước. Các quan hệ trên độc lập với nghĩa vụ tài liệu Tutor và quyết toán lớp.
+
+## Security V1 cho fixture học tập
+
+```mermaid
+erDiagram
+    LESSONS ||--o{ LEARNING_FILE_SECURITY_FIXTURES : lesson_id
+    LESSONS ||--o{ LESSON_MATERIAL_UPLOADS : lesson_id
+    LEARNING_FILE_SECURITY_FIXTURES {
+        uuid lesson_id PK,FK
+        uuid account_id PK
+    }
+    LESSON_MATERIAL_UPLOADS {
+        uuid id PK
+        timestamptz security_rejected_at
+        timestamptz ready_at
+    }
+    LEARNING_FILE_SECURITY_BLOCKS {
+        uuid file_id PK
+        text object_version PK
+        text storage_key
+        text sha256
+        bigint size_bytes
+        timestamptz blocked_at
+    }
+```
+
+- `learning_file_security_fixtures` nằm trong `tnm_private`. FK `lesson_id` xóa theo lesson. Cặp khóa `(lesson_id, account_id)` xác định người tham gia fixture được đánh dấu bởi operator. Backend chỉ gọi RPC đọc phạm vi. ACL nghiệp vụ vẫn kiểm tra phiên và phân công.
+- `learning_file_security_blocks` nằm trong `tnm_private`. `file_id` là ID tài liệu hoặc bài nộp, nên không có một FK chung tới hai bảng đích. Unique bổ sung `(storage_key, object_version)` giúp chặn cùng đối tượng theo cả key lẫn ID. `object_version` mã hóa cặp ID/version từ Storage. Hash và kích thước gắn với bản bị chặn. Bản ghi tồn tại qua restart và cleanup.
+- `lesson_material_uploads.security_rejected_at` chỉ có giá trị khi `ready_at` còn null. Quyết định từ chối dứt điểm ghi nghĩa vụ vào `homework_storage_cleanup` sau khi xác định đúng key và ID/version Storage. Backend có thể claim đúng một job bằng ID tài liệu. Cả claim này và sweep định kỳ đều kiểm tra trạng thái từ chối, phiên bản Storage và tham chiếu READY trước khi worker xóa.
+- RLS chặn truy cập trực tiếp hai bảng Security. Quyền Backend theo RPC giới hạn. Cache CLEAN chỉ giữ metadata trong tiến trình Backend theo `fileId`, key/version, SHA-256, size, policy, environment, scanner profile và generation. Dữ liệu tệp vẫn nằm trong Supabase Private Storage.

@@ -10,6 +10,13 @@ import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { CurrentUser, NoQueryDto, PageQueryDto } from '../common/read-api.js';
 import { LESSON_MATERIAL_KINDS, LESSON_MATERIAL_MAX_BYTES, LessonMaterialsService } from './lesson-materials.service.js';
 
+// Release multer's reference before the private Storage object waits for a scan.
+function takeUploadedBytes(file?: { buffer?: Buffer }) {
+  const bytes = file?.buffer;
+  if (file) delete file.buffer;
+  return bytes;
+}
+
 export class UploadLessonMaterialDto {
   @IsUUID('4') operationId!: string;
   @IsIn([...LESSON_MATERIAL_KINDS]) kind!: typeof LESSON_MATERIAL_KINDS[number];
@@ -45,9 +52,9 @@ export class LessonMaterialsController {
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 4, files: 1, parts: 6 } }))
   upload(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
-    @Body() input: UploadLessonMaterialDto, @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Body() input: UploadLessonMaterialDto, @UploadedFile() file: { buffer?: Buffer } | undefined,
     @Query() _query: NoQueryDto) {
-    return this.materials.upload(actor, lessonId, input, file?.buffer);
+    return this.materials.upload(actor, lessonId, input, takeUploadedBytes(file));
   }
 
   @Get() @Header('Cache-Control', 'private, no-store')
@@ -68,8 +75,8 @@ export class LessonMaterialsController {
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 2, files: 1, parts: 4 } }))
   submitHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
     @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Body() input: UploadHomeworkSubmissionDto,
-    @UploadedFile() file: { buffer: Buffer } | undefined, @Query() _query: NoQueryDto) {
-    return this.materials.submitHomework(actor, lessonId, assignmentId, input, file?.buffer);
+    @UploadedFile() file: { buffer?: Buffer } | undefined, @Query() _query: NoQueryDto) {
+    return this.materials.submitHomework(actor, lessonId, assignmentId, input, takeUploadedBytes(file));
   }
 
   @Get(':assignmentId/submissions') @Header('Cache-Control', 'private, no-store')
@@ -83,9 +90,9 @@ export class LessonMaterialsController {
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: LESSON_MATERIAL_MAX_BYTES, fieldSize: 2048, fields: 3, files: 1, parts: 5 } }))
   replaceHomework(@CurrentUser() actor: AuthPrincipal, @Param('lessonId', ParseUUIDPipe) lessonId: string,
     @Param('assignmentId', ParseUUIDPipe) assignmentId: string, @Param('submissionId', ParseUUIDPipe) submissionId: string,
-    @Body() input: ReplaceHomeworkSubmissionDto, @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Body() input: ReplaceHomeworkSubmissionDto, @UploadedFile() file: { buffer?: Buffer } | undefined,
     @Query() _query: NoQueryDto) {
-    return this.materials.replaceHomework(actor, lessonId, assignmentId, submissionId, input, file?.buffer);
+    return this.materials.replaceHomework(actor, lessonId, assignmentId, submissionId, input, takeUploadedBytes(file));
   }
 
   @Delete(':assignmentId/submissions/:submissionId') @Roles('learner') @Header('Cache-Control', 'private, no-store')

@@ -58,7 +58,7 @@ export class ApiErrorFilter implements ExceptionFilter {
       'KYC_DATABASE_UNAVAILABLE','KYC_MOBILE_GATEWAY_NOT_CONFIGURED','KYC_UPLOAD_AUTH_NOT_CONFIGURED','KYC_FINALIZATION_DISABLED','KYC_SDK_PROTOCOL_UNVERIFIED',
       'KYC_NFC_TRUST_NOT_CONFIGURED','KYC_NFC_VERIFIER_UNAVAILABLE','KYC_NFC_VERIFIER_TIMEOUT','KYC_NFC_VERIFIER_BUSY',
       'KYC_NFC_VERIFIER_INVALID_OUTPUT','KYC_NFC_STORAGE_INTEGRITY'];
-    const code = status >= 500
+    const code = status === 503 && (suppliedCode === 'FILE_SCAN_UNAVAILABLE' || suppliedCode === 'FILE_SCAN_CAPACITY') ? suppliedCode : status >= 500
       ? (suppliedCode && safeServerCodes.includes(suppliedCode) ? suppliedCode : codes[status] ?? 'REQUEST_FAILED')
       : suppliedCode ?? codes[status] ?? 'REQUEST_FAILED';
     response.locals.apiErrorCode = code;
@@ -70,6 +70,7 @@ export class ApiErrorFilter implements ExceptionFilter {
     if(code==='PAYOS_RESULT_UNCONFIRMED') message='Payment result is unconfirmed. Reuse the same operationId before retrying';
     if(code==='VIDEO_PROCESSING_PENDING') { message='Video processing is pending; retry confirmation with the same operationId'; response.setHeader('Retry-After','2'); }
     if(code==='VIDEO_PLAYBACK_CAPACITY') { message='Video playback is temporarily at capacity; retry shortly'; response.setHeader('Retry-After','2'); }
+    if(code==='FILE_SCAN_UNAVAILABLE' || code==='FILE_SCAN_CAPACITY') response.setHeader('Retry-After','5');
     if(code==='VIDEO_PROCESSING_FAILED') message='Video processing could not be completed after bounded retries';
     const retryable = ['ADMIN_PROVISIONING_RECONCILIATION_REQUIRED', 'EXTERNAL_PAYOUT_BLOCKED', 'PAYOS_DEPOSITS_BLOCKED'].includes(code) ? false : undefined;
     const localRevocation = 'localRevocation' in payload && ['committed','not_enabled'].includes(String(payload.localRevocation)) ? payload.localRevocation : undefined;

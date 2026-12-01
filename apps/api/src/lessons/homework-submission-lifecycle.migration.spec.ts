@@ -140,9 +140,98 @@ describe('HW-01–HW-07 sequential homework migration', () => {
     await db.exec(source(migration));
     await db.exec(source(unknownStorageMigration));
     await db.exec(source(cleanupSignalMigration));
+    await db.exec(source('20261202090000_learning_file_security_boundaries'));
+    await db.exec(source('20261202090100_learning_file_infection_fence'));
+    await db.exec(source('20261202090200_learning_file_fixture_rpc_fence'));
+    await db.exec(source('20261202090300_learning_material_cleanup_claim'));
+    await db.exec(source('20261202090400_learning_material_cleanup_sweep_guard'));
   },60000);
 
   afterAll(async()=>{await db?.close();});
+
+  it('commits the first valid Tutor lock even if Storage later cannot prove the current version',async()=>{
+    const f=await fixture();
+    const staged=await stage(f);
+    const item=await staged.complete();
+    await db.query('DELETE FROM storage.objects WHERE id=$1',[staged.proof.storageObjectId]);
+    await f.download(item.id);
+    await expect(f.invoke('download-check',{submissionId:item.id,contentRevision:1},f.tutor))
+      .rejects.toMatchObject({code:'TF006'});
+    await f.download(item.id);
+    expect((await f.list()).items[0]).toMatchObject({canEdit:false,canDelete:false,tutorDownloadRequestedAt:expect.any(String)});
+    const audit=await db.query<{n:number}>('SELECT count(*)::integer AS n FROM public.audit_logs WHERE entity_id=$1 AND action=$2',
+      [item.id,'homework.tutor_download_requested']);
+    expect(audit.rows[0].n).toBe(1);
+  });
+
+  it('binds the actual Storage id and version at material READY and rechecks it on authorized download',async()=>{
+    const f=await fixture(), op=randomUUID();
+    const body={operationId:op,kind:'reference',originalName:'fixture.txt',sizeBytes:objectSize,sha256};
+    const command=async (action:string,input:object,caller=f.tutor)=>{
+      await db.query("SELECT set_config('tnm.actor_user_id',$1,false)",[caller.id]);
+      const result=await db.query<{data:Result}>(
+        'SELECT tnm_private.security_lesson_material_command($1,$2,$3,$4,$5) AS data',
+        [caller.id,caller.session,f.lesson,action,JSON.stringify(input)]);
+      return result.rows[0].data;
+    };
+    const intent=await command('intent',body);
+    const proof=await savedObject(intent.objectKey);
+    expect(await command('intent',body)).toMatchObject(proof);
+    await expect(command('complete',{operationId:op,...proof,storageVersion:'stale'})).rejects.toMatchObject({code:'TF006'});
+    const ready=await db.query('SELECT id FROM public.lesson_materials WHERE id=$1',[intent.id]);
+    expect(ready.rows).toEqual([]);
+    await command('complete',{operationId:op,...proof});
+    expect(await command('download',{materialId:intent.id},f.learner)).toMatchObject(proof);
+    await expect(command('download',{materialId:intent.id},await actor('learner'))).rejects.toMatchObject({code:'LM004'});
+    const rejectedBody={...body,operationId:randomUUID()};
+    const rejected=await command('intent',rejectedBody);
+    const rejectedProof=await savedObject(rejected.objectKey);
+    await command('discard',{...rejectedBody,...rejectedProof});
+    const secondBody={...body,operationId:randomUUID()};
+    const second=await command('intent',secondBody);
+    const secondProof=await savedObject(second.objectKey);
+    await command('discard',{...secondBody,...secondProof});
+    const claim=(materialId:string)=>db.query<{id:string;object_key:string}>(
+      'SELECT * FROM tnm_private.learning_material_cleanup_claim($1)',[materialId]);
+    const before=await db.query('SELECT retry_at FROM tnm_private.homework_storage_cleanup WHERE storage_key=$1',[second.objectKey]);
+    expect((await claim(intent.id)).rows).toEqual([]);
+    const { rows:[job] }=await claim(rejected.id);
+    expect(job).toMatchObject({object_key:rejected.objectKey});
+    expect((await claim(rejected.id)).rows).toEqual([]);
+    expect((await db.query('SELECT retry_at FROM tnm_private.homework_storage_cleanup WHERE storage_key=$1',[second.objectKey])).rows).toEqual(before.rows);
+    await db.query('DELETE FROM storage.objects WHERE id=$1',[rejectedProof.storageObjectId]);
+    const ack=(id:string,key:string)=>db.query('SELECT tnm_private.homework_storage_cleanup_ack($1,$2) AS done',[id,key]);
+    expect((await ack(job.id,job.object_key)).rows).toEqual([{done:true}]);
+    expect((await claim(rejected.id)).rows).toEqual([]);
+    expect((await db.query('SELECT 1 FROM storage.objects WHERE name=$1',[second.objectKey])).rows).toHaveLength(1);
+    await db.query('INSERT INTO tnm_private.homework_storage_cleanup(storage_key,storage_object_id,storage_version) VALUES($1,$2,$3)',
+      [intent.objectKey,proof.storageObjectId,proof.storageVersion]);
+    await db.query('UPDATE storage.objects SET version=$2 WHERE id=$1',[secondProof.storageObjectId,randomUUID()]);
+    expect((await claim(intent.id)).rows).toEqual([]);
+    expect((await claim(second.id)).rows).toEqual([]);
+    const sweep=await db.query<{object_key:string}>('SELECT object_key FROM tnm_private.homework_storage_cleanup_claim(NULL)');
+    expect(sweep.rows.map(row=>row.object_key)).not.toContain(intent.objectKey);
+    expect(sweep.rows.map(row=>row.object_key)).not.toContain(second.objectKey);
+    await expect(command('intent',rejectedBody)).rejects.toMatchObject({code:'LM009'});
+  });
+
+  it('requires the marked backend transaction for byte operations on an enrolled lesson only',async()=>{
+    const f=await fixture();
+    const staged=await stage(f);
+    const item=await staged.complete();
+    await db.query('INSERT INTO tnm_private.learning_file_security_fixtures VALUES ($1,$2)',[f.lesson,f.tutor.id]);
+    await expect(f.download(item.id)).rejects.toMatchObject({code:'TF006'});
+    expect((await f.list(f.tutor)).items[0].tutorDownloadRequestedAt).toBeNull();
+    await expect(f.invoke('intent',operation())).rejects.toMatchObject({code:'LM002'});
+    await db.exec('BEGIN');
+    try {
+      await db.query("SELECT set_config('tnm.learning_file_protocol_lesson',$1,true)",[f.lesson]);
+      await expect(f.download(item.id)).resolves.toMatchObject({id:item.id});
+      await db.exec('COMMIT');
+    } catch (error) { await db.exec('ROLLBACK'); throw error; }
+    await expect(f.download(item.id)).rejects.toMatchObject({code:'TF006'});
+    expect((await f.list(f.tutor)).items[0].tutorDownloadRequestedAt).toEqual(expect.any(String));
+  });
 
   it('retains historic grades with no invented download time and gates all legacy ungraded submissions',async()=>{
     const result=await historical.list();
