@@ -2,7 +2,16 @@
 
 Kết quả ngày 02/12/2026, giờ Việt Nam. Nhánh `rebuildallsrouce`, bản nền `9b27ef06c2b6cf1bd44f1b5d5af5acb84913c8f0`. Thay đổi Security V1 đang ở worktree và chưa commit. Các phần đang làm ở Tutor Rewards có trước lượt này.
 
-Trạng thái nghiệm thu **PARTIAL**. Các lượt quét và CI trước đây thuộc commit `682b168`. Bản sửa phạm vi định dạng cần E2E và T5 trên runtime Staging chạy Backend cùng clamd. Các phép đo laptop dưới đây là bằng chứng lịch sử. Security Spec hiện hành đặt tiêu chí phát hành theo các gate bắt buộc.
+Trạng thái nghiệm thu **PARTIAL**. Bản đính chính `1cbffa0` đã qua CI. E2E và T5 còn chờ runtime Staging chạy Backend cùng clamd. Các phép đo laptop dưới đây là bằng chứng lịch sử. Security Spec hiện hành đặt tiêu chí phát hành theo các gate bắt buộc.
+
+## Ba hạng mục Backend sau `1cbffa0`
+
+- **Scan Cache.** `CACHE_STALE` được audit riêng với `CACHE_MISS`. Cache hết TTL hoặc đổi phiên bản, chính sách, chữ ký hay scanner không phát bytes dựa trên kết quả cũ. Backend quét lại theo cùng admission, timeout và rate limit. Cache giữ dấu STALE tối đa 60 giây trong dung lượng đang cấu hình.
+- **Từ chối và cleanup.** Kết quả `UNSCANNABLE` hoặc `LIMIT_EXCEEDED` cuối cùng từ daemon, có bằng chứng đúng object/version/runtime, trả mã lỗi riêng. Upload mới đi qua thao tác discard và queue cleanup hiện có theo đúng Storage version. Bản READY đang dùng được giữ lại và lượt tải bị chặn. Lỗi scanner, timeout, lỗi đọc hoặc quyền thay đổi giữ phản hồi có thể thử lại và không ghi CLEAN.
+- **Tích hợp nghiệp vụ.** Migration `20261202090500` bổ sung phê duyệt DB theo workflow `lesson-attachment-v1`. Khi đã phê duyệt, Backend yêu cầu cấu hình môi trường và Storage khớp trước khi ghi tệp. RPC kiểm tra phiên bản giao thức mới, đồng thời giữ quyền và khóa tải Tutor theo nghiệp vụ. Tệp READY đã tồn tại cần đúng hash/version và kết quả quét hiện hành trước khi phát. Fixture vẫn chỉ áp dụng cho các tài khoản đã đánh dấu. Phạm vi định dạng theo chính sách tệp đính kèm hiện có.
+- **Xác minh Staging.** Chế độ `--check` chạy đúng migration trong một transaction và rollback. Đã xác minh mặc định tắt, workflow được phê duyệt, ưu tiên fixture, từ chối giao thức cũ và chấp nhận giao thức mới. `--apply` và `--verify` ghi nhận đủ 6 migration tại `gxplhjprdiomwdrmjwge`, với **0 phê duyệt workflow**. Mã và ca hồi quy mới đang ở worktree. Bằng chứng CI của `1cbffa0` chỉ áp dụng cho SHA đó.
+
+Khi có runtime Staging, dùng `--run-approved` với lesson thuộc đúng cặp tài khoản test và chưa được đánh dấu fixture. Chế độ này kiểm tra phê duyệt đã có, không tự ghi phê duyệt. Kích hoạt cần quyết định của operator trên đúng project. Nếu scanner dừng sau kích hoạt, giữ bản ghi phê duyệt để API tiếp tục chặn tải. Tệp lịch sử thiếu định danh bất biến vẫn bị chặn tải đến khi đối soát được identity. E2E và T5 của bản hiện tại chưa chạy vì thiếu runtime.
 
 ## Đính chính phạm vi định dạng và CLEAN
 
@@ -141,3 +150,19 @@ Tổng thời lượng job từ timestamp GitHub là **2 phút 37 giây**, trong
 ### Lịch sử phép đo laptop
 
 Từ 02:59:59 đến 03:02:13 ngày 02/12/2026, RAM Windows khả dụng dao động từ **900,73 đến 1.547,56 MiB** khi scanner đã dừng. Lượt đo trước đó dừng sau 16 lượt quét do RAM khả dụng rơi dưới 1.024 MiB. Từ đính chính này, T5 tiếp tục trên runtime Staging tương đương production.
+
+## Nghiệm thu CI của bản đính chính `1cbffa0`
+
+Commit `1cbffa0d820dd7871242ccf87a1e06ca72821208` đã được push lên `codex/security-v1-ci`. [Lượt chạy 46746242101](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46746242101) hoàn tất lúc 04:13:52 ngày 02/12/2026, giờ Việt Nam.
+
+| Job | Kết quả | Thời lượng |
+|---|---|---:|
+| [Backend T1–T3](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46746242101/job/142996666697) | **PASS**. Build và lint sạch, T2 60/60, T3 59/59. | 62 giây |
+| [LITE_REAL](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46746242101/job/142996666080) | **PASS**. ClamAV 1.4.7 phát hiện EICAR và trả `CLEAN` cho fixture vô hại. Chữ ký mẫu đạt. Ca HTTP PDF và WebAssembly với ClamAV thật đạt 1/1, dùng fixture DB và Storage của CI. | 56 giây |
+| [FULL](https://github.com/doquockhanh12/TutuorNearMe/actions/runs/46746242101/job/142996666955) | **PASS**. Scanner tham chiếu nạp 3.628.220 chữ ký chính thức và quét đúng hai fixture. Ca HTTP thuộc job Lite. | 30 giây |
+
+Tổng thời lượng thực là 2 phút 28 giây. Hai lượt CI trên nhánh dùng 5 phút 05 giây theo thời điểm bắt đầu và hoàn tất của từng job. Lượt này được đặt trần 62 phút để giữ ngân sách đã duyệt.
+
+Nguồn đóng gói ở `tmp/security-v1-1cbffa0-staging-source.tar.gz`, tạo trực tiếp từ SHA của commit. SHA-256 `c7e149b77e132e378bf85fb3d567ecb7323feec8fc7e00755caba0829af5251a`. Supabase Staging xác minh đủ năm migration đúng với commit và quyền RPC mong đợi ở chế độ chỉ đọc.
+
+**E2E và T5 Staging vẫn BLOCKED.** GitHub chưa có deployment hoặc runner Staging đã cấu hình. Lệnh kiểm kê EC2 theo nhãn dự án và môi trường dừng vì phiên AWS `default` đã hết hạn. Cần một máy Linux Staging hiện hữu có quyền chạy Backend và ClamAV, hoặc khôi phục kết nối AWS đến máy đó. Lượt này chỉ chạy CI và đọc Supabase Staging.

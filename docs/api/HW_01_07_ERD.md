@@ -27,7 +27,7 @@ erDiagram
 
 Upload mới dùng key bất biến theo intent. `submittedAt` lấy từ Storage, `readyAt` lấy khi xác minh và finalize. Hạn `submissionDeadlineAt` chỉ áp dụng bài đầu và file thay thế của bài đầu. Các lượt nộp lại chỉ mở sau khi chấm bài còn hiệu lực liền trước. Các quan hệ trên độc lập với nghĩa vụ tài liệu Tutor và quyết toán lớp.
 
-## Security V1 cho fixture học tập
+## Security V1 cho tệp đính kèm học tập
 
 ```mermaid
 erDiagram
@@ -36,6 +36,12 @@ erDiagram
     LEARNING_FILE_SECURITY_FIXTURES {
         uuid lesson_id PK,FK
         uuid account_id PK
+    }
+    LEARNING_FILE_WORKFLOW_APPROVAL {
+        text policy_revision PK
+        text release_environment
+        text storage_origin
+        timestamptz approved_at
     }
     LESSON_MATERIAL_UPLOADS {
         uuid id PK
@@ -53,6 +59,9 @@ erDiagram
 ```
 
 - `learning_file_security_fixtures` nằm trong `tnm_private`. FK `lesson_id` xóa theo lesson. Cặp khóa `(lesson_id, account_id)` xác định người tham gia fixture được đánh dấu bởi operator. Backend chỉ gọi RPC đọc phạm vi. ACL nghiệp vụ vẫn kiểm tra phiên và phân công.
+- `learning_file_workflow_approval` là phê duyệt phía DB cho workflow `lesson-attachment-v1`. Bảng mặc định rỗng, chỉ operator được ghi. RPC yêu cầu đúng revision giao thức và lesson trong transaction. Backend đối chiếu môi trường và Storage origin trước khi ghi tệp. Quyền phiên và quyền truy cập lớp vẫn do RPC nghiệp vụ quyết định.
 - `learning_file_security_blocks` nằm trong `tnm_private`. `file_id` là ID tài liệu hoặc bài nộp, nên không có một FK chung tới hai bảng đích. Unique bổ sung `(storage_key, object_version)` giúp chặn cùng đối tượng theo cả key lẫn ID. `object_version` mã hóa cặp ID/version từ Storage. Hash và kích thước gắn với bản bị chặn. Bản ghi tồn tại qua restart và cleanup.
+- Migration `20261202090600` ghi block và tạo nghĩa vụ cleanup trong cùng transaction nếu đây là đúng phiên bản upload đang chờ. Worker kiểm tra lại upload lease, Storage version và tham chiếu trước khi xóa.
+- Migration `20261202090700` cho luồng tải đã qua phân quyền đọc định danh Storage của revision 1 thiếu ID hoặc version. Object cần khớp key, kích thước, phần định danh đã ghi nhận và tồn tại trước hoặc tại mốc READY gốc. Backend xác minh SHA-256 trên bytes và chạy Scan Gate trước delivery. Lượt tải không thay dữ liệu lịch sử.
 - `lesson_material_uploads.security_rejected_at` chỉ có giá trị khi `ready_at` còn null. Quyết định từ chối dứt điểm ghi nghĩa vụ vào `homework_storage_cleanup` sau khi xác định đúng key và ID/version Storage. Backend có thể claim đúng một job bằng ID tài liệu. Cả claim này và sweep định kỳ đều kiểm tra trạng thái từ chối, phiên bản Storage và tham chiếu READY trước khi worker xóa.
-- RLS chặn truy cập trực tiếp hai bảng Security. Quyền Backend theo RPC giới hạn. Cache CLEAN chỉ giữ metadata trong tiến trình Backend theo `fileId`, key/version, SHA-256, size, policy, environment, scanner profile và generation. Dữ liệu tệp vẫn nằm trong Supabase Private Storage.
+- RLS chặn truy cập trực tiếp các bảng Security. Quyền Backend theo RPC giới hạn. Cache CLEAN chỉ giữ metadata trong tiến trình Backend theo `fileId`, key/version, SHA-256, size, policy, environment, scanner profile và generation. Dữ liệu tệp vẫn nằm trong Supabase Private Storage.

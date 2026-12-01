@@ -103,6 +103,15 @@ describe('isolated learning file gate at the business boundary', () => {
     expect(f.transport).not.toHaveBeenCalled();
   });
 
+  it('checks upload scope before opening the Storage bucket or reserving an intent',async()=>{
+    const gate=securityFixture(), f=storageFixture(false,gate);
+    gate.scope.mockRejectedValueOnce(new ServiceUnavailableException());
+    await expect(f.service.upload(actor,lessonId,input,uploaded)).rejects.toMatchObject({status:503});
+    expect(gate.scope).toHaveBeenCalledWith(lessonId,actor.userId,'upload');
+    expect(f.command).not.toHaveBeenCalled();
+    expect(f.transport).not.toHaveBeenCalled();
+  });
+
   it('queues only terminal upload rejections and keeps temporary scanner failure retryable',async()=>{
     for (const homework of [false,true]) {
       const gate=securityFixture(), f=storageFixture(homework,gate);
@@ -111,10 +120,12 @@ describe('isolated learning file gate at the business boundary', () => {
       const perform=()=>homework
         ? f.service.submitHomework(learner,lessonId,assignmentId,input,uploaded)
         : f.service.upload(actor,lessonId,input,uploaded);
-      gate.upload.mockRejectedValueOnce(new BadRequestException({code:'FILE_SCAN_INFECTED'}));
-      await expect(perform()).rejects.toMatchObject({status:400});
-      expect(f.command.mock.calls.at(-1)).toEqual(['discard',expect.objectContaining({storageObjectId,storageVersion})]);
-      f.command.mockClear();
+      for (const code of ['FILE_SCAN_INFECTED','FILE_SCAN_UNSCANNABLE','FILE_SCAN_LIMIT_EXCEEDED']) {
+        gate.upload.mockRejectedValueOnce(new BadRequestException({code}));
+        await expect(perform()).rejects.toMatchObject({status:400});
+        expect(f.command.mock.calls.at(-1)).toEqual(['discard',expect.objectContaining({storageObjectId,storageVersion})]);
+        f.command.mockClear();
+      }
       gate.upload.mockRejectedValueOnce(new ServiceUnavailableException());
       await expect(perform()).rejects.toMatchObject({status:503});
       expect(f.command.mock.calls.map(([action])=>action)).toEqual(['intent']);
@@ -140,6 +151,31 @@ describe('isolated learning file gate at the business boundary', () => {
       await request(app.getHttpServer()).get(path).expect(503).expect('Content-Type',/json/);
       expect(gate.download).toHaveBeenCalledTimes(2);
     } finally {await app.close();}
+  });
+
+  it('serves the original verified homework bytes and refuses a recovered Storage identity that changes before delivery',async()=>{
+    const gate=securityFixture(), f=storageFixture(true,gate);
+    f.command.mockResolvedValue(reference);
+    await expect(f.service.downloadHomework(actor,lessonId,assignmentId,materialId))
+      .resolves.toMatchObject({bytes:uploaded});
+    expect(f.command.mock.calls.map(([action])=>action)).toEqual(['download','download-check','download-check']);
+
+    f.command.mockClear();
+    f.command.mockResolvedValueOnce(reference).mockResolvedValueOnce(reference)
+      .mockResolvedValueOnce({...reference,storageVersion:randomUUID()});
+    await expect(f.service.downloadHomework(actor,lessonId,assignmentId,materialId))
+      .rejects.toMatchObject({status:409});
+  });
+
+  it('refuses historical homework when the candidate bytes do not match the recorded hash',async()=>{
+    const gate=securityFixture(), f=storageFixture(true,gate);
+    f.command.mockResolvedValue(reference);
+    f.transport.mockImplementation(async url=>url.pathname.startsWith('/storage/v1/bucket/')
+      ? Response.json({id:'lesson-materials-private',public:false})
+      : new Response(new Uint8Array(uploaded.length)));
+    await expect(f.service.downloadHomework(actor,lessonId,assignmentId,materialId))
+      .rejects.toMatchObject({status:503});
+    expect(gate.check).not.toHaveBeenCalled();
   });
 });
 

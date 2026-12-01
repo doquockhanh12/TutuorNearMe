@@ -59,7 +59,8 @@ describe('Clamd INSTREAM contract with harmless in-memory fixtures', () => {
     ['stream: queue full ERROR\0', 'OVERLOADED'], ['stream: read failed ERROR\0', 'ERROR'],
     ['INSTREAM size limit exceeded. ERROR\0', 'LIMIT_EXCEEDED'],
   ])('maps one finished daemon result %j', async (reply, status) => {
-    expect(await fake(peer(reply).socket).scan(request())).toEqual({ status, settlement: 'SETTLED' });
+    const proof = ['UNSCANNABLE', 'LIMIT_EXCEEDED'].includes(status) ? { runtime, object: target } : {};
+    expect(await fake(peer(reply).socket).scan(request())).toEqual({ status, settlement: 'SETTLED', ...proof });
   });
 
   it.each(['stream: OK', 'other: OK\0', 'stream: OK\n', 'stream: OK\0stream: OK\0', 'x'.repeat(1025)])(

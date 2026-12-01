@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { lstat, open, readFile } from 'node:fs/promises';
 import { createConnection } from 'node:net';
-import { ScanFailure, waitFor, within, type RuntimeProbe } from './scanner/malware-scanner.js';
+import { ScanFailure, waitFor, within, type RuntimeProbe, type ScannerRuntime } from './scanner/malware-scanner.js';
 
 export const clamavSocket = '/run/tnm-clamav-gate0/clamd.sock';
 const directory = '/run/tnm-clamav-attestation';
@@ -73,7 +73,7 @@ function command(message: 'PING' | 'VERSION', signal: AbortSignal) {
   });
 }
 
-export function liteAttestation(environment: 'development' | 'test' | 'staging'): RuntimeProbe {
+export function liteAttestation(environment: ScannerRuntime['environment']): RuntimeProbe {
   return async signal => {
     const budget = within(signal, 2000);
     return waitFor((async () => {

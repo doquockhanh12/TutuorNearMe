@@ -8,7 +8,7 @@ import { CleanScanCache, type FileScanSnapshot } from './cache/clean-scan-cache.
 import { clamavSocket, liteAttestation } from './clamav-attestation.js';
 import { FilePolicyService, learningFileMaxBytes } from './policy/file-policy.js';
 import { ClamdInstreamScanner } from './scanner/clamd-instream.js';
-import { waitFor, within, type RuntimeProbe, type ScanObject, type ScanResult, type ScannerRuntime } from './scanner/malware-scanner.js';
+import { sameObject, waitFor, within, type RuntimeProbe, type ScanObject, type ScanResult, type ScannerRuntime } from './scanner/malware-scanner.js';
 
 export interface LearningScanInput {
   lessonId: string;
@@ -18,8 +18,9 @@ export interface LearningScanInput {
   verify: (signal: AbortSignal) => Promise<boolean>;
 }
 
-const policyRevision = 'lesson-attachment-v1';
-const stageRef = 'gxplhjprdiomwdrmjwge';
+export const learningFileProtocolRevision = 'lesson-attachment-v1';
+const stagingOrigin = 'https://gxplhjprdiomwdrmjwge.supabase.co';
+type WorkflowScope = { scope: number; releaseEnvironment: string | null; storageOrigin: string | null };
 const id = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
 
 function configuredIds(value: string | undefined) {
@@ -43,48 +44,74 @@ function sameRuntime(a: ScannerRuntime, b: ScannerRuntime) {
 export class SecurityScanGateService {
   private readonly logger = new Logger(SecurityScanGateService.name);
   private readonly admission = new LiteScanAdmission();
-  private readonly enabled: boolean;
+  private readonly approved?: { environment: 'staging' | 'production'; storageOrigin: string };
   private readonly lessons: ReadonlySet<string>;
   private readonly accounts: ReadonlySet<string>;
   private readonly probe?: RuntimeProbe;
   private readonly scanner?: ClamdInstreamScanner;
   private readonly cache: CleanScanCache;
   private cacheState?: FileScanSnapshot;
+  private invalidationFence = {};
   private currentInstance?: string;
   private uncertain?: { lease: ScanLease; instanceId: string };
   private recoveryPending = false;
 
   constructor(config: ConfigService, private readonly prisma: PrismaService) {
-    this.enabled = config.get('SECURITY_LEARNING_FIXTURE_SCAN') === 'on';
-    const env = config.get<string>('SECURITY_LEARNING_FIXTURE_ENV');
-    if (this.enabled && (config.get('NODE_ENV') === 'production' || (env !== 'staging' && env !== 'test'))) {
+    const fixtureEnabled = config.get('SECURITY_LEARNING_FIXTURE_SCAN') === 'on';
+    const fixtureEnv = config.get<string>('SECURITY_LEARNING_FIXTURE_ENV');
+    const approvedEnv = config.get<string>('SECURITY_LEARNING_APPROVED_SCAN_ENV');
+    const nodeEnv = config.get<string>('NODE_ENV');
+    if (fixtureEnabled && (nodeEnv === 'production' || (fixtureEnv !== 'staging' && fixtureEnv !== 'test'))) {
       throw new Error('Learning scan fixtures require a non-production environment');
     }
-    this.lessons = this.enabled ? configuredIds(config.get('SECURITY_LEARNING_FIXTURE_LESSONS')) : new Set();
-    this.accounts = this.enabled ? configuredIds(config.get('SECURITY_LEARNING_FIXTURE_ACCOUNTS')) : new Set();
-    if (this.enabled && env === 'staging') {
-      const origin = new URL(config.getOrThrow<string>('SUPABASE_URL'));
-      if (origin.origin !== `https://${stageRef}.supabase.co`) throw new Error('Learning fixture scanner only permits the verified Staging project');
+    if (approvedEnv) {
+      if ((approvedEnv !== 'production' && approvedEnv !== 'staging')
+        || (approvedEnv === 'production' && nodeEnv !== 'production')
+        || (fixtureEnabled && fixtureEnv !== approvedEnv)) throw new Error('Invalid learning scan approval environment');
+      const storage = new URL(config.getOrThrow<string>('SUPABASE_URL'));
+      if (storage.protocol !== 'https:' || storage.username || storage.password || storage.pathname !== '/' || storage.search || storage.hash
+        || (storage.origin === stagingOrigin) !== (approvedEnv === 'staging')) {
+        throw new Error('Learning scan approval requires the corresponding private Storage project');
+      }
+      this.approved = { environment: approvedEnv, storageOrigin: storage.origin };
     }
-    if (this.enabled) {
-      this.probe = liteAttestation(env === 'staging' ? 'staging' : 'test');
+    this.lessons = fixtureEnabled ? configuredIds(config.get('SECURITY_LEARNING_FIXTURE_LESSONS')) : new Set();
+    this.accounts = fixtureEnabled ? configuredIds(config.get('SECURITY_LEARNING_FIXTURE_ACCOUNTS')) : new Set();
+    if (fixtureEnabled && fixtureEnv === 'staging' && new URL(config.getOrThrow<string>('SUPABASE_URL')).origin !== stagingOrigin) {
+      throw new Error('Learning fixture scanner only permits the verified Staging project');
+    }
+    const environment = this.approved?.environment ?? (fixtureEnv === 'staging' ? 'staging' : 'test');
+    if (fixtureEnabled || this.approved) {
+      this.probe = liteAttestation(environment);
       this.scanner = ClamdInstreamScanner.unix('LITE_REAL', this.probe, clamavSocket);
     }
     this.cache = new CleanScanCache({
       read: fileId => this.cacheState?.object.fileId === fileId ? this.cacheState : undefined,
       blockObject: () => { throw new Error('Durable infection block must precede cache invalidation'); },
-    }, 24 * 60 * 60 * 1000, 512, { environment: env === 'staging' ? 'staging' : 'test', internalTestScanners: false });
+    }, 24 * 60 * 60 * 1000, 512, { environment, internalTestScanners: false });
   }
 
-  async scope(lessonId: string, actorAccountId: string): Promise<boolean> {
+  private scopes(lessonId: string, actorAccountId: string) {
+    return this.prisma.$queryRaw<WorkflowScope[]>`
+      SELECT scope, release_environment AS "releaseEnvironment", storage_origin AS "storageOrigin"
+      FROM tnm_private.learning_file_workflow_scope(${lessonId}::uuid,${actorAccountId}::uuid)`;
+  }
+
+  private allowedScope(row: WorkflowScope | undefined, lessonId: string, accountId: string): boolean {
+    if (row?.scope === 1) return this.lessons.has(lessonId) && this.accounts.has(accountId);
+    return row?.scope === 3 && !!this.approved && row.releaseEnvironment === this.approved.environment
+      && row.storageOrigin === this.approved.storageOrigin;
+  }
+
+  async scope(lessonId: string, actorAccountId: string, purpose: 'upload' | 'download' = 'download'): Promise<boolean> {
     try {
-      const [row] = await this.prisma.$queryRaw<Array<{ scope: number }>>`
-        SELECT tnm_private.learning_file_fixture_scope(${lessonId}::uuid,${actorAccountId}::uuid) AS scope`;
-      if (row?.scope === 0 && !this.lessons.has(lessonId)) return false;
+      const [row] = await this.scopes(lessonId, actorAccountId);
+      if (row?.scope === 0 && !this.approved && !this.lessons.has(lessonId)) return false;
       if (row?.scope === 2) throw new ForbiddenException('Lesson material access denied');
-      // Resolve the business route before checking scanner configuration. A
-      // valid Tutor download must commit its edit lock even if scanning fails.
-      if (row?.scope !== 1) throw unavailable();
+      if (row?.scope !== 1 && row?.scope !== 3) throw unavailable();
+      // Upload binds the Storage project before writing bytes. Download keeps
+      // the Tutor's valid request lock ahead of scanner admission and I/O.
+      if (purpose === 'upload' && !this.allowedScope(row, lessonId, actorAccountId)) throw unavailable();
       return true;
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -108,10 +135,15 @@ export class SecurityScanGateService {
   }
 
   private async quarantine(object: ScanObject) {
-    this.cache.invalidate(object.fileId);
+    this.invalidate(object.fileId);
     const [result] = await this.prisma.$queryRaw<Array<{ blocked: boolean }>>`
       SELECT tnm_private.learning_file_block(${object.fileId}::uuid,${object.storageKey},${object.objectVersion},${object.sha256},${BigInt(object.sizeBytes)}) AS blocked`;
     if (result?.blocked !== true) throw unavailable();
+  }
+
+  private invalidate(fileId: string) {
+    this.invalidationFence = {};
+    this.cache.invalidate(fileId);
   }
 
   private confirmInstance(runtime: ScannerRuntime) {
@@ -129,23 +161,26 @@ export class SecurityScanGateService {
   private async gate(input: LearningScanInput, purpose: 'upload' | 'download') {
     const { probe, scanner } = this;
     const budget = AbortSignal.timeout(5000);
-    const object = Object.freeze({ ...input.object, policyRevision });
+    const object = Object.freeze({ ...input.object, policyRevision: learningFileProtocolRevision });
     let ticket: ReturnType<LiteScanAdmission['admit']> | undefined;
     let lease: ScanLease | undefined;
     let released = false;
     let dispatched = false;
     try {
-      if (!this.enabled || !probe || !scanner || !this.lessons.has(input.lessonId) || !this.accounts.has(input.actorAccountId)
-        || !id.test(object.fileId) || !Number.isSafeInteger(object.sizeBytes) || object.sizeBytes < 1
-        || object.sizeBytes > learningFileMaxBytes || !/^[a-f0-9]{64}$/u.test(object.sha256)
-        || !(await this.guard(input, object, budget))) throw unavailable();
+      if (!probe || !scanner || !id.test(object.fileId) || !Number.isSafeInteger(object.sizeBytes) || object.sizeBytes < 1
+        || object.sizeBytes > learningFileMaxBytes || !/^[a-f0-9]{64}$/u.test(object.sha256)) throw unavailable();
+      const scopeAllowed = async () => {
+        const [row] = await waitFor(this.scopes(input.lessonId, input.actorAccountId), budget);
+        return this.allowedScope(row, input.lessonId, input.actorAccountId);
+      };
+      if (!(await scopeAllowed()) || !(await this.guard(input, object, budget))) throw unavailable();
       const runtime = await probe(budget);
       this.confirmInstance(runtime);
       if (this.recoveryPending) throw unavailable();
       const check = async (scanId?: string) => {
         try {
           budget.throwIfAborted();
-          if (this.recoveryPending || !(await this.guard(input, object, budget))
+          if (this.recoveryPending || !(await scopeAllowed()) || !(await this.guard(input, object, budget))
             || !sameRuntime(runtime, await probe(budget)) || this.recoveryPending) throw unavailable();
           budget.throwIfAborted();
           if (scanId) {
@@ -167,7 +202,10 @@ export class SecurityScanGateService {
       const active = AbortSignal.any([budget, lease.signal]);
       const gateTicket = this.allowSnapshot(object, runtime, () => this.cache.begin(object.fileId));
       if (!gateTicket) throw unavailable();
-      if (purpose === 'download') this.audit(input, object, runtime, purpose, 'CACHE_MISS', gateTicket.scanId);
+      const invalidationFence = this.invalidationFence;
+      if (purpose === 'download') {
+        this.audit(input, object, runtime, purpose, cached && cached.status === 'STALE' ? 'CACHE_STALE' : 'CACHE_MISS', gateTicket.scanId);
+      }
       const bytes = await waitFor(input.read(within(active, 15_000)), active);
       // Only this scoped lesson workflow uses the existing private attachment policy.
       if (FilePolicyService.lessonAttachment(object, bytes) !== 'SCAN_REQUIRED') throw unavailable();
@@ -207,17 +245,39 @@ export class SecurityScanGateService {
       if (result.status === 'INFECTED') {
         throw new BadRequestException({ code: 'FILE_SCAN_INFECTED', message: 'The file was rejected' });
       }
-      if (result.status !== 'CLEAN' || !result.runtime || !released || !sameRuntime(runtime, result.runtime)) {
+      if ((result.status === 'UNSCANNABLE' || result.status === 'LIMIT_EXCEEDED') && released
+        && sameObject(object, result.object) && result.runtime && sameRuntime(runtime, result.runtime)) {
+        this.invalidate(object.fileId);
+        throw new BadRequestException({
+          code: result.status === 'UNSCANNABLE' ? 'FILE_SCAN_UNSCANNABLE' : 'FILE_SCAN_LIMIT_EXCEEDED',
+          message: 'The scanner could not fully inspect this file',
+        });
+      }
+      if (result.status !== 'CLEAN' || !released || !sameObject(object, result.object)
+        || !result.runtime || !sameRuntime(runtime, result.runtime)) {
         // Do not publish a result from the interrupted engine instance.
-        this.cache.invalidate(object.fileId);
+        this.invalidate(object.fileId);
         throw unavailable();
       }
       // VerifiedScanner just checked both the object guard and loaded scanner
       // instance after scanning these bytes. Delivery still calls check after I/O.
       budget.throwIfAborted();
-      const record = this.allowSnapshot(object, runtime, () => this.cache.record(gateTicket, result, Date.now()));
-      if (purpose === 'upload') return { check: () => check(), signal: budget };
+      let record: ReturnType<CleanScanCache['record']>;
+      try {
+        record = this.allowSnapshot(object, runtime, () => this.cache.record(gateTicket, result, Date.now()));
+      } catch {
+        // Discard a partially published record. The request's attested proof
+        // can survive a storage exception only while its local fence survives.
+        this.cache.invalidate(object.fileId);
+        this.audit(input, object, runtime, purpose, 'CACHE_WRITE_FAILED', gateTicket.scanId);
+        const checkUncached = async () => {
+          await check();
+          if (this.invalidationFence !== invalidationFence || this.currentInstance !== runtime.instanceId) throw unavailable();
+        };
+        return purpose === 'upload' ? { check: checkUncached, signal: budget } : { check: checkUncached, signal: budget, bytes };
+      }
       if (!record) throw unavailable();
+      if (purpose === 'upload') return { check: () => check(), signal: budget };
       return { check: () => check(record.scanId), signal: budget, bytes };
     } catch (error) {
       if (error instanceof HttpException) throw error;

@@ -30,7 +30,7 @@ function fixture(capacity = 4) {
 }
 
 describe('verified per-file clean scan cache', () => {
-  beforeEach(() => { vi.useFakeTimers(); });
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout'] }); });
   afterEach(() => { vi.useRealTimers(); });
 
   it('requires a finite configured TTL and capacity and checks fixed expiry on every hit', () => {
@@ -43,7 +43,13 @@ describe('verified per-file clean scan cache', () => {
     vi.advanceTimersByTime(999);
     expect(f.cache.lookup('a')).toEqual({ status: 'HIT', record: r });
     vi.advanceTimersByTime(1);
+    expect(f.cache.lookup('a')).toEqual({ status: 'STALE' });
+    expect(f.cache.lookup('b')).toEqual({ status: 'MISS' });
+    vi.advanceTimersByTime(59_999);
+    expect(f.cache.lookup('a')).toEqual({ status: 'STALE' });
+    vi.advanceTimersByTime(1);
     expect(f.cache.lookup('a').status).toBe('MISS');
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   const objectChanges: Partial<ScanObject>[] = [
@@ -63,8 +69,24 @@ describe('verified per-file clean scan cache', () => {
       if ('object' in change) s.object = { ...s.object, ...change.object };
       else if ('runtime' in change) s.runtime = { ...s.runtime, ...change.runtime };
       else Object.assign(s, change);
-      expect(f.cache.lookup('a').status).not.toBe('HIT');
+      const status = s.object.fileId !== 'a' || s.runtime.environment !== domain.environment || !s.runtime.ready || !s.eligible
+        ? 'UNAVAILABLE' : 'STALE';
+      expect(f.cache.lookup('a')).toEqual({ status });
     }
+  });
+
+  it('fences an old pending scan after an eligible version changes and clears STALE with a new exact proof', () => {
+    const f = fixture();
+    f.seed('a');
+    const pending = f.cache.begin('a')!;
+    const oldProof = f.clean('a');
+    const state = f.state.get('a')!;
+    state.object = { ...state.object, objectVersion: 'v2' };
+    expect(f.cache.lookup('a')).toEqual({ status: 'STALE' });
+    expect(f.cache.record(pending, oldProof, Date.now())).toBeUndefined();
+    expect(f.cache.lookup('a')).toEqual({ status: 'STALE' });
+    const replacement = f.seed('a')!;
+    expect(f.cache.lookup('a')).toEqual({ status: 'HIT', record: replacement });
   });
 
   it('requires current exact CLEAN/SETTLED proof and known authority before recording', () => {
@@ -158,5 +180,15 @@ describe('verified per-file clean scan cache', () => {
     const idle = f.cache.begin('c')!;
     vi.advanceTimersByTime(60_000);
     expect(f.cache.record(idle, f.clean('c'), Date.now())).toBeUndefined();
+  });
+
+  it('counts a stale marker against the existing file capacity', () => {
+    const f = fixture(1);
+    f.seed('a');
+    vi.advanceTimersByTime(1_000);
+    expect(f.cache.lookup('a')).toEqual({ status: 'STALE' });
+    const current = f.seed('b')!;
+    expect(f.cache.lookup('a')).toEqual({ status: 'MISS' });
+    expect(f.cache.lookup('b')).toEqual({ status: 'HIT', record: current });
   });
 });

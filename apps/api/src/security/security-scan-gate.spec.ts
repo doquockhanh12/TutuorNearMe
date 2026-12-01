@@ -1,7 +1,9 @@
 import { ConfigService } from '@nestjs/config';
+import { Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { CleanScanCache } from './cache/clean-scan-cache.js';
 import { SecurityScanGateService, type LearningScanInput } from './security-scan-gate.service.js';
 
 const fixture = vi.hoisted(() => ({ probe: vi.fn(), scan: vi.fn() }));
@@ -15,17 +17,19 @@ const bytes = Buffer.from('fixture bytes for orchestration tests');
 const runtime = { ready: true, mode: 'LITE_REAL', environment: 'test', engineVersion: '1.4.7',
   signatureProfile: 'LITE_DAILY_BYTECODE', generation: 'generation-a', manifestSha256: 'a'.repeat(64), instanceId: 'instance-a' };
 
-function setup(marker = 1, flag = true) {
+function setup(marker = 1, flag = true, overrides: Record<string, string> = {}, storageOrigin = 'https://gxplhjprdiomwdrmjwge.supabase.co') {
   let blocked = false;
   const $queryRaw = vi.fn((strings: TemplateStringsArray) => {
     const query = strings.join('');
-    if (query.includes('learning_file_fixture_scope')) return Promise.resolve([{ scope: marker }]);
+    if (query.includes('learning_file_workflow_scope')) return Promise.resolve([{
+      scope: marker, releaseEnvironment: marker === 3 ? 'staging' : null, storageOrigin: marker === 3 ? storageOrigin : null,
+    }]);
     if (query.includes('learning_file_is_blocked')) return Promise.resolve([{ blocked }]);
     if (query.includes('learning_file_block(')) { blocked = true; return Promise.resolve([{ blocked }]); }
     throw new Error('Unexpected SQL');
   });
-  const config = new ConfigService(flag ? { SECURITY_LEARNING_FIXTURE_SCAN: 'on', SECURITY_LEARNING_FIXTURE_ENV: 'test',
-    SECURITY_LEARNING_FIXTURE_LESSONS: lesson, SECURITY_LEARNING_FIXTURE_ACCOUNTS: owner } : {});
+  const config = new ConfigService({ ...(flag ? { SECURITY_LEARNING_FIXTURE_SCAN: 'on', SECURITY_LEARNING_FIXTURE_ENV: 'test',
+    SECURITY_LEARNING_FIXTURE_LESSONS: lesson, SECURITY_LEARNING_FIXTURE_ACCOUNTS: owner } : {}), ...overrides });
   const expected: LearningScanInput = { lessonId: lesson, actorAccountId: owner, object: { fileId: file,
     storageKey: `${lesson}/${file}`, objectVersion: '["object","revision"]', sizeBytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex') }, read: vi.fn().mockResolvedValue(bytes), verify: vi.fn().mockResolvedValue(true) };
@@ -57,6 +61,46 @@ describe('Security V1 fixture gate orchestration', () => {
     await expect(setup(0).make().scope(lesson, owner)).rejects.toMatchObject({ status: 503 });
   });
 
+  it('scans the approved workflow without fixture IDs and refuses missing or mismatched approvals', async () => {
+    const config = { SECURITY_LEARNING_APPROVED_SCAN_ENV: 'staging', SUPABASE_URL: 'https://gxplhjprdiomwdrmjwge.supabase.co' };
+    const activeRuntime = { ...runtime, environment: 'staging' };
+    fixture.probe.mockResolvedValue(activeRuntime);
+    fixture.scan.mockImplementationOnce(async ({ object }) => ({ status: 'CLEAN', settlement: 'SETTLED', runtime: activeRuntime, object }));
+    const { make, expected } = setup(3, false, config);
+    const gate = make();
+    await expect(gate.scope(lesson, owner)).resolves.toBe(true);
+    await (await gate.download(expected)).check();
+    expect(fixture.scan).toHaveBeenCalledOnce();
+
+    const disabled = setup(3, false).make();
+    await expect(disabled.scope(lesson, owner)).resolves.toBe(true);
+    await expect(disabled.scope(lesson, owner, 'upload')).rejects.toMatchObject({ status: 503 });
+    await expect(disabled.download(expected)).rejects.toMatchObject({ status: 503 });
+    await expect(setup(0, false, config).make().scope(lesson, owner)).rejects.toMatchObject({ status: 503 });
+    const mismatched = setup(3, false, config, 'https://another-project.supabase.co').make();
+    await expect(mismatched.scope(lesson, owner, 'upload')).rejects.toMatchObject({ status: 503 });
+    await expect(mismatched.download(expected)).rejects.toMatchObject({ status: 503 });
+    await expect(setup(3).make().download(expected)).rejects.toMatchObject({ status: 503 });
+    expect(fixture.scan).toHaveBeenCalledOnce();
+  });
+
+  it('audits a stale result separately when a new engine generation requires a scan', async () => {
+    const { make, expected } = setup();
+    const gate = make();
+    const audit = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      await (await gate.download(expected)).check();
+      const next = { ...runtime, generation: 'generation-b' };
+      fixture.probe.mockResolvedValue(next);
+      fixture.scan.mockImplementationOnce(async ({ object }) => ({ status: 'CLEAN', settlement: 'SETTLED', runtime: next, object }));
+      await (await gate.download(expected)).check();
+      expect(audit.mock.calls.map(([event]) => JSON.parse(String(event)).result))
+        .toEqual(['CACHE_MISS', 'CLEAN', 'CACHE_STALE', 'CLEAN']);
+    } finally {
+      audit.mockRestore();
+    }
+  });
+
   it('scans a cache miss once, uses a verified hit, and rechecks before delivery', async () => {
     const { make, expected } = setup();
     const gate = make();
@@ -70,6 +114,81 @@ describe('Security V1 fixture gate orchestration', () => {
     expect(fixture.scan).toHaveBeenCalledTimes(1);
     fixture.probe.mockResolvedValue({ ...runtime, generation: 'next-generation' });
     await expect(hit.check()).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('delivers the current exact cold CLEAN after a cache-write exception and scans again on the next request', async () => {
+    const { make, expected } = setup();
+    const gate = make();
+    const cacheWrite = vi.spyOn(CleanScanCache.prototype, 'record').mockImplementationOnce(() => {
+      throw new Error('fixture cache storage unavailable');
+    });
+    const audit = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      const cold = await gate.download(expected);
+      expect(cold.bytes).toBe(bytes);
+      await cold.check();
+      const next = await gate.download(expected);
+      expect(next.bytes).toBe(bytes);
+      await next.check();
+      expect(fixture.scan).toHaveBeenCalledTimes(2);
+      expect(audit.mock.calls.map(([event]) => JSON.parse(String(event)).result))
+        .toEqual(['CACHE_MISS', 'CLEAN', 'CACHE_WRITE_FAILED', 'CACHE_MISS', 'CLEAN']);
+    } finally {
+      audit.mockRestore();
+      cacheWrite.mockRestore();
+    }
+  });
+
+  it.each(['download', 'upload'] as const)('fails closed when the cache explicitly rejects a %s receipt', async purpose => {
+    const { make, expected } = setup();
+    const cacheWrite = vi.spyOn(CleanScanCache.prototype, 'record').mockReturnValueOnce(undefined);
+    try {
+      await expect(make()[purpose](expected)).rejects.toMatchObject({ status: 503 });
+      expect(cacheWrite).toHaveBeenCalledOnce();
+    } finally {
+      cacheWrite.mockRestore();
+    }
+  });
+
+  it.each(['authorization', 'generation', 'infection'] as const)(
+    'rejects the uncached receipt when %s changes before delivery', async condition => {
+      const { make, expected } = setup();
+      const gate = make();
+      const cacheWrite = vi.spyOn(CleanScanCache.prototype, 'record').mockImplementationOnce(() => {
+        throw new Error('fixture cache storage unavailable');
+      });
+      try {
+        const receipt = await gate.download(expected);
+        if (condition === 'authorization') vi.mocked(expected.verify).mockResolvedValue(false);
+        if (condition === 'generation') fixture.probe.mockResolvedValue({ ...runtime, generation: 'generation-b' });
+        if (condition === 'infection') {
+          fixture.scan.mockResolvedValueOnce({ status: 'INFECTED', settlement: 'SETTLED' });
+          await expect(gate.upload(expected)).rejects.toMatchObject({ status: 400 });
+        }
+        await expect(receipt.check()).rejects.toMatchObject({ status: 503 });
+      } finally {
+        cacheWrite.mockRestore();
+      }
+    },
+  );
+
+  it('checks the local fence after probing the runtime for an uncached receipt', async () => {
+    const { make, expected } = setup();
+    const gate = make();
+    const cacheWrite = vi.spyOn(CleanScanCache.prototype, 'record').mockImplementationOnce(() => {
+      throw new Error('fixture cache storage unavailable');
+    });
+    try {
+      const receipt = await gate.download(expected);
+      fixture.probe.mockImplementationOnce(async () => {
+        fixture.scan.mockResolvedValueOnce({ status: 'INFECTED', settlement: 'SETTLED' });
+        await expect(gate.upload(expected)).rejects.toMatchObject({ status: 400 });
+        return runtime;
+      });
+      await expect(receipt.check()).rejects.toMatchObject({ status: 503 });
+    } finally {
+      cacheWrite.mockRestore();
+    }
   });
 
   it('expires a warm scan receipt before final delivery if the TTL elapses during I/O', async () => {
@@ -118,6 +237,18 @@ describe('Security V1 fixture gate orchestration', () => {
     expect(download.bytes).toBe(bytes);
     expect(fixture.scan).toHaveBeenCalledTimes(2);
     expect($queryRaw.mock.calls.some(([sql]) => sql.join('').includes('learning_file_block('))).toBe(false);
+  });
+
+  it.each([
+    ['UNSCANNABLE', 'FILE_SCAN_UNSCANNABLE'], ['LIMIT_EXCEEDED', 'FILE_SCAN_LIMIT_EXCEEDED'],
+  ])('returns a terminal upload error only for an attested %s result', async (status, code) => {
+    const { make, expected, $queryRaw } = setup();
+    const gate = make();
+    fixture.scan.mockImplementationOnce(async ({ object }) => ({ status, settlement: 'SETTLED', runtime, object }));
+    await expect(gate.upload(expected)).rejects.toMatchObject({ status: 400, response: { code } });
+    expect($queryRaw.mock.calls.some(([sql]) => sql.join('').includes('learning_file_block('))).toBe(false);
+    await (await gate.download(expected)).check();
+    expect(fixture.scan).toHaveBeenCalledTimes(2);
   });
 
   it('retries once after a settled transient scanner error within the same request', async () => {

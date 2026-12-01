@@ -11,12 +11,13 @@ import type { AuthenticatedRequest, AuthPrincipal } from '../src/auth/supabase-a
 import { LessonMaterialsController } from '../src/lessons/lesson-materials.controller.js';
 import { LessonMaterialsService } from '../src/lessons/lesson-materials.service.js';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
+import { CleanScanCache } from '../src/security/cache/clean-scan-cache.js';
 import { ClamdInstreamScanner } from '../src/security/scanner/clamd-instream.js';
 import { SecurityScanGateService } from '../src/security/security-scan-gate.service.js';
 
 // Opt-in only. The supervised backend-run process must own the lease for the real Linux clamd socket.
 describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gate with attested ClamAV Lite', () => {
-  it('scans private PDF and WebAssembly attachments and rechecks cached delivery', async () => {
+  it('rechecks cached PDF delivery and serves a freshly verified WebAssembly attachment when its cache write fails', async () => {
     const lessonId = randomUUID(), assignmentId = randomUUID();
     const actor: AuthPrincipal = { userId: randomUUID(), sessionId: randomUUID(), authUserId: randomUUID(),
       role: 'tutor', expiresAt: Math.floor(Date.now()/1000) + 60 };
@@ -51,7 +52,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
     const db = {
       $transaction: (work: (t: typeof tx) => Promise<unknown>) => work(tx),
       $queryRaw: (sql: TemplateStringsArray, ...args: unknown[]) => {
-        if (sql.join('').includes('learning_file_fixture_scope')) {
+        if (sql.join('').includes('learning_file_workflow_scope')) {
           expect(args).toEqual([lessonId,actor.userId]);
           return Promise.resolve([{ scope: 1 }]);
         }
@@ -70,6 +71,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
     const gate = new SecurityScanGateService(config, db);
     const materials = new LessonMaterialsService(config, db, gate);
     const scan = vi.spyOn(ClamdInstreamScanner.prototype, 'scan'); // observe calls and results without replacing the implementation
+    const cacheWrite = vi.spyOn(CleanScanCache.prototype, 'record');
     let app: INestApplication | undefined;
     try {
       vi.stubGlobal('fetch', (url: URL, init: RequestInit) => {
@@ -111,6 +113,7 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
           mode: 'LITE_REAL', ready: true, signatureProfile: 'LITE_DAILY_BYTECODE' }, object: { sha256: attachments[0].reference.sha256 } });
       }
       events.length = 0;
+      cacheWrite.mockImplementationOnce(() => { throw new Error('fixture cache storage unavailable'); });
       const response = await client.get(path + attachments[1].reference.id + '/download').expect(200);
       expect(response.headers['content-type']).toContain('application/octet-stream');
       expect(response.headers['content-disposition']).toMatch(/^attachment;.*fixture\.wasm/u);
@@ -122,9 +125,13 @@ describe.skipIf(process.env.SECURITY_CLAMD_REAL !== '1')('HTTP learning-file gat
       expect(await scan.mock.results[1].value).toMatchObject({
         status: 'CLEAN', settlement: 'SETTLED', object: { sha256: attachments[1].reference.sha256 },
       });
+      const replay = await client.get(path + attachments[1].reference.id + '/download').expect(200);
+      expect(replay.body).toEqual(wasm);
+      expect(scan).toHaveBeenCalledTimes(3);
     } finally {
       await app?.close();
       vi.unstubAllGlobals();
+      cacheWrite.mockRestore();
       scan.mockRestore();
     }
   }, 30_000);

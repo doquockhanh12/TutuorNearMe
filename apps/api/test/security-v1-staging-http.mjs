@@ -13,8 +13,9 @@ const project = 'gxplhjprdiomwdrmjwge';
 const [apiEnvFile, migrationEnvFile, fixtureFile, mode = '--preflight', knownLesson, knownAssignment, knownSubmission, knownRejected] = process.argv.slice(2);
 assert.ok(apiEnvFile && migrationEnvFile && fixtureFile
   && ['--preflight', '--run', '--serve', '--run-and-serve', '--verify-existing', '--verify-and-serve', '--verify-recovery', '--verify-state',
-    '--verify-cleanup'].includes(mode));
-const execute = mode === '--run' || mode === '--run-and-serve';
+    '--verify-cleanup', '--run-approved'].includes(mode));
+const approvedRun = mode === '--run-approved';
+const execute = mode === '--run' || mode === '--run-and-serve' || approvedRun;
 const verifyExisting = ['--verify-existing', '--verify-and-serve', '--verify-recovery'].includes(mode);
 const verifyCleanup = mode === '--verify-cleanup';
 const benchmarkFixture = mode === '--serve' && knownLesson !== undefined;
@@ -22,7 +23,7 @@ const gated = execute || verifyExisting || verifyCleanup || benchmarkFixture;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 if (verifyExisting || verifyCleanup || mode === '--verify-state') assert.ok([knownLesson, knownAssignment, knownSubmission].every(value => uuid.test(value ?? '')));
 if (verifyCleanup) assert.ok(uuid.test(knownRejected ?? ''));
-if (benchmarkFixture) assert.ok(uuid.test(knownLesson));
+if (benchmarkFixture || approvedRun) assert.ok(uuid.test(knownLesson));
 const serve = () => new Promise(resolve => { process.once('SIGTERM', resolve); process.once('SIGINT', resolve); });
 const manifest = JSON.parse(readFileSync(fixtureFile, 'utf8'));
 assert.equal(manifest.project, project);
@@ -139,7 +140,7 @@ async function rejectedFixture(lesson) {
 
 try {
   await db.connect();
-  await db.query(execute ? 'BEGIN' : 'BEGIN READ ONLY');
+  await db.query(execute && !approvedRun ? 'BEGIN' : 'BEGIN READ ONLY');
   const { rows: [lesson] } = await db.query(`SELECT l.id,l.request_id FROM public.lessons l
     JOIN public.tutor_profiles t ON t.id=l.tutor_id JOIN public.tutoring_requests r ON r.id=l.request_id
     WHERE t.user_id=$1 AND l.learner_id=$2 AND r.status='accepted' AND l.status NOT IN ('cancelled','no_show')
@@ -171,10 +172,17 @@ try {
     console.log(JSON.stringify({ mode, project, lessonId: lesson.id, legacyFixture: true, checkedAt: new Date().toISOString(),
       outcome: 'PASS', rejected, retainedReadyFiles: retained.ready_files }));
   } else {
-    const { rows: [fence] } = await db.query(`SELECT to_regprocedure('tnm_private.learning_file_fixture_scope(uuid,uuid)') IS NOT NULL
-      AND EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version='20261202090200') AS available`);
+    const { rows: [fence] } = await db.query(`SELECT to_regprocedure('tnm_private.learning_file_workflow_scope(uuid,uuid)') IS NOT NULL
+      AND EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version='20261202090500') AS available`);
     if (gated) assert.equal(fence.available, true, 'Staging migrations not verified');
-    if (execute) {
+    if (approvedRun) {
+      const { rows } = await db.query(`SELECT a.account_id, s.scope,s.release_environment,s.storage_origin
+        FROM unnest($2::uuid[]) AS a(account_id)
+        CROSS JOIN LATERAL tnm_private.learning_file_workflow_scope($1,a.account_id) s`, [lesson.id, Object.values(expected)]);
+      assert.equal(rows.length, 2);
+      assert.ok(rows.every(row => row.scope === 3 && row.release_environment === 'staging'
+        && row.storage_origin === `https://${project}.supabase.co`), 'Select an unmarked test lesson in the approved Staging workflow');
+    } else if (execute) {
       await db.query('INSERT INTO tnm_private.learning_file_security_fixtures(lesson_id,account_id) VALUES ($1,$2),($1,$3) ON CONFLICT DO NOTHING',
         [lesson.id, expected.learner, expected.tutor]);
     }
@@ -182,8 +190,9 @@ try {
     phase = 'loopback Nest API';
     ({ app } = await launch('status', port, 'dist/', { envFile: apiEnvFile, loopbackHealth: true, logger: ['log', 'warn', 'error'], config: {
       DATABASE_URL: compatibleCertificatePath(parse(readFileSync(apiEnvFile)).DATABASE_URL),
-      SECURITY_LEARNING_FIXTURE_SCAN: gated ? 'on' : 'off',
-      ...(gated && { SECURITY_LEARNING_FIXTURE_ENV: 'staging', SECURITY_LEARNING_FIXTURE_LESSONS: lesson.id,
+      SECURITY_LEARNING_APPROVED_SCAN_ENV: approvedRun ? 'staging' : '',
+      SECURITY_LEARNING_FIXTURE_SCAN: gated && !approvedRun ? 'on' : 'off',
+      ...(gated && !approvedRun && { SECURITY_LEARNING_FIXTURE_ENV: 'staging', SECURITY_LEARNING_FIXTURE_LESSONS: lesson.id,
         SECURITY_LEARNING_FIXTURE_ACCOUNTS: Object.values(expected).join(',') }),
     } }));
     // Nest's testing module suppresses log output during startup. Capture the
@@ -264,7 +273,7 @@ try {
           const successful = resumed.filter(row => row.result === 'CLEAN');
           assert.equal(successful.length, 1);
           const resumedClean = successful[0];
-          assert.equal(resumed.filter(row => row.result === 'CACHE_MISS' && row.scanId === resumedClean.scanId).length, 1);
+          assert.equal(resumed.filter(row => row.result === 'CACHE_STALE' && row.scanId === resumedClean.scanId).length, 1);
           assert.notEqual(resumedClean.instanceId, scanned.instanceId);
           assert.notEqual(resumedClean.scanId, scanned.scanId);
           console.log(JSON.stringify({ recovery: 'PASS', offlineHttpStatus: 503, oldInstance: scanned.instanceId,

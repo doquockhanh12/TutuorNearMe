@@ -6,7 +6,7 @@ import { assertScopedSession } from '../auth/auth-scope.js';
 import { databaseErrorCode } from '../common/database-error.js';
 import { PrivateUploadStorage } from '../common/private-upload-storage.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { SecurityScanGateService, type LearningScanInput } from '../security/security-scan-gate.service.js';
+import { learningFileProtocolRevision, SecurityScanGateService, type LearningScanInput } from '../security/security-scan-gate.service.js';
 
 export const LESSON_MATERIAL_MAX_BYTES = 6 * 1024 * 1024;
 export const LESSON_MATERIAL_KINDS = ['lesson_material', 'homework', 'reference'] as const;
@@ -112,7 +112,8 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
       const result = await this.prisma.$transaction(async tx => {
         await assertScopedSession(tx, actor.userId);
         await tx.$executeRaw`SELECT set_config('tnm.actor_user_id', ${actor.userId}, true)`;
-        if (gated) await tx.$executeRaw`SELECT set_config('tnm.learning_file_protocol_lesson', ${lessonId}, true)`;
+        if (gated) await tx.$executeRaw`SELECT set_config('tnm.learning_file_protocol_lesson', ${lessonId}, true),
+          set_config('tnm.learning_file_protocol_revision', ${learningFileProtocolRevision}, true)`;
         if (checkBlock) {
           const [fence] = await tx.$queryRaw<Array<{ blocked: boolean }>>`
             SELECT tnm_private.learning_file_is_blocked(${checkBlock.fileId}::uuid,
@@ -240,7 +241,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
     const { operationId } = input;
     const payload = { ...input, originalName, sizeBytes, sha256, ...(submissionId && { submissionId }) };
     const intentAction = submissionId ? 'replace-intent' : 'intent';
-    const gated = await this.gate?.scope(lessonId, actor.userId) === true;
+    const gated = await this.gate?.scope(lessonId, actor.userId, 'upload') === true;
     const secureMaterial = gated && !assignmentId;
     const intentFor = (outcome?: boolean) => this.command<UploadIntent>(actor, lessonId, intentAction,
       assignmentId && outcome !== undefined ? { ...payload, uploadOutcomeUnknown: outcome } : payload, assignmentId, gated);
@@ -291,7 +292,7 @@ export class LessonMaterialsService extends PrivateUploadStorage implements OnMo
       } catch (error) {
         const response = error instanceof BadRequestException ? error.getResponse() : undefined;
         const code = response && typeof response === 'object' ? Reflect.get(response, 'code') : undefined;
-        if (code === 'FILE_SCAN_INFECTED') {
+        if (code === 'FILE_SCAN_INFECTED' || code === 'FILE_SCAN_UNSCANNABLE' || code === 'FILE_SCAN_LIMIT_EXCEEDED') {
           const proof = { storageObjectId: intent.storageObjectId, storageVersion: intent.storageVersion };
           try {
             await this.command(actor, lessonId, 'discard', assignmentId ? { operationId, ...proof } : { ...payload, ...proof },
