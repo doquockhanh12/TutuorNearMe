@@ -51,7 +51,7 @@ export class SecurityScanGateService {
   private readonly scanner?: ClamdInstreamScanner;
   private readonly cache: CleanScanCache;
   private cacheState?: FileScanSnapshot;
-  private invalidationFence = {};
+  private readonly invalidationFences = new Map<string, { revision: number; requests: Set<AbortSignal> }>();
   private currentInstance?: string;
   private uncertain?: { lease: ScanLease; instanceId: string };
   private recoveryPending = false;
@@ -142,8 +142,27 @@ export class SecurityScanGateService {
   }
 
   private invalidate(fileId: string) {
-    this.invalidationFence = {};
+    const fence = this.invalidationFences.get(fileId);
+    if (fence) fence.revision++;
     this.cache.invalidate(fileId);
+  }
+
+  private trackInvalidation(fileId: string, budget: AbortSignal) {
+    budget.throwIfAborted();
+    let fence = this.invalidationFences.get(fileId);
+    if (!fence) {
+      fence = { revision: 0, requests: new Set() };
+      this.invalidationFences.set(fileId, fence);
+    }
+    const current = fence;
+    const revision = current.revision;
+    current.requests.add(budget);
+    // An abandoned receipt keeps its fence only until its delivery deadline.
+    budget.addEventListener('abort', () => {
+      current.requests.delete(budget);
+      if (current.requests.size === 0) this.invalidationFences.delete(fileId);
+    }, { once: true });
+    return () => current.revision !== revision;
   }
 
   private confirmInstance(runtime: ScannerRuntime) {
@@ -202,7 +221,7 @@ export class SecurityScanGateService {
       const active = AbortSignal.any([budget, lease.signal]);
       const gateTicket = this.allowSnapshot(object, runtime, () => this.cache.begin(object.fileId));
       if (!gateTicket) throw unavailable();
-      const invalidationFence = this.invalidationFence;
+      const wasInvalidated = this.trackInvalidation(object.fileId, budget);
       if (purpose === 'download') {
         this.audit(input, object, runtime, purpose, cached && cached.status === 'STALE' ? 'CACHE_STALE' : 'CACHE_MISS', gateTicket.scanId);
       }
@@ -278,7 +297,7 @@ export class SecurityScanGateService {
         this.audit(input, object, runtime, purpose, 'CACHE_WRITE_FAILED', gateTicket.scanId);
         const checkUncached = async () => {
           await check();
-          if (this.invalidationFence !== invalidationFence || this.currentInstance !== runtime.instanceId) throw unavailable();
+          if (wasInvalidated() || this.currentInstance !== runtime.instanceId) throw unavailable();
         };
         return purpose === 'upload' ? { check: checkUncached, signal: budget } : { check: checkUncached, signal: budget, bytes };
       }

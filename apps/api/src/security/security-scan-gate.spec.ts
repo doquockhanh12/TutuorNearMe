@@ -174,7 +174,10 @@ describe('Security V1 fixture gate orchestration', () => {
     },
   );
 
-  it('checks the local fence after probing the runtime for an uncached receipt', async () => {
+  it.each([
+    { invalidatedFileId: file, blocksDelivery: true },
+    { invalidatedFileId: 'da06db38-d404-4530-8cb9-90b20ea98312', blocksDelivery: false },
+  ])('checks the file fence after the final runtime probe (blocks delivery: $blocksDelivery)', async ({ invalidatedFileId, blocksDelivery }) => {
     const { make, expected } = setup();
     const gate = make();
     const cacheWrite = vi.spyOn(CleanScanCache.prototype, 'record').mockImplementationOnce(() => {
@@ -183,11 +186,14 @@ describe('Security V1 fixture gate orchestration', () => {
     try {
       const receipt = await gate.download(expected);
       fixture.probe.mockImplementationOnce(async () => {
-        fixture.scan.mockResolvedValueOnce({ status: 'INFECTED', settlement: 'SETTLED' });
-        await expect(gate.upload(expected)).rejects.toMatchObject({ status: 400 });
+        fixture.scan.mockImplementationOnce(async ({ object }) => ({ status: 'UNSCANNABLE', settlement: 'SETTLED', runtime, object }));
+        await expect(gate.download({ ...expected, object: {
+          ...expected.object, fileId: invalidatedFileId, storageKey: `${lesson}/${invalidatedFileId}`,
+        } })).rejects.toMatchObject({ status: 400, response: { code: 'FILE_SCAN_UNSCANNABLE' } });
         return runtime;
       });
-      await expect(receipt.check()).rejects.toMatchObject({ status: 503 });
+      if (blocksDelivery) await expect(receipt.check()).rejects.toMatchObject({ status: 503 });
+      else await expect(receipt.check()).resolves.toBeUndefined();
     } finally {
       cacheWrite.mockRestore();
     }
