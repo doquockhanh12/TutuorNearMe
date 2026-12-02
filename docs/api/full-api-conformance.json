@@ -2,8 +2,8 @@
   "generatedAt": "2026-11-30T03:43:30.824Z",
   "basis": "Current controllers + recursive class call graph + OpenAPI + frontend syntax; every inference requires domain review. No arbitrary PASS.",
   "counts": {
-    "controllers": 59,
-    "endpoints": 238,
+    "controllers": 61,
+    "endpoints": 243,
     "excludedKyc": 9,
     "metadataOnly": 14,
     "migrations": 67
@@ -40931,6 +40931,649 @@
         "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
         "businessHttp": "NOT_VERIFIED_AS_COMPLETE",
         "stagingBusiness": "NOT_RUN",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/tutor/rewards",
+      "module": "tutor-rewards",
+      "controller": "TutorRewardsController",
+      "handler": "status",
+      "source": "apps/api/src/tutor-rewards/tutor-rewards.controller.ts",
+      "services": [
+        {
+          "handler": "TutorRewardsService.status",
+          "file": "apps/api/src/tutor-rewards/tutor-rewards.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Owner account comes from the session; Admin access is checked by the private RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.tutor_rewards_status"
+        ],
+        "rlsGrants": "Private tables with RLS and no raw client access; tnm_backend scoped EXECUTE verified on Staging"
+      },
+      "businessRule": "API §4.18.5",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": true,
+        "review": "Endpoint review in Tutor Rewards V2.0 implementation report"
+      },
+      "security": {
+        "review": "Nest role guards and session-bound PostgreSQL RPC"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/tutor-rewards/tutor-rewards-independent.spec.ts",
+          "apps/api/test/tutor-rewards-staging-http.mjs"
+        ],
+        "coverage": "Authenticated local API + Staging read 200"
+      },
+      "openapi": "TutorRewardsController_status",
+      "status": "STAGING_VERIFIED",
+      "blockers": [],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "VERIFIED_READ_ONLY",
+        "stagingBusiness": "VERIFIED_READ_ONLY",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/tutor/rewards/cycles/{cycleId}",
+      "module": "tutor-rewards",
+      "controller": "TutorRewardsController",
+      "handler": "cycle",
+      "source": "apps/api/src/tutor-rewards/tutor-rewards.controller.ts",
+      "services": [
+        {
+          "handler": "TutorRewardsService.cycle",
+          "file": "apps/api/src/tutor-rewards/tutor-rewards.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "tutor"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Owner account comes from the session; Admin access is checked by the private RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.tutor_rewards_cycle_read"
+        ],
+        "rlsGrants": "Private tables with RLS and no raw client access; tnm_backend scoped EXECUTE verified on Staging"
+      },
+      "businessRule": "API §4.18.5",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "cycleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsCycle"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": true,
+        "review": "Endpoint review in Tutor Rewards V2.0 implementation report"
+      },
+      "security": {
+        "review": "Nest role guards and session-bound PostgreSQL RPC"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/tutor-rewards/tutor-rewards-independent.spec.ts",
+          "apps/api/test/tutor-rewards-staging-http.mjs"
+        ],
+        "coverage": "Local role/contract coverage; Stage has no existing cycle or positive decision tested"
+      },
+      "openapi": "TutorRewardsController_cycle",
+      "status": "BLOCKED",
+      "blockers": [
+        "Positive Staging response not verified"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "LOCAL_CONTRACT_ONLY",
+        "stagingBusiness": "NO_POSITIVE_CASE",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/tutor-rewards",
+      "module": "tutor-rewards",
+      "controller": "AdminTutorRewardsController",
+      "handler": "queue",
+      "source": "apps/api/src/tutor-rewards/tutor-rewards.controller.ts",
+      "services": [
+        {
+          "handler": "TutorRewardsService.reviewQueue",
+          "file": "apps/api/src/tutor-rewards/tutor-rewards.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "admin"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Owner account comes from the session; Admin access is checked by the private RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.tutor_rewards_finance_queue"
+        ],
+        "rlsGrants": "Private tables with RLS and no raw client access; tnm_backend scoped EXECUTE verified on Staging"
+      },
+      "businessRule": "API §4.18.5",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsQueue"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": true,
+        "transaction": true,
+        "review": "Endpoint review in Tutor Rewards V2.0 implementation report"
+      },
+      "security": {
+        "review": "Nest role guards and session-bound PostgreSQL RPC"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/tutor-rewards/tutor-rewards-independent.spec.ts",
+          "apps/api/test/tutor-rewards-staging-http.mjs"
+        ],
+        "coverage": "Authenticated local API + Staging read 200"
+      },
+      "openapi": "AdminTutorRewardsController_queue",
+      "status": "STAGING_VERIFIED",
+      "blockers": [],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "VERIFIED_READ_ONLY",
+        "stagingBusiness": "VERIFIED_READ_ONLY",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/api/admin/tutor-rewards/tutors/{tutorId}",
+      "module": "tutor-rewards",
+      "controller": "AdminTutorRewardsController",
+      "handler": "status",
+      "source": "apps/api/src/tutor-rewards/tutor-rewards.controller.ts",
+      "services": [
+        {
+          "handler": "TutorRewardsService.adminStatus",
+          "file": "apps/api/src/tutor-rewards/tutor-rewards.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "admin"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Owner account comes from the session; Admin access is checked by the private RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.tutor_rewards_status"
+        ],
+        "rlsGrants": "Private tables with RLS and no raw client access; tnm_backend scoped EXECUTE verified on Staging"
+      },
+      "businessRule": "API §4.18.5",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "tutorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": null,
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": true,
+        "review": "Endpoint review in Tutor Rewards V2.0 implementation report"
+      },
+      "security": {
+        "review": "Nest role guards and session-bound PostgreSQL RPC"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/tutor-rewards/tutor-rewards-independent.spec.ts",
+          "apps/api/test/tutor-rewards-staging-http.mjs"
+        ],
+        "coverage": "Authenticated local API + Staging read 200"
+      },
+      "openapi": "AdminTutorRewardsController_status",
+      "status": "STAGING_VERIFIED",
+      "blockers": [],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "VERIFIED_READ_ONLY",
+        "stagingBusiness": "VERIFIED_READ_ONLY",
+        "production": "NOT_VERIFIED"
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/api/admin/tutor-rewards/tutors/{tutorId}/courses/{courseId}/decisions",
+      "module": "tutor-rewards",
+      "controller": "AdminTutorRewardsController",
+      "handler": "decide",
+      "source": "apps/api/src/tutor-rewards/tutor-rewards.controller.ts",
+      "services": [
+        {
+          "handler": "TutorRewardsService.decideCourse",
+          "file": "apps/api/src/tutor-rewards/tutor-rewards.service.ts"
+        }
+      ],
+      "dto": [],
+      "auth": {
+        "roles": [
+          "admin"
+        ],
+        "guards": [],
+        "global": "Auth V5 active account session and RolesGuard",
+        "ownership": "Owner account comes from the session; Admin access is checked by the private RPC"
+      },
+      "db": {
+        "tables": [],
+        "functions": [
+          "tnm_private.tutor_rewards_finance_decide_course"
+        ],
+        "rlsGrants": "Private tables with RLS and no raw client access; tnm_backend scoped EXECUTE verified on Staging"
+      },
+      "businessRule": "API §4.18.5",
+      "frontendCallers": [],
+      "dataContract": {
+        "parameters": [
+          {
+            "name": "tutorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "hold",
+                      "cleared",
+                      "ineligible"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "state",
+                  "reason",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "success": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsDecision"
+                }
+              }
+            }
+          }
+        }
+      },
+      "errorContract": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "410",
+        "413",
+        "429",
+        "500",
+        "502",
+        "503"
+      ],
+      "performance": {
+        "boundedQueries": false,
+        "transaction": true,
+        "review": "Endpoint review in Tutor Rewards V2.0 implementation report"
+      },
+      "security": {
+        "review": "Nest role guards and session-bound PostgreSQL RPC"
+      },
+      "tests": {
+        "candidates": [
+          "apps/api/src/tutor-rewards/tutor-rewards-independent.spec.ts",
+          "apps/api/test/tutor-rewards-staging-http.mjs"
+        ],
+        "coverage": "Local role/contract coverage; Stage has no existing cycle or positive decision tested"
+      },
+      "openapi": "AdminTutorRewardsController_decide",
+      "status": "BLOCKED",
+      "blockers": [
+        "Positive Staging response not verified"
+      ],
+      "deprecated": false,
+      "implementationStatus": "SOURCE_PRESENT",
+      "verificationLayers": {
+        "openapi": "RECONCILED",
+        "localAuthBoundary": "TEST_VERIFIED_MOCKED_ADAPTERS",
+        "businessHttp": "LOCAL_CONTRACT_ONLY",
+        "stagingBusiness": "NO_POSITIVE_CASE",
         "production": "NOT_VERIFIED"
       }
     },

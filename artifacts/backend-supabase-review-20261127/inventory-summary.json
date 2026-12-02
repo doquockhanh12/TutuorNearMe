@@ -1,0 +1,41 @@
+{
+  "registeredRoutes": 234,
+  "unregisteredRoutes": 2,
+  "modules": [
+    "AppModule",
+    "HealthModule",
+    "PrismaModule",
+    "CatalogModule",
+    "AuthModule",
+    "UsersModule",
+    "OtpDeliveryModule",
+    "ClassesModule",
+    "SchedulingModule",
+    "LocationModule",
+    "TutorsModule",
+    "RequestsModule",
+    "LessonsModule",
+    "PaymentsModule",
+    "WalletModule",
+    "AppealsModule",
+    "NotificationsModule",
+    "LearnersModule",
+    "IdentityModule",
+    "MessagingModule",
+    "ReviewsModule",
+    "AdminModule",
+    "SuperAdminModule"
+  ],
+  "migrationVersions": {
+    "local": 82,
+    "staging": 82,
+    "onlyLocal": [],
+    "onlyStaging": []
+  },
+  "namedSqlFunctions": {
+    "names": 120,
+    "callSites": 143,
+    "missingFromStaging": [],
+    "withoutExecutableOverload": []
+  }
+}

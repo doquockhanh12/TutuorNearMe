@@ -1,0 +1,85 @@
+{
+  "authSessionChecks": {
+    "session_columns": [
+      {
+        "type": "text",
+        "table": "account_refresh_receipts",
+        "column": "next_refresh_hash"
+      },
+      {
+        "type": "bigint",
+        "table": "account_refresh_receipts",
+        "column": "refresh_revision"
+      },
+      {
+        "type": "uuid",
+        "table": "account_session_contexts",
+        "column": "account_id"
+      },
+      {
+        "type": "bigint",
+        "table": "account_session_contexts",
+        "column": "credential_revision"
+      },
+      {
+        "type": "bigint",
+        "table": "account_session_contexts",
+        "column": "grant_revision"
+      },
+      {
+        "type": "bigint",
+        "table": "account_session_contexts",
+        "column": "refresh_revision"
+      }
+    ],
+    "grant_uniques": [
+      "UNIQUE (account_id, id)",
+      "UNIQUE NULLS NOT DISTINCT (account_id, method, provider_identity_id)"
+    ],
+    "functions": [
+      {
+        "function": "auth_v5_oauth_candidates",
+        "backend_execute": true,
+        "active_status_predicate": true
+      },
+      {
+        "function": "auth_v5_password_candidates",
+        "backend_execute": true,
+        "active_status_predicate": true
+      },
+      {
+        "function": "auth_v5_session_lookup",
+        "backend_execute": true,
+        "active_status_predicate": true
+      }
+    ]
+  },
+  "provisionChecks": {
+    "user_status_default": "'active'::character varying",
+    "user_status_checks": [
+      "CHECK (((identity_verification_status)::text = ANY ((ARRAY['unverified'::character varying, 'pending'::character varying, 'verified'::character varying, 'rejected'::character varying])::text[])))",
+      "CHECK (((((identity_verification_status)::text = 'verified'::text) AND (identity_verified_at IS NOT NULL)) OR (((identity_verification_status)::text <> 'verified'::text) AND (identity_verified_at IS NULL))))",
+      "CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'suspended'::character varying, 'disabled'::character varying, 'deactivated'::character varying])::text[])))"
+    ],
+    "insert_triggers": [
+      {
+        "name": "auth_v5_account_owner",
+        "handler": "tnm_private.auth_v5_account_owner_guard()"
+      },
+      {
+        "name": "users_default_address_owner_v3_trg",
+        "handler": "validate_user_default_address_owner_v3()"
+      },
+      {
+        "name": "users_identity_v3_trg",
+        "handler": "validate_user_profile_identity_v3()"
+      }
+    ],
+    "provision": {
+      "returns_role": true,
+      "mentions_acceptance": false,
+      "mentions_policy_versions": false,
+      "mentions_identity_verification_status": false
+    }
+  }
+}

@@ -25,6 +25,9 @@ const architectureRoutes=new Set([
   '/api/post-settlement-support/{id}','/api/admin/post-settlement-support/{id}',
   '/api/admin/post-settlement-support/{id}/legal-instructions',
   '/api/admin/post-settlement-support/{id}/legal-instructions/{instructionId}/review',
+  '/api/tutor/classes/{requestId}/evaluation','/api/admin/tutor-evaluations/classes/{requestId}/evaluate',
+  '/api/tutor/rewards','/api/tutor/rewards/cycles/{cycleId}','/api/admin/tutor-rewards',
+  '/api/admin/tutor-rewards/tutors/{tutorId}','/api/admin/tutor-rewards/tutors/{tutorId}/courses/{courseId}/decisions',
   '/api/super-admin/settings','/api/super-admin/audit','/api/admin/finance','/api/admin/finance/class-reconciliation',
 ]);
 const classLifecycleOperations=new Set([
@@ -49,6 +52,8 @@ const classLifecycleOperations=new Set([
   'LessonMaterialsController_replaceHomework','LessonMaterialsController_deleteHomework',
   'LessonMaterialsController_saveHomeworkGrade',
   'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
+  'TutorRewardsController_status','TutorRewardsController_cycle','AdminTutorRewardsController_status',
+  'AdminTutorRewardsController_queue','AdminTutorRewardsController_decide',
   'SuperAdminController_settings','SuperAdminController_updateSettings','SuperAdminController_audit','AdminFinanceController_summary',
   'AppealsController_create','AppealsController_eligibleIssues','AppealsController_acceptDecision','CompletionController_attendanceIntent',
   'PostSettlementSupportController_create','PostSettlementSupportController_list','PostSettlementSupportController_detail',

@@ -1,0 +1,812 @@
+{
+  "project": "TutorNearMe-Staging",
+  "date": "2026-11-27",
+  "checkout": "3ed93ebba3b39a9a5f9f5939c0ad9505c2ef7606",
+  "method": "Read-only PostgreSQL catalog queries",
+  "authFlowRpcSignatures": [
+    {
+      "signature": "auth_v5_flow_create(uuid, text, text, text, text, uuid, uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_flow_read(uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_flow_claim(uuid, text, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_flow_store(uuid, text, uuid, text, text, uuid, boolean)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_identity_lease(uuid, uuid, boolean)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_bridge_permit(uuid, uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_identity_facts(uuid, text, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_primary_consent(uuid, uuid, text, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_provision(uuid, text, text, uuid, text, uuid, uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_session_revoke(uuid, uuid, boolean, uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_oauth_candidates(uuid, uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_password_candidates(text, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_recovery_target(text, text, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_password_reset(uuid, uuid, bigint, text, uuid, text, text, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_session_identity(uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_session_lookup(uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_session_password(uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_accounts(uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_methods(uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_grant_link(uuid, text, uuid, text, uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_grant_unlink(uuid, text, uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_contact_mutate(uuid, text, text, uuid, uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_account_candidate(uuid, uuid)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_recovery_enqueue(uuid, text)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_recovery_dispatch_claim()",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    },
+    {
+      "signature": "auth_v5_recovery_dispatch_finish(uuid, uuid, boolean)",
+      "exists": true,
+      "backendExecute": true,
+      "anonymousExecute": false,
+      "authenticatedExecute": false
+    }
+  ],
+  "selectedRoutineGrants": [
+    {
+      "name": "auth_v5_account_candidate",
+      "types": "uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_accounts",
+      "types": "uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_before_user_created",
+      "types": "jsonb",
+      "definer": false,
+      "backend": false,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": true
+    },
+    {
+      "name": "auth_v5_bridge_allowed",
+      "types": "uuid, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_bridge_permit",
+      "types": "uuid, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_contact_mutate",
+      "types": "uuid, text, text, uuid, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_flow_claim",
+      "types": "uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_flow_create",
+      "types": "uuid, text, text, text, text, uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_flow_read",
+      "types": "uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_flow_store",
+      "types": "uuid, text, uuid, text, text, uuid, boolean",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_grant_eligible",
+      "types": "uuid, boolean",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_grant_link",
+      "types": "uuid, text, uuid, text, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_grant_unlink",
+      "types": "uuid, text, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_identity_facts",
+      "types": "uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_identity_lease",
+      "types": "uuid, uuid, boolean",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_methods",
+      "types": "uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_oauth_candidates",
+      "types": "uuid, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_password_candidates",
+      "types": "text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_password_change",
+      "types": "uuid, uuid, bigint, text, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_password_reset",
+      "types": "uuid, uuid, bigint, text, uuid, text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_primary_consent",
+      "types": "uuid, uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_primary_consent_valid",
+      "types": "uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_provision",
+      "types": "uuid, text, text, uuid, text, uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_recovery_dispatch_claim",
+      "types": "",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_recovery_dispatch_finish",
+      "types": "uuid, uuid, boolean",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_recovery_enqueue",
+      "types": "uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_recovery_target",
+      "types": "text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_identity",
+      "types": "uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_lookup",
+      "types": "uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_open",
+      "types": "uuid, uuid, bigint, bigint, uuid, uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_password",
+      "types": "uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_refresh",
+      "types": "uuid, uuid, text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_revoke",
+      "types": "uuid, uuid, boolean, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_session_switch",
+      "types": "uuid, uuid, uuid, bigint, bigint, uuid, uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_sms_hook_claim",
+      "types": "text, text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_sms_hook_finish",
+      "types": "text, uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_switch_candidate",
+      "types": "uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_switch_receipt",
+      "types": "uuid, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "auth_v5_switch_receipt_store",
+      "types": "uuid, uuid, text, uuid, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_admin_topups",
+      "types": "uuid, integer, integer, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_assert_owner",
+      "types": "uuid, boolean",
+      "definer": true,
+      "backend": false,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_event",
+      "types": "bigint, text, text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_link",
+      "types": "uuid, uuid, bigint, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_list",
+      "types": "uuid, integer, integer, text, text, timestamp with time zone, timestamp with time zone",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_observe",
+      "types": "uuid, uuid, bigint, text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_pending",
+      "types": "integer",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_post",
+      "types": "uuid, text, text, bigint, text, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_prepare",
+      "types": "uuid, uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_read",
+      "types": "uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_result",
+      "types": "uuid",
+      "definer": false,
+      "backend": false,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "payos_topup_retry_owned",
+      "types": "uuid, uuid",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    },
+    {
+      "name": "super_admin_create_registered",
+      "types": "uuid, uuid, text, text",
+      "definer": true,
+      "backend": true,
+      "anon": false,
+      "authenticated": false,
+      "auth_admin": false
+    }
+  ],
+  "relationsAndFunctionChecks": {
+    "tables": [
+      {
+        "rls": true,
+        "table": "account_auth_state",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "account_switch_receipts",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "auth_flows",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "auth_identity_leases",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "auth_primary_consents",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "auth_recovery_outbox",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "auth_sms_hook_receipts",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "payos_receipts",
+        "forced": true,
+        "backend_direct": false
+      },
+      {
+        "rls": true,
+        "table": "payos_topups",
+        "forced": true,
+        "backend_direct": false
+      }
+    ],
+    "auth_triggers": [
+      {
+        "enabled": "O",
+        "trigger": "auth_v5_identity_insert"
+      },
+      {
+        "enabled": "O",
+        "trigger": "auth_v5_primary_mirror"
+      },
+      {
+        "enabled": "O",
+        "trigger": "auth_v5_primary_update"
+      }
+    ],
+    "auth_behavior": {
+      "auth_v5_provision": {
+        "uses_account_credential": true,
+        "uses_password_candidate": false,
+        "scopes_password_write_to_account": false,
+        "requires_credential_proof_parameter": true
+      },
+      "auth_v5_grant_unlink": {
+        "uses_account_credential": true,
+        "uses_password_candidate": false,
+        "scopes_password_write_to_account": false,
+        "requires_credential_proof_parameter": false
+      },
+      "auth_v5_password_reset": {
+        "uses_account_credential": true,
+        "uses_password_candidate": true,
+        "scopes_password_write_to_account": true,
+        "requires_credential_proof_parameter": false
+      },
+      "auth_v5_recovery_target": {
+        "uses_account_credential": false,
+        "uses_password_candidate": true,
+        "scopes_password_write_to_account": false,
+        "requires_credential_proof_parameter": false
+      }
+    },
+    "payos": {
+      "uses_skip_locked": true,
+      "has_late_receipt_guard": true
+    },
+    "ekyc_allowance_times": [
+      "2026-10-27 02:02:41.587958+00",
+      "2026-10-27 07:02:41.587958+00"
+    ]
+  },
+  "passwordAndMigrationChecks": {
+    "password": {
+      "pk_scoped_to_account": true,
+      "change_updates_only_account": true
+    },
+    "migration_rows": [
+      {
+        "version": "20261026044048",
+        "statements": 1
+      },
+      {
+        "version": "20261026054619",
+        "statements": 1
+      },
+      {
+        "version": "20261026120635",
+        "statements": 1
+      },
+      {
+        "version": "20261026161339",
+        "statements": 1
+      },
+      {
+        "version": "20261026161848",
+        "statements": 1
+      },
+      {
+        "version": "20261026162735",
+        "statements": 1
+      },
+      {
+        "version": "20261026171104",
+        "statements": 1
+      },
+      {
+        "version": "20261027020241",
+        "statements": 1
+      }
+    ],
+    "ekyc_allowance_expired": true
+  },
+  "ekycMigrationSourceCheck": {
+    "expectedWindowStartMatches": 0,
+    "expectedWindowEndMatches": 0,
+    "previousWindowEndMatches": 3
+  }
+}

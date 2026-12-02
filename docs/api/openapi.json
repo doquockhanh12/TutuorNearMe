@@ -43389,6 +43389,922 @@
         "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
       }
     },
+    "/api/tutor/rewards": {
+      "get": {
+        "operationId": "TutorRewardsController_status",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "TutorRewards"
+        ],
+        "x-roles": [
+          "tutor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
+    "/api/tutor/rewards/cycles/{cycleId}": {
+      "get": {
+        "operationId": "TutorRewardsController_cycle",
+        "parameters": [
+          {
+            "name": "cycleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsCycle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "TutorRewards"
+        ],
+        "x-roles": [
+          "tutor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
+    "/api/admin/tutor-rewards": {
+      "get": {
+        "operationId": "AdminTutorRewardsController_queue",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsQueue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminTutorRewards"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
+    "/api/admin/tutor-rewards/tutors/{tutorId}": {
+      "get": {
+        "operationId": "AdminTutorRewardsController_status",
+        "parameters": [
+          {
+            "name": "tutorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminTutorRewards"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
+    "/api/admin/tutor-rewards/tutors/{tutorId}/courses/{courseId}/decisions": {
+      "post": {
+        "operationId": "AdminTutorRewardsController_decide",
+        "parameters": [
+          {
+            "name": "tutorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Context",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exact current account context returned by Auth V5. Stale contexts are rejected with 409."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "hold",
+                      "cleared",
+                      "ineligible"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 250
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "state",
+                  "reason",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorRewardsDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminTutorRewards"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookieAuth": [],
+            "csrfToken": []
+          }
+        ],
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
+      }
+    },
     "/api/super-admin/settings": {
       "get": {
         "operationId": "SuperAdminController_settings",
@@ -58267,6 +59183,16 @@
                 "nullable": true
               },
               "totalQualifiedWeeks": {
+                "type": "integer"
+              },
+              "teachingWeeks": {
+                "type": "integer"
+              },
+              "projectedTotalQualifiedWeeks": {
+                "type": "integer",
+                "nullable": true
+              },
+              "projectedTeachingWeeks": {
                 "type": "integer",
                 "nullable": true
               },
@@ -58325,6 +59251,9 @@
                     "reason": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "official": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -58334,7 +59263,8 @@
                     "requestIds",
                     "evaluationIds",
                     "status",
-                    "reason"
+                    "reason",
+                    "official"
                   ],
                   "additionalProperties": false
                 }
@@ -58382,6 +59312,9 @@
                     "occurredAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "periodSnapshot": {
+                      "type": "object"
                     }
                   },
                   "required": [
@@ -58391,106 +59324,11 @@
                     "rankCode",
                     "qualifyingWeeks",
                     "sourceEvaluationId",
-                    "occurredAt"
+                    "occurredAt",
+                    "periodSnapshot"
                   ],
                   "additionalProperties": false
                 }
-              },
-              "annualReward": {
-                "type": "object",
-                "properties": {
-                  "teachingWeeksRequired": {
-                    "type": "integer",
-                    "enum": [
-                      48
-                    ]
-                  },
-                  "qualifiedTeachingWeeks": {
-                    "type": "integer",
-                    "nullable": true
-                  },
-                  "completedTeachingWeeks": {
-                    "type": "integer",
-                    "nullable": true
-                  },
-                  "rateBps": {
-                    "type": "integer",
-                    "enum": [
-                      2000
-                    ]
-                  },
-                  "rankAwardedAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "nullable": true
-                  },
-                  "nextReviewAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "nullable": true
-                  },
-                  "requiredRankCode": {
-                    "type": "string",
-                    "enum": [
-                      "tutor_of_the_year"
-                    ]
-                  },
-                  "eligible": {
-                    "type": "boolean",
-                    "enum": [
-                      false
-                    ]
-                  },
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "blocked"
-                    ]
-                  },
-                  "payoutCreated": {
-                    "type": "boolean",
-                    "enum": [
-                      false
-                    ]
-                  },
-                  "cycleTeachingWeeks": {
-                    "type": "integer",
-                    "nullable": true,
-                    "enum": [
-                      null
-                    ]
-                  },
-                  "lastPaidReceiptAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "nullable": true,
-                    "enum": [
-                      null
-                    ]
-                  },
-                  "unresolvedPolicies": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "teachingWeeksRequired",
-                  "qualifiedTeachingWeeks",
-                  "completedTeachingWeeks",
-                  "rateBps",
-                  "rankAwardedAt",
-                  "nextReviewAt",
-                  "requiredRankCode",
-                  "eligible",
-                  "status",
-                  "payoutCreated",
-                  "cycleTeachingWeeks",
-                  "lastPaidReceiptAt",
-                  "unresolvedPolicies"
-                ],
-                "additionalProperties": false
               }
             },
             "required": [
@@ -58501,12 +59339,14 @@
               "projectedRankCode",
               "projectedQualifyingWeeks",
               "totalQualifiedWeeks",
+              "teachingWeeks",
+              "projectedTotalQualifiedWeeks",
+              "projectedTeachingWeeks",
               "reconciliationRequired",
               "policyTimezone",
               "unresolvedPolicies",
               "periods",
-              "history",
-              "annualReward"
+              "history"
             ],
             "additionalProperties": false
           },
@@ -58549,6 +59389,44 @@
           "dedicatedBadge": {
             "type": "boolean"
           },
+          "badgeAssessment": {
+            "type": "object",
+            "properties": {
+              "orderly": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "no_data",
+                  "pending"
+                ]
+              },
+              "friendly": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "no_data",
+                  "pending"
+                ]
+              },
+              "dedicated": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "no_data",
+                  "pending"
+                ]
+              }
+            },
+            "required": [
+              "orderly",
+              "friendly",
+              "dedicated"
+            ],
+            "additionalProperties": false
+          },
           "finalLateWarning": {
             "type": "boolean"
           },
@@ -58563,16 +59441,14 @@
             "enum": [
               "pending_financial_closeout",
               "pending_class_maturity",
+              "pending_evidence_review",
               "ready_for_admin",
               "finalized"
             ]
           },
           "rankEligible": {
             "type": "boolean",
-            "nullable": true,
-            "enum": [
-              null
-            ]
+            "nullable": true
           },
           "newClassAllowed": {
             "type": "boolean"
@@ -58654,58 +59530,6 @@
             ],
             "additionalProperties": false
           },
-          "annualRewardPolicy": {
-            "type": "object",
-            "properties": {
-              "incomePeriod": {
-                "type": "string",
-                "enum": [
-                  "qualified_48_teaching_weeks"
-                ]
-              },
-              "qualifyingWeeks": {
-                "type": "integer",
-                "enum": [
-                  48
-                ]
-              },
-              "wholeCoursesOnly": {
-                "type": "boolean",
-                "enum": [
-                  true
-                ]
-              },
-              "rateBps": {
-                "type": "integer",
-                "enum": [
-                  2000
-                ]
-              },
-              "reviewMonthDays": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "01-01",
-                    "03-01",
-                    "06-01",
-                    "09-01"
-                  ]
-                },
-                "minItems": 4,
-                "maxItems": 4,
-                "uniqueItems": true
-              }
-            },
-            "required": [
-              "incomePeriod",
-              "qualifyingWeeks",
-              "wholeCoursesOnly",
-              "rateBps",
-              "reviewMonthDays"
-            ],
-            "additionalProperties": false
-          },
           "noShowPenaltyDenominator": {
             "type": "string",
             "enum": [
@@ -58727,11 +59551,7 @@
           "unresolvedPolicies": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "penalty_posting_and_fractional_minor_units",
-                "reward_funding_and_cycle_receipt"
-              ]
+              "type": "string"
             }
           }
         },
@@ -58753,6 +59573,7 @@
           "friendlyBadge",
           "orderlyBadge",
           "dedicatedBadge",
+          "badgeAssessment",
           "finalLateWarning",
           "verifiedNoShowLessons",
           "evaluationComplete",
@@ -58766,7 +59587,6 @@
           "noShowPenaltyBeneficiaryUserId",
           "noShowPenaltyExactAmountMinor",
           "rankPolicy",
-          "annualRewardPolicy",
           "noShowPenaltyDenominator",
           "penaltyPosted",
           "accountRestrictionDeferred",
@@ -64369,6 +65189,879 @@
           "feedback",
           "gradedAt",
           "revision"
+        ],
+        "additionalProperties": false
+      },
+      "TutorRewardsStatus": {
+        "type": "object",
+        "properties": {
+          "tutorAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pool": {
+            "type": "object",
+            "properties": {
+              "totalQualifiedWeeks": {
+                "type": "integer"
+              },
+              "legacyQualifiedWeeksAwaitingEvidence": {
+                "type": "integer"
+              },
+              "legacyEntitlementReconciliationRequired": {
+                "type": "boolean"
+              },
+              "reconciliationRequired": {
+                "type": "boolean"
+              },
+              "eligibleQualifiedWeeks": {
+                "type": "integer"
+              },
+              "reservedQualifiedWeeks": {
+                "type": "integer"
+              },
+              "consumedQualifiedWeeks": {
+                "type": "integer"
+              },
+              "availableQualifiedWeeks": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalQualifiedWeeks",
+              "legacyQualifiedWeeksAwaitingEvidence",
+              "legacyEntitlementReconciliationRequired",
+              "reconciliationRequired",
+              "eligibleQualifiedWeeks",
+              "reservedQualifiedWeeks",
+              "consumedQualifiedWeeks",
+              "availableQualifiedWeeks"
+            ],
+            "additionalProperties": false
+          },
+          "cycle": {
+            "type": "object",
+            "properties": {
+              "cycleId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "policyVersion": {
+                "type": "string"
+              },
+              "legalPolicyVersion": {
+                "type": "string"
+              },
+              "qualifiedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "nextReviewAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "waiting_for_review",
+                  "awaiting_settlement",
+                  "held",
+                  "reconciliation_required",
+                  "payout_unknown",
+                  "completed",
+                  "revoked"
+                ]
+              },
+              "statusReason": {
+                "type": "string",
+                "nullable": true
+              },
+              "closedAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "sandbox": {
+                "type": "boolean"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "feeHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "VND"
+                    ]
+                  },
+                  "rateBps": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "drawGroup": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "high",
+                      "zero_fee"
+                    ]
+                  },
+                  "rewardHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount"
+                  },
+                  "donationHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount"
+                  },
+                  "retainedHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount"
+                  },
+                  "recordedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "feeHundredths",
+                  "currency",
+                  "rateBps",
+                  "drawGroup",
+                  "rewardHundredths",
+                  "donationHundredths",
+                  "retainedHundredths",
+                  "recordedAt"
+                ],
+                "additionalProperties": false
+              },
+              "reconciliation": {
+                "type": "object",
+                "properties": {
+                  "resolution": {
+                    "type": "string",
+                    "enum": [
+                      "sandbox_internal_credit",
+                      "zero_obligation",
+                      "revoked"
+                    ]
+                  },
+                  "resolvedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ledgerTransactionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "grossHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount",
+                    "nullable": true
+                  },
+                  "withholdingHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount",
+                    "nullable": true
+                  },
+                  "netHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "resolution",
+                  "resolvedAt",
+                  "ledgerTransactionId",
+                  "grossHundredths",
+                  "withholdingHundredths",
+                  "netHundredths"
+                ],
+                "additionalProperties": false
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "eventIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "periodIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "courseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "ledgerRefs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "ledgerTransactionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "platformFeeHundredths": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+$",
+                          "description": "Exact decimal string; never a floating-point amount"
+                        },
+                        "platformFeeEntryIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "sandbox": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "ledgerTransactionId",
+                        "platformFeeHundredths",
+                        "platformFeeEntryIds",
+                        "sandbox"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "priorCycleIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "drawOriginCycleId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "algorithm": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "procedureReference": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "maximumObligationHundredths": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+$",
+                    "description": "Exact decimal string; never a floating-point amount",
+                    "nullable": true
+                  },
+                  "rankEventKey": {
+                    "type": "string"
+                  },
+                  "decisionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "reservedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "eventIds",
+                  "periodIds",
+                  "courseIds",
+                  "ledgerRefs",
+                  "priorCycleIds",
+                  "drawOriginCycleId",
+                  "algorithm",
+                  "procedureReference",
+                  "maximumObligationHundredths",
+                  "rankEventKey",
+                  "decisionId",
+                  "reservedAt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "cycleId",
+              "policyVersion",
+              "legalPolicyVersion",
+              "qualifiedAt",
+              "nextReviewAt",
+              "status",
+              "statusReason",
+              "closedAt",
+              "sandbox"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "recentCycles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cycleId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "waiting_for_review",
+                    "awaiting_settlement",
+                    "held",
+                    "reconciliation_required",
+                    "payout_unknown",
+                    "completed",
+                    "revoked"
+                  ]
+                },
+                "qualifiedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "closedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "cycleId",
+                "status",
+                "qualifiedAt",
+                "closedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "policy": {
+            "type": "object",
+            "properties": {
+              "policyId": {
+                "type": "string"
+              },
+              "policyVersion": {
+                "type": "string"
+              },
+              "consumptionPoolId": {
+                "type": "string"
+              },
+              "programStatus": {
+                "type": "string",
+                "enum": [
+                  "unpublished"
+                ]
+              },
+              "sandboxEnabled": {
+                "type": "boolean"
+              },
+              "livePayoutEnabled": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "VND"
+                ]
+              },
+              "moneyScale": {
+                "type": "integer"
+              },
+              "requiredQualifiedWeeks": {
+                "type": "integer"
+              },
+              "firstCycleRank": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "elite",
+                  "inspiring",
+                  "tutor_of_the_year"
+                ]
+              },
+              "effectiveAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "feeBasis": {
+                "type": "string"
+              },
+              "wholeCoursesOnly": {
+                "type": "boolean"
+              },
+              "rewardCapVnd": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "donationReferenceBps": {
+                "type": "integer"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "reviewSchedule": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "distribution": {
+                "type": "object",
+                "properties": {
+                  "standardProbabilityBps": {
+                    "type": "integer"
+                  },
+                  "highProbabilityBps": {
+                    "type": "integer"
+                  },
+                  "minimumRateBps": {
+                    "type": "integer"
+                  },
+                  "splitRateBps": {
+                    "type": "integer"
+                  },
+                  "maximumRateBps": {
+                    "type": "integer"
+                  },
+                  "stepBps": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "standardProbabilityBps",
+                  "highProbabilityBps",
+                  "minimumRateBps",
+                  "splitRateBps",
+                  "maximumRateBps",
+                  "stepBps"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "policyId",
+              "policyVersion",
+              "consumptionPoolId",
+              "programStatus",
+              "sandboxEnabled",
+              "livePayoutEnabled",
+              "currency",
+              "moneyScale",
+              "requiredQualifiedWeeks",
+              "firstCycleRank",
+              "effectiveAt",
+              "feeBasis",
+              "wholeCoursesOnly",
+              "rewardCapVnd",
+              "donationReferenceBps",
+              "timezone",
+              "reviewSchedule",
+              "distribution"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "tutorAccountId",
+          "pool",
+          "cycle",
+          "recentCycles",
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "TutorRewardsCycle": {
+        "type": "object",
+        "properties": {
+          "cycleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersion": {
+            "type": "string"
+          },
+          "legalPolicyVersion": {
+            "type": "string"
+          },
+          "qualifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextReviewAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting_for_review",
+              "awaiting_settlement",
+              "held",
+              "reconciliation_required",
+              "payout_unknown",
+              "completed",
+              "revoked"
+            ]
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sandbox": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "feeHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "VND"
+                ]
+              },
+              "rateBps": {
+                "type": "integer",
+                "nullable": true
+              },
+              "drawGroup": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "high",
+                  "zero_fee"
+                ]
+              },
+              "rewardHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "donationHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "retainedHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount"
+              },
+              "recordedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "feeHundredths",
+              "currency",
+              "rateBps",
+              "drawGroup",
+              "rewardHundredths",
+              "donationHundredths",
+              "retainedHundredths",
+              "recordedAt"
+            ],
+            "additionalProperties": false
+          },
+          "reconciliation": {
+            "type": "object",
+            "properties": {
+              "resolution": {
+                "type": "string",
+                "enum": [
+                  "sandbox_internal_credit",
+                  "zero_obligation",
+                  "revoked"
+                ]
+              },
+              "resolvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "ledgerTransactionId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "grossHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount",
+                "nullable": true
+              },
+              "withholdingHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount",
+                "nullable": true
+              },
+              "netHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount",
+                "nullable": true
+              }
+            },
+            "required": [
+              "resolution",
+              "resolvedAt",
+              "ledgerTransactionId",
+              "grossHundredths",
+              "withholdingHundredths",
+              "netHundredths"
+            ],
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "eventIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "periodIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "courseIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "ledgerRefs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "ledgerTransactionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "platformFeeHundredths": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$",
+                      "description": "Exact decimal string; never a floating-point amount"
+                    },
+                    "platformFeeEntryIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "sandbox": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "ledgerTransactionId",
+                    "platformFeeHundredths",
+                    "platformFeeEntryIds",
+                    "sandbox"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "priorCycleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "drawOriginCycleId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "algorithm": {
+                "type": "string",
+                "nullable": true
+              },
+              "procedureReference": {
+                "type": "string",
+                "nullable": true
+              },
+              "maximumObligationHundredths": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$",
+                "description": "Exact decimal string; never a floating-point amount",
+                "nullable": true
+              },
+              "rankEventKey": {
+                "type": "string"
+              },
+              "decisionId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "reservedAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "required": [
+              "eventIds",
+              "periodIds",
+              "courseIds",
+              "ledgerRefs",
+              "priorCycleIds",
+              "drawOriginCycleId",
+              "algorithm",
+              "procedureReference",
+              "maximumObligationHundredths",
+              "rankEventKey",
+              "decisionId",
+              "reservedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "cycleId",
+          "policyVersion",
+          "legalPolicyVersion",
+          "qualifiedAt",
+          "nextReviewAt",
+          "status",
+          "statusReason",
+          "closedAt",
+          "sandbox"
+        ],
+        "additionalProperties": false
+      },
+      "TutorRewardsQueue": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cycleId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "tutorAccountId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "waiting_for_review",
+                "awaiting_settlement",
+                "held",
+                "reconciliation_required",
+                "payout_unknown",
+                "completed",
+                "revoked"
+              ]
+            },
+            "statusReason": {
+              "type": "string",
+              "nullable": true
+            },
+            "qualifiedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "nextReviewAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "cycleId",
+            "tutorAccountId",
+            "status",
+            "statusReason",
+            "qualifiedAt",
+            "nextReviewAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "TutorRewardsDecision": {
+        "type": "object",
+        "properties": {
+          "decisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "hold",
+              "cleared",
+              "ineligible"
+            ]
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "decisionId",
+          "state",
+          "decidedAt"
         ],
         "additionalProperties": false
       },

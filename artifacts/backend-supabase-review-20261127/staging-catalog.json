@@ -1,0 +1,444 @@
+{
+  "environment": "TutorNearMe-Staging",
+  "date": "2026-11-27",
+  "overview": {
+    "database_name": "postgres",
+    "postgres_version": "17.11",
+    "tables_by_schema": {
+      "auth": 27,
+      "public": 82,
+      "storage": 10
+    },
+    "roles": [
+      {
+        "role": "anon",
+        "login": false,
+        "superuser": false,
+        "bypass_rls": false
+      },
+      {
+        "role": "authenticated",
+        "login": false,
+        "superuser": false,
+        "bypass_rls": false
+      },
+      {
+        "role": "service_role",
+        "login": false,
+        "superuser": false,
+        "bypass_rls": true
+      },
+      {
+        "role": "tnm_backend",
+        "login": true,
+        "superuser": false,
+        "bypass_rls": false
+      }
+    ],
+    "buckets": [
+      {
+        "id": "identity-evidence-private",
+        "public": false,
+        "file_size_limit": null
+      },
+      {
+        "id": "lesson-evidence-private",
+        "public": false,
+        "file_size_limit": 5242880
+      },
+      {
+        "id": "tutor-credentials-private",
+        "public": false,
+        "file_size_limit": 10485760
+      },
+      {
+        "id": "tutor-videos-private",
+        "public": false,
+        "file_size_limit": 50000000
+      },
+      {
+        "id": "user-avatars-private",
+        "public": false,
+        "file_size_limit": 10485760
+      }
+    ],
+    "migration_history": {
+      "count": 82,
+      "latest": "20261112055342"
+    }
+  },
+  "controls": {
+    "public_tables": {
+      "rls_on": 82,
+      "tables": 82,
+      "rls_forced": 9,
+      "anon_direct_privs": 0,
+      "backend_direct_privs": 45,
+      "authenticated_direct_privs": 0
+    },
+    "policies": {
+      "public": 130,
+      "storage": 3
+    },
+    "realtime_publication": null,
+    "selected_functions": {
+      "public.auth02_session_lookup": [
+        {
+          "anon_execute": false,
+          "backend_execute": true,
+          "security_definer": true,
+          "authenticated_execute": false
+        }
+      ]
+    },
+    "auth_direct": [
+      {
+        "rel": "sessions",
+        "backend_select": false
+      },
+      {
+        "rel": "users",
+        "backend_select": false
+      }
+    ]
+  },
+  "migrationsAndStorage": {
+    "versions": [
+      "20261006043000",
+      "20261006043100",
+      "20261007085702",
+      "20261007141000",
+      "20261007180000",
+      "20261007181000",
+      "20261007182000",
+      "20261007183000",
+      "20261010101636",
+      "20261010102543",
+      "20261010163223",
+      "20261011055444",
+      "20261011061344",
+      "20261011062123",
+      "20261011062143",
+      "20261011063202",
+      "20261011115607",
+      "20261011150647",
+      "20261011150938",
+      "20261011154226",
+      "20261011164730",
+      "20261011220316",
+      "20261012161615",
+      "20261012222944",
+      "20261013170223",
+      "20261015104911",
+      "20261016184951",
+      "20261016204438",
+      "20261016205759",
+      "20261017125303",
+      "20261017130000",
+      "20261017130410",
+      "20261017152422",
+      "20261017153417",
+      "20261017154209",
+      "20261017154926",
+      "20261017155319",
+      "20261017162146",
+      "20261018081009",
+      "20261018144152",
+      "20261018222651",
+      "20261018222959",
+      "20261020174739",
+      "20261020174741",
+      "20261020174744",
+      "20261020175141",
+      "20261020213228",
+      "20261020214738",
+      "20261020224447",
+      "20261021120000",
+      "20261021163415",
+      "20261021213648",
+      "20261022032146",
+      "20261023170000",
+      "20261024233712",
+      "20261024234557",
+      "20261025120451",
+      "20261025191821",
+      "20261025193359",
+      "20261026044048",
+      "20261026054619",
+      "20261026120635",
+      "20261026161339",
+      "20261026161848",
+      "20261026162735",
+      "20261026171104",
+      "20261027020241",
+      "20261030174418",
+      "20261030222159",
+      "20261030222627",
+      "20261101155738",
+      "20261101155740",
+      "20261102041328",
+      "20261102124724",
+      "20261104035943",
+      "20261107121539",
+      "20261107121812",
+      "20261107122755",
+      "20261107123500",
+      "20261107123805",
+      "20261111105513",
+      "20261112055342"
+    ],
+    "selected_functions": [
+      {
+        "name": "auth02_session_admission",
+        "schema": "public",
+        "backend_execute": false
+      },
+      {
+        "name": "auth02_session_lookup",
+        "schema": "public",
+        "backend_execute": true
+      }
+    ],
+    "publications": [
+      "supabase_realtime"
+    ],
+    "storage_policies": [
+      {
+        "cmd": "ALL",
+        "name": "objects",
+        "roles": [
+          "anon",
+          "authenticated"
+        ],
+        "policy": "tutor_credential_browser_isolation"
+      },
+      {
+        "cmd": "ALL",
+        "name": "objects",
+        "roles": [
+          "anon",
+          "authenticated"
+        ],
+        "policy": "tutor_video_browser_isolation"
+      },
+      {
+        "cmd": "ALL",
+        "name": "objects",
+        "roles": [
+          "anon",
+          "authenticated"
+        ],
+        "policy": "user_avatar_browser_isolation"
+      }
+    ],
+    "public_table_names": [
+      "account_restrictions",
+      "account_warnings",
+      "app_session_bindings",
+      "app_session_generation",
+      "app_session_revoke_all_operations",
+      "app_session_user_barriers",
+      "appeal_evidence",
+      "appeal_responses",
+      "appeals",
+      "audit_logs",
+      "bank_accounts",
+      "class_applications",
+      "class_listing_prices",
+      "class_post_education_levels",
+      "class_post_schedule_slots",
+      "class_post_skill_levels",
+      "class_post_topics",
+      "class_posts",
+      "commercial_offers",
+      "confirmed_schedule_slots",
+      "conversation_participants",
+      "conversations",
+      "core_api_mutation_receipts",
+      "discipline_topics",
+      "disciplines",
+      "education_levels",
+      "escrow_allocations",
+      "escrows",
+      "financial_accounts",
+      "guardian_relationships",
+      "homework_submissions",
+      "identity_verification_evidence_receipts",
+      "identity_verification_sessions",
+      "identity_verification_start_operations",
+      "issue_evidence",
+      "issues",
+      "learner_dependents",
+      "learner_profiles",
+      "ledger_entries",
+      "ledger_transactions",
+      "lesson_cancellations",
+      "lesson_learning_records",
+      "lesson_materials",
+      "lesson_reschedules",
+      "lesson_reviews",
+      "lessons",
+      "messages",
+      "notifications",
+      "offer_session_slots",
+      "payment_intents",
+      "payment_provider_events",
+      "payout_requests",
+      "platform_settings",
+      "policy_versions",
+      "request_formats",
+      "request_levels",
+      "request_schedule_slots",
+      "request_skill_levels",
+      "request_subjects",
+      "request_topics",
+      "safety_events",
+      "safety_share_links",
+      "saved_tutors",
+      "skill_levels",
+      "subjects",
+      "tutor_availability_slots",
+      "tutor_formats",
+      "tutor_levels",
+      "tutor_offering_education_levels",
+      "tutor_offering_formats",
+      "tutor_offering_skill_levels",
+      "tutor_offering_topics",
+      "tutor_offerings",
+      "tutor_profiles",
+      "tutor_subjects",
+      "tutor_verification_documents",
+      "tutoring_requests",
+      "user_addresses",
+      "user_identity_correction_requests",
+      "user_identity_documents",
+      "user_identity_fingerprints",
+      "users"
+    ]
+  },
+  "privateSchema": {
+    "schemas": {
+      "public": {
+        "tables": 82,
+        "schema_use_anon": true,
+        "schema_use_backend": true,
+        "schema_use_authenticated": true
+      },
+      "tnm_private": {
+        "tables": 72,
+        "schema_use_anon": false,
+        "schema_use_backend": true,
+        "schema_use_authenticated": false
+      }
+    },
+    "functions": [
+      {
+        "name": "auth02_session_lookup",
+        "schema": "public",
+        "definer": true,
+        "anon_execute": false,
+        "backend_execute": true,
+        "authenticated_execute": false
+      },
+      {
+        "name": "tutor_credential_cleanup_claim",
+        "schema": "tnm_private",
+        "definer": true,
+        "anon_execute": false,
+        "backend_execute": true,
+        "authenticated_execute": false
+      },
+      {
+        "name": "tutor_credential_cleanup_claim",
+        "schema": "tnm_private",
+        "definer": true,
+        "anon_execute": false,
+        "backend_execute": true,
+        "authenticated_execute": false
+      },
+      {
+        "name": "tutor_credential_cleanup_complete",
+        "schema": "tnm_private",
+        "definer": true,
+        "anon_execute": false,
+        "backend_execute": true,
+        "authenticated_execute": false
+      }
+    ],
+    "private_table_names": [
+      "account_auth_operations",
+      "account_auth_state",
+      "account_login_grants",
+      "account_refresh_receipts",
+      "account_secondary_contacts",
+      "account_session_contexts",
+      "account_switch_receipts",
+      "api_rate_limit_buckets",
+      "auth_flows",
+      "auth_identity_leases",
+      "auth_primary_changes",
+      "auth_primary_consents",
+      "auth_provision_receipts",
+      "auth_recovery_outbox",
+      "auth_sms_hook_receipts",
+      "class_post_schedule_proposals",
+      "class_teaching_closeouts",
+      "ekyc_cases",
+      "ekyc_decisions",
+      "ekyc_evidence_seen",
+      "ekyc_nfc_captures",
+      "ekyc_operations",
+      "ekyc_policy",
+      "ekyc_review_assignments",
+      "ekyc_review_evidence",
+      "identity_regula_transactions",
+      "lesson_attendance_appeals",
+      "lesson_attendance_captures",
+      "lesson_attendance_decisions",
+      "lesson_attendance_events",
+      "lesson_attendance_gps_attempts",
+      "lesson_completion_assessments",
+      "lesson_completion_evidence",
+      "lesson_completions",
+      "lesson_dispute_decisions",
+      "lesson_dispute_evidence",
+      "lesson_disputes",
+      "lesson_evidence",
+      "lesson_no_show_appeals",
+      "lesson_no_show_decisions",
+      "lesson_no_show_evidence",
+      "offering_schedule_proposals",
+      "payos_receipts",
+      "payos_topups",
+      "payout_earning_allocations",
+      "request_tuition_allocations",
+      "request_tuition_reservations",
+      "saved_offerings",
+      "scheduling_batches",
+      "scheduling_candidates",
+      "tutor_annual_reward_entitlements",
+      "tutor_class_evaluations",
+      "tutor_class_warnings",
+      "tutor_credential_deletions",
+      "tutor_credential_operations",
+      "tutor_credential_removals",
+      "tutor_credential_uploads",
+      "tutor_earning_lots",
+      "tutor_media_audit",
+      "tutor_media_operations",
+      "tutor_media_reviews",
+      "tutor_rank_history",
+      "tutor_video_processing_jobs",
+      "tutor_video_processing_orphans",
+      "tutor_videos",
+      "user_avatar_operations",
+      "user_avatar_slots",
+      "user_avatar_uploads",
+      "wallet_sandbox_config",
+      "wallet_sandbox_events",
+      "wallet_sandbox_operations",
+      "wallet_sandbox_users"
+    ],
+    "private_realtime_tables": 0
+  }
+}

@@ -1,0 +1,165 @@
+name: Security Module ClamAV references
+
+# Isolated verification branch plus manual dispatch once registered.
+on:
+  push:
+    branches: [codex/security-v1-ci]
+    paths:
+      - '.github/workflows/security-module.yml'
+      - 'apps/api/**'
+      - 'supabase/migrations/**'
+      - 'tools/clamav/**'
+  workflow_dispatch:
+    inputs:
+      profiles:
+        description: ClamAV profiles to verify on isolated runners
+        type: choice
+        required: true
+        default: LITE_REAL
+        options: [LITE_REAL, FULL, both]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-module-clamav-reference
+  cancel-in-progress: false
+
+jobs:
+  backend-tests:
+    name: Backend T1–T3 automated checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/api
+            supabase/migrations
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Install pinned Backend dependencies and generate Prisma client
+        timeout-minutes: 8
+        env:
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/prisma generate --config prisma7.config.ts
+      - name: T1 TypeScript build and scoped lint
+        id: t1
+        run: |
+          npm run build
+          ./node_modules/.bin/oxlint --type-aware src/security
+      - name: T2 file-policy and boundary regressions
+        id: t2
+        run: |
+          npm test -- --maxWorkers 1 src/security/policy src/lessons/lesson-materials.spec.ts \
+            src/lessons/homework-submission-lifecycle.migration.spec.ts test/private-files.http.spec.ts
+      - name: T3 scanner, cache and admission regressions with test doubles
+        id: t3
+        run: npm test -- --maxWorkers 1 src/security --exclude 'src/security/policy/**'
+      - name: Record Backend test scope
+        if: always()
+        env:
+          T1: ${{ steps.t1.outcome }}
+          T2: ${{ steps.t2.outcome }}
+          T3: ${{ steps.t3.outcome }}
+        run: |
+          {
+            printf '## Backend checks\n\n'
+            printf -- '- T1 build and lint: **%s**\n' "${T1:-skipped}"
+            printf -- '- T2 file-policy and boundary tests: **%s**\n' "${T2:-skipped}"
+            printf -- '- T3 automated tests with test doubles: **%s**\n' "${T3:-skipped}"
+            printf -- '- Git commit `%s`\n' "$GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+  scanner:
+    name: ${{ matrix.profile }} scanner reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.profile == 'LITE_REAL' && 30 || 17 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        profile: ${{ fromJSON((github.event_name == 'push' || inputs.profiles == 'both') && '["LITE_REAL","FULL"]' || format('["{0}"]', inputs.profiles)) }}
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/clamav
+            apps/api
+      - name: Verify real ClamAV and scan benign fixtures
+        id: smoke
+        timeout-minutes: 15
+        env:
+          CLAMAV_REFERENCE_PROFILE: ${{ matrix.profile }}
+        run: bash tools/clamav/ci-real.sh "$CLAMAV_REFERENCE_PROFILE"
+      - name: T3 standalone custom-signature fixtures
+        id: test_signatures
+        if: matrix.profile == 'LITE_REAL'
+        timeout-minutes: 2
+        run: bash tools/clamav/ci-real.sh TEST_SIGNATURES
+      - name: Set up pinned Node.js for the real HTTP fixture
+        id: t4_node
+        if: ${{ !cancelled() && matrix.profile == 'LITE_REAL' && steps.smoke.outcome == 'success' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Prepare exact Backend dependencies for the real HTTP fixture
+        id: t4_dependencies
+        if: ${{ !cancelled() && steps.t4_node.outcome == 'success' }}
+        timeout-minutes: 8
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/fixture
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/prisma generate --config prisma7.config.ts
+      - name: T4 real HTTP fixture with attested Lite ClamAV
+        id: t4_http
+        if: ${{ !cancelled() && steps.t4_dependencies.outcome == 'success' }}
+        timeout-minutes: 4
+        working-directory: apps/api
+        run: |
+          gate="$GITHUB_WORKSPACE/tools/clamav/gate0.sh"
+          base=/var/lib/tnm-clamav-gate0
+          evidence="$RUNNER_TEMP/security-v1-real-http.json"
+          trap 'sudo bash "$gate" stop' EXIT
+          sudo install -m 0644 "$base/ci-db.sha256" "$base/db.sha256"
+          sudo install -m 0644 "$base/ci-checked.epoch" "$base/checked.epoch"
+          sudo env SECURITY_CLAMD_REAL=1 bash "$gate" backend-run "$(id -un)" "$(id -gn)" "$(command -v node)" \
+            "$PWD/node_modules/vitest/vitest.mjs" run --pool threads --maxWorkers 1 \
+            --reporter=default --reporter=json --outputFile.json="$evidence" test/security-v1-real-scan.spec.ts
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1])); if(!r.numPassedTests || r.numFailedTests || r.numPendingTests) process.exit(1)' "$evidence"
+      - name: Record scope and execution evidence
+        if: always()
+        env:
+          CLAMAV_REFERENCE_PROFILE: ${{ matrix.profile }}
+          SCANNER_OUTCOME: ${{ steps.smoke.outcome }}
+          TEST_SIGNATURES_OUTCOME: ${{ steps.test_signatures.outcome }}
+          T4_HTTP_OUTCOME: ${{ steps.t4_http.outcome }}
+        run: |
+          case "$SCANNER_OUTCOME" in
+            success) scanner_status=PASS ;;
+            failure) scanner_status=FAIL_OR_BLOCKED ;;
+            *) scanner_status=SKIP ;;
+          esac
+          {
+            printf '## ClamAV %s reference\n\n' "$CLAMAV_REFERENCE_PROFILE"
+            printf -- '- Real scanner smoke **%s**\n' "$scanner_status"
+            printf -- '- T3 standalone custom-signature fixture: **%s**\n' "${TEST_SIGNATURES_OUTCOME:-skipped}"
+            printf -- '- T4 Lite HTTP fixture with real scanner and DB/Storage doubles: **%s**\n' "${T4_HTTP_OUTCOME:-skipped}"
+            printf -- '- T4 private Staging storage/provider and T5 production-equivalent Staging: **SKIP**\n'
+            printf -- '- Required release checks **SKIP** (follow-up after runner allowance and required checks are verified)\n'
+            printf -- '- Git commit `%s`\n' "$GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"

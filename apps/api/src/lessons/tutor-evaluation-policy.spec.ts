@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTutorRank, teachingCycleTutorReward, nextAnnualRewardReviewDate, verifiedNoShowPenalty, type TutorRankState, type TutorCoursePeriod, type TutorTier } from './tutor-evaluation-policy.js';
+import { advanceTutorRank, verifiedNoShowPenalty, type TutorRankState, type TutorCoursePeriod, type TutorTier } from './tutor-evaluation-policy.js';
 
 const initial = (tier: TutorTier = 0, progress = 0): TutorRankState => ({
   tier, qualifiedWeeksSinceTierChange: progress, evaluatedPeriods: [], evaluatedCourseIds: [],
@@ -81,19 +81,6 @@ describe('Approved four-week course rank policy and exact unposted money', () =>
     expect(periods(state, 4, 'return-inspiring').tier).toBe(2);
     expect(advanceTutorRank(initial(), period('no-tier', false)).state.tier).toBe(0);
   });
-  it.each([
-    ['2026-01-01', '2026-01-01'], ['2026-01-02', '2026-03-01'],
-    ['2026-03-01', '2026-03-01'], ['2026-03-02', '2026-06-01'],
-    ['2026-06-02', '2026-09-01'], ['2026-09-02', '2027-01-01'],
-    ['2026-12-31', '2027-01-01'], ['2028-02-29', '2028-03-01'],
-  ])('schedules qualification on %s at the next approved review %s', (qualifiedOn, expected) => {
-    expect(nextAnnualRewardReviewDate(qualifiedOn)).toBe(expected);
-  });
-  it('rejects invalid calendar dates instead of normalizing them', () => {
-    for (const date of ['2026-02-29', '2026-04-31', '2026-13-01', '2026-1-1', '2026-01-01T12:00Z', '1999-01-01']) {
-      expect(() => nextAnnualRewardReviewDate(date)).toThrow();
-    }
-  });
   it('quotes exact penalties to the course Learner as 10% then another 40%, never 60%', () => {
     expect(verifiedNoShowPenalty('1000000', 2)).toMatchObject({ totalRateBps: 0, incrementalRateBps: 0, totalExactAmountMinor: '0' });
     expect(verifiedNoShowPenalty('1000000', 3)).toMatchObject({ totalRateBps: 1000, incrementalRateBps: 1000, totalExactAmountMinor: '100000', beneficiary: 'course_learner' });
@@ -102,10 +89,9 @@ describe('Approved four-week course rank policy and exact unposted money', () =>
     expect(verifiedNoShowPenalty('1000000', 6).incrementalRateBps).toBe(0);
   });
   it('keeps fractional money exact beyond safe integers without rounding or pretending it was paid', () => {
-    expect(teachingCycleTutorReward('90071992547409931')).toEqual({ numeratorMinor: '1801439850948198620', denominator: '100', rateBps: 2000, payable: false });
     expect(verifiedNoShowPenalty('1', 3)).toMatchObject({ totalNumeratorMinor: '1000', totalExactAmountMinor: null, incrementalExactAmountMinor: null, denominator: '10000', payable: false });
     expect(verifiedNoShowPenalty('90071992547409930', 3).totalExactAmountMinor).toBe('9007199254740993');
-    for (const value of ['-1', '01', '1.5', '1e5']) expect(() => teachingCycleTutorReward(value)).toThrow();
+    for (const value of ['-1', '01', '1.5', '1e5']) expect(() => verifiedNoShowPenalty(value, 3)).toThrow();
   });
   it('reconciles target penalty against prior postings after skipped thresholds or changed teaching income', () => {
     expect(verifiedNoShowPenalty('1000000', 4, '0')).toMatchObject({ outstandingExactAmountMinor: '100000', reconciliationRequired: false });

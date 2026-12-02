@@ -62,21 +62,6 @@ function money(value: string) {
   return BigInt(value);
 }
 
-// Dates are server business-calendar dates; income cutoff and funding are deliberately not inferred here.
-export function nextAnnualRewardReviewDate(qualifiedOn: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(qualifiedOn)) throw new RangeError('Calendar date required');
-  const date = new Date(`${qualifiedOn}T00:00:00Z`);
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== qualifiedOn) throw new RangeError('Invalid calendar date');
-  const year = date.getUTCFullYear();
-  if (year < 2000 || year > 2199) throw new RangeError('Unsupported reward year');
-  return ['01-01', '03-01', '06-01', '09-01'].map(day => `${year}-${day}`).find(day => day >= qualifiedOn) ?? `${year + 1}-01-01`;
-}
-
-// Fractional minor units remain exact and unposted; neither rounding nor a funding source is implied.
-export function teachingCycleTutorReward(eligibleIncomeMinor: string) {
-  return { numeratorMinor: (money(eligibleIncomeMinor) * 20n).toString(), denominator: '100', rateBps: 2000, payable: false };
-}
-
 export function verifiedNoShowPenalty(eligibleTutorIncomeMinor: string, verifiedCount: number, previouslyPostedMinor = '0') {
   if (!Number.isSafeInteger(verifiedCount) || verifiedCount < 0) throw new RangeError('Verified no-show count required');
   const income = money(eligibleTutorIncomeMinor);

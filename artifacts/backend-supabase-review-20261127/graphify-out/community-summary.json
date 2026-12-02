@@ -1,0 +1,3632 @@
+[
+  {
+    "community": 0,
+    "name": "Danh tính và phiên",
+    "nodes": 157,
+    "cohesion": 0.05316021558059775,
+    "sample": [
+      "auth.controller.ts",
+      "AuthController",
+      ".accounts()",
+      ".complete()",
+      ".constructor()",
+      ".contactsAdd()",
+      ".contactsRemove()",
+      ".createAccount()"
+    ],
+    "modules": [
+      [
+        "auth",
+        125
+      ],
+      [
+        "common",
+        32
+      ]
+    ]
+  },
+  {
+    "community": 1,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 151,
+    "cohesion": 0.024812362030905078,
+    "sample": [
+      "new.id",
+      "new.status",
+      "20261006043000_tutornearme_schema.sql",
+      "account_restrictions_active_idx",
+      "account_warnings_active_idx",
+      "appeal_evidence_appeal_idx",
+      "appeal_responses_actor_trg",
+      "appeal_responses_appeal_idx"
+    ],
+    "modules": [
+      [
+        "migrations",
+        142
+      ],
+      [
+        "common",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 2,
+    "name": "Danh tính và phiên",
+    "nodes": 109,
+    "cohesion": 0.0764525993883792,
+    "sample": [
+      "PasswordCandidate",
+      "AuthFlowService",
+      ".accounts()",
+      ".actor()",
+      ".bridge()",
+      ".call()",
+      ".candidate()",
+      ".cleanupProviderBridge()"
+    ],
+    "modules": [
+      [
+        "auth",
+        106
+      ],
+      [
+        "common",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 3,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 90,
+    "cohesion": 0.04244694132334582,
+    "sample": [
+      "slots",
+      "class_posts_area_idx",
+      "class_posts_discovery_idx",
+      "class_posts_learner_idx",
+      "education_levels_active_sort_idx",
+      "education_levels_parent_idx",
+      "public.class_posts",
+      "public.education_levels"
+    ],
+    "modules": [
+      [
+        "migrations",
+        82
+      ],
+      [
+        "common",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 4,
+    "name": "Gia sư và tài liệu",
+    "nodes": 86,
+    "cohesion": 0.057729138166894664,
+    "sample": [
+      "tutor-video.dto.ts",
+      "IsBoolean",
+      "IsIn",
+      "IsInt",
+      "IsOptional",
+      "IsString",
+      "IsUUID",
+      "Matches"
+    ],
+    "modules": [
+      [
+        "tutors",
+        59
+      ],
+      [
+        "common",
+        27
+      ]
+    ]
+  },
+  {
+    "community": 5,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 82,
+    "cohesion": 0.05660945498343872,
+    "sample": [
+      "ids",
+      "class_applications_one_active_per_tutor_uq",
+      "class_applications_post_status_idx",
+      "class_applications_tutor_status_idx",
+      "class_post_schedule_slots_post_idx",
+      "offer_session_slots_offer_idx",
+      "public.class_applications",
+      "public.class_post_schedule_slots"
+    ],
+    "modules": [
+      [
+        "migrations",
+        75
+      ],
+      [
+        "common",
+        7
+      ]
+    ]
+  },
+  {
+    "community": 6,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 81,
+    "cohesion": 0.047530864197530866,
+    "sample": [
+      "AdminModule",
+      "Module",
+      "app.controller.ts",
+      "AppController",
+      ".constructor()",
+      ".getHello()",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "common",
+        29
+      ],
+      [
+        "classes",
+        10
+      ],
+      [
+        "reviews",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 7,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 80,
+    "cohesion": 0.06867088607594937,
+    "sample": [
+      ".updateUserStatus()",
+      "appeals.service.ts",
+      "appealSelect",
+      "auth-scope.ts",
+      "assertScopedSession()",
+      "assertTransactionSession()",
+      "authRequestScope",
+      "invalid()"
+    ],
+    "modules": [
+      [
+        "common",
+        16
+      ],
+      [
+        "lessons",
+        11
+      ],
+      [
+        "tutors",
+        10
+      ]
+    ]
+  },
+  {
+    "community": 8,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 79,
+    "cohesion": 0.06458941901979877,
+    "sample": [
+      "proof",
+      "retention",
+      "SKIP",
+      "storage.objects",
+      "20261011150938_idv01_identity_sessions.sql",
+      "identity_one_open_session",
+      "identity_owner_history",
+      "public.identity_verification_evidence_receipts"
+    ],
+    "modules": [
+      [
+        "migrations",
+        66
+      ],
+      [
+        "common",
+        13
+      ]
+    ]
+  },
+  {
+    "community": 9,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 77,
+    "cohesion": 0.06664388243335612,
+    "sample": [
+      "a",
+      "derivative",
+      "ended",
+      "ordinal",
+      "public.lesson_learning_records",
+      "public.lessons",
+      "public.tutor_profiles",
+      "tnm_private.d07_guard_request_level()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        62
+      ],
+      [
+        "common",
+        15
+      ]
+    ]
+  },
+  {
+    "community": 10,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 77,
+    "cohesion": 0.05536568694463431,
+    "sample": [
+      "bank_accounts_one_default_uq",
+      "bank_accounts_user_idx",
+      "payment_intents_provider_reference_uq",
+      "payment_intents_user_status_idx",
+      "payout_requests_admin_queue_idx",
+      "payout_requests_tutor_status_idx",
+      "public.bank_accounts",
+      "public.payment_intents"
+    ],
+    "modules": [
+      [
+        "migrations",
+        69
+      ],
+      [
+        "common",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 11,
+    "name": "Danh tính và phiên",
+    "nodes": 68,
+    "cohesion": 0.05970149253731343,
+    "sample": [
+      "otp-delivery.config.ts",
+      "OTP_STAGING_PROJECT",
+      "OtpDeliveryConfig",
+      "OtpDeliveryMode",
+      "OtpProviderName",
+      "otpUnavailable()",
+      "readOtpDeliveryConfig()",
+      "otp-delivery.module.ts"
+    ],
+    "modules": [
+      [
+        "auth",
+        54
+      ],
+      [
+        "common",
+        14
+      ]
+    ]
+  },
+  {
+    "community": 12,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 66,
+    "cohesion": 0.07505827505827506,
+    "sample": [
+      "admin-records.controller.ts",
+      "admin-dashboard.controller.ts",
+      "appeals.controller.ts",
+      "appeal-evidence.dto.ts",
+      "appeal-response.dto.ts",
+      "create-appeal.dto.ts",
+      "logout-all.dto.ts",
+      "LogoutAllDto"
+    ],
+    "modules": [
+      [
+        "common",
+        19
+      ],
+      [
+        "classes",
+        13
+      ],
+      [
+        "auth",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 13,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 64,
+    "cohesion": 0.06994047619047619,
+    "sample": [
+      "creator_fee",
+      "learner_fee",
+      "listed_fee",
+      "pg_namespace",
+      "price",
+      "price, iso",
+      "20261011061344_class_listing_single_canonical_tuition_phase1.sql",
+      "class_listing_prices_immutable_trg"
+    ],
+    "modules": [
+      [
+        "migrations",
+        48
+      ],
+      [
+        "common",
+        16
+      ]
+    ]
+  },
+  {
+    "community": 14,
+    "name": "Buổi học và điểm danh",
+    "nodes": 61,
+    "cohesion": 0.07049180327868852,
+    "sample": [
+      "AttendanceCaptureService",
+      ".authorize()",
+      ".call()",
+      ".cleanup()",
+      ".constructor()",
+      ".getImage()",
+      ".gps()",
+      ".intent()"
+    ],
+    "modules": [
+      [
+        "lessons",
+        30
+      ],
+      [
+        "tutors",
+        25
+      ],
+      [
+        "common",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 15,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 57,
+    "cohesion": 0.05952380952380952,
+    "sample": [
+      "ledger_entries_guard_trg",
+      "ledger_transactions_guard_trg",
+      "public.guard_ledger_entry_mutation()",
+      "public.guard_ledger_transaction_posting()",
+      "public.ledger_entries",
+      "public.ledger_transactions",
+      "v_account_currency",
+      "v_status, v_tx_currency"
+    ],
+    "modules": [
+      [
+        "migrations",
+        49
+      ],
+      [
+        "common",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 16,
+    "name": "Quản trị và xét duyệt",
+    "nodes": 56,
+    "cohesion": 0.10064935064935066,
+    "sample": [
+      ".history()",
+      ".run()",
+      "admin-records.service.ts",
+      "AdminRecordsService",
+      ".appeals()",
+      ".classes()",
+      ".reviews()",
+      "Injectable"
+    ],
+    "modules": [
+      [
+        "admin",
+        20
+      ],
+      [
+        "lessons",
+        12
+      ],
+      [
+        "common",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 17,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 53,
+    "cohesion": 0.08055152394775036,
+    "sample": [
+      "actor",
+      "public.lesson_cancellations",
+      "v_role",
+      "public.enforce_admin_actor_columns()",
+      "public.validate_user_identity_document_v3()",
+      "20261017125303_wallet_staging_sandbox_v1.sql",
+      "v_available",
+      "v_counter"
+    ],
+    "modules": [
+      [
+        "migrations",
+        43
+      ],
+      [
+        "common",
+        10
+      ]
+    ]
+  },
+  {
+    "community": 18,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 51,
+    "cohesion": 0.05725490196078432,
+    "sample": [
+      "AppealsController",
+      ".constructor()",
+      ".create()",
+      ".detail()",
+      ".eligibleIssues()",
+      ".list()",
+      ".respond()",
+      "Body"
+    ],
+    "modules": [
+      [
+        "common",
+        32
+      ],
+      [
+        "appeals",
+        19
+      ]
+    ]
+  },
+  {
+    "community": 19,
+    "name": "Danh tính và phiên",
+    "nodes": 51,
+    "cohesion": 0.09803921568627451,
+    "sample": [
+      "account-password.ts",
+      "AccountPasswordCheck",
+      "AccountPasswordUnavailableError",
+      ".constructor()",
+      "bounded()",
+      "createRecord()",
+      "derive()",
+      "hashAccountPassword()"
+    ],
+    "modules": [
+      [
+        "auth",
+        48
+      ],
+      [
+        "common",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 20,
+    "name": "eKYC và bằng chứng",
+    "nodes": 49,
+    "cohesion": 0.06462585034013606,
+    "sample": [
+      "auth-admission.guard.ts",
+      "accountAdmissionKey()",
+      "AuthAdmissionGuard",
+      ".canActivate()",
+      ".constructor()",
+      "Inject",
+      "Injectable",
+      "auth.module.ts"
+    ],
+    "modules": [
+      [
+        "identity",
+        17
+      ],
+      [
+        "common",
+        15
+      ],
+      [
+        "auth",
+        11
+      ]
+    ]
+  },
+  {
+    "community": 21,
+    "name": "Quản trị và xét duyệt",
+    "nodes": 48,
+    "cohesion": 0.10283687943262411,
+    "sample": [
+      "admin-data.service.ts",
+      "AdminDataService",
+      ".mutate()",
+      "Injectable",
+      "admin.module.ts",
+      "admin-query.dto.ts",
+      "AdminDecisionDto",
+      "AdminEscrowsQueryDto"
+    ],
+    "modules": [
+      [
+        "admin",
+        37
+      ],
+      [
+        "common",
+        11
+      ]
+    ]
+  },
+  {
+    "community": 22,
+    "name": "Quản trị và xét duyệt",
+    "nodes": 48,
+    "cohesion": 0.09929078014184398,
+    "sample": [
+      "admin-identity.controller.ts",
+      "AdminIdentityController",
+      ".approve()",
+      ".claimNext()",
+      ".constructor()",
+      ".current()",
+      ".evidence()",
+      ".legacyDecision()"
+    ],
+    "modules": [
+      [
+        "admin",
+        28
+      ],
+      [
+        "common",
+        20
+      ]
+    ]
+  },
+  {
+    "community": 23,
+    "name": "Buổi học và điểm danh",
+    "nodes": 48,
+    "cohesion": 0.10726950354609929,
+    "sample": [
+      "tutor-evaluation.controller.ts",
+      "AdminClassEvaluationController",
+      ".constructor()",
+      ".evaluate()",
+      "AttendanceAppealsController",
+      ".appeal()",
+      ".constructor()",
+      ".intent()"
+    ],
+    "modules": [
+      [
+        "lessons",
+        28
+      ],
+      [
+        "common",
+        20
+      ]
+    ]
+  },
+  {
+    "community": 24,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 48,
+    "cohesion": 0.06648936170212766,
+    "sample": [
+      "20261007180000_database_v3_identity_privacy.sql",
+      "class_posts_address_owner_v3_trg",
+      "class_posts_dependent_owner_v3_trg",
+      "commercial_offers_address_owner_v3_trg",
+      "guardian_relationships_active_uq",
+      "guardian_relationships_dependent_idx",
+      "guardian_relationships_revoke_guard_v3_trg",
+      "guardian_relationships_validate_v3_trg"
+    ],
+    "modules": [
+      [
+        "migrations",
+        47
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 25,
+    "name": "Thanh toán và ký quỹ",
+    "nodes": 44,
+    "cohesion": 0.09830866807610994,
+    "sample": [
+      ".constructor()",
+      ".constructor()",
+      "CompletionService",
+      ".assertFunded()",
+      ".assertUploadOpen()",
+      ".attendanceService()",
+      ".bind()",
+      ".command()"
+    ],
+    "modules": [
+      [
+        "payments",
+        23
+      ],
+      [
+        "lessons",
+        18
+      ],
+      [
+        "common",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 26,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 43,
+    "cohesion": 0.08748615725359911,
+    "sample": [
+      "ConversationQueryDto",
+      "IsOptional",
+      "IsString",
+      "IsUUID",
+      "MaxLength",
+      "Transform",
+      "message.dto.ts",
+      "CreateInvitationDto"
+    ],
+    "modules": [
+      [
+        "common",
+        25
+      ],
+      [
+        "messaging",
+        18
+      ]
+    ]
+  },
+  {
+    "community": 27,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 42,
+    "cohesion": 0.0627177700348432,
+    "sample": [
+      ".constructor()",
+      ".constructor()",
+      ".constructor()",
+      ".constructor()",
+      "latency-histogram.ts",
+      "boundsMs",
+      "LatencyHistogram",
+      ".observe()"
+    ],
+    "modules": [
+      [
+        "common",
+        19
+      ],
+      [
+        "health",
+        7
+      ],
+      [
+        "prisma",
+        7
+      ]
+    ]
+  },
+  {
+    "community": 28,
+    "name": "Danh tính và phiên",
+    "nodes": 42,
+    "cohesion": 0.0859465737514518,
+    "sample": [
+      "auth-session.service.ts",
+      "ConfirmedAuthUser",
+      "GrantType",
+      "UpstreamRevocationOutcome",
+      "identity-provider.gateway.ts",
+      ".constructor()",
+      "Provider",
+      "ProviderAuthorization"
+    ],
+    "modules": [
+      [
+        "auth",
+        39
+      ],
+      [
+        "common",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 29,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 42,
+    "cohesion": 0.08362369337979095,
+    "sample": [
+      "admin-directory-query.dto.ts",
+      "AdminDirectoryQueryDto",
+      "IsIn",
+      "IsOptional",
+      "IsString",
+      "MaxLength",
+      "change-admin-status.dto.ts",
+      "ChangeAdminStatusDto"
+    ],
+    "modules": [
+      [
+        "common",
+        23
+      ],
+      [
+        "super-admin",
+        19
+      ]
+    ]
+  },
+  {
+    "community": 30,
+    "name": "Thanh toán và ký quỹ",
+    "nodes": 41,
+    "cohesion": 0.1353658536585366,
+    "sample": [
+      "payment.dto.ts",
+      "CreatePaymentDto",
+      "FinanceQueryDto",
+      "HoldLessonDto",
+      "ProviderEventDto",
+      "RefundDto",
+      "IsIn",
+      "IsOptional"
+    ],
+    "modules": [
+      [
+        "payments",
+        23
+      ],
+      [
+        "common",
+        18
+      ]
+    ]
+  },
+  {
+    "community": 31,
+    "name": "Danh tính và phiên",
+    "nodes": 35,
+    "cohesion": 0.11260504201680673,
+    "sample": [
+      "provisioning.controller.ts",
+      "ProvisioningController",
+      ".constructor()",
+      ".registerLearner()",
+      ".registerTutor()",
+      "Body",
+      "Controller",
+      "Header"
+    ],
+    "modules": [
+      [
+        "auth",
+        24
+      ],
+      [
+        "common",
+        11
+      ]
+    ]
+  },
+  {
+    "community": 32,
+    "name": "Gia sư và tài liệu",
+    "nodes": 35,
+    "cohesion": 0.08403361344537816,
+    "sample": [
+      "private-file-response.ts",
+      "deliveries",
+      "private-upload-storage.ts",
+      "privateReads",
+      "resource-bulkhead.ts",
+      "ResourceBulkhead",
+      ".acquire()",
+      ".constructor()"
+    ],
+    "modules": [
+      [
+        "tutors",
+        16
+      ],
+      [
+        "common",
+        13
+      ],
+      [
+        "users",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 33,
+    "name": "Hồ sơ và Avatar",
+    "nodes": 35,
+    "cohesion": 0.11932773109243698,
+    "sample": [
+      "AvatarsController",
+      ".confirm()",
+      ".constructor()",
+      ".content()",
+      ".intent()",
+      ".own()",
+      ".ownContent()",
+      ".read()"
+    ],
+    "modules": [
+      [
+        "users",
+        22
+      ],
+      [
+        "common",
+        13
+      ]
+    ]
+  },
+  {
+    "community": 34,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 34,
+    "cohesion": 0.09803921568627451,
+    "sample": [
+      "admin-users.controller.ts",
+      "AdminUsersController",
+      ".constructor()",
+      ".getUserDetails()",
+      ".getUsers()",
+      ".history()",
+      ".updateUserStatus()",
+      "Body"
+    ],
+    "modules": [
+      [
+        "common",
+        19
+      ],
+      [
+        "admin",
+        15
+      ]
+    ]
+  },
+  {
+    "community": 35,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 34,
+    "cohesion": 0.07130124777183601,
+    "sample": [
+      "public.platform_settings",
+      "20261007085702_database_v1_hardening.sql",
+      "class_posts_address_owner_trg",
+      "commercial_offers_guard_trg",
+      "ledger_transactions_guard_trg",
+      "lesson_cancellations_integrity_trg",
+      "lesson_learning_records_set_updated_at_trg",
+      "lesson_reviews_participants_trg"
+    ],
+    "modules": [
+      [
+        "migrations",
+        26
+      ],
+      [
+        "common",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 36,
+    "name": "Đăng lớp và ghép",
+    "nodes": 33,
+    "cohesion": 0.20454545454545456,
+    "sample": [
+      ".constructor()",
+      "ClassesService",
+      ".acceptApplication()",
+      ".acceptOffer()",
+      ".acceptRequest()",
+      ".address()",
+      ".apply()",
+      ".archiveOffering()"
+    ],
+    "modules": [
+      [
+        "classes",
+        31
+      ],
+      [
+        "common",
+        1
+      ],
+      [
+        "messaging",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 37,
+    "name": "Buổi học và điểm danh",
+    "nodes": 33,
+    "cohesion": 0.2556818181818182,
+    "sample": [
+      "CurrentUser",
+      "CompletionController",
+      ".attendance()",
+      ".attendanceIntent()",
+      ".capture()",
+      ".completion()",
+      ".dispute()",
+      ".disputes()"
+    ],
+    "modules": [
+      [
+        "lessons",
+        19
+      ],
+      [
+        "common",
+        14
+      ]
+    ]
+  },
+  {
+    "community": 38,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 33,
+    "cohesion": 0.16098484848484848,
+    "sample": [
+      "due",
+      "public.tutor_verification_documents",
+      "tutor_verification_pending_idx",
+      "v_old",
+      "20261030174418_tutor_credential_uploads.sql",
+      "v_doc",
+      "v_operation",
+      "tnm_private.tutor_credential_cleanup_claim()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        28
+      ],
+      [
+        "common",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 39,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 32,
+    "cohesion": 0.1028225806451613,
+    "sample": [
+      "AND",
+      "early",
+      "FOUND",
+      "k,hash,mime,bytes",
+      "20261102041328_tutor_media_blind_review.sql",
+      "tnm_private.tutor_credential_cleanup_claim()",
+      "tnm_private.tutor_credential_command()",
+      "tnm_private.tutor_credential_moderation_command()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        27
+      ],
+      [
+        "common",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 40,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 32,
+    "cohesion": 0.1028225806451613,
+    "sample": [
+      "made",
+      "password_import",
+      "auth.users",
+      "tnm_private.registration_contact_matches()",
+      "20261112055342_auth_v5_runtime_identity_flows.sql",
+      "auth_primary_one_open_idx",
+      "auth_sms_recipient_rate_idx",
+      "auth_v5_identity_insert"
+    ],
+    "modules": [
+      [
+        "migrations",
+        28
+      ],
+      [
+        "common",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 41,
+    "name": "eKYC và bằng chứng",
+    "nodes": 30,
+    "cohesion": 0.19770114942528735,
+    "sample": [
+      "nfc-crypto.service.ts",
+      "assertDocumentSigner()",
+      "bytes()",
+      "ChipCheck",
+      "ChipChecks",
+      "ecHashes",
+      "hashes",
+      "NfcCryptoService"
+    ],
+    "modules": [
+      [
+        "identity",
+        29
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 42,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 30,
+    "cohesion": 0.15402298850574714,
+    "sample": [
+      "completion.controller.ts",
+      "completion.dto.ts",
+      "AttendanceCaptureIntentDto",
+      "AttendanceEvidenceQueryDto",
+      "AttendanceGpsDto",
+      "CompletionReviewDto",
+      "CompletionSubmitDto",
+      "CreateLessonDisputeDto"
+    ],
+    "modules": [
+      [
+        "common",
+        15
+      ],
+      [
+        "lessons",
+        14
+      ],
+      [
+        "payments",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 43,
+    "name": "eKYC và bằng chứng",
+    "nodes": 29,
+    "cohesion": 0.19950738916256158,
+    "sample": [
+      "chipPortraitImage()",
+      "regula-document.service.ts",
+      "fail()",
+      "parseOpticalDocumentResult()",
+      ".verify()",
+      "regula-face.service.ts",
+      "RegulaFaceService",
+      ".constructor()"
+    ],
+    "modules": [
+      [
+        "identity",
+        27
+      ],
+      [
+        "common",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 44,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 29,
+    "cohesion": 0.10344827586206896,
+    "sample": [
+      "SavedOfferingsQueryDto",
+      "ArrayMaxSize",
+      "ArrayMinSize",
+      "ArrayUnique",
+      "IsArray",
+      "IsOptional",
+      "IsUUID",
+      "Transform"
+    ],
+    "modules": [
+      [
+        "common",
+        17
+      ],
+      [
+        "learners",
+        12
+      ]
+    ]
+  },
+  {
+    "community": 45,
+    "name": "Thanh toán và ký quỹ",
+    "nodes": 28,
+    "cohesion": 0.10582010582010581,
+    "sample": [
+      "AppModule",
+      ".configure()",
+      "Module",
+      "auth-security.config.ts",
+      "applicationCorsOptions()",
+      "applicationOrigin()",
+      "trustedProxyConfig()",
+      "csrf.guard.ts"
+    ],
+    "modules": [
+      [
+        "payments",
+        9
+      ],
+      [
+        "common",
+        7
+      ],
+      [
+        "auth",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 46,
+    "name": "eKYC và bằng chứng",
+    "nodes": 28,
+    "cohesion": 0.13756613756613756,
+    "sample": [
+      "bindRequestPrincipal()",
+      ".resolveAccountPrincipal()",
+      "EkycDocumentTransportService",
+      ".constructor()",
+      ".renew()",
+      ".start()",
+      "Injectable",
+      "EkycUploadGrantService"
+    ],
+    "modules": [
+      [
+        "identity",
+        22
+      ],
+      [
+        "common",
+        3
+      ],
+      [
+        "auth",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 47,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 28,
+    "cohesion": 0.18518518518518517,
+    "sample": [
+      "class-tuition.dto.ts",
+      "AcceptClassDto",
+      "ApplyToClassDto",
+      "CreateClassDto",
+      "CreateClassOfferDto",
+      "CreateClassRequestDto",
+      "CreateOfferingDto",
+      "ArrayMaxSize"
+    ],
+    "modules": [
+      [
+        "common",
+        19
+      ],
+      [
+        "classes",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 48,
+    "name": "Yêu cầu học",
+    "nodes": 28,
+    "cohesion": 0.11375661375661375,
+    "sample": [
+      "requests.controller.ts",
+      "RequestsController",
+      ".constructor()",
+      ".detail()",
+      ".list()",
+      "Controller",
+      "Get",
+      "Header"
+    ],
+    "modules": [
+      [
+        "requests",
+        17
+      ],
+      [
+        "common",
+        11
+      ]
+    ]
+  },
+  {
+    "community": 49,
+    "name": "Xếp lịch và định tuyến",
+    "nodes": 28,
+    "cohesion": 0.15079365079365079,
+    "sample": [
+      "scheduling.ts",
+      "assertMicrobatchReady()",
+      "expandFourWeekSchedule()",
+      "invalid()",
+      "localInstant()",
+      "localParts()",
+      "microbatchForArrival()",
+      "MicrobatchWindow"
+    ],
+    "modules": [
+      [
+        "scheduling",
+        28
+      ]
+    ]
+  },
+  {
+    "community": 50,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 28,
+    "cohesion": 0.10582010582010581,
+    "sample": [
+      "credential-review.controller.ts",
+      ".decide()",
+      "credential-review.dto.ts",
+      "CredentialPublicationDto",
+      "CredentialReviewAccessDto",
+      "CredentialReviewDecisionDto",
+      "Equals",
+      "IsBoolean"
+    ],
+    "modules": [
+      [
+        "common",
+        17
+      ],
+      [
+        "tutors",
+        9
+      ],
+      [
+        "users",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 51,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 27,
+    "cohesion": 0.13675213675213677,
+    "sample": [
+      "account",
+      "g",
+      "receipt",
+      "s",
+      "source_account",
+      "public.app_session_bindings",
+      "20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "account_session_contexts_account_idx"
+    ],
+    "modules": [
+      [
+        "migrations",
+        21
+      ],
+      [
+        "common",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 52,
+    "name": "eKYC và bằng chứng",
+    "nodes": 26,
+    "cohesion": 0.16,
+    "sample": [
+      "ekyc-evidence.service.ts",
+      "AssignedEvidence",
+      "EkycEvidenceKind",
+      "EkycEvidenceService",
+      ".aad()",
+      ".assertReady()",
+      ".bounded()",
+      ".decrypt()"
+    ],
+    "modules": [
+      [
+        "identity",
+        25
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 53,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 26,
+    "cohesion": 0.16307692307692306,
+    "sample": [
+      "etag",
+      "exhausted",
+      "result",
+      "j",
+      "tnm_private.tutor_media_published()",
+      "tnm_private.tutor_video_cleanup_claim()",
+      "tnm_private.tutor_video_list()",
+      "tnm_private.tutor_videos"
+    ],
+    "modules": [
+      [
+        "migrations",
+        22
+      ],
+      [
+        "common",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 54,
+    "name": "Danh tính và phiên",
+    "nodes": 25,
+    "cohesion": 0.13333333333333333,
+    "sample": [
+      "account-session.service.ts",
+      "AccountSessionResult",
+      ".constructor()",
+      "roles",
+      "SessionRow",
+      "app-session-token.ts",
+      "AccountLoginMethod",
+      "AppSessionTokenCodec"
+    ],
+    "modules": [
+      [
+        "auth",
+        24
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 55,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 25,
+    "cohesion": 0.15666666666666668,
+    "sample": [
+      ".list()",
+      "GeoPoint",
+      "TravelEstimate",
+      "marketplace-distance.service.ts",
+      "Address",
+      "coordinates",
+      "distanceSearch()",
+      "geoBounds()"
+    ],
+    "modules": [
+      [
+        "common",
+        16
+      ],
+      [
+        "tutors",
+        8
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 56,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 25,
+    "cohesion": 0.17333333333333334,
+    "sample": [
+      "privateFileResponse()",
+      "CredentialPublicationController",
+      ".constructor()",
+      ".publish()",
+      "CredentialReviewController",
+      ".claim()",
+      ".current()",
+      ".decide()"
+    ],
+    "modules": [
+      [
+        "common",
+        13
+      ],
+      [
+        "tutors",
+        12
+      ]
+    ]
+  },
+  {
+    "community": 57,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 25,
+    "cohesion": 0.09333333333333334,
+    "sample": [
+      "integer",
+      "audit_logs_actor_time_idx",
+      "audit_logs_correlation_idx",
+      "audit_logs_entity_idx",
+      "public.audit_logs",
+      "v_user",
+      "20261017130000_admin_operations_review.sql",
+      "tnm_private.admin_actor_ready()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        17
+      ],
+      [
+        "common",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 58,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 24,
+    "cohesion": 0.08333333333333333,
+    "sample": [
+      "ArrayMaxSize",
+      "ArrayMinSize",
+      "IsArray",
+      "Type",
+      "ValidateNested",
+      "WeeklyScheduleDto",
+      "PatchOfferingDto",
+      "ArrayMaxSize"
+    ],
+    "modules": [
+      [
+        "common",
+        22
+      ],
+      [
+        "classes",
+        1
+      ],
+      [
+        "offerings",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 59,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 23,
+    "cohesion": 0.11067193675889328,
+    "sample": [
+      "GEO_MAX_AGE_MS",
+      "IsIn",
+      "IsString",
+      "MaxLength",
+      "MinLength",
+      "ValidateIf",
+      "UpdateLearnerProfileDto",
+      "LearnersController"
+    ],
+    "modules": [
+      [
+        "common",
+        13
+      ],
+      [
+        "learners",
+        10
+      ]
+    ]
+  },
+  {
+    "community": 60,
+    "name": "eKYC và bằng chứng",
+    "nodes": 23,
+    "cohesion": 0.3557312252964427,
+    "sample": [
+      "NoQueryDto",
+      "IdentityController",
+      ".documentComplete()",
+      ".documentStart()",
+      ".documentTransportGrant()",
+      ".faceComplete()",
+      ".faceStart()",
+      ".getChallenge()"
+    ],
+    "modules": [
+      [
+        "identity",
+        13
+      ],
+      [
+        "common",
+        10
+      ]
+    ]
+  },
+  {
+    "community": 61,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 22,
+    "cohesion": 0.16017316017316016,
+    "sample": [
+      "IsString",
+      "IsUUID",
+      "Matches",
+      "MaxLength",
+      "UpdateLessonNotesDto",
+      "LessonsController",
+      ".complete()",
+      ".detail()"
+    ],
+    "modules": [
+      [
+        "common",
+        15
+      ],
+      [
+        "lessons",
+        7
+      ]
+    ]
+  },
+  {
+    "community": 62,
+    "name": "Ví và thu nhập",
+    "nodes": 22,
+    "cohesion": 0.15151515151515152,
+    "sample": [
+      "Controller",
+      "Get",
+      "Header",
+      "Param",
+      "Query",
+      "WalletController",
+      ".constructor()",
+      ".earnings()"
+    ],
+    "modules": [
+      [
+        "wallet",
+        13
+      ],
+      [
+        "common",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 63,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 22,
+    "cohesion": 0.1645021645021645,
+    "sample": [
+      "b",
+      "20261020175141_scheduling_v3_microbatches.sql",
+      "scheduling_batches_tutor_fcfs",
+      "scheduling_candidates_batch",
+      "tnm_private.assert_scheduling_lease()",
+      "tnm_private.claim_scheduling_batch()",
+      "tnm_private.complete_scheduling_batch()",
+      "tnm_private.enqueue_scheduling_candidate()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        21
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 64,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 22,
+    "cohesion": 0.12987012987012986,
+    "sample": [
+      "compared",
+      "courses",
+      "20261020213228_learner_tutor_schedule_attendance_and_class_metrics.sql",
+      "lesson_attendance_event_immutable",
+      "lesson_attendance_lesson_history_idx",
+      "lesson_attendance_verified_event_uq",
+      "tnm_private.tutor_annual_reward_entitlements",
+      "tnm_private.tutor_class_evaluations"
+    ],
+    "modules": [
+      [
+        "migrations",
+        16
+      ],
+      [
+        "common",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 65,
+    "name": "Đăng lớp và ghép",
+    "nodes": 21,
+    "cohesion": 0.34285714285714286,
+    "sample": [
+      "Roles()",
+      "ClassesController",
+      ".acceptApplication()",
+      ".acceptOffer()",
+      ".acceptRequest()",
+      ".apply()",
+      ".createClass()",
+      ".createOffer()"
+    ],
+    "modules": [
+      [
+        "classes",
+        11
+      ],
+      [
+        "common",
+        9
+      ],
+      [
+        "auth",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 66,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 21,
+    "cohesion": 0.16666666666666666,
+    "sample": [
+      "here-location.service.ts",
+      "HereLocationService",
+      ".calculateMatrix()",
+      ".constructor()",
+      ".geocode()",
+      ".isConfigured()",
+      ".matrix()",
+      ".onModuleDestroy()"
+    ],
+    "modules": [
+      [
+        "common",
+        20
+      ],
+      [
+        "tutors",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 67,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 21,
+    "cohesion": 0.13333333333333333,
+    "sample": [
+      "nfc-evidence.dto.ts",
+      "CompleteNfcDto",
+      "NfcActiveAuthenticationDto",
+      "NfcDataGroupDto",
+      "ApiProperty",
+      "ApiPropertyOptional",
+      "ArrayMaxSize",
+      "ArrayMinSize"
+    ],
+    "modules": [
+      [
+        "common",
+        17
+      ],
+      [
+        "identity",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 68,
+    "name": "Thông báo",
+    "nodes": 21,
+    "cohesion": 0.1523809523809524,
+    "sample": [
+      "notifications.controller.ts",
+      "NotificationsController",
+      ".constructor()",
+      ".list()",
+      ".markRead()",
+      "Body",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "notifications",
+        12
+      ],
+      [
+        "common",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 69,
+    "name": "Đăng lớp và ghép",
+    "nodes": 20,
+    "cohesion": 0.3157894736842105,
+    "sample": [
+      "ClassManagementController",
+      ".applications()",
+      ".archive()",
+      ".cancelRequest()",
+      ".edit()",
+      ".ownApplications()",
+      ".ownOfferings()",
+      ".rejectApplication()"
+    ],
+    "modules": [
+      [
+        "classes",
+        10
+      ],
+      [
+        "common",
+        10
+      ]
+    ]
+  },
+  {
+    "community": 70,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 20,
+    "cohesion": 0.15789473684210525,
+    "sample": [
+      "SavedTutorsController",
+      ".constructor()",
+      ".list()",
+      ".remove()",
+      ".save()",
+      "ApiOperation",
+      "Body",
+      "Controller"
+    ],
+    "modules": [
+      [
+        "common",
+        11
+      ],
+      [
+        "learners",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 71,
+    "name": "Gia sư và tài liệu",
+    "nodes": 20,
+    "cohesion": 0.18421052631578946,
+    "sample": [
+      "ApiOperation",
+      "Controller",
+      "Get",
+      "Header",
+      "Param",
+      "Query",
+      "UseGuards",
+      "TutorDiscoveryController"
+    ],
+    "modules": [
+      [
+        "tutors",
+        12
+      ],
+      [
+        "common",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 72,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 19,
+    "cohesion": 0.18128654970760233,
+    "sample": [
+      "Body",
+      "Controller",
+      "Delete",
+      "Get",
+      "Header",
+      "HttpCode",
+      "Param",
+      "Post"
+    ],
+    "modules": [
+      [
+        "common",
+        11
+      ],
+      [
+        "tutors",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 73,
+    "name": "Danh tính và phiên",
+    "nodes": 18,
+    "cohesion": 0.2549019607843137,
+    "sample": [
+      "AuthSessionService",
+      ".assertSuccess()",
+      ".constructor()",
+      ".exchange()",
+      ".getUser()",
+      ".parseTokens()",
+      ".parseUser()",
+      ".post()"
+    ],
+    "modules": [
+      [
+        "auth",
+        17
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 74,
+    "name": "Danh mục",
+    "nodes": 18,
+    "cohesion": 0.17647058823529413,
+    "sample": [
+      "catalog.controller.ts",
+      "CatalogController",
+      ".constructor()",
+      ".getDisciplines()",
+      ".getEducationLevels()",
+      ".getSkillLevels()",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "catalog",
+        14
+      ],
+      [
+        "common",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 75,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 18,
+    "cohesion": 0.2549019607843137,
+    "sample": [
+      "v_slot",
+      "v_rows",
+      "v_upload",
+      "20261101155738_user_avatars_private_uploads.sql",
+      "tnm_private.user_avatar_cleanup_claim()",
+      "tnm_private.user_avatar_cleanup_complete()",
+      "tnm_private.user_avatar_cleanup_failed()",
+      "tnm_private.user_avatar_command()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        14
+      ],
+      [
+        "common",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 76,
+    "name": "Đăng lớp và ghép",
+    "nodes": 17,
+    "cohesion": 0.16176470588235295,
+    "sample": [
+      ".constructor()",
+      "ClassesReadController",
+      ".constructor()",
+      ".detail()",
+      ".list()",
+      "Controller",
+      "Get",
+      "Header"
+    ],
+    "modules": [
+      [
+        "classes",
+        11
+      ],
+      [
+        "common",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 77,
+    "name": "eKYC và bằng chứng",
+    "nodes": 17,
+    "cohesion": 0.2426470588235294,
+    "sample": [
+      ".run()",
+      "NfcVerificationService",
+      ".assertConsistent()",
+      ".authenticatedDocument()",
+      ".complete()",
+      ".receipt()",
+      ".record()",
+      ".start()"
+    ],
+    "modules": [
+      [
+        "identity",
+        15
+      ],
+      [
+        "common",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 78,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 17,
+    "cohesion": 0.18382352941176472,
+    "sample": [
+      "Body",
+      "Controller",
+      "Delete",
+      "Header",
+      "HttpCode",
+      "Param",
+      "Patch",
+      "Post"
+    ],
+    "modules": [
+      [
+        "common",
+        9
+      ],
+      [
+        "tutors",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 79,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 17,
+    "cohesion": 0.17647058823529413,
+    "sample": [
+      "SET",
+      "public.guard_identity_fingerprint_owner_v3()",
+      "tnm_private.account_auth_state",
+      "tnm_private.account_login_grants",
+      "tnm_private.auth_v5_password_candidates()",
+      "tnm_private.auth_v5_session_password()",
+      "tnm_private.auth_v5_switch_candidate()",
+      "auth_v5_primary_consent_immutable"
+    ],
+    "modules": [
+      [
+        "migrations",
+        15
+      ],
+      [
+        "common",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 80,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 16,
+    "cohesion": 0.125,
+    "sample": [
+      "ClassSearchQueryDto",
+      "ArrayMaxSize",
+      "ArrayMinSize",
+      "ArrayUnique",
+      "IsArray",
+      "IsIn",
+      "IsNumber",
+      "IsOptional"
+    ],
+    "modules": [
+      [
+        "common",
+        15
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 81,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 16,
+    "cohesion": 0.125,
+    "sample": [
+      "ArrayMaxSize",
+      "ArrayMinSize",
+      "ArrayUnique",
+      "IsArray",
+      "IsIn",
+      "IsNumber",
+      "IsString",
+      "IsUUID"
+    ],
+    "modules": [
+      [
+        "common",
+        15
+      ],
+      [
+        "tutors",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 82,
+    "name": "Gia sư và tài liệu",
+    "nodes": 16,
+    "cohesion": 0.225,
+    "sample": [
+      "Injectable",
+      "TutorDocumentsService",
+      ".cleanupOrphans()",
+      ".cleanupQueue()",
+      ".command()",
+      ".confirm()",
+      ".constructor()",
+      ".content()"
+    ],
+    "modules": [
+      [
+        "tutors",
+        15
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 83,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 15,
+    "cohesion": 0.13333333333333333,
+    "sample": [
+      "ArrayMaxSize",
+      "ArrayUnique",
+      "IsArray",
+      "IsIn",
+      "IsInt",
+      "IsISO8601",
+      "IsString",
+      "IsUUID"
+    ],
+    "modules": [
+      [
+        "common",
+        14
+      ],
+      [
+        "tutors",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 84,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 15,
+    "cohesion": 0.19047619047619047,
+    "sample": [
+      "request_fee, request_currency",
+      "20261011063202_creator_owned_class_tuition_hardening.sql",
+      "class_applications_price_snapshot_trg",
+      "class_listing_prices_owner_validation_trg",
+      "commercial_offers_price_snapshot_trg",
+      "lessons_price_snapshot_trg",
+      "public.guard_class_price_snapshots()",
+      "public.guard_lesson_price_snapshot()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        14
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 85,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 14,
+    "cohesion": 0.4175824175824176,
+    "sample": [
+      "PrivateUploadStorage",
+      ".assertPrivateBucket()",
+      ".bounded()",
+      ".boundedFileWork()",
+      ".constructor()",
+      ".deleteObjectAndVerify()",
+      ".objectMissing()",
+      ".request()"
+    ],
+    "modules": [
+      [
+        "common",
+        14
+      ]
+    ]
+  },
+  {
+    "community": 86,
+    "name": "eKYC và bằng chứng",
+    "nodes": 14,
+    "cohesion": 0.15384615384615385,
+    "sample": [
+      "EkycDbService",
+      ".constructor()",
+      "Injectable",
+      "EkycDecisionService",
+      ".constructor()",
+      ".decide()",
+      "Injectable",
+      ".constructor()"
+    ],
+    "modules": [
+      [
+        "identity",
+        11
+      ],
+      [
+        "common",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 87,
+    "name": "eKYC và bằng chứng",
+    "nodes": 14,
+    "cohesion": 0.27472527472527475,
+    "sample": [
+      "identity.controller.ts",
+      "CompleteDocumentDto",
+      "CompleteFaceDto",
+      "StartFaceDto",
+      "StartIdentityDto",
+      "strictInput",
+      "SubmitIdentityDto",
+      "SubmitRegulaEvidenceDto"
+    ],
+    "modules": [
+      [
+        "identity",
+        8
+      ],
+      [
+        "common",
+        6
+      ]
+    ]
+  },
+  {
+    "community": 88,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 14,
+    "cohesion": 0.23076923076923078,
+    "sample": [
+      "InvitationLifecycleController",
+      ".cancel()",
+      ".constructor()",
+      ".reject()",
+      "Body",
+      "Controller",
+      "Header",
+      "HttpCode"
+    ],
+    "modules": [
+      [
+        "common",
+        9
+      ],
+      [
+        "messaging",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 89,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 14,
+    "cohesion": 0.2967032967032967,
+    "sample": [
+      "20261011055444_auth01_session_revocation.sql",
+      "app_session_bindings_immutable",
+      "app_session_bindings_no_truncate",
+      "app_session_bindings_owner_generation_idx",
+      "app_session_generation_immutable",
+      "app_session_generation_no_truncate",
+      "app_session_revoke_all_operations_immutable",
+      "app_session_revoke_all_operations_no_truncate"
+    ],
+    "modules": [
+      [
+        "migrations",
+        14
+      ]
+    ]
+  },
+  {
+    "community": 90,
+    "name": "Quản trị và xét duyệt",
+    "nodes": 13,
+    "cohesion": 0.358974358974359,
+    "sample": [
+      "AdminFinanceController",
+      ".constructor()",
+      ".entries()",
+      ".escrows()",
+      ".payouts()",
+      ".summary()",
+      ".transaction()",
+      ".transactions()"
+    ],
+    "modules": [
+      [
+        "admin",
+        8
+      ],
+      [
+        "common",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 91,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 13,
+    "cohesion": 0.21794871794871795,
+    "sample": [
+      ".offeringDetail()",
+      ".detail()",
+      ".patch()",
+      ".publish()",
+      "Body",
+      "Get",
+      "Header",
+      "HttpCode"
+    ],
+    "modules": [
+      [
+        "common",
+        9
+      ],
+      [
+        "offerings",
+        3
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 92,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 13,
+    "cohesion": 0.23076923076923078,
+    "sample": [
+      "ReviewsController",
+      ".constructor()",
+      ".create()",
+      ".list()",
+      ".own()",
+      "Body",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "common",
+        8
+      ],
+      [
+        "reviews",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 93,
+    "name": "Gia sư và tài liệu",
+    "nodes": 13,
+    "cohesion": 0.28205128205128205,
+    "sample": [
+      ".constructor()",
+      "CredentialReviewService",
+      ".claim()",
+      ".command()",
+      ".constructor()",
+      ".current()",
+      ".download()",
+      ".evidence()"
+    ],
+    "modules": [
+      [
+        "tutors",
+        12
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 94,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 12,
+    "cohesion": 0.3181818181818182,
+    "sample": [
+      "AdminReportsController",
+      ".decide()",
+      ".detail()",
+      ".history()",
+      ".list()",
+      "Body",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "common",
+        7
+      ],
+      [
+        "admin",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 95,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 12,
+    "cohesion": 0.3181818181818182,
+    "sample": [
+      "AdminTutorsController",
+      ".decide()",
+      ".detail()",
+      ".history()",
+      ".list()",
+      "Body",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "common",
+        7
+      ],
+      [
+        "admin",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 96,
+    "name": "Hồ sơ và Avatar",
+    "nodes": 12,
+    "cohesion": 0.18181818181818182,
+    "sample": [
+      ".constructor()",
+      "Controller",
+      "Get",
+      "Header",
+      "Query",
+      "UsersController",
+      ".constructor()",
+      ".getProfile()"
+    ],
+    "modules": [
+      [
+        "users",
+        6
+      ],
+      [
+        "common",
+        5
+      ],
+      [
+        "identity",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 97,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 12,
+    "cohesion": 0.16666666666666666,
+    "sample": [
+      "owner_uid",
+      "auth_v5_facebook_identity_singleton",
+      "auth_v5_grant_integrity",
+      "auth.identities",
+      "tnm_private.auth_v5_before_user_created()",
+      "tnm_private.auth_v5_facebook_identity_guard()",
+      "tnm_private.auth_v5_grant_guard()",
+      "tnm_private.auth_v5_grant_eligible()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        8
+      ],
+      [
+        "common",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 98,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 11,
+    "cohesion": 0.2727272727272727,
+    "sample": [
+      "lifecycle.dto.ts",
+      "ChangePasswordDto",
+      "EmailTokenDto",
+      "ForgotPasswordDto",
+      "ResetPasswordDto",
+      "IsEmail",
+      "IsString",
+      "Length"
+    ],
+    "modules": [
+      [
+        "common",
+        6
+      ],
+      [
+        "auth",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 99,
+    "name": "eKYC và bằng chứng",
+    "nodes": 11,
+    "cohesion": 0.2545454545454545,
+    "sample": [
+      "provider-evidence.contract.ts",
+      "AuthenticatedProviderEvidence",
+      "EvidenceCheck",
+      "ProviderEvidenceBinding",
+      "ProviderEvidenceVerifier",
+      ".verify()",
+      "provider-evidence.policy.ts",
+      "ProviderEvidencePolicy"
+    ],
+    "modules": [
+      [
+        "identity",
+        11
+      ]
+    ]
+  },
+  {
+    "community": 100,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 11,
+    "cohesion": 0.18181818181818182,
+    "sample": [
+      "LessonsQueryDto",
+      "ArrayMaxSize",
+      "ArrayMinSize",
+      "ArrayUnique",
+      "IsArray",
+      "IsIn",
+      "IsOptional",
+      "IsString"
+    ],
+    "modules": [
+      [
+        "common",
+        10
+      ],
+      [
+        "lessons",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 101,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 11,
+    "cohesion": 0.2,
+    "sample": [
+      "GetTutorAvailabilityQueryDto",
+      "IsISO8601",
+      "IsNotEmpty",
+      "IsString",
+      "Matches",
+      "Get",
+      "Query",
+      ".getOwnAvailability()"
+    ],
+    "modules": [
+      [
+        "common",
+        6
+      ],
+      [
+        "tutors",
+        5
+      ]
+    ]
+  },
+  {
+    "community": 102,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 11,
+    "cohesion": 0.23636363636363636,
+    "sample": [
+      "item",
+      "f",
+      "auth_flows_expiry_idx",
+      "tnm_private.auth_flows",
+      "tnm_private.auth_recovery_outbox",
+      "tnm_private.auth_v5_flow_claim()",
+      "tnm_private.auth_v5_flow_read()",
+      "tnm_private.auth_v5_flow_store()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        9
+      ],
+      [
+        "common",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 103,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 10,
+    "cohesion": 0.28888888888888886,
+    "sample": [
+      "ApiExcludeController",
+      "EkycUploadAuthController",
+      ".authorize()",
+      ".authorizeFace()",
+      ".constructor()",
+      "Controller",
+      "Get",
+      "Header"
+    ],
+    "modules": [
+      [
+        "common",
+        6
+      ],
+      [
+        "identity",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 104,
+    "name": "Quản trị và xét duyệt",
+    "nodes": 10,
+    "cohesion": 0.4,
+    "sample": [
+      "AdminRecordsController",
+      ".appeals()",
+      ".audit()",
+      ".classes()",
+      ".constructor()",
+      ".reviews()",
+      "Controller",
+      "Get"
+    ],
+    "modules": [
+      [
+        "admin",
+        6
+      ],
+      [
+        "common",
+        4
+      ]
+    ]
+  },
+  {
+    "community": 105,
+    "name": "Xếp lịch và định tuyến",
+    "nodes": 10,
+    "cohesion": 0.26666666666666666,
+    "sample": [
+      ".schedulingStatus()",
+      "SchedulingService",
+      ".constructor()",
+      ".enqueueInTransaction()",
+      ".onModuleDestroy()",
+      ".poll()",
+      ".schedule()",
+      ".startWorker()"
+    ],
+    "modules": [
+      [
+        "scheduling",
+        8
+      ],
+      [
+        "classes",
+        1
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 106,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 10,
+    "cohesion": 0.2,
+    "sample": [
+      "review.dto.ts",
+      "CreateReviewDto",
+      "IsInt",
+      "IsOptional",
+      "IsString",
+      "IsUUID",
+      "Matches",
+      "Max"
+    ],
+    "modules": [
+      [
+        "common",
+        8
+      ],
+      [
+        "reviews",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 107,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 10,
+    "cohesion": 0.24444444444444444,
+    "sample": [
+      "ArrayMaxSize",
+      "IsArray",
+      "IsISO8601",
+      "IsString",
+      "Matches",
+      "MaxLength",
+      "Type",
+      "ValidateNested"
+    ],
+    "modules": [
+      [
+        "common",
+        8
+      ],
+      [
+        "tutors",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 108,
+    "name": "Buổi học và điểm danh",
+    "nodes": 9,
+    "cohesion": 0.2777777777777778,
+    "sample": [
+      "tutor-evaluation-policy.ts",
+      "advanceTutorRank()",
+      "money()",
+      "nextAnnualRewardReviewDate()",
+      "teachingCycleTutorReward()",
+      "TutorCoursePeriod",
+      "TutorRankState",
+      "TutorTier"
+    ],
+    "modules": [
+      [
+        "lessons",
+        9
+      ]
+    ]
+  },
+  {
+    "community": 109,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 9,
+    "cohesion": 0.2222222222222222,
+    "sample": [
+      "AvatarUploadIntentDto",
+      "IsIn",
+      "IsInt",
+      "IsString",
+      "Matches",
+      "Max",
+      "MaxLength",
+      "Min"
+    ],
+    "modules": [
+      [
+        "common",
+        8
+      ],
+      [
+        "users",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 110,
+    "name": "Đăng lớp và ghép",
+    "nodes": 8,
+    "cohesion": 0.42857142857142855,
+    "sample": [
+      ".createClass()",
+      ".createOffering()",
+      ".discipline()",
+      ".lockOfferingOwner()",
+      ".offeringLevels()",
+      ".patchOffering()",
+      ".publishOffering()",
+      "creatorFee()"
+    ],
+    "modules": [
+      [
+        "classes",
+        8
+      ]
+    ]
+  },
+  {
+    "community": 111,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 8,
+    "cohesion": 0.25,
+    "sample": [
+      "SavedTutorsQueryDto",
+      "ArrayMaxSize",
+      "ArrayMinSize",
+      "ArrayUnique",
+      "IsArray",
+      "IsOptional",
+      "IsUUID",
+      "Transform"
+    ],
+    "modules": [
+      [
+        "common",
+        7
+      ],
+      [
+        "learners",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 112,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 7,
+    "cohesion": 0.2857142857142857,
+    "sample": [
+      "AdminDashboardController",
+      ".constructor()",
+      ".getDashboard()",
+      "Controller",
+      "Get",
+      "Header",
+      "Query"
+    ],
+    "modules": [
+      [
+        "common",
+        4
+      ],
+      [
+        "admin",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 113,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 7,
+    "cohesion": 0.3333333333333333,
+    "sample": [
+      "api-error.filter.ts",
+      "ApiErrorFilter",
+      ".catch()",
+      "codes",
+      "diagnostics()",
+      "Catch",
+      "ref_node_http"
+    ],
+    "modules": [
+      [
+        "common",
+        7
+      ]
+    ]
+  },
+  {
+    "community": 114,
+    "name": "Gia sư và tài liệu",
+    "nodes": 7,
+    "cohesion": 0.5714285714285714,
+    "sample": [
+      "tutor-subject.dto.ts",
+      "CreateTutorSubjectDto",
+      "PatchTutorSubjectDto",
+      "IsUUID",
+      "update-tutor-profile.dto.ts",
+      "tutors.controller.ts",
+      "tutors.service.ts"
+    ],
+    "modules": [
+      [
+        "tutors",
+        6
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 115,
+    "name": "Gia sư và tài liệu",
+    "nodes": 7,
+    "cohesion": 0.42857142857142855,
+    "sample": [
+      "Injectable",
+      "TutorsService",
+      ".createOwnSubject()",
+      ".deleteOwnSubject()",
+      ".lockOwnTutor()",
+      ".patchOwnSubject()",
+      ".updateOwnProfile()"
+    ],
+    "modules": [
+      [
+        "tutors",
+        6
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 116,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 7,
+    "cohesion": 0.42857142857142855,
+    "sample": [
+      "20261012222944_phase12_offerings_conversations_lessons.sql",
+      "phase12_completion_guard",
+      "phase12_note_guard",
+      "phase12_offer_exit_guard",
+      "tnm_private.phase12_guard_completion()",
+      "tnm_private.phase12_guard_note()",
+      "tnm_private.phase12_guard_offer_exit()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        7
+      ]
+    ]
+  },
+  {
+    "community": 117,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 6,
+    "cohesion": 0.3333333333333333,
+    "sample": [
+      "sign-in.dto.ts",
+      "SignInDto",
+      "IsEmail",
+      "IsNotEmpty",
+      "IsString",
+      "MaxLength"
+    ],
+    "modules": [
+      [
+        "common",
+        4
+      ],
+      [
+        "auth",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 118,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 6,
+    "cohesion": 0.3333333333333333,
+    "sample": [
+      "EditClassTextDto",
+      "IsString",
+      "MaxLength",
+      "MinLength",
+      "Transform",
+      "ValidateIf"
+    ],
+    "modules": [
+      [
+        "common",
+        5
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 119,
+    "name": "Đăng lớp và ghép",
+    "nodes": 6,
+    "cohesion": 0.6,
+    "sample": [
+      ".batchSnapshot()",
+      ".commitBatch()",
+      ".onModuleInit()",
+      ".prepareBatch()",
+      ".snapshotToken()",
+      "SchedulingBatch"
+    ],
+    "modules": [
+      [
+        "classes",
+        5
+      ],
+      [
+        "scheduling",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 120,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 5,
+    "cohesion": 0.4,
+    "sample": [
+      "IsInt",
+      "Matches",
+      "Max",
+      "Min",
+      "WeeklySlotDto"
+    ],
+    "modules": [
+      [
+        "common",
+        4
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 121,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 5,
+    "cohesion": 0.4,
+    "sample": [
+      ".cancel()",
+      "Delete",
+      "Header",
+      "HttpCode",
+      "Param"
+    ],
+    "modules": [
+      [
+        "common",
+        4
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 122,
+    "name": "Buổi học và điểm danh",
+    "nodes": 5,
+    "cohesion": 0.5,
+    "sample": [
+      "evidence-image.ts",
+      "crc32()",
+      "evidenceImage()",
+      "signature",
+      "ref_node_zlib"
+    ],
+    "modules": [
+      [
+        "lessons",
+        4
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 123,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 5,
+    "cohesion": 0.4,
+    "sample": [
+      "20261011115607_auth02_trusted_session_admission.sql",
+      "public.auth02_session_admission()",
+      "auth.sessions",
+      "20261011164730_auth02_session_lookup.sql",
+      "public.auth02_session_lookup()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        4
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 124,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 5,
+    "cohesion": 0.6,
+    "sample": [
+      "20261012161615_production_auth_learner_tutor_lifecycle.sql",
+      "api_rate_limit_expiry_idx",
+      "tnm_private.api_rate_limit_buckets",
+      "tnm_private.api_rate_limit_increment()",
+      "v_row"
+    ],
+    "modules": [
+      [
+        "migrations",
+        4
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 125,
+    "name": "Danh tính và phiên",
+    "nodes": 4,
+    "cohesion": 0.5,
+    "sample": [
+      "RolesGuard",
+      ".canActivate()",
+      ".constructor()",
+      "Injectable"
+    ],
+    "modules": [
+      [
+        "auth",
+        3
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 126,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 3,
+    "cohesion": 0.6666666666666666,
+    "sample": [
+      "LearnerFundingConsentDto",
+      "Equals",
+      "IsUUID"
+    ],
+    "modules": [
+      [
+        "common",
+        2
+      ],
+      [
+        "classes",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 127,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 3,
+    "cohesion": 0.6666666666666666,
+    "sample": [
+      "owner_id",
+      "20261107121812_attendance_address_owner_trigger_fix.sql",
+      "public.validate_private_address_owner_v3()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        2
+      ],
+      [
+        "common",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 128,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 3,
+    "cohesion": 1.0,
+    "sample": [
+      "20261010102543_tutor_availability_revision_tracking.sql",
+      "public.bump_tutor_availability_revision_v4()",
+      "tutor_availability_bump_revision_v4_trg"
+    ],
+    "modules": [
+      [
+        "migrations",
+        3
+      ]
+    ]
+  },
+  {
+    "community": 129,
+    "name": "Hạ tầng dùng chung",
+    "nodes": 2,
+    "cohesion": 1.0,
+    "sample": [
+      "j.tutor_id",
+      "tnm_private.tutor_credential_cleanup_complete()"
+    ],
+    "modules": [
+      [
+        "common",
+        1
+      ],
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 130,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 2,
+    "cohesion": 1.0,
+    "sample": [
+      "20261017152422_lesson_confirmation_security_lock.sql",
+      "tnm_private.wallet_sandbox_command()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 131,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 2,
+    "cohesion": 1.0,
+    "sample": [
+      "20261017154926_confirmed_earnings_history.sql",
+      "tnm_private.tutor_earning_history()"
+    ],
+    "modules": [
+      [
+        "migrations",
+        2
+      ]
+    ]
+  },
+  {
+    "community": 132,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261006043100_tutornearme_seed.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 133,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261010101636_tutor_subject_fee_canonical_no_generic_prices.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 134,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261011150647_auth02_backend_role_hardening.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 135,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261011154226_idv01_backend_integration.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 136,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261018222959_remove_staging_closeout_fault_guards.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 137,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261024233712_ekyc_scoped_device_retry_allowance.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 138,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261024234557_ekyc_restore_device_retry_policy.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 139,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261025191821_ekyc_scoped_hybrid_device_retry.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 140,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261025193359_restore_hybrid_device_retry_policy.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 141,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261026054619_temporary_ekyc_test_account_20_attempts_1h_refresh_20261026.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 142,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261026120635_ekyc_tester_30_attempts_10_hour_allowance_20261026.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 143,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261027020241_ekyc_tester_30_attempts_5_hour_allowance_20261027.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 144,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261030222627_tutor_credential_finalizer_execute_acl.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 145,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261107123500_attendance_adjudication_receipts.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  },
+  {
+    "community": 146,
+    "name": "Lịch sử PostgreSQL",
+    "nodes": 1,
+    "cohesion": 1.0,
+    "sample": [
+      "20261107123805_attendance_required_lesson_location.sql"
+    ],
+    "modules": [
+      [
+        "migrations",
+        1
+      ]
+    ]
+  }
+]

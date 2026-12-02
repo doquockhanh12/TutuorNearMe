@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng ký · Mạch{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<main id="main-content" class="auth-shell">
+  <div class="auth-brand">
+    <a class="brand-mark" href="{% url 'login' %}">
+      <span class="brand-seal" aria-hidden="true">M</span>
+      <span class="brand-name">Mạch</span>
+    </a>
+    <span class="brand-tagline">Nhắn tin trực tiếp</span>
+  </div>
+
+  <section class="auth-card" aria-labelledby="signup-heading">
+    <h1 id="signup-heading" class="auth-title">Tạo tài khoản</h1>
+    <p class="auth-subtitle">Đăng ký bằng địa chỉ email để bắt đầu trao đổi.</p>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form class="auth-form" method="post" action="{% url 'signup' %}" novalidate>
+      {% csrf_token %}
+
+      <div class="form-field{% if form.email.errors %} has-error{% endif %}">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <ul class="field-errors" role="alert">
+            {% for error in form.email.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="form-field{% if form.password1.errors %} has-error{% endif %}">
+        <label for="{{ form.password1.id_for_label }}">Mật khẩu</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+          <ul class="field-errors" role="alert">
+            {% for error in form.password1.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if form.password1.help_text %}
+          <div class="field-help">{{ form.password1.help_text|safe }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-field{% if form.password2.errors %} has-error{% endif %}">
+        <label for="{{ form.password2.id_for_label }}">Nhập lại mật khẩu</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <ul class="field-errors" role="alert">
+            {% for error in form.password2.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Đăng ký</button>
+    </form>
+
+    <nav class="auth-links" aria-label="Tác vụ tài khoản">
+      <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Đã có tài khoản? Đăng nhập</a>
+      <a href="{% url 'password_reset' %}">Quên mật khẩu?</a>
+    </nav>
+  </section>
+</main>
+{% endblock %}

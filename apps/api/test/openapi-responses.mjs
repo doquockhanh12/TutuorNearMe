@@ -10,17 +10,31 @@ const object=(properties,required=Object.keys(properties))=>({type:'object',prop
 const nullable=schema=>({...schema,nullable:true});
 const rating={type:'number',minimum:1,maximum:10};
 const tutorRankCode={type:'string',enum:['standard','elite','inspiring','tutor_of_the_year']};
+const rankBadgeState={type:'string',enum:['passed','failed','no_data','pending']};
 const tutorRankProjection=object({tutorUserId:uuid,persisted:boolean,rankCode:tutorRankCode,qualifyingWeeks:integer,
-  projectedRankCode:nullable(tutorRankCode),projectedQualifyingWeeks:nullable(integer),totalQualifiedWeeks:nullable(integer),
+  projectedRankCode:nullable(tutorRankCode),projectedQualifyingWeeks:nullable(integer),totalQualifiedWeeks:integer,
+  teachingWeeks:integer,projectedTotalQualifiedWeeks:nullable(integer),projectedTeachingWeeks:nullable(integer),
   reconciliationRequired:boolean,policyTimezone:nullable(string),unresolvedPolicies:array(string),
   periods:array(object({index:integer,startsAt:date,endsAt:date,requestIds:array(uuid),evaluationIds:array(nullable(uuid)),
-    status:{type:'string',enum:['qualified','failed','pending']},reason:nullable(string)})),
+    status:{type:'string',enum:['qualified','failed','pending']},reason:nullable(string),official:boolean})),
   history:array(object({id:uuid,eventKey:string,eventType:{type:'string',enum:['promoted','demoted','requalified','qualified_period','streak_reset','failed_period']},
-    rankCode:tutorRankCode,qualifyingWeeks:integer,sourceEvaluationId:nullable(uuid),occurredAt:date})),
-  annualReward:object({teachingWeeksRequired:{type:'integer',enum:[48]},qualifiedTeachingWeeks:nullable(integer),completedTeachingWeeks:nullable(integer),
-    rateBps:{type:'integer',enum:[2000]},rankAwardedAt:nullable(date),nextReviewAt:nullable(date),requiredRankCode:{type:'string',enum:['tutor_of_the_year']},
-    eligible:{type:'boolean',enum:[false]},status:{type:'string',enum:['blocked']},payoutCreated:{type:'boolean',enum:[false]},
-    cycleTeachingWeeks:{type:'integer',nullable:true,enum:[null]},lastPaidReceiptAt:{...date,nullable:true,enum:[null]},unresolvedPolicies:array(string)})});
+    rankCode:tutorRankCode,qualifyingWeeks:integer,sourceEvaluationId:nullable(uuid),occurredAt:date,periodSnapshot:{type:'object'}}))});
+const rewardStatus={type:'string',enum:['waiting_for_review','awaiting_settlement','held','reconciliation_required','payout_unknown','completed','revoked']};
+const rewardDistribution=object({standardProbabilityBps:integer,highProbabilityBps:integer,minimumRateBps:integer,splitRateBps:integer,
+  maximumRateBps:integer,stepBps:integer});
+const rewardCycleFields={cycleId:uuid,policyVersion:string,legalPolicyVersion:string,qualifiedAt:date,nextReviewAt:date,status:rewardStatus,
+  statusReason:nullable(string),closedAt:nullable(date),sandbox:boolean};
+const rewardCycle=object({...rewardCycleFields,result:object({feeHundredths:decimal,currency:{type:'string',enum:['VND']},
+  rateBps:nullable(integer),drawGroup:{type:'string',enum:['standard','high','zero_fee']},rewardHundredths:decimal,
+  donationHundredths:decimal,retainedHundredths:decimal,recordedAt:date}),
+  reconciliation:object({resolution:{type:'string',enum:['sandbox_internal_credit','zero_obligation','revoked']},resolvedAt:date,
+    ledgerTransactionId:nullable(uuid),grossHundredths:nullable(decimal),withholdingHundredths:nullable(decimal),netHundredths:nullable(decimal)}),
+  evidence:object({eventIds:array(uuid),periodIds:array(string),courseIds:array(uuid),ledgerRefs:array(object({requestId:uuid,
+    ledgerTransactionId:uuid,platformFeeHundredths:decimal,platformFeeEntryIds:array(uuid),sandbox:boolean})),priorCycleIds:array(uuid),
+    drawOriginCycleId:nullable(uuid),algorithm:nullable(string),procedureReference:nullable(string),
+    maximumObligationHundredths:nullable(decimal),rankEventKey:string,decisionId:nullable(uuid),reservedAt:nullable(date)})
+},Object.keys(rewardCycleFields));
+const rewardDecisionState={type:'string',enum:['hold','cleared','ineligible']};
 const skillLevels=array(object({skill_level_id:uuid,skill_levels:object({name:string})}));
 const weeklySchedule=object({timezone:string,weeklySlots:array(object({id:uuid,weekday:{type:'integer',minimum:1,maximum:7},startsAt:{type:'string',pattern:'^([01][0-9]|2[0-3]):[0-5][0-9]$'},sessionMinutes:integer}))});
 const schedulingReceipt=object({requestId:uuid,batchId:uuid,openedAt:date,closesAt:date,
@@ -276,20 +290,27 @@ Object.assign(schemas,{
    rankProjection:tutorRankProjection,
    totalLessons:integer,earlyLessons:integer,lateLessons:integer,materialsPoints:integer,materialsMaxPoints:integer,
    averageRating:nullable(rating),ratedLessons:integer,ratingSource:{type:'string',enum:['approved_lesson_reviews']},
-   friendlyBadge:boolean,orderlyBadge:boolean,dedicatedBadge:boolean,finalLateWarning:boolean,verifiedNoShowLessons:integer,
-   evaluationComplete:boolean,assessmentStatus:{type:'string',enum:['pending_financial_closeout','pending_class_maturity','ready_for_admin','finalized']},
-   rankEligible:{type:'boolean',nullable:true,enum:[null]},newClassAllowed:boolean,
+   friendlyBadge:boolean,orderlyBadge:boolean,dedicatedBadge:boolean,badgeAssessment:object({orderly:rankBadgeState,friendly:rankBadgeState,dedicated:rankBadgeState}),
+   finalLateWarning:boolean,verifiedNoShowLessons:integer,
+   evaluationComplete:boolean,assessmentStatus:{type:'string',enum:['pending_financial_closeout','pending_class_maturity','pending_evidence_review','ready_for_admin','finalized']},
+   rankEligible:nullable(boolean),newClassAllowed:boolean,
    noShowPenaltyTotalRateBps:{type:'integer',enum:[0,1000,5000]},noShowPenaltyNumeratorMinor:decimal,
    noShowPenaltyBaseMinor:decimal,noShowPenaltyBasis:{type:'string',enum:['posted_tutor_earnings']},
    noShowPenaltyBeneficiaryUserId:uuid,noShowPenaltyExactAmountMinor:nullable(decimal),
    rankPolicy:object({contractWeeks:{type:'integer',enum:[4]},allCoursesRequireAllBadges:{type:'boolean',enum:[true]},permitsNeutralFriendlyRating:{type:'boolean',enum:[true]},
      failureWithProgress:{type:'string',enum:['reset_progress']},failureWithoutProgress:{type:'string',enum:['demote_one_tier']}}),
-   annualRewardPolicy:object({incomePeriod:{type:'string',enum:['qualified_48_teaching_weeks']},qualifyingWeeks:{type:'integer',enum:[48]},
-     wholeCoursesOnly:{type:'boolean',enum:[true]},rateBps:{type:'integer',enum:[2000]},
-     reviewMonthDays:{type:'array',items:{type:'string',enum:['01-01','03-01','06-01','09-01']},minItems:4,maxItems:4,uniqueItems:true}}),
    noShowPenaltyDenominator:{type:'string',enum:['10000']},penaltyPosted:{type:'boolean',enum:[false]},
-   accountRestrictionDeferred:boolean,ratingEvidenceComplete:boolean,unresolvedPolicies:array({type:'string',enum:[
-     'penalty_posting_and_fractional_minor_units','reward_funding_and_cycle_receipt']})}),
+   accountRestrictionDeferred:boolean,ratingEvidenceComplete:boolean,unresolvedPolicies:array(string)}),
+ TutorRewardsCycle:rewardCycle,
+ TutorRewardsStatus:object({tutorAccountId:uuid,pool:object({totalQualifiedWeeks:integer,legacyQualifiedWeeksAwaitingEvidence:integer,legacyEntitlementReconciliationRequired:boolean,
+   reconciliationRequired:boolean,eligibleQualifiedWeeks:integer,reservedQualifiedWeeks:integer,consumedQualifiedWeeks:integer,availableQualifiedWeeks:integer}),
+   cycle:nullable(rewardCycle),recentCycles:array(object({cycleId:uuid,status:rewardStatus,qualifiedAt:date,closedAt:nullable(date)})),
+   policy:object({policyId:string,policyVersion:string,consumptionPoolId:string,programStatus:{type:'string',enum:['unpublished']},
+     sandboxEnabled:boolean,livePayoutEnabled:{type:'boolean',enum:[false]},currency:{type:'string',enum:['VND']},moneyScale:integer,
+     requiredQualifiedWeeks:integer,firstCycleRank:tutorRankCode,effectiveAt:nullable(date),feeBasis:string,wholeCoursesOnly:boolean,
+     rewardCapVnd:decimal,donationReferenceBps:integer,timezone:string,reviewSchedule:array(string),distribution:rewardDistribution})}),
+ TutorRewardsQueue:array(object({cycleId:uuid,tutorAccountId:uuid,status:rewardStatus,statusReason:nullable(string),qualifiedAt:date,nextReviewAt:date})),
+ TutorRewardsDecision:object({decisionId:uuid,state:rewardDecisionState,decidedAt:date}),
  EligibleAppealIssues:page(row('issues','id,code,category,created_at')),
  Appeals:page(appeal),Appeal:appeal,
  CreatedAppeal:object({id:uuid,issueId:uuid,accountId:uuid,reason:string,content:string,status:string,createdAt:date,evidence:array(createdAppealEvidence)}),
@@ -559,6 +580,8 @@ const groups={
   LessonAttendanceAdjudication:['AttendanceAppealsController_appeal','AttendanceDecisionsController_decide'],
   AdminLessonAttendanceCase:['AttendanceDecisionsController_read'],
   TutorClassEvaluation:['TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate'],
+  TutorRewardsStatus:['TutorRewardsController_status','AdminTutorRewardsController_status'],TutorRewardsCycle:['TutorRewardsController_cycle'],
+  TutorRewardsQueue:['AdminTutorRewardsController_queue'],TutorRewardsDecision:['AdminTutorRewardsController_decide'],
   EligibleAppealIssues:['AppealsController_eligibleIssues'],Appeals:['AppealsController_list'],Appeal:['AppealsController_detail'],
   CreatedAppeal:['AppealsController_create'],CreatedAppealResponse:['AppealsController_respond'],
   AcceptedAppealDecision:['AppealsController_acceptDecision'],
@@ -655,6 +678,8 @@ export function addResponseContracts(document) {
       operation.parameters=[...(operation.parameters??[]).filter(p=>p.in!=='query'),
         ...Object.entries(filters).map(([name,schema])=>({name,in:'query',required:false,schema}))];
     }
+    if(operationId==='AdminTutorRewardsController_decide')operation.requestBody={required:true,content:{'application/json':{
+      schema:object({operationId:uuid,state:rewardDecisionState,reason:{...string,minLength:1,maxLength:2000},evidence:{...string,minLength:1,maxLength:250}})}}};
     if(['LessonMaterialsController_submitHomework','LessonMaterialsController_replaceHomework','LessonMaterialsController_deleteHomework'].includes(operationId)){
       operation.responses['409']={description:'HOMEWORK_SUBMISSION_CLOSED when Storage has not saved the file before its deadline. A closed lesson may also reject the submission.',
         content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};

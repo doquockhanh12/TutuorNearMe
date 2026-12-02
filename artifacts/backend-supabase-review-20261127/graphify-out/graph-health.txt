@@ -1,0 +1,41 @@
+[graphify] MultiDiGraph edge-collapse diagnostic
+input: <in-memory>
+input_stage: provided JSON (normal graph.json is post-build)
+effective_directed: <direct-call>
+nodes: 3802
+unverified_code_nodes: 0
+raw_edges: 12570
+valid_candidate_edges: 12090
+missing_endpoint_edges: 0
+dangling_endpoint_edges: 70
+external_reference_edges: 410
+self_loop_edges: 7
+exact_duplicate_edges: 33
+directed_unique_endpoint_pairs: 11393
+directed_same_endpoint_collapsed_edges: 697
+undirected_unique_endpoint_pairs: 11388
+undirected_same_endpoint_collapsed_edges: 702
+same_endpoint_group_count: 437
+relation_variant_groups: 91
+source_file_variant_groups: 1
+source_location_variant_groups: 353
+context_variant_groups: 1
+post_build_graph_type: Graph
+post_build_edges: 11862
+producer_suppression_sites: 12
+producer_suppression_examples:
+  - L1907 seen_ids arity=unknown
+  - L2602 seen_ids arity=unknown
+  - L2604 seen_doc_refs arity=unknown
+  - L3271 seen_ids arity=unknown
+  - L3418 seen_ids arity=unknown
+  - L5168 seen_keys arity=unknown
+  - L5354 seen_keys arity=unknown
+  - L10157 seen_ids arity=unknown
+examples:
+  - apps_api_src_tutors_dto_update_tutor_profile_dto_updatetutorprofiledto -> apps_api_src_tutors_dto_update_tutor_profile_dto_ts_validateif edges=13 relations=['references'] locations=['L20', 'L27', 'L34', 'L40', 'L46', 'L51', 'L56', 'L61', 'L66', 'L72', 'L80', 'L86', 'L92'] contexts=['decorator']
+  - apps_api_src_tutors_discovery_tutor_discovery_query_dto_tutordiscoveryquerydto -> apps_api_src_tutors_discovery_tutor_discovery_query_dto_ts_validateif edges=12 relations=['references'] locations=['L18', 'L23', 'L27', 'L31', 'L35', 'L44', 'L53', 'L58', 'L63', 'L67', 'L71', 'L75'] contexts=['decorator']
+  - apps_api_src_classes_dto_class_search_query_dto_classsearchquerydto -> apps_api_src_classes_dto_class_search_query_dto_ts_isoptional edges=10 relations=['references'] locations=['L10', 'L11', 'L12', 'L13', 'L14', 'L15', 'L17', 'L18', 'L8', 'L9'] contexts=['decorator']
+  - apps_api_src_tutors_dto_update_tutor_profile_dto_updatetutorprofiledto -> apps_api_src_tutors_dto_update_tutor_profile_dto_ts_isstring edges=9 relations=['references'] locations=['L41', 'L47', 'L52', 'L57', 'L62', 'L73', 'L81', 'L87', 'L93'] contexts=['decorator']
+  - apps_api_src_offerings_offering_dto_patchofferingdto -> apps_api_src_offerings_offering_dto_ts_validateif edges=8 relations=['references'] locations=['L10', 'L11', 'L12', 'L14', 'L16', 'L6', 'L8', 'L9'] contexts=['decorator']
+note: normal graph.json is post-build; raw producer loss must be measured earlier.

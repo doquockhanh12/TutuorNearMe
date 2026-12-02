@@ -41,13 +41,14 @@ describe('Response mapping source helper',()=>{
     expect(schemas.LessonNoShowEvidenceIntent.required).toEqual(['lessonId','evidenceId','objectPath','status']);
     expect(schemas.CreatedAppealResponse.properties.evidence.items.properties).not.toHaveProperty('id');
   });
-  it('describes class evaluation states without implying a posted penalty or rank decision',()=>{
+  it('describes class evaluation and separates official Rank, projection and Tutor Rewards',()=>{
     const fields=document.components.schemas.TutorClassEvaluation.properties;
     expect(fields.evaluationId.nullable).toBe(true);
     expect(fields.averageRating).toMatchObject({type:'number',nullable:true,minimum:1,maximum:10});
     expect(fields.evaluationComplete.type).toBe('boolean');
-    expect(fields.assessmentStatus.enum).toEqual(['pending_financial_closeout','pending_class_maturity','ready_for_admin','finalized']);
-    expect(fields.rankEligible.enum).toEqual([null]);
+    expect(fields.assessmentStatus.enum).toEqual(['pending_financial_closeout','pending_class_maturity','pending_evidence_review','ready_for_admin','finalized']);
+    expect(fields.rankEligible).toMatchObject({type:'boolean',nullable:true});
+    expect(fields.badgeAssessment.properties.friendly.enum).toEqual(['passed','failed','no_data','pending']);
     expect(fields.penaltyPosted.enum).toEqual([false]);
     expect(fields.noShowPenaltyNumeratorMinor.type).toBe('string');
     expect(fields.noShowPenaltyDenominator.enum).toEqual(['10000']);
@@ -56,12 +57,13 @@ describe('Response mapping source helper',()=>{
     expect(fields.rankPolicy.properties.contractWeeks.enum).toEqual([4]);
     expect(fields.rankPolicy.properties.failureWithProgress.enum).toEqual(['reset_progress']);
     expect(fields.rankProjection.properties.reconciliationRequired.type).toBe('boolean');
-    expect(fields.rankProjection.properties.annualReward.properties.eligible.enum).toEqual([false]);
-    expect(fields.annualRewardPolicy.properties.incomePeriod.enum).toEqual(['qualified_48_teaching_weeks']);
-    expect(fields.annualRewardPolicy.properties.qualifyingWeeks.enum).toEqual([48]);
-    expect(fields.annualRewardPolicy.properties.wholeCoursesOnly.enum).toEqual([true]);
-    expect(fields.annualRewardPolicy.properties.reviewMonthDays.items.enum).toEqual(['01-01','03-01','06-01','09-01']);
-    expect(fields.unresolvedPolicies.items.enum).toEqual(['penalty_posting_and_fractional_minor_units','reward_funding_and_cycle_receipt']);
+    expect(fields.rankProjection.properties.totalQualifiedWeeks).toEqual({type:'integer'});
+    expect(fields.rankProjection.properties.projectedTotalQualifiedWeeks).toMatchObject({type:'integer',nullable:true});
+    expect(fields.rankProjection.properties).not.toHaveProperty('annualReward');
+    expect(fields).not.toHaveProperty('annualRewardPolicy');
+    const rewards = document.components.schemas.TutorRewardsStatus.properties;
+    expect(rewards.policy.properties.livePayoutEnabled.enum).toEqual([false]);
+    expect(rewards.pool.properties).toHaveProperty('legacyEntitlementReconciliationRequired');
     expect(document.components.schemas.Request.properties).not.toHaveProperty('availabilityWarnings');
   });
 });

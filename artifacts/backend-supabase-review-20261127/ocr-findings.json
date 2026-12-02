@@ -1,0 +1,66 @@
+[
+  {
+    "path": "apps/api/src/auth/auth-flow.service.ts",
+    "start_line": 419,
+    "end_line": 437,
+    "category": "security",
+    "severity": "high",
+    "content": "Đặc tả §4.15 và §4.19 yêu cầu hoàn tất điều kiện eKYC và chấp thuận theo role trước ACTIVE. Luồng này provision account và mở phiên nghiệp vụ ngay. SQL Staging tạo account với mặc định active trước các điều kiện đó. Giữ tài khoản ở trạng thái onboarding, cấp phiên giới hạn và chỉ cấp grant nghiệp vụ sau khi xác minh đầy đủ điều kiện kích hoạt trong DB."
+  },
+  {
+    "path": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+    "start_line": 177,
+    "end_line": 198,
+    "category": "bug",
+    "severity": "high",
+    "content": "Đặc tả §4.12.5 và §4.15 yêu cầu tài khoản bị khóa có grant hợp lệ được xác thực lại để nhận phiên giới hạn cho các quyền được phép. Các hàm password candidate, OAuth candidate và session lookup hiện chỉ nhận account active trên Staging. Thêm luồng xác thực lại và binding scope giới hạn, rồi cưỡng chế allowlist ở Backend và ranh giới dữ liệu."
+  },
+  {
+    "path": "apps/api/src/auth/auth-flow.service.ts",
+    "start_line": 832,
+    "end_line": 842,
+    "category": "security",
+    "severity": "high",
+    "content": "Đặc tả §4.15 quy định password thuộc UID và grant thuộc từng role. `createAccount` hiện băm password riêng cho role mới. Catalog Staging xác nhận credential dùng khóa chính account_id và thao tác đổi mật khẩu chỉ cập nhật account đích, nên password cũ vẫn có thể tồn tại ở role kia. Đưa credential và xoay vòng mật khẩu về phạm vi UID, giữ grant riêng theo role."
+  },
+  {
+    "path": "supabase/migrations/20261026120635_ekyc_tester_30_attempts_10_hour_allowance_20261026.sql",
+    "start_line": 8,
+    "end_line": 17,
+    "category": "bug",
+    "severity": "high",
+    "content": "Hai mốc thời gian cố định của migration này không xuất hiện trong định nghĩa do các migration repo ngay trước tạo. Guard sẽ từ chối replay trên DB mới. Staging có đủ migration ID, và ngoại lệ hiện tại đã hết hạn. Bổ sung đường replay xác định được từ lịch sử trong repo."
+  },
+  {
+    "path": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+    "start_line": 254,
+    "end_line": 259,
+    "category": "bug",
+    "severity": "medium",
+    "content": "Lookup recovery yêu cầu một grant đăng nhập cùng kênh qua password_candidates. Điều này loại email chính đã verified ở role chỉ có phone grant và không cưỡng chế chỉ dùng SMS khi UID thiếu email chính. Áp dụng điều kiện recovery từ Auth UID và bảo toàn các grant theo §4.15."
+  },
+  {
+    "path": "apps/api/src/auth/auth-flow.service.ts",
+    "start_line": 905,
+    "end_line": 922,
+    "category": "security",
+    "severity": "medium",
+    "content": "Luồng hủy phương thức dùng trực tiếp app session hiện tại, còn RPC Staging chỉ kiểm session và số phương thức còn lại. §4.15 yêu cầu xác thực lại trước khi hủy. Yêu cầu bằng chứng xác thực lại gắn với account và phương thức trước mutation."
+  },
+  {
+    "path": "apps/api/src/auth/account-session.service.ts",
+    "start_line": 349,
+    "end_line": 354,
+    "category": "bug",
+    "severity": "medium",
+    "content": "Khi retry tìm thấy receipt bên trong transaction, authenticate đọc binding qua pool chung. Với DB_POOL_MAX=1 hợp lệ, truy vấn đó đợi connection đang bị chính transaction giữ và timeout. Dùng transaction client để xác minh binding hoặc kết thúc transaction trước lượt xác minh riêng."
+  },
+  {
+    "path": "apps/api/test/auth-v5-evidence.mjs",
+    "start_line": 12,
+    "end_line": 29,
+    "category": "test",
+    "severity": "medium",
+    "content": "Aggregator gom PASS lịch sử rồi gán sourceHead lấy từ checkout lúc tổng hợp. Runner HTTP không gắn commit hoặc build ID vào từng đầu vào. Ràng buộc kết quả với revision của build thực thi và ghi nhận riêng các lượt chạy không có bằng chứng revision."
+  }
+]

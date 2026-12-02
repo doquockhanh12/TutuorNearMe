@@ -1,0 +1,11 @@
+{
+  "detected_by_suffix": {
+    ".ts": 229,
+    ".sql": 82
+  },
+  "sources_with_nodes_by_suffix": {
+    ".ts": 229,
+    ".sql": 82
+  },
+  "no_node_sources": []
+}

@@ -1,0 +1,895 @@
+{
+  "schema_version": "1",
+  "mode": "range",
+  "repository": "D:/IE106_tutor_near_me",
+  "from": "a9b0f8b",
+  "to": "HEAD",
+  "merge_base": "a9b0f8bf57617d34658e95bf7caee549c2bced33",
+  "total_files": 282,
+  "reviewable_count": 67,
+  "excluded_count": 215,
+  "total_insertions": 411176,
+  "total_deletions": 3547,
+  "reviewable_files": [
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 3
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 4
+    },
+    {
+      "path": "apps/api/src/auth/account-session.service.ts",
+      "status": "modified",
+      "insertions": 111,
+      "deletions": 15
+    },
+    {
+      "path": "apps/api/src/auth/app-session-token.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/auth-admission.guard.ts",
+      "status": "modified",
+      "insertions": 61,
+      "deletions": 14
+    },
+    {
+      "path": "apps/api/src/auth/auth-cookie.service.ts",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 2
+    },
+    {
+      "path": "apps/api/src/auth/auth-flow.service.ts",
+      "status": "added",
+      "insertions": 1627,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/auth-flow.types.ts",
+      "status": "added",
+      "insertions": 14,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/auth-lifecycle.controller.ts",
+      "status": "modified",
+      "insertions": 80,
+      "deletions": 24
+    },
+    {
+      "path": "apps/api/src/auth/auth-scope.ts",
+      "status": "added",
+      "insertions": 69,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/auth-security.config.ts",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "apps/api/src/auth/auth-transport.service.ts",
+      "status": "added",
+      "insertions": 180,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "status": "modified",
+      "insertions": 406,
+      "deletions": 159
+    },
+    {
+      "path": "apps/api/src/auth/auth.module.ts",
+      "status": "modified",
+      "insertions": 21,
+      "deletions": 12
+    },
+    {
+      "path": "apps/api/src/auth/csrf.guard.ts",
+      "status": "modified",
+      "insertions": 46,
+      "deletions": 67
+    },
+    {
+      "path": "apps/api/src/auth/dto/auth-v5.dto.ts",
+      "status": "added",
+      "insertions": 192,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/identity-provider.gateway.ts",
+      "status": "modified",
+      "insertions": 39,
+      "deletions": 18
+    },
+    {
+      "path": "apps/api/src/auth/identity-session.gateway.ts",
+      "status": "added",
+      "insertions": 294,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/native-auth.decorator.ts",
+      "status": "added",
+      "insertions": 5,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.config.ts",
+      "status": "added",
+      "insertions": 99,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.module.ts",
+      "status": "added",
+      "insertions": 38,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.provider.ts",
+      "status": "added",
+      "insertions": 29,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.service.ts",
+      "status": "added",
+      "insertions": 135,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook-signature.ts",
+      "status": "added",
+      "insertions": 80,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.controller.ts",
+      "status": "added",
+      "insertions": 35,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.guard.ts",
+      "status": "added",
+      "insertions": 58,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.service.ts",
+      "status": "added",
+      "insertions": 180,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/auth/session-validity.service.ts",
+      "status": "modified",
+      "insertions": 53,
+      "deletions": 4
+    },
+    {
+      "path": "apps/api/src/auth/supabase-auth.guard.ts",
+      "status": "modified",
+      "insertions": 105,
+      "deletions": 242
+    },
+    {
+      "path": "apps/api/src/authorization/identity-verification.policy.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/common/active-actor.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-db.service.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-grant.service.ts",
+      "status": "modified",
+      "insertions": 13,
+      "deletions": 9
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-capture.service.ts",
+      "status": "modified",
+      "insertions": 14,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/lessons/completion.service.ts",
+      "status": "modified",
+      "insertions": 21,
+      "deletions": 7
+    },
+    {
+      "path": "apps/api/src/payments/payments.service.ts",
+      "status": "modified",
+      "insertions": 16,
+      "deletions": 2
+    },
+    {
+      "path": "apps/api/src/tutors/credential-review.service.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-documents.service.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/tutors/tutor-videos.service.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/tutors/video-processing.service.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/users/avatars.service.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/src/users/users.service.ts",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 2
+    },
+    {
+      "path": "apps/api/test/auth-test-app.ts",
+      "status": "modified",
+      "insertions": 90,
+      "deletions": 358
+    },
+    {
+      "path": "apps/api/test/auth-v5-evidence.mjs",
+      "status": "added",
+      "insertions": 43,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging-account-security.mjs",
+      "status": "added",
+      "insertions": 502,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging-admin.mjs",
+      "status": "added",
+      "insertions": 182,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging-browser.mjs",
+      "status": "added",
+      "insertions": 208,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging-concurrency.mjs",
+      "status": "added",
+      "insertions": 47,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging-http.mjs",
+      "status": "added",
+      "insertions": 810,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging.mjs",
+      "status": "added",
+      "insertions": 642,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging.ps1",
+      "status": "added",
+      "insertions": 38,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/auth-v5-test-config.spec.mjs",
+      "status": "added",
+      "insertions": 14,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/export-openapi.mjs",
+      "status": "modified",
+      "insertions": 8,
+      "deletions": 5
+    },
+    {
+      "path": "apps/api/test/openapi-auth-v5.mjs",
+      "status": "added",
+      "insertions": 74,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/openapi-auth-v5.spec.mjs",
+      "status": "added",
+      "insertions": 24,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/openapi-responses.mjs",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "apps/api/test/read-test-app.ts",
+      "status": "modified",
+      "insertions": 40,
+      "deletions": 18
+    },
+    {
+      "path": "supabase/migrations/20261026044048_temporary_ekyc_test_account_20_attempts_1h_20261026.sql",
+      "status": "added",
+      "insertions": 57,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261026054619_temporary_ekyc_test_account_20_attempts_1h_refresh_20261026.sql",
+      "status": "added",
+      "insertions": 11,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261026120635_ekyc_tester_30_attempts_10_hour_allowance_20261026.sql",
+      "status": "added",
+      "insertions": 32,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261026161339_payos_wallet_topups.sql",
+      "status": "added",
+      "insertions": 243,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261026161848_payos_receipt_retry_fairness.sql",
+      "status": "added",
+      "insertions": 63,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261026162735_payos_close_credited_receipts.sql",
+      "status": "added",
+      "insertions": 48,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261026171104_payos_late_payment_reconciliation.sql",
+      "status": "added",
+      "insertions": 76,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261027020241_ekyc_tester_30_attempts_5_hour_allowance_20261027.sql",
+      "status": "added",
+      "insertions": 31,
+      "deletions": 0
+    },
+    {
+      "path": "supabase/migrations/20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 4
+    },
+    {
+      "path": "supabase/migrations/20261112055342_auth_v5_runtime_identity_flows.sql",
+      "status": "added",
+      "insertions": 678,
+      "deletions": 0
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "apps/api/src/auth/auth-flow.service.spec.ts",
+      "status": "added",
+      "insertions": 1019,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-lifecycle.service.spec.ts",
+      "status": "deleted",
+      "insertions": 0,
+      "deletions": 142,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-lifecycle.service.ts",
+      "status": "deleted",
+      "insertions": 0,
+      "deletions": 154,
+      "exclude_reason": "deleted"
+    },
+    {
+      "path": "apps/api/src/auth/auth-scope.spec.ts",
+      "status": "added",
+      "insertions": 78,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-security.config.spec.ts",
+      "status": "modified",
+      "insertions": 10,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-throttle-coverage.spec.ts",
+      "status": "modified",
+      "insertions": 14,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-transport.service.spec.ts",
+      "status": "added",
+      "insertions": 203,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-cutover.spec.ts",
+      "status": "added",
+      "insertions": 186,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-foundation.migration.spec.ts",
+      "status": "modified",
+      "insertions": 5,
+      "deletions": 116,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth-v5-runtime.migration.spec.ts",
+      "status": "added",
+      "insertions": 456,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.spec.ts",
+      "status": "modified",
+      "insertions": 338,
+      "deletions": 214,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/csrf.guard.spec.ts",
+      "status": "added",
+      "insertions": 42,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/dto/auth-v5.dto.spec.ts",
+      "status": "added",
+      "insertions": 213,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/facebook-provider.gateway.spec.ts",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/identity-provider.gateway.spec.ts",
+      "status": "modified",
+      "insertions": 36,
+      "deletions": 8,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/identity-session.gateway.spec.ts",
+      "status": "added",
+      "insertions": 178,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.config.spec.ts",
+      "status": "added",
+      "insertions": 151,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/otp/otp-delivery.service.spec.ts",
+      "status": "added",
+      "insertions": 211,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook-signature.spec.ts",
+      "status": "added",
+      "insertions": 149,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/otp/sms-hook.http.spec.ts",
+      "status": "added",
+      "insertions": 107,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/session-revocation.service.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/session-validity.service.spec.ts",
+      "status": "modified",
+      "insertions": 39,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/auth/supabase-auth.guard.spec.ts",
+      "status": "added",
+      "insertions": 78,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-auth.http.spec.ts",
+      "status": "modified",
+      "insertions": 8,
+      "deletions": 8,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/identity/ekyc-upload-grant.service.spec.ts",
+      "status": "modified",
+      "insertions": 35,
+      "deletions": 6,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-address.migration.spec.ts",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance-session.spec.ts",
+      "status": "added",
+      "insertions": 42,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/lessons/attendance.http.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/lessons/completion-read.spec.ts",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 1,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/lessons/completion.service.spec.ts",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 1,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/lessons/tutor-evaluation.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/payments/pre-match-funding.spec.ts",
+      "status": "modified",
+      "insertions": 25,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/tutors/video-processing.spec.ts",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/src/users/users.service.spec.ts",
+      "status": "added",
+      "insertions": 14,
+      "deletions": 0,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/appeals-contract.http.spec.ts",
+      "status": "modified",
+      "insertions": 8,
+      "deletions": 8,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-admin-conformance.http.spec.ts",
+      "status": "modified",
+      "insertions": 8,
+      "deletions": 8,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-http.security.spec.ts",
+      "status": "modified",
+      "insertions": 122,
+      "deletions": 781,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-lifecycle.http.spec.ts",
+      "status": "modified",
+      "insertions": 254,
+      "deletions": 55,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-local.integration.spec.ts",
+      "status": "modified",
+      "insertions": 1,
+      "deletions": 1,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-rate-limit.spec.ts",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-registry.http.spec.ts",
+      "status": "modified",
+      "insertions": 43,
+      "deletions": 228,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/auth-v5-reconciliation.d.mts",
+      "status": "added",
+      "insertions": 7,
+      "deletions": 0,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/test/auth-v5-staging.d.mts",
+      "status": "added",
+      "insertions": 12,
+      "deletions": 0,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/test/avatars-contract.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/backend-driven-lists.http.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/class-tuition.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/classes-phase2.http.spec.ts",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 7,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/completion.http.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/configure-facebook-staging.d.mts",
+      "status": "added",
+      "insertions": 3,
+      "deletions": 0,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/test/configure-google-staging.d.mts",
+      "status": "added",
+      "insertions": 8,
+      "deletions": 0,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/test/core-phases.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/discovery-phase2.http.spec.ts",
+      "status": "modified",
+      "insertions": 18,
+      "deletions": 17,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/identity.http.spec.ts",
+      "status": "modified",
+      "insertions": 28,
+      "deletions": 15,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/learner-lifecycle.http.spec.ts",
+      "status": "modified",
+      "insertions": 6,
+      "deletions": 6,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/learners-profile.http.spec.ts",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 4,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/oauth-staging-management.d.mts",
+      "status": "added",
+      "insertions": 37,
+      "deletions": 0,
+      "exclude_reason": "unsupported_ext"
+    },
+    {
+      "path": "apps/api/test/offering-detail.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/participant-reads.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/phase12-lifecycle.http.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/pre-match-contract-regression.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/profiles-phase2.http.spec.ts",
+      "status": "modified",
+      "insertions": 7,
+      "deletions": 7,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/profiles-read.spec.ts",
+      "status": "modified",
+      "insertions": 4,
+      "deletions": 5,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/saved-offerings.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/shared-lifecycle.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/tutor-availability-read.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 4,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/tutor-credentials-contract.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/tutor-setup.http.spec.ts",
+      "status": "modified",
+      "insertions": 3,
+      "deletions": 3,
+      "exclude_reason": "default_path"
+    },
+    {
+      "path": "apps/api/test/wallet-notifications-read.spec.ts",
+      "status": "modified",
+      "insertions": 2,
+      "deletions": 2,
+      "exclude_reason": "default_path"
+    }
+  ]
+}
