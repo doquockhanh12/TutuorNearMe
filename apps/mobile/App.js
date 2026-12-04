@@ -7,7 +7,7 @@ import { MobileAuthProvider } from './src/store/MobileAuthContext';
 import { MobileDomainProvider } from './src/store/MobileDomainContext';
 import { createMobileStorageAdapter } from './src/store/mobileStorage';
 import { ThemeProvider, useAppTheme } from './src/theme/ThemeContext';
-import { spacing, typography } from './src/theme/tokens';
+import { radii, spacing, typography } from './src/theme/tokens';
 
 function RootAppContent({ storage }) {
   const { colors } = useAppTheme();
@@ -63,11 +63,16 @@ function RootAppContent({ storage }) {
   if (!hydrated) {
     return (
       <View style={[styles.splash, { backgroundColor: colors.canvas }]}>
-        <View style={[styles.logoBox, { backgroundColor: colors.accent }]}>
-          <Text style={[styles.logoLetters, { color: colors.onAccent }]}>TN</Text>
+        <View
+          style={[
+            styles.logoBox,
+            { backgroundColor: colors.brandTint, borderColor: colors.borderCoral },
+          ]}
+        >
+          <Text style={[styles.logoLetters, { color: colors.brand }]}>TN</Text>
         </View>
         <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>TutorNearMe</Text>
-        <ActivityIndicator size="small" color={colors.accent} />
+        <ActivityIndicator size="small" color={colors.brand} />
         <Text style={[typography.caption, { color: colors.inkMuted }]}>
           Đang đồng bộ dữ liệu lớp học...
         </Text>
@@ -89,7 +94,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
+      <ThemeProvider storage={storage}>
         <RootAppContent storage={storage} />
       </ThemeProvider>
     </SafeAreaProvider>
@@ -105,16 +110,17 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   logoBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
+    width: 60,
+    height: 60,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
   logoLetters: {
     fontSize: 22,
-    fontWeight: '600',
+    fontWeight: '800',
     letterSpacing: -0.5,
   },
 });

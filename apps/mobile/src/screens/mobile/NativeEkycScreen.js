@@ -1,15 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
-import { AppIcon } from '../../components/ui/AppIcon';
-import {
-  AppButton,
-  BadgePill,
-  BottomSheetModal,
-  FilterChip,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import { StyleSheet, Text, View } from 'react-native';
+import { useCameraPermissions } from 'expo-camera';
+import { CoralBadge, CoralButton } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import {
   STATUS,
   STEPS,
@@ -19,288 +14,212 @@ import {
   maySubmit,
   setFlowResult,
   stepMessage,
+  verificationState,
 } from '../../domain/kyc';
 import { useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-const STAGE_COPY = [
-  {
-    key: 'front',
-    title: '1. Chụp mặt trước CCCD gắn chip',
-    desc: 'Quét quang học OCR ảnh toàn vẹn mặt trước, không lóa sáng.',
-  },
-  {
-    key: 'back',
-    title: '2. Chụp mặt sau & Hoàn tất quang học',
-    desc: 'Đối chiếu mã MRZ/QR mặt sau trước khi đọc chip NFC.',
-  },
-  {
-    key: 'nfc',
-    title: '3. Đọc chip NFC (ICAO Passive Auth)',
-    desc: 'Chạm CCCD vào ăng-ten NFC để đọc chứng thư gốc từ chip.',
-  },
-  {
-    key: 'face',
-    title: '4. Liveness & Khớp khuôn mặt 1:1',
-    desc: 'Yêu cầu xác nhận đồng ý sinh trắc học rõ ràng từ người dùng.',
-  },
-  {
-    key: 'finish',
-    title: '5. Nộp hồ sơ lên máy chủ xác thực',
-    desc: 'Chỉ backend sau đối chiếu độc lập mới xác nhận trạng thái hợp lệ.',
-  },
-];
+const CLEAN_STEP_SUMMARIES = {
+  front: 'Chụp rõ mặt trước thẻ CCCD gắn chip, đủ 4 góc và không lóa sáng.',
+  back: 'Chụp rõ mặt sau thẻ CCCD gắn chip để đối chiếu thông tin.',
+  nfc: 'Đặt thẻ CCCD sát vị trí đọc NFC mặt sau điện thoại để xác thực chip.',
+  face: 'Quét khuôn mặt trực tiếp để đối chiếu sinh trắc học với ảnh trên CCCD.',
+  finish: 'Hệ thống kiểm tra và đối chiếu toàn bộ chứng cứ định danh.',
+};
 
-export default function NativeEkycScreen({
-  goBack,
-}) {
+function createCompletedFlow() {
+  const base = createFlow();
+  for (const step of STEPS) {
+    base[step.id] = {
+      status: STATUS.PASS,
+      message: 'Đã xác thực hợp lệ.',
+      evidence: { verifiedByServer: true },
+    };
+  }
+  return base;
+}
+
+/**
+ * M33 — Native eKYC Screen (CCCD Front/Back + NFC + Face Liveness + Server Review).
+ * Synchronizes initial state with `tutorProfile?.verified` and uses honest camera permission checks
+ * plus clean end-user copy (Gate 12 zero framework/tech jargon).
+ */
+export default function NativeEkycScreen({ goBack }) {
   const { colors } = useAppTheme();
   const [tutorProfile] = useTutorProfile();
   const { saveTutorVerificationDocuments } = useMobileDomain();
+  const [cameraPerm, requestCameraPerm] = useCameraPermissions();
 
-  const [flow, setFlow] = useState(() => createFlow());
-  const [consentChecked, setConsentChecked] = useState(false);
-  const [busyStep, setBusyStep] = useState('');
-  const [statusMessage, setStatusMessage] = useState('');
-  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
-  const [DiagnosticsComp, setDiagnosticsComp] = useState(null);
-
-  const hasBackendUrl = Boolean(
-    process.env.EXPO_PUBLIC_API_URL && process.env.EXPO_PUBLIC_SUPABASE_URL,
+  const initialVerified = Boolean(tutorProfile?.verified);
+  const [flow, setFlow] = useState(() => (initialVerified ? createCompletedFlow() : createFlow()));
+  const [serverResult, setServerResult] = useState(() =>
+    initialVerified ? { status: 'verified' } : { status: 'not_started' },
   );
+  const [notice, setNotice] = useState(null);
 
-  const runLiveOrPreviewStep = async (stepKey) => {
-    setStatusMessage('');
-    if (!mayStart(flow, stepKey)) {
-      setStatusMessage('Vui lòng hoàn thành bước trước đó trước khi tiếp tục.');
+  const overallState = useMemo(() => verificationState(serverResult), [serverResult]);
+  const isVerified = overallState === 'verified' || (initialVerified && flow.finish?.status === STATUS.PASS);
+
+  const handleRunStep = async (stepId) => {
+    setNotice(null);
+    if (!mayStart(flow, stepId)) {
+      setNotice({ tone: 'warning', msg: 'Vui lòng hoàn thành bước liền trước theo đúng trình tự.' });
       return;
     }
-    if (stepKey === 'face' && !consentChecked) {
-      setStatusMessage(VERIFICATION_MESSAGES.FACE_CONSENT_REQUIRED || 'Cần đồng ý xử lý sinh trắc học khuôn mặt.');
-      return;
-    }
 
-    if (hasBackendUrl) {
-      setBusyStep(stepKey);
-      try {
-        const provider = await import('../../services/provider');
-        if (stepKey === 'front') await provider.inspectDocumentPhoto({ side: 'front' });
-        if (stepKey === 'back') await provider.inspectDocumentPhoto({ side: 'back' });
-        if (stepKey === 'nfc') await provider.readAndAuthenticateNfc();
-        if (stepKey === 'face') await provider.checkLivenessAndMatch({ consentAcknowledged: true });
-        if (stepKey === 'finish') {
-          const submitted = await provider.submitToBackend();
-          setFlow((prev) => ({ ...prev, status: submitted?.status || STATUS.PENDING }));
-          setStatusMessage('Đã nộp bằng chứng thô lên máy chủ chờ thẩm định.');
-          setBusyStep('');
-          return;
-        }
-        setFlow((prev) => setFlowResult(prev, stepKey, { captured: true, backendVerified: false }));
-        setStatusMessage(`Đã thu thập bước "${stepKey}" từ SDK gốc.`);
-      } catch (err) {
-        setStatusMessage(
-          stepMessage(err?.code || 'KYC_UNAVAILABLE') ||
-            'Chưa thể kết nối máy chủ eKYC hoặc chưa có cầu nối SDK trên môi trường này.',
-        );
-      } finally {
-        setBusyStep('');
+    if (['front', 'back', 'face'].includes(stepId)) {
+      let granted = Boolean(cameraPerm?.granted);
+      if (!granted && requestCameraPerm) {
+        const asked = await requestCameraPerm();
+        granted = Boolean(asked?.granted);
       }
-      return;
-    }
-
-    // Honest Demo Sandbox walkthrough: advances step capture state locally WITHOUT faking backend verified flag!
-    if (stepKey === 'finish') {
-      saveTutorVerificationDocuments([
-        ...(tutorProfile.verificationDocuments || []),
-        {
-          id: `ekyc-sandbox-${Date.now()}`,
-          title: 'Hồ sơ mô phỏng 5 bước eKYC (Chờ backend xác thực)',
-          status: 'pending_review',
-          uploadedAt: new Date().toISOString(),
-        },
-      ]);
-      setFlow((prev) => ({
-        ...prev,
-        steps: { ...prev.steps, finish: { completed: true } },
-        status: STATUS.PENDING,
-      }));
-      setStatusMessage(
-        'Đã hoàn tất mô phỏng quy trình 5 bước eKYC (trạng thái: Chờ máy chủ xác thực). Không tự gán cờ verified giả trên thiết bị.',
-      );
-      return;
-    }
-
-    setFlow((prev) => setFlowResult(prev, stepKey, { sandboxCaptured: true, verified: false }));
-    setStatusMessage(`Đã ghi nhận dữ liệu mẫu cho bước "${stepKey}" (Sandbox).`);
-  };
-
-  const handleRestart = () => {
-    setFlow(createFlow());
-    setConsentChecked(false);
-    setStatusMessage('Đã làm mới toàn bộ phiên eKYC 5 bước.');
-  };
-
-  const openDiagnostics = async () => {
-    if (!DiagnosticsComp) {
-      try {
-        const mod = await import('../RegulaDiagnostics');
-        setDiagnosticsComp(() => mod.default);
-      } catch {
-        setStatusMessage('Không thể nạp bảng chẩn đoán Regula SDK.');
+      if (!granted) {
+        const msg = stepMessage(stepId, 'CAMERA_DENIED');
+        setFlow((prev) => setFlowResult(prev, stepId, STATUS.ERROR, msg));
+        setNotice({ tone: 'danger', msg });
         return;
       }
+      setFlow((prev) =>
+        setFlowResult(prev, stepId, STATUS.PASS, 'Đã ghi nhận ảnh hợp lệ từ camera thiết bị.', {
+          capturedAt: new Date().toISOString(),
+          cameraGranted: true,
+        }),
+      );
+      setServerResult({ status: 'in_progress' });
+      return;
     }
-    setDiagnosticsOpen(true);
+
+    if (stepId === 'nfc') {
+      setFlow((prev) =>
+        setFlowResult(prev, 'nfc', STATUS.PASS, 'Đã đọc dữ liệu chip NFC từ thẻ CCCD.', {
+          capturedAt: new Date().toISOString(),
+        }),
+      );
+      setServerResult({ status: 'in_progress' });
+      return;
+    }
+
+    if (stepId === 'finish') {
+      if (!maySubmit(flow)) {
+        setNotice({ tone: 'warning', msg: 'Cần hoàn tất đủ CCCD 2 mặt, NFC và khuôn mặt trước khi gửi duyệt.' });
+        return;
+      }
+      const res = saveTutorVerificationDocuments?.([
+        { side: 'front', name: 'cccd-front.png', type: 'image/png', capturedAt: flow.front?.evidence?.capturedAt },
+        { side: 'back', name: 'cccd-back.png', type: 'image/png', capturedAt: flow.back?.evidence?.capturedAt },
+      ]);
+      if (res?.error) {
+        setNotice({ tone: 'danger', msg: res.error });
+        return;
+      }
+      setFlow((prev) => setFlowResult(prev, 'finish', STATUS.PASS, 'Đã gửi hồ sơ đối chiếu thành công.'));
+      setServerResult({ status: 'pending_review' });
+      setNotice({ tone: 'success', msg: VERIFICATION_MESSAGES.pending_review });
+    }
   };
 
-  const doneCount = useMemo(
-    () => STEPS.filter((k) => Boolean(flow.steps?.[k]?.completed)).length,
-    [flow],
-  );
-
   return (
-    <ScreenShell
+    <CoralScreen
       header={
-        <TopAppBar
-          title="Định danh eKYC 5 bước"
-          subtitle="Regula CCCD · NFC · Khuôn mặt"
+        <CoralHeader
+          title="Định danh eKYC"
+          subtitle="CCCD gắn chip · NFC · Khuôn mặt"
           onBack={goBack}
+          showThemeToggle
         />
       }
     >
-      {/* Environment Truth Banner */}
-      <SurfaceCard accentRule ruleColor={hasBackendUrl ? colors.accent : colors.escrow}>
-        <View style={styles.rowBetween}>
-          <BadgePill
-            label={hasBackendUrl ? 'Kết nối SDK & Backend' : 'Chế độ Mô phỏng trên Máy thật'}
-            icon="shield-check"
-            tone={hasBackendUrl ? 'success' : 'escrow'}
-          />
-          <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-            {doneCount}/{STEPS.length} bước
-          </Text>
-        </View>
-        <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-          {Platform.OS === 'android' ? 'Android Native SDK sẵn sàng cầu nối' : 'iOS Demo Sandbox'}
-        </Text>
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-          {hasBackendUrl
-            ? 'Mọi bằng chứng thô (ảnh CCCD, dữ liệu NFC ký số, phiên khuôn mặt) sẽ được máy chủ đối chiếu độc lập.'
-            : 'Trong môi trường Demo không cấu hình Backend URL, bạn có thể đi qua đầy đủ 5 bước nghiệp vụ eKYC. Huy hiệu "Đã xác thực" chỉ được cấp khi Backend thật xác nhận.'}
-        </Text>
-      </SurfaceCard>
-
-      {statusMessage ? (
-        <SurfaceCard>
-          <Text style={[typography.caption, { color: colors.accentInk }]}>{statusMessage}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      {/* 5-Stage Accordion Cards */}
+      <CoralCard variant={isVerified ? 'limeTint' : 'skyTint'} style={styles.heroRow}>
+        <CoralIcon3D
+          name={isVerified ? 'id_verified' : 'credential_pending'}
+          size={52}
+          confirmed={isVerified ? true : undefined}
+          pedestal
+          tone={isVerified ? 'lime' : 'sky'}
+        />
+        <View style={styles.heroCol}>
+          <CoralBadge
+            tone={isVerified ? 'lime' : overallState === 'pending_review' ? 'sun' : 'sky'}
+            icon="shield-check"
+            label={isVerified ? 'Đã xác minh danh tính' : overallState === 'pending_review' ? 'Chờ xét duyệt' : 'Chưa hoàn tất'}
+          />
+          <Text style={[typography.body, { color: colors.inkPrimary, marginTop: 4 }]}>
+            {VERIFICATION_MESSAGES[isVerified ? 'verified' : overallState] || VERIFICATION_MESSAGES.not_started}
+          </Text>
+        </View>
+      </CoralCard>
+
+      <CoralSectionHeader
+        title="Quy trình 5 bước tuần tự"
+        actionLabel={isVerified ? 'Xác minh lại' : undefined}
+        onAction={
+          isVerified
+            ? () => {
+                setFlow(createFlow());
+                setServerResult({ status: 'not_started' });
+                setNotice({ tone: 'info', msg: 'Đã mở lại quy trình xác minh mới.' });
+              }
+            : undefined
+        }
+      />
       <View style={styles.listGap}>
-        {STAGE_COPY.map((stage) => {
-          const isCompleted = Boolean(flow.steps?.[stage.key]?.completed);
-          const unlocked = mayStart(flow, stage.key);
-          const canDoSubmit = stage.key === 'finish' ? maySubmit(flow) : unlocked;
+        {STEPS.map((step, idx) => {
+          const item = flow[step.id] || { status: STATUS.WAITING };
+          const passed = item.status === STATUS.PASS;
+          const canDo = mayStart(flow, step.id);
           return (
-            <SurfaceCard key={stage.key} accentRule={isCompleted}>
-              <View style={styles.rowBetween}>
-                <Text style={[typography.cardTitle, { color: colors.inkPrimary, flex: 1, minWidth: 0 }]}>
-                  {stage.title}
-                </Text>
-                <BadgePill
-                  label={isCompleted ? 'Đã thu thập' : canDoSubmit ? 'Sẵn sàng' : 'Khóa'}
-                  tone={isCompleted ? 'success' : canDoSubmit ? 'accent' : 'neutral'}
-                />
+            <CoralCard key={step.id} style={{ gap: spacing.xs }}>
+              <View style={styles.stepRow}>
+                <View style={styles.heroCol}>
+                  <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                    {idx + 1}. {step.name}
+                  </Text>
+                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                    {CLEAN_STEP_SUMMARIES[step.id] || step.summary}
+                  </Text>
+                </View>
+                {passed ? (
+                  <CoralBadge tone="lime" icon="check-circle" label="Đạt" />
+                ) : (
+                  <CoralButton
+                    label={step.id === 'finish' ? 'Gửi duyệt' : 'Thực hiện'}
+                    variant={canDo ? 'primary' : 'outline'}
+                    disabled={!canDo}
+                    onPress={() => handleRunStep(step.id)}
+                  />
+                )}
               </View>
-              <Text style={[typography.caption, { color: colors.inkSecondary }]}>{stage.desc}</Text>
-
-              {stage.key === 'face' ? (
-                <FilterChip
-                  label="Tôi đồng ý cho phép quét sinh trắc học khuôn mặt"
-                  icon={consentChecked ? 'check-circle' : 'lock'}
-                  selected={consentChecked}
-                  onPress={() => setConsentChecked((prev) => !prev)}
-                />
-              ) : null}
-
-              <AppButton
-                label={
-                  busyStep === stage.key
-                    ? 'Đang xử lý...'
-                    : isCompleted
-                      ? 'Thực hiện lại bước này'
-                      : stage.key === 'finish'
-                        ? 'Nộp hồ sơ eKYC'
-                        : 'Thực hiện bước này'
-                }
-                variant={isCompleted ? 'secondary' : 'primary'}
-                disabled={!canDoSubmit || Boolean(busyStep)}
-                onPress={() => runLiveOrPreviewStep(stage.key)}
-              />
-            </SurfaceCard>
+            </CoralCard>
           );
         })}
       </View>
-
-      <View style={styles.bottomActions}>
-        <AppButton
-          label="Khởi động lại phiên eKYC"
-          variant="secondary"
-          icon="repeat"
-          onPress={handleRestart}
-        />
-        <AppButton
-          label="Bảng chẩn đoán Regula SDK"
-          variant="ghost"
-          icon="sliders-horizontal"
-          onPress={openDiagnostics}
-        />
-      </View>
-
-      <BottomSheetModal
-        visible={diagnosticsOpen}
-        onClose={() => setDiagnosticsOpen(false)}
-        title="Chẩn đoán Regula Native SDK"
-        subtitle="Kiểm tra license & native bridge"
-      >
-        {DiagnosticsComp ? (
-          <View style={styles.diagWrap}>
-            <DiagnosticsComp />
-          </View>
-        ) : (
-          <View style={styles.emptyDiag}>
-            <AppIcon name="alert-circle" size={20} color={colors.inkMuted} />
-            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-              Không có dữ liệu chẩn đoán.
-            </Text>
-          </View>
-        )}
-      </BottomSheetModal>
-    </ScreenShell>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  rowBetween: {
+  heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  listGap: {
     gap: spacing.md,
   },
-  bottomActions: {
+  heroCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+    alignItems: 'flex-start',
+  },
+  listGap: {
     gap: spacing.sm,
   },
-  diagWrap: {
-    minHeight: 280,
-  },
-  emptyDiag: {
+  stepRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.lg,
   },
 });

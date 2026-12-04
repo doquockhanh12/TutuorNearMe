@@ -44,12 +44,12 @@
 
 /* Finance Disputes Panel Enhancements */
 .finance-disputes-panel {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  border-radius: 18px;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 18px -6px rgba(24, 33, 59, 0.05);
 }
 
 .finance-disputes-panel__header {
@@ -62,12 +62,12 @@
 }
 
 .finance-dispute-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  border-radius: 14px;
   padding: 1rem;
   margin-bottom: 0.75rem;
-  background: #f8fafc;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  background: var(--surface-page, #faf8f6);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -84,20 +84,20 @@
 
 .finance-dispute-card__meta {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-muted, #64748b);
   overflow-wrap: anywhere;
 }
 
 .finance-dispute-card__reason {
   font-size: 0.9rem;
-  color: #1e293b;
+  color: var(--color-ink, #18213b);
   overflow-wrap: anywhere;
 }
 
 .finance-dispute-card:hover {
-  border-color: #cbd5e1;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-color: var(--border-coral-subtle, #f2dcd6);
+  background: var(--surface-card, #ffffff);
+  box-shadow: 0 8px 20px -6px rgba(216, 61, 46, 0.1);
 }
 
 .finance-dispute-tag {

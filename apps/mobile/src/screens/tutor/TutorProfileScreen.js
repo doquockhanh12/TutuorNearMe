@@ -1,249 +1,224 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralInput } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { TutorOccupationSelector } from '../../components/coral/TutorOccupationSelector';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  FilterChip,
-  ScreenShell,
-  SectionHeader,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+  SCHOOL_CATALOG_NODES,
+  normalizeSessionMinutes,
+  validateTutorOccupationProfile,
+} from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { formatVnd, useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
+import { useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-const DURATION_CHOICES = [45, 90, 120];
-const LEVEL_CHOICES = ['Tiểu học', 'THCS', 'THPT', 'IELTS / Giao tiếp'];
+function resolveDefaultOccupation(user, tutorProfile) {
+  if (user?.occupationProfile?.occupationType) {
+    return user.occupationProfile;
+  }
+  const uniText = String(tutorProfile?.university || '').toLowerCase();
+  const matchedNode = (SCHOOL_CATALOG_NODES || []).find((node) => {
+    const label = String(node.schoolName || node.name || '').toLowerCase();
+    const aliases = (node.aliases || []).map((a) => String(a).toLowerCase());
+    return (
+      (uniText.includes('ngoại thương') && (label.includes('ngoại thương') || aliases.includes('ftu'))) ||
+      (uniText && label && label.includes(uniText))
+    );
+  });
+  if (matchedNode) {
+    return {
+      occupationType: 'student',
+      schoolId: matchedNode.schoolId || matchedNode.id,
+      schoolIds: [matchedNode.schoolId || matchedNode.id],
+      specialty: tutorProfile?.subjects || 'Gia sư 1 kèm 1',
+      customOccupation: '',
+      customWorkplace: '',
+      declaredGeneralSchoolIds: [],
+    };
+  }
+  return {
+    occupationType: 'other',
+    schoolId: '',
+    schoolIds: [],
+    specialty: tutorProfile?.subjects || '',
+    customOccupation: 'Gia sư 1 kèm 1',
+    customWorkplace: tutorProfile?.university || tutorProfile?.area || 'TP.HCM',
+    declaredGeneralSchoolIds: [],
+  };
+}
 
-export default function TutorProfileScreen({
-  navigate,
-  goBack,
-  openSwitcher,
-}) {
+/**
+ * M28 — Tutor Profile & 4-Branch Occupation Settings Screen.
+ */
+export default function TutorProfileScreen({ navigate, goBack }) {
   const { colors } = useAppTheme();
-  const { user, logout } = useMobileAuth();
-  const { tutorOfferings = [], tutorId, saveTutorVerificationDocuments } = useMobileDomain();
+  const { user, updateProfile, logout } = useMobileAuth();
   const [tutorProfile, saveTutorProfile] = useTutorProfile();
 
-  const [name, setName] = useState(tutorProfile.name || user?.fullName || '');
-  const [subjects, setSubjects] = useState(tutorProfile.subjects || 'Toán, Tiếng Anh');
-  const [levels, setLevels] = useState(tutorProfile.levels || ['THCS', 'THPT']);
-  const [area, setArea] = useState(tutorProfile.area || 'Quận 3, TP.HCM');
-  const [fee, setFee] = useState(String(tutorProfile.fee || '220000'));
-  const [sessionMinutes, setSessionMinutes] = useState(tutorProfile.sessionMinutes || 90);
-  const [bio, setBio] = useState(tutorProfile.bio || '');
-  const [banner, setBanner] = useState('');
+  const [name, setName] = useState(tutorProfile?.name || user?.fullName || '');
+  const [subjects, setSubjects] = useState(tutorProfile?.subjects || '');
+  const [levels, setLevels] = useState(
+    Array.isArray(tutorProfile?.levels) ? tutorProfile.levels.join(', ') : tutorProfile?.levels || 'THCS, THPT',
+  );
+  const [area, setArea] = useState(tutorProfile?.area || tutorProfile?.location || user?.address || '');
+  const [fee, setFee] = useState(String(tutorProfile?.price ?? tutorProfile?.fee ?? '200000'));
+  const [sessionMinutes, setSessionMinutes] = useState(normalizeSessionMinutes(tutorProfile?.sessionMinutes || 90));
+  const [bio, setBio] = useState(tutorProfile?.bio || '');
+  const [occupationProfile, setOccupationProfile] = useState(() => resolveDefaultOccupation(user, tutorProfile));
+  const [notice, setNotice] = useState(null);
 
-  const myOfferings = useMemo(
-    () =>
-      tutorOfferings.filter(
-        (o) => o.tutorId === tutorId || o.accountId === user?.id,
-      ),
-    [tutorOfferings, tutorId, user?.id],
+  const occValidation = useMemo(
+    () => validateTutorOccupationProfile(occupationProfile),
+    [occupationProfile],
   );
 
-  const isEkycVerified =
-    tutorProfile.identityVerificationStatus === 'verified' || tutorProfile.verified;
-
-  const toggleLevel = (lvl) => {
-    setLevels((prev) =>
-      prev.includes(lvl) ? prev.filter((item) => item !== lvl) : [...prev, lvl],
-    );
-  };
-
   const handleSave = () => {
-    saveTutorProfile({
-      name: name.trim(),
-      subjects,
-      levels,
-      area,
-      fee: Number(fee.replace(/\D/g, '') || 200000),
-      sessionMinutes,
-      bio,
-    });
-    setBanner('Đã lưu hồ sơ giảng dạy Gia sư.');
-  };
-
-  const handleUploadSampleDoc = () => {
-    const res = saveTutorVerificationDocuments([
-      ...(tutorProfile.verificationDocuments || []),
-      {
-        id: `doc-${Date.now()}`,
-        title: 'Thẻ Sinh viên / Bằng Tốt nghiệp ĐH',
-        status: 'submitted',
-        uploadedAt: new Date().toISOString(),
-      },
-    ]);
-    if (!res?.error) {
-      setBanner('Đã cập nhật chứng chỉ giảng dạy lên hồ sơ gia sư.');
+    setNotice(null);
+    if (!name.trim() || !subjects.trim() || !area.trim()) {
+      setNotice({ tone: 'danger', msg: 'Vui lòng điền đầy đủ Họ tên, Môn dạy và Khu vực.' });
+      return;
     }
+    const feeVal = Number(String(fee).replace(/[^\d]/g, ''));
+    if (!Number.isFinite(feeVal) || feeVal < 50000) {
+      setNotice({ tone: 'danger', msg: 'Học phí tham chiếu tối thiểu 50.000 đ/buổi.' });
+      return;
+    }
+    if (!occValidation.ok) {
+      setNotice({ tone: 'danger', msg: occValidation.error || 'Vui lòng hoàn thiện thông tin nghề nghiệp gia sư.' });
+      return;
+    }
+    const norm = occValidation.normalized || occupationProfile;
+    const parsedLevels = String(levels || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    saveTutorProfile?.({
+      name: name.trim(),
+      subjects: subjects.trim(),
+      levels: parsedLevels.length ? parsedLevels : ['THCS', 'THPT'],
+      area: area.trim(),
+      location: area.trim(),
+      price: feeVal,
+      fee: feeVal,
+      sessionMinutes,
+      bio: bio.trim(),
+    });
+    updateProfile?.({
+      fullName: name.trim(),
+      address: area.trim(),
+      occupationProfile: norm,
+    });
+    setNotice({ tone: 'success', msg: 'Đã cập nhật hồ sơ gia sư và thông tin nghề nghiệp chuẩn.' });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       keyboardAware
-      header={
-        <TopAppBar
-          title="Hồ sơ Gia sư"
-          subtitle="Định danh, chứng chỉ & xem trước"
-          onBack={goBack}
-          onOpenSwitcher={openSwitcher}
-        />
-      }
+      header={<CoralHeader title="Hồ sơ gia sư" subtitle={tutorProfile?.name || user?.fullName} onBack={goBack} showThemeToggle />}
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      {/* Verification & Native eKYC Status */}
-      <SurfaceCard accentRule ruleColor={isEkycVerified ? colors.accent : colors.warning}>
-        <View style={styles.rowBetween}>
-          <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-            {tutorProfile.name || user?.fullName}
-          </Text>
-          <BadgePill
-            label={isEkycVerified ? 'Đã eKYC hợp lệ' : 'Chưa eKYC'}
-            icon={isEkycVerified ? 'shield-check' : 'scan-line'}
-            tone={isEkycVerified ? 'success' : 'warning'}
+      <CoralCard variant="sunTint" style={styles.heroRow}>
+        <CoralIcon3D name="tutor_profile" size={54} pedestal tone="sun" />
+        <View style={styles.heroCol}>
+          <Text style={[typography.title, { color: colors.inkPrimary }]}>{tutorProfile?.name || user?.fullName}</Text>
+          <Text style={[typography.caption, { color: colors.inkSecondary }]}>{user?.email}</Text>
+          <CoralBadge
+            tone={tutorProfile?.verified ? 'lime' : 'sun'}
+            icon="shield-check"
+            label={tutorProfile?.verified ? 'Đã xác minh eKYC' : 'Chưa xác minh eKYC'}
           />
         </View>
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-          Hồ sơ minh bạch với quy trình 5 bước quét CCCD, chip NFC và khuôn mặt trên di động.
+      </CoralCard>
+
+      <CoralButton
+        label={tutorProfile?.verified ? 'Xem trạng thái eKYC CCCD & Khuôn mặt' : 'Xác minh eKYC ngay'}
+        variant={tutorProfile?.verified ? 'outline' : 'sun'}
+        icon="scan-line"
+        onPress={() => navigate?.('NativeEkyc')}
+      />
+
+      <CoralSectionHeader title="Thông tin giảng dạy" />
+      <CoralCard style={{ gap: spacing.md }}>
+        <CoralInput label="Họ và tên hiển thị" value={name} onChangeText={setName} required />
+        <CoralInput label="Môn giảng dạy (cách nhau dấu phẩy)" value={subjects} onChangeText={setSubjects} required />
+        <CoralInput label="Khối lớp nhận dạy" value={levels} onChangeText={setLevels} placeholder="VD: THCS, THPT, IELTS" />
+        <CoralInput label="Khu vực giảng dạy" value={area} onChangeText={setArea} required />
+        <CoralInput label="Học phí tham chiếu / buổi (VNĐ)" value={fee} onChangeText={setFee} keyboardType="numeric" required />
+
+        <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+          Thời lượng chuẩn mỗi buổi
         </Text>
-        <AppButton
-          label={isEkycVerified ? 'Kiểm tra / Chẩn đoán eKYC' : 'Thực hiện eKYC ngay'}
-          variant={isEkycVerified ? 'secondary' : 'primary'}
-          icon="scan-line"
-          onPress={() => navigate('NativeEkyc')}
-        />
-      </SurfaceCard>
-
-      {/* Public Page Preview by exact offeringId */}
-      <SurfaceCard>
-        <SectionHeader title={`Xem trước trang công khai (${myOfferings.length} lớp)`} />
-        {myOfferings.length === 0 ? (
-          <AppButton
-            label="Tạo gói lớp mở đầu tiên"
-            icon="plus"
-            onPress={() => navigate('TutorPostClass')}
-          />
-        ) : (
-          <View style={styles.stackGap}>
-            {myOfferings.map((o) => (
-              <AppButton
-                key={o.id}
-                label={`Xem trước: ${o.title} (${formatVnd(o.feePerSessionMinor ?? o.price)})`}
-                variant="secondary"
-                icon="eye"
-                onPress={() =>
-                  navigate('TutorPublicProfile', {
-                    offeringId: o.id,
-                    tutorId: o.tutorId,
-                    previewOnly: true,
-                  })
-                }
-              />
-            ))}
-          </View>
-        )}
-      </SurfaceCard>
-
-      {/* Profile Editor */}
-      <SurfaceCard>
-        <SectionHeader title="Chỉnh sửa thông tin gia sư" />
-        <AppInput label="Họ và tên hiển thị" value={name} onChangeText={setName} />
-        <AppInput label="Môn giảng dạy" value={subjects} onChangeText={setSubjects} />
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>Cấp lớp phụ trách</Text>
-        <View style={styles.chipWrap}>
-          {LEVEL_CHOICES.map((lvl) => (
-            <FilterChip
-              key={lvl}
-              label={lvl}
-              selected={levels.includes(lvl)}
-              onPress={() => toggleLevel(lvl)}
-            />
-          ))}
+        <View style={styles.durationRow}>
+          {[45, 60, 90, 120].map((mins) => {
+            const active = sessionMinutes === mins;
+            return (
+              <Pressable
+                key={mins}
+                onPress={() => setSessionMinutes(mins)}
+                style={[
+                  styles.durationBtn,
+                  {
+                    backgroundColor: active ? colors.sunBg : colors.surfaceSubtle,
+                    borderColor: active ? colors.sunBorder : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.sunText : colors.inkPrimary }]}>{mins}p</Text>
+              </Pressable>
+            );
+          })}
         </View>
-        <AppInput label="Khu vực giảng dạy" value={area} onChangeText={setArea} />
-        <AppInput label="Học phí tham khảo (VNĐ/buổi)" value={fee} onChangeText={setFee} keyboardType="numeric" />
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>Thời lượng chuẩn mỗi buổi</Text>
-        <View style={styles.chipWrap}>
-          {DURATION_CHOICES.map((m) => (
-            <FilterChip
-              key={m}
-              label={`${m} phút`}
-              selected={sessionMinutes === m}
-              onPress={() => setSessionMinutes(m)}
-            />
-          ))}
-        </View>
-        <AppInput
-          label="Giới thiệu & Phương pháp dạy"
-          value={bio}
-          onChangeText={setBio}
-          multiline
-        />
-        <AppButton label="Lưu hồ sơ giảng dạy" onPress={handleSave} />
-      </SurfaceCard>
 
-      {/* Teaching Documents */}
-      <SurfaceCard>
-        <SectionHeader title={`Chứng chỉ & Thẻ sinh viên (${(tutorProfile.verificationDocuments || []).length})`} />
-        <AppButton
-          label="Nộp bổ sung Thẻ Sinh viên / Bằng ĐH"
-          variant="secondary"
-          icon="upload"
-          onPress={handleUploadSampleDoc}
-        />
-      </SurfaceCard>
+        <CoralInput label="Giới thiệu kinh nghiệm" value={bio} onChangeText={setBio} multiline />
+      </CoralCard>
 
-      {/* Governance & Switcher */}
-      <SurfaceCard>
-        <View style={styles.stackGap}>
-          <AppButton
-            label="Khiếu nại & Kháng cáo"
-            variant="secondary"
-            icon="scale"
-            onPress={() => navigate('UserAppeals')}
-          />
-          <AppButton
-            label="Trung tâm Trợ giúp & Chính sách"
-            variant="secondary"
-            icon="help-circle"
-            onPress={() => navigate('HelpCenter')}
-          />
-          <AppButton
-            label="Chuyển tài khoản / Giao diện"
-            variant="secondary"
-            icon="repeat"
-            onPress={openSwitcher}
-          />
-          <AppButton label="Đăng xuất" variant="danger" icon="log-out" onPress={logout} />
-        </View>
-      </SurfaceCard>
-    </ScreenShell>
+      <CoralSectionHeader title="Nghề nghiệp & Cơ sở đào tạo / công tác" />
+      <CoralCard style={{ gap: spacing.md }}>
+        <TutorOccupationSelector value={occupationProfile} onChange={setOccupationProfile} />
+        <CoralButton label="Lưu thay đổi hồ sơ" icon="check-circle" onPress={handleSave} />
+      </CoralCard>
+
+      <CoralSectionHeader title="Tài khoản & Chính sách" />
+      <View style={{ gap: spacing.sm }}>
+        <CoralButton label="Tutor Rewards V2.0" variant="outline" icon="award" onPress={() => navigate?.('TutorRewards')} />
+        <CoralButton label="Bảo mật tài khoản" variant="outline" icon="shield-check" onPress={() => navigate?.('AccountSecurity')} />
+        <CoralButton label="Quỹ Từ Thiện" variant="outline" icon="star" onPress={() => navigate?.('CharityFund')} />
+        <CoralButton label="Chính sách & Điều khoản" variant="outline" icon="file-text" onPress={() => navigate?.('LegalPolicies')} />
+        <CoralButton label="Khiếu nại & Trợ giúp" variant="outline" icon="help-circle" onPress={() => navigate?.('UserAppeals')} />
+        <CoralButton label="Đăng xuất" variant="danger" icon="log-out" onPress={logout} />
+      </View>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  rowBetween: {
+  heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
+    gap: spacing.md,
   },
-  stackGap: {
-    gap: spacing.sm,
+  heroCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+    alignItems: 'flex-start',
   },
-  chipWrap: {
+  durationRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.xs,
+  },
+  durationBtn: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

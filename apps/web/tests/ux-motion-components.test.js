@@ -96,9 +96,46 @@ test('formatAvatarIdentity resolves learner, parent, tutor, fallback names and i
     subtitle: '@an_user · Người học',
     roleLabel: 'Người học',
   });
+
+  const adminIdentity = formatAvatarIdentity({
+    role: 'admin',
+    user: { fullName: 'Quản trị viên', username: 'admin' },
+  });
+  assert.deepEqual(adminIdentity, {
+    name: 'Quản trị viên',
+    initials: 'AD',
+    subtitle: '@admin · Quản trị viên',
+    roleLabel: 'Quản trị viên',
+  });
+
+  const fallbackAdmin = formatAvatarIdentity({ role: 'admin' });
+  assert.deepEqual(fallbackAdmin, {
+    name: 'Quản trị viên',
+    initials: 'AD',
+    subtitle: 'Quản trị viên',
+    roleLabel: 'Quản trị viên',
+  });
 });
 
 test('buildAvatarMenuItems returns role-specific items, theme anchor, optional apiMode security, and logout footer', () => {
+  const adminDemo = buildAvatarMenuItems({ role: 'admin', apiMode: false });
+  assert.deepEqual(
+    adminDemo.map((item) => item.id),
+    ['dashboard', 'settings', 'theme', 'logs', 'logout'],
+  );
+  assert.equal(adminDemo.find((i) => i.id === 'dashboard').to, '/admin/dashboard');
+  assert.equal(adminDemo.find((i) => i.id === 'settings').to, '/admin/settings');
+  assert.equal(adminDemo.find((i) => i.id === 'theme').to, '/admin/settings#theme-settings');
+  assert.equal(adminDemo.find((i) => i.id === 'logs').to, '/admin/logs');
+  assert.ok(adminDemo.filter((i) => i.to).every((i) => i.to.startsWith('/admin/')));
+
+  const adminApi = buildAvatarMenuItems({ role: 'admin', apiMode: true });
+  assert.deepEqual(
+    adminApi.map((item) => item.id),
+    ['dashboard', 'settings', 'theme', 'logs', 'security', 'logout'],
+  );
+  assert.equal(adminApi.find((i) => i.id === 'security').to, '/account/security');
+  assert.equal(adminApi.at(-1).id, 'logout');
   const learnerDemo = buildAvatarMenuItems({ role: 'learner', apiMode: false });
   assert.deepEqual(
     learnerDemo.map((item) => item.id),

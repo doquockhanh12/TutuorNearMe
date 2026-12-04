@@ -1,214 +1,120 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import WeeklyTimelineNative from '../../components/scheduling/WeeklyTimelineNative';
-import {
-  AppButton,
-  BadgePill,
-  ScreenShell,
-  SectionHeader,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import {
-  localDateKey,
-  shortDate,
-  timeLabel,
-  weekDates,
-} from '../../shared/webSsotBridge';
-import { useMobileAuth } from '../../store/MobileAuthContext';
-import { useMobileDomain } from '../../store/MobileDomainContext';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge } from '../../components/coral/CoralControls';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { CoralWeeklyTimeline } from '../../components/coral/CoralWeeklyTimeline';
+import { LineIcon } from '../../components/coral/LineIcon';
+import { localDateKey, shortDate, weekDates } from '../../shared/webSsotBridge';
+import { useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-function deriveInitials(name) {
-  return String(name || 'GS')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((p) => p[0] || '')
-    .join('')
-    .toUpperCase();
-}
-
-export default function TutorTimetableScreen({
-  navigate,
-  openSwitcher,
-  bottomTabs,
-}) {
+/**
+ * M25 — Tutor Read-Only Weekly Timetable Screen.
+ * Enforces:
+ * - Strictly read-only timeline (`mode="view"`), no slot dragging/editing.
+ * - Strict week filtering (`weekDates(weekOffset)` + `localDateKey`) to avoid multi-month Monday overlaps.
+ */
+export default function TutorTimetableScreen({ navigate, bottomTabs, headerChrome = {} }) {
   const { colors } = useAppTheme();
-  const { user } = useMobileAuth();
-  const {
-    lessons = [],
-    tutorOfferings = [],
-    notifications = [],
-    tutorId,
-  } = useMobileDomain();
+  const [tutorProfile] = useTutorProfile();
+  const { lessons = [] } = useMobileDomain();
   const [weekOffset, setWeekOffset] = useState(0);
 
-  const unreadCount = notifications.filter((n) => n.recipientId === user?.id && !n.isRead).length;
+  const currentWeekDates = useMemo(() => weekDates(weekOffset).map(localDateKey), [weekOffset]);
+  const weekDateSet = useMemo(() => new Set(currentWeekDates), [currentWeekDates]);
 
-  const activeLessons = useMemo(
-    () =>
-      lessons.filter(
-        (l) =>
-          l.tutorId === tutorId &&
-          !['cancelled', 'no_show'].includes(l.status),
-      ),
-    [lessons, tutorId],
-  );
+  const weekBlocks = useMemo(() => {
+    return (lessons || [])
+      .filter((l) => {
+        if (l.tutorId !== tutorProfile?.id) return false;
+        if (['cancelled', 'no_show'].includes(l.status)) return false;
+        return weekDateSet.has(String(l.date || '').slice(0, 10));
+      })
+      .map((l) => {
+        const key = String(l.date || '').slice(0, 10);
+        const dow = new Date(`${key}T12:00:00`).getDay();
+        return {
+          ...l,
+          weekday: dow === 0 ? 7 : dow,
+          title: l.subject || l.title,
+          subtitle: l.learner || l.learnerName || '',
+        };
+      });
+  }, [lessons, tutorProfile?.id, weekDateSet]);
 
-  const dates = useMemo(() => weekDates(weekOffset), [weekOffset]);
-  const weekDateKeys = useMemo(() => new Set(dates.map(localDateKey)), [dates]);
-  const weekRangeLabel = `${shortDate(dates[0])} – ${shortDate(dates[6])}`;
-
-  const weekLessons = useMemo(
-    () =>
-      activeLessons
-        .filter((l) => weekDateKeys.has(l.date))
-        .sort(
-          (a, b) =>
-            String(a.date || '').localeCompare(String(b.date || '')) ||
-            (Number(a.start) || 0) - (Number(b.start) || 0),
-        ),
-    [activeLessons, weekDateKeys],
-  );
-
-  const timelineBlocks = useMemo(() => {
-    const classBlocks = weekLessons.map((l) => {
-      const d = l.date ? new Date(`${l.date}T12:00:00`) : null;
-      const dow = d && !Number.isNaN(d.getTime()) ? d.getDay() : 1;
-      return {
-        id: l.id,
-        lessonId: l.id,
-        courseId: l.courseId,
-        dayOfWeek: dow,
-        start: l.start,
-        end: l.end,
-        title: l.subject,
-        subtitle: `${timeLabel(l.start)}–${timeLabel(l.end)} · ${l.learner}`,
-        kind: l.status === 'trial' ? 'trial' : 'class',
-      };
-    });
-
-    const offeringSlots = (tutorOfferings || [])
-      .filter((o) => (o.tutorId === tutorId || o.accountId === user?.id) && !o.paused)
-      .flatMap((o) =>
-        (o.weeklySlots || []).map((s, idx) => ({
-          id: `offer-${o.id}-${idx}`,
-          dayOfWeek: s.dayOfWeek,
-          weekday: s.weekday,
-          start: s.start,
-          end: s.end,
-          title: `Gói mở: ${o.subject}`,
-          subtitle: s.timeRange || `${timeLabel(s.start)}–${timeLabel(s.end)}`,
-          kind: 'slot',
-        })),
-      );
-
-    return [...classBlocks, ...offeringSlots];
-  }, [weekLessons, tutorOfferings, tutorId, user?.id]);
+  const weekLabel =
+    currentWeekDates.length >= 7
+      ? `${shortDate(currentWeekDates[0])} – ${shortDate(currentWeekDates[6])}`
+      : 'Tuần hiện tại';
 
   return (
-    <ScreenShell
+    <CoralScreen
+      bottomTabs={bottomTabs}
       header={
-        <TopAppBar
-          title="Lịch dạy cố định"
-          subtitle="Chế độ chỉ xem · Đồng bộ 4 tuần"
-          unreadCount={unreadCount}
-          onOpenNotifications={() => navigate('Notifications')}
-          onOpenSwitcher={openSwitcher}
-          onOpenProfile={() => navigate('TutorProfile')}
-          initials={deriveInitials(user?.fullName)}
+        <CoralHeader
+          title="Thời khóa biểu dạy"
+          subtitle={`${weekBlocks.length} buổi trong tuần · Chỉ xem`}
+          showThemeToggle
+          {...headerChrome}
         />
       }
-      bottomTabs={bottomTabs}
     >
-      {/* Read-only Timetable Banner linking to TutorPostClass / OfferingsManage */}
-      <SurfaceCard accentRule>
-        <View style={styles.badgeRow}>
-          <BadgePill label="Lịch dạy chỉ xem" icon="lock" tone="accent" />
-          <BadgePill label={`${weekLessons.length} buổi tuần này`} tone="neutral" />
-        </View>
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-          Tuần {weekRangeLabel} · Lịch dạy tự động cập nhật theo từng tuần khi bạn mở gói môn mới hoặc nhận lớp. Để điều chỉnh khung rảnh mở lớp, vui lòng vào Quản lý gói môn.
-        </Text>
-        <View style={styles.weekNavRow}>
-          <AppButton
-            label="Tuần trước"
-            variant="secondary"
-            size="sm"
-            onPress={() => setWeekOffset((v) => v - 1)}
-            style={styles.halfBtn}
-          />
-          <AppButton
-            label="Tuần này"
-            variant={weekOffset === 0 ? 'primary' : 'secondary'}
-            size="sm"
-            onPress={() => setWeekOffset(0)}
-            style={styles.halfBtn}
-          />
-          <AppButton
-            label="Tuần sau"
-            variant="secondary"
-            size="sm"
-            onPress={() => setWeekOffset((v) => v + 1)}
-            style={styles.halfBtn}
-          />
-        </View>
-        <View style={styles.twoBtns}>
-          <AppButton
-            label="Quản lý gói môn"
-            variant="secondary"
-            onPress={() => navigate('TutorOfferingsManage')}
-            style={styles.halfBtn}
-          />
-          <AppButton
-            label="Mở lớp mới"
-            icon="plus"
-            onPress={() => navigate('TutorPostClass')}
-            style={styles.halfBtn}
-          />
-        </View>
-      </SurfaceCard>
+      <CoralCard variant="subtle" style={styles.weekBar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Tuần trước"
+          hitSlop={10}
+          onPress={() => setWeekOffset((w) => w - 1)}
+          style={[styles.navBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <LineIcon name="chevron-left" size={18} color={colors.inkPrimary} />
+        </Pressable>
 
-      <View style={styles.section}>
-        <SectionHeader title="Khung giờ hàng tuần (06:00–24:00)" />
-        {/* Strictly read-only: NO onChangeSlots / click-to-toggle */}
-        <WeeklyTimelineNative
-          mode="readonly"
-          blocks={timelineBlocks}
-          onSelectBlock={(blk) =>
-            blk?.lessonId &&
-            navigate('TutorClassDetail', {
-              lessonId: blk.lessonId,
-              courseId: blk.courseId,
-            })
-          }
-        />
-      </View>
-    </ScreenShell>
+        <View style={styles.weekCenter}>
+          <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>{weekLabel}</Text>
+          <CoralBadge tone="sky" icon="lock" label="Lịch đồng bộ tự động (Chỉ xem)" />
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Tuần sau"
+          hitSlop={10}
+          onPress={() => setWeekOffset((w) => w + 1)}
+          style={[styles.navBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <LineIcon name="chevron-right" size={18} color={colors.inkPrimary} />
+        </Pressable>
+      </CoralCard>
+
+      <CoralWeeklyTimeline
+        mode="readonly"
+        blocks={weekBlocks}
+        onSelectBlock={(block) => {
+          if (block?.id) navigate?.('TutorClassDetail', { lessonId: block.id });
+        }}
+      />
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  badgeRow: {
+  weekBar: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  weekNavRow: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  twoBtns: {
-    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  halfBtn: {
-    flex: 1,
-    minWidth: 0,
+  navBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  section: {
-    gap: spacing.sm,
+  weekCenter: {
+    alignItems: 'center',
+    gap: 4,
   },
 });

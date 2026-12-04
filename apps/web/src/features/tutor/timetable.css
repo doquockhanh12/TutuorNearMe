@@ -853,6 +853,29 @@
   border: 1px solid #e8e4dc;
   border-top: 4px solid #feda75;
   min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.four-week-course-card:hover {
+  border-color: #d83d2e;
+  transform: translateY(-2px);
+}
+
+.four-week-course-card:focus-visible {
+  outline: 3px solid #f26457;
+  outline-offset: 2px;
+}
+
+.four-week-course-link-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #d83d2e;
 }
 
 .four-week-course-card.is-completed {
@@ -1007,4 +1030,66 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Synchronized Absence & Review summary inside LessonDetailModal */
+.lesson-detail-sync-card {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #faf8f6;
+  border: 1px solid #e8e4dc;
+  display: grid;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+.lesson-detail-sync-card.is-absence {
+  background: #fff9e2;
+  border-color: #feda75;
+}
+.lesson-detail-sync-card.is-review {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+.lesson-detail-sync-card strong {
+  color: #18213b;
+}
+.lesson-detail-sync-card p {
+  margin: 0;
+  color: #334155;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lesson-detail-sync-card small {
+  color: #64748b;
+  font-size: 0.76rem;
+}
+
+:root[data-theme="dark"] .four-week-course-card:hover {
+  border-color: #f26457;
+}
+:root[data-theme="dark"] .four-week-course-link-cue {
+  color: #ff8a7a;
+}
+:root[data-theme="dark"] .lesson-detail-sync-card {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+:root[data-theme="dark"] .lesson-detail-sync-card.is-absence {
+  background: rgba(254, 218, 117, 0.14);
+  border-color: rgba(254, 218, 117, 0.36);
+}
+:root[data-theme="dark"] .lesson-detail-sync-card.is-review {
+  background: rgba(28, 176, 246, 0.14);
+  border-color: rgba(125, 211, 252, 0.34);
+}
+:root[data-theme="dark"] .lesson-detail-sync-card strong {
+  color: #f8fafc;
+}
+:root[data-theme="dark"] .lesson-detail-sync-card p {
+  color: #e2e8f0;
+}
+:root[data-theme="dark"] .lesson-detail-sync-card small {
+  color: #cbd5e1;
 }

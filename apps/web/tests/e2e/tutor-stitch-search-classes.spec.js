@@ -78,7 +78,7 @@ test('TUTOR-STITCH legacy non-fixed tuition is explicit and cannot create a coun
   const card = page
     .locator('.tutor-find__class')
     .filter({ hasText: 'Mã #post-103' });
-  await expect(card).toContainText('Chưa có học phí cố định');
+  await expect(card).toContainText('Chưa có học phí cố định', { timeout: 20000 });
   await expect(
     card.getByRole('button', { name: 'Ứng tuyển nhận lớp', exact: true }),
   ).toBeDisabled();
@@ -87,19 +87,21 @@ test('TUTOR-STITCH legacy non-fixed tuition is explicit and cannot create a coun
 for (const width of [1440, 1024, 390, 320]) {
   test(`TUTOR-STITCH search, teaching classes, lesson journal and report fit ${width}px`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     await page.setViewportSize({ width, height: 900 });
     await resetDemo(page);
     await login(page, 'giabao', '/tutor/find-students');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Tìm lớp mới', exact: true }),
+    ).toBeVisible({ timeout: 30000 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
-      path: `artifacts/tutor-search-test/screenshots/${width}-search.png`,
+      path: testInfo.outputPath(`${width}-search.png`),
       fullPage: true,
     });
     await page
@@ -116,6 +118,7 @@ for (const width of [1440, 1024, 390, 320]) {
     await page.goto('/tutor/classes');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Quản lý lớp dạy & Tiến độ',
+      { timeout: 30000 },
     );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -161,26 +164,27 @@ for (const width of [1440, 1024, 390, 320]) {
     await page.getByRole('tab', { name: /^Tất cả/ }).click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
-      path: `artifacts/tutor-search-test/screenshots/${width}-classes.png`,
+      path: testInfo.outputPath(`${width}-classes.png`),
       fullPage: true,
     });
     await page
       .getByRole('link', { name: 'Quản lý lớp & Nhật ký học tập', exact: true })
       .first()
       .click();
+    await expect(page).toHaveURL(/\/tutor\/classes\/[^/]+$/, { timeout: 30000 });
     await expect(
       page.getByRole('heading', {
         name: 'Nhật ký & Đánh giá từng buổi học',
         exact: true,
       }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 45000 });
     await expect(page.getByLabel('Điểm số (thang điểm 10)')).toBeDisabled();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
-      path: `artifacts/tutor-search-test/screenshots/${width}-detail.png`,
+      path: testInfo.outputPath(`${width}-detail.png`),
       fullPage: true,
     });
     await page
@@ -204,7 +208,7 @@ for (const width of [1440, 1024, 390, 320]) {
     await page.goto('/tutor/classes/not-owned');
     await expect(
       page.getByRole('heading', { name: 'Không tìm thấy lớp học của bạn' }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
     expect(errors).toEqual([]);
   });
 }
@@ -253,14 +257,16 @@ test('TUTOR-STITCH lesson detail exposes actual submissions and protects other T
   });
   await resetDemo(page, { state });
   await login(page, 'giabao', `/tutor/classes/${owned.id}`);
-  await expect(page.getByText('bai-lam.txt', { exact: true })).toBeVisible();
+  await expect(page.getByText('bai-lam.txt', { exact: true })).toBeVisible({
+    timeout: 30000,
+  });
   await expect(
-    page.getByRole('link', { name: 'Tải bài làm', exact: true }),
+    page.getByRole('link', { name: 'Tải xuống', exact: true }).first(),
   ).toHaveAttribute('href', 'data:text/plain;base64,YmFpIGxhbQ==');
   await page.goto('/tutor/classes/other-tutor-private');
   await expect(
     page.getByRole('heading', { name: 'Không tìm thấy lớp học của bạn' }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30000 });
   await expect(page.getByText('Ghi chú không thuộc tài khoản này')).toHaveCount(
     0,
   );

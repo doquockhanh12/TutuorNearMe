@@ -4,22 +4,28 @@
 
 export function formatAvatarIdentity({ user, fallbackName, role = 'learner' } = {}) {
   const isTutor = role === 'tutor';
-  const defaultName = isTutor ? 'Gia sư' : 'Học viên';
+  const isAdmin = role === 'admin';
+  const defaultName = isAdmin ? 'Quản trị viên' : isTutor ? 'Gia sư' : 'Học viên';
   const name = String(fallbackName || user?.fullName || user?.username || defaultName).trim() || defaultName;
 
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(-2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase() || (isTutor ? 'GS' : 'HV');
+  const initials =
+    isAdmin && name === 'Quản trị viên'
+      ? 'AD'
+      : name
+          .split(' ')
+          .filter(Boolean)
+          .slice(-2)
+          .map((part) => part[0])
+          .join('')
+          .toUpperCase() || (isAdmin ? 'AD' : isTutor ? 'GS' : 'HV');
 
-  const roleLabel = isTutor
-    ? 'Gia sư'
-    : user?.accountType === 'parent'
-      ? 'Phụ huynh'
-      : 'Người học';
+  const roleLabel = isAdmin
+    ? 'Quản trị viên'
+    : isTutor
+      ? 'Gia sư'
+      : user?.accountType === 'parent'
+        ? 'Phụ huynh'
+        : 'Người học';
 
   const handle = user?.username ? `@${user.username}` : user?.email || '';
   const subtitle = handle ? `${handle} · ${roleLabel}` : roleLabel;
@@ -28,6 +34,19 @@ export function formatAvatarIdentity({ user, fallbackName, role = 'learner' } = 
 }
 
 export function buildAvatarMenuItems({ role = 'learner', apiMode = false } = {}) {
+  if (role === 'admin') {
+    return [
+      { id: 'dashboard', label: 'Tổng quan hệ thống', to: '/admin/dashboard', icon: 'dashboard', dividerBefore: false },
+      { id: 'settings', label: 'Cài đặt hệ thống', to: '/admin/settings', icon: 'settings', dividerBefore: false },
+      { id: 'theme', label: 'Cài đặt giao diện', to: '/admin/settings#theme-settings', icon: 'theme', dividerBefore: false },
+      { id: 'logs', label: 'Nhật ký hoạt động', to: '/admin/logs', icon: 'logs', dividerBefore: false },
+      ...(apiMode
+        ? [{ id: 'security', label: 'Bảo mật tài khoản', to: '/account/security', icon: 'security', dividerBefore: false }]
+        : []),
+      { id: 'logout', label: 'Đăng xuất', action: 'logout', icon: 'logout', danger: true, dividerBefore: true },
+    ];
+  }
+
   const isTutor = role === 'tutor';
 
   if (isTutor) {

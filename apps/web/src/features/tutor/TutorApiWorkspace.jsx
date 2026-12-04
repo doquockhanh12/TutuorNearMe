@@ -49,7 +49,7 @@ export async function loadTutorDomain(user, options = {}) {
     area: '', mode: formatLabel(row.request_formats?.[0]?.format), sessionFee: feeNumber(row.fee_per_session_minor),
     feePerSessionMinor: row.fee_per_session_minor, received: row.created_at,
     proposals: (row.request_schedule_slots || []).map(slot => calendarSlot(slot, row.tutor_id)),
-    notes: row.goal || '', goal: row.goal || '', duration: row.request_schedule_slots?.[0] ? Math.round((new Date(row.request_schedule_slots[0].ends_at)-new Date(row.request_schedule_slots[0].starts_at))/60000) : null }));
+    note: row.goal || '', notes: row.goal || '', goal: row.goal || '', duration: row.request_schedule_slots?.[0] ? Math.round((new Date(row.request_schedule_slots[0].ends_at)-new Date(row.request_schedule_slots[0].starts_at))/60000) : null }));
   const lessons = (lessonResult.ok ? lessonResult.data : []).map(row => ({ ...row, ...calendarSlot(row, row.tutor_id),
     requestId: row.request_id, learnerId: row.learner_id, learner: row.users?.display_name || 'Người học',
     subject: row.learning_title_snapshot || row.subjects?.name || row.disciplines?.name || 'Buổi học',
@@ -89,6 +89,42 @@ export function createTutorActions({ user, refresh, getState }) {
   const mutate = async (path, payload = {}, method) => { const result = await tutorMutation(path, payload, method); if (result.ok) await refresh({ availabilityWindow: getState().availabilityMeta }); return result; };
   return {
     changeAvailabilityWindow: (from, to) => refresh({ availabilityWindow: { from, to } }),
+    consentRequest: async id => {
+      const result = await operation('consent-request', { id }, operationId =>
+        tutorMutation(`requests/${encodeURIComponent(id)}/consent`, { operationId })
+      );
+      if (result.ok) {
+        await refresh({ availabilityWindow: getState().availabilityMeta });
+        const fundingStatus = result.data?.fundingStatus || result.data?.funding?.fundingStatus;
+        return {
+          ok: true,
+          status: result.data?.status || 'awaiting_funding',
+          fundingStatus,
+          pendingFunding: !['reserved', 'bound'].includes(fundingStatus),
+          data: result.data,
+          message:
+            result.data?.message ||
+            'Đã ghi nhận chấp thuận điều kiện; trạng thái tiếp theo tuân theo kết quả từ máy chủ.',
+        };
+      }
+      const code = result.code || '';
+      if (
+        result.status === 409 &&
+        (code === 'PRE_MATCH_FUNDING_REQUIRED' || String(result.error || '').includes('PRE_MATCH_FUNDING_REQUIRED'))
+      ) {
+        return {
+          ok: false,
+          awaitingFunding: true,
+          code: 'PRE_MATCH_FUNDING_REQUIRED',
+          error: 'Học viên chưa hoàn tất giữ học phí. Hệ thống chỉ chốt lịch sau khi học viên giữ học phí.',
+        };
+      }
+      return {
+        ok: false,
+        status: result.status,
+        error: 'Chưa thể ghi nhận chấp thuận điều kiện từ máy chủ. Yêu cầu vẫn giữ nguyên trạng thái hiện tại.',
+      };
+    },
     decide: async (id, status) => {
       const request = getState().requests.find(item => item.id === id);
       if (status === 'accepted' && !hasRequestFunding(request)) return 'Người học chưa giữ đủ học phí cho toàn bộ yêu cầu. Chưa thể nhận yêu cầu.';

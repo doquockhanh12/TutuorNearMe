@@ -113,6 +113,7 @@ export {
   appealTones,
   appealReasons,
   accountHistory,
+  issueTargetId,
 } from '../../../web/src/features/domain/appeals.js';
 
 export {
@@ -153,3 +154,76 @@ export {
   weeklyScheduleError,
   weeklySlotLabel,
 } from '../../../web/src/features/scheduling/weeklySchedule.js';
+
+export {
+  TUTOR_OCCUPATION_TYPES,
+  GENERAL_SCHOOL_GROUPS,
+  HIGHER_ED_GROUPS,
+  SCHOOL_TREE_GROUPS,
+  SCHOOL_CATALOG_NODES,
+  findSchoolById,
+  resolveCanonicalSchoolId,
+  getSchoolTreeByGroups,
+  isAdultAtVietnamDate,
+  validateTutorOccupationProfile,
+  ARTS_SPORTS_SKILLS_KEYWORDS,
+  classifySubjectCurriculum,
+  isPrimaryGradeLabel,
+  evaluatePrimaryCurriculumGuard,
+  isK12GeneralStudentGrade,
+  detectSchoolConflict,
+  detectSameSubjectOrUidConflict,
+} from '../../../web/src/data/schoolCatalog.js';
+
+export {
+  LEGAL_BASELINE_DATE,
+  POLICY_VERSIONS,
+  DATA_COLLECTION_NOTICE,
+  EDUCATION_LAW_REFS,
+  COMPLIANCE_BLOCK_MESSAGES,
+  TERMS_OF_SERVICE_ARTICLES,
+  TERMS_CHECKBOX_LABEL,
+  PLATFORM_POLICY_SECTIONS,
+  REWARDS_V2_ARTICLES,
+  OFFICIAL_LEGAL_DOCUMENTS,
+  buildTutorCommitmentDocument,
+  buildLearnerCommitmentDocument,
+} from '../../../web/src/data/legalPolicyDocuments.js';
+
+export {
+  REQUIRED_QUALIFIED_WEEKS,
+  REWARD_CAP_MINOR,
+  CHARITY_FUND_NAME,
+  ANNUAL_REVIEW_DAYS,
+  LOCKED_REWARD_MESSAGE,
+  CELEBRATION_THANK_YOU_MESSAGE,
+  RANK_META,
+  RANK_PROGRESSION_STEPS,
+  roundHalfUpBps,
+  formatBpsPercent,
+  nextAnnualRewardReviewDate,
+  summarizeCharityFundPool,
+  getTutorRewardPool,
+  computeRewardPoolSummary,
+  claimTutorRewardCycleState,
+} from '../../../web/src/features/tutor/tutorRewardsModel.js';
+
+import { evaluatePasswordStrength as _evaluatePasswordStrength } from '../../../web/src/components/passwordStrengthUtils.js';
+
+export function evaluatePasswordStrength(value, minLength = 8) {
+  const pw = String(value ?? '');
+  const base = _evaluatePasswordStrength(pw, minLength);
+  const ok =
+    pw.length >= minLength &&
+    /[A-Z]/.test(pw) &&
+    /[a-z]/.test(pw) &&
+    /\d/.test(pw);
+  return { ...base, ok };
+}
+export { sanitizeOtpDigits } from '../../../web/src/components/otpInputUtils.js';
+export {
+  ICON_CATALOG,
+  ICON_REGISTRY,
+  getTNMIcon,
+  listTNMIcons,
+} from '../../../web/src/design-system/iconRegistry.js';

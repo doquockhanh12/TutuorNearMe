@@ -1,342 +1,262 @@
-import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import WeeklyTimelineNative from '../../components/scheduling/WeeklyTimelineNative';
-import { AppIcon } from '../../components/ui/AppIcon';
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralEmptyState } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import {
-  AppButton,
-  BadgePill,
-  EmptyStateBox,
-  ScreenShell,
-  SectionHeader,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+  availabilityLabels,
+  canonicalTutorOfferings,
+  detectSameSubjectOrUidConflict,
+  detectSchoolConflict,
+  rangesSummary,
+  selectPublicTutorSchedule,
+} from '../../shared/webSsotBridge';
+import { useMobileAuth } from '../../store/MobileAuthContext';
 import { formatVnd, useMobileDomain, useSavedTutors } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { radii, spacing, typography } from '../../theme/tokens';
+import { spacing, typography } from '../../theme/tokens';
 
-export default function TutorPublicProfileScreen({
-  routeParams,
-  navigate,
-  goBack,
-}) {
+/**
+ * M09 — Tutor Public Profile Screen (Verified badge truth + Conflict Guard + Weekly Availability).
+ */
+export default function TutorPublicProfileScreen({ routeParams = {}, navigate, goBack }) {
   const { colors } = useAppTheme();
-  const {
-    tutorOfferings = [],
-    profiles = [],
-    lessons = [],
-    twoWayReviews = [],
-  } = useMobileDomain();
-  const [savedIds, setSavedIds] = useSavedTutors();
+  const { user } = useMobileAuth();
+  const domain = useMobileDomain();
+  const { profiles = [], tutorOfferings = [], users = [], toggleSavedTutor } = domain;
+  const [savedIds = []] = useSavedTutors();
 
-  // Strictly resolve by offeringId first to avoid multi-offering collision (Gate 1)
-  const offering = useMemo(() => {
-    if (routeParams?.offeringId) {
-      const exact = tutorOfferings.find((o) => o.id === routeParams.offeringId);
-      if (exact) return exact;
+  const tutorId = routeParams?.tutorId;
+  const profile = useMemo(
+    () => (profiles || []).find((p) => p.id === tutorId) || null,
+    [profiles, tutorId],
+  );
+  const tutorAccount = useMemo(
+    () => (users || []).find((u) => u.id === profile?.accountId || u.tutorProfileId === tutorId) || null,
+    [users, profile, tutorId],
+  );
+
+  const offerings = useMemo(() => {
+    const merged = [...(canonicalTutorOfferings || []), ...(tutorOfferings || [])];
+    const seen = new Set();
+    return merged.filter((o) => {
+      if (!o?.id || seen.has(o.id)) return false;
+      seen.add(o.id);
+      return o.tutorId === tutorId;
+    });
+  }, [tutorOfferings, tutorId]);
+
+  const scheduleSummary = useMemo(() => {
+    if (!profile) return '';
+    try {
+      const publicSched = selectPublicTutorSchedule(domain, profile);
+      const ranges = publicSched?.ranges || [];
+      return ranges.length ? `${availabilityLabels(ranges).join(' · ')} (${rangesSummary(ranges)})` : '';
+    } catch {
+      return '';
     }
-    if (routeParams?.tutorId) {
-      return tutorOfferings.find(
-        (o) => o.tutorId === routeParams.tutorId || o.accountId === routeParams.tutorId,
-      );
-    }
-    return tutorOfferings[0] || null;
-  }, [routeParams?.offeringId, routeParams?.tutorId, tutorOfferings]);
+  }, [domain, profile]);
 
-  const tutorProfile = useMemo(() => {
-    const targetId = offering?.tutorId || routeParams?.tutorId;
-    return profiles.find((p) => p.id === targetId || p.accountId === targetId) || null;
-  }, [offering?.tutorId, routeParams?.tutorId, profiles]);
+  const [conflictAlert, setConflictAlert] = useState('');
 
-  const timelineBlocks = useMemo(() => {
-    if (!offering) return [];
-    const slotBlocks = (offering.weeklySlots || []).map((slot, idx) => ({
-      id: `slot-${offering.id}-${idx}`,
-      dayOfWeek: slot.dayOfWeek,
-      weekday: slot.weekday,
-      start: slot.start,
-      end: slot.end,
-      title: offering.subject,
-      subtitle: `${slot.timeRange || ''} · Gói mở lớp`,
-      kind: 'slot',
-    }));
-    const tutorLessons = lessons
-      .filter(
-        (l) =>
-          (l.tutorId === offering.tutorId || l.tutorId === tutorProfile?.id) &&
-          !['cancelled', 'completed'].includes(l.status),
-      )
-      .slice(0, 6)
-      .map((l, idx) => {
-        const d = l.date ? new Date(`${l.date}T12:00:00`) : null;
-        const dow = d && !Number.isNaN(d.getTime()) ? d.getDay() : 1;
-        return {
-          id: `busy-${l.id || idx}`,
-          dayOfWeek: dow,
-          start: l.start,
-          end: l.end,
-          title: 'Đã có lịch',
-          subtitle: l.subject,
-          kind: 'busy',
-        };
-      });
-    return [...slotBlocks, ...tutorLessons];
-  }, [offering, lessons, tutorProfile?.id]);
-
-  const tutorReviews = useMemo(() => {
-    const tId = offering?.tutorId || tutorProfile?.id;
-    return (twoWayReviews || [])
-      .filter((r) => (r.tutorId === tId || r.targetId === tId) && r.moderationStatus !== 'hidden')
-      .slice(0, 5);
-  }, [twoWayReviews, offering?.tutorId, tutorProfile?.id]);
-
-  if (!offering) {
+  if (!profile) {
     return (
-      <ScreenShell header={<TopAppBar title="Hồ sơ lớp học" onBack={goBack} />}>
-        <EmptyStateBox
-          icon="alert-circle"
-          title="Không tìm thấy gói lớp gia sư"
-          description="Lớp học này có thể đã tạm ẩn hoặc bị xóa."
-          action={<AppButton label="Quay lại tìm lớp" onPress={goBack} />}
+      <CoralScreen header={<CoralHeader title="Hồ sơ gia sư" onBack={goBack} showThemeToggle />}>
+        <CoralEmptyState
+          icon3d="empty_search"
+          title="Không tìm thấy gia sư"
+          message="Hồ sơ gia sư có thể đã tạm ẩn hoặc thay đổi."
+          actionLabel="Quay lại"
+          onAction={goBack}
         />
-      </ScreenShell>
+      </CoralScreen>
     );
   }
 
-  const isPreview = Boolean(routeParams?.previewOnly);
-  const isSaved = savedIds.includes(offering.id);
-  const fee = offering.feePerSessionMinor ?? offering.price;
-  const sessionMinutes = offering.sessionMinutes || 90;
-  const sessionsPerWeek = offering.sessionsPerWeek || (offering.weeklySlots || []).length || 2;
-  const totalSessions = offering.totalSessions || sessionsPerWeek * 4;
+  const isVerified = Boolean(profile.verified || profile.identityVerificationStatus === 'verified');
+  const isSaved = savedIds.includes(profile.id);
+
+  const handleBookTutor = (offering = null) => {
+    setConflictAlert('');
+    const occProfile = profile.occupationProfile || tutorAccount?.occupationProfile || null;
+    const tutorSchoolIds = occProfile?.schoolIds?.length
+      ? occProfile.schoolIds
+      : occProfile?.schoolId
+        ? [occProfile.schoolId]
+        : [];
+    const schoolRes = detectSchoolConflict({
+      tutorSchoolIds,
+      studentSchoolId: user?.studentProfile?.schoolId || null,
+    });
+    if (schoolRes.conflict) {
+      setConflictAlert(
+        'Gia sư đang công tác tại cùng trường phổ thông với học viên. Theo chính sách phòng ngừa xung đột lợi ích, hệ thống không ghép lớp này.',
+      );
+      return;
+    }
+    const uidRes = detectSameSubjectOrUidConflict({
+      learnerAuthUid: user?.id,
+      tutorAuthUid: tutorAccount?.id || profile.accountId,
+      learnerEkycSubjectHash: user?.ekycSubjectHash,
+      tutorEkycSubjectHash: tutorAccount?.ekycSubjectHash,
+    });
+    if (uidRes.conflict) {
+      setConflictAlert('Bạn không thể tự đặt lịch học với chính tài khoản/định danh của mình.');
+      return;
+    }
+    navigate?.('LearnerNewRequest', {
+      tutorId: profile.id,
+      offeringId: offering?.id || routeParams?.offeringId || null,
+    });
+  };
 
   return (
-    <ScreenShell
+    <CoralScreen
       header={
-        <TopAppBar
-          title={offering.name || tutorProfile?.name || 'Gia sư'}
-          subtitle={`${offering.subject} · ${offering.level || ''}`}
+        <CoralHeader
+          title="Hồ sơ gia sư"
+          subtitle={profile.name}
           onBack={goBack}
+          showThemeToggle
           rightSlot={
-            isPreview ? (
-              <BadgePill label="Xem trước" tone="neutral" />
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={isSaved ? 'Bỏ lưu lớp' : 'Lưu lớp này'}
-                onPress={() =>
-                  setSavedIds((prev) =>
-                    prev.includes(offering.id)
-                      ? prev.filter((id) => id !== offering.id)
-                      : [...prev, offering.id],
-                  )
-                }
-                style={[
-                  styles.bookmarkHeaderBtn,
-                  { backgroundColor: colors.surfaceRaised, borderColor: colors.hairline },
-                ]}
-              >
-                <AppIcon
-                  name="bookmark"
-                  size={18}
-                  color={isSaved ? colors.accent : colors.inkPrimary}
-                />
-              </Pressable>
-            )
+            <CoralButton
+              label={isSaved ? 'Đã lưu' : 'Lưu'}
+              variant={isSaved ? 'secondary' : 'outline'}
+              size="sm"
+              icon="bookmark"
+              onPress={() => toggleSavedTutor?.(profile.id)}
+            />
           }
         />
       }
-      footer={
-        isPreview ? undefined : (
-          <View style={styles.footerBar}>
-            <View style={styles.footerPrice}>
-              <Text style={[typography.meta, { color: colors.inkMuted }]}>Học phí cố định</Text>
-              <Text style={[typography.figureMd, { color: colors.accentInk }]}>
-                {formatVnd(fee)}/buổi
-              </Text>
-            </View>
-            <AppButton
-              label="Đăng ký lớp này"
-              fullWidth={false}
-              onPress={() =>
-                navigate('LearnerNewRequest', {
-                  offeringId: offering.id,
-                  tutorId: offering.tutorId,
-                })
-              }
-            />
-          </View>
-        )
-      }
+      footer={<CoralButton label="Đặt lịch học ngay" icon="calendar-days" onPress={() => handleBookTutor()} />}
     >
-      {/* Hero Profile Card */}
-      <SurfaceCard accentRule>
-        <View style={styles.heroHead}>
-          <View style={[styles.avatarBox, { backgroundColor: colors.accentSubtle }]}>
-            <Text style={[typography.sectionTitle, { color: colors.accentInk }]}>
-              {offering.initials || 'GS'}
-            </Text>
-          </View>
-          <View style={styles.heroMeta}>
-            <View style={styles.nameRow}>
-              <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                {offering.name}
-              </Text>
-              {offering.verified || tutorProfile?.verified ? (
-                <BadgePill label="Đã eKYC" icon="shield-check" tone="success" />
-              ) : null}
-            </View>
+      {conflictAlert ? (
+        <LucianInlineAlert tone="danger" title="Không thể đặt lịch" message={conflictAlert} onDismiss={() => setConflictAlert('')} />
+      ) : null}
+
+      <CoralCard variant="coralTint" style={{ gap: spacing.md }}>
+        <View style={styles.heroRow}>
+          <CoralIcon3D name="tutor_profile" size={56} pedestal tone="coral" />
+          <View style={styles.heroCol}>
+            <Text style={[typography.pageTitle, { color: colors.inkPrimary }]}>{profile.name}</Text>
             <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-              {offering.university || tutorProfile?.university}
+              {profile.university || profile.occupationProfile?.workplaceDisplay || profile.location}
             </Text>
-            <View style={styles.ratingLine}>
-              <AppIcon name="star" size={14} color={colors.warning} />
-              <Text style={[typography.meta, typography.tabular, { color: colors.inkPrimary }]}>
-                {offering.rating || tutorProfile?.rating || 'Mới'} ({offering.reviews || tutorProfile?.reviews || 0} đánh giá)
-              </Text>
+            <View style={styles.badgeRow}>
+              {isVerified ? <CoralBadge tone="lime" icon="shield-check" label="Đã xác minh eKYC" /> : null}
+              {profile.rating ? <CoralBadge tone="sun" icon="star" label={`${profile.rating} sao`} /> : null}
+              <CoralBadge tone="sky" label={`${formatVnd(profile.price || 180000)}/buổi`} />
             </View>
           </View>
         </View>
 
-        <Text style={[typography.pageTitle, { color: colors.inkPrimary, marginTop: spacing.xs }]}>
-          {offering.title}
-        </Text>
-        <Text style={[typography.body, { color: colors.inkSecondary }]}>
-          {offering.intro || offering.description || tutorProfile?.intro}
-        </Text>
+        {isVerified ? (
+          <View style={styles.verifiedStrip}>
+            <CoralIcon3D name="id_verified" size={28} confirmed />
+            <Text style={[typography.caption, { color: colors.limeText, flex: 1, minWidth: 0 }]}>
+              Giấy tờ định danh và học vấn đã được đối chiếu hợp lệ.
+            </Text>
+          </View>
+        ) : null}
+      </CoralCard>
 
-        <View style={styles.specsGrid}>
-          <View style={[styles.specBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.hairline }]}>
-            <Text style={[typography.meta, { color: colors.inkMuted }]}>Khóa chuẩn</Text>
-            <Text style={[typography.cardTitle, typography.tabular, { color: colors.inkPrimary }]}>
-              4 tuần · {totalSessions} buổi
-            </Text>
-          </View>
-          <View style={[styles.specBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.hairline }]}>
-            <Text style={[typography.meta, { color: colors.inkMuted }]}>Thời lượng</Text>
-            <Text style={[typography.cardTitle, typography.tabular, { color: colors.inkPrimary }]}>
-              {sessionMinutes} phút · {offering.format}
-            </Text>
-          </View>
+      <CoralSectionHeader title="Giới thiệu & chuyên môn" />
+      <CoralCard style={{ gap: spacing.sm }}>
+        <Text style={[typography.body, { color: colors.inkPrimary }]}>
+          {profile.intro || 'Gia sư đồng hành 1 kèm 1 bám sát năng lực thực tế của từng học viên.'}
+        </Text>
+        <View style={styles.badgeRow}>
+          {(profile.subjects || []).map((subj) => (
+            <CoralBadge key={subj} tone="coral" label={subj} />
+          ))}
+          {(profile.levels || []).map((lvl) => (
+            <CoralBadge key={lvl} tone="neutral" label={lvl} />
+          ))}
         </View>
-      </SurfaceCard>
+      </CoralCard>
 
-      {/* Strictly Read-Only 7-Day Timeline for this offering */}
-      <View style={styles.sectionBlock}>
-        <SectionHeader
-          title="Lịch học cố định của gói lớp"
-          kicker={offering.scheduleSummary || `${sessionsPerWeek} buổi/tuần`}
-        />
-        <WeeklyTimelineNative
-          mode="readonly"
-          blocks={timelineBlocks}
-          sessionMinutes={sessionMinutes}
-          embeddedHeight={380}
-          initialDay={(offering.weeklySlots?.[0]?.dayOfWeek || 1) === 0 ? 7 : offering.weeklySlots?.[0]?.dayOfWeek || 1}
-        />
-      </View>
+      {scheduleSummary ? (
+        <>
+          <CoralSectionHeader title="Khung giờ rảnh tiêu chuẩn" />
+          <CoralCard variant="subtle">
+            <Text style={[typography.caption, { color: colors.inkSecondary }]}>{scheduleSummary}</Text>
+          </CoralCard>
+        </>
+      ) : null}
 
-      {/* Reviews Section */}
-      <View style={styles.sectionBlock}>
-        <SectionHeader title="Đánh giá từ học viên" />
-        {tutorReviews.length === 0 ? (
-          <SurfaceCard raised>
-            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-              Gia sư hiện chưa có nhận xét chi tiết cho gói môn này. Học thử 1 buổi (45 phút) để trải nghiệm trực tiếp trước khi chốt 4 tuần.
-            </Text>
-          </SurfaceCard>
-        ) : (
-          <View style={styles.reviewsGap}>
-            {tutorReviews.map((rev) => (
-              <SurfaceCard key={rev.id}>
-                <View style={styles.reviewHead}>
-                  <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-                    {rev.authorName || rev.learnerName || 'Học viên'}
-                  </Text>
-                  <BadgePill label={`${rev.rating || 5}/5 ★`} tone="warning" />
+      <CoralSectionHeader title={`Lớp mở nhận học viên (${offerings.length})`} />
+      {offerings.length === 0 ? (
+        <CoralCard variant="subtle">
+          <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+            Gia sư nhận dạy linh hoạt theo yêu cầu đặt lịch riêng. Bấm nút bên dưới để gửi đề xuất.
+          </Text>
+        </CoralCard>
+      ) : (
+        <View style={styles.listGap}>
+          {offerings.map((item) => {
+            const fee = Number(item.price ?? item.feePerSessionMinor ?? item.fee ?? profile.price ?? 180000);
+            return (
+              <CoralCard key={item.id} style={{ gap: spacing.sm }}>
+                <View style={styles.offeringRow}>
+                  <CoralIcon3D name={subjectToCoralIconName(item.subject)} size={38} pedestal tone="sky" />
+                  <View style={styles.heroCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {item.title || item.classTitle || item.subject}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {item.scheduleSummary || `${item.level || ''} · ${item.format || 'Tại nhà'}`}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={[typography.body, { color: colors.inkSecondary }]}>
-                  {rev.comment || rev.note}
-                </Text>
-              </SurfaceCard>
-            ))}
-          </View>
-        )}
-      </View>
-    </ScreenShell>
+                <View style={styles.offeringFoot}>
+                  <CoralBadge tone="coral" label={`${formatVnd(fee)}/buổi`} />
+                  <CoralButton label="Chọn lớp này" size="sm" variant="secondary" onPress={() => handleBookTutor(item)} />
+                </View>
+              </CoralCard>
+            );
+          })}
+        </View>
+      )}
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  bookmarkHeaderBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.control,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroHead: {
+  heroRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.md,
   },
-  avatarBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroMeta: {
+  heroCol: {
     flex: 1,
     minWidth: 0,
-    gap: 3,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  ratingLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 4,
   },
-  specsGrid: {
+  badgeRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: 4,
   },
-  specBox: {
-    flex: 1,
-    minWidth: 0,
-    padding: spacing.md,
-    borderRadius: radii.control,
-    borderWidth: 1,
-    gap: 2,
-  },
-  sectionBlock: {
-    gap: spacing.sm,
-  },
-  reviewsGap: {
-    gap: spacing.sm,
-  },
-  reviewHead: {
+  verifiedStrip: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  footerBar: {
+  listGap: {
+    gap: spacing.sm,
+  },
+  offeringRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.md,
   },
-  footerPrice: {
-    flex: 1,
-    minWidth: 0,
+  offeringFoot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
 });

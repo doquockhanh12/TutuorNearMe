@@ -20,8 +20,9 @@ test.describe('New Admin User Journey & UX Polish QA', () => {
       await expect(statCards.filter({ hasText: label }).locator('strong')).not.toBeEmpty();
     }
 
-    // Verify approvals table has sticky header and clean layout
-    await expect(page.locator('.admin-table--approvals th').first()).toHaveText('Gia sư');
+    // Verify blind-review queue summary card on dashboard (ADM-07)
+    await expect(page.locator('.admin-approvals h2')).toHaveText('Hàng đợi hồ sơ gia sư cần đối chiếu');
+    await expect(page.getByRole('link', { name: /Nhận hồ sơ tiếp theo/ })).toBeVisible();
 
     // 1024px Tablet
     await page.setViewportSize({ width: 1024, height: 768 });
@@ -37,32 +38,31 @@ test.describe('New Admin User Journey & UX Polish QA', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/admin/tutors');
 
-    // Counter matches format
-    await expect(page.locator('.admin-record-counter')).toContainText(/Hiển thị \d+ \/ \d+ bản ghi/);
+    // Blind queue FIFO claim & 15-minute lease approval (ADM-07)
+    await expect(page.getByRole('tab', { name: /Hàng đợi duyệt ẩn danh/ })).toHaveAttribute('aria-selected', 'true');
+    await page.getByTestId('claim-next-blind-tutor-btn').first().click();
+    await expect(page.getByTestId('blind-dossier-card')).toBeVisible();
+    await expect(page.getByText(/Hồ sơ gia sư chờ duyệt #\d+/)).toBeVisible();
 
-    // Filter by pending tab
-    await page.getByRole('tab', { name: 'Chờ duyệt' }).click();
-    await expect(page.locator('.admin-record-counter')).toContainText(/Hiển thị 3 \/ \d+ bản ghi/);
+    while (await page.getByRole('button', { name: 'Xác nhận đã đối chiếu' }).count()) {
+      await page.getByRole('button', { name: 'Xác nhận đã đối chiếu' }).first().click();
+    }
+    await page.locator('.admin-blind-submit-row').getByRole('button', { name: 'Phê duyệt' }).click();
 
-    // Search instant filter
-    const searchInput = page.getByRole('searchbox', { name: 'Tìm kiếm gia sư' });
-    await searchInput.fill('Thảo Vy');
-    await expect(page.locator('.admin-record-counter')).toContainText(/Hiển thị 1 \/ \d+ bản ghi/);
-
-    // Open drawer
-    await page.getByRole('button', { name: /Xem chi tiết hồ sơ/ }).click();
-    await expect(page.locator('#slideover-title')).toContainText('Lê Thảo Vy');
-
-    // Verify verification documents card exists in drawer
-    await expect(page.locator('.admin-doc-item')).toHaveCount(2);
-
-    // Approve tutor from drawer
-    await page.locator('.admin-drawer-actions').getByRole('button', { name: 'Phê duyệt hồ sơ' }).click();
-
-    // Verify feedback banner appears
     const banner = page.locator('.admin-feedback-banner--success');
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText('Đã phê duyệt hồ sơ');
+    await expect(banner).toContainText('Đã phê duyệt');
+
+    // Switch to directory tab and test instant search + drawer + ESC
+    await page.getByRole('tab', { name: /Danh bạ gia sư/ }).click();
+    await expect(page.locator('.admin-record-counter')).toContainText(/Hiển thị \d+ \/ \d+ bản ghi/);
+
+    const searchInput = page.getByRole('searchbox', { name: 'Tìm kiếm gia sư' });
+    await searchInput.fill('Quốc Bảo');
+    await expect(page.locator('.admin-record-counter')).toContainText(/Hiển thị 1 \/ \d+ bản ghi/);
+
+    await page.getByRole('button', { name: /Xem chi tiết hồ sơ/ }).click();
+    await expect(page.locator('#slideover-title')).toContainText('Quốc Bảo');
 
     // Test mobile drawer full-width
     await page.setViewportSize({ width: 390, height: 844 });

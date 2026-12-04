@@ -1,134 +1,105 @@
 import { test, expect } from '@playwright/test';
 import { resetDemo, login } from './demoHelpers.js';
 
-test.describe('Learner Class Detail - Session Scrubber & Tutor Request Cleanup', () => {
-
-  test('Learner can view session scrubber, completed lesson details, materials, and graded homework', async ({ page }) => {
+test.describe('Learner Class Detail - DF-01..DF-06 Session Scrubber, Actions & Parity', () => {
+  test('DF-01: Open class post (post-101) shows 0 sessions, no assigned tutor, and pending proposals', async ({ page }) => {
     await resetDemo(page);
     await login(page, 'minhanh', '/learner/classes/post-101');
 
-    // Page title and subject
-    await expect(page.locator('h1')).toContainText('Toán');
+    await expect(page.locator('h1')).toContainText('Toán – Lớp 8');
+    await expect(page.locator('.session-milestone-node')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Nhắn tin gia sư' })).toHaveCount(0);
+    await expect(page.getByText('Chưa chốt gia sư')).toBeVisible();
+    await expect(page.getByText(/Lớp đang chờ chọn gia sư/i)).toBeVisible();
+  });
 
-    // Session Scrubber presence
+  test('DF-02 & DF-03: Learner can scrub post-104 (12 monotonic sessions), confirm completion, and rate a session', async ({ page }) => {
+    await resetDemo(page);
+    await login(page, 'minhanh', '/learner/classes/post-104');
+
+    await expect(page.locator('h1')).toContainText('Tiếng Anh – IELTS 6.5+');
     const slider = page.getByRole('slider', { name: 'Thanh trượt tiến độ' });
     await expect(slider).toBeVisible();
+    await expect(page.locator('.session-milestone-node')).toHaveCount(12);
+    await expect(page.locator('.session-scrubber-badge')).toContainText('7 / 12 buổi hoàn tất');
 
-    // Milestones check
-    await expect(page.getByRole('button', { name: 'Buổi 1' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Buổi 2' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Buổi 3' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Buổi 4' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Buổi 5' })).toBeVisible();
-
-    // Buổi 1 is active by default
-    await expect(page.locator('.session-lesson-title')).toContainText('Buổi 1: Đại số - Ôn tập phương trình bậc nhất và căn bậc hai');
-
-    // Section "Học cái gì"
-    await expect(page.getByRole('heading', { name: 'Học cái gì', exact: true })).toBeVisible();
-    await expect(page.locator('.session-progress-box')).toContainText('Đã hoàn thành 100% nội dung buổi 1');
-    await expect(page.locator('.session-notes-box')).toContainText('Học viên tiếp thu nhanh');
-
-    // Section "Bài giảng & Tài liệu"
+    // Default active session is Buổi 8 (Đang diễn ra)
+    await expect(page.locator('.session-lesson-title')).toContainText('Buổi 8 / 12');
+    await expect(page.getByRole('heading', { name: 'Nội dung buổi học', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Bài giảng & Tài liệu', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: /Tải bài giảng/ }).first()).toBeVisible();
 
-    // Section "Bài tập về nhà đã nộp"
-    await expect(page.getByRole('heading', { name: 'Bài tập về nhà đã nộp', exact: true })).toBeVisible();
-    await expect(page.getByText('Bài tập ôn tập phương trình và rút gọn biểu thức')).toBeVisible();
-    await expect(page.getByText('BaiLam_NguyenMinhAnh_Buoi1.pdf')).toBeVisible();
-    await expect(page.getByText('9.0 / 10')).toBeVisible();
-    await expect(page.getByText(/Bài làm rất tốt, trình bày mạch lạc và lập luận chặt chẽ/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Tải bài làm' })).toBeVisible();
+    // Confirm completion on Buổi 8 -> 8 / 12 buổi hoàn tất
+    await page.getByRole('button', { name: /Xác nhận hoàn thành buổi học/i }).click();
+    await expect(page.locator('.session-scrubber-badge')).toContainText('8 / 12 buổi hoàn tất');
+
+    // Submit 5-star review on Buổi 8
+    await page.getByRole('button', { name: /5 sao/i }).first().click();
+    await page.locator('.session-detail-panel textarea').first().fill('Gia sư giải thích chi tiết và bám sát mục tiêu IELTS.');
+    await page.getByRole('button', { name: /Gửi đánh giá buổi học/i }).click();
+    await expect(page.locator('.session-detail-panel')).toContainText('Gia sư giải thích chi tiết và bám sát mục tiêu IELTS.');
   });
 
-  test('Learner navigating to unopened sessions (Buổi 3, 4, 5) sees notice and cannot preview content', async ({ page }) => {
+  test('DF-02 & DF-04: Upcoming session (Buổi 11) hides lesson content, allows separate absence/reschedule, and keeps /appeals separate', async ({ page }) => {
     await resetDemo(page);
-    await login(page, 'minhanh', '/learner/classes/post-101');
+    await login(page, 'minhanh', '/learner/classes/post-104');
 
-    // Click milestone Buổi 3
-    await page.getByRole('button', { name: 'Buổi 3' }).click();
-
-    // Verify unopened notice
+    await page.getByRole('button', { name: 'Buổi 11' }).click();
     await expect(page.locator('.session-locked-title')).toHaveText('Buổi học này chưa mở');
-    await expect(page.locator('.session-locked-notice')).toContainText('Chỉ có học viên là không xem trước được buổi học');
+    await expect(page.locator('.session-locked-notice')).toContainText('sẽ tự động mở khi buổi học bắt đầu theo lịch');
+    await expect(page.getByRole('heading', { name: 'Nội dung buổi học', exact: true })).toHaveCount(0);
 
-    // Verify materials and homework are hidden for unopened sessions
-    await expect(page.getByRole('heading', { name: 'Học cái gì', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Bài giảng & Tài liệu', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Bài tập về nhà đã nộp', exact: true })).toHaveCount(0);
+    // Separate Hỗ trợ & Kháng cáo sidebar link to /appeals is always available
+    await expect(page.getByRole('link', { name: /Gửi kháng cáo/i })).toBeVisible();
 
-    // Click "Buổi kế tiếp" to step to Buổi 4
-    await page.getByRole('button', { name: /Buổi kế tiếp/ }).click();
-    await expect(page.locator('.session-locked-title')).toHaveText('Buổi học này chưa mở');
+    // Per-session Báo vắng on Buổi 11 (no Xin đổi lịch)
+    await page.locator('.session-absence-card').getByRole('button', { name: 'Báo vắng', exact: true }).click();
+    await expect(page.locator('.session-absence-card')).not.toContainText('Xin đổi lịch');
+    await page.locator('.session-absence-card textarea').fill('Em có lịch kiểm tra trùng giờ học tối Thứ 7.');
+    await page.locator('.session-absence-card').getByRole('button', { name: /Gửi báo vắng/i }).click();
+    await expect(page.locator('.session-absence-card')).toContainText('Em có lịch kiểm tra trùng giờ học tối Thứ 7.');
+  });
 
-    // Move slider to Buổi 5
-    const slider = page.getByRole('slider', { name: 'Thanh trượt tiến độ' });
-    await slider.fill('5');
-    await expect(page.locator('.session-locked-title')).toHaveText('Buổi học này chưa mở');
+  test('Learner can submit homework on post-108 Buổi 1 and see updated submission status', async ({ page }) => {
+    await resetDemo(page);
+    await login(page, 'minhanh', '/learner/classes/post-108');
 
-    // Back to Buổi 1 - content appears again
     await page.getByRole('button', { name: 'Buổi 1' }).click();
-    await expect(page.locator('.session-lesson-title')).toContainText('Buổi 1');
-    await expect(page.getByRole('heading', { name: 'Học cái gì', exact: true })).toBeVisible();
-  });
-
-  test('Learner can submit homework for Buổi 2 and see updated submission status', async ({ page }) => {
-    await resetDemo(page);
-    await login(page, 'minhanh', '/learner/classes/post-101');
-
-    // Navigate to Buổi 2
-    await page.getByRole('button', { name: 'Buổi 2' }).click();
-    await expect(page.locator('.session-lesson-title')).toContainText('Buổi 2');
-
-    // Homework in Buổi 2 is initially not submitted
+    await expect(page.locator('.session-lesson-title')).toContainText('Buổi 1 / 3');
     await expect(page.getByText('Chưa nộp bài')).toBeVisible();
 
-    // File input and submit button
     const fileInput = page.getByLabel(/Chọn tệp nộp cho bài tập/);
     await fileInput.setInputFiles({
       name: 'BaiLam_HinhHoc_Buoi2.pdf',
       mimeType: 'application/pdf',
-      buffer: Buffer.from('%PDF-1.4 demo submission')
+      buffer: Buffer.from('%PDF-1.4 submission')
     });
 
     await page.getByRole('button', { name: 'Nộp bài tập về nhà' }).click();
-
-    // Verify submission success and state change
-    await expect(page.getByText('Đã nộp bài tập về nhà thành công!')).toBeVisible();
-    await expect(page.getByText('Đã nộp bài', { exact: true })).toBeVisible();
+    await expect(page.getByText('Đã nộp bài tập về nhà thành công.')).toBeVisible();
     await expect(page.getByText('BaiLam_HinhHoc_Buoi2.pdf')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Tải bài làm' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tải xuống' })).toBeVisible();
   });
 
-  test('Layout is clean, no horizontal overflow or clipped content on desktop (1440x850) and mobile (390x760)', async ({ page }) => {
-    // Desktop Viewport
+  test('Layout is clean, no horizontal overflow on desktop (1440x850) and mobile (390x850)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 850 });
     await resetDemo(page);
-    await login(page, 'minhanh', '/learner/classes/post-101');
+    await login(page, 'minhanh', '/learner/classes/post-104');
     await page.evaluate(() => document.fonts.ready);
 
     let scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     let innerWidth = await page.evaluate(() => window.innerWidth);
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth + 1);
 
-    await expect(page.locator('.session-scrubber-panel')).toBeVisible();
-    await expect(page.locator('.session-detail-panel')).toBeVisible();
-
-    // Mobile Viewport
-    await page.setViewportSize({ width: 390, height: 760 });
-    await page.goto('/learner/classes/post-101');
+    await page.setViewportSize({ width: 390, height: 850 });
+    await page.goto('/learner/classes/post-104');
     await page.evaluate(() => document.fonts.ready);
 
     scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     innerWidth = await page.evaluate(() => window.innerWidth);
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth + 1);
 
-    await expect(page.locator('.session-scrubber-panel')).toBeVisible();
-    await expect(page.locator('.session-detail-panel')).toBeVisible();
-
-    // Step to unopened session on mobile
-    await page.getByRole('button', { name: 'Buổi 3' }).click();
+    await page.getByRole('button', { name: 'Buổi 11' }).click();
     await expect(page.locator('.session-locked-title')).toHaveText('Buổi học này chưa mở');
     scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     innerWidth = await page.evaluate(() => window.innerWidth);
@@ -138,13 +109,7 @@ test.describe('Learner Class Detail - Session Scrubber & Tutor Request Cleanup',
   test('Tutor request detail page (/tutor/requests/req-1) does not contain online classroom section', async ({ page }) => {
     await resetDemo(page);
     await login(page, 'giabao', '/tutor/requests/req-1');
-
-    // Page loads tutor request detail
     await expect(page.locator('h1')).toContainText('Chi tiết yêu cầu');
-
-    // Check that "Phòng học trực tuyến" / "Phòng Học Trực Tuyến" does NOT exist
-    const onlineRoomMatches = page.getByText(/phòng học trực tuyến/i);
-    await expect(onlineRoomMatches).toHaveCount(0);
+    await expect(page.getByText(/phòng học trực tuyến/i)).toHaveCount(0);
   });
-
 });

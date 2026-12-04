@@ -86,8 +86,8 @@ export default function SchoolTreeSelect({
           <div className="lgc-tree__chips" aria-label="Trường đã chọn">
             {selectedNodes.map((node) => (
               <span key={node.schoolId} className="lgc-tree__chip">
-                <span>
-                  {node.schoolName} ({node.schoolCode})
+                <span data-school-code={node.schoolCode}>
+                  {node.schoolName}
                 </span>
                 <button
                   type="button"
@@ -141,11 +141,12 @@ export default function SchoolTreeSelect({
                             onClick={() => handleSelectSchool(school.schoolId)}
                             aria-pressed={isSelected}
                             data-school-id={school.schoolId}
+                            data-school-code={school.schoolCode}
                           >
                             <span className="lgc-tree__item-main">
                               <span className="lgc-tree__item-name">{school.schoolName}</span>
                               <span className="lgc-tree__item-meta">
-                                {school.schoolCode} · {school.schoolType} · {school.administrativeArea}
+                                {school.schoolType} · {school.administrativeArea}
                               </span>
                             </span>
                             <span className="lgc-tree__item-check" aria-hidden="true">

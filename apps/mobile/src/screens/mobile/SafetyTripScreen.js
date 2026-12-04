@@ -1,176 +1,166 @@
 import React, { useMemo, useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
-import SosHoldButtonNative from '../../components/safety/SosHoldButtonNative';
-import {
-  AppButton,
-  BadgePill,
-  ScreenShell,
-  SectionHeader,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import { timeLabel } from '../../shared/webSsotBridge';
+import { StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralInput } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { CoralSosHoldButton } from '../../components/coral/CoralSosHoldButton';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { useMobileDomain } from '../../store/MobileDomainContext';
+import { useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-export default function SafetyTripScreen({
-  routeParams,
-  navigate,
-  goBack,
-}) {
+/**
+ * M35 — Safety Trip & Emergency SOS Hold Screen (wired directly to SSOT `safetyLogs`).
+ */
+export default function SafetyTripScreen({ routeParams = {}, goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    lessons = [],
-    safetyLogs = [],
-    logSafety,
-    triggerSOS,
-  } = useMobileDomain();
+  const [tutorProfile] = useTutorProfile();
+  const { lessons = [], safetyLogs = [], logSafety, triggerSOS } = useMobileDomain();
 
-  const lesson = useMemo(() => {
-    if (routeParams?.lessonId) {
-      const exact = lessons.find((l) => l.id === routeParams.lessonId);
-      if (exact) return exact;
+  const lesson = useMemo(
+    () => (lessons || []).find((l) => l.id === routeParams?.lessonId) || null,
+    [lessons, routeParams?.lessonId],
+  );
+
+  const [locationNote, setLocationNote] = useState(lesson?.area || lesson?.place || '');
+  const [notice, setNotice] = useState(null);
+
+  const myEvents = useMemo(
+    () =>
+      (safetyLogs || [])
+        .filter((ev) => !routeParams?.lessonId || !ev.lessonId || ev.lessonId === routeParams.lessonId)
+        .slice(0, 12),
+    [safetyLogs, routeParams?.lessonId],
+  );
+
+  const handleCheckIn = () => {
+    setNotice(null);
+    const trimmed = locationNote.trim();
+    if (!trimmed) {
+      setNotice({ tone: 'danger', msg: 'Vui lòng nhập vị trí hiện tại trước khi check-in an toàn.' });
+      return;
     }
-    return (
-      lessons.find(
-        (l) => l.learnerId === user?.id || l.tutorId === user?.id || l.status !== 'completed',
-      ) || lessons[0]
-    );
-  }, [routeParams?.lessonId, lessons, user?.id]);
-
-  const [sosTriggered, setSosTriggered] = useState(false);
-  const [banner, setBanner] = useState('');
-
-  const tripLogs = useMemo(() => {
-    const filtered = lesson
-      ? (safetyLogs || []).filter((log) => log.lessonId === lesson.id)
-      : safetyLogs || [];
-    return [...filtered].reverse();
-  }, [safetyLogs, lesson]);
-
-  const handleShareTrip = async () => {
-    const shareText = lesson
-      ? `[TutorNearMe An toàn] ${user?.fullName} đang tham gia buổi học ${lesson.subject} (${lesson.date} · ${timeLabel(lesson.start)}–${timeLabel(lesson.end)}) tại ${lesson.place || lesson.format}.`
-      : `[TutorNearMe An toàn] ${user?.fullName} đã chia sẻ trạng thái di chuyển an toàn.`;
-    try {
-      await Share.share({ message: shareText });
-      if (lesson) {
-        logSafety({
-          lessonId: lesson.id,
-          actorId: user?.id,
-          type: 'trip_shared',
-          note: 'Đã chia sẻ lộ trình qua ứng dụng nhắn tin hệ thống',
-        });
-      }
-      setBanner('Đã mở hộp thoại chia sẻ lộ trình an toàn.');
-    } catch {
-      setBanner('Không thể mở hộp thoại chia sẻ lúc này.');
-    }
+    logSafety?.({
+      lessonId: lesson?.id || null,
+      tutorId: tutorProfile?.id || user?.id,
+      action: 'checkin',
+      location: trimmed,
+      note: `Đã xác nhận an toàn tại ${trimmed}`,
+    });
+    setNotice({ tone: 'success', msg: `Đã ghi nhận mốc an toàn tại ${trimmed}.` });
   };
 
-  const handleTriggerSos = () => {
-    setSosTriggered(true);
-    triggerSOS({
-      lessonId: lesson?.id || 'general-safety',
-      actorId: user?.id,
-      actorRole: user?.role || 'learner',
-      note: `SOS khẩn cấp phát từ màn hình An toàn (${lesson?.place || 'Ngoài hiện trường'})`,
+  const handleSosTrigger = () => {
+    const loc = locationNote.trim() || lesson?.area || 'Vị trí buổi học';
+    triggerSOS?.({
+      lessonId: lesson?.id || null,
+      tutorId: tutorProfile?.id || user?.id,
+      note: `BÁO ĐỘNG SOS KHẨN CẤP tại ${loc}`,
+      emergencyContact: 'Hotline 113',
     });
-    setBanner('Đã phát tín hiệu SOS khẩn cấp và ghi nhận thời gian vào nhật ký bảo vệ.');
+    setNotice({
+      tone: 'danger',
+      msg: 'Đã phát tín hiệu SOS khẩn cấp tới bộ phận hỗ trợ an toàn TutorNearMe.',
+    });
   };
 
   return (
-    <ScreenShell
-      header={
-        <TopAppBar
-          title="An toàn & Chia sẻ chuyến đi"
-          subtitle="Bảo vệ gia sư & học viên"
-          onBack={goBack}
-        />
-      }
+    <CoralScreen
+      keyboardAware
+      header={<CoralHeader title="An toàn buổi dạy" subtitle={lesson?.title || 'Theo dõi & SOS'} onBack={goBack} showThemeToggle />}
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.accentInk }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      <SurfaceCard accentRule>
-        <BadgePill label="Giám sát buổi học trực tiếp" icon="shield-check" tone="accent" />
-        <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-          {lesson ? `${lesson.subject} · ${lesson.title || ''}` : 'Chế độ bảo vệ an toàn chủ động'}
-        </Text>
-        {lesson ? (
-          <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-            {lesson.date} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)} ·{' '}
-            {lesson.place || lesson.format}
+      <CoralCard variant="skyTint" style={styles.heroRow}>
+        <CoralIcon3D name="safety_trip" size={52} pedestal tone="sky" />
+        <View style={styles.heroCol}>
+          <CoralBadge tone="sky" icon="shield-check" label="Bảo vệ trực tiếp 2 chiều" />
+          <Text style={[typography.title, { color: colors.inkPrimary, marginTop: 4 }]}>
+            Nhật ký di chuyển an toàn
           </Text>
-        ) : null}
-
-        <View style={styles.actions}>
-          <AppButton
-            label="Chia sẻ thông tin chuyến đi cho người thân"
-            icon="share-2"
-            onPress={handleShareTrip}
-          />
-          {user?.role === 'tutor' && lesson ? (
-            <AppButton
-              label="Điểm danh ảnh & GPS tại điểm hẹn"
-              variant="secondary"
-              icon="camera"
-              onPress={() => navigate('MobileAttendanceCapture', { lessonId: lesson.id })}
-            />
-          ) : null}
-          <SosHoldButtonNative triggered={sosTriggered} onTrigger={handleTriggerSos} />
+          <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+            Xác nhận điểm đến hoặc nhấn giữ nút SOS 1,5 giây khi gặp sự cố.
+          </Text>
         </View>
-      </SurfaceCard>
+      </CoralCard>
 
-      <View style={styles.section}>
-        <SectionHeader title={`Nhật ký an toàn (${tripLogs.length})`} />
-        {tripLogs.length === 0 ? (
-          <SurfaceCard raised>
-            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-              Chưa có sự kiện an toàn nào được ghi nhận cho buổi học này.
-            </Text>
-          </SurfaceCard>
-        ) : (
-          <View style={styles.logsGap}>
-            {tripLogs.map((log, idx) => (
-              <SurfaceCard key={log.id || `log-${idx}`}>
-                <View style={styles.rowBetween}>
-                  <BadgePill
-                    label={log.type === 'sos' ? 'Cảnh báo SOS' : log.type || 'Sự kiện'}
-                    tone={log.type === 'sos' ? 'danger' : 'accent'}
-                  />
-                  <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString('vi-VN') : ''}
-                  </Text>
+      <CoralCard style={{ gap: spacing.md }}>
+        <CoralInput
+          label="Vị trí hiện tại / địa điểm dạy"
+          value={locationNote}
+          onChangeText={setLocationNote}
+          placeholder="Số nhà, đường, quận..."
+          required
+        />
+        <CoralButton label="Ghi nhận check-in an toàn" icon="map-pin" onPress={handleCheckIn} />
+      </CoralCard>
+
+      <CoralCard variant="subtle" style={styles.sosCard}>
+        <Text style={[typography.bodyMedium, { color: colors.dangerText, textAlign: 'center' }]}>
+          Kích hoạt cảnh báo khẩn cấp
+        </Text>
+        <CoralSosHoldButton onTrigger={handleSosTrigger} />
+      </CoralCard>
+
+      <CoralSectionHeader title={`Lịch sử sự kiện (${myEvents.length})`} />
+      {myEvents.length === 0 ? (
+        <CoralCard variant="subtle">
+          <Text style={[typography.caption, { color: colors.inkMuted }]}>
+            Chưa có bản ghi an toàn nào cho buổi học này.
+          </Text>
+        </CoralCard>
+      ) : (
+        <View style={styles.listGap}>
+          {myEvents.map((ev, idx) => {
+            const isSos = ev.action === 'sos';
+            const timeText = String(ev.timestamp || '').slice(11, 16) || 'Vừa xong';
+            return (
+              <CoralCard key={ev.id || idx} variant="subtle">
+                <View style={styles.evRow}>
+                  <View style={styles.heroCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {isSos ? 'Cảnh báo SOS khẩn cấp' : 'Check-in an toàn'}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {ev.note || ev.location || 'Điểm hẹn'} · {timeText}
+                    </Text>
+                  </View>
+                  <CoralBadge tone={isSos ? 'danger' : 'lime'} label={isSos ? 'SOS' : 'An toàn'} />
                 </View>
-                <Text style={[typography.body, { color: colors.inkPrimary }]}>{log.note}</Text>
-              </SurfaceCard>
-            ))}
-          </View>
-        )}
-      </View>
-    </ScreenShell>
+              </CoralCard>
+            );
+          })}
+        </View>
+      )}
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
-  section: {
+  heroCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+    alignItems: 'flex-start',
+  },
+  sosCard: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.lg,
+  },
+  listGap: {
     gap: spacing.sm,
   },
-  logsGap: {
-    gap: spacing.sm,
-  },
-  rowBetween: {
+  evRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

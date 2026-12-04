@@ -14,10 +14,14 @@ function render(logout){
     React:{createElement:(type,props,...children)=>({type,props,children})},
     useDemoAuth:()=>({logout}),useNavigate:()=> (...args)=>navigation.push(args),
     useState:value=>[value,next=>{if(typeof next==='string')errors.push(next);}],
-    Menu:'Menu',Brand:'Brand',ChevronRight:'ChevronRight',NotificationBell:'Notifications',Avatar:'Avatar',LogOut:'LogOut',
+    Menu:'Menu',Brand:'Brand',ShieldCheck:'ShieldCheck',ChevronRight:'ChevronRight',
+    ThemeHeaderToggle:'ThemeHeaderToggle',NotificationBell:'Notifications',UserAvatarMenu:'UserAvatarMenu',
+    Avatar:'Avatar',LogOut:'LogOut',
   });
   const nodes=[];const visit=node=>{if(!node||typeof node!=='object')return;nodes.push(node);node.children?.flat().forEach(visit);};visit(tree);
-  return {navigation,errors,click:nodes.find(node=>node.props?.['aria-label']==='Đăng xuất').props.onClick};
+  const trigger=nodes.find(node=>typeof node.props?.onLogout==='function')?.props.onLogout
+    ?? nodes.find(node=>node.props?.['aria-label']==='Đăng xuất')?.props.onClick;
+  return {navigation,errors,click:trigger};
 }
 test('Admin logout waits for backend confirmation before navigating',async()=>{
   let resolve;const pending=new Promise(done=>{resolve=done;});const view=render(()=>pending);

@@ -29,14 +29,17 @@ function downloadPlainText(filename, content) {
 }
 
 /**
- * Popup 2 bước tuần tự bắt buộc (API 4.19.1, Auth V5 3.1, Chính sách B.4 & I):
- * - Bước 1: Thông báo xử lý dữ liệu + Điều khoản sử dụng (10 Điều) -> cuộn hết để mở khóa checkbox (mặc định bỏ tích).
- * - Bước 2: Bản cam kết theo vai trò (Tutor điền đúng 4 nhánh / Learner) -> cuộn hết để mở khóa checkbox (mặc định bỏ tích).
- * - Hỗ trợ Từ chối, Tải bản sao, Quay lại và trả về bản ghi chấp thuận có version + contentHash + timestamp.
+ * Popup 2 bước tuần tự bắt buộc khi đăng ký tài khoản:
+ * - Bước 1: Thông báo xử lý dữ liệu + Điều khoản sử dụng (15 Điều) -> cuộn hết để mở khóa checkbox (mặc định bỏ tích).
+ * - Bước 2: Bản cam kết theo vai trò (4 nhánh Tutor / 2 nhánh Learner) -> cuộn hết để mở khóa checkbox (mặc định bỏ tích).
+ * - Hỗ trợ Từ chối, Tải bản Word (.docx), Quay lại và trả về bản ghi chấp thuận có version + contentHash + timestamp.
  */
 export default function SequentialConsentModal({
   open,
   role = 'learner',
+  learnerVariant = 'self',
+  occupationType = 'student',
+  schoolType = '',
   legalFullName = '',
   verifiedDob = '',
   accountId = 'Đang cấp phát',
@@ -88,21 +91,37 @@ export default function SequentialConsentModal({
   const commitmentDoc = useMemo(() => {
     if (role === 'tutor') {
       return buildTutorCommitmentDocument({
-        legalFullName: legalFullName || '[Họ tên xác minh từ eKYC]',
-        verifiedDob: verifiedDob || '[Ngày sinh eKYC · ≥ 18 tuổi]',
+        branch: occupationType,
+        legalFullName: legalFullName || '..................................................',
+        verifiedDob: verifiedDob || '……/……/………',
         accountId,
-        occupationDisplay: occupationDisplay || '[Chức vụ / Nghề nghiệp đã khai]',
-        workplaceDisplay: workplaceDisplay || '[Đơn vị đào tạo / Công tác đã khai]',
-        specialtyDisplay: specialtyDisplay || '[Chuyên môn giảng dạy]',
+        occupationDisplay: occupationDisplay || '..................................................',
+        workplaceDisplay: workplaceDisplay || '..................................................',
+        specialtyDisplay: specialtyDisplay || '..................................................',
+        schoolType: schoolType || '……………',
         timestampLabel: nowDisplay,
       });
     }
     return buildLearnerCommitmentDocument({
-      legalFullName: legalFullName || '[Họ tên pháp lý xác minh từ eKYC]',
+      variant: learnerVariant,
+      legalFullName: legalFullName || '..................................................',
+      verifiedDob: verifiedDob || '……/……/………',
       accountId,
       timestampLabel: nowDisplay,
     });
-  }, [role, legalFullName, verifiedDob, accountId, occupationDisplay, workplaceDisplay, specialtyDisplay, nowDisplay]);
+  }, [
+    role,
+    learnerVariant,
+    occupationType,
+    schoolType,
+    legalFullName,
+    verifiedDob,
+    accountId,
+    occupationDisplay,
+    workplaceDisplay,
+    specialtyDisplay,
+    nowDisplay,
+  ]);
 
   if (!open) return null;
 
@@ -277,13 +296,12 @@ export default function SequentialConsentModal({
           ) : (
             <div className="lgc-commit-paper">
               <div className="lgc-commit-paper__header">
-                {role === 'tutor' && (
-                  <>
-                    <strong>{commitmentDoc.headerLine1}</strong>
-                    <span>{commitmentDoc.headerLine2}</span>
-                  </>
-                )}
+                <strong>{commitmentDoc.headerLine1}</strong>
+                <span>{commitmentDoc.headerLine2}</span>
+                <p className="lgc-commit-paper__date">{commitmentDoc.dateLine}</p>
                 <h3>{commitmentDoc.title}</h3>
+                <p className="lgc-commit-paper__subtitle">{commitmentDoc.subtitle}</p>
+                <p className="lgc-commit-paper__branch">{commitmentDoc.branchSubtitle}</p>
                 {commitmentDoc.recipient && <span>{commitmentDoc.recipient}</span>}
               </div>
 
@@ -296,24 +314,24 @@ export default function SequentialConsentModal({
                 ))}
               </dl>
 
-              {role === 'tutor' ? (
-                <>
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: 13.5 }}>{commitmentDoc.intro}</p>
-                  <ul className="lgc-commit-paper__clauses">
-                    {commitmentDoc.clauses.map((clause) => (
-                      <li key={clause}>{clause}</li>
-                    ))}
-                  </ul>
-                  <p className="lgc-commit-paper__signer">{commitmentDoc.signerLine}</p>
-                </>
-              ) : (
-                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>{commitmentDoc.body}</p>
-              )}
+              <p style={{ margin: 0, fontWeight: 700, fontSize: 13.5 }}>{commitmentDoc.intro}</p>
+              <ul className="lgc-commit-paper__clauses">
+                {commitmentDoc.clauses.map((clause) => (
+                  <li key={clause}>{clause}</li>
+                ))}
+              </ul>
 
-              <div className="lgc-banner is-warn">
+              <div className={`lgc-banner ${role === 'tutor' ? 'is-warn' : 'is-info'}`}>
                 <p className="lgc-banner__detail">
-                  <strong>Lưu ý pháp lý bắt buộc:</strong> {commitmentDoc.disclaimer}
+                  <strong>Lưu ý pháp lý:</strong> {commitmentDoc.disclaimer}
                 </p>
+              </div>
+
+              <p style={{ margin: 0, fontSize: 13.5, fontStyle: 'italic' }}>{commitmentDoc.affirmation}</p>
+
+              <div className="lgc-commit-paper__sign-block">
+                <strong>{commitmentDoc.signerHeading}</strong>
+                <span>{commitmentDoc.signerSub}</span>
               </div>
             </div>
           )}
@@ -356,10 +374,21 @@ export default function SequentialConsentModal({
 
           <div className="lgc-modal__actions">
             <div className="lgc-modal__actions-group">
-              <button type="button" className="lgc-btn lgc-btn--secondary" onClick={handleDownloadCurrent}>
-                <Download size={15} />
-                <span>Tải văn bản</span>
-              </button>
+              {step === 1 ? (
+                <button type="button" className="lgc-btn lgc-btn--secondary" onClick={handleDownloadCurrent}>
+                  <Download size={15} />
+                  <span>Tải Điều khoản (.txt)</span>
+                </button>
+              ) : (
+                <a
+                  href={commitmentDoc.fileUrl}
+                  download={commitmentDoc.downloadName}
+                  className="lgc-btn lgc-btn--secondary"
+                >
+                  <Download size={15} />
+                  <span>Tải bản Word (.docx)</span>
+                </a>
+              )}
               <button type="button" className="lgc-btn lgc-btn--ghost" onClick={onDecline}>
                 Từ chối
               </button>

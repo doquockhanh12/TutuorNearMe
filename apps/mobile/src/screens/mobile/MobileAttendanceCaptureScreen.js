@@ -1,215 +1,135 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { AppIcon } from '../../components/ui/AppIcon';
-import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralEmptyState, CoralInput } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import { timeLabel } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { useMobileDomain } from '../../store/MobileDomainContext';
+import { useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { radii, spacing, typography } from '../../theme/tokens';
+import { spacing, typography } from '../../theme/tokens';
 
-export default function MobileAttendanceCaptureScreen({
-  routeParams,
-  goBack,
-}) {
+/**
+ * M34 — Mobile Attendance Check-in Proof Screen.
+ * Enforces owner scope & non-empty location validation, persisting both checkInLessonProof and safetyLogs.
+ */
+export default function MobileAttendanceCaptureScreen({ routeParams = {}, goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const { lessons = [], tutorId, checkInLessonProof, logSafety } = useMobileDomain();
+  const [tutorProfile] = useTutorProfile();
+  const { lessons = [], checkInLessonProof, logSafety } = useMobileDomain();
 
-  const [permission, requestPermission] = useCameraPermissions();
-  const cameraRef = useRef(null);
+  const lesson = useMemo(
+    () => (lessons || []).find((l) => l.id === routeParams?.lessonId && l.tutorId === tutorProfile?.id) || null,
+    [lessons, routeParams?.lessonId, tutorProfile?.id],
+  );
 
-  const lesson = useMemo(() => {
-    if (routeParams?.lessonId) {
-      const exact = lessons.find((l) => l.id === routeParams.lessonId);
-      if (exact) return exact;
-    }
-    return lessons.find((l) => l.tutorId === tutorId && l.status !== 'completed') || lessons[0] || null;
-  }, [routeParams?.lessonId, lessons, tutorId]);
+  const [locationText, setLocationText] = useState(lesson?.area || lesson?.place || '');
+  const [noteText, setNoteText] = useState('');
+  const [notice, setNotice] = useState(null);
 
-  const [note, setNote] = useState('Đã có mặt tại địa điểm giảng dạy đúng giờ.');
-  const [coords] = useState({ lat: 10.7885, lng: 106.7062 });
-  const [capturing, setCapturing] = useState(false);
-  const [capturedUri, setCapturedUri] = useState('');
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
+  if (!lesson) {
+    return (
+      <CoralScreen header={<CoralHeader title="Điểm danh buổi dạy" onBack={goBack} showThemeToggle />}>
+        <CoralEmptyState
+          icon3d="attendance_checkin"
+          title="Chưa chọn buổi dạy"
+          message="Vui lòng mở chi tiết một buổi dạy đang diễn ra để điểm danh."
+          actionLabel="Quay lại"
+          onAction={goBack}
+        />
+      </CoralScreen>
+    );
+  }
 
-  const submitCheckIn = (photoUri) => {
-    setError('');
-    if (!lesson) {
-      setError('Không tìm thấy buổi học để điểm danh.');
+  const handleCaptureProof = () => {
+    setNotice(null);
+    const trimmedLoc = locationText.trim();
+    if (!trimmedLoc) {
+      setNotice({ tone: 'danger', msg: 'Vui lòng nhập địa điểm điểm danh trước khi xác nhận.' });
       return;
     }
-    const proofPayload = {
-      photoUri: photoUri || 'demo://attendance-capture-verified-at-site',
-      capturedAt: new Date().toISOString(),
-      gps: coords,
-      platform: Platform.OS,
-      note: note.trim(),
-    };
-    const res = checkInLessonProof(lesson.id, proofPayload);
-    if (res?.error) {
-      setError(res.error);
-      return;
-    }
-    logSafety({
-      lessonId: lesson.id,
-      actorId: user?.id,
-      type: 'check_in',
-      note: `Điểm danh Camera + GPS (${coords.lat}, ${coords.lng})`,
+    const res = checkInLessonProof?.(lesson.id, {
+      name: `checkin-${lesson.id}.png`,
+      type: 'image/png',
+      location: trimmedLoc,
+      note: noteText.trim(),
     });
-    setCapturedUri(proofPayload.photoUri);
-    setDone(true);
-  };
-
-  const handleCapturePhoto = async () => {
-    setCapturing(true);
-    try {
-      if (cameraRef.current?.takePictureAsync) {
-        const photo = await cameraRef.current.takePictureAsync({ quality: 0.5 });
-        submitCheckIn(photo?.uri);
-      } else {
-        submitCheckIn('demo://camera-checkin-snapshot');
-      }
-    } catch {
-      submitCheckIn('demo://camera-checkin-fallback');
-    } finally {
-      setCapturing(false);
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
     }
+    logSafety?.({
+      lessonId: lesson.id,
+      tutorId: tutorProfile?.id || user?.id,
+      action: 'checkin',
+      location: trimmedLoc,
+      note: noteText.trim() || `Điểm danh tại ${trimmedLoc}`,
+    });
+    setNotice({ tone: 'success', msg: `Đã ghi nhận điểm danh tại ${trimmedLoc} và thông báo cho học viên.` });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       keyboardAware
-      header={
-        <TopAppBar
-          title="Điểm danh Camera & GPS"
-          subtitle={lesson ? `${lesson.subject} · ${lesson.learner}` : 'Xác thực đến nơi'}
-          onBack={goBack}
-        />
-      }
+      header={<CoralHeader title="Điểm danh buổi dạy" subtitle={lesson.subject || '1 kèm 1'} onBack={goBack} showThemeToggle />}
     >
-      {lesson ? (
-        <SurfaceCard accentRule>
-          <View style={styles.rowBetween}>
-            <BadgePill label="Xác thực tại điểm dạy" icon="navigation" tone="accent" />
-            <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-              {lesson.date} · {timeLabel(lesson.start)}
-            </Text>
-          </View>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
+      ) : null}
+
+      <CoralCard variant="sunTint" style={styles.heroRow}>
+        <CoralIcon3D name="attendance_checkin" size={52} pedestal tone="sun" />
+        <View style={styles.heroCol}>
+          <CoralBadge
+            tone={lesson.checkInStatus ? 'lime' : 'sun'}
+            icon="camera"
+            label={lesson.checkInStatus ? 'Đã check-in' : 'Chưa điểm danh'}
+          />
+          <Text style={[typography.title, { color: colors.inkPrimary, marginTop: 4 }]}>
             {lesson.title || lesson.subject}
           </Text>
           <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-            Địa điểm: {lesson.place || lesson.format}
+            {lesson.date} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
           </Text>
-          <Text style={[typography.meta, typography.tabular, { color: colors.accentInk }]}>
-            Tọa độ GPS hiện tại: {coords.lat}, {coords.lng} (TP.HCM)
-          </Text>
-        </SurfaceCard>
-      ) : null}
+        </View>
+      </CoralCard>
 
-      {done ? (
-        <SurfaceCard accentRule>
-          <BadgePill label="Đã điểm danh check-in thành công" icon="check-circle" tone="success" />
-          <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-            Thời điểm đến lớp đã được ghi nhận vào nhật ký an toàn
-          </Text>
-          <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-            Bằng chứng ảnh: {capturedUri}
-          </Text>
-          <AppButton label="Quay lại Chi tiết buổi dạy" onPress={goBack} />
-        </SurfaceCard>
-      ) : (
-        <>
-          <SurfaceCard>
-            <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-              Khung ngắm Camera điểm danh
-            </Text>
-            {permission?.granted ? (
-              <View style={styles.cameraFrame}>
-                <CameraView ref={cameraRef} style={styles.cameraPreview} facing="front" />
-              </View>
-            ) : (
-              <View
-                style={[
-                  styles.permissionPlaceholder,
-                  { backgroundColor: colors.surfaceRaised, borderColor: colors.hairline },
-                ]}
-              >
-                <AppIcon name="camera" size={28} color={colors.accentInk} />
-                <Text style={[typography.cardTitle, { color: colors.inkPrimary, textAlign: 'center' }]}>
-                  Cấp quyền Camera để chụp ảnh trực tiếp
-                </Text>
-                <Text style={[typography.caption, { color: colors.inkSecondary, textAlign: 'center' }]}>
-                  Bạn có thể cấp quyền máy ảnh thiết bị thật OPPO CPH2625 hoặc ghi nhận check-in nhanh trong chế độ mô phỏng GPS.
-                </Text>
-                <AppButton
-                  label="Cấp quyền Camera"
-                  variant="secondary"
-                  fullWidth={false}
-                  onPress={requestPermission}
-                />
-              </View>
-            )}
-          </SurfaceCard>
-
-          <SurfaceCard>
-            <AppInput
-              label="Ghi chú xác thực"
-              value={note}
-              onChangeText={setNote}
-              placeholder="Ghi chú ngắn gọn khi đến địa điểm dạy..."
-            />
-            {error ? (
-              <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-                {error}
-              </Text>
-            ) : null}
-            <AppButton
-              label={permission?.granted ? 'Chụp ảnh & Check-in GPS' : 'Check-in GPS (Chế độ mô phỏng)'}
-              icon="camera"
-              loading={capturing}
-              onPress={handleCapturePhoto}
-            />
-          </SurfaceCard>
-        </>
-      )}
-    </ScreenShell>
+      <CoralCard style={{ gap: spacing.md }}>
+        <CoralInput
+          label="Xác nhận địa điểm điểm danh"
+          value={locationText}
+          onChangeText={setLocationText}
+          placeholder="Số nhà, tên đường, quận/huyện..."
+          required
+        />
+        <CoralInput
+          label="Ghi chú khi đến lớp (tùy chọn)"
+          value={noteText}
+          onChangeText={setNoteText}
+          placeholder="VD: Đã gặp phụ huynh tại sảnh"
+        />
+        <CoralButton
+          label={lesson.checkInStatus ? 'Cập nhật check-in điểm danh' : 'Xác nhận đã đến điểm dạy'}
+          icon="check-circle"
+          onPress={handleCaptureProof}
+        />
+      </CoralCard>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  rowBetween: {
+  heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
+    gap: spacing.md,
   },
-  cameraFrame: {
-    height: 240,
-    borderRadius: radii.control,
-    overflow: 'hidden',
-  },
-  cameraPreview: {
+  heroCol: {
     flex: 1,
-  },
-  permissionPlaceholder: {
-    minHeight: 200,
-    borderRadius: radii.control,
-    borderWidth: 1,
-    padding: spacing.base,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+    minWidth: 0,
+    gap: 2,
+    alignItems: 'flex-start',
   },
 });

@@ -1,309 +1,261 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  BarChartNative,
-  BottomSheetModal,
-  EmptyStateBox,
-  FilterChip,
-  ScreenShell,
-  SectionHeader,
-  StatCard,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralInput, CoralKpiGrid } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LucianBarChart } from '../../components/lucian/LucianBarChart';
+import { LucianBottomSheet } from '../../components/lucian/LucianBottomSheet';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import { learnerWalletMetrics, walletSpendTier } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import { formatVnd, sortLedgerDesc, useMobileDomain } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-const PRESET_AMOUNTS = [200000, 500000, 1000000, 2000000];
-const DEPOSIT_METHODS = [
-  { key: 'vietqr', label: 'VietQR (Chuyển khoản)' },
-  { key: 'momo', label: 'Ví MoMo' },
-  { key: 'zalopay', label: 'ZaloPay' },
-];
+const DEPOSIT_PRESETS = [200000, 500000, 1000000, 2000000];
 
-function deriveInitials(name) {
-  return String(name || 'HV')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((p) => p[0] || '')
-    .join('')
-    .toUpperCase();
+const LEDGER_TYPE_LABELS = {
+  deposit: 'Nạp tiền vào ví',
+  deposit_vietqr: 'Nạp tiền qua VietQR',
+  deposit_bank_card: 'Nạp tiền qua thẻ ngân hàng',
+  escrow_hold: 'Tạm giữ ký quỹ lớp học',
+  escrow_release: 'Thanh toán buổi học hoàn tất',
+  escrow_refund: 'Hoàn tiền ký quỹ về ví',
+  lesson_disbursed: 'Giải ngân học phí buổi học',
+  penalty_compensation: 'Khoản bồi hoàn theo chính sách',
+  withdrawal: 'Rút tiền về tài khoản',
+};
+
+function formatLedgerTitle(tx) {
+  if (tx?.description) return tx.description;
+  if (tx?.note) return tx.note;
+  if (tx?.label) return tx.label;
+  const rawType = String(tx?.type || '');
+  return LEDGER_TYPE_LABELS[rawType] || 'Giao dịch ví học viên';
 }
 
-export default function LearnerWalletScreen({
-  navigate,
-  openSwitcher,
-  bottomTabs,
-}) {
+/**
+ * M16 — Learner Wallet Screen (Arithmetic Ledger Parity + LucianBarChart + VietQR Deposit Sheet).
+ */
+export default function LearnerWalletScreen({ bottomTabs, headerChrome = {} }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    wallets = {},
-    escrowTransactions = [],
-    notifications = [],
-    depositFunds,
-    refundEscrow,
-  } = useMobileDomain();
-
-  const wallet = wallets[user?.id] || { availableBalance: 0, escrowBalance: 0, ledger: [] };
-  const unreadCount = notifications.filter((n) => n.recipientId === user?.id && !n.isRead).length;
+  const { wallets = {}, escrowTransactions = [], depositFunds } = useMobileDomain();
 
   const [depositOpen, setDepositOpen] = useState(false);
-  const [depositText, setDepositText] = useState('500000');
-  const [depositMethod, setDepositMethod] = useState('vietqr');
-  const [selectedMonth, setSelectedMonth] = useState(null);
-  const [banner, setBanner] = useState('');
-  const [error, setError] = useState('');
+  const [amountInput, setAmountInput] = useState('500000');
+  const [method, setMethod] = useState('vietqr');
+  const [notice, setNotice] = useState(null);
 
-  const sortedLedger = useMemo(() => sortLedgerDesc(wallet.ledger || []), [wallet.ledger]);
-  const ledgerSum = useMemo(
-    () => (wallet.ledger || []).reduce((acc, tx) => acc + Number(tx?.amount || 0), 0),
-    [wallet.ledger],
+  const myWallet = wallets?.[user?.id] || { availableBalance: 0, ledger: [] };
+  const sortedLedger = useMemo(() => sortLedgerDesc(myWallet.ledger || []), [myWallet.ledger]);
+  const computedBalance = useMemo(
+    () => (myWallet.ledger || []).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+    [myWallet.ledger],
   );
-  const metrics = useMemo(
-    () => learnerWalletMetrics(wallet.ledger || [], new Date()),
-    [wallet.ledger],
-  );
+  const displayBalance = sortedLedger.length > 0 ? computedBalance : Number(myWallet.availableBalance || 0);
 
-  const chartItems = useMemo(
+  const heldEscrow = useMemo(
     () =>
-      (metrics.depositMonths || []).map((m, idx) => ({
-        key: `${m.label}-${idx}`,
-        label: m.label.replace(/^thg\s*/i, 'T').replace(/,\s*\d+$/, ''),
-        amount: m.amount,
-        formattedValue: m.amount > 0 ? `${Math.round(m.amount / 1000)}k` : '0',
-        tier: walletSpendTier(m.amount),
-      })),
-    [metrics.depositMonths],
-  );
-
-  const heldEscrows = useMemo(
-    () =>
-      (escrowTransactions || []).filter(
-        (e) => e.learnerId === user?.id && e.status === 'held',
-      ),
+      (escrowTransactions || [])
+        .filter((e) => e.learnerId === user?.id && e.status === 'held')
+        .reduce((sum, e) => sum + (Number(e.amount) || 0), 0),
     [escrowTransactions, user?.id],
   );
 
+  const metrics = useMemo(() => learnerWalletMetrics(myWallet.ledger || []), [myWallet.ledger]);
+  const chartBars = useMemo(
+    () =>
+      (metrics.depositMonths || []).map((m, idx) => {
+        const tier = walletSpendTier(m.amount);
+        const tierColor =
+          tier === 'high' ? colors.chartHigh : tier === 'medium' ? colors.chartMedium : colors.chartLow;
+        const mNum = String(m.label || '').match(/\d+/)?.[0];
+        return {
+          key: `${idx}-${m.label}`,
+          label: mNum ? `T${mNum}` : `T${idx + 1}`,
+          value: m.amount,
+          formattedValue: formatVnd(m.amount),
+          tierColor,
+          meta: `${m.label || ''} · Nạp ví học phí`,
+        };
+      }),
+    [metrics.depositMonths, colors],
+  );
+
   const handleDeposit = () => {
-    setError('');
-    setBanner('');
-    const val = Number(depositText.replace(/\D/g, ''));
-    const res = depositFunds(user?.id, val, depositMethod);
+    setNotice(null);
+    const val = Number(String(amountInput).replace(/[^\d]/g, ''));
+    const res = depositFunds?.(user?.id, val, method);
     if (res?.error) {
-      setError(res.error);
+      setNotice({ tone: 'danger', msg: res.error });
       return;
     }
     setDepositOpen(false);
-    setBanner(`Đã nạp thành công ${formatVnd(val)} vào ví khả dụng.`);
+    setNotice({ tone: 'success', msg: `Đã nạp thành công ${formatVnd(val)} vào ví học viên.` });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
+      bottomTabs={bottomTabs}
       header={
-        <TopAppBar
-          title="Ví & Ký quỹ"
-          subtitle="Minh bạch từng giao dịch"
-          unreadCount={unreadCount}
-          onOpenNotifications={() => navigate('Notifications')}
-          onOpenSwitcher={openSwitcher}
-          onOpenProfile={() => navigate('LearnerProfile')}
-          initials={deriveInitials(user?.fullName)}
+        <CoralHeader
+          title="Ví học viên"
+          subtitle="Ký quỹ minh bạch từng buổi học"
+          showThemeToggle
+          {...headerChrome}
         />
       }
-      bottomTabs={bottomTabs}
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      <View style={styles.kpiRow}>
-        <StatCard
-          label="Số dư khả dụng"
-          value={formatVnd(wallet.availableBalance)}
-          icon="wallet"
-          tone="accent"
-          sub={`Đối soát sổ cái: ${formatVnd(ledgerSum)}`}
-        />
-        <StatCard
-          label="Đang ký quỹ an toàn"
-          value={formatVnd(wallet.escrowBalance)}
-          icon="lock"
-          tone="escrow"
-          sub={`${heldEscrows.length} khoản đang giữ`}
-        />
-      </View>
+      <CoralCard variant="coralTint" style={{ gap: spacing.md }}>
+        <View style={styles.balanceTop}>
+          <CoralIcon3D name="wallet_balance" size={50} pedestal tone="sun" />
+          <View style={styles.balanceCol}>
+            <Text style={[typography.meta, { color: colors.inkSecondary }]}>Số dư khả dụng</Text>
+            <Text style={[typography.figureLg, { color: colors.inkPrimary }]}>{formatVnd(displayBalance)}</Text>
+          </View>
+        </View>
+        <CoralButton label="Nạp tiền qua VietQR / Ngân hàng" icon="plus" onPress={() => setDepositOpen(true)} />
+      </CoralCard>
 
-      <AppButton
-        label="Nạp tiền vào Ví (VietQR / MoMo / ZaloPay)"
-        icon="plus"
-        onPress={() => {
-          setError('');
-          setDepositOpen(true);
-        }}
+      <CoralKpiGrid
+        items={[
+          {
+            key: 'held',
+            label: 'Đang ký quỹ lớp',
+            value: formatVnd(heldEscrow),
+            meta: 'Giải ngân sau buổi học',
+            icon: 'lock',
+            tone: 'sky',
+          },
+          {
+            key: 'month-held',
+            label: 'Ký quỹ tháng này',
+            value: formatVnd(metrics.monthHeld || 0),
+            meta: 'Theo sổ cái ví',
+            icon: 'credit-card',
+            tone: 'purple',
+          },
+        ]}
       />
 
-      {/* Deposit History Chart (aligned grid & tier legend parity) */}
-      <SurfaceCard>
-        <SectionHeader
-          title="Biểu đồ nạp tiền 6 tháng"
-          kicker={`Ký quỹ tháng này: ${formatVnd(metrics.monthHeld)}`}
-        />
-        <BarChartNative
-          items={chartItems}
-          maxAmount={metrics.maximumDeposit}
-          selectedKey={selectedMonth}
-          onSelect={(item) => setSelectedMonth((prev) => (prev === item.key ? null : item.key))}
-          legend={[
-            { label: 'Dưới 3tr', color: colors.chartLow },
-            { label: '3tr–5tr', color: colors.chartMedium },
-            { label: 'Từ 5tr', color: colors.chartHigh },
-          ]}
-        />
-      </SurfaceCard>
+      <LucianBarChart
+        title="Biến động nạp ví 6 tháng"
+        headlineValue={formatVnd(displayBalance)}
+        headlineSubtitle="Chạm vào cột để xem chi tiết từng tháng"
+        bars={chartBars}
+        legend={[
+          { label: '< 3tr', color: colors.chartLow },
+          { label: '3–5tr', color: colors.chartMedium },
+          { label: '>= 5tr', color: colors.chartHigh },
+        ]}
+      />
 
-      {/* Active Held Escrows */}
-      {heldEscrows.length > 0 ? (
-        <View style={styles.sectionBlock}>
-          <SectionHeader title="Khoản ký quỹ đang bảo vệ" />
-          <View style={styles.listGap}>
-            {heldEscrows.map((esc) => (
-              <SurfaceCard key={esc.id} accentRule ruleColor={colors.escrow}>
+      <CoralSectionHeader title={`Lịch sử giao dịch (${sortedLedger.length})`} />
+      {sortedLedger.length === 0 ? (
+        <CoralCard variant="subtle">
+          <Text style={[typography.caption, { color: colors.inkMuted }]}>
+            Chưa có phát sinh giao dịch nào trong ví.
+          </Text>
+        </CoralCard>
+      ) : (
+        <View style={styles.listGap}>
+          {sortedLedger.slice(0, 15).map((tx) => {
+            const positive = Number(tx.amount) >= 0;
+            return (
+              <CoralCard key={tx.id} variant="subtle">
                 <View style={styles.txRow}>
-                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-                      Ký quỹ lớp học ({esc.lessonId || esc.id})
+                  <View style={styles.balanceCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {formatLedgerTitle(tx)}
                     </Text>
-                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                      Giữ an toàn đến khi buổi học hoàn thành
+                    <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                      {String(tx.createdAt || '').slice(0, 16).replace('T', ' ')}
                     </Text>
                   </View>
-                  <Text style={[typography.figureMd, { color: colors.escrow }]}>
-                    {formatVnd(esc.amount)}
-                  </Text>
+                  <CoralBadge
+                    tone={positive ? 'lime' : 'coral'}
+                    label={`${positive ? '+' : ''}${formatVnd(tx.amount)}`}
+                  />
                 </View>
-                <AppButton
-                  label="Yêu cầu hoàn ký quỹ (Hủy trước 24h)"
-                  variant="secondary"
-                  onPress={() => {
-                    const res = refundEscrow(esc.id, esc.amount, 'Yêu cầu hoàn từ Ví');
-                    if (res?.error) setBanner(res.error);
-                    else setBanner(`Đã hoàn ${formatVnd(esc.amount)} về số dư khả dụng.`);
-                  }}
-                />
-              </SurfaceCard>
-            ))}
-          </View>
+              </CoralCard>
+            );
+          })}
         </View>
-      ) : null}
+      )}
 
-      {/* Sorted Descending Ledger */}
-      <View style={styles.sectionBlock}>
-        <SectionHeader title={`Lịch sử giao dịch (${sortedLedger.length})`} />
-        {sortedLedger.length === 0 ? (
-          <EmptyStateBox
-            icon="wallet"
-            title="Chưa có giao dịch phát sinh"
-            description="Lịch sử nạp tiền, thanh toán ký quỹ và hoàn tiền sẽ được ghi nhận theo thứ tự mới nhất."
-          />
-        ) : (
-          <View style={styles.listGap}>
-            {sortedLedger.map((tx) => {
-              const positive = Number(tx.amount || 0) >= 0;
-              return (
-                <SurfaceCard key={tx.id}>
-                  <View style={styles.txRow}>
-                    <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                      <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-                        {tx.description || tx.type}
-                      </Text>
-                      <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-                        {tx.createdAt ? new Date(tx.createdAt).toLocaleString('vi-VN') : ''}
-                      </Text>
-                    </View>
-                    <View style={{ alignItems: 'flex-end', gap: 3 }}>
-                      <Text
-                        style={[
-                          typography.figureMd,
-                          { color: positive ? colors.positive : colors.inkPrimary },
-                        ]}
-                      >
-                        {positive ? `+${formatVnd(tx.amount)}` : formatVnd(tx.amount)}
-                      </Text>
-                      <BadgePill
-                        label={tx.status === 'pending' ? 'Đang xử lý' : 'Hoàn tất'}
-                        tone={tx.status === 'pending' ? 'warning' : 'success'}
-                      />
-                    </View>
-                  </View>
-                </SurfaceCard>
-              );
-            })}
-          </View>
-        )}
-      </View>
-
-      {/* Deposit Sheet */}
-      <BottomSheetModal
+      <LucianBottomSheet
         visible={depositOpen}
         onClose={() => setDepositOpen(false)}
-        title="Nạp tiền vào Ví Học viên"
-        subtitle="Cộng ngay lập tức để ký quỹ giữ lớp"
+        title="Nạp tiền vào ví học viên"
+        subtitle="Chuyển khoản nhanh VietQR hoặc thẻ liên kết"
+        footer={<CoralButton label="Xác nhận nạp tiền" onPress={handleDeposit} />}
       >
-        <View style={styles.chipWrap}>
-          {PRESET_AMOUNTS.map((amt) => (
-            <FilterChip
-              key={amt}
-              label={formatVnd(amt)}
-              selected={depositText === String(amt)}
-              onPress={() => setDepositText(String(amt))}
-            />
+        <View style={styles.presetWrap}>
+          {DEPOSIT_PRESETS.map((val) => (
+            <Pressable
+              key={val}
+              onPress={() => setAmountInput(String(val))}
+              style={[
+                styles.presetBtn,
+                {
+                  backgroundColor: Number(amountInput) === val ? colors.brandTint : colors.surfaceSubtle,
+                  borderColor: Number(amountInput) === val ? colors.brand : colors.border,
+                },
+              ]}
+            >
+              <Text style={[typography.meta, { color: colors.inkPrimary }]}>{formatVnd(val)}</Text>
+            </Pressable>
           ))}
         </View>
-        <AppInput
-          label="Hoặc nhập số tiền (VNĐ)"
-          value={depositText}
-          onChangeText={setDepositText}
+        <CoralInput
+          label="Số tiền muốn nạp (VNĐ)"
+          value={amountInput}
+          onChangeText={setAmountInput}
           keyboardType="numeric"
+          required
         />
-        <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Phương thức nạp</Text>
-        <View style={styles.chipWrap}>
-          {DEPOSIT_METHODS.map((m) => (
-            <FilterChip
-              key={m.key}
-              label={m.label}
-              selected={depositMethod === m.key}
-              onPress={() => setDepositMethod(m.key)}
-            />
+        <View style={styles.presetWrap}>
+          {[
+            { id: 'vietqr', label: 'VietQR 24/7' },
+            { id: 'bank_card', label: 'Thẻ ATM nội địa' },
+          ].map((m) => (
+            <Pressable
+              key={m.id}
+              onPress={() => setMethod(m.id)}
+              style={[
+                styles.presetBtn,
+                {
+                  backgroundColor: method === m.id ? colors.brand : colors.surfaceSubtle,
+                  borderColor: method === m.id ? colors.brand : colors.border,
+                },
+              ]}
+            >
+              <Text style={[typography.meta, { color: method === m.id ? colors.onBrand : colors.inkPrimary }]}>
+                {m.label}
+              </Text>
+            </Pressable>
           ))}
         </View>
-        {error ? (
-          <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
-          </Text>
-        ) : null}
-        <AppButton label="Xác nhận nạp tiền" onPress={handleDeposit} />
-      </BottomSheetModal>
-    </ScreenShell>
+      </LucianBottomSheet>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  kpiRow: {
+  balanceTop: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.md,
   },
-  sectionBlock: {
-    gap: spacing.sm,
+  balanceCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   listGap: {
     gap: spacing.sm,
@@ -312,11 +264,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  chipWrap: {
+  presetWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
+  },
+  presetBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
+    borderWidth: 1,
   },
 });

@@ -12,14 +12,11 @@ async function setup(page, state = seed(), user = null) {
   else await login(page, 'minhanh', '/learner/dashboard');
 }
 
-test('UI-COMP-L01 floating chat opens Messages without hook-order crash', async ({page}) => {
+test('UI-COMP-L01 Learner notifications open with messaging deferred', async ({page}) => {
   await setup(page);
-  const errors=[]; page.on('pageerror', error => errors.push(error.message));
-  await page.getByRole('button', {name:'Mở cửa sổ trò chuyện'}).click();
-  await page.getByRole('button', {name:'Mở toàn màn hình'}).click();
-  await expect(page).toHaveURL(/\/messages$/);
-  await expect(page.getByRole('textbox', {name:'Nội dung tin nhắn'})).toBeVisible();
-  expect(errors).toEqual([]);
+  await expect(page.getByRole('button', {name:'Mở cửa sổ trò chuyện'})).toHaveCount(0);
+  await page.getByRole('button', {name:'Thông báo', exact:true}).click();
+  await expect(page.getByLabel('Thông báo của bạn')).toBeVisible();
 });
 
 test('UI-COMP-L02 secondary learner cannot see another account class posts', async ({page}) => {
@@ -31,9 +28,10 @@ test('UI-COMP-L02 secondary learner cannot see another account class posts', asy
   await expect(page.getByRole('heading',{name:'Không tìm thấy lớp học'})).toBeVisible();
 });
 
-test('UI-COMP-L02 secondary learner cannot see another account conversation', async ({page}) => {
+test('UI-COMP-L02 a legacy conversation link does not render private chat', async ({page}) => {
   const state=seed(); const user=state.users.find(u=>u.id==='user-learner-active-2');
   await setup(page,state,user);await page.goto('/messages');
+  await expect(page).toHaveURL(/\/learner\/dashboard$/);
   await expect(page.locator('.chat-thread-item')).toHaveCount(0);
 });
 
@@ -72,7 +70,10 @@ test('UI-COMP-L04 refund without linked escrow never consumes unrelated class es
   expect(after.wallets).toEqual(before.wallets);
 });
 
-test('UI-COMP-L05 insufficient balance cannot mark offer deposit successful', async ({page}) => {
+test('UI-COMP-L05 insufficient balance cannot mark offer deposit successful', {
+  annotation: { type: 'scope', description: 'In-chat offers are deferred to the later MVP with AI Core V2.' },
+}, async ({page}) => {
+  test.skip(true, 'In-chat offers are deferred to the later MVP.');
   const state=seed();state.wallets['demo-learner'].availableBalance=0;
   await setup(page,state);await page.goto('/messages');
   await page.locator('.offer-session-picker input[type="checkbox"]').nth(0).check();
@@ -84,6 +85,7 @@ test('UI-COMP-L05 insufficient balance cannot mark offer deposit successful', as
 });
 
 test('UI-COMP-L06 paid offer produces linked shared lessons visible to Tutor', async ({page}) => {
+  test.skip(true, 'In-chat offers are deferred to the later MVP with AI Core V2.');
   await setup(page); await page.goto('/messages');
   const before=await stateOf(page);const offer=before.messages.find(m=>m.type==='custom_offer');
   await page.locator('.offer-session-picker input[type="checkbox"]').nth(0).check();
@@ -128,7 +130,7 @@ test('UI-COMP-L09 newly submitted class awaits Admin moderation', async ({page})
   expect(created).toBeTruthy();expect(created.moderationStatus).toBe('pending');
 });
 
-test('UI-COMP-L10 selected candidate provides a deposit next step before claiming matched class', async ({page}) => {
+test('UI-COMP-L10 selecting a candidate preserves pending funding without chat', async ({page}) => {
   const state=seed();
   const post=state.classPosts.find(post=>post.learnerId==='demo-learner');
   const candidateData=state.proposals.find(candidate=>candidate.classPostId===post.id&&candidate.tutorId==='demo-tutor');
@@ -136,17 +138,32 @@ test('UI-COMP-L10 selected candidate provides a deposit next step before claimin
   await setup(page,state); await page.goto('/learner/my-classes');
   await page.getByRole('button',{name:/hồ sơ ứng tuyển/}).first().click();
   const candidate=page.locator('.learner-application').filter({hasText:'Trần Gia Bảo'});
+  await expect(candidate.getByRole('button',{name:'Nhắn tin phỏng vấn'})).toHaveCount(0);
   await candidate.getByRole('button',{name:'Chọn gia sư này'}).click();
-  await expect(page.getByRole('link',{name:'Mở hội thoại demo'})).toBeVisible();
+  await expect(page.getByText('Đã chọn ứng viên. Lớp đang chờ xác nhận giữ học phí.')).toBeVisible();
+  await expect(page.getByRole('link',{name:'Mở hội thoại'})).toHaveCount(0);
   expect((await stateOf(page)).classPosts.find(item=>item.id===post.id).status).toBe('awaiting_deposit');
 });
 
-test('UI-COMP-L11 mobile thread selection opens a readable conversation and composer', async ({page}) => {
+test('UI-COMP-L11 a legacy messages URL returns the mobile Learner to their dashboard', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
-  await setup(page);await page.goto('/messages');
-  await page.locator('.chat-thread-item').first().click();
-  await expect(page.getByRole('textbox',{name:'Nội dung tin nhắn'})).toBeVisible();
+  await setup(page);await page.goto('/messages?thread=legacy');
+  await expect(page).toHaveURL(/\/learner\/dashboard$/);
+  await expect(page.getByRole('textbox',{name:'Nội dung tin nhắn'})).toHaveCount(0);
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`UI-COMP-L11 confirmed class has no messaging controls in ${theme}`, async ({page}) => {
+    await setup(page);
+    await page.evaluate((mode) => localStorage.setItem('tnm.theme', mode), theme);
+    await page.goto('/learner/classes/post-104');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(page.getByRole('heading', {name:/IELTS/, level:1})).toBeVisible();
+    await expect(page.getByRole('button', {name:/Nhắn tin gia sư|Nhắn tin bộ phận hỗ trợ/})).toHaveCount(0);
+    await page.getByRole('link', {name:'Trung tâm trợ giúp', exact:true}).click();
+    await expect(page).toHaveURL(/\/help$/);
+  });
+}
 
 test('UI-COMP-L12 mobile post-class Next control stays entirely inside form', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
@@ -157,17 +174,13 @@ test('UI-COMP-L12 mobile post-class Next control stays entirely inside form', as
   expect(box.x+box.width,'Full label and arrow must not clip outside the viewport').toBeLessThanOrEqual(390);
 });
 
-test('UI-COMP-L13 background chat cannot overlap and intercept a lesson dialog', async ({page}) => {
+test('UI-COMP-L13 mobile lesson dialog opens without a chat launcher', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await setup(page);await page.goto('/learner/schedule');
   await page.getByRole('button', {name:'Tuần trước'}).click();
   await page.locator('.weekly-timeline-block.lesson').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  const intercepts=await page.locator('button[aria-label="Mở cửa sổ trò chuyện"]').evaluate(button=>{
-    const r=button.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-    return Boolean(hit&&button.contains(hit));
-  });
-  expect(intercepts,'Background widget must stay below modal overlay').toBe(false);
+  await expect(page.getByRole('button',{name:'Mở cửa sổ trò chuyện', includeHidden:true})).toHaveCount(0);
 });
 
 test('UI-COMP-L14 mobile tutor profile CTA remains fully inside its card', async ({page}) => {

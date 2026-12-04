@@ -17,10 +17,10 @@ test('TUTOR-SAFETY suspicious class report persists once and reaches Admin with 
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await dialog.getByRole('button', { name: 'Gửi báo cáo demo', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Gửi báo cáo', exact: true }).click();
   await expect(dialog.getByRole('alert')).toContainText('Vui lòng');
   await dialog.getByLabel('Lý do báo cáo *').fill(reason);
-  await dialog.getByRole('button', { name: 'Gửi báo cáo demo', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Gửi báo cáo', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Đã gửi báo cáo' })).toContainText('CLASS-REPORT-');
   await expect(card.getByRole('button', { name: 'Đã gửi báo cáo', exact: true })).toBeDisabled();
@@ -54,7 +54,7 @@ for (const width of [1440, 1024, 390]) {
     const close = await dialog.getByRole('button', { name: 'Đóng báo cáo' }).boundingBox();
     expect(title.x + title.width).toBeLessThanOrEqual(close.x);
     await expect(dialog.getByLabel('Lý do báo cáo *')).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Gửi báo cáo demo' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Gửi báo cáo' })).toBeVisible();
     await page.screenshot({ path: `playwright-report/completion-tutor/report/${width}-report-dialog.png` });
     await page.keyboard.press('Escape');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

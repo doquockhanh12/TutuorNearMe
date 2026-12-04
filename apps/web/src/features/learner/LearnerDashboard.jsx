@@ -585,7 +585,7 @@ export default function LearnerDashboard() {
                   <TNMIcon name="my_classes" size={32} decorative />
                   <div>
                     <strong>{ownedLessons.filter((l) => l.status === 'completed').length}</strong>
-                    <span>Buổi đã học</span>
+                    <span>Buổi hoàn tất (6 tháng)</span>
                   </div>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>

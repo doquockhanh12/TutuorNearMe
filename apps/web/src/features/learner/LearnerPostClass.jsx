@@ -531,10 +531,10 @@ export default function LearnerPostClass() {
 
               {/* Thông tin người đăng ký & học viên thực tế */}
               <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', borderRadius: 12, border: '1px solid var(--border, #e2e8f0)', background: 'var(--surface-soft, #f8fafc)' }}>
+                <div className="learner-registrant-strip">
                   <div>
-                    <span style={{ fontSize: 12.5, color: 'var(--muted, #64748b)', display: 'block' }}>Người đăng ký</span>
-                    <strong style={{ fontSize: 14.5 }}>{user?.fullName || 'Nguyễn Minh Anh'}</strong>
+                    <span className="learner-registrant-strip__label">Người đăng ký</span>
+                    <strong className="learner-registrant-strip__name">{user?.fullName || 'Nguyễn Minh Anh'}</strong>
                   </div>
                   <button
                     type="button"
@@ -905,7 +905,7 @@ export default function LearnerPostClass() {
             {/* List of currently chosen slots inside modal */}
             {draftSlots.length > 0 && (
               <div className="learner-schedule-modal-chips">
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#464555', marginRight: '4px' }}>
+                <span className="schedule-modal-selected-label">
                   Đã chọn ({draftSlots.length} buổi):
                 </span>
                 {draftSlots.map((slot) => {

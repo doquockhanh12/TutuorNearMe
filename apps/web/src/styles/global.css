@@ -101,10 +101,14 @@ textarea {
 }
 
 .eyebrow {
-  color: var(--color-brand);
+  color: #c43224;
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.4;
+}
+
+:root[data-theme="dark"] .eyebrow {
+  color: #ff8a7d;
 }
 
 .text-link, .text-button {

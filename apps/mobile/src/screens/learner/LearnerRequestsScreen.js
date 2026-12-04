@@ -1,311 +1,245 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  BadgePill,
-  EmptyStateBox,
-  FilterChip,
-  ScreenShell,
-  SegmentTabs,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import { requestLabel, requestTone } from '../../shared/webSsotBridge';
+import { CoralBadge, CoralButton, CoralEmptyState } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LucianCategoryBar } from '../../components/lucian/LucianCategoryBar';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
+import { requestLabel, requestTone, timeLabel } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import { formatVnd, useLearnerRequests, useMobileDomain } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-const TIER_LABELS = {
-  top_rated: 'Chuẩn Vàng',
-  trusted: 'Uy tín',
-  standard: 'Chuẩn',
+const POST_STATUS_META = {
+  open: { tone: 'sky', label: 'Đang mở' },
+  awaiting_deposit: { tone: 'sun', label: 'Chờ ký quỹ' },
+  matched: { tone: 'lime', label: 'Đã ghép lớp' },
+  closed: { tone: 'neutral', label: 'Đã đóng' },
+  cancelled: { tone: 'danger', label: 'Đã hủy' },
 };
 
-export default function LearnerRequestsScreen({
-  routeParams,
-  navigate,
-  goBack,
-}) {
+const PROPOSAL_STATUS_LABEL = {
+  pending: 'Chờ chọn',
+  selected: 'Đã chọn',
+  rejected: 'Chưa phù hợp',
+  withdrawn: 'Đã rút',
+};
+
+/**
+ * M13 — Learner Requests & Class Posts Proposals Screen.
+ * Supports approving/selecting a Tutor Proposal to form a live 4-week matched class.
+ */
+export default function LearnerRequestsScreen({ routeParams = {}, navigate, goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    classPosts = [],
-    proposals = [],
-    tutorOfferings = [],
-    selectProposal,
-    updateLearnerRequests,
-  } = useMobileDomain();
-  const [sentRequests] = useLearnerRequests();
+  const { classPosts = [], proposals = [], selectProposal } = useMobileDomain();
+  const [myRequests = [], updateLearnerRequests] = useLearnerRequests();
 
-  const [activeTab, setActiveTab] = useState(routeParams?.initialTab || 'proposals');
-  const [filterPostId, setFilterPostId] = useState(routeParams?.classPostId || 'all');
-  const [banner, setBanner] = useState('');
-  const [error, setError] = useState('');
+  const [tab, setTab] = useState(routeParams?.tab === 'direct' ? 'direct' : 'posts');
+  const [notice, setNotice] = useState(null);
 
   const myPosts = useMemo(
-    () => classPosts.filter((p) => p.learnerId === user?.id),
+    () => (classPosts || []).filter((p) => p.learnerId === user?.id),
     [classPosts, user?.id],
   );
-  const postMap = useMemo(
-    () => Object.fromEntries(myPosts.map((p) => [p.id, p])),
-    [myPosts],
-  );
 
-  const incomingProposals = useMemo(
-    () =>
-      proposals.filter(
-        (p) =>
-          postMap[p.classPostId] &&
-          p.status !== 'withdrawn' &&
-          (filterPostId === 'all' || p.classPostId === filterPostId),
-      ),
-    [proposals, postMap, filterPostId],
-  );
-
-  const handleChooseTutor = (proposal) => {
-    setError('');
-    setBanner('');
-    const res = selectProposal(proposal.id);
+  const handleSelectProposal = (proposalId) => {
+    setNotice(null);
+    const res = selectProposal?.(proposalId);
     if (res?.error) {
-      setError(res.error);
+      setNotice({ tone: 'danger', msg: res.error });
       return;
     }
-    setBanner(
-      `Đã chọn gia sư ${proposal.tutorName || 'ứng viên'}. Khóa học đang chuyển sang trạng thái chờ xác nhận/ký quỹ.`,
-    );
-  };
-
-  const handleCancelSentRequest = (reqId) => {
-    updateLearnerRequests(
-      sentRequests.map((r) => (r.id === reqId ? { ...r, status: 'cancelled' } : r)),
-    );
-    setBanner('Đã hủy yêu cầu gửi gia sư.');
+    setNotice({
+      tone: 'success',
+      msg: 'Đã chọn gia sư và kích hoạt lớp học! Bạn có thể kiểm tra ngay trong Lớp học.',
+    });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       header={
-        <TopAppBar
-          title="Đề xuất & Yêu cầu"
-          subtitle="Chọn gia sư phù hợp"
+        <CoralHeader
+          title="Yêu cầu & Bài đăng"
+          subtitle="Theo dõi phản hồi & đề xuất gia sư"
           onBack={goBack}
+          showThemeToggle
         />
       }
     >
-      <SegmentTabs
-        tabs={[
-          { key: 'proposals', label: 'Hồ sơ ứng tuyển', count: incomingProposals.length },
-          { key: 'sent', label: 'Yêu cầu đã gửi', count: sentRequests.length },
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
+      ) : null}
+
+      <LucianCategoryBar
+        items={[
+          { key: 'posts', label: `Bài đăng tìm gia sư (${myPosts.length})` },
+          { key: 'direct', label: `Đặt lịch trực tiếp (${myRequests.length})` },
         ]}
-        activeKey={activeTab}
-        onChange={setActiveTab}
+        activeKey={tab}
+        onSelect={setTab}
       />
 
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-          <View style={styles.rowBtns}>
-            <AppButton
-              label="Xem Ví & Ký quỹ"
-              variant="secondary"
-              onPress={() => navigate('LearnerWallet')}
-              style={styles.halfBtn}
-            />
-            <AppButton
-              label="Lớp học của tôi"
-              onPress={() => navigate('LearnerMyClasses')}
-              style={styles.halfBtn}
-            />
+      {tab === 'posts' ? (
+        myPosts.length === 0 ? (
+          <CoralEmptyState
+            icon3d="learner_class_post"
+            title="Bạn chưa đăng bài tìm gia sư"
+            message="Đăng nhu cầu học tập để các gia sư phù hợp gửi hồ sơ ứng tuyển."
+            actionLabel="Đăng bài ngay"
+            onAction={() => navigate?.('LearnerPostClass')}
+          />
+        ) : (
+          <View style={styles.listGap}>
+            {myPosts.map((post) => {
+              const postProposals = (proposals || []).filter((pr) => pr.classPostId === post.id);
+              const postFee = Number(
+                post.fee ?? post.budget ?? post.budgetAmount ?? post.maxBudget ?? post.feePerSessionMinor ?? 0,
+              );
+              const postArea = post.area || post.districtLabel || post.location || post.address || 'TP.HCM';
+              const statusMeta = POST_STATUS_META[post.status] || { tone: 'neutral', label: post.status };
+              return (
+                <CoralCard key={post.id} style={{ gap: spacing.sm }}>
+                  <View style={styles.rowTop}>
+                    <CoralIcon3D name={subjectToCoralIconName(post.subject)} size={40} pedestal tone="coral" />
+                    <View style={styles.rowCol}>
+                      <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                        {post.title || `${post.subject} ${post.grade || post.level || ''}`.trim()}
+                      </Text>
+                      <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                        {postArea} · {formatVnd(postFee)}/buổi
+                      </Text>
+                    </View>
+                    <CoralBadge tone={statusMeta.tone} label={statusMeta.label} />
+                  </View>
+
+                  {postProposals.length > 0 ? (
+                    <View style={[styles.proposalsWrap, { borderTopColor: colors.border }]}>
+                      <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                        {postProposals.length} gia sư đã ứng tuyển:
+                      </Text>
+                      {postProposals.map((pr) => (
+                        <View
+                          key={pr.id}
+                          style={[styles.proposalBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}
+                        >
+                          <View style={styles.rowCol}>
+                            <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                              {pr.tutorName || 'Gia sư'}
+                            </Text>
+                            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                              Đề xuất: {formatVnd(pr.proposedFee ?? pr.fee ?? postFee)}/buổi
+                            </Text>
+                            {pr.message ? (
+                              <Text style={[typography.meta, { color: colors.inkMuted }]}>{pr.message}</Text>
+                            ) : null}
+                          </View>
+                          {pr.status === 'selected' ? (
+                            <CoralBadge tone="lime" icon="check-circle" label="Đã chọn" />
+                          ) : pr.status === 'pending' && post.status === 'open' ? (
+                            <CoralButton
+                              label="Chọn gia sư"
+                              size="sm"
+                              onPress={() => handleSelectProposal(pr.id)}
+                            />
+                          ) : (
+                            <CoralBadge
+                              tone="neutral"
+                              label={PROPOSAL_STATUS_LABEL[pr.status] || 'Đã xử lý'}
+                            />
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  ) : post.status === 'open' ? (
+                    <Text style={[typography.caption, { color: colors.inkMuted }]}>
+                      Đang chờ gia sư phù hợp gửi đề xuất.
+                    </Text>
+                  ) : null}
+                </CoralCard>
+              );
+            })}
           </View>
-        </SurfaceCard>
-      ) : null}
-
-      {error ? (
-        <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-          {error}
-        </Text>
-      ) : null}
-
-      {activeTab === 'proposals' ? (
-        <>
-          {myPosts.length > 0 ? (
-            <View style={styles.chipWrap}>
-              <FilterChip
-                label="Tất cả tin đăng"
-                selected={filterPostId === 'all'}
-                onPress={() => setFilterPostId('all')}
-              />
-              {myPosts.map((cp) => (
-                <FilterChip
-                  key={cp.id}
-                  label={`${cp.subject} · ${cp.grade}`}
-                  selected={filterPostId === cp.id}
-                  onPress={() => setFilterPostId(cp.id)}
-                />
-              ))}
-            </View>
-          ) : null}
-
-          {incomingProposals.length === 0 ? (
-            <EmptyStateBox
-              icon="file-text"
-              title="Chưa có hồ sơ gia sư ứng tuyển"
-              description="Khi bạn đăng tin tìm lớp, các gia sư phù hợp sẽ gửi đề xuất ứng tuyển tại đây."
-              action={
-                <AppButton
-                  label="Đăng tin tìm gia sư"
-                  icon="plus"
-                  onPress={() => navigate('LearnerPostClass')}
-                />
-              }
-            />
-          ) : (
-            <View style={styles.listGap}>
-              {incomingProposals.map((p) => {
-                const post = postMap[p.classPostId];
-                const matchingOffering = tutorOfferings.find(
-                  (o) => o.tutorId === p.tutorId || o.accountId === p.tutorId,
-                );
-                const selected = p.status === 'selected';
-                return (
-                  <SurfaceCard key={p.id} accentRule={selected}>
-                    <View style={styles.topRow}>
-                      <BadgePill
-                        label={
-                          selected
-                            ? 'Đã chọn gia sư'
-                            : TIER_LABELS[p.tutorTier || p.tier] || 'Gia sư'
-                        }
-                        tone={selected ? 'success' : 'accent'}
-                      />
-                      <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                        {formatVnd(p.proposedFee)}/buổi
-                      </Text>
-                    </View>
-
-                    <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                      {p.tutorName || 'Gia sư TutorNearMe'}
-                    </Text>
-
-                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                      {p.tutorUniversity ? `${p.tutorUniversity} · ` : ''}
-                      {p.tutorRating ? `${p.tutorRating} ★ · ` : ''}
-                      Tin: {post?.subject} ({post?.grade})
-                    </Text>
-
-                    {p.coverNote ? (
-                      <Text style={[typography.body, { color: colors.inkSecondary }]}>
-                        {p.coverNote}
-                      </Text>
-                    ) : (
-                      <Text style={[typography.caption, { color: colors.inkMuted }]}>
-                        Gia sư sẵn sàng nhận lớp đúng khung giờ và học phí bạn đã đặt.
-                      </Text>
-                    )}
-
-                    <View style={styles.rowBtns}>
-                      {matchingOffering ? (
-                        <AppButton
-                          label="Xem hồ sơ"
-                          variant="secondary"
-                          onPress={() =>
-                            navigate('TutorPublicProfile', {
-                              offeringId: matchingOffering.id,
-                              tutorId: matchingOffering.tutorId,
-                            })
-                          }
-                          style={styles.halfBtn}
-                        />
-                      ) : null}
-                      {!selected && post?.status === 'open' ? (
-                        <AppButton
-                          label="Chọn gia sư này"
-                          variant="primary"
-                          onPress={() => handleChooseTutor(p)}
-                          style={styles.halfBtn}
-                        />
-                      ) : null}
-                    </View>
-                  </SurfaceCard>
-                );
-              })}
-            </View>
-          )}
-        </>
-      ) : sentRequests.length === 0 ? (
-        <EmptyStateBox
-          icon="clock"
-          title="Chưa gửi yêu cầu trực tiếp nào"
-          description="Khi bạn đăng ký một lớp gia sư mở sẵn, trạng thái phản hồi sẽ hiển thị tại đây."
-          action={
-            <AppButton
-              label="Khám phá lớp gia sư"
-              icon="search"
-              onPress={() => navigate('LearnerSearch')}
-            />
-          }
+        )
+      ) : myRequests.length === 0 ? (
+        <CoralEmptyState
+          icon3d="direct_tutor_request"
+          title="Chưa có yêu cầu đặt lịch trực tiếp"
+          message="Tìm gia sư ưng ý và chọn khung giờ phù hợp."
+          actionLabel="Tìm gia sư"
+          onAction={() => navigate?.('LearnerSearch')}
         />
       ) : (
         <View style={styles.listGap}>
-          {sentRequests.map((req) => {
-            const label = requestLabel ? requestLabel(req, 'learner') : req.status;
-            const tone = requestTone ? requestTone(req) : 'neutral';
-            const feeAmt = Number(req.sessionFee ?? req.feePerSessionMinor ?? req.fee ?? 0);
+          {myRequests.map((req) => {
+            const tone = requestTone(req);
+            const badgeTone =
+              tone === 'success' ? 'lime' : tone === 'warning' ? 'sun' : tone === 'danger' ? 'danger' : 'sky';
             return (
-              <SurfaceCard key={req.id}>
-                <View style={styles.topRow}>
-                  <BadgePill label={label} tone={tone === 'info' ? 'escrow' : tone} />
-                  <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                    {formatVnd(feeAmt)}/buổi
-                  </Text>
+              <CoralCard key={req.id} style={{ gap: spacing.xs }}>
+                <View style={styles.rowTop}>
+                  <CoralIcon3D name={subjectToCoralIconName(req.subject)} size={38} pedestal tone="sky" />
+                  <View style={styles.rowCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {req.subject} · {req.tutorName || 'Gia sư'}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {req.date || ''} {req.start != null ? `(${timeLabel(req.start)}–${timeLabel(req.end)})` : ''}
+                    </Text>
+                  </View>
+                  <CoralBadge tone={badgeTone} label={requestLabel(req, 'learner')} />
                 </View>
-                <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                  {req.subject} {req.grade ? `· ${req.grade}` : ''}
-                </Text>
-                <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                  {req.bookingMode === 'trial' ? 'Học thử 1 buổi (45 phút)' : 'Khóa 4 tuần chuẩn'} · {req.schedule || req.place || 'Theo lịch đã chọn'}
-                </Text>
-                {req.note ? (
-                  <Text style={[typography.caption, { color: colors.inkMuted }]}>{req.note}</Text>
-                ) : null}
                 {req.status === 'pending' ? (
-                  <AppButton
-                    label="Hủy yêu cầu"
-                    variant="secondary"
-                    onPress={() => handleCancelSentRequest(req.id)}
-                  />
+                  <View style={styles.cancelRow}>
+                    <CoralButton
+                      label="Hủy yêu cầu"
+                      variant="ghost"
+                      size="sm"
+                      onPress={() => {
+                        updateLearnerRequests?.([{ id: req.id, status: 'cancelled' }]);
+                        setNotice({ tone: 'info', msg: 'Đã hủy yêu cầu đặt lịch.' });
+                      }}
+                    />
+                  </View>
                 ) : null}
-              </SurfaceCard>
+              </CoralCard>
             );
           })}
         </View>
       )}
-    </ScreenShell>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  chipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
   listGap: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  topRow: {
+  rowTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
-  rowBtns: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  halfBtn: {
+  rowCol: {
     flex: 1,
     minWidth: 0,
+    gap: 2,
+  },
+  proposalsWrap: {
+    borderTopWidth: 1,
+    paddingTop: spacing.sm,
+    gap: spacing.xs,
+  },
+  proposalBox: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  cancelRow: {
+    alignItems: 'flex-end',
   },
 });

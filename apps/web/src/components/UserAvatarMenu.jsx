@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { HelpCircle, LogOut, Moon, ShieldCheck, Sun, UserRound, Wallet } from 'lucide-react';
+import { ClipboardList, HelpCircle, LayoutDashboard, LogOut, Moon, Settings, ShieldCheck, Sun, UserRound, Wallet } from 'lucide-react';
 import Avatar from './Avatar.jsx';
 import { isApiMode } from '../api/mode.js';
 import { useTheme } from '../features/theme/ThemeContext.jsx';
@@ -12,6 +12,12 @@ import {
 
 function renderMenuIcon(iconType, isDark) {
   switch (iconType) {
+    case 'dashboard':
+      return <LayoutDashboard size={17} aria-hidden="true" />;
+    case 'settings':
+      return <Settings size={17} aria-hidden="true" />;
+    case 'logs':
+      return <ClipboardList size={17} aria-hidden="true" />;
     case 'user':
       return <UserRound size={17} aria-hidden="true" />;
     case 'wallet':

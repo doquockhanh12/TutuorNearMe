@@ -1,13 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Send, FileCheck } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT, safeEvidenceLink } from '../domain/appeals.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
-export default function AppealForm({ issues = [], onSubmit, response = false, allowFiles = true }) {
+function resolveInitialReasonState(initialReason) {
+  const trimmed = String(initialReason || '').trim();
+  if (!trimmed) return { reasonCode: 'misunderstanding', contentText: '' };
+  if (Object.prototype.hasOwnProperty.call(appealReasons, trimmed)) {
+    return { reasonCode: trimmed, contentText: '' };
+  }
+  return { reasonCode: 'exceptional', contentText: trimmed };
+}
+
+export default function AppealForm({
+  issues = [],
+  onSubmit,
+  response = false,
+  allowFiles = true,
+  initialReason = '',
+  initialTargetId = '',
+  initialTargetTitle = '',
+  initialTargetType = '',
+  initialSource = '',
+}) {
+  const initialReasonState = resolveInitialReasonState(initialReason);
   const [issueId, setIssueId] = useState('');
-  const [reason, setReason] = useState('misunderstanding');
-  const [content, setContent] = useState('');
+  const [reason, setReason] = useState(initialReasonState.reasonCode);
+  const [content, setContent] = useState(initialReasonState.contentText);
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState([]);
@@ -15,6 +35,30 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const dirtyRef = useRef({ issueId: false, reason: false, content: false });
+  const initialKey = JSON.stringify([initialReason, initialTargetId, initialTargetTitle, initialTargetType, initialSource]);
+  const prevInitialKeyRef = useRef(initialKey);
+
+  useEffect(() => {
+    if (prevInitialKeyRef.current === initialKey) return;
+    prevInitialKeyRef.current = initialKey;
+    const nextState = resolveInitialReasonState(initialReason);
+    if (!dirtyRef.current.reason) setReason(nextState.reasonCode);
+    if (!dirtyRef.current.content) setContent(nextState.contentText);
+    if (!dirtyRef.current.issueId) setIssueId('');
+  }, [initialKey, initialReason]);
+
+  useEffect(() => {
+    if (response || dirtyRef.current.issueId || issueId || !initialTargetId || !issues.length) return;
+    const matched = issues.find(
+      (i) =>
+        i.id === initialTargetId ||
+        i.targetId === initialTargetId ||
+        i.classPostId === initialTargetId ||
+        i.relatedClassPostId === initialTargetId,
+    );
+    if (matched) setIssueId(matched.id);
+  }, [response, issues, initialTargetId, issueId]);
 
   const readFiles = async (event) => {
     const selected = [...event.target.files];
@@ -59,7 +103,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
   const submit = async (event) => {
     event.preventDefault();
     if (!allowFiles) {
-      if (!response && !issueId) {
+      if (!response && !issueId && !initialTargetId) {
         setError('Chọn sự cố liên quan tới bạn.');
         return;
       }
@@ -87,7 +131,17 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
     ];
     setSubmitting(true);
     try {
-      const result = await onSubmit({ issueId, reason, content: allowFiles ? content : content.trim(), evidence, truthful });
+      const result = await onSubmit({
+        issueId,
+        reason,
+        content: allowFiles ? content : content.trim(),
+        evidence,
+        truthful,
+        ...(initialTargetType ? { targetType: initialTargetType } : {}),
+        ...(initialTargetId ? { targetId: initialTargetId } : {}),
+        ...(initialTargetTitle ? { targetTitle: initialTargetTitle } : {}),
+        ...(initialSource ? { source: initialSource } : {}),
+      });
       if (result?.error) setError(result.error);
       else {
         setError('');
@@ -96,6 +150,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
         setDescription('');
         setFiles([]);
         setTruthful(false);
+        dirtyRef.current = { issueId: false, reason: false, content: false };
         event.target.reset();
       }
     } catch (failure) {
@@ -117,11 +172,42 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
         </p>
       </div>
 
+      {!response && initialTargetId && (
+        <div className="appeal-notice" role="status" data-testid="appeal-target-context" style={{ marginBottom: '16px' }}>
+          <div>
+            <strong>Đối tượng liên quan:</strong>{' '}
+            <span>
+              {initialTargetTitle ? `${initialTargetTitle} · ` : ''}
+              Mã {initialTargetId}
+            </span>
+            {initialTargetType && (
+              <span>
+                {' '}
+                (
+                {initialTargetType === 'class_post'
+                  ? 'Tin đăng lớp'
+                  : initialTargetType === 'lesson'
+                    ? 'Buổi học'
+                    : initialTargetType}
+                )
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {!response && (
         <>
           <label>
             Sự cố cần kháng cáo
-            <select value={issueId} onChange={(e) => setIssueId(e.target.value)} required>
+            <select
+              value={issueId}
+              onChange={(e) => {
+                dirtyRef.current.issueId = true;
+                setIssueId(e.target.value);
+              }}
+              required={!initialTargetId}
+            >
               <option value="">Chọn sự cố liên quan tới bạn</option>
               {issues.map((i) => (
                 <option value={i.id} key={i.id}>
@@ -136,7 +222,13 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
 
           <label>
             Lý do kháng cáo
-            <select value={reason} onChange={(e) => setReason(e.target.value)}>
+            <select
+              value={reason}
+              onChange={(e) => {
+                dirtyRef.current.reason = true;
+                setReason(e.target.value);
+              }}
+            >
               {Object.entries(appealReasons).map(([code, label]) => (
                 <option value={code} key={code}>
                   {label}
@@ -152,7 +244,10 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
           {response ? 'Nội dung phản hồi' : 'Nội dung giải trình'}
           <textarea
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(e) => {
+              dirtyRef.current.content = true;
+              setContent(e.target.value);
+            }}
             rows={5}
             required
             minLength={20}
@@ -240,7 +335,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
 
       <Button
         type="submit"
-        disabled={reading || submitting || (!response && !issues.length)}
+        disabled={reading || submitting || (!response && !issues.length && !initialTargetId)}
       >
         {reading ? 'Đang đọc bằng chứng...' : submitting ? 'Đang gửi...' : response ? 'Gửi phản hồi' : 'Gửi kháng cáo'}
       </Button>

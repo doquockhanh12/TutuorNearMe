@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
+  ADMINISTRATIVE_DOCUMENTS,
   COMPLIANCE_BLOCK_MESSAGES,
   DATA_COLLECTION_NOTICE,
   EDUCATION_LAW_REFS,
+  FORM_03_TEACHER_REPORT,
   OFFICIAL_LEGAL_DOCUMENTS,
   PLATFORM_POLICY_SECTIONS,
   REWARDS_V2_ARTICLES,
@@ -24,18 +29,20 @@ import {
   validateTutorOccupationProfile,
 } from '../src/data/schoolCatalog.js';
 
-test('LGC-01: SSOT contains all 10 Terms, Parts B-G, 15 Rewards V2.0 articles, 14 official laws, and verbatim block copy', () => {
-  assert.equal(TERMS_OF_SERVICE_ARTICLES.length, 10);
+test('LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents', () => {
+  assert.equal(TERMS_OF_SERVICE_ARTICLES.length, 15);
+  assert.equal(TERMS_OF_SERVICE_ARTICLES[0].number, 'Điều 0');
+  assert.equal(TERMS_OF_SERVICE_ARTICLES[14].number, 'Điều 14');
   assert.deepEqual(
     PLATFORM_POLICY_SECTIONS.map((s) => s.code),
     ['B', 'C', 'D', 'E', 'F', 'G'],
   );
   assert.equal(REWARDS_V2_ARTICLES.length, 15);
-  assert.equal(OFFICIAL_LEGAL_DOCUMENTS.length, 14);
+  assert.equal(OFFICIAL_LEGAL_DOCUMENTS.length, 26);
   assert.equal(EDUCATION_LAW_REFS.length, 3);
   assert.ok(OFFICIAL_LEGAL_DOCUMENTS.every((d) => d.url.startsWith('https://vanban.chinhphu.vn/')));
 
-  // Verbatim compliance block messages (API 4.19.2)
+  // Verbatim compliance block messages
   assert.equal(
     COMPLIANCE_BLOCK_MESSAGES.PRIMARY_CURRICULUM_NOT_ALLOWED.message,
     'TutorNearMe không cho phép dạy thêm nội dung chương trình phổ thông cho học sinh tiểu học theo phạm vi Điều 4',
@@ -46,22 +53,60 @@ test('LGC-01: SSOT contains all 10 Terms, Parts B-G, 15 Rewards V2.0 articles, 1
   );
   assert.ok(DATA_COLLECTION_NOTICE.lawRef.includes('91/2025/QH15'));
 
-  // Verbatim commitments include Mẫu 03 disclaimer for Tutor and eKYC readonly note for Learner
-  const tutorCommit = buildTutorCommitmentDocument({
+  // All 7 official .docx files physically exist in apps/web/public/documents with valid ZIP header (PK)
+  assert.equal(ADMINISTRATIVE_DOCUMENTS.length, 7);
+  const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
+  for (const doc of ADMINISTRATIVE_DOCUMENTS) {
+    assert.ok(doc.fileUrl.startsWith('/documents/'), `${doc.id} must live under /documents/`);
+    const diskPath = path.join(publicDir, doc.fileUrl.replace(/^\//, ''));
+    assert.equal(fs.existsSync(diskPath), true, `Missing docx file on disk: ${diskPath}`);
+    const header = fs.readFileSync(diskPath).subarray(0, 4);
+    assert.deepEqual([...header], [0x50, 0x4b, 0x03, 0x04], `${doc.fileUrl} must be a valid .docx ZIP archive`);
+  }
+
+  // 4 Tutor commitment branches match Drive Word forms
+  const tutorStudent = buildTutorCommitmentDocument({ branch: 'student' });
+  assert.equal(tutorStudent.branchSubtitle, '(Dành cho sinh viên)');
+  assert.ok(tutorStudent.fields.some((f) => f.label === 'Trường đang theo học'));
+
+  const tutorTeacher = buildTutorCommitmentDocument({ branch: 'active_school_teacher', schoolType: 'Công lập' });
+  assert.equal(tutorTeacher.branchSubtitle, '(Dành cho giáo viên đang công tác)');
+  assert.ok(tutorTeacher.fields.some((f) => f.label === 'Loại hình trường' && f.value === 'Công lập'));
+
+  const tutorOther = buildTutorCommitmentDocument({
+    branch: 'other',
     legalFullName: 'Phạm Hoàng Nam',
     occupationDisplay: 'Kỹ sư phần mềm',
     workplaceDisplay: 'Công ty Giải pháp Số ABC',
   });
-  assert.equal(tutorCommit.clauses.length, 7);
-  assert.ok(tutorCommit.disclaimer.includes('không phải Mẫu số 03'));
-  assert.equal(tutorCommit.fields.find((f) => f.label === 'Chức vụ / Nghề nghiệp').value, 'Kỹ sư phần mềm');
+  assert.equal(tutorOther.clauses.length, 7);
+  assert.ok(tutorOther.disclaimer.includes('không thay thế nghĩa vụ báo cáo theo Mẫu số 03'));
+  assert.equal(tutorOther.fields.find((f) => f.label === 'Nghề nghiệp').value, 'Kỹ sư phần mềm');
 
-  const learnerCommit = buildLearnerCommitmentDocument({
+  // 2 Learner commitment variants (self & guardian) match Drive Word forms
+  const learnerSelf = buildLearnerCommitmentDocument({
+    variant: 'self',
     legalFullName: 'Nguyễn Thị Lan Anh',
     accountId: 'ACC-L1',
   });
-  assert.ok(learnerCommit.body.includes('từ đủ 18 tuổi'));
-  assert.ok(learnerCommit.body.includes('trẻ từ đủ 7 tuổi'));
+  assert.equal(learnerSelf.clauses.length, 5);
+  assert.equal(learnerSelf.branchSubtitle, '(Dành cho chủ tài khoản tự đăng ký học)');
+  assert.ok(learnerSelf.body.includes('đủ 18 tuổi'));
+  assert.ok(learnerSelf.disclaimer.includes('xử lý dữ liệu cá nhân'));
+
+  const learnerGuardian = buildLearnerCommitmentDocument({
+    variant: 'guardian',
+    legalFullName: 'Trần Văn Bình',
+    accountId: 'ACC-P1',
+  });
+  assert.equal(learnerGuardian.clauses.length, 5);
+  assert.equal(learnerGuardian.branchSubtitle, '(Dành cho phụ huynh hoặc người đại diện hợp pháp)');
+  assert.ok(learnerGuardian.fields.some((f) => f.label === 'Quan hệ với người học'));
+  assert.ok(learnerGuardian.disclaimer.includes('quyền đại diện hợp pháp'));
+
+  // Form 03 includes all 5 VBHN 04/2026 items & real docx download
+  assert.equal(FORM_03_TEACHER_REPORT.items.length, 5);
+  assert.equal(FORM_03_TEACHER_REPORT.fileUrl, '/documents/mau-so-03-bao-cao-day-them.docx');
 });
 
 test('LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId', () => {

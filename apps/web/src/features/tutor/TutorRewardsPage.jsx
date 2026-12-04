@@ -53,14 +53,6 @@ const formatDateVn = (iso) => {
   return Number.isFinite(parsed) ? new Date(parsed).toLocaleDateString('vi-VN') : String(iso);
 };
 
-function prefersReducedMotionNow() {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
 function FactoryBackdropSvg() {
   return (
     <svg
@@ -183,7 +175,7 @@ function RewardCelebrationDialog({ receipt, onClose }) {
             <Trophy size={28} />
           </div>
           <div className="trw-modal-title-group">
-            <span className="trw-modal-kicker">XẢ VAN THÀNH CÔNG · KHEN THƯỞNG GIA SƯ</span>
+            <span className="trw-modal-kicker">ĐỐI SOÁT KỲ XÉT THƯỞNG HOÀN TẤT · KHEN THƯỞNG GIA SƯ</span>
             <h2 id={titleId}>Phần thưởng 1 năm cống hiến đã được đối soát</h2>
           </div>
           <button
@@ -242,7 +234,7 @@ function RewardCelebrationDialog({ receipt, onClose }) {
         </dl>
 
         <p className="trw-modal-note">
-          <strong>{receipt.drawRecord?.tierLabel || 'Xác định ngẫu nhiên minh bạch 1 lần duy nhất'}.</strong>{' '}
+          <strong>{receipt.drawRecord?.tierLabel || 'Kỳ xét thưởng 48 tuần (12 kỳ) được hệ thống xác lập tỷ lệ một lần theo chu kỳ'}.</strong>{' '}
           {receipt.charityContributionMinor > 0
             ? `Khoản D = ${moneyFmt(receipt.charityContributionMinor)} đã được trích hoàn toàn từ doanh thu phí nền tảng vào ${CHARITY_FUND_NAME} (không khấu trừ từ thưởng Tutor).`
             : 'Vì R ≥ 50%, TutorNearMe tự tài trợ phần thưởng vượt 50% từ doanh thu nền tảng và không trích từ Quỹ Trẻ Em.'}{' '}
@@ -257,6 +249,86 @@ function RewardCelebrationDialog({ receipt, onClose }) {
           <Link to="/tutor/charity" className="trw-btn trw-btn--secondary" onClick={onClose}>
             <Gift size={16} />
             <span>Xem Hộp Quà Quỹ Từ Thiện</span>
+          </Link>
+          <button type="button" className="trw-btn trw-btn--primary" onClick={onClose}>
+            <CheckCircle2 size={16} />
+            <span>Đóng</span>
+          </button>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
+function PendingReconciliationDialog({ info, onClose }) {
+  const dialogRef = useDialogFocus(onClose);
+  const titleId = useId();
+  const descId = useId();
+
+  return createPortal(
+    <div
+      className="trw-modal-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        tabIndex={-1}
+        className="trw-modal-card"
+        data-testid="pending-receipt-dialog"
+      >
+        <div className="trw-modal-head">
+          <div className="trw-modal-emblem" aria-hidden="true">
+            <Receipt size={26} />
+          </div>
+          <div className="trw-modal-title-group">
+            <span className="trw-modal-kicker">TRẠNG THÁI XÉT THƯỞNG ĐỊNH KỲ</span>
+            <h2 id={titleId}>Biên nhận đang chờ đối soát định kỳ</h2>
+          </div>
+          <button
+            type="button"
+            className="trw-modal-close"
+            aria-label="Đóng hộp thoại trạng thái biên nhận"
+            onClick={onClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <p id={descId} className="trw-modal-note">
+          Biên nhận chỉ hiển thị sau khi hệ thống hoàn tất đối soát định kỳ. Việc xem không làm thay đổi số tuần hay quay tỷ lệ ngẫu nhiên.
+        </p>
+
+        <dl className="trw-modal-metrics trw-modal-metrics--v2">
+          <div className="trw-modal-metric trw-modal-metric--highlight">
+            <dt>Trạng thái chu kỳ</dt>
+            <dd>Đang chờ đối soát chu kỳ (chưa chốt biên nhận)</dd>
+          </div>
+          <div className="trw-modal-metric">
+            <dt>Số tuần bảo lưu</dt>
+            <dd>
+              {info.qualifiedWeeks} tuần tích luỹ được bảo lưu nguyên vẹn (chưa tiêu thụ {info.requiredWeeks} tuần)
+            </dd>
+          </div>
+          <div className="trw-modal-metric">
+            <dt>Phí nền tảng đủ điều kiện F</dt>
+            <dd>{moneyFmt(info.eligiblePlatformFeeMinor)}</dd>
+          </div>
+          <div className="trw-modal-metric">
+            <dt>Kỳ đối soát dự kiến</dt>
+            <dd>{formatDateVn(info.nextReviewDate)}</dd>
+          </div>
+        </dl>
+
+        <div className="trw-modal-actions">
+          <Link to="/policies?tab=rewards" className="trw-btn trw-btn--secondary" onClick={onClose}>
+            <span>Xem thể lệ xét thưởng</span>
           </Link>
           <button type="button" className="trw-btn trw-btn--primary" onClick={onClose}>
             <CheckCircle2 size={16} />
@@ -347,8 +419,8 @@ function LockedRewardsView({ summary, apiMode, apiError }) {
           <h2 id="trw-locked-heading">{LOCKED_REWARD_MESSAGE}</h2>
           <p>
             Bạn hiện đang tích luỹ được <strong>{summary.totalQualifiedWeeks} / {REQUIRED_QUALIFIED_WEEKS} tuần</strong> đạt chuẩn
-            khóa 4 tuần nguyên vẹn (còn thiếu <strong>{summary.weeksToUnlock} tuần</strong> để đạt mốc Gia sư của năm và kích hoạt
-            lò phản ứng tích luỹ + van xả thưởng trên phí nền tảng thực thu F).
+            khóa 4 tuần nguyên vẹn (còn thiếu <strong>{summary.weeksToUnlock} tuần</strong> để đạt mốc Gia sư của năm và đủ điều kiện
+            tham gia kỳ xét thưởng 48 tuần trên phí nền tảng thực thu F).
           </p>
         </div>
 
@@ -424,17 +496,9 @@ export default function TutorRewardsPage() {
 
   const [apiEval, setApiEval] = useState(null);
   const [apiError, setApiError] = useState('');
-  const [releasePhase, setReleasePhase] = useState('idle');
   const [celebrationReceipt, setCelebrationReceipt] = useState(null);
+  const [pendingReceiptModal, setPendingReceiptModal] = useState(null);
   const [actionError, setActionError] = useState('');
-  const timersRef = useRef([]);
-
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach((id) => clearTimeout(id));
-      timersRef.current = [];
-    };
-  }, []);
 
   const firstApiRequestId = useMemo(() => {
     if (!apiMode) return '';
@@ -536,46 +600,23 @@ export default function TutorRewardsPage() {
   const summary = useMemo(() => computeRewardPoolSummary(pool), [pool]);
 
   const handleReleaseValve = () => {
-    if (releasePhase !== 'idle' || !summary.canClaim) return;
     setActionError('');
-
-    if (apiMode) {
-      setActionError('Cổng chi thưởng tự động đang chờ kích hoạt biên nhận đối soát trên máy chủ.');
+    if (summary.paidCycles.length > 0) {
+      const existingReceipt = summary.paidCycles[0];
+      setCelebrationReceipt({
+        ...existingReceipt,
+        remainingWeeks: existingReceipt.remainingWeeks ?? summary.unconsumedQualifiedWeeks,
+      });
       return;
     }
 
-    const reduced = prefersReducedMotionNow();
-    setReleasePhase('releasing');
-
-    const t1 = setTimeout(() => {
-      setReleasePhase('burst');
-      const result = domain.claimRewardCycle?.({ cycleId: summary.activeSnapshot?.id });
-      if (!result?.ok) {
-        setReleasePhase('idle');
-        setActionError(result?.error || 'Không thể xả van nhận thưởng lúc này.');
-        return;
-      }
-
-      const t2 = setTimeout(() => {
-        setReleasePhase('idle');
-        setCelebrationReceipt({
-          receiptId: result.receiptId,
-          drawRecord: result.drawRecord,
-          eligiblePlatformFeeMinor: result.eligiblePlatformFeeMinor,
-          rewardRateBps: result.rewardRateBps,
-          rewardAmountMinor: result.rewardAmountMinor,
-          charityContributionMinor: result.charityContributionMinor,
-          platformRetainedMinor: result.platformRetainedMinor,
-          capApplied: result.capApplied,
-          zeroReconciliation: result.zeroReconciliation,
-          consumedWeeks: result.consumedWeeks,
-          remainingWeeks: result.remainingWeeks,
-        });
-      }, reduced ? 240 : 2100);
-      timersRef.current.push(t2);
-    }, reduced ? 100 : 550);
-
-    timersRef.current.push(t1);
+    setPendingReceiptModal({
+      qualifiedWeeks: summary.unconsumedQualifiedWeeks,
+      requiredWeeks: REQUIRED_QUALIFIED_WEEKS,
+      eligiblePlatformFeeMinor: summary.activeSnapshot?.eligiblePlatformFeeMinor || 0,
+      nextReviewDate: summary.nextReviewDate,
+      isReconciliationBlocked: summary.isReconciliationBlocked,
+    });
   };
 
   if (!summary.isUnlocked) {
@@ -591,35 +632,13 @@ export default function TutorRewardsPage() {
   }
 
   const fillScale = Math.max(0.05, Math.min(1, summary.unconsumedQualifiedWeeks / REQUIRED_QUALIFIED_WEEKS));
-  const isBoilingNow = summary.isBoiling || releasePhase !== 'idle';
+  const isBoilingNow = summary.isBoiling;
   const eligiblePlatformFeeF = summary.activeSnapshot?.eligiblePlatformFeeMinor || 0;
   const coreTemp = isBoilingNow ? '940°C' : `${Math.round(180 + (summary.unconsumedQualifiedWeeks / REQUIRED_QUALIFIED_WEEKS) * 260)}°C`;
 
   return (
     <TutorShell title="Xét thưởng">
       <div className="trw-page">
-        {releasePhase === 'burst' &&
-          createPortal(
-            <div className="trw-burst-overlay" role="presentation" aria-hidden="true">
-              <div className="trw-burst-flash" />
-              <div className="trw-burst-core" />
-              <div className="trw-burst-rays ry1" />
-              <div className="trw-burst-rays ry2" />
-              <div className="trw-burst-ring r1" />
-              <div className="trw-burst-ring r2" />
-              <div className="trw-burst-ring r3" />
-              <div className="trw-burst-shards">
-                {Array.from({ length: 16 }, (_, idx) => (
-                  <span
-                    key={idx}
-                    className="trw-burst-shard"
-                    style={{ '--a': `${idx * 22.5}deg` }}
-                  />
-                ))}
-              </div>
-            </div>,
-            document.body,
-          )}
 
         <header className="trw-header">
           <div className="trw-header__main">
@@ -627,9 +646,9 @@ export default function TutorRewardsPage() {
               <Trophy size={14} />
               <span>Khen thưởng Gia sư của năm · Phí nền tảng thực thu F · 95% / 5%</span>
             </span>
-            <h1>Lò phản ứng xét thưởng 48 tuần</h1>
+            <h1>Kỳ xét thưởng 48 tuần (12 kỳ)</h1>
             <p className="trw-subtitle">
-              Khi đủ 48 tuần (12 kỳ) đạt chuẩn đã quyết toán, gạt van xả lò phản ứng để xác định ngẫu nhiên 1 lần tỷ lệ thưởng minh bạch (95%: 30,00%–49,99% · 5%: 50,00%–80,00% của F, trần 40 triệu đ).
+              Kỳ xét thưởng 48 tuần (12 kỳ) được hệ thống xác lập tỷ lệ một lần theo chu kỳ (95%: 30,00%–49,99% · 5%: 50,00%–80,00% của F, trần 40 triệu đ). Khi đủ điều kiện, bạn có thể xem biên nhận đối soát xét thưởng chính thức.
             </p>
           </div>
           <div className="trw-header__actions">
@@ -665,7 +684,7 @@ export default function TutorRewardsPage() {
 
         {/* NUCLEAR POWER PLANT CONTAINMENT STAGE */}
         <section
-          className={`trw-stage ${isBoilingNow ? 'is-boiling' : 'is-calm'} ${releasePhase === 'releasing' ? 'is-releasing' : ''} ${releasePhase === 'burst' ? 'is-detonating' : ''}`}
+          className={`trw-stage ${isBoilingNow ? 'is-boiling' : 'is-calm'}`}
           aria-label="Buồng lò phản ứng hạt nhân tích luỹ và van xả thưởng"
         >
           <div className="trw-factory-backdrop" aria-hidden="true">
@@ -686,11 +705,11 @@ export default function TutorRewardsPage() {
                 <>
                   <span className="trw-hazard-pill is-danger">
                     <Flame size={15} />
-                    <span>CẢNH BÁO QUÁ ÁP · ĐÃ ĐẠT 48 TUẦN</span>
+                    <span>ĐỦ 48 TUẦN · ĐẠT CHUẨN CHU KỲ XÉT THƯỞNG</span>
                   </span>
                   <span className="trw-hazard-pill is-amber">
                     <Zap size={15} />
-                    <span>LÕI PHẢN ỨNG SỤC SÔI &amp; XẢ KHÓI DÀY — SẴN SÀNG XẢ VAN</span>
+                    <span>HỆ THỐNG ĐÃ MỞ BIÊN NHẬN ĐỐI SOÁT XÉT THƯỞNG</span>
                   </span>
                 </>
               ) : (
@@ -879,20 +898,23 @@ export default function TutorRewardsPage() {
               <div className="trw-valve-housing">
                 <div className="trw-valve-console-top" aria-hidden="true">
                   <span className={`trw-console-led ${isBoilingNow ? 'is-alarm' : 'is-safe'}`} />
-                  <span>TRẠM XẢ THƯỞNG</span>
+                  <span>TRẠM ĐỐI SOÁT THƯỞNG</span>
                   <span className={`trw-console-led ${isBoilingNow ? 'is-alarm' : 'is-safe'}`} />
                 </div>
 
                 <span className="trw-valve-kicker">
-                  {summary.canClaim ? 'VAN XẢ QUÁ ÁP · ĐÃ MỞ KHOÁ' : 'VAN ĐANG ĐÓNG AN TOÀN'}
+                  {summary.paidCycles.length > 0
+                    ? 'BIÊN NHẬN XÉT THƯỞNG · ĐÃ ĐỐI SOÁT'
+                    : summary.canClaim
+                      ? 'CHU KỲ ĐỦ ĐIỀU KIỆN · CHỜ ĐỐI SOÁT'
+                      : 'CHU KỲ ĐANG ĐƯỢC BẢO VỆ'}
                 </span>
 
                 <button
                   type="button"
-                  className={`trw-valve-btn ${summary.canClaim ? 'is-ready' : 'is-disabled'} ${releasePhase === 'releasing' ? 'is-spinning' : ''}`}
+                  className="trw-valve-btn is-ready"
                   onClick={handleReleaseValve}
-                  disabled={!summary.canClaim || releasePhase !== 'idle'}
-                  aria-label="Xả van xét thưởng Gia sư của năm"
+                  aria-label="Xem biên nhận đối soát xét thưởng"
                   data-testid="release-valve-button"
                 >
                   <span className="trw-valve-halo" aria-hidden="true" />
@@ -902,12 +924,20 @@ export default function TutorRewardsPage() {
                 </button>
 
                 <div className="trw-valve-caption">
-                  {summary.canClaim ? (
+                  {summary.paidCycles.length > 0 ? (
                     <>
-                      <strong>Xả van xác định tỷ lệ R &amp; nhận thưởng</strong>
+                      <strong>Xem biên nhận đối soát xét thưởng</strong>
                       <p>
-                        Cơ sở phí nền tảng đã chốt: <strong>F = {moneyFmt(eligiblePlatformFeeF)}</strong>. Không hiển thị R/T trước khi xét — bấm van để xác định 1 lần duy nhất (95%: 30,00%–49,99% · 5%: 50,00%–80,00%, trần 40 triệu), tiêu thụ 48 tuần và bảo lưu{' '}
-                        <strong>{summary.freeQualifiedWeeks} tuần</strong> dư.
+                        Chu kỳ đã được đối soát định kỳ. Nhấn để xem lại biên nhận đã chốt mà không làm thay đổi số tuần tích luỹ hay quay lại tỷ lệ.
+                      </p>
+                    </>
+                  ) : summary.canClaim ? (
+                    <>
+                      <strong>Xem biên nhận đối soát xét thưởng</strong>
+                      <p>
+                        Cơ sở phí nền tảng đủ điều kiện: <strong>F = {moneyFmt(eligiblePlatformFeeF)}</strong>. Hiện có{' '}
+                        <strong>{summary.unconsumedQualifiedWeeks} tuần</strong> tích luỹ (dự kiến bảo lưu{' '}
+                        <strong>{summary.freeQualifiedWeeks} tuần</strong> sau khi đối soát chu kỳ 48 tuần định kỳ).
                       </p>
                     </>
                   ) : (
@@ -915,12 +945,12 @@ export default function TutorRewardsPage() {
                       <strong>
                         {summary.isReconciliationBlocked
                           ? 'Đang tạm giữ / chờ đối soát'
-                          : 'Bể đã về trạng thái bình ổn'}
+                          : 'Chu kỳ đang tích luỹ ổn định'}
                       </strong>
                       <p>
                         {summary.isReconciliationBlocked
-                          ? 'Van khóa tạm thời để bảo vệ số tuần tích luỹ của bạn khỏi trừ trùng.'
-                          : `Số tuần bảo lưu hiện có là ${summary.unconsumedQualifiedWeeks} tuần. Lò phản ứng sẽ tái quá tải khi đủ 48 tuần.`}
+                          ? 'Chu kỳ được khóa tạm thời để bảo vệ số tuần tích luỹ của bạn khỏi trừ trùng.'
+                          : `Số tuần bảo lưu hiện có là ${summary.unconsumedQualifiedWeeks} tuần. Chu kỳ xét thưởng mới sẽ mở đối soát khi đủ 48 tuần.`}
                       </p>
                     </>
                   )}
@@ -1023,7 +1053,7 @@ export default function TutorRewardsPage() {
               <div className="trw-empty-box">
                 <Receipt size={26} />
                 <p>
-                  Chưa có chu kỳ nào được xả thưởng trong phiên hiện tại. Không hiển thị tỷ lệ R hay tiền thưởng giả trước khi xả van — hãy mở van xả khi lò quá tải để xác định kết quả chính thức.
+                  Chưa có biên nhận đối soát xét thưởng nào trong phiên hiện tại. Kết quả R và khoản thưởng chỉ được hệ thống xác lập một lần khi hoàn tất chu kỳ 48 tuần.
                 </p>
               </div>
             ) : (
@@ -1121,6 +1151,12 @@ export default function TutorRewardsPage() {
           <RewardCelebrationDialog
             receipt={celebrationReceipt}
             onClose={() => setCelebrationReceipt(null)}
+          />
+        )}
+        {pendingReceiptModal && (
+          <PendingReconciliationDialog
+            info={pendingReceiptModal}
+            onClose={() => setPendingReceiptModal(null)}
           />
         )}
       </div>

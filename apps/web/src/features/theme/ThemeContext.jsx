@@ -185,11 +185,13 @@ export function ThemeSettingsCard({ role = 'learner' }) {
   const statusText = isDark ? 'Đang áp dụng: Chế độ Tối' : 'Đang áp dụng: Chế độ Sáng';
 
   const cardClass =
-    role === 'tutor'
-      ? 'tutor-stitch-card theme-settings-card'
-      : role === 'security'
-        ? 'auth-security-panel theme-settings-card theme-settings-card--security'
-        : 'learner-class-panel learner-profile-card theme-settings-card';
+    role === 'admin'
+      ? 'admin-card theme-settings-card theme-settings-card--admin'
+      : role === 'tutor'
+        ? 'tutor-stitch-card theme-settings-card'
+        : role === 'security'
+          ? 'auth-security-panel theme-settings-card theme-settings-card--security'
+          : 'learner-class-panel learner-profile-card theme-settings-card';
 
   return (
     <section

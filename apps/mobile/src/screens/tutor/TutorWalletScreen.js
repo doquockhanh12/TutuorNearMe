@@ -1,19 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  BarChartNative,
-  BottomSheetModal,
-  EmptyStateBox,
-  FilterChip,
-  ScreenShell,
-  SectionHeader,
-  StatCard,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralInput, CoralKpiGrid } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LucianBarChart } from '../../components/lucian/LucianBarChart';
+import { LucianBottomSheet } from '../../components/lucian/LucianBottomSheet';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import { tutorIncomeTier } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import {
@@ -22,302 +14,262 @@ import {
   sortLedgerDesc,
   useMobileDomain,
   useTutorIncome,
+  useTutorProfile,
 } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-const BANKS = ['Vietcombank', 'Techcombank', 'MB Bank', 'ACB', 'VPBank'];
+const TUTOR_LEDGER_LABELS = {
+  lesson_disbursed: 'Giải ngân học phí ròng (90%)',
+  escrow_release: 'Giải ngân buổi dạy hoàn tất',
+  penalty_compensation: 'Đền bù hủy buổi sát giờ',
+  withdrawal: 'Rút tiền về tài khoản ngân hàng',
+  reward_claim: 'Nhận thưởng Tutor Rewards V2.0',
+  deposit: 'Nạp tiền vào ví',
+};
 
-function deriveInitials(name) {
-  return String(name || 'GS')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((p) => p[0] || '')
-    .join('')
-    .toUpperCase();
+function formatTutorLedgerTitle(tx, isComp) {
+  if (tx?.description) {
+    return String(tx.description)
+      .replace(/\s*\bDEMO\b/gi, '')
+      .replace(/\s*—\s*không chuyển tiền thật/gi, '')
+      .trim();
+  }
+  if (tx?.note) return tx.note;
+  if (tx?.label) return tx.label;
+  if (isComp) return 'Khoản đền bù hủy buổi';
+  return TUTOR_LEDGER_LABELS[String(tx?.type || '')] || 'Giải ngân thu nhập ròng';
 }
 
-export default function TutorWalletScreen({
-  navigate,
-  openSwitcher,
-  bottomTabs,
-}) {
+/**
+ * M26 — Tutor Wallet & Net 90% Monthly Income Screen.
+ * Enforces Gate 8 Arithmetic Integrity:
+ * - Net income computed via `useTutorIncome(new Date(), { afterPlatformFee: true })`
+ * - Ledger balance matches `sum(ledger)` & separates net tuition vs compensation/penalty
+ */
+export default function TutorWalletScreen({ bottomTabs, headerChrome = {} }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    wallets = {},
-    payoutRequests = [],
-    notifications = [],
-    requestPayout,
-  } = useMobileDomain();
-  const grossIncome = useTutorIncome(new Date());
-  const netIncome = useTutorIncome(new Date(), { afterPlatformFee: true });
+  const [tutorProfile] = useTutorProfile();
+  const { wallets = {}, escrowTransactions = [], payoutRequests = [], requestPayout } = useMobileDomain();
 
-  const wallet = wallets[user?.id] || { availableBalance: 0, escrowBalance: 0, ledger: [] };
-  const unreadCount = notifications.filter((n) => n.recipientId === user?.id && !n.isRead).length;
-  const savedBank = resolveTutorBankInfo({ wallets, payoutRequests, userId: user?.id });
+  const income = useTutorIncome(new Date(), { afterPlatformFee: true });
+  const feePercent = income?.feePercent ?? 10;
+
+  const myWallet = wallets?.[user?.id] || { availableBalance: 0, ledger: [] };
+  const sortedLedger = useMemo(() => sortLedgerDesc(myWallet.ledger || []), [myWallet.ledger]);
+  const computedBalance = useMemo(
+    () => (myWallet.ledger || []).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+    [myWallet.ledger],
+  );
+  const displayBalance = sortedLedger.length > 0 ? computedBalance : Number(myWallet.availableBalance || 0);
+
+  const heldEscrow = useMemo(
+    () =>
+      (escrowTransactions || [])
+        .filter((e) => (e.tutorId === user?.id || e.tutorId === tutorProfile?.id) && e.status === 'held')
+        .reduce((sum, e) => sum + (Number(e.amount) || 0), 0),
+    [escrowTransactions, user?.id, tutorProfile?.id],
+  );
+
+  const savedBank = useMemo(
+    () => resolveTutorBankInfo({ wallets, payoutRequests, userId: user?.id }),
+    [wallets, payoutRequests, user?.id],
+  );
 
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [withdrawText, setWithdrawText] = useState('500000');
+  const [amountInput, setAmountInput] = useState('500000');
   const [bankName, setBankName] = useState(savedBank?.bankName || 'Vietcombank');
-  const [accountNumber, setAccountNumber] = useState(savedBank?.accountNumber || '0071001234567');
-  const [accountHolder, setAccountHolder] = useState(
-    savedBank?.accountHolder || String(user?.fullName || 'GIA SƯ').toUpperCase(),
-  );
-  const [selectedMonth, setSelectedMonth] = useState(null);
-  const [banner, setBanner] = useState('');
-  const [error, setError] = useState('');
+  const [accountNumber, setAccountNumber] = useState(savedBank?.accountNumber || '1019998888');
+  const [accountHolder, setAccountHolder] = useState(savedBank?.accountHolder || user?.fullName || '');
+  const [notice, setNotice] = useState(null);
 
-  const sortedLedger = useMemo(() => sortLedgerDesc(wallet.ledger || []), [wallet.ledger]);
-  const ledgerSum = useMemo(
-    () => (wallet.ledger || []).reduce((sum, tx) => sum + Number(tx?.amount || 0), 0),
-    [wallet.ledger],
-  );
-
-  // Separate Cancellation Compensation from Teaching Net Tuition
-  const compensationTotal = useMemo(
+  const chartBars = useMemo(
     () =>
-      (wallet.ledger || [])
-        .filter(
-          (tx) =>
-            Number(tx?.amount || 0) > 0 &&
-            (String(tx.type || '').includes('compensation') ||
-              String(tx.description || '').toLowerCase().includes('đền bù')),
-        )
-        .reduce((sum, tx) => sum + Number(tx.amount || 0), 0),
-    [wallet.ledger],
+      (income?.months || []).map((m) => {
+        const tier = tutorIncomeTier(m.total || 0, { feePercent });
+        const tierColor =
+          tier === 'high' ? colors.chartHigh : tier === 'medium' ? colors.chartMedium : colors.chartLow;
+        return {
+          key: m.key,
+          label: `T${m.month}`,
+          value: m.total || 0,
+          formattedValue: formatVnd(m.total || 0),
+          tierColor,
+          meta: `${m.lessonCount || 0} buổi · Ròng ${100 - feePercent}%`,
+        };
+      }),
+    [income?.months, feePercent, colors],
   );
-
-  const chartMonths = netIncome?.months || [];
-  const maxMonthVal = Math.max(1, ...chartMonths.map((m) => m.total || 0));
-  const chartItems = chartMonths.map((m, idx) => ({
-    key: m.key || `tm-${idx}`,
-    label: `T${m.month}`,
-    amount: m.total || 0,
-    compactValue: m.total > 0 ? `${Math.round(m.total / 1000)}k` : '0',
-    formattedValue: formatVnd(m.total || 0),
-    tier: tutorIncomeTier(m.total || 0),
-  }));
 
   const handleWithdraw = () => {
-    setError('');
-    setBanner('');
-    const amt = Number(withdrawText.replace(/\D/g, ''));
-    if (!Number.isSafeInteger(amt) || amt <= 0) {
-      setError('Vui lòng nhập số tiền rút hợp lệ.');
+    setNotice(null);
+    const val = Number(String(amountInput).replace(/[^\d]/g, ''));
+    if (!Number.isFinite(val) || val < 50000) {
+      setNotice({ tone: 'danger', msg: 'Số tiền rút tối thiểu 50.000 đ.' });
       return;
     }
-    if (amt > wallet.availableBalance) {
-      setError('Số tiền rút vượt quá số dư ví khả dụng.');
+    if (!bankName.trim() || !accountNumber.trim()) {
+      setNotice({ tone: 'danger', msg: 'Vui lòng điền đủ tên ngân hàng và số tài khoản.' });
       return;
     }
-    if (!accountNumber.trim() || !accountHolder.trim()) {
-      setError('Vui lòng nhập đầy đủ số tài khoản và tên chủ tài khoản.');
-      return;
-    }
-    const res = requestPayout({
-      amount: amt,
-      bankName,
+    const res = requestPayout?.({
+      amount: val,
+      bankName: bankName.trim(),
       accountNumber: accountNumber.trim(),
-      accountHolder: accountHolder.trim().toUpperCase(),
+      accountHolder: accountHolder.trim() || user?.fullName || 'Gia sư',
     });
     if (res?.error) {
-      setError(res.error);
+      setNotice({ tone: 'danger', msg: res.error });
       return;
     }
     setWithdrawOpen(false);
-    setBanner(`Đã gửi yêu cầu rút ${formatVnd(amt)} về ${bankName} (${accountNumber}).`);
+    setNotice({ tone: 'success', msg: `Đã gửi lệnh rút ${formatVnd(val)} về ${bankName.trim()}.` });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
+      bottomTabs={bottomTabs}
       header={
-        <TopAppBar
-          title="Ví & Thu nhập ròng"
-          subtitle="Học phí dạy 90% · Rút tiền minh bạch"
-          unreadCount={unreadCount}
-          onOpenNotifications={() => navigate('Notifications')}
-          onOpenSwitcher={openSwitcher}
-          onOpenProfile={() => navigate('TutorProfile')}
-          initials={deriveInitials(user?.fullName)}
+        <CoralHeader
+          title="Ví & Thu nhập"
+          subtitle={`Thu nhập ròng ${100 - feePercent}% · Phí sàn ${feePercent}%`}
+          showThemeToggle
+          {...headerChrome}
         />
       }
-      bottomTabs={bottomTabs}
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      {/* Separated Ví rút tiền vs Thu nhập ròng (90%) */}
-      <View style={styles.kpiRow}>
-        <StatCard
-          label="Ví rút khả dụng"
-          value={formatVnd(wallet.availableBalance)}
-          icon="wallet"
-          tone="positive"
-          sub={`Đối soát sổ cái: ${formatVnd(ledgerSum)}`}
-        />
-        <StatCard
-          label="Thu nhập ròng tháng (90%)"
-          value={formatVnd(netIncome?.currentMonth?.total || 0)}
-          icon="trending-up"
-          tone="accent"
-          sub={`Gốc: ${formatVnd(grossIncome?.currentMonth?.total || 0)}`}
-        />
-      </View>
-
-      <SurfaceCard raised>
-        <View style={styles.bankRow}>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-              Tài khoản nhận tiền liên kết
-            </Text>
-            <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-              {savedBank
-                ? `${savedBank.bankName} · ${savedBank.accountNumber}`
-                : 'Chưa liên kết ngân hàng'}
-            </Text>
-            <Text style={[typography.meta, { color: colors.inkMuted }]}>
-              Đền bù hủy lớp đã cộng ví: {formatVnd(compensationTotal)}
-            </Text>
+      <CoralCard variant="limeTint" style={{ gap: spacing.md }}>
+        <View style={styles.balanceTop}>
+          <CoralIcon3D name="earnings_wallet" size={52} pedestal tone="lime" />
+          <View style={styles.balanceCol}>
+            <Text style={[typography.meta, { color: colors.inkSecondary }]}>Số dư khả dụng rút ngay</Text>
+            <Text style={[typography.figureLg, { color: colors.inkPrimary }]}>{formatVnd(displayBalance)}</Text>
+            {savedBank ? (
+              <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                {savedBank.bankName} · ••••{String(savedBank.accountNumber || '').slice(-4)}
+              </Text>
+            ) : null}
           </View>
-          <AppButton
-            label="Rút tiền"
-            icon="credit-card"
-            fullWidth={false}
-            onPress={() => {
-              setError('');
-              setWithdrawOpen(true);
-            }}
-          />
         </View>
-      </SurfaceCard>
+        <CoralButton label="Rút tiền về tài khoản ngân hàng" icon="wallet" onPress={() => setWithdrawOpen(true)} />
+      </CoralCard>
 
-      <SurfaceCard>
-        <SectionHeader
-          title="Biểu đồ thu nhập ròng 6 tháng"
-          kicker={`Đã trừ ${netIncome?.feePercent || 10}% phí nền tảng`}
-        />
-        <BarChartNative
-          items={chartItems}
-          maxAmount={maxMonthVal}
-          selectedKey={selectedMonth}
-          onSelect={(item) => setSelectedMonth((prev) => (prev === item.key ? null : item.key))}
-          legend={[
-            { label: 'Mức khởi đầu', color: colors.chartLow },
-            { label: 'Tăng trưởng', color: colors.chartMedium },
-            { label: 'Mục tiêu cao', color: colors.chartHigh },
-          ]}
-        />
-      </SurfaceCard>
+      <CoralKpiGrid
+        items={[
+          {
+            key: 'net-month',
+            label: 'Thu nhập ròng tháng này',
+            value: formatVnd(income?.currentMonth?.total || 0),
+            meta: `${income?.currentMonth?.lessonCount || 0} buổi đã hoàn tất`,
+            icon: 'trending-up',
+            tone: 'coral',
+          },
+          {
+            key: 'held',
+            label: 'Đang chờ giải ngân',
+            value: formatVnd(heldEscrow),
+            meta: 'Ký quỹ các buổi sắp dạy',
+            icon: 'clock',
+            tone: 'sky',
+          },
+        ]}
+      />
 
-      <View style={styles.sectionBlock}>
-        <SectionHeader title={`Sổ cái giao dịch (${sortedLedger.length})`} />
-        {sortedLedger.length === 0 ? (
-          <EmptyStateBox
-            icon="wallet"
-            title="Chưa có giao dịch phát sinh"
-            description="Thù lao buổi dạy sau giải ngân 90%, đền bù hủy lớp và lệnh rút tiền sẽ hiển thị tại đây."
-          />
-        ) : (
-          <View style={styles.listGap}>
-            {sortedLedger.map((tx) => {
-              const positive = Number(tx.amount || 0) >= 0;
-              return (
-                <SurfaceCard key={tx.id}>
-                  <View style={styles.txRow}>
-                    <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                      <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-                        {tx.description || tx.type}
-                      </Text>
-                      <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-                        {tx.createdAt ? new Date(tx.createdAt).toLocaleString('vi-VN') : ''}
-                      </Text>
-                    </View>
-                    <View style={{ alignItems: 'flex-end', gap: 3 }}>
-                      <Text
-                        style={[
-                          typography.figureMd,
-                          { color: positive ? colors.positive : colors.inkPrimary },
-                        ]}
-                      >
-                        {positive ? `+${formatVnd(tx.amount)}` : formatVnd(tx.amount)}
-                      </Text>
-                      <BadgePill
-                        label={tx.status === 'pending' ? 'Đang xử lý' : 'Hoàn tất'}
-                        tone={tx.status === 'pending' ? 'warning' : 'success'}
-                      />
-                    </View>
+      <LucianBarChart
+        title="Biểu đồ thu nhập ròng 6 tháng"
+        headlineValue={formatVnd(income?.currentMonth?.total || 0)}
+        headlineSubtitle={`Khấu trừ phí nền tảng ${feePercent}% · Chạm cột xem chi tiết`}
+        bars={chartBars}
+        legend={[
+          { label: 'Cơ bản', color: colors.chartLow },
+          { label: 'Khá', color: colors.chartMedium },
+          { label: 'Cao', color: colors.chartHigh },
+        ]}
+      />
+
+      <CoralSectionHeader title={`Sổ cái giao dịch (${sortedLedger.length})`} />
+      {sortedLedger.length === 0 ? (
+        <CoralCard variant="subtle">
+          <Text style={[typography.caption, { color: colors.inkMuted }]}>
+            Chưa có giao dịch giải ngân hay rút tiền nào.
+          </Text>
+        </CoralCard>
+      ) : (
+        <View style={styles.listGap}>
+          {sortedLedger.slice(0, 15).map((tx) => {
+            const positive = Number(tx.amount) >= 0;
+            const isComp = String(tx.type || '').includes('penalty') || String(tx.type || '').includes('compensation');
+            return (
+              <CoralCard key={tx.id} variant="subtle">
+                <View style={styles.txRow}>
+                  <View style={styles.balanceCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {formatTutorLedgerTitle(tx, isComp)}
+                    </Text>
+                    <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                      {isComp ? 'Đền bù tách bạch · ' : ''}
+                      {String(tx.createdAt || '').slice(0, 16).replace('T', ' ')}
+                    </Text>
                   </View>
-                </SurfaceCard>
-              );
-            })}
-          </View>
-        )}
-      </View>
+                  <CoralBadge
+                    tone={positive ? 'lime' : 'coral'}
+                    label={`${positive ? '+' : ''}${formatVnd(tx.amount)}`}
+                  />
+                </View>
+              </CoralCard>
+            );
+          })}
+        </View>
+      )}
 
-      {/* Withdraw Sheet */}
-      <BottomSheetModal
+      <LucianBottomSheet
         visible={withdrawOpen}
         onClose={() => setWithdrawOpen(false)}
-        title="Yêu cầu rút tiền về ngân hàng"
-        subtitle={`Khả dụng: ${formatVnd(wallet.availableBalance)}`}
+        title="Yêu cầu rút thu nhập"
+        subtitle={`Số dư tối đa: ${formatVnd(displayBalance)}`}
+        footer={<CoralButton label="Gửi lệnh rút tiền" onPress={handleWithdraw} />}
       >
-        <View style={styles.chipWrap}>
-          {BANKS.map((b) => (
-            <FilterChip
-              key={b}
-              label={b}
-              selected={bankName === b}
-              onPress={() => setBankName(b)}
-            />
+        <View style={styles.presetWrap}>
+          {[200000, 500000, 1000000].map((v) => (
+            <Pressable
+              key={v}
+              onPress={() => setAmountInput(String(v))}
+              style={[
+                styles.presetBtn,
+                {
+                  backgroundColor: Number(amountInput) === v ? colors.brandTint : colors.surfaceSubtle,
+                  borderColor: Number(amountInput) === v ? colors.brand : colors.border,
+                },
+              ]}
+            >
+              <Text style={[typography.meta, { color: colors.inkPrimary }]}>{formatVnd(v)}</Text>
+            </Pressable>
           ))}
         </View>
-        <AppInput
-          label="Số tài khoản ngân hàng"
-          value={accountNumber}
-          onChangeText={setAccountNumber}
-          keyboardType="numeric"
-        />
-        <AppInput
-          label="Chủ tài khoản (IN HOA KHÔNG DẤU)"
-          value={accountHolder}
-          onChangeText={setAccountHolder}
-          autoCapitalize="characters"
-        />
-        <AppInput
-          label="Số tiền muốn rút (VNĐ)"
-          value={withdrawText}
-          onChangeText={setWithdrawText}
-          keyboardType="numeric"
-        />
-        {error ? (
-          <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
-          </Text>
-        ) : null}
-        <AppButton label="Xác nhận rút tiền" onPress={handleWithdraw} />
-      </BottomSheetModal>
-    </ScreenShell>
+        <CoralInput label="Số tiền muốn rút (VNĐ)" value={amountInput} onChangeText={setAmountInput} keyboardType="numeric" required />
+        <CoralInput label="Ngân hàng" value={bankName} onChangeText={setBankName} required />
+        <CoralInput label="Số tài khoản" value={accountNumber} onChangeText={setAccountNumber} keyboardType="numeric" required />
+        <CoralInput label="Chủ tài khoản" value={accountHolder} onChangeText={setAccountHolder} required />
+      </LucianBottomSheet>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  kpiRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  bankRow: {
+  balanceTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.md,
   },
-  sectionBlock: {
-    gap: spacing.sm,
+  balanceCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   listGap: {
     gap: spacing.sm,
@@ -326,11 +278,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  chipWrap: {
+  presetWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
+  },
+  presetBtn: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radii.pill,
+    borderWidth: 1,
   },
 });

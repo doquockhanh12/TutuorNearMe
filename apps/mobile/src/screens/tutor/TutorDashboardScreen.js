@@ -1,304 +1,307 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppIcon } from '../../components/ui/AppIcon';
+import { CoralBadge, CoralButton, CoralEmptyState, CoralKpiGrid } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LineIcon } from '../../components/coral/LineIcon';
 import {
-  AppButton,
-  BadgePill,
-  BarChartNative,
-  ScreenShell,
-  SectionHeader,
-  StatCard,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import { timeLabel, tutorIncomeTier } from '../../shared/webSsotBridge';
+  RANK_META,
+  computeRewardPoolSummary,
+  getTutorRewardPool,
+  localDateKey,
+  timeLabel,
+  weekDates,
+} from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import { formatVnd, useMobileDomain, useTutorIncome, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { radii, spacing, typography } from '../../theme/tokens';
 
-function friendlyShortName(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 3) return parts.slice(-2).join(' ');
-  return parts.join(' ') || 'Gia sư';
-}
-
-function deriveInitials(name) {
-  return String(name || 'GS')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((p) => p[0] || '')
-    .join('')
-    .toUpperCase();
-}
-
-export default function TutorDashboardScreen({
-  navigate,
-  openSwitcher,
-  bottomTabs,
-}) {
+/**
+ * M18 — Tutor Dashboard Screen (KPI Grid + Net Monthly Income + Rewards V2 Progress + Upcoming Classes).
+ */
+export default function TutorDashboardScreen({ navigate, bottomTabs, headerChrome = {} }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    lessons = [],
-    requests = [],
-    proposals = [],
-    wallets = {},
-    notifications = [],
-    tutorId,
-  } = useMobileDomain();
   const [tutorProfile] = useTutorProfile();
-  const grossIncome = useTutorIncome(new Date());
-  const netIncome = useTutorIncome(new Date(), { afterPlatformFee: true });
+  const domain = useMobileDomain();
+  const { lessons = [], requests = [], tutorOfferings = [], fourWeekCourses = [] } = domain;
 
-  const [selectedMonth, setSelectedMonth] = useState(null);
-
-  const wallet = wallets[user?.id] || { availableBalance: 0, escrowBalance: 0, ledger: [] };
-  const unreadCount = notifications.filter((n) => n.recipientId === user?.id && !n.isRead).length;
+  const income = useTutorIncome(new Date(), { afterPlatformFee: true });
 
   const myLessons = useMemo(
-    () => lessons.filter((l) => l.tutorId === tutorId),
-    [lessons, tutorId],
+    () => (lessons || []).filter((l) => l.tutorId === tutorProfile?.id),
+    [lessons, tutorProfile?.id],
   );
-  const nextLesson = useMemo(
+
+  const weekKeySet = useMemo(() => new Set(weekDates(0).map(localDateKey)), []);
+  const thisWeekCount = useMemo(
+    () =>
+      myLessons.filter(
+        (l) => !['cancelled', 'no_show'].includes(l.status) && weekKeySet.has(String(l.date || '').slice(0, 10)),
+      ).length,
+    [myLessons, weekKeySet],
+  );
+
+  const pendingReqCount = useMemo(
+    () =>
+      (requests || []).filter(
+        (r) =>
+          (r.tutorId === tutorProfile?.id || r.tutorId === user?.id || r.tutorAccountId === user?.id) &&
+          r.status === 'pending',
+      ).length,
+    [requests, tutorProfile?.id, user?.id],
+  );
+
+  const myOfferingsCount = useMemo(
+    () =>
+      (tutorOfferings || []).filter(
+        (o) => o.tutorId === tutorProfile?.id || o.tutorAccountId === user?.id || o.accountId === user?.id,
+      ).length,
+    [tutorOfferings, tutorProfile?.id, user?.id],
+  );
+
+  const myFourWeekCount = useMemo(
+    () => (fourWeekCourses || []).filter((c) => c.tutorId === tutorProfile?.id).length,
+    [fourWeekCourses, tutorProfile?.id],
+  );
+
+  const upcoming = useMemo(
     () =>
       myLessons
-        .filter((l) => ['checked_in', 'confirmed', 'upcoming', 'trial'].includes(l.status))
-        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))[0],
+        .filter((l) => ['confirmed', 'upcoming', 'ongoing'].includes(l.status))
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.start || 0) - (b.start || 0))
+        .slice(0, 4),
     [myLessons],
   );
 
-  const pendingRequests = requests.filter((r) => r.tutorId === tutorId && r.status === 'pending');
-  const activeProposals = proposals.filter(
-    (p) => (p.tutorId === user?.id || p.tutorId === tutorId) && p.status === 'pending',
+  const rewardPool = useMemo(
+    () => getTutorRewardPool(domain, tutorProfile?.id, user?.id),
+    [domain, tutorProfile?.id, user?.id],
   );
-
-  // Separate Cancellation Compensation from Net Teaching Tuition (Gate 8)
-  const compensationTotal = useMemo(
-    () =>
-      (wallet.ledger || [])
-        .filter(
-          (tx) =>
-            Number(tx?.amount || 0) > 0 &&
-            (String(tx.type || '').includes('compensation') ||
-              String(tx.description || '').toLowerCase().includes('đền bù')),
-        )
-        .reduce((sum, tx) => sum + Number(tx.amount || 0), 0),
-    [wallet.ledger],
+  const rewardSummary = useMemo(
+    () => computeRewardPoolSummary(rewardPool, new Date()),
+    [rewardPool],
   );
-
-  const chartMonths = netIncome?.months || [];
-  const maxMonthVal = Math.max(1, ...chartMonths.map((m) => m.total || 0));
-  const chartItems = chartMonths.map((m, idx) => ({
-    key: m.key || `m-${idx}`,
-    label: `T${m.month}`,
-    amount: m.total || 0,
-    compactValue: m.total > 0 ? `${Math.round(m.total / 1000)}k` : '0',
-    formattedValue: formatVnd(m.total || 0),
-    tier: tutorIncomeTier(m.total || 0),
-  }));
-
-  const isEkycVerified =
-    tutorProfile?.identityVerificationStatus === 'verified' || tutorProfile?.verified;
+  const rankMeta = RANK_META[rewardPool?.rankCode] || RANK_META.standard;
+  const qualifiedWeeks = rewardSummary?.unconsumedQualifiedWeeks ?? rewardSummary?.totalQualifiedWeeks ?? 0;
 
   return (
-    <ScreenShell
+    <CoralScreen
+      bottomTabs={bottomTabs}
       header={
-        <TopAppBar
-          title={`Chào ${friendlyShortName(user?.fullName)}`}
-          subtitle="Gia sư · Lộ trình 4 tuần"
-          unreadCount={unreadCount}
-          onOpenNotifications={() => navigate('Notifications')}
-          onOpenSwitcher={openSwitcher}
-          onOpenProfile={() => navigate('TutorProfile')}
-          initials={deriveInitials(user?.fullName)}
+        <CoralHeader
+          title="Bảng điều khiển Gia sư"
+          subtitle={tutorProfile?.name || user?.fullName || 'Gia sư'}
+          showThemeToggle
+          {...headerChrome}
         />
       }
-      bottomTabs={bottomTabs}
     >
-      {/* eKYC Verification Reminder if unverified */}
-      {!isEkycVerified ? (
-        <SurfaceCard accentRule ruleColor={colors.warning}>
-          <BadgePill label="Chưa hoàn tất định danh eKYC" icon="scan-line" tone="warning" />
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-            Hoàn tất quét CCCD, NFC & khuôn mặt để mở huy hiệu Đã xác thực
-          </Text>
-          <AppButton
-            label="Định danh eKYC ngay"
-            variant="secondary"
-            icon="shield-check"
-            onPress={() => navigate('NativeEkyc')}
-          />
-        </SurfaceCard>
-      ) : null}
-
-      {/* Next Class Card */}
-      {nextLesson ? (
-        <SurfaceCard
-          accentRule
-          onPress={() => navigate('TutorClassDetail', { lessonId: nextLesson.id })}
-        >
-          <View style={styles.rowBetween}>
-            <BadgePill
-              label={nextLesson.status === 'checked_in' ? 'Đang điểm danh dạy' : 'Buổi dạy sắp tới'}
-              icon="clock"
-              tone={nextLesson.status === 'checked_in' ? 'warning' : 'accent'}
+      {/* Hero Banner */}
+      <CoralCard variant="sunTint" style={{ gap: spacing.md }}>
+        <View style={styles.heroTop}>
+          <View style={styles.heroText}>
+            <CoralBadge
+              tone={tutorProfile?.verified ? 'lime' : 'sun'}
+              icon="shield-check"
+              label={tutorProfile?.verified ? 'Hồ sơ đã xác minh eKYC' : 'Cần xác minh định danh'}
             />
-            <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-              {nextLesson.date} · {timeLabel(nextLesson.start)}
+            <Text style={[typography.pageTitle, { color: colors.inkPrimary, marginTop: 4 }]}>
+              Xin chào, {String(tutorProfile?.name || user?.fullName || 'Gia sư').split(' ').slice(-2).join(' ')}
+            </Text>
+            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+              Quản lý lớp dạy, thu nhập ròng 90% và lịch trống không trùng giờ.
             </Text>
           </View>
-          <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-            {nextLesson.title || nextLesson.subject}
-          </Text>
-          <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-            Học viên: {nextLesson.learner} · {nextLesson.place || nextLesson.format}
-          </Text>
-          <View style={styles.rowBetween}>
-            <Text style={[typography.meta, { color: colors.accentInk, fontWeight: '600' }]}>
-              Điểm danh, giao bài & hoàn thành buổi →
+          <CoralIcon3D name="tutor_dashboard" size={56} pedestal tone="coral" />
+        </View>
+
+        <View style={styles.heroActions}>
+          <CoralButton
+            label="Mở gói lớp mới"
+            variant="primary"
+            icon="plus"
+            onPress={() => navigate?.('TutorPostClass')}
+            style={{ flex: 1 }}
+          />
+          <CoralButton
+            label="Tìm học viên"
+            variant="outline"
+            icon="search"
+            onPress={() => navigate?.('TutorFindStudents')}
+            style={{ flex: 1 }}
+          />
+        </View>
+      </CoralCard>
+
+      {/* Balanced 2x2 KPI Grid */}
+      <CoralKpiGrid
+        items={[
+          {
+            key: 'income',
+            label: 'Thu nhập ròng tháng',
+            value: formatVnd(income?.currentMonth?.total || 0),
+            meta: `Sau phí nền tảng ${income?.feePercent ?? 10}%`,
+            icon: 'wallet',
+            tone: 'lime',
+          },
+          {
+            key: 'week',
+            label: 'Buổi dạy tuần này',
+            value: `${thisWeekCount}`,
+            meta: `${myFourWeekCount} khóa 4 tuần`,
+            icon: 'calendar-days',
+            tone: 'sky',
+          },
+          {
+            key: 'requests',
+            label: 'Yêu cầu chờ duyệt',
+            value: `${pendingReqCount}`,
+            meta: 'Phản hồi sớm tăng hạng',
+            icon: 'clock',
+            tone: 'sun',
+          },
+          {
+            key: 'offerings',
+            label: 'Gói lớp đang mở',
+            value: `${myOfferingsCount}`,
+            meta: 'Hiển thị công khai',
+            icon: 'book-open',
+            tone: 'coral',
+          },
+        ]}
+      />
+
+      {/* Rewards V2.0 Card */}
+      <CoralCard variant="purpleTint" onPress={() => navigate?.('TutorRewards')} style={{ gap: spacing.xs }}>
+        <View style={styles.rewardRow}>
+          <CoralIcon3D name="trophy_reward" size={42} pedestal tone="purple" />
+          <View style={styles.heroText}>
+            <CoralBadge
+              tone="purple"
+              icon="award"
+              label={rewardSummary?.isUnlocked ? 'Rewards V2.0 · Đã mở khóa' : 'Tutor Rewards V2.0'}
+            />
+            <Text style={[typography.bodyMedium, { color: colors.inkPrimary, marginTop: 2 }]}>
+              {rankMeta?.label || 'Chương trình Khen thưởng Gia sư'}
+            </Text>
+            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+              Tuần đạt chuẩn: {qualifiedWeeks}/48 · Nhấn để xem quyền lợi & xếp hạng
             </Text>
           </View>
-        </SurfaceCard>
+          <LineIcon name="chevron-right" size={18} color={colors.purpleText} />
+        </View>
+      </CoralCard>
+
+      {/* Quick Operations */}
+      <View style={styles.shortcutRow}>
+        <Pressable
+          onPress={() => navigate?.('TutorOfferingsManage')}
+          style={[styles.shortcutTile, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <LineIcon name="book-open" size={17} color={colors.brand} />
+          <Text style={[typography.caption, { color: colors.inkPrimary, fontWeight: '700' }]}>Gói lớp của tôi</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => navigate?.('TutorRequests')}
+          style={[styles.shortcutTile, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <LineIcon name="file-text" size={17} color={colors.skyText} />
+          <Text style={[typography.caption, { color: colors.inkPrimary, fontWeight: '700' }]}>Yêu cầu & Ứng tuyển</Text>
+        </Pressable>
+      </View>
+
+      {!tutorProfile?.verified ? (
+        <CoralButton
+          label="Xác minh eKYC CCCD & Gương mặt"
+          variant="sun"
+          icon="shield-check"
+          onPress={() => navigate?.('NativeEkyc')}
+        />
       ) : null}
 
-      {/* Gross vs Net 90% KPIs + Wallet Balance (Gate 8 Parity) */}
-      <View style={styles.kpiRow}>
-        <StatCard
-          label="Thu nhập ròng (90%)"
-          value={formatVnd(netIncome?.currentMonth?.total || 0)}
-          icon="trending-up"
-          tone="accent"
-          sub={`Gốc: ${formatVnd(grossIncome?.currentMonth?.total || 0)} (-${netIncome?.feePercent || 10}%)`}
+      {/* Upcoming Lessons */}
+      <CoralSectionHeader
+        title="Buổi dạy sắp tới"
+        actionLabel="Tất cả lớp"
+        onAction={() => navigate?.('TutorClasses')}
+      />
+      {upcoming.length === 0 ? (
+        <CoralEmptyState
+          icon3d="empty_classes"
+          title="Chưa có buổi dạy sắp tới"
+          message="Tìm lớp phù hợp hoặc mở gói lớp mới để nhận học viên."
+          actionLabel="Tìm lớp dạy"
+          onAction={() => navigate?.('TutorFindStudents')}
         />
-        <StatCard
-          label="Ví rút khả dụng"
-          value={formatVnd(wallet.availableBalance)}
-          icon="wallet"
-          tone="positive"
-          sub={`Đền bù hủy lớp: ${formatVnd(compensationTotal)}`}
-        />
-      </View>
-
-      {/* Income Chart */}
-      <SurfaceCard>
-        <SectionHeader
-          title="Thu nhập ròng 6 tháng (sau phí sàn)"
-          kicker="Học phí dạy thực nhận · tách riêng đền bù"
-        />
-        <BarChartNative
-          items={chartItems}
-          maxAmount={maxMonthVal}
-          selectedKey={selectedMonth}
-          onSelect={(item) => setSelectedMonth((prev) => (prev === item.key ? null : item.key))}
-          legend={[
-            { label: 'Mức khởi đầu', color: colors.chartLow },
-            { label: 'Tăng trưởng', color: colors.chartMedium },
-            { label: 'Mục tiêu cao', color: colors.chartHigh },
-          ]}
-        />
-      </SurfaceCard>
-
-      {/* Tutor Core Shortcuts */}
-      <View style={styles.sectionBlock}>
-        <SectionHeader title="Quản lý lớp & Học viên" />
-        <View style={styles.shortcutGrid}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigate('TutorPostClass')}
-            style={[styles.shortcutBtn, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
-          >
-            <View style={[styles.shortcutIcon, { backgroundColor: colors.accentSubtle }]}>
-              <AppIcon name="plus" size={18} color={colors.accent} />
-            </View>
-            <Text style={[typography.meta, { color: colors.inkPrimary, fontWeight: '600', flex: 1 }]}>
-              Tạo gói mở lớp
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigate('TutorOfferingsManage')}
-            style={[styles.shortcutBtn, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
-          >
-            <View style={[styles.shortcutIcon, { backgroundColor: colors.escrowBg }]}>
-              <AppIcon name="book-open" size={18} color={colors.escrow} />
-            </View>
-            <Text style={[typography.meta, { color: colors.inkPrimary, fontWeight: '600', flex: 1 }]}>
-              Gói môn đang mở
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigate('TutorRequests')}
-            style={[styles.shortcutBtn, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
-          >
-            <View style={[styles.shortcutIcon, { backgroundColor: colors.warningBg }]}>
-              <AppIcon name="file-text" size={18} color={colors.warning} />
-            </View>
-            <Text style={[typography.meta, { color: colors.inkPrimary, fontWeight: '600', flex: 1 }]}>
-              Yêu cầu ({pendingRequests.length})
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigate('NativeEkyc')}
-            style={[styles.shortcutBtn, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
-          >
-            <View style={[styles.shortcutIcon, { backgroundColor: colors.positiveBg }]}>
-              <AppIcon name="scan-line" size={18} color={colors.positive} />
-            </View>
-            <Text style={[typography.meta, { color: colors.inkPrimary, fontWeight: '600', flex: 1 }]}>
-              Định danh eKYC
-            </Text>
-          </Pressable>
+      ) : (
+        <View style={styles.listGap}>
+          {upcoming.map((lesson) => (
+            <CoralCard
+              key={lesson.id}
+              onPress={() => navigate?.('TutorClassDetail', { lessonId: lesson.id })}
+            >
+              <View style={styles.rewardRow}>
+                <CoralIcon3D name={subjectToCoralIconName(lesson.subject)} size={40} pedestal tone="sky" />
+                <View style={styles.heroText}>
+                  <Text numberOfLines={2} style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                    {lesson.title || lesson.subject}
+                  </Text>
+                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                    {lesson.learner || lesson.learnerName || 'Học viên'}
+                  </Text>
+                  <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                    {lesson.date} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
+                  </Text>
+                </View>
+                <CoralBadge tone="sky" label={lesson.format || 'Tại nhà'} />
+              </View>
+            </CoralCard>
+          ))}
         </View>
-      </View>
-    </ScreenShell>
+      )}
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  rowBetween: {
+  heroTop: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  kpiRow: {
-    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: spacing.md,
   },
-  sectionBlock: {
-    gap: spacing.sm,
+  heroText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+    alignItems: 'flex-start',
   },
-  shortcutGrid: {
+  heroActions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  shortcutBtn: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    minWidth: 140,
-    minHeight: 58,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+  rewardRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
+  },
+  shortcutRow: {
+    flexDirection: 'row',
     gap: spacing.sm,
   },
-  shortcutIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.control,
+  shortcutTile: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.sm,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  listGap: {
+    gap: spacing.sm,
   },
 });

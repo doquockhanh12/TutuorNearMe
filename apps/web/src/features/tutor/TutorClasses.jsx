@@ -14,6 +14,8 @@ import useTutorWorkspace from './TutorWorkspaceState.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { formatFee } from '../../data/tutorClassSearch.js';
 import { timeLabel } from '../../data/tutorSchedule.js';
+import { selectFourWeekCourses, resolveEffectiveLessonStatus } from '../domain/demoDomain.js';
+import { resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
 import { isApiMode } from '../../api/mode.js';
 import { tutorMoney } from '../../api/tutor.js';
 import ApiPagination from '../../components/ApiPagination.jsx';
@@ -67,17 +69,19 @@ function gridColsClass(count) {
 
 const activeLesson = (lesson) =>
   ['confirmed', 'upcoming', 'scheduled', 'ongoing', 'in_progress', 'started'].includes(
-    lesson.status,
+    resolveEffectiveLessonStatus(lesson),
   );
 const endedLesson = (lesson) =>
-  ['completed', 'cancelled', 'no_show'].includes(lesson.status);
+  ['completed', 'cancelled', 'no_show'].includes(resolveEffectiveLessonStatus(lesson));
 
 const dateLabel = (date) =>
-  new Date(`${date}T12:00:00`).toLocaleDateString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  date
+    ? new Date(`${date}T12:00:00`).toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+    : '';
 
 function getSubjectIconName(subjectName = '') {
   const s = String(subjectName).toLowerCase();
@@ -130,15 +134,73 @@ function formatMoneyPerSession(fee) {
   return Number.isFinite(fee) ? formatFee(fee) : 'Chưa có học phí';
 }
 
-function TeachingClassCard({ group }) {
-  const first = group.lessons[0];
-  const next = group.lessons.find(activeLesson) || group.lessons.at(-1);
-  const done = group.lessons.filter(
+function resolveClassTitle(linkedPost, linkedCourse, firstLesson) {
+  if (linkedPost) {
+    return (
+      linkedPost.title ||
+      `${linkedPost.subject}${linkedPost.grade ? ` – ${linkedPost.grade}` : ''}`
+    );
+  }
+  if (linkedCourse) {
+    return (
+      linkedCourse.title ||
+      `${linkedCourse.subject}${linkedCourse.grade ? ` – ${linkedCourse.grade}` : ''}`
+    );
+  }
+  return `${firstLesson.subject}${firstLesson.level ? ` – ${firstLesson.level}` : ''}`;
+}
+
+function resolveLifecycleMeta(linkedPost, linkedRequest, groupLessons, linkedCourse) {
+  const effectivePost = linkedPost || {
+    status: linkedCourse?.courseStatus === 'completed' ? 'closed' : 'matched',
+  };
+  return resolveClassLifecycleMeta(
+    effectivePost,
+    linkedRequest || null,
+    groupLessons,
+  );
+}
+
+function badgeToneClass(meta) {
+  if (meta.group === 'completed' || meta.group === 'closed' || meta.allCompleted || meta.tone === 'info') {
+    return 'tutor-classes__badge--purple';
+  }
+  if (meta.label === 'Sắp khai giảng' || meta.tone === 'warning') {
+    return 'tutor-classes__badge--sky';
+  }
+  if (meta.tone === 'danger') {
+    return 'tutor-classes__badge--danger';
+  }
+  return 'tutor-classes__badge--lime';
+}
+
+function TeachingClassCard({ group, classPosts, fourWeekCourses, requests }) {
+  const effectiveLessons = group.lessons.map((lesson) => ({
+    ...lesson,
+    status: resolveEffectiveLessonStatus(lesson),
+  }));
+  const first = effectiveLessons[0];
+  const next = effectiveLessons.find(activeLesson) || effectiveLessons.at(-1);
+  const linkedPost = classPosts.find((p) => p.id === first.classPostId);
+  const linkedCourse = fourWeekCourses.find((c) => c.id === first.courseId);
+  const linkedRequest = requests.find((r) => r.id === first.requestId);
+  const lifecycleMeta = resolveLifecycleMeta(
+    linkedPost,
+    linkedRequest,
+    effectiveLessons,
+    linkedCourse,
+  );
+  const done = effectiveLessons.filter(
     (lesson) => lesson.status === 'completed',
   ).length;
   const totalSessions = Math.max(
     group.lessons.length,
     Number.isFinite(first?.totalSessions) ? first.totalSessions : 0,
+  );
+  const isFourWeek = Boolean(
+    linkedCourse ||
+      linkedPost?.durationWeeks === 4 ||
+      first.durationWeeks === 4,
   );
   const fees = [
     ...new Set(
@@ -164,15 +226,12 @@ function TeachingClassCard({ group }) {
           <TNMIcon name={getSubjectIconName(first.subject)} size={20} animated />
           {first.subject}
         </span>
-        <small className="tutor-classes__badge tutor-classes__badge--lime">
-          ĐANG GIẢNG DẠY · 4 TUẦN
+        <small className={`tutor-classes__badge ${badgeToneClass(lifecycleMeta)}`}>
+          {lifecycleMeta.label}
         </small>
       </div>
 
-      <h3>
-        {first.subject}
-        {first.level && ` · ${first.level}`}
-      </h3>
+      <h3>{resolveClassTitle(linkedPost, linkedCourse, first)}</h3>
 
       <p className="tutor-classes__learner">
         <Avatar
@@ -187,7 +246,7 @@ function TeachingClassCard({ group }) {
       <div className="tutor-classes__meta">
         <span>
           <CalendarDays size={15} />
-          {dateLabel(next.date)} · Khóa 4 tuần
+          {dateLabel(next.date)} · {isFourWeek ? 'Khóa 4 tuần' : `Lộ trình ${totalSessions} buổi`}
         </span>
         <span>
           <Clock size={15} />
@@ -203,14 +262,14 @@ function TeachingClassCard({ group }) {
 
       <div className="tutor-classes__progress-wrap">
         <div className="tutor-classes__progress-label">
-          <span>Tiến độ khóa 4 tuần</span>
+          <span>{isFourWeek ? 'Tiến độ khóa 4 tuần' : 'Tiến độ lớp học'}</span>
           <strong>
-            {done}/{totalSessions} buổi · 4 tuần
+            {done}/{totalSessions} buổi{isFourWeek ? ' · 4 tuần' : ''}
           </strong>
         </div>
         <progress
           className="tutor-classes__progress--lime"
-          aria-label={`Tiến độ lớp ${first.subject} của ${first.learner}`}
+          aria-label={`Tiến độ lớp ${first.subject} của ${learnerName}`}
           max={totalSessions}
           value={done}
         />
@@ -232,16 +291,18 @@ function TeachingClassCard({ group }) {
 }
 
 export default function TutorClasses() {
+  const domain = useTutorWorkspace();
   const {
     lessons,
     requests,
     proposals = [],
     tutorId,
     classPosts = [],
+    fourWeekCourses = [],
     tutorOfferings = [],
     deleteOffering,
     setListQuery,
-  } = useTutorWorkspace();
+  } = domain;
   const { user } = useDemoAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
@@ -255,14 +316,11 @@ export default function TutorClasses() {
 
   useEffect(() => {
     const paramTab = searchParams.get('tab');
-    if (
-      paramTab &&
-      ['all', 'requests', 'applied', 'teaching', 'history', 'created'].includes(paramTab) &&
-      paramTab !== tab
-    ) {
-      setTab(paramTab);
-    }
-  }, [searchParams, tab]);
+    const nextTab = ['all', 'requests', 'applied', 'teaching', 'history', 'created'].includes(paramTab)
+      ? paramTab
+      : 'all';
+    setTab(nextTab);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!isApiMode()) return undefined;
@@ -291,13 +349,98 @@ export default function TutorClasses() {
     }
   }, [tab, debouncedQuery, setListQuery]);
 
-  const groups = groupTutorLessons(lessons);
+  // Exclude unassigned pending lessons so KPI counts match rendered classes with 0 drift.
+  const scopedLessons = lessons.filter(
+    (lesson) =>
+      !(
+        resolveEffectiveLessonStatus(lesson) === 'pending' &&
+        !lesson.courseId &&
+        !lesson.classPostId &&
+        !lesson.requestId
+      ),
+  );
+  const groups = groupTutorLessons(scopedLessons);
   const current = groups.filter((group) => group.lessons.some(activeLesson));
-  const history = groups.filter(
+  const lessonHistory = groups.filter(
     (group) =>
       !group.lessons.some(activeLesson) &&
       group.lessons.every(endedLesson),
   );
+
+  const existingGroupKeys = new Set();
+  for (const group of groups) {
+    for (const lesson of group.lessons) {
+      if (lesson.courseId) existingGroupKeys.add(lesson.courseId);
+      if (lesson.classPostId) existingGroupKeys.add(lesson.classPostId);
+      if (lesson.requestId) existingGroupKeys.add(lesson.requestId);
+    }
+  }
+
+  const syncedCourses = isApiMode()
+    ? []
+    : selectFourWeekCourses(domain, { tutorId });
+
+  const completedCourseFallbacks = syncedCourses
+    .filter(
+      (course) =>
+        (course.courseStatus === 'completed' ||
+          course.lifecyclePhase === 'completed' ||
+          ((course.totalSessions || 0) > 0 &&
+            (course.completedSessions ?? 0) >= course.totalSessions)) &&
+        !existingGroupKeys.has(course.id) &&
+        (!course.classPostId || !existingGroupKeys.has(course.classPostId)) &&
+        (!course.requestId || !existingGroupKeys.has(course.requestId)),
+    )
+    .map((course) => {
+      const courseLessons = Array.isArray(course.lessons) ? course.lessons : [];
+      const fallbackLast = courseLessons.at(-1) || {
+        date: course.lastSessionDate || course.connectedAt || '',
+        start: 1080,
+        end: 1125,
+        status: 'completed',
+      };
+      return {
+        id: course.id,
+        course,
+        lessons: courseLessons.length
+          ? courseLessons.map((l) => ({
+              ...l,
+              subject: l.subject || course.subject,
+              learner: l.learner || course.learnerName,
+              level: l.level || course.grade,
+              status: l.status || 'completed',
+            }))
+          : [
+              {
+                id: `${course.id}-summary`,
+                subject: course.subject,
+                level: course.grade,
+                learner: course.learnerName,
+                date: fallbackLast.date,
+                start: fallbackLast.start,
+                end: fallbackLast.end,
+                status: 'completed',
+              },
+            ],
+        totalCount: Number(course.totalSessions || courseLessons.length || 0),
+        doneCount: Number(course.completedSessions || courseLessons.length || 0),
+      };
+    });
+
+  const history = [
+    ...lessonHistory.map((group) => ({
+      ...group,
+      course: fourWeekCourses.find((c) => c.id === group.lessons[0]?.courseId) || null,
+      totalCount: group.lessons.length,
+      doneCount: group.lessons.filter((l) => resolveEffectiveLessonStatus(l) === 'completed').length,
+    })),
+    ...completedCourseFallbacks,
+  ].sort((a, b) => {
+    const aLast = a.lessons.at(-1);
+    const bLast = b.lessons.at(-1);
+    return (bLast?.date || '').localeCompare(aLast?.date || '') || (bLast?.start || 0) - (aLast?.start || 0);
+  });
+
   const pending = isApiMode()
     ? requests
     : requests.filter((request) => request.status === 'pending');
@@ -317,23 +460,28 @@ export default function TutorClasses() {
           (user?.id && (o.tutorAccountId === user.id || o.accountId === user.id)),
       );
 
-  const matchesQuery = (group) =>
-    group.lessons.some((lesson) =>
-      `${lesson.subject} ${lesson.learner || ''}`
-        .toLocaleLowerCase('vi')
-        .includes(query.trim().toLocaleLowerCase('vi')),
+  const matchesQuery = (group) => {
+    const q = query.trim().toLocaleLowerCase('vi');
+    if (!q) return true;
+    const courseTitle = group.course?.title || '';
+    return (
+      courseTitle.toLocaleLowerCase('vi').includes(q) ||
+      group.lessons.some((lesson) =>
+        `${lesson.subject || ''} ${lesson.learner || ''} ${lesson.level || ''}`
+          .toLocaleLowerCase('vi')
+          .includes(q),
+      )
     );
+  };
 
   const visibleCurrent = isApiMode() ? current : current.filter(matchesQuery);
   const visibleHistory = isApiMode() ? history : history.filter(matchesQuery);
   const show = (section) => tab === 'all' || tab === section;
-  const completed = lessons.filter(
-    (lesson) => lesson.status === 'completed',
-  ).length;
   const activeLessonsCount = current.reduce(
     (sum, group) => sum + group.lessons.filter(activeLesson).length,
     0,
   );
+  const historyDoneCount = history.reduce((sum, item) => sum + item.doneCount, 0);
 
   return (
     <TutorShell
@@ -375,7 +523,7 @@ export default function TutorClasses() {
             <div>
               <span className="tutor-classes__kpi-label">Đang giảng dạy</span>
               <strong>{current.length} lớp</strong>
-              <small>{activeLessonsCount} buổi đang theo lịch 4 tuần</small>
+              <small>{activeLessonsCount} buổi đang theo lịch</small>
             </div>
           </article>
 
@@ -414,7 +562,7 @@ export default function TutorClasses() {
                 Hoàn tất khóa 4 tuần
               </span>
               <strong>{history.length} lớp</strong>
-              <small>{completed} buổi đã hoàn tất</small>
+              <small>{historyDoneCount} buổi thuộc các lớp đã kết thúc</small>
             </div>
           </article>
         </section>
@@ -502,7 +650,7 @@ export default function TutorClasses() {
                         {request.subject}
                       </span>
                       <small className="tutor-classes__badge tutor-classes__badge--sun">
-                        CHỜ XÁC NHẬN
+                        Chờ xác nhận
                       </small>
                     </div>
 
@@ -609,13 +757,13 @@ export default function TutorClasses() {
                         {post?.subject || 'Lớp học'}
                       </span>
                       <small className="tutor-classes__badge tutor-classes__badge--sky">
-                        ĐÃ ỨNG TUYỂN
+                        Đã ứng tuyển
                       </small>
                     </div>
 
                     <h3>
-                      {post?.subject || 'Lớp học'}
-                      {post?.grade ? ` · ${post.grade}` : ''}
+                      {post?.title ||
+                        `${post?.subject || 'Lớp học'}${post?.grade ? ` – ${post.grade}` : ''}`}
                     </h3>
 
                     <p className="tutor-classes__learner">
@@ -695,7 +843,13 @@ export default function TutorClasses() {
               aria-label="Danh sách lớp dạy"
             >
               {visibleCurrent.map((group) => (
-                <TeachingClassCard key={group.id} group={group} />
+                <TeachingClassCard
+                  key={group.id}
+                  group={group}
+                  classPosts={classPosts}
+                  fourWeekCourses={fourWeekCourses}
+                  requests={requests}
+                />
               ))}
               {!visibleCurrent.length && (
                 <div className="tutor-classes__empty">
@@ -754,37 +908,47 @@ export default function TutorClasses() {
                   </thead>
                   <tbody>
                     {visibleHistory.map((group) => {
-                      const first = group.lessons[0];
-                      const last = group.lessons.at(-1);
-                      const done = group.lessons.filter(
-                        (lesson) => lesson.status === 'completed',
-                      ).length;
+                      const effectiveLessons = group.lessons.map((lesson) => ({
+                        ...lesson,
+                        status: resolveEffectiveLessonStatus(lesson),
+                      }));
+                      const first = effectiveLessons[0];
+                      const last = effectiveLessons.at(-1);
+                      const linkedPost = classPosts.find((p) => p.id === first?.classPostId);
+                      const linkedCourse =
+                        group.course || fourWeekCourses.find((c) => c.id === first?.courseId);
+                      const linkedRequest = requests.find((r) => r.id === first?.requestId);
+                      const rowTitle = resolveClassTitle(linkedPost, linkedCourse, first);
+                      const lifecycleMeta = resolveLifecycleMeta(
+                        linkedPost,
+                        linkedRequest,
+                        effectiveLessons,
+                        linkedCourse,
+                      );
                       return (
                         <tr key={group.id}>
                           <td>
-                            <strong>{first.subject}</strong>
+                            <strong>{rowTitle}</strong>
                             <span>
-                              {first.learner || 'Chưa có tên người học'}
+                              {first?.learner || linkedCourse?.learnerName || 'Chưa có tên người học'}
                             </span>
                           </td>
                           <td>
-                            {dateLabel(last.date)}
+                            {dateLabel(last?.date)}
                             <span>
-                              {timeLabel(last.start)}–{timeLabel(last.end)}
+                              {timeLabel(last?.start)}–{timeLabel(last?.end)}
                             </span>
                           </td>
                           <td>
-                            {done}/{group.lessons.length} buổi
+                            {group.doneCount}/{group.totalCount} buổi
                           </td>
                           <td>
                             <span
-                              className={`tutor-classes__history-status ${last.status === 'cancelled' ? 'is-cancelled' : ''}`}
+                              className={`tutor-classes__history-status ${last?.status === 'cancelled' ? 'is-cancelled' : ''}`}
                             >
-                              {last.status === 'completed'
-                                ? 'Hoàn tất khóa 4 tuần'
-                                : last.status === 'cancelled'
-                                  ? 'Đã hủy'
-                                  : 'Chờ xác nhận'}
+                              {last?.status === 'cancelled'
+                                ? 'Đã hủy'
+                                : lifecycleMeta.label}
                             </span>
                           </td>
                           <td>
@@ -830,11 +994,10 @@ export default function TutorClasses() {
               />
               <h2>Lớp do gia sư mở</h2>
               <p>
-                Đang chờ kết nối API offering. Không tạo lớp hoặc danh sách học
-                viên giả trong bản demo này.
+                Đang chờ kết nối máy chủ quản lý lớp mở. Danh sách lớp do bạn tạo sẽ tự động đồng bộ tại đây.
               </p>
               <button type="button" className="tutor-classes__primary" disabled>
-                Tạo lớp mới · Chờ API
+                Tạo lớp mới · Chờ kết nối
               </button>
             </section>
           ) : (
@@ -966,7 +1129,14 @@ export default function TutorClasses() {
               động kết thúc khi học đủ số buổi.
             </p>
           </div>
-          <Link to="/tutor/timetable">Mở thời khóa biểu</Link>
+          <div style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', gap: '0.6rem', flexShrink: 0 }}>
+            <Link to="/tutor/timetable" style={{ marginLeft: 0 }}>
+              Mở thời khóa biểu
+            </Link>
+            <Link to="/appeals" style={{ marginLeft: 0 }}>
+              Hỗ trợ &amp; Kháng cáo →
+            </Link>
+          </div>
         </aside>
       </div>
     </TutorShell>

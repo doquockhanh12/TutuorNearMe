@@ -192,9 +192,18 @@ export default function TutorOccupationFieldset({
             </div>
 
             {occupationType === 'active_school_teacher' && (
-              <p className="lgc-occ__hint">
-                Giáo viên đang công tác cần tự báo cáo Hiệu trưởng trước khi dạy thêm ngoài nhà trường và không nhận dạy học sinh cùng trường.
-              </p>
+              <div className="lgc-occ__hint" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
+                <span>
+                  Giáo viên đang công tác cần tự báo cáo Hiệu trưởng trước khi dạy thêm ngoài nhà trường và không nhận dạy học sinh cùng trường.
+                </span>
+                <a
+                  href="/documents/mau-so-03-bao-cao-day-them.docx"
+                  download="Mẫu số 03 — Báo cáo giáo viên tham gia dạy thêm (VBHN 04-2026, bản Word đối chiếu).docx"
+                  className="lgc-law-link"
+                >
+                  <span>Tải Mẫu số 03 (.docx)</span>
+                </a>
+              </div>
             )}
           </>
         )}

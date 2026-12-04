@@ -45,7 +45,7 @@
   gap: 8px;
   padding: 10px 18px;
   border-radius: 999px;
-  background: #f26457;
+  background: var(--brand-cta-bg, #c93628);
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
@@ -55,7 +55,8 @@
   transition: background 180ms ease, transform 180ms ease;
 }
 .tutor-stitch .tutor-classes__hero-link:hover {
-  background: #d83d2e;
+  background: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -325,6 +326,16 @@
   color: #6d1b8f;
   border: 1px solid #962fbf;
 }
+.tutor-stitch .tutor-classes__badge--neutral {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.tutor-stitch .tutor-classes__badge--danger {
+  background: #fef2f2;
+  color: #93000a;
+  border: 1px solid #fecaca;
+}
 .tutor-stitch .tutor-classes__card h3 {
   margin: 0;
   font-size: 17px;
@@ -424,11 +435,11 @@
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  background: #f26457;
+  background: var(--brand-cta-bg, #c93628);
   color: #ffffff;
   padding: 11px 16px;
   border-radius: 999px;
-  border: 1px solid #d83d2e;
+  border: 1px solid var(--brand-cta-bg, #c93628);
   min-height: 42px;
   font: inherit;
   font-size: 13px;
@@ -438,7 +449,9 @@
   transition: background 180ms ease, transform 180ms ease;
 }
 .tutor-stitch .tutor-classes__primary:hover:not(:disabled) {
-  background: #d83d2e;
+  background: var(--brand-cta-hover, #b02b1e);
+  border-color: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 .tutor-stitch .tutor-classes__primary:disabled {
@@ -489,8 +502,8 @@
 .tutor-stitch .tutor-classes__notice a {
   margin-left: auto;
   color: #ffffff;
-  background: #f26457;
-  border: 1px solid #d83d2e;
+  background: var(--brand-cta-bg, #c93628);
+  border: 1px solid var(--brand-cta-bg, #c93628);
   text-decoration: none;
   padding: 10px 18px;
   border-radius: 999px;
@@ -500,7 +513,8 @@
   transition: background 180ms ease;
 }
 .tutor-stitch .tutor-classes__notice a:hover {
-  background: #d83d2e;
+  background: var(--brand-cta-hover, #b02b1e);
+  border-color: var(--brand-cta-hover, #b02b1e);
 }
 .tutor-stitch .tutor-class-detail__back {
   display: inline-block;
@@ -905,11 +919,15 @@
   vertical-align: middle;
 }
 .tutor-stitch .tutor-classes__section-heading > a {
-  color: #d83d2e;
+  color: #b82e21;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+}
+.tutor-stitch .tutor-classes__section-heading > a:hover,
+.tutor-stitch .tutor-classes__section-heading > a:focus-visible {
+  color: #9f2318;
 }
 .tutor-stitch .tutor-classes__history-heading-group {
   display: flex;
@@ -1085,12 +1103,17 @@
   color: #2e7000;
 }
 .tutor-stitch .tutor-lesson-timeline__badge.is-ongoing {
-  background: var(--brand-primary);
-  color: white;
+  background: #f26457;
+  color: #ffffff;
+}
+.tutor-stitch .tutor-lesson-timeline__badge.is-confirmed {
+  background: #e6f7ff;
+  color: #07699a;
+  border: 1px solid #7dd3fc;
 }
 .tutor-stitch .tutor-lesson-timeline__badge.is-future {
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
   border: 1px solid #cbd5e1;
 }
 
@@ -1136,25 +1159,28 @@
   cursor: grab;
 }
 
-/* Milestones container & items */
+/* Milestones container & items (balanced flex wrap prevents orphan single cells at 3, 7, 8, 12) */
 .tutor-stitch .tutor-lesson-milestones {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 10px;
-  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 .tutor-stitch .tutor-lesson-milestone {
+  flex: 1 1 92px;
+  min-width: 84px;
+  max-width: 190px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   padding: 12px 8px;
-  border-radius: 18px;
-  border: 1px solid transparent;
-  background: #fff9f7;
+  border-radius: 16px;
+  border: 1px solid #e8e4dc;
+  background: #faf8f6;
   cursor: pointer;
   font: inherit;
-  transition: all 0.2s ease;
+  transition: background-color 180ms ease, border-color 180ms ease;
   text-align: center;
 }
 .tutor-stitch .tutor-lesson-milestone:hover {
@@ -1188,8 +1214,8 @@
 }
 .tutor-stitch .tutor-lesson-milestone.is-future .tutor-lesson-milestone-circle {
   background: #f1f5f9;
-  color: #94a3b8;
-  border: 1px dashed #cbd5e1;
+  color: #475569;
+  border: 1px dashed #94a3b8;
 }
 .tutor-stitch .tutor-lesson-milestone-title {
   font-size: 12px;
@@ -2442,4 +2468,424 @@
 :root[data-theme='dark'] .tutor-stitch .tutor-grade-cat-lock-tag {
   background: rgba(248, 113, 113, 0.24);
   color: #fee2e2;
+}
+
+/* ==========================================================================
+   TWO-WAY COMPLETION, LEARNER RATING, ABSENCE/RESCHEDULE & ARCHIVE PANELS
+   ========================================================================== */
+.tutor-stitch .tutor-course-archive-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: #f8ebfc;
+  border: 1px solid #d8b4fe;
+  color: #4c1d95;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.tutor-stitch .tutor-course-archive-banner strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #3b0764;
+}
+
+.tutor-stitch .tutor-two-way-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tutor-stitch .tutor-two-way-status-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #faf8f6;
+  border: 1px solid #e8e4dc;
+  font-size: 12px;
+  min-width: 0;
+}
+.tutor-stitch .tutor-two-way-status-pill span {
+  color: #4b5874;
+  font-weight: 600;
+}
+.tutor-stitch .tutor-two-way-status-pill strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #18213b;
+  font-weight: 700;
+}
+.tutor-stitch .tutor-two-way-status-pill.is-confirmed {
+  background: #eefce3;
+  border-color: #86efac;
+}
+.tutor-stitch .tutor-two-way-status-pill.is-confirmed strong {
+  color: #2e7000;
+}
+
+.tutor-stitch .tutor-course-confirmed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background: #eefce3;
+  border: 1px solid #58cc02;
+  color: #2e7000;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tutor-stitch .tutor-completion-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tutor-stitch .tutor-reviews-stack {
+  display: grid;
+  gap: 12px;
+}
+.tutor-stitch .tutor-review-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: #faf8f6;
+  border: 1px solid #e8e4dc;
+  display: grid;
+  gap: 8px;
+}
+.tutor-stitch .tutor-review-card--learner {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+.tutor-stitch .tutor-review-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-review-card__head strong {
+  font-size: 13px;
+  color: #18213b;
+}
+.tutor-stitch .tutor-star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #d97706;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tutor-stitch .tutor-review-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+.tutor-stitch .tutor-review-card small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.tutor-stitch .tutor-review-form {
+  padding: 16px;
+  border-radius: 16px;
+  background: #faf8f6;
+  border: 1px solid #e8e4dc;
+  display: grid;
+  gap: 12px;
+}
+.tutor-stitch .tutor-review-form h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #18213b;
+}
+.tutor-stitch .tutor-star-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #e8e4dc;
+  background: #ffffff;
+  color: #4b5874;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.tutor-stitch .tutor-star-btn.is-active {
+  background: #fff9e2;
+  border-color: #feda75;
+  color: #7a5800;
+}
+
+.tutor-stitch .tutor-absence-status-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff9e2;
+  border: 1px solid #feda75;
+  display: grid;
+  gap: 10px;
+}
+.tutor-stitch .tutor-absence-status-card.is-acknowledged {
+  background: #eefce3;
+  border-color: #86efac;
+}
+.tutor-stitch .tutor-absence-status-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tutor-stitch .tutor-absence-status-head strong {
+  font-size: 14px;
+  color: #18213b;
+}
+.tutor-stitch .tutor-absence-meta-list {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #334155;
+  margin: 0;
+}
+.tutor-stitch .tutor-absence-meta-list p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tutor-stitch .tutor-absence-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #faf8f6;
+  border: 1px solid #e8e4dc;
+}
+.tutor-stitch .tutor-absence-kind-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tutor-stitch .tutor-absence-kind-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #e8e4dc;
+  background: #ffffff;
+  color: #4b5874;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tutor-stitch .tutor-absence-kind-btn.is-active {
+  background: #fff0ed;
+  border-color: #f26457;
+  color: #d83d2e;
+}
+.tutor-stitch .tutor-absence-form label,
+.tutor-stitch .tutor-review-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+.tutor-stitch .tutor-absence-form input,
+.tutor-stitch .tutor-absence-form textarea,
+.tutor-stitch .tutor-review-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: #18213b;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.tutor-stitch .tutor-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Dark Mode for Two-Way Completion, Rating & Absence Panels */
+:root[data-theme='dark'] .tutor-stitch .tutor-course-archive-banner {
+  background: rgba(150, 47, 191, 0.16);
+  border-color: rgba(192, 132, 252, 0.38);
+  color: #e9d5ff;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-course-archive-banner strong {
+  color: #f3e8ff;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-two-way-status-pill,
+:root[data-theme='dark'] .tutor-stitch .tutor-review-card,
+:root[data-theme='dark'] .tutor-stitch .tutor-review-form,
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-form {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-two-way-status-pill span,
+:root[data-theme='dark'] .tutor-stitch .tutor-review-card small {
+  color: #cbd5e1;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-two-way-status-pill strong,
+:root[data-theme='dark'] .tutor-stitch .tutor-review-card__head strong,
+:root[data-theme='dark'] .tutor-stitch .tutor-review-form h3,
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-status-head strong,
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-form label,
+:root[data-theme='dark'] .tutor-stitch .tutor-review-form label {
+  color: #f8fafc;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-two-way-status-pill.is-confirmed,
+:root[data-theme='dark'] .tutor-stitch .tutor-course-confirmed-chip,
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-status-card.is-acknowledged {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(134, 239, 172, 0.36);
+  color: #bbf7d0;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-two-way-status-pill.is-confirmed strong {
+  color: #bbf7d0;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-review-card--learner {
+  background: rgba(28, 176, 246, 0.14);
+  border-color: rgba(125, 211, 252, 0.34);
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-review-card p,
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-meta-list {
+  color: #e2e8f0;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-star-btn,
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-kind-btn {
+  background: #111827;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-star-btn.is-active {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.45);
+  color: #fde68a;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-kind-btn.is-active {
+  background: rgba(242, 100, 87, 0.2);
+  border-color: #f26457;
+  color: #ffb4a8;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-absence-status-card {
+  background: rgba(254, 218, 117, 0.14);
+  border-color: rgba(254, 218, 117, 0.38);
+  color: #fef3c7;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-lesson-milestone {
+  background: #1b253b;
+  border-color: #334155;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-lesson-milestone.is-active {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: #f26457;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-lesson-milestone-title {
+  color: #f8fafc;
+}
+:root[data-theme='dark'] .tutor-stitch .tutor-lesson-milestone-status {
+  color: #cbd5e1;
+}
+
+@media (max-width: 767px) {
+  .tutor-stitch .tutor-two-way-status-grid,
+  .tutor-stitch .tutor-absence-kind-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tutor-stitch .tutor-inline-actions > *,
+  .tutor-stitch .tutor-completion-action-row > * {
+    width: 100%;
+  }
+}
+
+/* Homework Resubmission Attempt Badges & Notes */
+.tutor-stitch .tutor-submission-item--resubmission {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.tutor-stitch .tutor-submission-item__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tutor-stitch .tutor-submission-attempt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tutor-stitch .tutor-submission-attempt-badge.is-resubmission {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.tutor-stitch .tutor-submission-learner-note {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-left: 3px solid #38bdf8;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-submission-item--resubmission {
+  background: #0f2238;
+  border-color: #0284c7;
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-submission-attempt-badge {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-submission-attempt-badge.is-resubmission {
+  background: #075985;
+  color: #e0f2fe;
+}
+
+:root[data-theme='dark'] .tutor-stitch .tutor-submission-learner-note {
+  background: #111827;
+  color: #e2e8f0;
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   LogOut,
   ShieldCheck,
@@ -115,6 +115,12 @@ export default function UserAppealsPage() {
   const { user, logout } = useDemoAuth();
   const domain = useDemoDomain();
   const apiMode = isApiMode();
+  const [searchParams] = useSearchParams();
+  const paramSource = (searchParams.get('source') || '').trim();
+  const paramTargetType = (searchParams.get('targetType') || '').trim();
+  const paramTargetId = (searchParams.get('targetId') || '').trim();
+  const paramTitle = (searchParams.get('title') || '').trim();
+  const paramReason = (searchParams.get('reason') || '').trim();
   const [feedback, setFeedback] = useState('');
   const [responseId, setResponseId] = useState(null);
   const [filterTab, setFilterTab] = useState('all');
@@ -193,6 +199,13 @@ export default function UserAppealsPage() {
   }, [apiMode, user?.id, user?.role]);
 
   const attendanceTargets = apiState.attendanceTargets;
+  useEffect(() => {
+    if (paramTargetType !== 'lesson' || !paramTargetId || !attendanceTargets.length) return;
+    if (attendanceTargets.some((item) => item.lessonId === paramTargetId)) {
+      setSelectedLessonId((prev) => prev || paramTargetId);
+      setAppealKindTab('attendance');
+    }
+  }, [paramTargetType, paramTargetId, attendanceTargets]);
   const selectedAttendanceTarget = useMemo(
     () => attendanceTargets.find((item) => item.lessonId === selectedLessonId) || attendanceTargets[0] || null,
     [attendanceTargets, selectedLessonId]
@@ -399,15 +412,57 @@ export default function UserAppealsPage() {
                   <AppealForm
                     issues={issues}
                     allowFiles={!apiMode}
+                    initialReason={paramReason}
+                    initialTargetId={paramTargetId}
+                    initialTargetTitle={paramTitle}
+                    initialTargetType={paramTargetType}
+                    initialSource={paramSource}
                     onSubmit={async (values) => {
+                      const targetType = values.targetType || paramTargetType || undefined;
+                      const targetId = values.targetId || paramTargetId || undefined;
+                      const targetTitle = values.targetTitle || paramTitle || undefined;
+                      const source = values.source || paramSource || undefined;
                       if (!apiMode) {
-                        const result = domain.createAppeal(values);
+                        if (
+                          !values.issueId &&
+                          targetType === 'class_post' &&
+                          targetId &&
+                          typeof domain.reportSuspiciousClass === 'function'
+                        ) {
+                          const reportResult = domain.reportSuspiciousClass({
+                            classPostId: targetId,
+                            reason: values.content,
+                          });
+                          if (reportResult?.error) return { error: reportResult.error };
+                          setFeedback(`Đã gửi báo cáo tin lớp ${targetId} (${reportResult.issueId}) đến Admin.`);
+                          return {};
+                        }
+                        const result = domain.createAppeal({
+                          ...values,
+                          ...(targetType ? { targetType } : {}),
+                          ...(targetId ? { targetId } : {}),
+                          ...(targetTitle ? { targetTitle } : {}),
+                          ...(source ? { source } : {}),
+                        });
                         if (result.id) setFeedback(`Đã gửi kháng cáo ${result.id}.`);
                         return result;
                       }
-                      const opKey = JSON.stringify([values.issueId, values.reason, values.content]);
+                      const opKey = JSON.stringify([
+                        values.issueId,
+                        targetType || '',
+                        targetId || '',
+                        values.reason,
+                        values.content,
+                      ]);
                       const operationId = resolveOpId(issueOpRef, opKey);
-                      const result = await createAppealApi({ ...values, operationId });
+                      const result = await createAppealApi({
+                        ...values,
+                        ...(targetType ? { targetType } : {}),
+                        ...(targetId ? { targetId } : {}),
+                        ...(targetTitle ? { targetTitle } : {}),
+                        ...(source ? { source } : {}),
+                        operationId,
+                      });
                       resetOpOnSettled(issueOpRef, result);
                       if (!result.ok) return { error: result.error };
                       setFeedback(`Đã gửi kháng cáo ${result.data.id}.`);

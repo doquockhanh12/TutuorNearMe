@@ -1,133 +1,160 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  BadgePill,
-  EmptyStateBox,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import { AppIcon } from '../../components/ui/AppIcon';
+import { CoralBadge, CoralButton, CoralEmptyState } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LucianCategoryBar } from '../../components/lucian/LucianCategoryBar';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import { useMobileDomain } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-function formatNotifDate(iso) {
-  if (!iso) return '';
-  try {
-    return new Date(iso).toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return '';
-  }
-}
-
-export default function NotificationsScreen({ onBack, onNavigate }) {
+/**
+ * M06 — Notifications Inbox (Strictly scoped to current user.id, synced with Web SSOT).
+ */
+export default function NotificationsScreen({ goBack, navigate }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    notifications = [],
-    markNotificationAsRead,
-    markAllNotificationsAsRead,
-  } = useMobileDomain();
+  const { notifications = [], markNotificationAsRead, markAllNotificationsAsRead } = useMobileDomain();
+  const [filter, setFilter] = useState('all');
 
-  const list = [...notifications]
-    .filter((n) => n.recipientId === user?.id)
-    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-  const unreadCount = list.filter((n) => !n.isRead).length;
+  const userNotifs = useMemo(
+    () =>
+      (notifications || [])
+        .filter((n) => n.recipientId === user?.id)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))),
+    [notifications, user?.id],
+  );
 
-  const handleOpenNotif = (item) => {
-    markNotificationAsRead(item.id);
-    if (item.link?.includes('/learner/my-classes')) {
-      onNavigate('LearnerMyClasses');
-    } else if (item.link?.includes('/tutor/find-students')) {
-      onNavigate('TutorFindStudents');
-    } else if (item.link?.includes('/tutor/requests')) {
-      onNavigate('TutorRequests');
-    } else if (item.link?.includes('/tutor/classes')) {
-      onNavigate('TutorClasses');
-    } else {
-      onBack();
+  const visible = useMemo(
+    () => (filter === 'unread' ? userNotifs.filter((n) => !n.isRead) : userNotifs),
+    [userNotifs, filter],
+  );
+
+  const unreadCount = userNotifs.filter((n) => !n.isRead).length;
+
+  const handleOpen = (item) => {
+    markNotificationAsRead?.(item.id);
+    const route = String(item.route || item.targetRoute || '').toLowerCase();
+    const isTutor = user?.role === 'tutor';
+    if (route.includes('wallet') || route.includes('income')) {
+      navigate?.(isTutor ? 'TutorWallet' : 'LearnerWallet');
+      return;
+    }
+    if (route.includes('appeal')) {
+      navigate?.('UserAppeals');
+      return;
+    }
+    if (route.includes('request')) {
+      navigate?.(isTutor ? 'TutorRequests' : 'LearnerRequests');
+      return;
+    }
+    if (item.lessonId || route.includes('class')) {
+      navigate?.(isTutor ? 'TutorClasses' : 'LearnerMyClasses');
     }
   };
 
   return (
-    <ScreenShell
-      header={<TopAppBar title="Thông báo" subtitle="Cập nhật mới" onBack={onBack} />}
+    <CoralScreen
+      header={
+        <CoralHeader
+          title="Thông báo"
+          subtitle={`${unreadCount} chưa đọc`}
+          onBack={goBack}
+          showThemeToggle
+        />
+      }
     >
-      {unreadCount > 0 ? (
-        <View style={styles.topActionRow}>
-          <BadgePill label={`${unreadCount} thông báo chưa đọc`} tone="accent" />
-          <AppButton
-            label="Đánh dấu đã đọc tất cả"
+      <View style={styles.topActions}>
+        <LucianCategoryBar
+          items={[
+            { key: 'all', label: `Tất cả (${userNotifs.length})` },
+            { key: 'unread', label: `Chưa đọc (${unreadCount})` },
+          ]}
+          activeKey={filter}
+          onSelect={setFilter}
+          style={{ flex: 1 }}
+        />
+        {unreadCount > 0 ? (
+          <CoralButton
+            label="Đọc tất cả"
             variant="ghost"
-            fullWidth={false}
-            onPress={() => markAllNotificationsAsRead(user?.id)}
+            size="sm"
+            onPress={() => markAllNotificationsAsRead?.(user?.id)}
           />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
 
-      {list.length === 0 ? (
-        <EmptyStateBox
-          icon="bell"
-          title="Chưa có thông báo mới"
-          description="Mọi cập nhật về đơn ứng tuyển, lịch học và giao dịch ví sẽ hiển thị tại đây."
+      {visible.length === 0 ? (
+        <CoralEmptyState
+          icon3d="empty_messages"
+          title="Không có thông báo mới"
+          message="Khi có lớp học, đề xuất gia sư hoặc biến động số dư, thông báo sẽ hiện tại đây."
         />
       ) : (
-        <View style={styles.list}>
-          {list.map((item) => (
-            <SurfaceCard
+        <View style={styles.listGap}>
+          {visible.map((item) => (
+            <CoralCard
               key={item.id}
-              accentRule={!item.isRead}
-              onPress={() => handleOpenNotif(item)}
+              variant={item.isRead ? 'default' : 'coralTint'}
+              onPress={() => handleOpen(item)}
             >
-              <View style={styles.rowHead}>
-                <AppIcon
-                  name={item.type === 'sos_alert' ? 'siren' : 'bell'}
-                  size={18}
-                  color={item.isRead ? colors.inkMuted : colors.accent}
+              <View style={styles.row}>
+                <CoralIcon3D
+                  name={item.isRead ? 'bell' : 'sparkle-star'}
+                  size={36}
+                  pedestal
+                  tone={item.isRead ? 'neutral' : 'coral'}
                 />
-                <Text style={[typography.cardTitle, { color: colors.inkPrimary, flex: 1, minWidth: 0 }]}>
-                  {item.title}
-                </Text>
-                {!item.isRead ? <View style={[styles.dot, { backgroundColor: colors.accent }]} /> : null}
+                <View style={styles.body}>
+                  <View style={styles.titleRow}>
+                    <Text
+                      numberOfLines={1}
+                      style={[typography.bodyMedium, { color: colors.inkPrimary, flex: 1, minWidth: 0 }]}
+                    >
+                      {item.title || 'Thông báo hệ thống'}
+                    </Text>
+                    {!item.isRead ? <CoralBadge tone="coral" label="Mới" /> : null}
+                  </View>
+                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                    {item.body || item.message}
+                  </Text>
+                  <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                    {String(item.createdAt || '').slice(0, 16).replace('T', ' ')}
+                  </Text>
+                </View>
               </View>
-              <Text style={[typography.body, { color: colors.inkSecondary }]}>{item.message}</Text>
-              <Text style={[typography.meta, { color: colors.inkMuted }]}>
-                {formatNotifDate(item.createdAt)}
-              </Text>
-            </SurfaceCard>
+            </CoralCard>
           ))}
         </View>
       )}
-    </ScreenShell>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  topActionRow: {
+  topActions: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.xs,
+  },
+  listGap: {
     gap: spacing.sm,
   },
-  list: {
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: spacing.md,
   },
-  rowHead: {
+  body: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    gap: spacing.xs,
   },
 });

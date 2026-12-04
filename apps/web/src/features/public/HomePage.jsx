@@ -14,14 +14,12 @@ import CinematicScene from '../../review/CinematicScene.jsx';
 import { PublicDialog, PublicFooter, PublicHeader, SectionHead } from './PublicChrome.jsx';
 import LandingPortalGate from './portal/LandingPortalGate.jsx';
 import RoleSelectModal from './RoleSelectModal.jsx';
-import { canonicalPublicContent } from '../../data/canonicalDemoData.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { defaultDestination } from '../auth/authUtils.js';
 
 export default function HomePage() {
   const { user } = useDemoAuth();
   const { hash } = useLocation();
-  const { photo } = canonicalPublicContent;
 
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [dialog, setDialog] = useState(null);
@@ -145,13 +143,14 @@ export default function HomePage() {
                 <span className="public-portal-card__badge">DÀNH CHO NGƯỜI HỌC &amp; PHỤ HUYNH</span>
                 <h3>Bạn đang tìm gia sư chất lượng cao?</h3>
                 <p className="public-portal-card__desc">
-                  Tiếp cận mạng lưới sinh viên và gia sư giỏi, so sánh hồ sơ minh bạch trước khi kết nối
-                  và nhận ưu đãi cho buổi học đầu tiên.
+                  Tiếp cận mạng lưới sinh viên và gia sư đã xác minh hồ sơ, học phí cố định minh bạch theo từng buổi, không phí ẩn.
                 </p>
                 <img
                   className="public-portal-card__image"
-                  src={photo.learnerHero}
+                  src="/images/home-learner-hero.svg"
                   alt="Người học tìm kiếm gia sư"
+                  width={800}
+                  height={500}
                   loading="lazy"
                   onError={(e) => { e.currentTarget.hidden = true; }}
                 />
@@ -186,8 +185,10 @@ export default function HomePage() {
                 </p>
                 <img
                   className="public-portal-card__image"
-                  src={photo.tutorHero}
+                  src="/images/home-tutor-hero.svg"
                   alt="Gia sư nhận lớp dạy kèm"
+                  width={800}
+                  height={500}
                   loading="lazy"
                   onError={(e) => { e.currentTarget.hidden = true; }}
                 />
@@ -278,7 +279,7 @@ export default function HomePage() {
             <SectionHead
               kicker="QUYỀN LỢI THÀNH VIÊN"
               title="Khởi đầu dễ dàng. Đặc quyền trọn vẹn khi có tài khoản."
-              text="Quy trình 3 bước tinh gọn giúp bạn tiếp cận dịch vụ dạy & học ngay lập tức cùng những ưu đãi độc quyền dành cho thành viên."
+              text="Quy trình 3 bước tinh gọn giúp bạn tiếp cận dịch vụ dạy & học ngay lập tức cùng đầy đủ quyền lợi dành cho thành viên."
             />
 
             <div className="public-benefits__grid">
@@ -311,7 +312,7 @@ export default function HomePage() {
                   <div>
                     <h4>Bắt đầu buổi học an tâm</h4>
                     <p>
-                      Thống nhất lịch học, trao đổi trực tiếp và được bảo đảm an toàn thù lao xuyên suốt
+                      Thống nhất lịch học và theo dõi trạng thái học phí xuyên suốt
                       toàn bộ quá trình học tập.
                     </p>
                   </div>
@@ -323,15 +324,15 @@ export default function HomePage() {
                 <span className="public-kicker" style={{ color: 'var(--nl-gold, #ffde59)' }}>
                   ĐẶC QUYỀN THÀNH VIÊN
                 </span>
-                <h3>Tạo tài khoản hôm nay, nhận trọn ưu đãi</h3>
+                <h3>Tạo tài khoản hôm nay, mở khóa đầy đủ tiện ích</h3>
                 <p>
-                  Trải nghiệm đầy đủ tính năng tương tác chuyên sâu mà khách vãng lai không có được:
+                  Trải nghiệm đầy đủ tính năng tương tác chuyên sâu dành cho thành viên:
                 </p>
 
                 <ul className="public-benefits__list">
                   <li>
                     <Sparkles size={18} aria-hidden="true" />
-                    <span>Ưu đãi giảm 20% học phí buổi học đầu tiên</span>
+                    <span>Học phí cố định minh bạch theo từng buổi, không phí ẩn</span>
                   </li>
                   <li>
                     <Sparkles size={18} aria-hidden="true" />
@@ -339,7 +340,7 @@ export default function HomePage() {
                   </li>
                   <li>
                     <Sparkles size={18} aria-hidden="true" />
-                    <span>Nhắn tin trao đổi bảo mật trước khi chốt lịch</span>
+                    <span>Theo dõi yêu cầu học và lịch học đã chốt</span>
                   </li>
                   <li>
                     <Sparkles size={18} aria-hidden="true" />
@@ -370,8 +371,10 @@ export default function HomePage() {
           <div className="public-wrap public-consult__grid">
             <div className="public-consult__photo public-consult__photo--fallback">
               <img
-                src={photo.consult}
+                src="/images/home-consult-hero.svg"
                 alt="Đội ngũ cố vấn trao đổi định hướng"
+                width={800}
+                height={500}
                 loading="lazy"
                 onError={(e) => { e.currentTarget.hidden = true; }}
               />

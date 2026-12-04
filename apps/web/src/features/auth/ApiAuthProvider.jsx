@@ -4,6 +4,20 @@ import { snapshotCurrent } from '../../api/session-context.js';
 import { authErrorMessage } from './authErrors.js';
 import { identityPayload, providerRedirectUrl } from './authV5.js';
 
+const ONBOARDING_CONSENT_STORAGE_KEY = 'tnm.onboarding.consents.v1';
+
+function persistOnboardingConsents(key, consents) {
+  if (!key || !consents) return;
+  try {
+    const raw = sessionStorage.getItem(ONBOARDING_CONSENT_STORAGE_KEY);
+    const existing = raw ? JSON.parse(raw) : {};
+    existing[key] = consents;
+    sessionStorage.setItem(ONBOARDING_CONSENT_STORAGE_KEY, JSON.stringify(existing));
+  } catch {
+    // Storage may be unavailable in restricted contexts
+  }
+}
+
 export default function ApiAuthProvider({ context: Context, children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -182,6 +196,133 @@ export default function ApiAuthProvider({ context: Context, children }) {
     return result.ok ? loadUser() : result;
   };
 
+  const submitConsents = useCallback(async (flowId, consents, accountId = null) => {
+    if (!consents?.termsAcceptance || !consents?.commitmentAcceptance) {
+      return { ok: false, error: 'Cần xác nhận đủ Điều khoản sử dụng và Bản cam kết.' };
+    }
+    persistOnboardingConsents(accountId || flowId, consents);
+    return { ok: true, data: consents };
+  }, []);
+
+  const startIdentityVerification = useCallback(async (restart = false) => {
+    const result = await apiClient('/api/identity/verification/start', {
+      method: 'POST',
+      body: { operationId: crypto.randomUUID(), ...(restart ? { restart: true } : {}) },
+    });
+    if (result.ok && result.data?.authorizationUrl) {
+      try {
+        window.location.assign(providerRedirectUrl(result.data.authorizationUrl));
+        return { ...result, redirecting: true };
+      } catch {
+        return { ok: false, status: 502, code: 'AUTH_PROVIDER_RESPONSE_INVALID' };
+      }
+    }
+    return result;
+  }, []);
+
+  const completeSignup = useCallback(async (flowId, role, metadata) => {
+    setError('');
+    setLoading(true);
+    let result;
+    try {
+      if (pendingUser.current) await pendingUser.current.promise;
+      const res = await apiClient('/api/auth/signup/complete', {
+        method: 'POST',
+        body: {
+          flowId,
+          ...(role ? { role } : {}),
+        },
+      });
+      if (!res.ok) return res;
+      if (res.data?.authorizationUrl) {
+        try {
+          window.location.assign(providerRedirectUrl(res.data.authorizationUrl));
+          return { ...res, redirecting: true };
+        } catch {
+          return { ok: false, status: 502, code: 'AUTH_PROVIDER_RESPONSE_INVALID' };
+        }
+      }
+
+      const isCompleted = Boolean(
+        res.data?.user ||
+          res.data?.state === 'authenticated' ||
+          res.data?.completed === true ||
+          res.data?.nextStep === 'completed',
+      );
+
+      let loadedUser = null;
+      if (isCompleted) {
+        setAccounts([]);
+        setPendingFlow(null);
+        const loaded = await loadUser().catch(() => null);
+        if (loaded?.ok && loaded.user) {
+          loadedUser = loaded.user;
+        }
+      } else if (res.data?.flowId) {
+        setPendingFlow(res.data);
+      }
+
+      result = isCompleted
+        ? {
+            ok: true,
+            completed: true,
+            user: loadedUser || res.data?.user || { role: res.data?.role || role || 'learner' },
+            data: res.data,
+          }
+        : res;
+
+      if (!metadata) return result;
+
+      if (metadata.legalConsents) {
+        await submitConsents(flowId, metadata.legalConsents, result.user?.id || null);
+      }
+
+      if (result.user?.role === 'learner' && metadata.learnerVariant) {
+        const accountType = metadata.learnerVariant === 'guardian' ? 'parent' : 'learner';
+        const patchRes = await apiClient('/api/learners/me/profile', {
+          method: 'PATCH',
+          body: { accountType },
+        }).catch(() => null);
+        if (patchRes?.ok) {
+          const refreshed = await loadUser().catch(() => null);
+          if (refreshed?.ok && refreshed.user) {
+            result = { ...result, user: refreshed.user };
+          }
+        }
+      } else if (result.user?.role === 'tutor' && metadata.occupationProfile) {
+        const tutorBody = {
+          ...(metadata.occupationProfile.workplaceDisplay
+            ? { university: metadata.occupationProfile.workplaceDisplay }
+            : {}),
+          ...(metadata.occupationProfile.specialty
+            ? { major: metadata.occupationProfile.specialty }
+            : {}),
+        };
+        if (Object.keys(tutorBody).length > 0) {
+          const patchRes = await apiClient('/api/tutors/me/profile', {
+            method: 'PATCH',
+            body: tutorBody,
+          }).catch(() => null);
+          if (patchRes?.ok) {
+            const refreshed = await loadUser().catch(() => null);
+            if (refreshed?.ok && refreshed.user) {
+              result = { ...result, user: refreshed.user };
+            }
+          }
+        }
+      }
+
+      if (metadata.startEkycAfterComplete && result.user) {
+        const ekycRes = await startIdentityVerification(false).catch(() => null);
+        if (ekycRes?.redirecting) return ekycRes;
+      }
+
+      return result;
+    } finally {
+      setLoading(false);
+    }
+  }, [loadUser, startIdentityVerification, submitConsents]);
+
   const value = useMemo(() => ({
     user,
     authenticated: Boolean(user),
@@ -208,7 +349,9 @@ export default function ApiAuthProvider({ context: Context, children }) {
     }),
     verifySignup: (flowId, proof) => authMutation('/api/auth/signup/verify', { flowId, ...proof }),
     attachPhone: (flowId, phone) => authMutation('/api/auth/signup/phone', { flowId, phone: identityPayload(phone).phone }),
-    completeSignup: (flowId, role) => authMutation('/api/auth/signup/complete', { flowId, ...(role ? { role } : {}) }),
+    completeSignup,
+    submitConsents,
+    startIdentityVerification,
     oauthCallback: (flowId, code) => authMutation('/api/auth/providers/callback', { flowId, code }),
     selectAccount: (flowId, accountId) => authMutation('/api/auth/account/select', { flowId, accountId, operationId: crypto.randomUUID() }),
     switchAccount: (accountId, password) => authMutation('/api/auth/account/switch', {
@@ -235,7 +378,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       return result;
     },
     loginForAppeal: () => ({ ok: false, error: 'Vui lòng dùng luồng xác thực kháng cáo được hỗ trợ.' }),
-  }), [user, loading, error, pendingFlow, accounts, loadUser]);
+  }), [user, loading, error, pendingFlow, accounts, loadUser, completeSignup, submitConsents, startIdentityVerification]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

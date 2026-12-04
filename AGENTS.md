@@ -24,3 +24,7 @@
 - UI copy is strictly end-user product copy: NEVER surface spec IDs (`API x.y`, `AUTH V5`), internal audit codes (`LC-AUD-*`), raw schema fields (`schoolId`, `qualifiedAt`), draft status notes (`INTERNAL_DRAFT_NOTICE`, `chờ duyệt production`), or noisy `Demo`/`Sandbox`/`TEST MONEY` wallpaper in visible UI. Keep traceability IDs in `data-*` attributes, comments, or tests only.
 - NEVER pre-render validation or compliance error alerts (`role="alert"`) on initial page load before the user actually triggers an invalid action; use subtle 1-line inline hints for disabled options.
 - Avoid duplicate cards/sections on the same screen or duplicating the full Legal Center articles inside subpages—link once to `/policies`. Keep regression guard `LGC-06` passing in `apps/web/tests/legal-compliance-ui.test.js`.
+
+## Domain Flow & Content Audit (2026-11-30)
+- Whenever auditing or editing multi-step learner/tutor flows (`Lớp của tôi` → `Chi tiết lớp` → `Thời khóa biểu`), load and follow `C:\Users\dquoc\.gemini\config\skills\domain-flow-audit\SKILL.md`.
+- Never stop at layout or CSS checks: open 100% of visible classes/sessions, verify `DF-01..DF-06` (no tutor/sessions on `open` posts, monotonic session dates/statuses, Demo ↔ API completion & rating parity, separate `Báo vắng` vs `Kháng cáo`, identical counts/badges across pages).

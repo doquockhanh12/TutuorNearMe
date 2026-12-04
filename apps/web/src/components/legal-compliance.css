@@ -611,6 +611,14 @@
   gap: 12px;
 }
 
+.lgc-commit-paper__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .lgc-commit-paper__header {
   text-align: center;
   border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.12));
@@ -629,10 +637,97 @@
   margin-top: 2px;
 }
 
+.lgc-commit-paper__date {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted, #64748b);
+}
+
 .lgc-commit-paper__header h3 {
-  margin: 10px 0 4px;
-  font-size: 15.5px;
+  margin: 10px 0 2px;
+  font-size: 16px;
   line-height: 1.4;
+}
+
+.lgc-commit-paper__subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.lgc-commit-paper__branch {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted, #475569);
+}
+
+.lgc-commit-paper__sign-block {
+  align-self: flex-end;
+  min-width: 220px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+
+.lgc-commit-paper__sign-block strong {
+  font-size: 13px;
+}
+
+.lgc-commit-paper__sign-block span {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted, #64748b);
+}
+
+.lgc-form03-header {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lgc-form03-header__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.lgc-form03-rule {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.lgc-form03-footnotes {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border, rgba(15, 23, 42, 0.2));
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted, #475569);
+}
+
+.lgc-form03-footnotes ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lgc-form03-footnotes__source {
+  margin: 8px 0 0;
+  font-weight: 600;
 }
 
 .lgc-commit-paper__fields {
@@ -882,6 +977,10 @@
   gap: 16px;
 }
 
+.lpp-card--full {
+  grid-column: 1 / -1;
+}
+
 .lpp-card {
   border-radius: 16px;
   padding: 18px 20px;
@@ -1010,7 +1109,8 @@
   color: var(--muted, #475569);
 }
 
-.lpp-law-grid {
+.lpp-law-grid,
+.lpp-doc-downloads {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
@@ -1133,6 +1233,10 @@
 [data-theme='dark'] .lgc-tree__empty,
 [data-theme='dark'] .lgc-modal__sub,
 [data-theme='dark'] .lgc-commit-paper__fields dt,
+[data-theme='dark'] .lgc-commit-paper__date,
+[data-theme='dark'] .lgc-commit-paper__branch,
+[data-theme='dark'] .lgc-commit-paper__sign-block span,
+[data-theme='dark'] .lgc-form03-footnotes,
 [data-theme='dark'] .lpp-kpi span {
   color: #cbd5e1;
 }
@@ -1181,6 +1285,7 @@
 [data-theme='dark'] .lgc-occ__input,
 [data-theme='dark'] .lgc-occ__select,
 [data-theme='dark'] .lgc-commit-paper__fields div,
+[data-theme='dark'] .lgc-form03-header,
 [data-theme='dark'] .lgc-btn--secondary {
   background: #0f172a;
   color: #f8fafc;
@@ -1239,7 +1344,8 @@
   }
   .lpp-section-grid,
   .lpp-policy-items,
-  .lpp-law-grid {
+  .lpp-law-grid,
+  .lpp-doc-downloads {
     grid-template-columns: 1fr;
   }
 }
@@ -1248,6 +1354,7 @@
   .lgc-occ__grid,
   .lgc-occ__row-2,
   .lgc-commit-paper__fields,
+  .lgc-form03-header,
   .lpp-rewards-summary {
     grid-template-columns: 1fr;
   }

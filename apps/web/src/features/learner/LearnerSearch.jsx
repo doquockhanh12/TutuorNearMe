@@ -78,6 +78,16 @@ export default function LearnerSearch() {
   const [maxPrice, setMaxPrice] = useState('all');
   const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [sortBy, setSortBy] = useState('recommended');
+  const [appliedDemoFilters, setAppliedDemoFilters] = useState(() => ({
+    query: '',
+    category: initialCategory,
+    selectedSubjects: [],
+    levels: [],
+    availability: [],
+    format: 'all',
+    maxPrice: 'all',
+    sortBy: 'recommended',
+  }));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useSavedTutors();
   const filterRef = useDialogFocus(() => setFiltersOpen(false), filtersOpen);
@@ -96,7 +106,19 @@ export default function LearnerSearch() {
   const submitSearch = (event) => {
     event.preventDefault();
     document.getElementById('ket-qua')?.focus();
-    if (!apiMode) return;
+    if (!apiMode) {
+      setAppliedDemoFilters({
+        query,
+        category,
+        selectedSubjects,
+        levels,
+        availability,
+        format,
+        maxPrice,
+        sortBy,
+      });
+      return;
+    }
     const nextQuery = tutorSearchQuery(
       { query, category, selectedSubjects, levels, format, maxPrice, sortBy, maxDistanceKm },
       { subjects, educationLevels }
@@ -116,7 +138,7 @@ export default function LearnerSearch() {
   const tutorMeta = listMeta.tutors || { page, hasMore: false };
   const results = useMemo(() => {
     if (apiMode) return tutors;
-    const q = query.trim().toLocaleLowerCase('vi-VN');
+    const q = appliedDemoFilters.query.trim().toLocaleLowerCase('vi-VN');
     return tutors
       .filter((tutor) => {
         const matchesQuery =
@@ -127,24 +149,31 @@ export default function LearnerSearch() {
           (tutor.intro || '').toLocaleLowerCase('vi-VN').includes(q);
 
         const matchesCategory = (() => {
-          if (!category || category === 'all') return true;
-          const catDef = CATEGORY_OPTIONS.find((c) => c.id === category);
+          if (!appliedDemoFilters.category || appliedDemoFilters.category === 'all') return true;
+          const catDef = CATEGORY_OPTIONS.find((c) => c.id === appliedDemoFilters.category);
           if (!catDef || !catDef.keywords.length) return true;
           const tutorSubs = (tutor.subjects || []).map((s) => s.toLocaleLowerCase('vi-VN'));
           return catDef.keywords.some((kw) => tutorSubs.some((sub) => sub.includes(kw)));
         })();
 
         const matchesSubjects =
-          !selectedSubjects.length || selectedSubjects.some((subject) => (tutor.subjects || []).includes(subject));
+          !appliedDemoFilters.selectedSubjects.length ||
+          appliedDemoFilters.selectedSubjects.some((subject) => (tutor.subjects || []).includes(subject));
 
-        const matchesLevels = !levels.length || levels.some((level) => (tutor.levels || []).includes(level));
+        const matchesLevels =
+          !appliedDemoFilters.levels.length ||
+          appliedDemoFilters.levels.some((level) => (tutor.levels || []).includes(level));
 
         const matchesAvailability =
-          !availability.length || availability.some((time) => (tutor.availability || []).includes(time));
+          !appliedDemoFilters.availability.length ||
+          appliedDemoFilters.availability.some((time) => (tutor.availability || []).includes(time));
 
-        const matchesFormat = format === 'all' || (tutor.formats || []).includes(format);
+        const matchesFormat = appliedDemoFilters.format === 'all' || (tutor.formats || []).includes(appliedDemoFilters.format);
 
-        const matchesPrice = maxPrice === 'all' || !maxPrice || tutor.price <= Number(maxPrice);
+        const matchesPrice =
+          appliedDemoFilters.maxPrice === 'all' ||
+          !appliedDemoFilters.maxPrice ||
+          tutor.price <= Number(appliedDemoFilters.maxPrice);
 
         return (
           matchesQuery &&
@@ -157,13 +186,13 @@ export default function LearnerSearch() {
         );
       })
       .sort((a, b) =>
-        sortBy === 'price'
+        appliedDemoFilters.sortBy === 'price'
           ? a.price - b.price
-          : sortBy === 'rating'
+          : appliedDemoFilters.sortBy === 'rating'
           ? (b.rating || 0) - (a.rating || 0)
           : Number(b.featured) - Number(a.featured)
       );
-  }, [apiMode, tutors, query, category, selectedSubjects, levels, availability, format, maxPrice, sortBy]);
+  }, [apiMode, tutors, appliedDemoFilters]);
 
   const clearFilters = () => {
     setQuery('');
@@ -174,6 +203,36 @@ export default function LearnerSearch() {
     setFormat('all');
     setMaxPrice('all');
     setMaxDistanceKm('');
+    setSortBy('recommended');
+    if (!apiMode) {
+      setAppliedDemoFilters({
+        query: '',
+        category: 'all',
+        selectedSubjects: [],
+        levels: [],
+        availability: [],
+        format: 'all',
+        maxPrice: 'all',
+        sortBy: 'recommended',
+      });
+      return;
+    }
+    const resetQuery = tutorSearchQuery(
+      {
+        query: '',
+        category: 'all',
+        selectedSubjects: [],
+        levels: [],
+        format: 'all',
+        maxPrice: 'all',
+        sortBy: 'recommended',
+        maxDistanceKm: '',
+      },
+      { subjects, educationLevels }
+    );
+    setPage(1);
+    setSubmittedQuery(resetQuery);
+    setListQuery('tutors', resetQuery);
   };
 
   const activeFilterCount =
@@ -191,15 +250,26 @@ export default function LearnerSearch() {
 
   const selectCategoryPill = (catId) => {
     setCategory(catId);
-    if (apiMode) {
-      const nextQuery = tutorSearchQuery(
-        { query, category: catId, selectedSubjects, levels, format, maxPrice, sortBy, maxDistanceKm },
-        { subjects, educationLevels }
-      );
-      setPage(1);
-      setSubmittedQuery(nextQuery);
-      setListQuery('tutors', nextQuery);
+    if (!apiMode) {
+      setAppliedDemoFilters({
+        query,
+        category: catId,
+        selectedSubjects,
+        levels,
+        availability,
+        format,
+        maxPrice,
+        sortBy,
+      });
+      return;
     }
+    const nextQuery = tutorSearchQuery(
+      { query, category: catId, selectedSubjects, levels, format, maxPrice, sortBy, maxDistanceKm },
+      { subjects, educationLevels }
+    );
+    setPage(1);
+    setSubmittedQuery(nextQuery);
+    setListQuery('tutors', nextQuery);
   };
 
   return (
@@ -223,8 +293,8 @@ export default function LearnerSearch() {
               <div className="stitch-hero-badge">
                 <TNMIcon name="certificate_verified" size={36} confirmed={true} animated decorative />
                 <div>
-                  <strong>100% Hồ sơ</strong>
-                  <span>Chứng chỉ đối chiếu</span>
+                  <strong>Hồ sơ minh bạch</strong>
+                  <span>Trạng thái xác minh hiển thị riêng theo từng gia sư</span>
                 </div>
               </div>
               <div className="stitch-hero-badge">

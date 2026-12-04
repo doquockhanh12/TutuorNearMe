@@ -1,442 +1,426 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import SosHoldButtonNative from '../../components/safety/SosHoldButtonNative';
-import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  BottomSheetModal,
-  EmptyStateBox,
-  FilterChip,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralEmptyState, CoralInput } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LucianBottomSheet } from '../../components/lucian/LucianBottomSheet';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import { timeLabel } from '../../shared/webSsotBridge';
-import { useMobileAuth } from '../../store/MobileAuthContext';
-import { formatVnd, useMobileDomain } from '../../store/MobileDomainContext';
+import { formatVnd, useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { radii, spacing, typography } from '../../theme/tokens';
 
-export default function TutorClassDetailScreen({
-  routeParams,
-  navigate,
-  goBack,
-}) {
+const STATUS_BADGE = {
+  confirmed: { tone: 'sky', label: 'Sắp dạy' },
+  upcoming: { tone: 'sky', label: 'Sắp dạy' },
+  ongoing: { tone: 'coral', label: 'Đang dạy' },
+  completed: { tone: 'lime', label: 'Đã hoàn thành' },
+  cancelled: { tone: 'danger', label: 'Đã hủy' },
+};
+
+/**
+ * M24 — Tutor Class Detail Screen.
+ * Supports Check-in (M34), Safety Trip (M35), saving Learning Record, adding Homework,
+ * grading submissions, completing lesson, reporting Learner No-Show, and cancelling.
+ */
+export default function TutorClassDetailScreen({ routeParams = {}, navigate, goBack }) {
   const { colors } = useAppTheme();
-  const { user } = useMobileAuth();
+  const [tutorProfile] = useTutorProfile();
   const {
     lessons = [],
-    tutorId,
-    completeLesson,
-    markLearnerNoShow,
+    twoWayReviews = [],
     saveLessonLearningRecord,
     addLessonHomework,
     gradeAssignmentHomework,
+    completeLesson,
+    markLearnerNoShow,
+    cancelLessonWithPenalty,
     reviewLearner,
-    triggerSOS,
   } = useMobileDomain();
 
-  const initialLesson = useMemo(() => {
-    if (routeParams?.lessonId) {
-      const exact = lessons.find((l) => l.id === routeParams.lessonId);
-      if (exact) return exact;
-    }
-    if (routeParams?.courseId) {
-      return lessons.find((l) => l.courseId === routeParams.courseId);
-    }
-    return lessons.find((l) => l.tutorId === tutorId) || null;
-  }, [routeParams, lessons, tutorId]);
-
-  const [selectedLessonId, setSelectedLessonId] = useState(initialLesson?.id || null);
-  const activeLesson = useMemo(
-    () => lessons.find((l) => l.id === selectedLessonId) || initialLesson,
-    [lessons, selectedLessonId, initialLesson],
+  const lesson = useMemo(
+    () => (lessons || []).find((l) => l.id === routeParams?.lessonId && l.tutorId === tutorProfile?.id) || null,
+    [lessons, routeParams?.lessonId, tutorProfile?.id],
   );
 
-  const courseLessons = useMemo(() => {
-    if (!activeLesson?.courseId) return activeLesson ? [activeLesson] : [];
-    return lessons
-      .filter((l) => l.courseId === activeLesson.courseId)
-      .sort(
-        (a, b) =>
-          String(a.date || '').localeCompare(String(b.date || '')) ||
-          (a.start || 0) - (b.start || 0) ||
-          String(a.id || '').localeCompare(String(b.id || '')),
-      );
-  }, [lessons, activeLesson]);
+  const [topic, setTopic] = useState(lesson?.learningRecord?.topic ?? lesson?.topic ?? '');
+  const [progress, setProgress] = useState(lesson?.learningRecord?.progress ?? lesson?.progress ?? '');
+  const [notes, setNotes] = useState(lesson?.learningRecord?.notes ?? lesson?.notes ?? '');
+  const [notice, setNotice] = useState(null);
 
-  const [progressNote, setProgressNote] = useState(activeLesson?.learningRecord?.progress || '');
+  const [hwOpen, setHwOpen] = useState(false);
   const [hwTitle, setHwTitle] = useState('');
   const [hwDesc, setHwDesc] = useState('');
-  const [hwDueDate, setHwDueDate] = useState('2026-11-28');
-  const [hwModalOpen, setHwModalOpen] = useState(false);
 
   const [reviewOpen, setReviewOpen] = useState(false);
   const [rating, setRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
+  const [reviewNote, setReviewNote] = useState('');
+  const [confirmOp, setConfirmOp] = useState(null);
 
-  const [sosTriggered, setSosTriggered] = useState(false);
-  const [banner, setBanner] = useState('');
-  const [error, setError] = useState('');
-
-  if (!activeLesson) {
+  if (!lesson) {
     return (
-      <ScreenShell header={<TopAppBar title="Chi tiết buổi dạy" onBack={goBack} />}>
-        <EmptyStateBox
-          icon="alert-circle"
+      <CoralScreen header={<CoralHeader title="Chi tiết lớp dạy" onBack={goBack} showThemeToggle />}>
+        <CoralEmptyState
+          icon3d="empty_classes"
           title="Không tìm thấy buổi dạy"
-          action={<AppButton label="Quay lại" onPress={goBack} />}
+          message="Buổi dạy không tồn tại hoặc không thuộc lịch dạy của bạn."
+          actionLabel="Quay lại"
+          onAction={goBack}
         />
-      </ScreenShell>
+      </CoralScreen>
     );
   }
 
-  // Strictly safeLessonIndex everywhere (fixes Web runtime error)
-  const rawIdx = courseLessons.findIndex((l) => l.id === activeLesson.id);
-  const safeLessonIndex = rawIdx >= 0 ? rawIdx + 1 : 1;
-  const totalSessions = courseLessons.length || activeLesson.totalSessions || 1;
-
-  const isCompleted = activeLesson.status === 'completed';
-  const isClosed = ['completed', 'cancelled', 'no_show'].includes(activeLesson.status);
-  const canComplete = ['confirmed', 'upcoming', 'checked_in', 'trial'].includes(activeLesson.status);
-  const netEstimated = Math.round(Number(activeLesson.sessionFee || 0) * 0.9);
+  const meta = STATUS_BADGE[lesson.status] || { tone: 'neutral', label: lesson.status };
+  const canTeach = ['confirmed', 'upcoming', 'ongoing'].includes(lesson.status);
+  const canCancelLesson = ['confirmed', 'upcoming', 'pending'].includes(lesson.status);
+  const isCompleted = lesson.status === 'completed';
+  const alreadyReviewedLearner = (twoWayReviews || []).some(
+    (r) => r.lessonId === lesson.id && r.reviewerRole === 'tutor',
+  );
 
   const handleSaveNotes = () => {
-    setError('');
-    const res = saveLessonLearningRecord(activeLesson.id, {
-      progress: progressNote.trim() || 'Đã hoàn thành giáo án trọng tâm của buổi học.',
-      topic: activeLesson.topic || activeLesson.subject,
-    });
-    if (res?.error) setError(res.error);
-    else setBanner(`Đã lưu nhật ký giảng dạy Buổi ${safeLessonIndex}/${totalSessions}.`);
-  };
-
-  const handleCompleteLesson = () => {
-    setError('');
-    completeLesson(activeLesson.id);
-    setBanner(
-      `Đã hoàn thành Buổi ${safeLessonIndex}/${totalSessions}. Doanh thu ròng 90% (${formatVnd(netEstimated)}) đã được cập nhật và giải ngân theo trạng thái ký quỹ.`,
-    );
-  };
-
-  const handleMarkNoShow = () => {
-    setError('');
-    const res = markLearnerNoShow(activeLesson.id, {
-      note: 'Gia sư đã đến điểm hẹn đúng giờ và chờ đủ 15 phút.',
-      confirmed: true,
-    });
-    if (res?.error) setError(res.error);
-    else setBanner('Đã ghi nhận học viên vắng mặt và áp dụng chính sách bảo vệ thù lao.');
-  };
-
-  const handleCreateHomework = () => {
-    setError('');
-    if (!hwTitle.trim()) {
-      setError('Vui lòng nhập tiêu đề bài tập.');
-      return;
-    }
-    const res = addLessonHomework(activeLesson.id, {
-      title: hwTitle.trim(),
-      description: hwDesc.trim() || 'Làm đầy đủ các câu tự luận và nộp trước buổi học kế tiếp.',
-      dueDate: hwDueDate,
+    setNotice(null);
+    const res = saveLessonLearningRecord?.(lesson.id, {
+      topic: topic.trim() || lesson.topic,
+      progress: progress.trim(),
+      notes: notes.trim(),
     });
     if (res?.error) {
-      setError(res.error);
+      setNotice({ tone: 'danger', msg: res.error });
       return;
     }
-    setHwModalOpen(false);
-    setHwTitle('');
-    setHwDesc('');
-    setBanner(`Đã giao bài tập cho Buổi ${safeLessonIndex}.`);
+    setNotice({ tone: 'success', msg: 'Đã lưu nhật ký tiến độ buổi học.' });
   };
 
-  const handleGradeFirstSubmission = (hw) => {
-    const sub = hw.submissions?.[0];
-    if (!sub) return;
-    const res = gradeAssignmentHomework(activeLesson.id, hw.id, sub.id, {
-      score: 9,
-      feedback: 'Trình bày sạch sẽ, đúng phương pháp.',
+  const handleAddHomework = () => {
+    if (!hwTitle.trim()) {
+      setNotice({ tone: 'danger', msg: 'Vui lòng nhập tiêu đề bài tập.' });
+      return;
+    }
+    const res = addLessonHomework?.(lesson.id, {
+      title: hwTitle.trim(),
+      description: hwDesc.trim() || 'Hoàn thành trước buổi học kế tiếp.',
     });
-    if (res?.error) setError(res.error);
-    else setBanner('Đã chấm điểm 9/10 cho bài nộp của học viên.');
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setHwOpen(false);
+    setHwTitle('');
+    setHwDesc('');
+    setNotice({ tone: 'success', msg: 'Đã giao bài tập về nhà cho học viên.' });
+  };
+
+  const handleGrade = (hwId, subId) => {
+    const res = gradeAssignmentHomework?.(lesson.id, hwId, subId, {
+      score: '9/10',
+      feedback: 'Nắm vững kiến thức, trình bày rõ ràng.',
+    });
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setNotice({ tone: 'success', msg: 'Đã chấm điểm và gửi nhận xét cho học viên.' });
+  };
+
+  const handleComplete = () => {
+    const res = completeLesson?.(lesson.id);
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setNotice({ tone: 'success', msg: 'Đã xác nhận hoàn thành buổi dạy và ghi nhận thu nhập ròng.' });
+  };
+
+  const handleNoShow = () => {
+    const res = markLearnerNoShow?.(lesson.id, {
+      confirmed: true,
+      reason: 'Đã chờ quá 15 phút từ giờ hẹn và liên hệ học viên không phản hồi.',
+    });
+    if (typeof res === 'string' && res.trim()) {
+      setNotice({ tone: 'danger', msg: res });
+      return;
+    }
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setNotice({ tone: 'warning', msg: 'Đã ghi nhận học viên vắng mặt không báo trước.' });
+  };
+
+  const handleCancel = () => {
+    const res = cancelLessonWithPenalty?.(lesson.id, 'tutor', 24, 'Việc đột xuất không thể dạy');
+    if (typeof res === 'string' && res.trim()) {
+      setNotice({ tone: 'danger', msg: res });
+      return;
+    }
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setNotice({ tone: 'info', msg: 'Đã hủy buổi dạy và hoàn ký quỹ theo quy định.' });
   };
 
   const handleReviewLearner = () => {
-    reviewLearner({
-      lessonId: activeLesson.id,
-      tutorId,
-      learnerId: activeLesson.learnerId,
-      rating,
-      comment: reviewComment.trim() || 'Học viên tiếp thu nhanh và làm bài tập đầy đủ.',
+    reviewLearner?.({
+      lessonId: lesson.id,
+      learnerId: lesson.learnerId,
+      tutorId: lesson.tutorId,
+      studentAttitudeRating: rating,
+      punctualityRating: rating,
+      comment: reviewNote.trim() || 'Học viên hợp tác tốt và chuẩn bị bài đầy đủ.',
     });
     setReviewOpen(false);
-    setReviewComment('');
-    setBanner('Đã gửi đánh giá 2 chiều cho học viên.');
+    setNotice({ tone: 'success', msg: 'Đã gửi đánh giá tinh thần học tập của học viên.' });
   };
 
-  const handleTriggerSos = () => {
-    setSosTriggered(true);
-    triggerSOS({
-      lessonId: activeLesson.id,
-      actorId: user?.id,
-      actorRole: 'tutor',
-      note: `SOS khẩn cấp từ gia sư tại ${activeLesson.place || 'buổi dạy'}`,
-    });
-    setBanner('Cảnh báo SOS đã được ghi nhận và phát tới hệ thống an toàn.');
-  };
+  const homeworkList = lesson.homeworkList || [];
 
   return (
-    <ScreenShell
+    <CoralScreen
       keyboardAware
       header={
-        <TopAppBar
-          title={`Buổi ${safeLessonIndex}/${totalSessions}`}
-          subtitle={`${activeLesson.subject} · ${activeLesson.learner}`}
+        <CoralHeader
+          title="Chi tiết buổi dạy"
+          subtitle={lesson.subject || '1 kèm 1'}
           onBack={goBack}
+          showThemeToggle
+          rightSlot={
+            canTeach ? (
+              <CoralButton
+                label="An toàn"
+                variant="danger"
+                icon="siren"
+                onPress={() => navigate?.('SafetyTrip', { lessonId: lesson.id })}
+              />
+            ) : null
+          }
         />
       }
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      {error ? (
-        <SurfaceCard>
-          <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
+      <CoralCard variant="sunTint" style={{ gap: spacing.sm }}>
+        <View style={styles.heroRow}>
+          <CoralIcon3D name={subjectToCoralIconName(lesson.subject)} size={48} pedestal tone="coral" />
+          <View style={styles.heroCol}>
+            <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
+              {lesson.title || lesson.subject}
+            </Text>
+            <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+              Học viên: {lesson.learner || lesson.learnerName || 'Học viên'}
+            </Text>
+          </View>
+          <CoralBadge tone={meta.tone} label={meta.label} />
+        </View>
+
+        <View style={styles.metaGrid}>
+          <CoralBadge tone="sky" icon="calendar-days" label={`${lesson.date || ''} · ${timeLabel(lesson.start)}–${timeLabel(lesson.end)}`} />
+          <CoralBadge tone="neutral" icon="map-pin" label={lesson.area || lesson.format || 'Tại nhà'} />
+          <CoralBadge
+            tone="lime"
+            icon="wallet"
+            label={
+              Number(lesson.sessionFee ?? lesson.feePerSessionMinor ?? 0) > 0
+                ? formatVnd(lesson.sessionFee ?? lesson.feePerSessionMinor)
+                : 'Theo gói 4 tuần'
+            }
+          />
+        </View>
+      </CoralCard>
+
+      {canTeach ? (
+        <CoralButton
+          label={lesson.checkInStatus ? 'Đã check-in điểm danh' : 'Check-in buổi dạy (Ảnh & vị trí)'}
+          variant={lesson.checkInStatus ? 'outline' : 'sun'}
+          icon="camera"
+          onPress={() => navigate?.('MobileAttendanceCapture', { lessonId: lesson.id })}
+        />
+      ) : null}
+
+      {/* Learning Record */}
+      <CoralSectionHeader title="Nhật ký bài giảng" />
+      <CoralCard style={{ gap: spacing.md }}>
+        <CoralInput
+          label="Chủ đề giảng dạy"
+          value={topic}
+          onChangeText={setTopic}
+          placeholder="Trọng tâm kiến thức..."
+          multiline
+        />
+        <CoralInput label="Tiến độ tiếp thu" value={progress} onChangeText={setProgress} placeholder="Mức độ hoàn thành mục tiêu..." multiline />
+        <CoralInput label="Ghi chú riêng cho phụ huynh / học viên" value={notes} onChangeText={setNotes} multiline />
+        <CoralButton label="Lưu nhật ký buổi học" variant="secondary" icon="check-circle" onPress={handleSaveNotes} />
+      </CoralCard>
+
+      {/* Homework */}
+      <CoralSectionHeader
+        title={`Bài tập về nhà (${homeworkList.length})`}
+        actionLabel="+ Giao bài"
+        onAction={() => setHwOpen(true)}
+      />
+      {homeworkList.length === 0 ? (
+        <CoralCard variant="subtle">
+          <Text style={[typography.caption, { color: colors.inkMuted }]}>
+            Chưa giao bài tập cho buổi này. Nhấn "+ Giao bài" để tạo nhanh.
           </Text>
-        </SurfaceCard>
-      ) : null}
-
-      {courseLessons.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sessionTabs}>
-          {courseLessons.map((item, idx) => {
-            const active = item.id === activeLesson.id;
+        </CoralCard>
+      ) : (
+        <View style={styles.listGap}>
+          {homeworkList.map((hw) => {
+            const subs = hw.submissions || [];
             return (
-              <Pressable
-                key={item.id}
-                onPress={() => {
-                  setSelectedLessonId(item.id);
-                  setProgressNote(item.learningRecord?.progress || '');
-                }}
-                style={[
-                  styles.sessionPill,
-                  {
-                    backgroundColor: active ? colors.accent : colors.surface,
-                    borderColor: active ? colors.accent : colors.hairlineStrong,
-                  },
-                ]}
-              >
-                <Text style={[typography.meta, { color: active ? colors.onAccent : colors.inkPrimary, fontWeight: '600' }]}>
-                  Buổi {idx + 1}
-                </Text>
-              </Pressable>
+              <CoralCard key={hw.id} style={{ gap: spacing.xs }}>
+                <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>{hw.title}</Text>
+                <Text style={[typography.caption, { color: colors.inkSecondary }]}>{hw.description}</Text>
+                {subs.length > 0 ? (
+                  subs.map((sub, sIdx) => (
+                    <View key={sub.id || sIdx} style={styles.subRow}>
+                      <CoralBadge tone="lime" label={`Đã nộp (${sub.score || 'Chờ chấm'})`} />
+                      {!sub.score ? (
+                        <CoralButton
+                          label="Chấm 9/10"
+                          variant="secondary"
+                          onPress={() => handleGrade(hw.id, sub.id || sIdx)}
+                        />
+                      ) : null}
+                    </View>
+                  ))
+                ) : null}
+              </CoralCard>
             );
           })}
-        </ScrollView>
-      ) : null}
-
-      {/* Overview & Fee Payout Info */}
-      <SurfaceCard accentRule>
-        <View style={styles.rowBetween}>
-          <BadgePill
-            label={
-              isCompleted
-                ? 'Đã hoàn thành & Giải ngân'
-                : activeLesson.status === 'checked_in'
-                  ? 'Đã check-in Camera + GPS'
-                  : 'Chờ giảng dạy'
-            }
-            tone={isCompleted ? 'success' : activeLesson.status === 'checked_in' ? 'warning' : 'accent'}
-          />
-          <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-            {formatVnd(activeLesson.sessionFee)}
-          </Text>
         </View>
-        <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-          {activeLesson.title || activeLesson.subject}
-        </Text>
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-          Thực nhận (90% sau 10% phí sàn): {formatVnd(netEstimated)} · {activeLesson.date} ({timeLabel(activeLesson.start)}–{timeLabel(activeLesson.end)})
-        </Text>
-        <Text style={[typography.caption, { color: colors.inkMuted }]}>
-          Địa điểm: {activeLesson.place || activeLesson.format}
-        </Text>
-      </SurfaceCard>
+      )}
 
-      {/* Check-in & Lesson Completion Actions */}
-      <SurfaceCard>
-        <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Điều phối buổi dạy</Text>
-        <View style={styles.stackGap}>
-          {canComplete ? (
-            <>
-              <AppButton
-                label="Check-in Camera & GPS"
-                variant="secondary"
-                icon="camera"
-                onPress={() => navigate('MobileAttendanceCapture', { lessonId: activeLesson.id })}
-              />
-              <AppButton
-                label={`Hoàn thành & Nhận ${formatVnd(netEstimated)}`}
-                icon="check-circle"
-                onPress={handleCompleteLesson}
-              />
-              <AppButton
-                label="Báo học viên vắng mặt (No-show)"
-                variant="ghost"
-                onPress={handleMarkNoShow}
-              />
-            </>
-          ) : null}
-          {isCompleted ? (
-            <AppButton
-              label="Đánh giá thái độ học tập học viên"
-              icon="star"
-              onPress={() => setReviewOpen(true)}
-            />
-          ) : null}
-          <AppButton
-            label="Chia sẻ lộ trình an toàn"
-            variant="secondary"
-            icon="navigation"
-            onPress={() => navigate('SafetyTrip', { lessonId: activeLesson.id })}
-          />
-          {!isClosed ? (
-            <SosHoldButtonNative triggered={sosTriggered} onTrigger={handleTriggerSos} />
-          ) : null}
-        </View>
-      </SurfaceCard>
-
-      {/* Teaching Note */}
-      <SurfaceCard>
-        <AppInput
-          label={`Nhật ký & tiến độ Buổi ${safeLessonIndex}/${totalSessions}`}
-          value={progressNote}
-          onChangeText={setProgressNote}
-          multiline
-          placeholder="Ghi chú nội dung đã giảng, điểm mạnh & bài cần ôn của học viên..."
-        />
-        <AppButton label="Lưu nhật ký giảng dạy" variant="secondary" onPress={handleSaveNotes} />
-      </SurfaceCard>
-
-      {/* Homework Assignment & Grading */}
-      <SurfaceCard>
-        <View style={styles.rowBetween}>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-            Bài tập đã giao ({(activeLesson.homeworkList || []).length})
-          </Text>
-          <AppButton
-            label="Giao bài"
-            icon="plus"
-            variant="secondary"
-            fullWidth={false}
-            onPress={() => setHwModalOpen(true)}
-          />
-        </View>
-        {(activeLesson.homeworkList || []).map((hw) => (
-          <View
-            key={hw.id}
-            style={[styles.hwBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.hairline }]}
-          >
-            <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>{hw.title}</Text>
-            <Text style={[typography.caption, { color: colors.inkSecondary }]}>{hw.description}</Text>
-            <Text style={[typography.meta, { color: colors.inkMuted }]}>
-              Hạn nộp: {hw.dueDate || 'Buổi sau'} · {(hw.submissions || []).length} bài đã nộp
-            </Text>
-            {(hw.submissions || []).length > 0 ? (
-              <AppButton
-                label="Chấm nhanh 9/10"
-                variant="secondary"
-                onPress={() => handleGradeFirstSubmission(hw)}
-              />
+      {/* Operations */}
+      <CoralSectionHeader title="Kết thúc / Xử lý buổi dạy" />
+      <View style={styles.listGap}>
+        {canTeach ? (
+          <>
+            <CoralButton label="Hoàn tất buổi dạy" icon="check-circle" onPress={handleComplete} />
+            <CoralButton label="Báo học viên vắng mặt" variant="outline" icon="alert-circle" onPress={() => setConfirmOp('noshow')} />
+            {canCancelLesson ? (
+              <CoralButton label="Hủy buổi dạy" variant="danger" icon="x" onPress={() => setConfirmOp('cancel')} />
             ) : null}
+          </>
+        ) : null}
+        {isCompleted ? (
+          alreadyReviewedLearner ? (
+            <CoralBadge tone="lime" icon="check-circle" label="Đã gửi đánh giá học viên" />
+          ) : (
+            <CoralButton label="Đánh giá học viên" variant="sun" icon="star" onPress={() => setReviewOpen(true)} />
+          )
+        ) : null}
+      </View>
+
+      <LucianBottomSheet
+        visible={Boolean(confirmOp)}
+        onClose={() => setConfirmOp(null)}
+        title={confirmOp === 'cancel' ? 'Xác nhận hủy buổi dạy' : 'Xác nhận học viên vắng mặt'}
+        subtitle={lesson.title || lesson.subject}
+        footer={
+          <View style={styles.subRow}>
+            <CoralButton label="Quay lại" variant="outline" onPress={() => setConfirmOp(null)} style={{ flex: 1 }} />
+            <CoralButton
+              label={confirmOp === 'cancel' ? 'Xác nhận hủy' : 'Xác nhận vắng mặt'}
+              variant={confirmOp === 'cancel' ? 'danger' : 'sun'}
+              onPress={() => {
+                const op = confirmOp;
+                setConfirmOp(null);
+                if (op === 'cancel') handleCancel();
+                else handleNoShow();
+              }}
+              style={{ flex: 1 }}
+            />
           </View>
-        ))}
-      </SurfaceCard>
-
-      {/* Homework Modal */}
-      <BottomSheetModal
-        visible={hwModalOpen}
-        onClose={() => setHwModalOpen(false)}
-        title="Giao bài tập về nhà"
-        subtitle={`Buổi ${safeLessonIndex}/${totalSessions} · ${activeLesson.subject}`}
+        }
       >
-        <AppInput
-          label="Tiêu đề bài tập"
-          value={hwTitle}
-          onChangeText={setHwTitle}
-          placeholder="Ví dụ: Đề luyện tập phương trình bậc hai"
-        />
-        <AppInput
-          label="Hướng dẫn chi tiết"
-          value={hwDesc}
-          onChangeText={setHwDesc}
-          multiline
-          placeholder="Giải từ bài 1 đến bài 6 trong đề cương..."
-        />
-        <AppInput label="Hạn nộp" value={hwDueDate} onChangeText={setHwDueDate} />
-        <AppButton label="Giao bài ngay" onPress={handleCreateHomework} />
-      </BottomSheetModal>
+        <Text style={[typography.body, { color: colors.inkSecondary }]}>
+          {confirmOp === 'cancel'
+            ? 'Buổi dạy sẽ được hủy và hệ thống tự động đối soát hoàn ký quỹ theo chính sách hiện hành.'
+            : 'Chỉ xác nhận khi đã chờ quá 15 phút từ giờ bắt đầu và liên hệ học viên không phản hồi.'}
+        </Text>
+      </LucianBottomSheet>
 
-      {/* Review Learner Modal */}
-      <BottomSheetModal
+      <LucianBottomSheet
+        visible={hwOpen}
+        onClose={() => setHwOpen(false)}
+        title="Giao bài tập về nhà"
+        footer={<CoralButton label="Lưu & Giao bài" onPress={handleAddHomework} />}
+      >
+        <CoralInput label="Tên bài tập" value={hwTitle} onChangeText={setHwTitle} placeholder="VD: Phiếu bài tập Hàm số bậc nhất" required />
+        <CoralInput label="Hướng dẫn chi tiết" value={hwDesc} onChangeText={setHwDesc} placeholder="Làm các bài 1–5..." multiline />
+      </LucianBottomSheet>
+
+      <LucianBottomSheet
         visible={reviewOpen}
         onClose={() => setReviewOpen(false)}
-        title="Đánh giá học viên"
-        subtitle={activeLesson.learner}
+        title="Đánh giá tinh thần học tập"
+        footer={<CoralButton label="Gửi đánh giá" onPress={handleReviewLearner} />}
       >
-        <View style={styles.chipWrap}>
-          {[5, 4, 3, 2, 1].map((s) => (
-            <FilterChip key={s} label={`${s} ★`} selected={rating === s} onPress={() => setRating(s)} />
+        <View style={styles.starsRow}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Pressable
+              key={n}
+              onPress={() => setRating(n)}
+              style={[
+                styles.starBtn,
+                {
+                  backgroundColor: rating >= n ? colors.sunBg : colors.surfaceSubtle,
+                  borderColor: rating >= n ? colors.sunBorder : colors.border,
+                },
+              ]}
+            >
+              <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>{n}★</Text>
+            </Pressable>
           ))}
         </View>
-        <AppInput
-          label="Nhận xét buổi học"
-          value={reviewComment}
-          onChangeText={setReviewComment}
-          multiline
-          placeholder="Học viên hợp tác tốt, chuẩn bị bài kỹ..."
-        />
-        <AppButton label="Gửi đánh giá 2 chiều" onPress={handleReviewLearner} />
-      </BottomSheetModal>
-    </ScreenShell>
+        <CoralInput label="Nhận xét" value={reviewNote} onChangeText={setReviewNote} multiline />
+      </LucianBottomSheet>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  sessionTabs: {
-    gap: spacing.xs,
+  heroRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
-  sessionPill: {
-    minHeight: 36,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    justifyContent: 'center',
+  heroCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
-  rowBetween: {
+  metaGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  listGap: {
+    gap: spacing.sm,
+  },
+  subRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  stackGap: {
-    gap: spacing.sm,
-  },
-  hwBox: {
-    padding: spacing.md,
-    borderRadius: radii.control,
-    borderWidth: 1,
     gap: spacing.xs,
+    marginTop: 4,
   },
-  chipWrap: {
+  starsRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.xs,
+  },
+  starBtn: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

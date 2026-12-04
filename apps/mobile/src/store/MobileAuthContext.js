@@ -1,15 +1,20 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
-import { demoReferenceData, normalizeSessionMinutes } from '../shared/webSsotBridge.js';
+import {
+  demoReferenceData,
+  isAdultAtVietnamDate,
+  normalizeSessionMinutes,
+} from '../shared/webSsotBridge.js';
 import { AUTH_STORAGE_KEY } from './mobileStorage.js';
 
 export const INVALID_CREDENTIALS_ERROR =
-  'Thông tin đăng nhập chưa chính xác. Tài khoản demo: minhanh / demo1234 (Học viên), giabao / demo1234 (Gia sư).';
+  'Thông tin đăng nhập chưa chính xác. Vui lòng kiểm tra lại tài khoản và mật khẩu.';
 export const SUSPENDED_ACCOUNT_ERROR =
   'Tài khoản của bạn đang bị tạm khóa bởi Quản trị viên. Bạn có thể gửi kháng cáo để được xem xét.';
 export const ADMIN_OUT_OF_SCOPE_ERROR =
-  'Tài khoản Admin / SuperAdmin chỉ sử dụng trên cổng Quản trị Web, không nằm trong phạm vi ứng dụng di động.';
+  'Tài khoản quản trị chỉ sử dụng trên cổng Web Quản trị, không nằm trong phạm vi ứng dụng di động.';
 
 const DEMO_USERS = demoReferenceData.accounts || [];
+const PROVIDER_PAYLOADS = demoReferenceData.providerPayloads || {};
 
 function identityKey(value) {
   return String(value || '').trim().toLowerCase();
@@ -134,6 +139,12 @@ export function MobileAuthProvider({ storage, domainUsers = [], children }) {
     if (!['learner', 'tutor'].includes(role)) {
       return { error: 'Ứng dụng di động hỗ trợ đăng ký tài khoản Học viên / Phụ huynh và Gia sư.' };
     }
+    if (values.birthDate && !isAdultAtVietnamDate(values.birthDate)) {
+      return {
+        error:
+          'Chủ tài khoản giao kết bắt buộc từ đủ 18 tuổi theo ngày sinh xác minh.',
+      };
+    }
     const usernameKey = identityKey(values.username);
     const emailKey = identityKey(values.email);
     const phoneKey = normalizePhone(values.phone);
@@ -156,18 +167,65 @@ export function MobileAuthProvider({ storage, domainUsers = [], children }) {
         email: Boolean(values.emailVerified),
         phone: Boolean(values.phoneVerified),
       },
+      ...(values.occupationProfile ? { occupationProfile: values.occupationProfile } : {}),
+      ...(values.studentProfile ? { studentProfile: values.studentProfile } : {}),
+      ...(values.legalConsents ? { legalConsents: values.legalConsents } : {}),
     });
-    const accounts = [...(state.accounts || []), user];
+    const accounts = [...(state.accounts || []).filter((a) => a.id !== user.id), user];
     persist({ accounts, user });
     return { user };
   };
 
+  const loginProvider = (provider, phone) => {
+    const account = allAccounts().find((item) =>
+      provider === 'phone'
+        ? normalizePhone(item.phone) === normalizePhone(phone)
+        : item.linkedProviders?.includes(provider),
+    );
+    if (account) {
+      if (['admin', 'super_admin'].includes(account.role)) {
+        return { error: ADMIN_OUT_OF_SCOPE_ERROR };
+      }
+      if (account.status === 'suspended') {
+        return { error: SUSPENDED_ACCOUNT_ERROR, suspendedAccount: account };
+      }
+      const normalized = normalizeAccount(account);
+      persist({ ...state, user: normalized });
+      return { user: normalized };
+    }
+    return { registration: true, provider, payload: PROVIDER_PAYLOADS[provider] || null };
+  };
+
+  const changePassword = (currentPassword, nextPassword) => {
+    if (!state.user) return { error: 'Bạn cần đăng nhập để đổi mật khẩu.' };
+    if (state.user.password && state.user.password !== currentPassword) {
+      return { error: 'Mật khẩu hiện tại chưa chính xác.' };
+    }
+    if (!nextPassword || String(nextPassword).length < 8) {
+      return { error: 'Mật khẩu mới cần tối thiểu 8 ký tự.' };
+    }
+    const updated = normalizeAccount({ ...state.user, password: nextPassword });
+    const accounts = [...(state.accounts || []).filter((acc) => acc.id !== updated.id), updated];
+    persist({ ...state, user: updated, accounts });
+    return { ok: true, user: updated };
+  };
+
   const updateProfile = (changes = {}) => {
     if (!state.user) return { error: 'Bạn cần đăng nhập để cập nhật hồ sơ.' };
-    const allowed = ['fullName', 'email', 'phone', 'accountType', 'address'];
+    const allowed = ['fullName', 'email', 'phone', 'accountType', 'address', 'university', 'birthDate'];
     const fields = Object.fromEntries(
       allowed.filter((k) => k in changes).map((k) => [k, String(changes[k] ?? '').trim()]),
     );
+    const structuredFields = {};
+    if (changes.occupationProfile && typeof changes.occupationProfile === 'object') {
+      structuredFields.occupationProfile = changes.occupationProfile;
+    }
+    if (changes.studentProfile && typeof changes.studentProfile === 'object') {
+      structuredFields.studentProfile = changes.studentProfile;
+    }
+    if (changes.legalConsents && typeof changes.legalConsents === 'object') {
+      structuredFields.legalConsents = changes.legalConsents;
+    }
     if ('phone' in fields) {
       const localDigits = normalizePhone(fields.phone);
       if (!/^0\d{9,10}$/.test(localDigits)) {
@@ -210,6 +268,7 @@ export function MobileAuthProvider({ storage, domainUsers = [], children }) {
     const user = normalizeAccount({
       ...state.user,
       ...fields,
+      ...structuredFields,
       verified: nextVerified,
     });
     const accounts = [...(state.accounts || []).filter((acc) => acc.id !== user.id), user];
@@ -227,6 +286,8 @@ export function MobileAuthProvider({ storage, domainUsers = [], children }) {
       login,
       quickDemoLogin,
       loginForAppeal,
+      loginProvider,
+      changePassword,
       register,
       updateProfile,
       logout,

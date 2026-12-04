@@ -77,7 +77,7 @@ Each component requires role variants, accessibility description, loading/empty/
 | Learner dashboard/classes/schedule | Warm overview and delightful evidence-backed progress | Class status, applications, explicit dates, readonly vs edit rules, historical fees |
 | Tutor dashboard/search/posting/offerings | Polished productive workspace with playful accents used selectively | Offering ownership, application states, accepted classes, requests, teaching constraints |
 | Tutor official timetable | Minimal interference with weekly grid; elegant subtle highlighting | 05:00 visual header, 06:00→24:00, seven weekdays, read-only, no overlap, scrolling |
-| Wallet, payouts, dispute and chat | Low-decoration high-readability layouts | Exact amounts and ledger logic, pending/failed/confirmed states, message handling |
+| Wallet, payouts, dispute and notifications | Low-decoration high-readability layouts | Exact amounts and ledger logic, pending/failed/confirmed states, notifications for the intended account |
 | Admin and SuperAdmin | Modern dense command center, professional clarity, carefully staged redesign | RBAC, moderation, user controls, class/finance issues, audit, SuperAdmin isolation |
 
 Public/Auth/Admin may be redesigned *visually* as part of this new all-web mandate, but only after role-specific baseline screenshots and regression tests. Do not apply a generic Learner CSS override globally.
@@ -125,7 +125,7 @@ The **implementation's interaction anatomy** is valuable source material. Enhanc
 
 Construct a visually attractive, isolated **Motion & Component Showcase** with role preview (Learner/Tutor/Admin), token swatches, typography, navigation, buttons, cards, forms, empty/error/loading, icon gallery and real preview of transitions. No production route or API writes. Make design variants directly comparable at 390/1440px and under reduced motion.
 
-**Pilot screens:** (1) Learner Search (rich and open), (2) Tutor Dashboard (dense and effective), (3) shared timetable in read-only and posting-dialog mode, (4) Learner create class. Validate feature parity before propagating. Then public/auth, detail/class/messages/wallet, Admin/SuperAdmin at their own acceptance gates.
+**Pilot screens:** (1) Learner Search (rich and open), (2) Tutor Dashboard (dense and effective), (3) shared timetable in read-only and posting-dialog mode, (4) Learner create class. Validate feature parity before propagating. Then public/auth, class detail, notifications, wallet, and Admin/SuperAdmin at their own acceptance gates. Internal messaging is deferred to the later MVP with AI Core V2, per API Specification §4.3.
 
 ## 10. Engineering, review and quality gates
 
@@ -133,7 +133,7 @@ Construct a visually attractive, isolated **Motion & Component Showcase** with r
 2. Use branch/worktree or scoped files so new design work does not overwrite API/migration tasks; never force reset/clean.
 3. Create tokens and scalable components before mass edits. Avoid simultaneous conflicting writers on the same file.
 4. Keep old CSS only while a route still needs it; remove **after verified parity**, not before. Unused styles can be archived then.
-5. Run build/unit tests and relevant Playwright tests for each vertical slice; confirm navigate, form, wallet, timetable, chat and admin flows.
+5. Run build/unit tests and relevant Playwright tests for each vertical slice; confirm navigation, forms, wallet, timetable, notifications and admin flows.
 6. Compare browser screenshots on 320, 390, 768, 1024, 1440px; verify accessibility, focus and keyboard.
 7. Check both low-end CPU and mobile scroll FPS, first-load bundle size, image sizes and reduced motion.
 8. Do not consider a pretty screenshot sufficient acceptance. Every existing action, disabled state, data source, error path, role permission and route must remain available.

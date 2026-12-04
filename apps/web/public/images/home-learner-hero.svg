@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="learner-hero-title">
+  <title id="learner-hero-title">Minh họa tìm kiếm gia sư đã xác minh cho người học và phụ huynh</title>
+  <defs>
+    <linearGradient id="lh-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf8f6" />
+      <stop offset="60%" stop-color="#fff0ed" />
+      <stop offset="100%" stop-color="#ffe4de" />
+    </linearGradient>
+    <linearGradient id="lh-coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f26457" />
+      <stop offset="100%" stop-color="#c93628" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" rx="28" fill="url(#lh-bg)" />
+
+  <!-- Subtle architectural grid & soft blobs -->
+  <circle cx="110" cy="95" r="78" fill="#f26457" fill-opacity="0.08" />
+  <circle cx="695" cy="405" r="110" fill="#58cc02" fill-opacity="0.08" />
+  <circle cx="650" cy="90" r="46" fill="#18213b" fill-opacity="0.05" />
+
+  <!-- Map & Route Backdrop Card -->
+  <g transform="translate(64 56)">
+    <rect x="0" y="0" width="420" height="360" rx="24" fill="#ffffff" stroke="#f2dcd6" stroke-width="2" />
+    <!-- Map grid lines -->
+    <path d="M24 90 H396 M24 170 H396 M24 250 H396 M120 24 V336 M250 24 V336" stroke="#f3eae6" stroke-width="2" stroke-dasharray="6 6" />
+    <!-- Route arc -->
+    <path d="M110 250 C165 160, 235 190, 298 118" fill="none" stroke="#f26457" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10" />
+    <!-- Learner Home Pin -->
+    <circle cx="110" cy="250" r="22" fill="#18213b" fill-opacity="0.12" />
+    <circle cx="110" cy="250" r="12" fill="#18213b" />
+    <circle cx="110" cy="250" r="5" fill="#faf8f6" />
+    <!-- Tutor Location Pin -->
+    <path d="M298 56 C276 56, 258 74, 258 96 C258 124, 298 158, 298 158 C298 158, 338 124, 338 96 C338 74, 320 56, 298 56 Z" fill="url(#lh-coral)" />
+    <circle cx="298" cy="94" r="16" fill="#faf8f6" />
+    <path d="M291 94 L296 99 L306 88" fill="none" stroke="#c93628" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Search Bar Pill inside card -->
+    <rect x="28" y="290" width="364" height="44" rx="14" fill="#faf8f6" stroke="#e9d8d3" stroke-width="1.5" />
+    <circle cx="54" cy="312" r="9" fill="none" stroke="#c93628" stroke-width="2.5" />
+    <line x1="60" y1="318" x2="66" y2="324" stroke="#c93628" stroke-width="2.5" stroke-linecap="round" />
+    <rect x="78" y="305" width="160" height="14" rx="7" fill="#18213b" fill-opacity="0.18" />
+    <rect x="292" y="298" width="88" height="28" rx="10" fill="url(#lh-coral)" />
+    <rect x="312" y="309" width="48" height="6" rx="3" fill="#ffffff" />
+  </g>
+
+  <!-- Verified Tutor Profile Card (Foreground Right) -->
+  <g transform="translate(390 104)">
+    <rect x="0" y="0" width="346" height="328" rx="26" fill="#ffffff" stroke="#e8d4ce" stroke-width="2" />
+    <!-- Top Banner -->
+    <rect x="18" y="18" width="310" height="92" rx="18" fill="#18213b" />
+    <!-- Avatar -->
+    <circle cx="66" cy="64" r="28" fill="#f26457" />
+    <circle cx="66" cy="56" r="10" fill="#faf8f6" />
+    <path d="M48 82 C52 70, 80 70, 84 82" fill="#faf8f6" />
+    <!-- Profile title lines -->
+    <rect x="108" y="44" width="142" height="12" rx="6" fill="#faf8f6" />
+    <rect x="108" y="66" width="102" height="9" rx="4.5" fill="#faf8f6" fill-opacity="0.65" />
+    <!-- Verified green seal -->
+    <circle cx="294" cy="58" r="18" fill="#58cc02" />
+    <path d="M286 58 L292 64 L303 52" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Subject & Schedule Pills -->
+    <rect x="22" y="132" width="110" height="30" rx="10" fill="#fff0ed" stroke="#f26457" stroke-opacity="0.4" />
+    <rect x="38" y="143" width="78" height="8" rx="4" fill="#c93628" />
+    <rect x="142" y="132" width="96" height="30" rx="10" fill="#f1f5f9" />
+    <rect x="156" y="143" width="68" height="8" rx="4" fill="#18213b" fill-opacity="0.45" />
+    <rect x="248" y="132" width="76" height="30" rx="10" fill="#eefbe3" />
+    <rect x="262" y="143" width="48" height="8" rx="4" fill="#58cc02" />
+
+    <!-- Open Book & Study Progress -->
+    <g transform="translate(22 184)">
+      <rect x="0" y="0" width="302" height="72" rx="16" fill="#faf8f6" stroke="#ede2de" />
+      <!-- Book icon -->
+      <path d="M24 22 C36 18, 46 22, 46 26 V52 C46 48, 36 45, 24 49 Z" fill="#f26457" />
+      <path d="M68 22 C56 18, 46 22, 46 26 V52 C46 48, 56 45, 68 49 Z" fill="#c93628" />
+      <rect x="86" y="22" width="140" height="10" rx="5" fill="#18213b" fill-opacity="0.82" />
+      <rect x="86" y="40" width="186" height="8" rx="4" fill="#18213b" fill-opacity="0.22" />
+    </g>
+
+    <!-- Bottom CTA Pill -->
+    <rect x="22" y="274" width="302" height="34" rx="12" fill="url(#lh-coral)" />
+    <rect x="108" y="287" width="130" height="8" rx="4" fill="#ffffff" />
+  </g>
+</svg>

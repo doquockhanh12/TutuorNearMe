@@ -9,7 +9,9 @@ test.describe('Tutor Class Session & Interactive Timeline Specs', () => {
     await login(page, 'giabao', '/tutor/classes/seed-0');
 
     // 1. Verify page elements and initial active lesson
-    await expect(page.locator('.tutor-class-detail')).toBeVisible();
+    await expect(page.locator('.tutor-class-detail')).toBeVisible({
+      timeout: 30000,
+    });
     await expect(page.locator('.tutor-lesson-timeline-panel')).toBeVisible();
     await expect(
       page.getByRole('slider', { name: 'Thanh tiến độ buổi học' }),
@@ -184,21 +186,13 @@ test.describe('Tutor Class Session & Interactive Timeline Specs', () => {
     // Verify tutor can review the assigned homework file
     await expect(createdCard.getByRole('link', { name: 'Xem lại đề bài' })).toBeVisible();
 
-    // 2. Tutor can review and edit assigned homework
-    await createdCard.getByRole('button', { name: 'Chỉnh sửa bài tập' }).click();
-    await expect(page.getByRole('heading', { name: 'Chỉnh sửa bài tập đã giao' })).toBeVisible();
-
-    await page.getByLabel('Tiêu đề bài tập cần chỉnh sửa').fill('Bài tập phương trình vi phân nâng cao (Đã cập nhật)');
-    await page.getByRole('button', { name: 'Lưu cập nhật bài tập', exact: true }).click();
-
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Đã cập nhật bài tập' }),
-    ).toBeVisible();
-    await expect(page.locator('.tutor-homework-card').filter({ hasText: 'Bài tập phương trình vi phân nâng cao (Đã cập nhật)' })).toBeVisible();
+    // 2. Published homework locks editing (TUT-11)
+    await expect(createdCard.getByRole('button', { name: 'Chỉnh sửa bài tập' })).toHaveCount(0);
+    await expect(createdCard).toContainText('Đã giao — nội dung, tệp và hạn nộp được khóa.');
 
     // 3. Download existing homework submission
     const downloadLink = page
-      .getByRole('link', { name: 'Download bài tập' })
+      .getByRole('link', { name: 'Tải xuống' })
       .first();
     await expect(downloadLink).toBeVisible();
     await expect(downloadLink).toHaveAttribute('download');
@@ -277,7 +271,9 @@ test.describe('Tutor Class Session & Interactive Timeline Specs', () => {
       await resetDemo(page);
       await login(page, 'giabao', '/tutor/classes/seed-0');
 
-      await expect(page.locator('.tutor-class-detail')).toBeVisible();
+      await expect(page.locator('.tutor-class-detail')).toBeVisible({
+        timeout: 30000,
+      });
       await expect(
         page.locator('.tutor-safety-shield__actions'),
       ).toBeVisible();

@@ -1,181 +1,171 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  BadgePill,
-  EmptyStateBox,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import { CoralBadge, CoralButton, CoralEmptyState } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LucianBottomSheet } from '../../components/lucian/LucianBottomSheet';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { formatVnd, useMobileDomain } from '../../store/MobileDomainContext';
+import { formatVnd, useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-export default function TutorOfferingsManageScreen({
-  navigate,
-  goBack,
-}) {
+/**
+ * M21 — Tutor Offerings Management Screen (strictly scoped to current tutorId/account).
+ */
+export default function TutorOfferingsManageScreen({ navigate, goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const { tutorOfferings = [], tutorId, deleteOffering, updateOffering } = useMobileDomain();
-  const [banner, setBanner] = useState('');
+  const [tutorProfile] = useTutorProfile();
+  const { tutorOfferings = [], deleteOffering } = useMobileDomain();
+  const [notice, setNotice] = useState(null);
+  const [pendingDeleteItem, setPendingDeleteItem] = useState(null);
 
   const myOfferings = useMemo(
     () =>
-      tutorOfferings.filter(
-        (o) => o.tutorId === tutorId || o.accountId === user?.id,
+      (tutorOfferings || []).filter(
+        (o) => o.tutorId === tutorProfile?.id || o.tutorAccountId === user?.id || o.accountId === user?.id,
       ),
-    [tutorOfferings, tutorId, user?.id],
+    [tutorOfferings, tutorProfile?.id, user?.id],
   );
 
-  const handleTogglePause = (offering) => {
-    const res = updateOffering(offering.id, { paused: !offering.paused });
-    if (res?.ok) {
-      setBanner(offering.paused ? `Đã mở lại gói "${offering.title}".` : `Đã tạm ẩn gói "${offering.title}".`);
+  const confirmDelete = () => {
+    if (!pendingDeleteItem) return;
+    const res = deleteOffering?.(pendingDeleteItem.id);
+    setPendingDeleteItem(null);
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
     }
-  };
-
-  const handleDelete = (offering) => {
-    const res = deleteOffering(offering.id);
-    if (res?.ok) {
-      setBanner(`Đã xóa gói "${offering.title}".`);
-    }
+    setNotice({ tone: 'info', msg: 'Đã xóa gói lớp khỏi danh sách hiển thị.' });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       header={
-        <TopAppBar
-          title="Quản lý gói mở lớp"
-          subtitle={`${myOfferings.length} lớp bạn đã tạo`}
+        <CoralHeader
+          title="Gói lớp đang mở"
+          subtitle={`${myOfferings.length} lớp nhận học viên`}
           onBack={goBack}
+          showThemeToggle
           rightSlot={
-            <AppButton
-              label="Tạo mới"
-              icon="plus"
-              fullWidth={false}
-              onPress={() => navigate('TutorPostClass')}
-            />
+            <CoralButton label="Thêm mới" icon="plus" onPress={() => navigate?.('TutorPostClass')} />
           }
         />
       }
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
       {myOfferings.length === 0 ? (
-        <EmptyStateBox
-          icon="book-open"
-          title="Bạn chưa có gói mở lớp nào"
-          description="Tạo gói lớp 4 tuần với học phí và khung giờ cố định để học viên dễ dàng đăng ký."
-          action={
-            <AppButton
-              label="Tạo gói mở lớp đầu tiên"
-              icon="plus"
-              onPress={() => navigate('TutorPostClass')}
-            />
-          }
+        <CoralEmptyState
+          icon3d="empty_offerings"
+          title="Bạn chưa đăng gói lớp nào"
+          message="Tạo gói lớp với học phí và khung giờ cố định để học viên dễ dàng đăng ký."
+          actionLabel="Mở lớp ngay"
+          onAction={() => navigate?.('TutorPostClass')}
         />
       ) : (
         <View style={styles.listGap}>
-          {myOfferings.map((o) => {
-            const fee = o.feePerSessionMinor ?? o.price;
+          {myOfferings.map((item) => {
+            const fee = Number(item.price ?? item.feePerSessionMinor ?? item.fee ?? 0);
+            const isOpen = item.published !== false;
             return (
-              <SurfaceCard key={o.id} accentRule={!o.paused}>
-                <View style={styles.rowBetween}>
-                  <BadgePill label={`${o.subject} · ${o.level}`} tone="accent" />
-                  <BadgePill
-                    label={o.paused ? 'Đang tạm ẩn' : 'Đang hiển thị'}
-                    tone={o.paused ? 'warning' : 'success'}
-                  />
+              <CoralCard key={item.id} style={{ gap: spacing.sm }}>
+                <View style={styles.rowTop}>
+                  <CoralIcon3D name={subjectToCoralIconName(item.subject)} size={42} pedestal tone="coral" />
+                  <View style={styles.rowCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {item.title || item.classTitle || item.subject}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {[item.level, item.format || 'Tại nhà', item.location || item.area].filter(Boolean).join(' · ')}
+                    </Text>
+                    <Text style={[typography.meta, { color: colors.inkMuted }]}>
+                      {item.durationWeeks || 4} tuần · {item.totalSessions || 8} buổi
+                      {item.scheduleSummary ? ` · ${item.scheduleSummary}` : ''}
+                    </Text>
+                  </View>
                 </View>
 
-                <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                  {o.title}
-                </Text>
-
-                <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                  {o.scheduleSummary || `${o.sessionMinutes} phút/buổi`} · {o.format}
-                </Text>
-
-                <View style={styles.rowBetween}>
-                  <Text style={[typography.figureMd, { color: colors.accentInk }]}>
-                    {formatVnd(fee)}/buổi
-                  </Text>
-                  <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-                    Khóa {o.durationWeeks || 4} tuần · {o.totalSessions || 8} buổi
-                  </Text>
+                <View style={styles.footRow}>
+                  <View style={styles.badgePair}>
+                    <CoralBadge tone="coral" label={`${formatVnd(fee)}/buổi`} />
+                    <CoralBadge tone={isOpen ? 'lime' : 'neutral'} label={isOpen ? 'Đang mở' : 'Đã ẩn'} />
+                  </View>
+                  <View style={styles.btnPair}>
+                    <CoralButton
+                      label="Sửa"
+                      variant="outline"
+                      icon="edit-3"
+                      onPress={() => navigate?.('TutorPostClass', { offeringId: item.id })}
+                      style={{ flex: 1 }}
+                    />
+                    <CoralButton
+                      label="Xóa"
+                      variant="danger"
+                      icon="trash-2"
+                      onPress={() => setPendingDeleteItem(item)}
+                      style={{ flex: 1 }}
+                    />
+                  </View>
                 </View>
-
-                <View style={styles.btnGrid}>
-                  <AppButton
-                    label="Xem trước"
-                    variant="secondary"
-                    icon="eye"
-                    onPress={() =>
-                      navigate('TutorPublicProfile', {
-                        offeringId: o.id,
-                        tutorId: o.tutorId,
-                        previewOnly: true,
-                      })
-                    }
-                    style={styles.gridBtn}
-                  />
-                  <AppButton
-                    label="Chỉnh sửa"
-                    variant="secondary"
-                    icon="edit-3"
-                    onPress={() => navigate('TutorPostClass', { offeringId: o.id })}
-                    style={styles.gridBtn}
-                  />
-                  <AppButton
-                    label={o.paused ? 'Mở lại' : 'Tạm ẩn'}
-                    variant="secondary"
-                    onPress={() => handleTogglePause(o)}
-                    style={styles.gridBtn}
-                  />
-                  <AppButton
-                    label="Xóa"
-                    variant="danger"
-                    icon="trash-2"
-                    onPress={() => handleDelete(o)}
-                    style={styles.gridBtn}
-                  />
-                </View>
-              </SurfaceCard>
+              </CoralCard>
             );
           })}
         </View>
       )}
-    </ScreenShell>
+
+      <LucianBottomSheet
+        visible={Boolean(pendingDeleteItem)}
+        onClose={() => setPendingDeleteItem(null)}
+        title="Xác nhận xóa gói lớp"
+        subtitle={pendingDeleteItem?.title || pendingDeleteItem?.subject}
+        footer={
+          <View style={styles.btnPair}>
+            <CoralButton
+              label="Hủy"
+              variant="outline"
+              onPress={() => setPendingDeleteItem(null)}
+              style={{ flex: 1 }}
+            />
+            <CoralButton label="Xóa gói lớp" variant="danger" onPress={confirmDelete} style={{ flex: 1 }} />
+          </View>
+        }
+      >
+        <Text style={[typography.body, { color: colors.inkSecondary }]}>
+          Gói lớp sẽ bị gỡ khỏi danh sách Tìm gia sư công khai. Các buổi học đã chốt trước đó vẫn được giữ nguyên.
+        </Text>
+      </LucianBottomSheet>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
   listGap: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  rowBetween: {
+  rowTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
+    gap: spacing.md,
   },
-  btnGrid: {
+  rowCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  footRow: {
+    gap: spacing.sm,
+  },
+  badgePair: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
-    marginTop: spacing.xs,
   },
-  gridBtn: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    minWidth: 120,
+  btnPair: {
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
 });

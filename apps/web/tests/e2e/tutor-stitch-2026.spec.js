@@ -12,7 +12,7 @@ const routes = [
   ['classes', '/tutor/classes'], ['class-detail', `/tutor/classes/${owned[0].id}`],
   ['timetable', '/tutor/timetable'], ['wallet', '/tutor/wallet'],
   ['requests', '/tutor/requests'], ['request-detail', '/tutor/requests/req-3'],
-  ['messages', '/messages'], ['income', '/tutor/income'],
+  ['income', '/tutor/income'],
 ];
 
 for (const width of [1440, 1024, 390, 320]) {
@@ -90,6 +90,7 @@ test('STITCH Tutor fits 305px usable width with classic scrollbar and can log ou
 });
 
 test('STITCH Tutor messages search, unread empty state, mobile navigation and keyboard dialog', async ({ page }) => {
+  test.skip(true, 'The inbox is deferred to the later MVP with AI Core V2.');
   await resetDemo(page); await login(page, 'giabao', '/messages');
   await page.getByLabel('Tìm kiếm cuộc trò chuyện').fill('không-có-hội-thoại');
   await expect(page.getByText('Không có hội thoại phù hợp. Thử bộ lọc khác.')).toBeVisible();

@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
-  MapPin,
-  Clock,
-  CalendarDays,
-  Info,
 } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
@@ -21,8 +18,9 @@ import {
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import LessonDetailModal from './LessonDetailModal.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
-import { ScrollReveal, StaggerGroup, StaggerItem, Interactive3DCard } from '../../design-system/motion/MotionSystem.jsx';
+import { StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
 import { selectFourWeekCourses } from '../domain/demoDomain.js';
+import { resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
 import { isApiMode } from '../../api/mode.js';
 import './timetable.css';
 
@@ -48,7 +46,7 @@ export function TimetableBoard() {
   }, [offset]);
   const visibleDates = new Set(dates.map(localDateKey));
   const tutorLessons = lessons.filter(
-    (lesson) => lesson.tutorId === tutorId && lesson.status !== 'cancelled'
+    (lesson) => lesson.tutorId === tutorId && !['cancelled', 'pending'].includes(lesson.status)
   );
   const visibleLessons = tutorLessons.filter((lesson) => visibleDates.has(lesson.date));
   const conflicts = visibleLessons.flatMap((lesson, index) =>
@@ -57,24 +55,30 @@ export function TimetableBoard() {
       .filter((other) => overlaps(lesson, other))
       .map((other) => [lesson, other])
   );
-  const blocks = visibleLessons.map((lesson) => ({
-    ...lesson,
-    kind: 'lesson',
-    title: lesson.subject,
-    subtitle:
-      lesson.learner +
-      (['completed', 'ended'].includes(lesson.status)
-        ? ' · Hoàn tất'
-        : ['ongoing', 'in_progress', 'started'].includes(lesson.status)
-        ? ' · Đang bắt đầu'
-        : ''),
-    draft: false,
-  }));
+  const blocks = visibleLessons.map((lesson) => {
+    const sessionPart =
+      Number.isFinite(lesson.sessionIndex) && Number.isFinite(lesson.totalSessions)
+        ? ` · Buổi ${lesson.sessionIndex}/${lesson.totalSessions}`
+        : '';
+    const statusPart = ['completed', 'ended'].includes(lesson.status)
+      ? ' · Hoàn tất'
+      : ['ongoing', 'in_progress', 'started'].includes(lesson.status)
+        ? ' · Đang diễn ra'
+        : '';
+    const absencePart = lesson.absenceReport ? ' · Báo vắng' : '';
+    return {
+      ...lesson,
+      kind: 'lesson',
+      title: lesson.subject,
+      subtitle: `${lesson.learner}${sessionPart}${statusPart}${absencePart}`,
+      draft: false,
+    };
+  });
 
   // KPI stats for this week
   const weekCompletedCount = visibleLessons.filter((l) => ['completed', 'ended'].includes(l.status)).length;
   const weekOngoingCount = visibleLessons.filter((l) => ['ongoing', 'in_progress', 'started'].includes(l.status)).length;
-  const weekUpcomingCount = visibleLessons.filter((l) => ['upcoming', 'confirmed', 'scheduled', 'pending'].includes(l.status)).length;
+  const weekUpcomingCount = visibleLessons.filter((l) => ['upcoming', 'confirmed', 'scheduled'].includes(l.status)).length;
   const weekTotalMinutes = visibleLessons.reduce((sum, l) => sum + (l.end - l.start), 0);
   const weekHours = (weekTotalMinutes / 60).toFixed(1).replace('.0', '');
   const weekStudentsCount = new Set(visibleLessons.map((l) => l.learner)).size;
@@ -83,17 +87,24 @@ export function TimetableBoard() {
     : selectFourWeekCourses(domain, { tutorId });
 
   const courseStatusMeta = (course) => {
-    const phase =
-      course.courseStatus === 'completed' ||
-      course.lifecyclePhase === 'completed' ||
-      (course.completedSessions ?? 0) >= (course.totalSessions || 1)
+    const meta = resolveClassLifecycleMeta(
+      {
+        status: course.courseStatus === 'completed' ? 'closed' : 'matched',
+        courseStatus: course.courseStatus,
+        lifecyclePhase: course.lifecyclePhase,
+        completedSessions: course.completedSessions,
+        totalSessions: course.totalSessions,
+      },
+      null,
+      course.lessons || [],
+    );
+    const tone =
+      meta.group === 'completed' || meta.group === 'closed' || meta.allCompleted
         ? 'completed'
-        : course.lifecyclePhase === 'ongoing' || (course.completedSessions ?? 0) > 0
-        ? 'ongoing'
-        : 'upcoming';
-    if (phase === 'completed') return { tone: 'completed', label: 'Đã kết thúc' };
-    if (phase === 'ongoing') return { tone: 'ongoing', label: 'Đang bắt đầu' };
-    return { tone: 'upcoming', label: 'Sắp diễn ra' };
+        : meta.label === 'Đang diễn ra'
+          ? 'ongoing'
+          : 'upcoming';
+    return { tone, label: meta.label };
   };
 
   return (
@@ -121,7 +132,7 @@ export function TimetableBoard() {
               <span className="timetable-kpi-card__label">Sắp tới &amp; Đang dạy</span>
               <strong className="timetable-kpi-card__value timetable-kpi-card__value--upcoming">{weekUpcomingCount + weekOngoingCount} buổi</strong>
               <span className="timetable-kpi-card__meta">
-                {weekOngoingCount > 0 ? `${weekOngoingCount} buổi đang bắt đầu · ${weekUpcomingCount} sắp diễn ra` : 'Cần chuẩn bị giáo án & di chuyển'}
+                {weekOngoingCount > 0 ? `${weekOngoingCount} buổi đang diễn ra · ${weekUpcomingCount} sắp diễn ra` : 'Cần chuẩn bị giáo án & di chuyển'}
               </span>
             </div>
           </div>
@@ -190,11 +201,11 @@ export function TimetableBoard() {
       <div className="teaching-timetable__legend">
         <span>
           <i className="legend-completed" />
-          Đã kết thúc (Xám)
+          Hoàn tất (Xám)
         </span>
         <span>
           <i className="legend-ongoing" />
-          Đang bắt đầu (Xanh lá)
+          Đang diễn ra (Xanh lá)
         </span>
         <span>
           <i className="legend-upcoming" />
@@ -252,7 +263,7 @@ export function TimetableBoard() {
       )}
 
       <p className="teaching-timetable__note">
-        Timeline hiển thị 06:00–24:00 và chỉ bao gồm các buổi giảng dạy chính thức theo từng lớp trong chu kỳ 4 tuần. {isApiMode() ? 'Dữ liệu từ tài khoản local backend hiện tại.' : 'Dữ liệu được mô phỏng trong prototype.'}
+        Timeline hiển thị 06:00–24:00 và chỉ bao gồm các buổi giảng dạy chính thức theo từng lớp trong chu kỳ 4 tuần.
       </p>
 
       {/* 6. 4-Week Class-Bound Course Summary */}
@@ -274,7 +285,11 @@ export function TimetableBoard() {
               const completed = course.completedSessions ?? 0;
               const pct = Math.min(100, Math.round((completed / Math.max(1, total)) * 100));
               return (
-                <article key={course.id} className={`four-week-course-card is-${tone}`}>
+                <Link
+                  key={course.id}
+                  to={`/tutor/classes/${encodeURIComponent(course.id)}`}
+                  className={`four-week-course-card is-${tone}`}
+                >
                   <div className="four-week-course-top">
                     <div>
                       <h3>{course.title || `${course.subject}${course.grade ? ` · ${course.grade}` : ''}`}</h3>
@@ -300,7 +315,8 @@ export function TimetableBoard() {
                   <div className="four-week-progress-track" aria-hidden="true">
                     <span className={`four-week-progress-fill is-${tone}`} style={{ width: `${pct}%` }} />
                   </div>
-                </article>
+                  <span className="four-week-course-link-cue">Xem chi tiết lớp →</span>
+                </Link>
               );
             })}
           </div>
@@ -324,7 +340,7 @@ export default function TutorTimetable() {
   return (
     <TutorShell
       title="Thời Khóa Biểu Giảng Dạy"
-      subtitle={isApiMode() ? "Xem thời khóa biểu giảng dạy chính thức. Không thể thêm, kéo, sửa hay xóa lịch tại đây. Dữ liệu từ backend." : "Xem thời khóa biểu giảng dạy chính thức. Không thể thêm, kéo, sửa hay xóa lịch tại đây. Dữ liệu demo."}
+      subtitle="Xem thời khóa biểu giảng dạy chính thức theo từng lớp trong chu kỳ 4 tuần."
     >
       <TimetableBoard />
     </TutorShell>

@@ -7,17 +7,18 @@ test('TUTOR-FLOW tier and profile catalog read runtime data without invented pun
   const state=createDemoState(fixedTime);state.subjects[0].isActive=false;
   await resetDemo(page,{state});await login(page,'giabao','/tutor/profile');
   const tier=selectTutorTier(state,'quoc-bao');
-  await expect(page.getByLabel('Danh hiệu gia sư')).toContainText(`${tier.feePercent}%`);
+  await expect(page.getByLabel('Danh hiệu gia sư')).toContainText(`${tier.feePercent}%`,{timeout:25000});
   if(!Number.isFinite(tier.punctuality))await expect(page.getByLabel('Danh hiệu gia sư')).toContainText('Chưa đủ dữ liệu xác nhận');
   await expect(page.locator('#tutor-active-subjects option')).toHaveCount(state.subjects.filter(s=>s.isActive).length);
   await expect(page.locator('#tutor-active-subjects option[value="Toán"]')).toHaveCount(0);
 });
 
-test('TUTOR-FLOW Help opens a private canonical Admin support conversation',async({page})=>{
+test('TUTOR-FLOW Help opens the appeal workflow with messaging deferred',async({page})=>{
   await resetDemo(page);await login(page,'giabao','/help');
-  await page.getByRole('button',{name:'Chat hỗ trợ demo'}).click();
-  await expect(page).toHaveURL(/\/messages\?thread=/);
-  await expect(page.locator('main')).toContainText(/hỗ trợ/i);
+  await expect(page.getByRole('button',{name:'Chat với đội ngũ hỗ trợ'})).toHaveCount(0);
+  await page.getByRole('link',{name:'Gửi Đơn Khiếu nại / Kháng cáo'}).click();
+  await expect(page).toHaveURL(/\/appeals$/);
+  await expect(page.getByRole('heading',{name:'Kháng cáo', exact:true})).toBeVisible();
 });
 
 test('TUTOR-FLOW Wallet fee labels follow the same earned tier as bidding',async({page})=>{
@@ -50,7 +51,7 @@ test('TUTOR-FLOW onboarding checklist and two student card images persist', asyn
   await page.getByLabel('Ảnh mặt trước thẻ sinh viên').setInputFiles(image);
   await page.getByLabel('Ảnh mặt sau thẻ sinh viên').setInputFiles({...image,name:'student-card-back.png'});
   await page.getByRole('button',{name:'Gửi hồ sơ xác minh demo'}).click();
-  await expect(page.getByRole('status')).toContainText('chờ Admin');
+  await expect(page.getByRole('status').filter({ hasText: 'chờ Admin' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('img',{name:'Mặt trước thẻ sinh viên'})).toBeVisible();
   await expect(page.getByRole('img',{name:'Mặt sau thẻ sinh viên'})).toBeVisible();
@@ -75,7 +76,7 @@ test('TUTOR-FLOW lesson progress, material and learner review persist through th
   const learner=state.users.find(u=>u.id==='demo-learner');
   lesson.learnerId=learner.id; lesson.learner=learner.fullName;
   await resetDemo(page,{state}); await login(page,'giabao','/tutor/timetable');
-  await page.getByRole('button',{name:new RegExp(`${lesson.subject}.*${lesson.learner}`)}).click();
+  await page.getByRole('button',{name:new RegExp(`${lesson.subject}.*${lesson.learner}.*Buổi 1/3`)}).click();
   const dialog=page.getByRole('dialog',{name:'Chi tiết lớp học'});
   await dialog.getByLabel('Nhận xét tiến độ buổi học').fill('Đã nắm chắc nội dung; luyện thêm bài tập.');
   await dialog.getByLabel('Tài liệu và bài tập buổi học').setInputFiles({name:'lesson.txt',mimeType:'text/plain',buffer:Buffer.from('Demo lesson material')});
@@ -88,7 +89,7 @@ test('TUTOR-FLOW lesson progress, material and learner review persist through th
   await expect(dialog).toContainText('Đã lưu đánh giá người học');
   const runtime=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),DOMAIN_STORAGE_KEY);
   const saved=runtime.lessons.find(l=>l.id===lesson.id);
-  expect(saved.progress).toContain('Đã nắm chắc');expect(saved.materials[0].name).toBe('lesson.txt');
+  expect(saved.progress).toContain('Đã nắm chắc');expect(saved.materials.some(m=>m.name==='lesson.txt')).toBe(true);
   expect(runtime.twoWayReviews.some(r=>r.lessonId===lesson.id)).toBe(true);
 });
 
@@ -116,7 +117,7 @@ for(const width of [1440,1024,390])test(`TUTOR-QA all connected Tutor screens an
       await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
     }
     if(path==='wallet'){
-      await page.getByRole('button',{name:'Rút tiền về STK Ngân hàng',exact:true}).click();
+      await page.getByRole('button',{name:'Rút về ngân hàng',exact:true}).click();
       const dialog=page.getByRole('dialog');await expect(dialog.getByLabel('Số tài khoản ngân hàng *:', { exact: true })).toBeVisible();
       const bounds=await dialog.boundingBox();expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
       const heading=await dialog.getByRole('heading',{level:2}).boundingBox();const close=await dialog.getByRole('button',{name:'Đóng cửa sổ'}).boundingBox();

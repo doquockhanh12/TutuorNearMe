@@ -1,16 +1,16 @@
 import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
   Calendar,
   ClipboardList,
   MapPin,
-  MessageSquare,
   Plus,
   Search,
   ShieldCheck,
+  Star,
   Users,
   X,
 } from 'lucide-react';
@@ -24,7 +24,7 @@ import ApiPagination from '../../components/ApiPagination.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import { financialMoney, fundingLabel, wholeCourseAmount } from '../../api/payments.js';
-import { requestLabel, requestTone } from '../domain/statusMetadata.js';
+import { requestLabel, requestTone, resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { isFutureSession, proposalLabel } from '../../data/tutorSchedule.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
@@ -46,37 +46,27 @@ const FILTER_TABS = [
   ['closed', 'Hoàn tất / Đã đóng'],
 ];
 
-function getPostMeta(post, linkedRequest, linkedLessons = []) {
-  if (post.moderationStatus === 'rejected') {
-    return { label: 'Tin bị Admin ẩn', tone: 'danger', group: 'closed' };
-  }
-  const activeLessons = linkedLessons.filter((lesson) => lesson.status !== 'cancelled');
-  const allCompleted = activeLessons.length > 0 && activeLessons.every((lesson) => lesson.status === 'completed');
-  if (linkedRequest?.completed || (post.status === 'matched' && allCompleted)) {
-    return { label: 'Hoàn tất', tone: 'info', group: 'closed' };
-  }
-  if (post.status === 'closed') {
-    return { label: 'Đã đóng', tone: 'neutral', group: 'closed' };
-  }
-  if (post.status === 'cancelled') {
-    return { label: 'Đã hủy', tone: 'danger', group: 'closed' };
-  }
-  if (post.status === 'expired') {
-    return { label: 'Hết hạn', tone: 'danger', group: 'closed' };
-  }
-  if (post.status === 'matched') {
-    return { label: 'Đã chốt gia sư', tone: 'success', group: 'matched' };
-  }
-  if (post.status === 'awaiting_deposit') {
-    return { label: 'Đã chọn · Chờ chốt lớp', tone: 'warning', group: 'open' };
-  }
-  return { label: 'Đang mở nhận hồ sơ', tone: 'warning', group: 'open' };
-}
-
 function getRequestGroup(request) {
   if (request.completed || ['rejected', 'cancelled'].includes(request.status)) return 'closed';
   if (request.status === 'accepted') return 'matched';
   return 'open';
+}
+
+function resolvePostDisplayMeta(post, linkedRequest, linkedLessons) {
+  if (post?.moderationStatus === 'rejected') {
+    return { label: 'Tin bị Admin ẩn', tone: 'danger', group: 'closed' };
+  }
+  if (post?.status === 'expired') {
+    return { label: 'Hết hạn', tone: 'danger', group: 'closed' };
+  }
+  const meta = resolveClassLifecycleMeta(post, linkedRequest, linkedLessons);
+  let group = 'open';
+  if (['completed', 'cancelled', 'closed'].includes(meta.group) || post?.status === 'closed') {
+    group = 'closed';
+  } else if (['ongoing', 'upcoming', 'matched'].includes(meta.group)) {
+    group = 'matched';
+  }
+  return { ...meta, group };
 }
 
 export default function LearnerMyClasses() {
@@ -88,12 +78,10 @@ export default function LearnerMyClasses() {
     profiles = [],
     selectProposal,
     rejectProposal,
-    openConversation,
     setListQuery,
   } = useDemoDomain();
   const [learnerRequests] = useLearnerRequests();
   const location = useLocation();
-  const navigate = useNavigate();
   const isRequestsRoute = location.pathname === '/requests';
 
   const [activeTab, setActiveTab] = useState('all');
@@ -101,7 +89,6 @@ export default function LearnerMyClasses() {
   const [selectedPost, setSelectedPost] = useState(null);
   const [actionNotice, setActionNotice] = useState('');
   const [scheduling, setScheduling] = useState(null);
-  const [depositThreadId, setDepositThreadId] = useState(null);
   const [applicationCache, setApplicationCache] = useState({});
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [paymentConsent, setPaymentConsent] = useState(false);
@@ -166,17 +153,24 @@ export default function LearnerMyClasses() {
     const requestById = new Map(learnerRequests.map((item) => [item.id, item]));
 
     const postItems = ownedPosts.map((post) => {
-      const linkedRequest = post.requestId ? requestById.get(post.requestId) || null : null;
+      const isOpenPost = post.status === 'open';
+      const linkedRequest = !isOpenPost
+        ? (post.requestId ? requestById.get(post.requestId) || null : null) ||
+          learnerRequests.find((item) => item.classPostId === post.id) ||
+          null
+        : null;
       if (linkedRequest) matchedRequestIds.add(linkedRequest.id);
-      const requestId = post.requestId || linkedRequest?.id || null;
-      const tutorId = linkedRequest?.tutorId || post.tutorId || null;
+      const requestId = !isOpenPost ? (post.requestId || linkedRequest?.id || null) : null;
+      const tutorId = isOpenPost ? null : (linkedRequest?.tutorId || post.tutorId || null);
       const tutor = tutorId
         ? profiles.find((profile) => profile.id === tutorId || profile.accountId === tutorId)
         : null;
-      const linkedLessons = ownedLessons.filter(
-        (lesson) => (requestId && lesson.requestId === requestId) || lesson.classPostId === post.id
-      );
-      const meta = getPostMeta(post, linkedRequest, linkedLessons);
+      const linkedLessons = isOpenPost
+        ? []
+        : ownedLessons.filter(
+            (lesson) => (requestId && lesson.requestId === requestId) || lesson.classPostId === post.id
+          );
+      const meta = resolvePostDisplayMeta(post, linkedRequest, linkedLessons);
 
       return {
         kind: 'class_post',
@@ -192,7 +186,7 @@ export default function LearnerMyClasses() {
         feeText:
           post.budgetMode === 'fixed'
             ? money(isApiMode() ? post.feePerSessionMinor : post.budgetAmount)
-            : 'Tin cũ chưa có học phí cố định',
+            : 'Chưa có học phí cố định',
         searchText: `${post.subject || ''} ${post.grade || ''} ${tutor?.name || ''} ${post.learningGoal || ''}`,
       };
     });
@@ -226,6 +220,20 @@ export default function LearnerMyClasses() {
 
     return [...postItems, ...unlinkedRequestItems];
   }, [ownedPosts, learnerRequests, profiles, ownedLessons]);
+
+  const displayedCompletedSessionsCount = useMemo(() => {
+    const seenIds = new Set();
+    let count = 0;
+    for (const item of unifiedItems) {
+      for (const lesson of item.linkedLessons || []) {
+        if (lesson?.status === 'completed' && !seenIds.has(lesson.id)) {
+          seenIds.add(lesson.id);
+          count += 1;
+        }
+      }
+    }
+    return count;
+  }, [unifiedItems]);
 
   const groups = useMemo(
     () => ({
@@ -312,19 +320,9 @@ export default function LearnerMyClasses() {
     setActionNotice(
       result.apiRecord || result.ok
         ? 'Máy chủ đã nhận thao tác. Tải lại để kiểm tra kết quả ghép lớp.'
-        : 'Đã chọn ứng viên trong demo. Mở hội thoại để xác nhận lịch và chốt lớp demo.'
+        : 'Đã chọn ứng viên. Lớp đang chờ xác nhận giữ học phí.'
     );
-    setDepositThreadId(result.threadId);
     close();
-  };
-
-  const chat = async (candidate, post) => {
-    const result = await openConversation(candidate.tutorId, post.id);
-    if (result?.error) {
-      setActionNotice(result.error);
-      return;
-    }
-    navigate(`/messages?thread=${encodeURIComponent(result.threadId)}`);
   };
 
   const selectedProposalsCount = selectedPost?.proposals?.length || 0;
@@ -364,11 +362,6 @@ export default function LearnerMyClasses() {
         {actionNotice && (
           <div className="learner-class-notice" role="status">
             <span>{actionNotice}</span>
-            {depositThreadId && (
-              <Link to={`/messages?thread=${encodeURIComponent(depositThreadId)}`}>
-                Mở hội thoại demo <ArrowRight size={15} />
-              </Link>
-            )}
           </div>
         )}
 
@@ -397,10 +390,10 @@ export default function LearnerMyClasses() {
             </span>
           </div>
           <div className="learner-classes-stat-card">
-            <TNMIcon name="completed_lesson" confirmed={ownedLessons.some((l) => l.status === 'completed')} size={38} />
+            <TNMIcon name="completed_lesson" confirmed={displayedCompletedSessionsCount > 0} size={38} />
             <span>
-              Tổng buổi đã hoàn tất
-              <strong>{ownedLessons.filter((lesson) => lesson.status === 'completed').length}</strong>
+              Buổi hoàn tất (các lớp hiện có)
+              <strong>{displayedCompletedSessionsCount}</strong>
             </span>
           </div>
         </div>
@@ -468,18 +461,28 @@ export default function LearnerMyClasses() {
                 const planned = linkedLessons.filter((lesson) => lesson.status !== 'cancelled').length;
                 const applications = post ? proposals.filter((proposal) => proposal.classPostId === post.id) : [];
 
+                const isDirectClass =
+                  item.kind === 'direct_request' &&
+                  (request?.status === 'accepted' || Boolean(request?.completed) || linkedLessons.length > 0);
+
                 const displayTitle =
                   item.kind === 'class_post'
                     ? `${post.subject}${post.grade ? ` – ${post.grade}` : ''}`
                     : `${request.subject}${tutor?.name || request.tutorName ? ` · ${tutor?.name || request.tutorName}` : ''}`;
 
                 const primaryHref =
-                  item.kind === 'class_post'
-                    ? `/learner/classes/${encodeURIComponent(post.id)}`
+                  item.kind === 'class_post' || isDirectClass
+                    ? `/learner/classes/${encodeURIComponent(post?.id || request.classPostId || request.id)}`
                     : `/requests/${encodeURIComponent(request.id)}`;
 
-                const tutorName = tutor?.name || request?.tutorName || 'Chưa chốt gia sư';
-                const avatarSeed = tutor?.name || request?.tutorName || post?.subject || request?.subject || 'TN';
+                const tutorName =
+                  post?.status === 'open'
+                    ? 'Chưa chốt gia sư'
+                    : tutor?.name || request?.tutorName || 'Chưa chốt gia sư';
+                const avatarSeed =
+                  post?.status === 'open'
+                    ? post.subject || 'TN'
+                    : tutor?.name || request?.tutorName || post?.subject || request?.subject || 'TN';
                 const initials = avatarSeed
                   .split(' ')
                   .filter(Boolean)
@@ -500,6 +503,8 @@ export default function LearnerMyClasses() {
                     : request.schedule || 'Chưa có lịch học';
 
                 const goalText = item.kind === 'class_post' ? post.learningGoal : request.goal;
+                const canCompareApplicants =
+                  item.kind === 'class_post' && ['open', 'awaiting_deposit'].includes(post.status);
 
                 return (
                   <StaggerItem as="div" key={item.id} className="learner-class-card-wrap">
@@ -574,7 +579,7 @@ export default function LearnerMyClasses() {
 
                       <div className="learner-owned-card-bottom">
                         <div className="learner-owned-card-left-actions">
-                          {item.kind === 'class_post' && (
+                          {canCompareApplicants && (
                             <button
                               type="button"
                               className="learner-applicants-link"
@@ -587,7 +592,7 @@ export default function LearnerMyClasses() {
                               {applications.length > 1 ? ' · So sánh các ứng viên' : ''}
                             </button>
                           )}
-                          {item.requestId && item.kind === 'class_post' && (
+                          {item.requestId && (item.kind === 'class_post' || isDirectClass) && (
                             <Link
                               className="learner-request-inline-link"
                               to={`/requests/${encodeURIComponent(item.requestId)}`}
@@ -598,10 +603,10 @@ export default function LearnerMyClasses() {
                         </div>
 
                         <div className="learner-owned-card-right-actions">
-                          {item.kind === 'class_post' ? (
+                          {item.kind === 'class_post' || isDirectClass ? (
                             <Link
                               className="button button--primary button--sm"
-                              to={`/learner/classes/${encodeURIComponent(post.id)}`}
+                              to={primaryHref}
                             >
                               Xem chi tiết lớp <ArrowRight size={16} aria-hidden="true" />
                             </Link>
@@ -616,7 +621,7 @@ export default function LearnerMyClasses() {
                         </div>
                       </div>
 
-                      {item.kind === 'class_post' && applications.length > 0 && (
+                      {canCompareApplicants && applications.length > 0 && (
                         <div className="myclass-proposals-list" style={{ marginTop: '12px' }}>
                           {applications.map((prop) => (
                             <div
@@ -644,7 +649,8 @@ export default function LearnerMyClasses() {
                               </div>
                               <div className="myclass-proposal-metrics">
                                 <span className="myclass-proposal-metric is-rating">
-                                  ★ {Number.isFinite(prop.tutorRating) ? `${prop.tutorRating}/${isApiMode() ? 10 : 5}` : 'Chưa có đánh giá'}
+                                  <Star size={13} fill="currentColor" aria-hidden="true" />
+                                  {Number.isFinite(prop.tutorRating) ? `${prop.tutorRating}/${isApiMode() ? 10 : 5}` : 'Chưa có đánh giá'}
                                 </span>
                                 <span className="myclass-proposal-metric is-punctuality">
                                   {Number.isFinite(prop.tutorPunctualityRate)
@@ -674,9 +680,15 @@ export default function LearnerMyClasses() {
                     <li key={lesson.id}>
                       <strong>{lesson.subject}</strong>
                       <span>{proposalLabel(lesson)}</span>
-                      {lesson.requestId && (
-                        <Link to={`/requests/${encodeURIComponent(lesson.requestId)}`}>
-                          Xem yêu cầu học <ArrowRight size={14} aria-hidden="true" />
+                      {(lesson.classPostId || lesson.requestId) && (
+                        <Link
+                          to={
+                            lesson.classPostId
+                              ? `/learner/classes/${encodeURIComponent(lesson.classPostId)}`
+                              : `/requests/${encodeURIComponent(lesson.requestId)}`
+                          }
+                        >
+                          {lesson.classPostId ? 'Xem chi tiết lớp' : 'Xem yêu cầu học'} <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                       )}
                     </li>
@@ -821,7 +833,7 @@ export default function LearnerMyClasses() {
                         </dd>
                       </div>
                       <div>
-                        <dt>Đánh giá mẫu</dt>
+                        <dt>Đánh giá</dt>
                         <dd>
                           {Number.isFinite(candidate.tutorRating)
                             ? `${candidate.tutorRating} / ${isApiMode() ? 10 : 5}`
@@ -829,7 +841,7 @@ export default function LearnerMyClasses() {
                         </dd>
                       </div>
                       <div>
-                        <dt>Dữ liệu đúng giờ mẫu</dt>
+                        <dt>Tỷ lệ đúng giờ</dt>
                         <dd>
                           {Number.isFinite(candidate.tutorPunctualityRate)
                             ? `${candidate.tutorPunctualityRate}%`
@@ -858,7 +870,7 @@ export default function LearnerMyClasses() {
                       ? candidate.feePerSessionMinor !== selectedPost.feePerSessionMinor
                       : candidate.proposedFee !== selectedPost.budgetAmount) && (
                       <p className="learner-post-hint">
-                        Hồ sơ cũ có học phí khác mức cố định của lớp; chưa thể chọn trong luồng này.
+                        Mức học phí trong hồ sơ khác với học phí cố định của lớp nên chưa thể chọn.
                       </p>
                     )}
                     {(candidateProfile || (isApiMode() && candidate.tutorId)) && (
@@ -888,13 +900,6 @@ export default function LearnerMyClasses() {
                             ? 'Đang xác nhận…'
                             : 'Xác nhận giữ học phí & chọn gia sư'
                           : 'Chọn gia sư này'}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      icon={MessageSquare}
-                      onClick={() => chat(candidate, selectedPost)}
-                    >
-                      Nhắn tin phỏng vấn
                     </Button>
                     {isApiMode() && candidate.status === 'pending' && (
                       <Button

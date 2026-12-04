@@ -234,7 +234,7 @@
 }
 
 .btn-online-room {
-  background: #1cb0f6;
+  background: #0369a1;
   color: #ffffff;
   border: none;
   border-radius: 9px;
@@ -244,13 +244,18 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(28, 176, 246, 0.25);
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
   transition: all 0.15s ease;
 }
 
 .btn-online-room:hover {
-  background: #07699a;
+  background: #075985;
   transform: translateY(-1px);
+}
+
+.btn-online-room:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
 }
 
 /* Lesson Detail Modal */
@@ -352,19 +357,22 @@
 .learner-stitch.learner-schedule-page .stitch-schedule-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
   gap: 16px;
   margin: 0 0 24px;
 }
 .learner-stitch.learner-schedule-page .stitch-schedule-metrics > div {
+  height: 100%;
+  box-sizing: border-box;
   background: #ffffff;
   border: 1px solid #e8e4dc;
   border-top: 4px solid #f26457;
   border-radius: 16px;
-  padding: 18px 16px;
+  padding: 16px;
   box-shadow: 0 4px 14px rgba(24, 33, 59, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .learner-stitch.learner-schedule-page .stitch-schedule-metrics > div svg {
@@ -584,4 +592,47 @@
   grid-row: 1 / span 2;
   color: #d83d2e;
   flex-shrink: 0;
+}
+
+.learner-schedule-page a.four-week-course-card.is-clickable {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.learner-schedule-page a.four-week-course-card.is-clickable:hover {
+  border-color: #f26457;
+}
+
+.learner-schedule-page a.four-week-course-card.is-clickable:focus-visible {
+  outline: 3px solid #f26457;
+  outline-offset: 2px;
+}
+
+.learner-schedule-page .four-week-course-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #d83d2e;
+  margin-top: 4px;
+}
+
+:root[data-theme="dark"] .learner-schedule-page .four-week-course-cta {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .learner-schedule-page a.four-week-course-card.is-clickable:hover {
+  border-color: #ff8a7a;
+  background: #1b253b;
+}
+
+@media (max-width: 767px) {
+  .learner-schedule-page .learner-dashboard-main {
+    padding-inline: 16px;
+    max-width: 100%;
+    overflow-x: clip;
+  }
 }

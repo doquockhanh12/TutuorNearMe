@@ -68,6 +68,7 @@ const AdminClassesPage = React.lazy(() => import('./features/admin/AdminClassesP
 const AdminFinancePage = React.lazy(() => import('./features/admin/AdminFinancePage.jsx'));
 const AdminSubjectsPage = React.lazy(() => import('./features/admin/AdminSubjectsPage.jsx'));
 const AdminSettingsPage = React.lazy(() => import('./features/admin/AdminSettingsPage.jsx'));
+const AdminPoliciesPage = React.lazy(() => import('./features/admin/AdminSettingsPage.jsx').then(m => ({ default: m.AdminPoliciesPage })));
 const AdminLogsPage = React.lazy(() => import('./features/admin/AdminLogsPage.jsx'));
 const AdminApiWorkspace = React.lazy(() => import('./features/admin/AdminApiWorkspace.jsx'));
 
@@ -180,6 +181,7 @@ export default function App() {
             <Route path="/admin/locations" element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="/admin/identity" element={<Protected role="admin"><AdminApiWorkspace kind="identity" /></Protected>} />
             <Route path="/admin/settings" element={<Protected role="admin"><AdminSettingsPage /></Protected>} />
+            <Route path="/admin/policies" element={<Protected role="admin"><AdminPoliciesPage /></Protected>} />
             <Route path="/admin/logs" element={<Protected role="admin"><AdminLogsPage /></Protected>} />
             <Route path="/appeals" element={<UserAppealsPage />} />
             <Route path="/error/403" element={<ForbiddenPage />} />

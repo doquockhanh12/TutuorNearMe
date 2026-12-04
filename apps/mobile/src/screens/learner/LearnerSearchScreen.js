@@ -1,534 +1,345 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppIcon } from '../../components/ui/AppIcon';
-import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  BottomSheetModal,
-  EmptyStateBox,
-  FilterChip,
-  ScreenShell,
-  SegmentTabs,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import {
-  canonicalAvailabilityOptions,
-  canonicalFilterLabels,
-  canonicalPostClassCatalog,
-} from '../../shared/webSsotBridge';
-import { useMobileAuth } from '../../store/MobileAuthContext';
+import { CoralBadge, CoralButton, CoralInput } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LineIcon } from '../../components/coral/LineIcon';
+import { LucianBottomSheet } from '../../components/lucian/LucianBottomSheet';
+import { LucianCategoryBar } from '../../components/lucian/LucianCategoryBar';
+import { LucianEmptySearch } from '../../components/lucian/LucianEmptySearch';
+import { canonicalCategoryPills, canonicalTutorOfferings } from '../../shared/webSsotBridge';
 import { formatVnd, useMobileDomain, useSavedTutors } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-const AREA_CHIPS = ['Tất cả khu vực', 'Quận 1', 'Quận 3', 'Bình Thạnh', 'Thủ Đức', 'Online'];
+const FORMAT_FILTERS = ['Tất cả', 'Tại nhà', 'Online'];
 const FEE_CAPS = [
-  { key: 'all', label: 'Mọi mức phí', max: Number.POSITIVE_INFINITY },
-  { key: '200', label: 'Dưới 200.000 đ', max: 200000 },
-  { key: '250', label: 'Dưới 250.000 đ', max: 250000 },
-  { key: '350', label: 'Dưới 350.000 đ', max: 350000 },
+  { id: 'all', label: 'Mọi mức phí', max: Infinity },
+  { id: '200', label: 'Dưới 200k', max: 200000 },
+  { id: '300', label: 'Dưới 300k', max: 300000 },
 ];
 
-export default function LearnerSearchScreen({
-  routeParams,
-  navigate,
-  openSwitcher,
-  bottomTabs,
-}) {
+/**
+ * M08 — Learner Search Screen (Search Offerings + Filter Bottom Sheet + Bookmarks).
+ */
+export default function LearnerSearchScreen({ navigate, bottomTabs, headerChrome = {} }) {
   const { colors } = useAppTheme();
-  const { user } = useMobileAuth();
-  const {
-    tutorOfferings = [],
-    profiles = [],
-    classPosts = [],
-    proposals = [],
-    notifications = [],
-    setClassPostStatus,
-  } = useMobileDomain();
-  const profileMap = useMemo(
-    () => Object.fromEntries((profiles || []).map((p) => [p.id, p])),
-    [profiles],
-  );
-  const userInitials = String(user?.fullName || 'HV')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((p) => p[0] || '')
-    .join('')
-    .toUpperCase();
-  const [savedIds, setSavedIds] = useSavedTutors();
+  const { tutorOfferings = [], profiles = [], toggleSavedTutor } = useMobileDomain();
+  const [savedIds = []] = useSavedTutors();
 
-  const [activeTab, setActiveTab] = useState(routeParams?.initialTab || 'offerings');
   const [query, setQuery] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('all');
+  const [formatFilter, setFormatFilter] = useState('Tất cả');
+  const [feeCapId, setFeeCapId] = useState('all');
   const [filterOpen, setFilterOpen] = useState(false);
-  const [selectedSubject, setSelectedSubject] = useState('Tất cả môn');
-  const [selectedArea, setSelectedArea] = useState('Tất cả khu vực');
-  const [selectedTime, setSelectedTime] = useState(canonicalFilterLabels.allTimes);
-  const [feeCapKey, setFeeCapKey] = useState('all');
 
-  const unreadCount = notifications.filter((n) => n.recipientId === user?.id && !n.isRead).length;
-  const subjects = useMemo(
-    () => [
-      canonicalFilterLabels.allSubjects,
-      ...Array.from(new Set(tutorOfferings.map((o) => o.subject).filter(Boolean))),
-      ...(canonicalPostClassCatalog?.academicSubjects || []).slice(0, 4),
-    ].filter((v, i, arr) => arr.indexOf(v) === i),
-    [tutorOfferings],
-  );
+  const categoryItems = useMemo(() => {
+    const raw = canonicalCategoryPills || [];
+    return raw.slice(0, 8).map((cat, idx) => {
+      const label = typeof cat === 'string' ? cat : cat?.label || cat?.name || '';
+      const isAll = idx === 0 || label.toLowerCase().includes('tất cả');
+      return {
+        key: isAll ? 'all' : label,
+        label: isAll ? 'Tất cả môn' : label,
+        icon3d: isAll ? 'graduation_books' : subjectToCoralIconName(label),
+      };
+    });
+  }, []);
 
-  const feeCapObj = FEE_CAPS.find((f) => f.key === feeCapKey) || FEE_CAPS[0];
-  const filteredOfferings = useMemo(() => {
+  const combinedOfferings = useMemo(() => {
+    const byId = new Map();
+    [...(canonicalTutorOfferings || []), ...(tutorOfferings || [])].forEach((item) => {
+      if (item?.id) byId.set(item.id, item);
+    });
+    return [...byId.values()].filter((o) => o.moderationStatus !== 'archived' && o.status !== 'archived');
+  }, [tutorOfferings]);
+
+  const maxFee = FEE_CAPS.find((f) => f.id === feeCapId)?.max ?? Infinity;
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return tutorOfferings.filter((o) => {
-      if (o.paused || o.moderationStatus === 'rejected') return false;
-      const fee = Number(o.feePerSessionMinor ?? o.price ?? 0);
-      if (fee > feeCapObj.max) return false;
-      if (
-        selectedSubject !== canonicalFilterLabels.allSubjects &&
-        !String(o.subject || '').toLowerCase().includes(selectedSubject.toLowerCase()) &&
-        !(o.subjects || []).some((s) => s.toLowerCase().includes(selectedSubject.toLowerCase()))
-      ) {
-        return false;
+    return combinedOfferings.filter((item) => {
+      const fee = Number(item.price ?? item.feePerSessionMinor ?? item.fee ?? 0);
+      if (fee > maxFee) return false;
+      if (formatFilter !== 'Tất cả') {
+        const fmt = `${item.format || ''} ${(item.formats || []).join(' ')}`.toLowerCase();
+        if (!fmt.includes(formatFilter.toLowerCase())) return false;
       }
-      if (
-        selectedArea !== 'Tất cả khu vực' &&
-        !String(o.area || o.location || o.format || '')
-          .toLowerCase()
-          .includes(selectedArea.toLowerCase())
-      ) {
-        return false;
-      }
-      if (
-        selectedTime !== canonicalFilterLabels.allTimes &&
-        !(o.availability || []).some((a) =>
-          String(a).toLowerCase().includes(selectedTime.toLowerCase()),
-        )
-      ) {
-        return false;
+      if (selectedSubject !== 'all') {
+        const subj = `${item.subject || ''} ${(item.subjects || []).join(' ')}`.toLowerCase();
+        if (!subj.includes(selectedSubject.toLowerCase())) return false;
       }
       if (!q) return true;
-      return [o.title, o.name, o.subject, o.university, o.level, o.scheduleSummary]
-        .filter(Boolean)
-        .some((v) => String(v).toLowerCase().includes(q));
+      const tutor = (profiles || []).find((p) => p.id === item.tutorId);
+      const hay = `${item.title || ''} ${item.classTitle || ''} ${item.subject || ''} ${item.name || tutor?.name || ''} ${item.area || tutor?.location || ''}`.toLowerCase();
+      return hay.includes(q);
     });
-  }, [tutorOfferings, query, feeCapObj, selectedSubject, selectedArea, selectedTime]);
+  }, [combinedOfferings, query, selectedSubject, formatFilter, maxFee, profiles]);
 
-  const myPosts = useMemo(
-    () =>
-      classPosts
-        .filter((p) => p.learnerId === user?.id)
-        .filter((p) =>
-          !query.trim()
-            ? true
-            : [p.subject, p.grade, p.location, p.learningGoal]
-                .filter(Boolean)
-                .some((v) => String(v).toLowerCase().includes(query.trim().toLowerCase())),
-        ),
-    [classPosts, user?.id, query],
-  );
-
-  const activeFiltersCount =
-    (selectedSubject !== canonicalFilterLabels.allSubjects ? 1 : 0) +
-    (selectedArea !== 'Tất cả khu vực' ? 1 : 0) +
-    (selectedTime !== canonicalFilterLabels.allTimes ? 1 : 0) +
-    (feeCapKey !== 'all' ? 1 : 0);
-
-  const toggleSaveOffering = (offeringId) => {
-    setSavedIds((prev) =>
-      prev.includes(offeringId) ? prev.filter((id) => id !== offeringId) : [...prev, offeringId],
-    );
-  };
+  const activeFilterCount = (formatFilter !== 'Tất cả' ? 1 : 0) + (feeCapId !== 'all' ? 1 : 0);
 
   return (
-    <ScreenShell
+    <CoralScreen
+      bottomTabs={bottomTabs}
       header={
-        <TopAppBar
-          title="Tìm lớp & Gia sư"
-          subtitle="Khám phá hoặc đăng nhu cầu riêng"
-          unreadCount={unreadCount}
-          onOpenNotifications={() => navigate('Notifications')}
-          onOpenSwitcher={openSwitcher}
-          onOpenProfile={() => navigate('LearnerProfile')}
-          initials={userInitials}
+        <CoralHeader
+          title="Tìm lớp & gia sư"
+          subtitle={`${filtered.length} lớp phù hợp`}
+          showThemeToggle
+          {...headerChrome}
         />
       }
-      bottomTabs={bottomTabs}
     >
-      <SegmentTabs
-        tabs={[
-          { key: 'offerings', label: 'Lớp gia sư mở', count: filteredOfferings.length },
-          { key: 'my_posts', label: 'Tin tìm gia sư của bạn', count: myPosts.length },
-        ]}
-        activeKey={activeTab}
-        onChange={setActiveTab}
-      />
-
-      <View style={styles.searchBarRow}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <AppInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={
-              activeTab === 'offerings'
-                ? 'Tìm môn, tên gia sư, trường ĐH...'
-                : 'Tìm trong các tin bạn đã đăng...'
-            }
+      <View style={styles.searchRow}>
+        <CoralInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Tìm theo môn, tên gia sư hoặc khu vực..."
+          style={{ flex: 1 }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mở bộ lọc"
+          onPress={() => setFilterOpen(true)}
+          style={[
+            styles.filterBtn,
+            {
+              backgroundColor: activeFilterCount > 0 ? colors.brandTint : colors.surface,
+              borderColor: activeFilterCount > 0 ? colors.brand : colors.borderStrong,
+            },
+          ]}
+        >
+          <LineIcon
+            name="sliders-horizontal"
+            size={18}
+            color={activeFilterCount > 0 ? colors.brandText : colors.inkPrimary}
           />
-        </View>
-        {activeTab === 'offerings' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Mở bộ lọc tìm kiếm"
-            onPress={() => setFilterOpen(true)}
-            style={[
-              styles.filterBtn,
-              {
-                backgroundColor: activeFiltersCount > 0 ? colors.accentSubtle : colors.surface,
-                borderColor: activeFiltersCount > 0 ? colors.accent : colors.hairlineStrong,
-              },
-            ]}
-          >
-            <AppIcon
-              name="sliders-horizontal"
-              size={18}
-              color={activeFiltersCount > 0 ? colors.accentInk : colors.inkPrimary}
-            />
-            {activeFiltersCount > 0 ? (
-              <Text style={[typography.meta, { color: colors.accentInk, fontWeight: '600' }]}>
-                {activeFiltersCount}
-              </Text>
-            ) : null}
-          </Pressable>
-        ) : (
-          <AppButton
-            label="Đăng tin"
-            icon="plus"
-            fullWidth={false}
-            onPress={() => navigate('LearnerPostClass')}
-          />
-        )}
+          {activeFilterCount > 0 ? (
+            <View style={[styles.filterDot, { backgroundColor: colors.brand }]}>
+              <Text style={styles.filterDotText}>{activeFilterCount}</Text>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
 
-      {activeTab === 'offerings' ? (
-        filteredOfferings.length === 0 ? (
-          <EmptyStateBox
-            icon="search"
-            title="Không tìm thấy lớp phù hợp"
-            description="Thử xóa bớt bộ lọc hoặc đăng tin tìm gia sư theo mức học phí mong muốn."
-            action={
-              <AppButton
-                label="Đặt lại bộ lọc"
-                variant="secondary"
-                onPress={() => {
-                  setQuery('');
-                  setSelectedSubject(canonicalFilterLabels.allSubjects);
-                  setSelectedArea('Tất cả khu vực');
-                  setSelectedTime(canonicalFilterLabels.allTimes);
-                  setFeeCapKey('all');
-                }}
-              />
-            }
-          />
-        ) : (
-          <View style={styles.listGap}>
-            {filteredOfferings.map((o) => {
-              const saved = savedIds.includes(o.id);
-              const fee = o.feePerSessionMinor ?? o.price;
-              return (
-                <SurfaceCard key={o.id}>
-                  <View style={styles.cardTop}>
-                    <BadgePill label={`${o.subject} · ${o.level}`} tone="accent" />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={saved ? 'Bỏ lưu lớp này' : 'Lưu lớp học'}
-                      hitSlop={10}
-                      onPress={() => toggleSaveOffering(o.id)}
-                      style={styles.bookmarkBtn}
-                    >
-                      <AppIcon
-                        name="bookmark"
-                        size={18}
-                        color={saved ? colors.accent : colors.inkMuted}
-                      />
-                    </Pressable>
-                  </View>
+      <LucianCategoryBar items={categoryItems} activeKey={selectedSubject} onSelect={setSelectedSubject} />
 
-                  <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                    {o.title}
-                  </Text>
-
-                  <View style={styles.metaLine}>
-                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
-                      {o.name}
-                    </Text>
-                    {o.verified || profileMap[o.tutorId]?.verified ? (
-                      <BadgePill label="Đã eKYC" icon="shield-check" tone="success" />
-                    ) : null}
-                  </View>
-
-                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                    {o.university} · {o.rating ? `${o.rating} ★ (${o.reviews} đánh giá)` : 'Gia sư mới'}
-                  </Text>
-
-                  <Text style={[typography.caption, { color: colors.inkMuted }]}>
-                    {o.scheduleSummary || `${o.sessionMinutes} phút/buổi`} · {o.format}
-                  </Text>
-
-                  <View style={styles.priceActionBar}>
-                    <View>
-                      <Text style={[typography.meta, { color: colors.inkMuted }]}>Học phí cố định</Text>
-                      <Text style={[typography.figureMd, { color: colors.accentInk }]}>
-                        {formatVnd(fee)}/buổi
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.twoActionRow}>
-                    <AppButton
-                      label="Xem chi tiết"
-                      variant="secondary"
-                      onPress={() =>
-                        navigate('TutorPublicProfile', {
-                          offeringId: o.id,
-                          tutorId: o.tutorId,
-                        })
-                      }
-                      style={styles.halfBtn}
-                    />
-                    <AppButton
-                      label="Đăng ký học"
-                      variant="primary"
-                      onPress={() =>
-                        navigate('LearnerNewRequest', {
-                          offeringId: o.id,
-                          tutorId: o.tutorId,
-                        })
-                      }
-                      style={styles.halfBtn}
-                    />
-                  </View>
-                </SurfaceCard>
-              );
-            })}
-          </View>
-        )
-      ) : myPosts.length === 0 ? (
-        <EmptyStateBox
-          icon="file-text"
-          title="Bạn chưa đăng tin tìm gia sư nào"
-          description="Tạo tin tìm gia sư theo môn học, lịch rảnh 4 tuần và học phí bạn đặt."
-          action={
-            <AppButton
-              label="Đăng tin tìm lớp ngay"
-              icon="plus"
-              onPress={() => navigate('LearnerPostClass')}
-            />
-          }
+      {filtered.length === 0 ? (
+        <LucianEmptySearch
+          suggestions={[
+            ...(selectedSubject !== 'all'
+              ? [{
+                  key: 'subj',
+                  currentLabel: `Môn: ${selectedSubject}`,
+                  resultCount: combinedOfferings.length,
+                  onRemove: () => setSelectedSubject('all'),
+                }]
+              : []),
+            ...(formatFilter !== 'Tất cả'
+              ? [{
+                  key: 'fmt',
+                  currentLabel: `Hình thức: ${formatFilter}`,
+                  resultCount: combinedOfferings.length,
+                  onRemove: () => setFormatFilter('Tất cả'),
+                }]
+              : []),
+            ...(feeCapId !== 'all'
+              ? [{
+                  key: 'fee',
+                  currentLabel: 'Giới hạn học phí',
+                  resultCount: combinedOfferings.length,
+                  onRemove: () => setFeeCapId('all'),
+                }]
+              : []),
+          ]}
+          onResetAll={() => {
+            setQuery('');
+            setSelectedSubject('all');
+            setFormatFilter('Tất cả');
+            setFeeCapId('all');
+          }}
         />
       ) : (
         <View style={styles.listGap}>
-          {myPosts.map((post) => {
-            const propCount = proposals.filter(
-              (p) => p.classPostId === post.id && p.status !== 'withdrawn',
-            ).length;
-            const statusTone =
-              post.status === 'open'
-                ? 'accent'
-                : post.status === 'awaiting_deposit'
-                  ? 'warning'
-                  : 'neutral';
-            const statusLabel =
-              post.status === 'open'
-                ? 'Đang mở'
-                : post.status === 'awaiting_deposit'
-                  ? 'Chờ thanh toán ký quỹ'
-                  : 'Đã đóng';
+          {filtered.map((item) => {
+            const tutor = (profiles || []).find((p) => p.id === item.tutorId);
+            const fee = Number(item.price ?? item.feePerSessionMinor ?? item.fee ?? 0);
+            const isSaved = savedIds.includes(item.tutorId);
             return (
-              <SurfaceCard key={post.id} accentRule={post.status === 'open'}>
+              <CoralCard
+                key={item.id}
+                onPress={() =>
+                  navigate?.('TutorPublicProfile', {
+                    tutorId: item.tutorId,
+                    offeringId: item.id,
+                  })
+                }
+              >
                 <View style={styles.cardTop}>
-                  <BadgePill label={statusLabel} tone={statusTone} />
-                  <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                    {post.budgetAmount ? `${formatVnd(post.budgetAmount)}/buổi` : 'Thỏa thuận'}
-                  </Text>
-                </View>
-                <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                  {post.subject} · {post.grade}
-                </Text>
-                <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                  {post.districtLabel || post.location} · {post.scheduleDesc}
-                </Text>
-                <Text style={[typography.meta, { color: colors.inkMuted }]}>
-                  {propCount} hồ sơ ứng tuyển
-                </Text>
-                <View style={styles.twoActionRow}>
-                  <AppButton
-                    label="Xem đề xuất"
-                    variant="primary"
-                    onPress={() => navigate('LearnerRequests', { classPostId: post.id })}
-                    style={styles.halfBtn}
+                  <CoralIcon3D
+                    name={subjectToCoralIconName(item.subject)}
+                    size={44}
+                    pedestal
+                    tone="coral"
                   />
-                  <AppButton
-                    label={post.status === 'open' ? 'Đóng tin' : 'Mở lại'}
-                    variant="secondary"
-                    onPress={() =>
-                      setClassPostStatus(post.id, post.status === 'open' ? 'closed' : 'open')
-                    }
-                    style={styles.halfBtn}
-                  />
+                  <View style={styles.cardCol}>
+                    <Text numberOfLines={2} style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {item.title || item.classTitle || `${item.subject} · ${item.level || ''}`}
+                    </Text>
+                    <Text numberOfLines={1} style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {item.name || tutor?.name || 'Gia sư đối tác'} · {item.area || tutor?.location || 'TP.HCM'}
+                    </Text>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={isSaved ? 'Bỏ lưu gia sư' : 'Lưu gia sư'}
+                    hitSlop={8}
+                    onPress={() => toggleSavedTutor?.(item.tutorId)}
+                  >
+                    <LineIcon
+                      name="bookmark"
+                      size={20}
+                      color={isSaved ? colors.brand : colors.inkMuted}
+                    />
+                  </Pressable>
                 </View>
-              </SurfaceCard>
+
+                <View style={styles.cardMetaRow}>
+                  <CoralBadge tone="coral" label={`${formatVnd(fee)}/buổi`} />
+                  <CoralBadge tone="sky" label={item.format || 'Tại nhà'} />
+                  {tutor?.rating ? (
+                    <CoralBadge tone="sun" icon="star" label={`${tutor.rating}`} />
+                  ) : null}
+                </View>
+              </CoralCard>
             );
           })}
         </View>
       )}
 
-      {/* Filter Bottom Sheet */}
-      <BottomSheetModal
+      <LucianBottomSheet
         visible={filterOpen}
         onClose={() => setFilterOpen(false)}
-        title="Bộ lọc lớp gia sư"
-        subtitle="Lọc theo tiêu chí thực tế"
-        footer={
-          <View style={styles.twoActionRow}>
-            <AppButton
-              label="Xóa bộ lọc"
-              variant="secondary"
-              onPress={() => {
-                setSelectedSubject(canonicalFilterLabels.allSubjects);
-                setSelectedArea('Tất cả khu vực');
-                setSelectedTime(canonicalFilterLabels.allTimes);
-                setFeeCapKey('all');
-              }}
-              style={styles.halfBtn}
-            />
-            <AppButton
-              label="Áp dụng"
-              onPress={() => setFilterOpen(false)}
-              style={styles.halfBtn}
-            />
-          </View>
-        }
+        title="Bộ lọc nâng cao"
+        subtitle="Tinh chỉnh theo hình thức học & ngân sách"
+        footer={<CoralButton label={`Xem ${filtered.length} kết quả`} onPress={() => setFilterOpen(false)} />}
       >
-        <View style={styles.filterGroup}>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Môn học</Text>
-          <View style={styles.chipWrap}>
-            {subjects.map((sub) => (
-              <FilterChip
-                key={sub}
-                label={sub}
-                selected={selectedSubject === sub}
-                onPress={() => setSelectedSubject(sub)}
-              />
-            ))}
-          </View>
+        <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+          Hình thức học
+        </Text>
+        <View style={styles.chipWrap}>
+          {FORMAT_FILTERS.map((fmt) => {
+            const active = formatFilter === fmt;
+            return (
+              <Pressable
+                key={fmt}
+                onPress={() => setFormatFilter(fmt)}
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? colors.brand : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.onBrand : colors.inkPrimary }]}>
+                  {fmt}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
-        <View style={styles.filterGroup}>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Khu vực / Hình thức</Text>
-          <View style={styles.chipWrap}>
-            {AREA_CHIPS.map((area) => (
-              <FilterChip
-                key={area}
-                label={area}
-                selected={selectedArea === area}
-                onPress={() => setSelectedArea(area)}
-              />
-            ))}
-          </View>
+        <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+          Học phí mỗi buổi
+        </Text>
+        <View style={styles.chipWrap}>
+          {FEE_CAPS.map((cap) => {
+            const active = feeCapId === cap.id;
+            return (
+              <Pressable
+                key={cap.id}
+                onPress={() => setFeeCapId(cap.id)}
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? colors.brand : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.onBrand : colors.inkPrimary }]}>
+                  {cap.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-
-        <View style={styles.filterGroup}>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Khung giờ dạy</Text>
-          <View style={styles.chipWrap}>
-            {canonicalAvailabilityOptions.map((opt) => (
-              <FilterChip
-                key={opt}
-                label={opt}
-                selected={selectedTime === opt}
-                onPress={() => setSelectedTime(opt)}
-              />
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.filterGroup}>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Mức học phí</Text>
-          <View style={styles.chipWrap}>
-            {FEE_CAPS.map((f) => (
-              <FilterChip
-                key={f.key}
-                label={f.label}
-                selected={feeCapKey === f.key}
-                onPress={() => setFeeCapKey(f.key)}
-              />
-            ))}
-          </View>
-        </View>
-      </BottomSheetModal>
-    </ScreenShell>
+      </LucianBottomSheet>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  searchBarRow: {
+  searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
   },
   filterBtn: {
-    minWidth: 48,
-    height: 46,
-    paddingHorizontal: spacing.md,
-    borderRadius: 10,
-    borderWidth: 1,
-    flexDirection: 'row',
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    position: 'relative',
+  },
+  filterDot: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterDotText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
   },
   listGap: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   cardTop: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
+    alignItems: 'flex-start',
+    gap: spacing.md,
   },
-  bookmarkBtn: {
-    minWidth: 36,
-    minHeight: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  metaLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  priceActionBar: {
-    paddingTop: spacing.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  twoActionRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  halfBtn: {
+  cardCol: {
     flex: 1,
     minWidth: 0,
+    gap: 4,
   },
-  filterGroup: {
-    gap: spacing.sm,
+  cardMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
   },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
+  },
+  filterChip: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    justifyContent: 'center',
   },
 });

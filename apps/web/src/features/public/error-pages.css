@@ -112,3 +112,274 @@
   border-color: var(--brand-primary, #d83d2e);
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   404 & 505 Animated Video Error Pages
+   ========================================================================== */
+.tnm-error-media {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 52px) 20px;
+}
+
+.tnm-error-media--404 {
+  background: #faf8f6;
+}
+
+.tnm-error-media--505 {
+  background: #ffffff;
+}
+
+.tnm-error-media__stage {
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tnm-error-media__frame {
+  width: 100%;
+  max-width: 540px;
+  overflow: hidden;
+}
+
+.tnm-error-media__frame--404 {
+  max-width: 480px;
+  border-radius: 26px;
+  background: #2255ff;
+  box-shadow: 0 24px 52px -16px rgba(37, 99, 235, 0.36);
+  margin-bottom: 28px;
+}
+
+.tnm-error-media__frame--404 .tnm-error-media__video {
+  max-height: none;
+}
+
+.tnm-error-media__frame--505 {
+  border-radius: 22px;
+  background: #ffffff;
+  margin-bottom: 18px;
+}
+
+.tnm-error-media__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+  object-fit: contain;
+}
+
+.tnm-error-media__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: #fff0ed;
+  color: #c53022;
+  border: 1px solid #f7d5ce;
+  margin-bottom: 12px;
+}
+
+.tnm-error-media__stage h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+  text-wrap: balance;
+}
+
+.tnm-error-media__stage p {
+  margin: 0 auto 26px;
+  max-width: 480px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--text-secondary, #4b5874);
+}
+
+.tnm-error-media__btn-blue {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
+}
+
+.tnm-error-media__btn-blue:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .tnm-error-media--404,
+:root[data-theme="dark"] .tnm-error-media--505 {
+  background: #0d131f;
+}
+
+:root[data-theme="dark"] .tnm-error-media--505 .tnm-error-media__stage {
+  background: #151d2e;
+  border: 1px solid #263248;
+  border-radius: 28px;
+  padding: clamp(22px, 4vw, 34px) clamp(16px, 3vw, 28px);
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.48);
+}
+
+:root[data-theme="dark"] .tnm-error-media--505 .tnm-error-media__frame--505 {
+  padding: 10px;
+}
+
+:root[data-theme="dark"] .tnm-error-media__pill {
+  background: rgba(242, 100, 87, 0.16);
+  color: #ff8a7a;
+  border-color: rgba(242, 100, 87, 0.34);
+}
+
+:root[data-theme="dark"] .tnm-error-media__stage h1 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tnm-error-media__stage p {
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+   500 Caveman Animated Error Page (Adapted from Dribbble 404 layout)
+   ========================================================================== */
+.tnm-error-500 {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 48px) 20px;
+  background: #ffffff;
+}
+
+.tnm-error-500__stage {
+  width: 100%;
+  max-width: 660px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tnm-error-500__bg {
+  width: 100%;
+  height: clamp(260px, 52vw, 400px);
+  background: #ffffff url('/error/500-caveman.gif') center / contain no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+.tnm-error-500__code {
+  margin: 0;
+  font-family: var(--font-display, 'Nunito', serif);
+  font-size: clamp(3.8rem, 10vw, 5.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #18213b;
+}
+
+.tnm-error-500__content {
+  position: relative;
+  z-index: 1;
+  margin-top: -36px;
+}
+
+.tnm-error-500__content h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(1.45rem, 3vw, 1.95rem);
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+  text-wrap: balance;
+}
+
+.tnm-error-500__content p {
+  margin: 0 auto 24px;
+  max-width: 480px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--text-secondary, #4b5874);
+}
+
+.tnm-error-500__btn {
+  background: #2b8a3e;
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(43, 138, 62, 0.42);
+}
+
+.tnm-error-500__btn:hover {
+  background: #237032;
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .tnm-error-500 {
+  background: #0d131f;
+}
+
+:root[data-theme="dark"] .tnm-error-500__stage {
+  background: #151d2e;
+  border: 1px solid #263248;
+  border-radius: 28px;
+  padding: clamp(22px, 4vw, 34px) clamp(16px, 3vw, 28px);
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.48);
+}
+
+:root[data-theme="dark"] .tnm-error-500__bg {
+  background-color: #ffffff;
+  border-radius: 22px;
+  padding-top: 14px;
+}
+
+:root[data-theme="dark"] .tnm-error-500__code {
+  color: #18213b;
+}
+
+:root[data-theme="dark"] .tnm-error-500__content {
+  margin-top: 18px;
+}
+
+:root[data-theme="dark"] .tnm-error-500__content h2 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tnm-error-500__content p {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tnm-error-500 .tnm-error-btn--secondary {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+@media (max-width: 480px) {
+  .tnm-error-media__frame--404 {
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+  .tnm-error-media__video {
+    max-height: 280px;
+  }
+  .tnm-error-500__content {
+    margin-top: -16px;
+  }
+  :root[data-theme="dark"] .tnm-error-500__content {
+    margin-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tnm-error-btn {
+    transition: none;
+  }
+  .tnm-error-btn:hover {
+    transform: none;
+  }
+}

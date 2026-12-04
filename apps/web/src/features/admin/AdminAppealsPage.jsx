@@ -97,16 +97,16 @@ function AdminAppealsPageDemo() {
     } else {
       setSelectedId(null);
       setConfirming(false);
-      setFeedback('Đã lưu kết quả xem xét kháng cáo và các hành động demo đã xác nhận.');
+      setFeedback('Đã lưu kết quả xem xét kháng cáo và các quyết định xử lý đã xác nhận.');
     }
   };
 
   return (
     <AdminShell title="Kháng cáo">
       <div className="admin-page-head">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div className="admin-header-icon-box" style={{ width: 44, height: 44, borderRadius: 12, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <TNMIcon name="user_appeal" size={32} />
+        <div className="admin-page-head__title-group">
+          <div className="admin-header-icon-box">
+            <TNMIcon name="user_appeal" size={30} />
           </div>
           <div>
             <span className="eyebrow">XEM XÉT LẠI BÁO CÁO</span>
@@ -180,9 +180,9 @@ function AdminAppealsPageDemo() {
           </table>
         </div>
         {!visible.length && (
-          <div className="admin-table__empty admin-empty-wrap" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+          <div className="admin-table__empty admin-empty-wrap">
             <TNMIcon name="empty_search" size={48} />
-            <p style={{ marginTop: '0.75rem', color: '#64748B' }}>
+            <p className="admin-empty-text">
               {appeals.length ? 'Không có hồ sơ phù hợp bộ lọc.' : 'Chưa có kháng cáo. Hồ sơ người dùng gửi sẽ xuất hiện tại đây.'}
             </p>
           </div>

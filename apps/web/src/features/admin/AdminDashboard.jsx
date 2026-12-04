@@ -1,39 +1,20 @@
-import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
-  AlertCircle,
   AlertTriangle,
   ArrowRight,
-  BookOpen,
-  Check,
-  ChevronRight,
-  FileWarning,
-  GraduationCap,
-  Landmark,
-  MessageSquareWarning,
-  ShieldCheck,
-  SlidersHorizontal,
-  Users,
-  X,
 } from 'lucide-react';
-import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
-import SearchInput from '../../components/SearchInput.jsx';
 import StatItem from '../../components/StatItem.jsx';
 import AdminShell from './AdminShell.jsx';
 import AdminApiWorkspace from './AdminApiWorkspace.jsx';
 import { isApiMode } from '../../api/mode.js';
-import { formatAdminDate } from './AdminTutorsPage.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   useAdminOverview,
   useAdminTutors,
   useAdminReviews,
   useAdminIssues,
-  tutorModerationLabels,
-  tutorModerationTones,
   reviewModerationLabels,
   reviewModerationTones,
   issueStatusLabels,
@@ -44,129 +25,51 @@ const createStatIcon = (name) => () => (
   <TNMIcon name={name} size={28} className="admin-stat-icon" />
 );
 
-function ApprovalSection({ tutors, onApprove, onReject, filter, onFilter, search }) {
-  const visible = tutors.filter((item) => {
-    if (filter !== 'all' && item.moderationStatus !== filter) return false;
-    if (!search.trim()) return true;
-    const q = search.trim().toLocaleLowerCase('vi-VN');
-    return `${item.name} ${item.subjects?.join(' ')} ${item.university || item.school}`
-      .toLocaleLowerCase('vi-VN')
-      .includes(q);
-  });
-
+function ApprovalSection({ tutors }) {
   const pendingCount = tutors.filter((item) => item.moderationStatus === 'pending').length;
 
   return (
     <section className="admin-section admin-approvals" aria-labelledby="approvals-title">
       <div className="admin-section__heading">
         <div>
-          <span className="eyebrow">CHỨNG THỰC DANH TÍNH</span>
-          <h2 id="approvals-title">Giấy tờ gia sư cần đối chiếu</h2>
+          <span className="eyebrow">CHỨNG THỰC DANH TÍNH ẨN DANH</span>
+          <h2 id="approvals-title">Hàng đợi hồ sơ gia sư cần đối chiếu</h2>
         </div>
         <div className="admin-section__heading-right">
-          <span className="admin-section__count">{pendingCount} bộ giấy tờ cần xử lý</span>
-          <Link to="/admin/tutors" className="admin-link-more">
-            Xem tất cả <ArrowRight size={14} />
-          </Link>
+          <Badge tone={pendingCount > 0 ? 'warning' : 'success'} dot>
+            {pendingCount} hồ sơ chờ duyệt
+          </Badge>
         </div>
       </div>
 
-      <div className="admin-section__filter">
-        <SlidersHorizontal size={16} aria-hidden="true" />
-        <label htmlFor="approval-filter">Trạng thái</label>
-        <select
-          id="approval-filter"
-          value={filter}
-          onChange={(event) => onFilter(event.target.value)}
-        >
-          <option value="pending">Chờ đối chiếu</option>
-          <option value="all">Tất cả</option>
-          <option value="approved">Đã đối chiếu</option>
-          <option value="rejected">Cần bổ sung</option>
-          <option value="suspended">Tạm khóa</option>
-        </select>
-      </div>
+      <div style={{ padding: '16px 18px', display: 'grid', gap: 14 }}>
+        <div className="admin-kpi-row" style={{ marginBottom: 0 }}>
+          <div className="admin-api-detail-card">
+            <span className="admin-api-detail-label">Hồ sơ đang chờ</span>
+            <strong className="admin-api-detail-value">{pendingCount} bộ hồ sơ</strong>
+          </div>
+          <div className="admin-api-detail-card">
+            <span className="admin-api-detail-label">SLA phiên đối chiếu</span>
+            <strong className="admin-api-detail-value">15 phút / phiên</strong>
+          </div>
+          <div className="admin-api-detail-card">
+            <span className="admin-api-detail-label">Cơ chế phân phối</span>
+            <strong className="admin-api-detail-value">FIFO ẩn danh tính</strong>
+          </div>
+        </div>
 
-      <div className="admin-table-scroll" tabIndex="0" role="region" aria-label="Bảng giấy tờ gia sư cần đối chiếu">
-        <table className="admin-table admin-table--approvals">
-          <thead>
-            <tr>
-              <th>Gia sư</th>
-              <th>Môn dạy</th>
-              <th>Gửi lúc</th>
-              <th>Trạng thái</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.slice(0, 6).map((item) => {
-              const tone = tutorModerationTones[item.moderationStatus] || 'neutral';
-              const label = tutorModerationLabels[item.moderationStatus] || item.moderationStatus;
+        <p className="admin-api-muted" style={{ margin: 0 }}>
+          Danh tính và thông tin liên hệ của gia sư được ẩn cho đến khi Quản trị viên nhận phiên đối chiếu 15 phút theo thứ tự hàng đợi.
+        </p>
 
-              return (
-                <tr key={item.id}>
-                  <td>
-                    <div className="admin-person">
-                      <Avatar
-                        initials={item.initials || item.name.slice(0, 2)}
-                        name={item.name}
-                        tone="blue"
-                        size="xs"
-                      />
-                      <div>
-                        <strong title={item.name}>{item.name}</strong>
-                        <small title={item.university || item.school || 'Đang xác minh'}>{item.university || item.school || 'Đang xác minh'}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td title={item.subjects?.join(', ') || item.subject || 'Chưa chọn'}>
-                    <span className="admin-cell-truncate">{item.subjects?.join(', ') || item.subject || 'Chưa chọn'}</span>
-                  </td>
-                  <td>
-                    <span className="admin-cell-truncate">{formatAdminDate(item.submissionDate || item.submitted, 'Hôm nay')}</span>
-                  </td>
-                  <td>
-                    <Badge tone={tone} dot>{label}</Badge>
-                  </td>
-                  <td>
-                    {item.moderationStatus === 'pending' ? (
-                      <div className="admin-row-actions">
-                        <button
-                          type="button"
-                          onClick={() => onApprove(item.id)}
-                          aria-label={`Xác nhận giấy tờ ${item.name}`}
-                          title="Xác nhận giấy tờ"
-                        >
-                          <Check size={17} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onReject(item.id, 'Thông tin xác thực chưa đầy đủ')}
-                          aria-label={`Yêu cầu bổ sung giấy tờ ${item.name}`}
-                          title="Cần bổ sung giấy tờ"
-                        >
-                          <X size={17} />
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="admin-row-actions__done">Đã xử lý</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {!visible.length && (
-              <tr>
-                <td colSpan="5" className="admin-table__empty">
-                  <div className="admin-empty-wrap">
-                    <TNMIcon name="certificate_verified" size={44} />
-                    <p>Không có hồ sơ phù hợp bộ lọc.</p>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <Link to="/admin/tutors" className="button button--primary button--sm">
+            Nhận hồ sơ tiếp theo (Hàng đợi ẩn danh) <ArrowRight size={15} />
+          </Link>
+          <Link to="/admin/identity" className="admin-link-more">
+            Hàng chờ xác minh danh tính
+          </Link>
+        </div>
       </div>
 
       <p className="admin-section__footnote">
@@ -315,12 +218,9 @@ function IssueSection({ issues }) {
 export default function AdminDashboard() { return isApiMode() ? <AdminApiWorkspace kind="dashboard" /> : <AdminDashboardDemo />; }
 function AdminDashboardDemo() {
   const overview = useAdminOverview();
-  const { tutors, approveTutor, rejectTutor } = useAdminTutors();
+  const { tutors } = useAdminTutors();
   const { reviews, approveReview, hideReview } = useAdminReviews();
   const { issues } = useAdminIssues();
-
-  const [search, setSearch] = useState('');
-  const [approvalFilter, setApprovalFilter] = useState('pending');
 
   return (
     <AdminShell title="Tổng quan">
@@ -434,14 +334,7 @@ function AdminDashboardDemo() {
 
       <div className="admin-grid">
         <div className="admin-subgrid">
-          <ApprovalSection
-            tutors={tutors}
-            onApprove={approveTutor}
-            onReject={rejectTutor}
-            filter={approvalFilter}
-            onFilter={setApprovalFilter}
-            search={search}
-          />
+          <ApprovalSection tutors={tutors} />
           <IssueSection issues={issues} />
         </div>
 

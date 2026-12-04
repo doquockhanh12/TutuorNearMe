@@ -6,6 +6,7 @@ import {
   HeartHandshake,
   Trophy,
 } from 'lucide-react';
+import { isApiMode } from '../../api/mode.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { PublicFooter, PublicHeader } from '../public/PublicChrome.jsx';
@@ -26,16 +27,34 @@ const moneyFmt = (value) =>
 
 function CharityFundContent({ role = 'guest' }) {
   const domain = useDemoDomain();
-
-  const charitySummary = useMemo(
-    () => summarizeCharityFundPool(domain?.charityFundPool),
-    [domain?.charityFundPool],
+  const apiMode = isApiMode();
+  const hasServerCharityPool = Boolean(
+    domain?.charityFundPool && Array.isArray(domain.charityFundPool.entries),
   );
+
+  const charitySummary = useMemo(() => {
+    if (apiMode && !hasServerCharityPool) {
+      return {
+        fundName: CHARITY_FUND_NAME,
+        totalAllocatedMinor: 0,
+        totalTransferredMinor: 0,
+        pendingTransferMinor: 0,
+        hasServerData: false,
+      };
+    }
+    return {
+      ...summarizeCharityFundPool(domain?.charityFundPool),
+      hasServerData: true,
+    };
+  }, [apiMode, hasServerCharityPool, domain?.charityFundPool]);
 
   const officialArticles = useMemo(
     () => REWARDS_V2_ARTICLES.filter((a) => a.number === 'Điều 8' || a.number === 'Điều 9'),
     [],
   );
+
+  const transferredMinor = charitySummary.totalTransferredMinor ?? 0;
+  const pendingMinor = charitySummary.pendingTransferMinor ?? 0;
 
   return (
     <div className="chf-page" data-testid="charity-fund-page">
@@ -48,7 +67,7 @@ function CharityFundContent({ role = 'guest' }) {
           </span>
           <h1>{charitySummary.fundName || CHARITY_FUND_NAME}</h1>
           <p className="chf-subtitle">
-            Không gian minh bạch dành riêng cho Quỹ Quyên Góp Trẻ Em Nghèo Học Tập. Toàn bộ nguồn tiền do hệ thống TutorNearMe tự trích từ doanh thu nền tảng — người dùng không cần và không nạp tiền vào quỹ.
+            Không gian dành riêng cho Quỹ Quyên Góp Trẻ Em Nghèo Học Tập. Toàn bộ nguồn tiền do hệ thống TutorNearMe tự trích từ doanh thu nền tảng — người dùng không cần và không nạp tiền vào quỹ.
           </p>
         </div>
 
@@ -82,6 +101,59 @@ function CharityFundContent({ role = 'guest' }) {
               100% do hệ thống TutorNearMe tự trích từ doanh thu nền tảng — Không nhận nạp tiền từ người dùng
             </span>
           </p>
+
+          <div
+            className="chf-principle-grid"
+            style={{ width: '100%', textAlign: 'left', marginTop: 6 }}
+            data-testid="charity-accounting-breakdown"
+          >
+            {apiMode && !charitySummary.hasServerData ? (
+              <>
+                <div className="chf-principle-card">
+                  <h3>Đã phân bổ theo sổ cái</h3>
+                  <p>
+                    <strong>Chưa có dữ liệu đối soát từ máy chủ</strong> ({moneyFmt(0)})
+                  </p>
+                </div>
+                <div className="chf-principle-card">
+                  <h3>Đã chuyển cho đơn vị tiếp nhận</h3>
+                  <p>
+                    <strong>Chưa có chứng từ chuyển khoản</strong>
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="chf-principle-card">
+                  <h3>Đã phân bổ vào quỹ</h3>
+                  <p>
+                    <strong>{moneyFmt(charitySummary.totalAllocatedMinor)}</strong>
+                  </p>
+                </div>
+                <div className="chf-principle-card">
+                  <h3>Đã chuyển cho đơn vị tiếp nhận</h3>
+                  <p>
+                    {transferredMinor > 0 ? (
+                      <>
+                        <strong>{moneyFmt(transferredMinor)}</strong>
+                        {pendingMinor > 0 ? ` (${moneyFmt(pendingMinor)} chờ đợt giải ngân định kỳ)` : ''}
+                      </>
+                    ) : (
+                      <strong>0 đ (chờ đợt giải ngân định kỳ)</strong>
+                    )}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+
+          {apiMode && !charitySummary.hasServerData && (
+            <div className="chf-legal-notice" role="status" style={{ width: '100%', textAlign: 'left' }}>
+              <span className="chf-legal-notice__copy">
+                Chưa có dữ liệu đối soát từ máy chủ cho quỹ ở môi trường hiện tại. Số liệu phân bổ và chứng từ giải ngân sẽ được cập nhật ngay khi máy chủ hoàn tất đối soát kỳ xét thưởng.
+              </span>
+            </div>
+          )}
         </div>
 
         <GiantToyGiftBox fundName={charitySummary.fundName} />

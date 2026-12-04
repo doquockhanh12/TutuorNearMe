@@ -203,6 +203,8 @@
   --brand-primary-deep: #d83d2e;
   --brand-primary-light: #fff0ed;           /* Coral Solid Tint */
   --brand-primary-glow: rgba(216, 61, 46, 0.22);
+  --brand-cta-bg: #c93628;                  /* WCAG AA >= 4.5:1 CTA fill with #FFFFFF */
+  --brand-cta-hover: #b02b1e;
 
   /* Deep Anchor Ink (Text only, never dark background blocks) */
   --brand-dark: #18213b;
@@ -212,7 +214,10 @@
   --surface-page: #faf8f6;
   --surface-card: #ffffff;
   --surface-warm: #faf8f6;
+  --surface-soft: #f8fafc;
   --surface-pill-neutral: #f1f5f9;
+  --border: #e2e8f0;
+  --muted: #475569;
 
   /* Semantic Status Tokens */
   --status-success: #2e7000;
@@ -321,6 +326,7 @@
   --surface-white: #151d2e;
   --surface-card: #151d2e;
   --surface-warm: #111827;
+  --surface-soft: #1e293b;
   --surface-pill-neutral: #1e293b;
   --surface-light-blue: rgba(56, 189, 248, 0.14);
   --surface-card-subtle: #111827;
@@ -331,10 +337,12 @@
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
+  --muted: #cbd5e1;
   --text-inverse: #0d131f;
   --text-coral: #ff8a7a;
 
   /* Quiet Hairline Borders */
+  --border: #334155;
   --border-default-color: #263248;
   --border-subtle: #1e293b;
   --border-strong: #334155;
@@ -343,9 +351,11 @@
   --border-card: 1px solid #263248;
 
   /* Brand & Status Tokens tuned for >= 4.5:1 Contrast */
-  --brand-primary: #f26457;
-  --brand-primary-hover: #ff7a6e;
-  --brand-primary-deep: #f26457;
+  --brand-primary: #c93628;
+  --brand-primary-hover: #b02b1e;
+  --brand-primary-deep: #c93628;
+  --brand-cta-bg: #c93628;
+  --brand-cta-hover: #b02b1e;
   --brand-primary-light: rgba(242, 100, 87, 0.16);
   --brand-primary-glow: rgba(242, 100, 87, 0.28);
   --brand-violet: #d8b4fe;
@@ -431,8 +441,8 @@
   --on-surface-variant: #cbd5e1;
   --outline: #334155;
   --outline-variant: #263248;
-  --primary: #f26457;
-  --primary-hover: #ff7a6e;
+  --primary: #c93628;
+  --primary-hover: #b02b1e;
   --primary-container: rgba(242, 100, 87, 0.18);
   --primary-fixed: rgba(242, 100, 87, 0.18);
   --primary-fixed-dim: #ff8a7a;

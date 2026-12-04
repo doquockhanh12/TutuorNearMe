@@ -1,290 +1,187 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import WeeklyTimelineNative from '../../components/scheduling/WeeklyTimelineNative';
-import { AppIcon } from '../../components/ui/AppIcon';
-import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  FilterChip,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import {
-  canonicalPostClassCatalog,
-  normalizeSessionMinutes,
-  timeLabel,
-} from '../../shared/webSsotBridge';
+import { CoralButton, CoralInput } from '../../components/coral/CoralControls';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
+import { canonicalPostClassCatalog, evaluatePrimaryCurriculumGuard } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { formatVnd, useMobileDomain } from '../../store/MobileDomainContext';
+import { useMobileDomain } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-const GRADE_OPTIONS = ['Tiểu học', 'Lớp 8', 'Lớp 9', 'Lớp 10', 'Lớp 11', 'Lớp 12', 'IELTS / Giao tiếp'];
-const DISTRICT_OPTIONS = ['Quận 1, TP.HCM', 'Quận 3, TP.HCM', 'Bình Thạnh, TP.HCM', 'TP. Thủ Đức', 'Online'];
-const DURATION_OPTIONS = [45, 90, 120];
+const FORMATS = ['Tại nhà', 'Online'];
+const GRADES = ['Lớp 4', 'Lớp 6', 'Lớp 8', 'Lớp 9', 'Lớp 10', 'Lớp 12', 'Năng khiếu'];
 
-export default function LearnerPostClassScreen({
-  routeParams,
-  navigate,
-  goBack,
-}) {
+/**
+ * M11 — Learner Post Class Request Screen (Public class listing waiting for Tutor Proposals).
+ */
+export default function LearnerPostClassScreen({ navigate, goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
   const { postClass } = useMobileDomain();
 
-  const subjectChoices = useMemo(
-    () => (canonicalPostClassCatalog?.academicSubjects || ['Toán', 'Vật lý', 'Hóa học', 'Tiếng Anh']).slice(0, 8),
-    [],
-  );
+  const subjectChoices = useMemo(() => {
+    const raw = canonicalPostClassCatalog?.subjects || ['Toán', 'Tiếng Anh', 'Vật lý', 'Hóa học', 'Ngữ văn', 'Piano'];
+    return raw.map((s) => (typeof s === 'string' ? s : s?.name || s?.label || '')).filter(Boolean);
+  }, []);
 
-  const [subject, setSubject] = useState(routeParams?.subject || subjectChoices[0] || 'Toán học');
+  const [subject, setSubject] = useState(subjectChoices[0] || 'Toán');
   const [grade, setGrade] = useState('Lớp 9');
-  const [format, setFormat] = useState('offline'); // 'offline' | 'online'
-  const [district, setDistrict] = useState(user?.address || 'Quận 3, TP.HCM');
-  const [addressDetail, setAddressDetail] = useState(user?.address || 'Quận 3, TP.HCM');
-  const [feeText, setFeeText] = useState('220000');
-  const [sessionMinutes, setSessionMinutes] = useState(90);
-  const [weeklySlots, setWeeklySlots] = useState([
-    {
-      weekday: 2,
-      dayOfWeek: 2,
-      dayLabel: 'Thứ 3',
-      start: 1110,
-      end: 1200,
-      startsAt: '18:30',
-      endsAt: '20:00',
-      timeRange: '18:30–20:00',
-    },
-    {
-      weekday: 4,
-      dayOfWeek: 4,
-      dayLabel: 'Thứ 5',
-      start: 1110,
-      end: 1200,
-      startsAt: '18:30',
-      endsAt: '20:00',
-      timeRange: '18:30–20:00',
-    },
-  ]);
-  const [trialRequested, setTrialRequested] = useState(true);
-  const [learningGoal, setLearningGoal] = useState('');
-  const [error, setError] = useState('');
+  const [title, setTitle] = useState('');
+  const [format, setFormat] = useState('Tại nhà');
+  const [area, setArea] = useState(user?.address || 'Quận 10, TP.HCM');
+  const [feeInput, setFeeInput] = useState('220000');
+  const [scheduleText, setScheduleText] = useState('Thứ 2, Thứ 4 (18:30–20:00)');
+  const [description, setDescription] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = () => {
-    setError('');
-    const fee = Number(feeText.replace(/\D/g, ''));
+  const handlePublish = () => {
+    setErrorMsg('');
+    const feeVal = Number(String(feeInput).replace(/[^\d]/g, ''));
     if (!subject.trim()) {
-      setError('Vui lòng chọn hoặc nhập môn học.');
+      setErrorMsg('Vui lòng chọn môn học.');
       return;
     }
-    if (!Number.isFinite(fee) || fee < 50000) {
-      setError('Vui lòng nhập mức học phí cố định từ 50.000 đ/buổi trở lên.');
+    if (!Number.isFinite(feeVal) || feeVal < 50000) {
+      setErrorMsg('Học phí đề xuất mỗi buổi tối thiểu 50.000 đ.');
       return;
     }
-    if (weeklySlots.length === 0) {
-      setError('Vui lòng chọn ít nhất 1 khung giờ rảnh trong tuần cho khóa 4 tuần.');
-      return;
-    }
-    if (format === 'offline' && !addressDetail.trim()) {
-      setError('Vui lòng nhập địa chỉ cụ thể khi học tại nhà.');
+    const guard = evaluatePrimaryCurriculumGuard({
+      subjectName: subject.trim(),
+      grades: [grade],
+    });
+    if (guard.blocked) {
+      setErrorMsg(
+        'Không thể đăng tìm dạy thêm các môn phổ thông cho học sinh Tiểu học (Lớp 1–5). Vui lòng chọn khối THCS/THPT hoặc môn Năng khiếu.',
+      );
       return;
     }
 
-    const mins = normalizeSessionMinutes(sessionMinutes);
-    const normalizedSlots = weeklySlots.map((s) => ({
-      ...s,
-      end: s.start + mins,
-      endsAt: timeLabel(s.start + mins),
-      timeRange: `${timeLabel(s.start)}–${timeLabel(s.start + mins)}`,
-    }));
-
-    const scheduleDesc = normalizedSlots
-      .map((s) => `${s.dayLabel} (${s.timeRange})`)
-      .join(', ');
-
-    const res = postClass({
+    const res = postClass?.({
       subject: subject.trim(),
       grade,
-      format,
-      location: format === 'online' ? 'Online · Google Meet' : district,
-      districtLabel: format === 'online' ? 'Online' : district,
-      address: format === 'online' ? 'Online' : addressDetail.trim(),
+      format: format === 'Online' ? 'online' : 'offline',
+      location: area.trim() || 'TP.HCM',
+      districtLabel: area.trim() || 'TP.HCM',
+      address: area.trim() || 'TP.HCM',
       budgetMode: 'fixed',
-      budgetAmount: fee,
-      sessionMinutes: mins,
-      weeklySlots: normalizedSlots,
-      scheduleDesc,
-      trialLessonRequested: trialRequested,
-      learningGoal: learningGoal.trim() || `Cần gia sư ${subject} (${grade}) theo lịch cố định 4 tuần`,
+      budgetAmount: feeVal,
+      feePerSessionMinor: String(feeVal),
+      scheduleDesc: scheduleText.trim() || 'Thương lượng',
+      learningGoal: description.trim() || (title.trim() ? title.trim() : `Tìm gia sư ${subject.trim()} ${grade}`),
     });
-
     if (res?.error) {
-      setError(res.error);
+      setErrorMsg(res.error);
       return;
     }
-    navigate('LearnerSearch', { initialTab: 'my_posts' });
+    navigate?.('LearnerRequests', { tab: 'posts' });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       keyboardAware
-      header={
-        <TopAppBar
-          title="Đăng tin tìm gia sư"
-          subtitle="Khóa 4 tuần · Học phí bạn đặt"
-          onBack={goBack}
-        />
-      }
+      header={<CoralHeader title="Đăng tìm gia sư" subtitle="Gia sư phù hợp sẽ gửi đề xuất" onBack={goBack} showThemeToggle />}
+      footer={<CoralButton label="Đăng bài tìm gia sư" icon="plus" onPress={handlePublish} />}
     >
-      <SurfaceCard accentRule>
-        <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>1. Môn học & Cấp độ</Text>
-        <View style={styles.chipWrap}>
-          {subjectChoices.map((sub) => (
-            <FilterChip
-              key={sub}
-              label={sub}
-              selected={subject === sub}
-              onPress={() => setSubject(sub)}
-            />
-          ))}
-        </View>
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>Trình độ / Lớp học</Text>
-        <View style={styles.chipWrap}>
-          {GRADE_OPTIONS.map((g) => (
-            <FilterChip key={g} label={g} selected={grade === g} onPress={() => setGrade(g)} />
-          ))}
-        </View>
-      </SurfaceCard>
+      {errorMsg ? (
+        <LucianInlineAlert tone="danger" title="Kiểm tra lại bài đăng" message={errorMsg} onDismiss={() => setErrorMsg('')} />
+      ) : null}
 
-      <SurfaceCard>
-        <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>2. Hình thức & Học phí cố định</Text>
-        <View style={styles.chipWrap}>
-          <FilterChip
-            label="Tại nhà (Offline)"
-            icon="map-pin"
-            selected={format === 'offline'}
-            onPress={() => setFormat('offline')}
-          />
-          <FilterChip
-            label="Học Online"
-            icon="video"
-            selected={format === 'online'}
-            onPress={() => setFormat('online')}
-          />
-        </View>
-
-        {format === 'offline' ? (
-          <>
-            <View style={styles.chipWrap}>
-              {DISTRICT_OPTIONS.filter((d) => d !== 'Online').map((d) => (
-                <FilterChip
-                  key={d}
-                  label={d}
-                  selected={district === d}
-                  onPress={() => {
-                    setDistrict(d);
-                    setAddressDetail(d);
-                  }}
-                />
-              ))}
-            </View>
-            <AppInput
-              label="Địa chỉ cụ thể"
-              value={addressDetail}
-              onChangeText={setAddressDetail}
-              placeholder="Ví dụ: 123 Điện Biên Phủ, Bình Thạnh"
-            />
-          </>
-        ) : null}
-
-        <AppInput
-          label="Học phí mỗi buổi (VNĐ)"
-          value={feeText}
-          onChangeText={setFeeText}
-          keyboardType="numeric"
-          placeholder="Ví dụ: 220000"
-          hint={`Hiển thị: ${formatVnd(Number(feeText.replace(/\D/g, '') || 0))}/buổi (cố định khi gia sư nhận lớp)`}
-        />
-
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>Thời lượng mỗi buổi</Text>
-        <View style={styles.chipWrap}>
-          {DURATION_OPTIONS.map((mins) => (
-            <FilterChip
-              key={mins}
-              label={`${mins} phút`}
-              selected={sessionMinutes === mins}
-              onPress={() => setSessionMinutes(mins)}
-            />
-          ))}
-        </View>
-
-        <FilterChip
-          label="Ưu tiên học thử 1 buổi 45 phút trước khi chốt"
-          icon="check-circle"
-          selected={trialRequested}
-          onPress={() => setTrialRequested((prev) => !prev)}
-        />
-      </SurfaceCard>
-
-      <SurfaceCard>
-        <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-          3. Khung lịch rảnh hàng tuần ({weeklySlots.length} buổi/tuần)
+      <CoralCard style={{ gap: spacing.md }}>
+        <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+          Chọn môn học
         </Text>
-        <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-          Chạm vào khung giờ 06:00–24:00 trên lưới dưới để thêm hoặc bỏ buổi học cố định trong 4 tuần.
-        </Text>
-
-        {weeklySlots.length > 0 ? (
-          <View style={styles.selectedSlotsRow}>
-            {weeklySlots.map((slot, idx) => (
+        <View style={styles.chipWrap}>
+          {subjectChoices.slice(0, 8).map((s) => {
+            const active = subject === s;
+            return (
               <Pressable
-                key={`${slot.weekday}-${slot.start}-${idx}`}
-                onPress={() => setWeeklySlots((prev) => prev.filter((_, i) => i !== idx))}
+                key={s}
+                onPress={() => setSubject(s)}
                 style={[
-                  styles.slotPill,
-                  { backgroundColor: colors.accentSubtle, borderColor: colors.accent },
+                  styles.chip,
+                  {
+                    backgroundColor: active ? colors.brand : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
                 ]}
               >
-                <Text style={[typography.meta, { color: colors.accentInk, fontWeight: '600' }]}>
-                  {slot.dayLabel} · {timeLabel(slot.start)}
+                <Text style={[typography.meta, { color: active ? colors.onBrand : colors.inkPrimary }]}>
+                  {s}
                 </Text>
-                <AppIcon name="x" size={12} color={colors.accentInk} />
               </Pressable>
-            ))}
-          </View>
-        ) : (
-          <BadgePill label="Chưa chọn khung giờ" tone="warning" />
-        )}
+            );
+          })}
+        </View>
 
-        <WeeklyTimelineNative
-          mode="picker"
-          selectedSlots={weeklySlots}
-          onChangeSlots={setWeeklySlots}
-          sessionMinutes={sessionMinutes}
-          embeddedHeight={360}
+        <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+          Khối lớp
+        </Text>
+        <View style={styles.chipWrap}>
+          {GRADES.map((g) => {
+            const active = grade === g;
+            return (
+              <Pressable
+                key={g}
+                onPress={() => setGrade(g)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? colors.brandTint : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.brandText : colors.inkPrimary }]}>
+                  {g}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <CoralInput
+          label="Tiêu đề lớp (tuỳ chọn)"
+          value={title}
+          onChangeText={setTitle}
+          placeholder={`VD: Tìm gia sư ${subject} ${grade} ôn thi`}
         />
-      </SurfaceCard>
 
-      <SurfaceCard>
-        <AppInput
-          label="Mục tiêu & ghi chú thêm cho gia sư"
-          value={learningGoal}
-          onChangeText={setLearningGoal}
+        <View style={styles.formatRow}>
+          {FORMATS.map((fmt) => {
+            const active = format === fmt;
+            return (
+              <Pressable
+                key={fmt}
+                onPress={() => setFormat(fmt)}
+                style={[
+                  styles.formatBtn,
+                  {
+                    backgroundColor: active ? colors.brand : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.onBrand : colors.inkPrimary }]}>
+                  {fmt}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <CoralInput label="Học phí dự kiến mỗi buổi (VNĐ)" value={feeInput} onChangeText={setFeeInput} keyboardType="numeric" required />
+        <CoralInput label="Khu vực học" value={area} onChangeText={setArea} required />
+        <CoralInput label="Lịch học mong muốn" value={scheduleText} onChangeText={setScheduleText} required />
+        <CoralInput
+          label="Yêu cầu thêm cho gia sư"
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Mục tiêu điểm số, phong cách giảng dạy..."
           multiline
-          placeholder="Ví dụ: Cần củng cố hình học và làm đề luyện thi vào 10..."
         />
-
-        {error ? (
-          <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
-          </Text>
-        ) : null}
-
-        <AppButton label="Đăng tin tìm gia sư ngay" onPress={handleSubmit} />
-      </SurfaceCard>
-    </ScreenShell>
+      </CoralCard>
+    </CoralScreen>
   );
 }
 
@@ -294,18 +191,24 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.xs,
   },
-  selectedSlotsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  slotPill: {
-    minHeight: 32,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 999,
+  chip: {
+    minHeight: 38,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
     borderWidth: 1,
+    justifyContent: 'center',
+  },
+  formatRow: {
     flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  formatBtn: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: radii.md,
+    borderWidth: 1,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
   },
 });

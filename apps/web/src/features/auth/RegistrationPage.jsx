@@ -359,7 +359,11 @@ function PrototypeRegistrationPage({ role }) {
                 onProvider={providerContinue}
                 onPhone={() => isApiMode() ? setError('Đăng nhập số điện thoại chưa được hỗ trợ trong môi trường API local.') : setPhoneOpen(true)}
                 compact
+                allowFacebook={false}
               />
+              <p className="auth-form__foot auth-form__note" style={{ marginTop: 8 }}>
+                Facebook chỉ dùng để đăng nhập cho tài khoản đã chủ động liên kết trong Cài đặt bảo mật.
+              </p>
             </div>
             <div className="auth-divider auth-divider--manual">
               <span>Hoặc điền thủ công</span>
@@ -438,6 +442,9 @@ function PrototypeRegistrationPage({ role }) {
       <SequentialConsentModal
         open={consentModalOpen}
         role={pendingPayload?.registeredRole || (isTutor ? 'tutor' : 'learner')}
+        learnerVariant={values.accountType === 'parent' ? 'guardian' : 'self'}
+        occupationType={pendingPayload?.normalizedOccupation?.occupationType || occupationDraft.occupationType}
+        schoolType={pendingPayload?.normalizedOccupation?.schoolType || occupationDraft.schoolType}
         legalFullName={values.fullName.trim()}
         verifiedDob={values.birthDate}
         accountId={values.username ? `@${values.username}` : 'Cấp phát khi hoàn tất'}

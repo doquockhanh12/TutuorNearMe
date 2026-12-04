@@ -36,6 +36,7 @@ import useSidebarMotion from '../../components/useSidebarMotion.js';
 import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import { formatFee } from '../../data/tutorClassSearch.js';
 import { selectFourWeekCourses } from '../domain/demoDomain.js';
+import { resolveClassLifecycleMeta, sessionStatusMeta } from '../domain/statusMetadata.js';
 import { generateFourWeekCourseLessons } from '../../data/canonicalDemoData.js';
 import { tutorIncomeTier } from '../learner/workspaceMetrics.js';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
@@ -273,7 +274,7 @@ export default function TutorDashboard() {
 
   const activeLessonsCount = isApiMode()
     ? incomeSummary?.stats?.activeLessons ?? 0
-    : lessons.filter((l) => !['cancelled', 'completed'].includes(l.status)).length;
+    : lessons.filter((l) => ['confirmed', 'upcoming', 'scheduled', 'ongoing', 'in_progress', 'started'].includes(l.status)).length;
   const completedCount = isApiMode()
     ? incomeSummary?.stats?.completedLessons ?? 0
     : lessons.filter((l) => l.status === 'completed').length;
@@ -315,11 +316,13 @@ export default function TutorDashboard() {
     return Math.round((done / steps.length) * 100);
   }, [rawProfile, profile, availability, domain?.fourWeekCourses, domain?.tutorOfferings]);
 
-  // Upcoming 3 lessons
+  // Upcoming 3 active lessons
   const upcomingLessons = useMemo(() => {
     const now = new Date();
     const sorted = [...lessons]
-      .filter((l) => l.status !== 'cancelled')
+      .filter((l) =>
+        ['confirmed', 'upcoming', 'scheduled', 'ongoing', 'in_progress', 'started'].includes(l.status),
+      )
       .sort((a, b) => `${a.date}:${a.start}`.localeCompare(`${b.date}:${b.start}`));
     const future = sorted.filter((l) => new Date(l.endsAt || `${l.date}T23:59:59`) >= now);
     return (future.length ? future : sorted).slice(0, 3);
@@ -343,18 +346,32 @@ export default function TutorDashboard() {
       const totalSessions = Number(course.totalSessions || derivedLessons.length || 0);
       const completedSessions = Math.min(totalSessions, Number(course.completedSessions || 0));
       const pct = totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0;
-      const phase =
-        course.courseStatus === 'completed' || course.lifecyclePhase === 'completed'
+      const rawPhase =
+        course.courseStatus === 'completed' ||
+        course.lifecyclePhase === 'completed' ||
+        (totalSessions > 0 && completedSessions >= totalSessions)
           ? 'completed'
           : course.lifecyclePhase === 'upcoming' || completedSessions === 0
             ? 'upcoming'
             : 'active';
-      const badgeLabel =
-        phase === 'completed'
-          ? 'Đã hoàn tất 4 tuần'
-          : phase === 'upcoming'
-            ? 'Sắp khai giảng'
-            : 'Đang diễn ra';
+      const lifecycleMeta = resolveClassLifecycleMeta(
+        {
+          status: rawPhase === 'completed' ? 'closed' : 'matched',
+          courseStatus: course.courseStatus,
+          lifecyclePhase: rawPhase === 'active' ? 'ongoing' : course.lifecyclePhase,
+          completedSessions,
+          totalSessions,
+        },
+        null,
+        derivedLessons,
+      );
+      const phase =
+        rawPhase === 'completed'
+          ? 'completed'
+          : rawPhase === 'upcoming'
+            ? 'upcoming'
+            : 'active';
+      const badgeLabel = lifecycleMeta.label;
       const badgeTone =
         phase === 'completed'
           ? 'tutor-3col-badge--purple'
@@ -366,7 +383,7 @@ export default function TutorDashboard() {
         .join(', ');
       const nextUnfinished = derivedLessons.find((l) => !['completed', 'cancelled'].includes(l.status));
       const nextSessionHint = phase === 'completed'
-        ? 'Hoàn tất 4 tuần'
+        ? `Hoàn tất ${totalSessions}/${totalSessions} buổi`
         : nextUnfinished?.date
           ? `Buổi ${completedSessions + 1}/${totalSessions} · ${nextUnfinished.date}`
           : course.firstSessionDayLabel
@@ -429,13 +446,22 @@ export default function TutorDashboard() {
     });
   }, [income]);
 
-  // Tracked classes (unique active/recent lessons)
+  // Tracked classes (prioritize active matched courses before completed history)
   const trackedClasses = useMemo(() => {
+    const isActiveStatus = (s) =>
+      ['ongoing', 'in_progress', 'started', 'confirmed', 'upcoming', 'scheduled'].includes(s);
+    const prioritized = [...lessons]
+      .filter((l) => l.status !== 'cancelled' && l.status !== 'pending')
+      .sort((a, b) => {
+        const aRank = isActiveStatus(a.status) ? 0 : 1;
+        const bRank = isActiveStatus(b.status) ? 0 : 1;
+        if (aRank !== bRank) return aRank - bRank;
+        return `${b.date || ''}:${b.start || ''}`.localeCompare(`${a.date || ''}:${a.start || ''}`);
+      });
     const seen = new Set();
     const list = [];
-    for (const l of lessons) {
-      if (l.status === 'cancelled') continue;
-      const key = l.requestId || `${l.subject}-${l.learner}`;
+    for (const l of prioritized) {
+      const key = l.courseId || l.classPostId || l.requestId || `${l.subject}-${l.learner}`;
       if (seen.has(key)) continue;
       seen.add(key);
       list.push(l);
@@ -642,7 +668,7 @@ export default function TutorDashboard() {
               <Avatar initials={initials} name={tutorName} tone="blue" size="sm" />
               <div className="tutor-3col-account__meta u417-lb">
                 <strong>{tutorName}</strong>
-                <span>{isApiMode() ? 'Tài khoản Local' : 'Không gian Demo'}</span>
+                <span>{isApiMode() ? 'Tài khoản đã kết nối' : 'Hồ sơ gia sư'}</span>
               </div>
             </Link>
             <button
@@ -688,7 +714,7 @@ export default function TutorDashboard() {
                 <span>TutorNearMe</span>
               </Link>
               <span className="tutor-3col-mode-pill">
-                <Award size={13} /> Không gian gia sư · {isApiMode() ? 'Local' : 'Demo'}
+                <Award size={13} /> Không gian gia sư
               </span>
             </div>
 
@@ -805,7 +831,12 @@ export default function TutorDashboard() {
 
                   <div className="tutor-3col-cycle-list">
                     {fourWeekCourses.map((course) => (
-                      <article key={course.id} className="tutor-3col-cycle-row">
+                      <Link
+                        key={course.id}
+                        to={`/tutor/classes/${encodeURIComponent(course.id)}`}
+                        className="tutor-3col-cycle-row"
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                      >
                         <div className="tutor-3col-cycle-row__top">
                           <div className="tutor-3col-cycle-row__title">
                             <strong>{course.title}</strong>
@@ -826,7 +857,7 @@ export default function TutorDashboard() {
                             style={{ width: `${course.pct}%` }}
                           />
                         </div>
-                      </article>
+                      </Link>
                     ))}
                   </div>
                 </section>
@@ -869,27 +900,32 @@ export default function TutorDashboard() {
 
                   <p className="tutor-3col-ring-card__sub">
                     {completedCount} / {eligibleCount} buổi trong toàn lịch sử dạy
-                    {fourWeekCourses.length > 0 ? ` · ${fourWeekCourses.length} khóa 4 tuần hiện tại` : ''}
+                    {fourWeekCourses.length > 0 ? ` · ${fourWeekCourses.length} lộ trình đang theo dõi` : ''}
                   </p>
 
                   {fourWeekCourses.length > 0 && (
                     <ul className="tutor-3col-ring-breakdown" aria-label="Chi tiết tiến độ theo từng lớp">
                       {fourWeekCourses.map((course) => (
                         <li key={course.id} className="tutor-3col-ring-breakdown__item">
-                          <div className="tutor-3col-ring-breakdown__head">
-                            <strong>{course.title || course.subject}</strong>
-                            <span>{course.completedSessions}/{course.totalSessions} buổi</span>
-                          </div>
-                          <div className="tutor-3col-ring-breakdown__meta">
-                            <span>{course.learnerName || 'Học viên'}</span>
-                            <span>{course.nextSessionHint}</span>
-                          </div>
-                          <div className="tutor-3col-cycle-progress" aria-hidden="true">
-                            <div
-                              className={`tutor-3col-cycle-progress__fill is-${course.phase}`}
-                              style={{ width: `${course.pct}%` }}
-                            />
-                          </div>
+                          <Link
+                            to={`/tutor/classes/${encodeURIComponent(course.id)}`}
+                            style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}
+                          >
+                            <div className="tutor-3col-ring-breakdown__head">
+                              <strong>{course.title || course.subject}</strong>
+                              <span>{course.completedSessions}/{course.totalSessions} buổi</span>
+                            </div>
+                            <div className="tutor-3col-ring-breakdown__meta">
+                              <span>{course.learnerName || 'Học viên'}</span>
+                              <span>{course.nextSessionHint}</span>
+                            </div>
+                            <div className="tutor-3col-cycle-progress" aria-hidden="true">
+                              <div
+                                className={`tutor-3col-cycle-progress__fill is-${course.phase}`}
+                                style={{ width: `${course.pct}%` }}
+                              />
+                            </div>
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -995,24 +1031,36 @@ export default function TutorDashboard() {
                   </div>
 
                   <div className="tutor-3col-class-list">
-                    {trackedClasses.map((lesson) => (
-                      <Link
-                        key={lesson.id}
-                        to={`/tutor/classes/${encodeURIComponent(lesson.courseId || lesson.requestId || lesson.id)}`}
-                        className="tutor-3col-class-row"
-                      >
-                        <div className="tutor-3col-class-row__icon">
-                          <BookOpen size={16} />
-                        </div>
-                        <div className="tutor-3col-class-row__info">
-                          <strong>{lesson.subject}</strong>
-                          <span>{lesson.learner} · {lesson.date} ({timeLabel(lesson.start)})</span>
-                        </div>
-                    <span className={`tutor-3col-badge ${lesson.status === 'completed' ? 'tutor-3col-badge--purple' : lesson.status === 'ongoing' ? 'tutor-3col-badge--lime' : 'tutor-3col-badge--sky'}`}>
-                      {lesson.status === 'completed' ? 'Hoàn tất' : lesson.status === 'ongoing' ? 'Đang diễn ra' : lesson.format || 'Đã lên lịch'}
-                    </span>
-                      </Link>
-                    ))}
+                    {trackedClasses.map((lesson) => {
+                      const sessionMeta = sessionStatusMeta(
+                        lesson.status === 'absent' ? 'no_show' : lesson.status,
+                      );
+                      const badgeToneClass =
+                        lesson.status === 'completed'
+                          ? 'tutor-3col-badge--purple'
+                          : ['ongoing', 'in_progress', 'started'].includes(lesson.status)
+                            ? 'tutor-3col-badge--lime'
+                            : 'tutor-3col-badge--sky';
+                      const badgeText = sessionMeta.label;
+                      return (
+                        <Link
+                          key={lesson.id}
+                          to={`/tutor/classes/${encodeURIComponent(lesson.courseId || lesson.classPostId || lesson.requestId || lesson.id)}`}
+                          className="tutor-3col-class-row"
+                        >
+                          <div className="tutor-3col-class-row__icon">
+                            <BookOpen size={16} />
+                          </div>
+                          <div className="tutor-3col-class-row__info">
+                            <strong>{lesson.subject}</strong>
+                            <span>{lesson.learner || 'Học viên'} · {lesson.date} ({timeLabel(lesson.start)})</span>
+                          </div>
+                          <span className={`tutor-3col-badge ${badgeToneClass}`}>
+                            {badgeText}
+                          </span>
+                        </Link>
+                      );
+                    })}
                     {!trackedClasses.length && (
                       <div className="tutor-3col-empty">
                         <TNMIcon name="empty_classes" size={44} />
@@ -1120,16 +1168,21 @@ export default function TutorDashboard() {
 
                 <div className="tutor-3col-upcoming-list">
                   {upcomingLessons.map((lesson) => (
-                    <div key={lesson.id} className="tutor-3col-upcoming-item">
+                    <Link
+                      key={lesson.id}
+                      to={`/tutor/classes/${encodeURIComponent(lesson.courseId || lesson.classPostId || lesson.requestId || lesson.id)}`}
+                      className="tutor-3col-upcoming-item"
+                      style={{ textDecoration: 'none', color: 'inherit' }}
+                    >
                       <div className="tutor-3col-upcoming-item__dot" aria-hidden="true" />
                       <div className="tutor-3col-upcoming-item__body">
                         <strong>{lesson.subject}</strong>
-                        <span>{lesson.learner}</span>
+                        <span>{lesson.learner || 'Học viên'}</span>
                         <small>
                           <Clock size={12} /> {lesson.date} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
                         </small>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                   {!upcomingLessons.length && (
                     <p className="tutor-3col-card__desc" style={{ margin: 0 }}>

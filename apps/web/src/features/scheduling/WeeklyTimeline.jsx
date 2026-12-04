@@ -527,6 +527,15 @@ export default function WeeklyTimeline({
                     const isLessonUpcoming =
                       block.kind === 'lesson' &&
                       ['upcoming', 'confirmed', 'scheduled', 'pending'].includes(block.status);
+                    const blockAccessibleLabel = [
+                      block.title || 'Lịch rảnh',
+                      block.subtitle,
+                      block.statusLabel,
+                      key,
+                      `${timeLabel(block.start)}–${timeLabel(block.end)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
 
                     return (
                       <div
@@ -571,21 +580,8 @@ export default function WeeklyTimeline({
                           className="weekly-timeline-block-content"
                           onClick={isBlockInteractive ? () => onBlockClick?.(block) : undefined}
                           disabled={isBlockInteractive ? (!editable && block.kind === 'availability' && !onBlockClick) : undefined}
-                          aria-label={[
-                            block.title ||
-                              'Lịch rảnh',
-                            block.subtitle,
-                            key,
-                            `${timeLabel(
-                              block.start
-                            )}–${timeLabel(
-                              block.end
-                            )}`,
-                          ]
-                            .filter(
-                              Boolean
-                            )
-                            .join(' ')}
+                          title={blockAccessibleLabel}
+                          aria-label={blockAccessibleLabel}
                         >
                           {isCompact ? (
                             <>
@@ -632,6 +628,12 @@ export default function WeeklyTimeline({
                                     {
                                       block.subtitle
                                     }
+                                  </span>
+                                )}
+
+                                {block.statusLabel && (
+                                  <span className="weekly-timeline-block-status">
+                                    {block.statusLabel}
                                   </span>
                                 )}
                               </span>

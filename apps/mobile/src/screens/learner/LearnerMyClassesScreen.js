@@ -1,273 +1,174 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  BadgePill,
-  EmptyStateBox,
-  FilterChip,
-  ScreenShell,
-  SegmentTabs,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+import { CoralBadge, CoralEmptyState } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { LucianCategoryBar } from '../../components/lucian/LucianCategoryBar';
 import { timeLabel } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import { formatVnd, useMobileDomain } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-function deriveInitials(name) {
-  return String(name || 'HV')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((p) => p[0] || '')
-    .join('')
-    .toUpperCase();
-}
-
-const LESSON_STATUS_META = {
-  checked_in: { label: 'Đang diễn ra', tone: 'warning' },
-  confirmed: { label: 'Đã xác nhận', tone: 'accent' },
-  upcoming: { label: 'Sắp diễn ra', tone: 'accent' },
-  trial: { label: 'Học thử 45p', tone: 'info' },
-  completed: { label: 'Đã hoàn thành', tone: 'success' },
-  cancelled: { label: 'Đã hủy', tone: 'danger' },
-  no_show: { label: 'Vắng mặt', tone: 'danger' },
+const STATUS_BADGE = {
+  confirmed: { tone: 'sky', label: 'Sắp diễn ra' },
+  upcoming: { tone: 'sky', label: 'Sắp diễn ra' },
+  pending: { tone: 'sun', label: 'Chờ xác nhận' },
+  ongoing: { tone: 'coral', label: 'Đang diễn ra' },
+  completed: { tone: 'lime', label: 'Đã hoàn thành' },
+  cancelled: { tone: 'danger', label: 'Đã hủy' },
 };
 
-export default function LearnerMyClassesScreen({
-  navigate,
-  openSwitcher,
-  bottomTabs,
-}) {
+/**
+ * M12 — Learner My Classes Screen (4-Week Course Bundles + Scoped Lesson Cards).
+ */
+export default function LearnerMyClassesScreen({ navigate, bottomTabs, headerChrome = {} }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    lessons = [],
-    fourWeekCourses = [],
-    notifications = [],
-    profiles = [],
-  } = useMobileDomain();
-
-  const [activeTab, setActiveTab] = useState('courses');
-  const [statusFilter, setStatusFilter] = useState('all');
-
-  const unreadCount = notifications.filter((n) => n.recipientId === user?.id && !n.isRead).length;
-  const profileMap = useMemo(
-    () => Object.fromEntries((profiles || []).map((p) => [p.id, p])),
-    [profiles],
-  );
+  const { lessons = [], fourWeekCourses = [], profiles = [] } = useMobileDomain();
+  const [filter, setFilter] = useState('active');
 
   const myLessons = useMemo(
     () =>
-      lessons
+      (lessons || [])
         .filter((l) => l.learnerId === user?.id)
         .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
     [lessons, user?.id],
   );
 
-  const filteredCourses = useMemo(() => {
-    return fourWeekCourses.filter((c) => {
-      if (statusFilter === 'all') return true;
-      const courseLessons = myLessons.filter((l) => l.courseId === c.id);
-      if (statusFilter === 'active') {
-        return courseLessons.some((l) => ['confirmed', 'upcoming', 'checked_in', 'trial'].includes(l.status));
-      }
-      if (statusFilter === 'completed') {
-        return courseLessons.length > 0 && courseLessons.every((l) => l.status === 'completed');
-      }
-      return true;
-    });
-  }, [fourWeekCourses, myLessons, statusFilter]);
+  const visibleLessons = useMemo(() => {
+    if (filter === 'completed') {
+      return myLessons.filter((l) => l.status === 'completed');
+    }
+    if (filter === 'cancelled') {
+      return myLessons.filter((l) => ['cancelled', 'no_show'].includes(l.status));
+    }
+    return myLessons.filter((l) => !['completed', 'cancelled', 'no_show'].includes(l.status));
+  }, [myLessons, filter]);
 
-  const filteredLessons = useMemo(() => {
-    return myLessons.filter((l) => {
-      if (statusFilter === 'all') return true;
-      if (statusFilter === 'active') {
-        return ['confirmed', 'upcoming', 'checked_in', 'trial'].includes(l.status);
-      }
-      if (statusFilter === 'completed') return l.status === 'completed';
-      return true;
-    });
-  }, [myLessons, statusFilter]);
+  const myCourses = useMemo(
+    () => (fourWeekCourses || []).filter((c) => c.learnerId === user?.id),
+    [fourWeekCourses, user?.id],
+  );
 
   return (
-    <ScreenShell
+    <CoralScreen
+      bottomTabs={bottomTabs}
       header={
-        <TopAppBar
+        <CoralHeader
           title="Lớp học của tôi"
-          subtitle="Theo dõi khóa 4 tuần & từng buổi"
-          unreadCount={unreadCount}
-          onOpenNotifications={() => navigate('Notifications')}
-          onOpenSwitcher={openSwitcher}
-          onOpenProfile={() => navigate('LearnerProfile')}
-          initials={deriveInitials(user?.fullName)}
+          subtitle={`${myLessons.length} buổi học`}
+          showThemeToggle
+          {...headerChrome}
         />
       }
-      bottomTabs={bottomTabs}
     >
-      <SegmentTabs
-        tabs={[
-          { key: 'courses', label: 'Khóa 4 tuần', count: filteredCourses.length },
-          { key: 'lessons', label: 'Từng buổi học', count: filteredLessons.length },
+      {myCourses.length > 0 ? (
+        <View style={{ gap: spacing.sm }}>
+          <CoralSectionHeader title="Lộ trình 4 tuần đang theo" />
+          {myCourses.slice(0, 3).map((course) => {
+            const doneCount = course.completedSessions ?? course.completedCount ?? 0;
+            const totalCount = course.totalSessions || 8;
+            const isDone = (course.courseStatus || course.status) === 'completed' || doneCount >= totalCount;
+            return (
+              <CoralCard key={course.id} variant="coralTint" style={{ gap: spacing.xs }}>
+                <View style={styles.rowTop}>
+                  <CoralIcon3D name={subjectToCoralIconName(course.subject)} size={40} pedestal tone="sun" />
+                  <View style={styles.rowCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {course.title || course.subject}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {course.tutorName || 'Gia sư'} · Hoàn thành {doneCount}/{totalCount} buổi
+                    </Text>
+                  </View>
+                  <CoralBadge
+                    tone={isDone ? 'lime' : 'coral'}
+                    label={isDone ? 'Hoàn tất' : 'Đang học'}
+                  />
+                </View>
+              </CoralCard>
+            );
+          })}
+        </View>
+      ) : null}
+
+      <LucianCategoryBar
+        items={[
+          { key: 'active', label: 'Đang học' },
+          { key: 'completed', label: 'Đã xong' },
+          { key: 'cancelled', label: 'Đã hủy' },
         ]}
-        activeKey={activeTab}
-        onChange={setActiveTab}
+        activeKey={filter}
+        onSelect={setFilter}
       />
 
-      <View style={styles.chipRow}>
-        {[
-          { key: 'all', label: 'Tất cả' },
-          { key: 'active', label: 'Đang diễn ra' },
-          { key: 'completed', label: 'Đã hoàn thành' },
-        ].map((f) => (
-          <FilterChip
-            key={f.key}
-            label={f.label}
-            selected={statusFilter === f.key}
-            onPress={() => setStatusFilter(f.key)}
-          />
-        ))}
-      </View>
-
-      {activeTab === 'courses' ? (
-        filteredCourses.length === 0 ? (
-          <EmptyStateBox
-            icon="book-open"
-            title="Chưa có khóa học 4 tuần nào"
-            description="Tìm lớp gia sư phù hợp hoặc xem hồ sơ gia sư đã ứng tuyển tin đăng của bạn."
-            action={
-              <AppButton
-                label="Tìm lớp gia sư"
-                icon="search"
-                onPress={() => navigate('LearnerSearch')}
-              />
-            }
-          />
-        ) : (
-          <View style={styles.listGap}>
-            {filteredCourses.map((course) => {
-              const courseLessons = myLessons
-                .filter((l) => l.courseId === course.id)
-                .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-              const completedCount = courseLessons.filter((l) => l.status === 'completed').length;
-              const targetLesson =
-                courseLessons.find((l) =>
-                  ['checked_in', 'confirmed', 'upcoming', 'trial'].includes(l.status),
-                ) || courseLessons[0];
-              return (
-                <SurfaceCard
-                  key={course.id}
-                  accentRule={completedCount < courseLessons.length}
-                  onPress={() =>
-                    targetLesson &&
-                    navigate('LearnerClassDetail', {
-                      lessonId: targetLesson.id,
-                      courseId: course.id,
-                    })
-                  }
-                >
-                  <View style={styles.topRow}>
-                    <BadgePill
-                      label={`${course.subject} · ${course.format || 'Tại nhà'}`}
-                      tone="accent"
-                    />
-                    <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                      {formatVnd(course.fee)}/buổi
-                    </Text>
-                  </View>
-                  <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                    {course.title}
-                  </Text>
-                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                    Gia sư: {course.tutorName} · {course.place || course.area}
-                  </Text>
-                  <View style={styles.progressRow}>
-                    <BadgePill
-                      label={`${completedCount}/${courseLessons.length || course.totalSessions || 8} buổi hoàn thành`}
-                      tone={completedCount === courseLessons.length && courseLessons.length > 0 ? 'success' : 'neutral'}
-                    />
-                    <Text style={[typography.meta, { color: colors.accentInk, fontWeight: '600' }]}>
-                      Chi tiết →
-                    </Text>
-                  </View>
-                </SurfaceCard>
-              );
-            })}
-          </View>
-        )
-      ) : filteredLessons.length === 0 ? (
-        <EmptyStateBox
-          icon="calendar-days"
-          title="Chưa có buổi học phù hợp bộ lọc"
-          description="Thử chuyển sang mục Tất cả để xem đầy đủ lịch sử các buổi học."
+      {visibleLessons.length === 0 ? (
+        <CoralEmptyState
+          icon3d="empty_classes"
+          title="Chưa có buổi học nào trong mục này"
+          message="Tìm gia sư phù hợp để mở lớp học đầu tiên."
+          actionLabel="Tìm gia sư"
+          onAction={() => navigate?.('LearnerSearch')}
         />
       ) : (
         <View style={styles.listGap}>
-          {filteredLessons.slice(0, 30).map((lesson) => {
-            const meta = LESSON_STATUS_META[lesson.status] || {
-              label: lesson.status,
-              tone: 'neutral',
-            };
-            const tutorName = profileMap[lesson.tutorId]?.name || lesson.tutorName || 'Gia sư';
+          {visibleLessons.map((lesson) => {
+            const meta = STATUS_BADGE[lesson.status] || { tone: 'neutral', label: lesson.status };
+            const tutor = (profiles || []).find((p) => p.id === lesson.tutorId);
+            const tutorLabel = lesson.tutorName || tutor?.name || 'Gia sư 1-1';
             return (
-              <SurfaceCard
+              <CoralCard
                 key={lesson.id}
-                onPress={() =>
-                  navigate('LearnerClassDetail', {
-                    lessonId: lesson.id,
-                    courseId: lesson.courseId,
-                  })
-                }
+                onPress={() => navigate?.('LearnerClassDetail', { lessonId: lesson.id })}
               >
-                <View style={styles.topRow}>
-                  <BadgePill label={meta.label} tone={meta.tone} />
-                  <Text style={[typography.meta, typography.tabular, { color: colors.inkMuted }]}>
-                    {lesson.date} · {timeLabel(lesson.start)}–{timeLabel(lesson.end)}
-                  </Text>
+                <View style={styles.rowTop}>
+                  <CoralIcon3D
+                    name={subjectToCoralIconName(lesson.subject)}
+                    size={40}
+                    pedestal
+                    tone={meta.tone === 'lime' ? 'lime' : 'sky'}
+                  />
+                  <View style={styles.rowCol}>
+                    <Text numberOfLines={2} style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {lesson.title || lesson.subject}
+                    </Text>
+                    <Text numberOfLines={1} style={[typography.caption, { color: colors.inkSecondary }]}>
+                      {tutorLabel} · {lesson.date} ({timeLabel(lesson.start)}–{timeLabel(lesson.end)})
+                    </Text>
+                  </View>
+                  <View style={styles.rightCol}>
+                    <CoralBadge tone={meta.tone} label={meta.label} />
+                    <Text style={[typography.meta, { color: colors.inkPrimary }]}>
+                      {formatVnd(lesson.sessionFee || lesson.feePerSessionMinor || 0)}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-                  {lesson.title || lesson.subject}
-                </Text>
-                <View style={styles.progressRow}>
-                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                    {tutorName} · {lesson.format || 'Tại nhà'}
-                  </Text>
-                  <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                    {formatVnd(lesson.sessionFee)}
-                  </Text>
-                </View>
-              </SurfaceCard>
+              </CoralCard>
             );
           })}
         </View>
       )}
-    </ScreenShell>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
   listGap: {
+    gap: spacing.sm,
+  },
+  rowTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.md,
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
+  rowCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
+  rightCol: {
+    alignItems: 'flex-end',
+    gap: 4,
   },
 });

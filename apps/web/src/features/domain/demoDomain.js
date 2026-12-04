@@ -10,6 +10,14 @@ import {
 import { demoReferenceData as fixture } from '../../data/demoReferenceData.js';
 import { linkedEscrow, settleEscrow, accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, selectTutorTier } from './commerce.js';
 import {
+  syncFourWeekCoursesWithLessons,
+  confirmSessionCompletion,
+  confirmCourseCompletion,
+  reportSessionAbsence,
+  acknowledgeSessionAbsence,
+  selectSessionReviews,
+} from './learning.js';
+import {
   createDefaultTutorRewardPools,
   createDefaultCharityFundPool,
   reconcileRewardPoolV2,
@@ -17,8 +25,188 @@ import {
 } from '../tutor/tutorRewardsModel.js';
 import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, subtractRange, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
 
+export {
+  confirmSessionCompletion,
+  confirmCourseCompletion,
+  reportSessionAbsence,
+  acknowledgeSessionAbsence,
+  selectSessionReviews,
+};
+
 export const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
+export const CURRENT_CLASS_FLOW_SEED_VERSION = 6;
 const WEEKDAY_LABELS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+function addDaysToDateKey(dateKey, offsetDays = 0) {
+  if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(dateKey)) return dateKey;
+  const [y, m, d] = dateKey.slice(0, 10).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getMondayKeyForDateKey(dateKey) {
+  if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(dateKey)) return null;
+  const [y, m, d] = dateKey.slice(0, 10).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const monOffset = (dt.getUTCDay() + 6) % 7;
+  return addDaysToDateKey(dateKey, -monOffset);
+}
+
+function getVietnamDateKey(now = new Date()) {
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const vn = new Date(effectiveNow.getTime() + 7 * 3600 * 1000);
+  return `${vn.getUTCFullYear()}-${String(vn.getUTCMonth() + 1).padStart(2, '0')}-${String(vn.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getToanLuyendeWeekAnchor(now = new Date()) {
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const todayKey = getVietnamDateKey(effectiveNow);
+  const monday0Key = getMondayKeyForDateKey(todayKey) || todayKey;
+  const monday0EndMs = Date.parse(`${monday0Key}T15:45:00+07:00`);
+  if (Number.isFinite(monday0EndMs) && effectiveNow.getTime() <= monday0EndMs) {
+    return monday0Key;
+  }
+  return addDaysToDateKey(monday0Key, 7);
+}
+
+const EFFECTIVE_STATUS_KEEP = new Set([
+  'completed',
+  'cancelled',
+  'absent',
+  'no_show',
+  'disputed',
+  'refunded',
+  'confirmed',
+]);
+const EFFECTIVE_STATUS_TIMED = new Set([
+  'ongoing',
+  'in_progress',
+  'started',
+  'upcoming',
+  'scheduled',
+]);
+
+function getVietnamDateAndMinutes(now = new Date()) {
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const vn = new Date(effectiveNow.getTime() + 7 * 3600 * 1000);
+  const vnDate = `${vn.getUTCFullYear()}-${String(vn.getUTCMonth() + 1).padStart(2, '0')}-${String(vn.getUTCDate()).padStart(2, '0')}`;
+  const vnMin = vn.getUTCHours() * 60 + vn.getUTCMinutes();
+  return { vnDate, vnMin, effectiveNow };
+}
+
+export function resolveEffectiveLessonStatus(lesson, now = new Date()) {
+  if (!lesson || typeof lesson !== 'object') return lesson?.status || 'upcoming';
+  const rawStatus = lesson.status;
+  if (EFFECTIVE_STATUS_KEEP.has(rawStatus) || !EFFECTIVE_STATUS_TIMED.has(rawStatus)) {
+    return rawStatus;
+  }
+  const lessonDate = typeof lesson.date === 'string' ? lesson.date.slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lessonDate)) {
+    return rawStatus;
+  }
+  const { vnDate, vnMin } = getVietnamDateAndMinutes(now);
+  const hasStart = Number.isFinite(Number(lesson.start));
+  const start = hasStart ? Number(lesson.start) : 0;
+  const end = Number.isFinite(Number(lesson.end))
+    ? Number(lesson.end)
+    : hasStart
+      ? start + 90
+      : 1440;
+
+  if (lessonDate < vnDate || (lessonDate === vnDate && end <= vnMin)) {
+    return 'confirmed';
+  }
+  if (
+    (rawStatus === 'upcoming' || rawStatus === 'scheduled') &&
+    lessonDate === vnDate &&
+    start <= vnMin &&
+    vnMin < end
+  ) {
+    return 'ongoing';
+  }
+  if (
+    (rawStatus === 'ongoing' || rawStatus === 'in_progress' || rawStatus === 'started') &&
+    (lessonDate > vnDate || (lessonDate === vnDate && vnMin < start))
+  ) {
+    return 'upcoming';
+  }
+  return rawStatus;
+}
+
+export function reconcileDemoLessonStatuses(lessons = [], now = new Date()) {
+  if (!Array.isArray(lessons) || !lessons.length) return lessons;
+  const { effectiveNow } = getVietnamDateAndMinutes(now);
+  const nowMs = effectiveNow.getTime();
+  const terminalStatuses = new Set([
+    'completed',
+    'cancelled',
+    'absent',
+    'no_show',
+    'disputed',
+    'refunded',
+  ]);
+
+  const toanSeedLessons = lessons
+    .filter(
+      (lesson) =>
+        lesson &&
+        (String(lesson.id || '').startsWith('seed-') ||
+          lesson.courseId === 'course-toan-luyende' ||
+          lesson.classPostId === 'post-108'),
+    )
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.start || 0) - (b.start || 0));
+
+  const toanOverrideById = new Map();
+  for (let idx = 0; idx < toanSeedLessons.length; idx += 1) {
+    const lesson = toanSeedLessons[idx];
+    if (terminalStatuses.has(lesson.status)) continue;
+    if (!lesson.date || !Number.isFinite(lesson.start) || !Number.isFinite(lesson.end)) continue;
+    const startHh = String(Math.floor(lesson.start / 60)).padStart(2, '0');
+    const startMm = String(lesson.start % 60).padStart(2, '0');
+    const endHh = String(Math.floor(lesson.end / 60)).padStart(2, '0');
+    const endMm = String(lesson.end % 60).padStart(2, '0');
+    const startMs = Date.parse(`${lesson.date}T${startHh}:${startMm}:00+07:00`);
+    const endMs = Date.parse(`${lesson.date}T${endHh}:${endMm}:00+07:00`);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) continue;
+
+    if (nowMs >= startMs && nowMs < endMs) {
+      toanOverrideById.set(lesson.id, 'ongoing');
+    } else if (nowMs < startMs && idx < 2) {
+      toanOverrideById.set(lesson.id, 'confirmed');
+    }
+  }
+
+  let changed = false;
+  const updated = lessons.map((lesson) => {
+    if (!lesson || typeof lesson !== 'object') return lesson;
+    const nextStatus = toanOverrideById.get(lesson.id) || resolveEffectiveLessonStatus(lesson, effectiveNow);
+    if (!nextStatus || nextStatus === lesson.status) return lesson;
+    changed = true;
+    return { ...lesson, status: nextStatus };
+  });
+  return changed ? updated : lessons;
+}
+
+function syncFourWeekCoursesFull(courses = [], lessons = []) {
+  const synced = syncFourWeekCoursesWithLessons(courses, lessons);
+  const seedLessons = (lessons || [])
+    .filter((l) => l.courseId === 'course-toan-luyende' && l.status !== 'cancelled')
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.start || 0) - (b.start || 0));
+  if (!seedLessons.length) return synced;
+  return synced.map((course) => {
+    if (course.id !== 'course-toan-luyende') return course;
+    const first = seedLessons[0];
+    const last = seedLessons[seedLessons.length - 1];
+    return {
+      ...course,
+      firstSessionDate: first.date || course.firstSessionDate,
+      firstSessionDayLabel: first.dayLabel || course.firstSessionDayLabel,
+      lastSessionDate: last.date || course.lastSessionDate,
+      lastSessionDayLabel: last.dayLabel || course.lastSessionDayLabel,
+      lessons: seedLessons.map((l) => ({ ...l })),
+    };
+  });
+}
 
 function formatMinuteSlot(start, end) {
   const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -168,6 +356,7 @@ export const defaultLocations = canonicalDemoData.locations;
 
 export const defaultSystemSettings = {
   platformFeePercent: canonicalDemoData.systemSettings.platformFeePercent,
+  platformFeeBps: Math.round(canonicalDemoData.systemSettings.platformFeePercent * 100),
   autoSuspendThreshold: canonicalDemoData.systemSettings.autoSuspendThreshold,
 };
 
@@ -196,13 +385,37 @@ export const defaultPayoutRequests = canonicalDemoData.payoutRequests;
 export function createDemoState(now = new Date()) {
   const seed = structuredClone(fixture);
   const dates = weekDates(0, now);
+  const anchorMonday = getToanLuyendeWeekAnchor(now);
   const initialCourseLessons = canonicalFourWeekCourses
     .filter((c) => c.courseStatus !== 'completed')
     .flatMap((c) => c.lessons || []);
   const seenKeys = new Set();
   const baseLessons = [
-    ...seed.lessonTemplates.map(({ day, ...lesson }) => {
-      const mapped = { ...lesson, date: localDateKey(dates[day]) };
+    ...seed.lessonTemplates.map(({ day, weekOffset = 0, ...lesson }) => {
+      const lessonDate = addDaysToDateKey(anchorMonday, weekOffset * 7 + day);
+      const dayOfWeek = day === 6 ? 0 : day + 1;
+      const startHh = String(Math.floor(lesson.start / 60)).padStart(2, '0');
+      const startMm = String(lesson.start % 60).padStart(2, '0');
+      const endHh = String(Math.floor(lesson.end / 60)).padStart(2, '0');
+      const endMm = String(lesson.end % 60).padStart(2, '0');
+      const normalizedHomework = Array.isArray(lesson.homeworkList)
+        ? lesson.homeworkList.map((hw) => ({
+            ...hw,
+            startDate: lessonDate,
+            dueDate: addDaysToDateKey(lessonDate, 3),
+          }))
+        : [];
+      const mapped = {
+        ...lesson,
+        date: lessonDate,
+        dayOfWeek,
+        dayLabel: WEEKDAY_LABELS[dayOfWeek],
+        timeRange: formatMinuteSlot(lesson.start, lesson.end),
+        startsAt: `${lessonDate}T${startHh}:${startMm}:00+07:00`,
+        endsAt: `${lessonDate}T${endHh}:${endMm}:00+07:00`,
+        weekNumber: weekOffset + 1,
+        homeworkList: normalizedHomework,
+      };
       seenKeys.add(`${mapped.tutorId}:${mapped.date}:${mapped.start}`);
       return mapped;
     }),
@@ -226,11 +439,13 @@ export function createDemoState(now = new Date()) {
     baseIds.add(l.id);
     return true;
   });
-  const lessons = [...baseLessons, ...fourWeekUpcomingOrOngoing];
+  const lessons = reconcileDemoLessonStatuses([...baseLessons, ...fourWeekUpcomingOrOngoing], now);
+  const fourWeekCourses = syncFourWeekCoursesFull(structuredClone(canonicalFourWeekCourses), lessons);
   const requests = seed.requests.map(({ proposalTemplate, ...request }) => normalizeRequest({ ...request,
     ...(proposalTemplate ? { proposals: proposalTemplate.days.map((day) => ({ date: localDateKey(dates[day]), start: proposalTemplate.start, end: proposalTemplate.end })) } : {}) }));
   return applyApprovedDemoCleanup({
     version: 1,
+    classFlowSeedVersion: CURRENT_CLASS_FLOW_SEED_VERSION,
     profiles: seed.tutorProfiles,
     requests,
     lessons,
@@ -257,36 +472,187 @@ export function createDemoState(now = new Date()) {
     safetyLogs: structuredClone(defaultSafetyLogs),
     twoWayReviews: structuredClone(defaultTwoWayReviews),
     payoutRequests: structuredClone(defaultPayoutRequests),
-    fourWeekCourses: structuredClone(canonicalFourWeekCourses),
+    fourWeekCourses,
     tutorOfferings: structuredClone(canonicalTutorOfferings),
     tutorRewardPools: createDefaultTutorRewardPools(),
     charityFundPool: createDefaultCharityFundPool(),
   });
 }
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }
-function reconcileLessonSeed(state) {
+function reconcileLessonSeed(state, now = new Date()) {
+  const seedVer = Number(state?.classFlowSeedVersion || 0);
+  const needsClassFlowV2 = seedVer < 2;
+  const needsClassFlowV3 = seedVer < 3;
+  const needsClassFlowV4 = seedVer < 4;
+  const needsClassFlowV5 = seedVer < 5;
   const templates = new Map(fixture.lessonTemplates.map((lesson) => [lesson.id, lesson]));
-  const lessons = (state.lessons || []).map((lesson) => {
-    const seed = templates.get(lesson.id);
-    if (!seed) return lesson;
-    const upgraded = { ...lesson };
-    if (upgraded.sessionFee == null && Number.isFinite(seed.sessionFee)) {
-      upgraded.sessionFee = seed.sessionFee;
+  const historicalById = new Map((fixture.historicalLessons || []).map((lesson) => [lesson.id, lesson]));
+  const seedCourseMap = new Map(canonicalFourWeekCourses.map((c) => [c.id, c]));
+  const seedCourseLessonMap = new Map(
+    canonicalFourWeekCourses.flatMap((c) => (c.lessons || []).map((lesson) => [lesson.id, lesson])),
+  );
+
+  const isLegacyCollidingLesson = (lesson) => {
+    if (!needsClassFlowV2) return false;
+    if (lesson.id === 'sched-post104-11' || lesson.id === 'sched-post104-12') return true;
+    if (
+      /^seed-[1-5]$/.test(lesson.id || '') &&
+      (lesson.classPostId === 'post-101' ||
+        lesson.classPostId === 'post-103' ||
+        lesson.classPostId === 'post-104' ||
+        String(lesson.courseId || '').startsWith('course-4w-'))
+    ) {
+      return true;
     }
-    if (!upgraded.courseId && seed.courseId) upgraded.courseId = seed.courseId;
-    if (!upgraded.classPostId && seed.classPostId) upgraded.classPostId = seed.classPostId;
-    if (!upgraded.requestId && seed.requestId) upgraded.requestId = seed.requestId;
-    if (!upgraded.totalSessions && seed.totalSessions) upgraded.totalSessions = seed.totalSessions;
-    if (!upgraded.learnerId && seed.learnerId) upgraded.learnerId = seed.learnerId;
-    if ((!upgraded.learner || /^[A-ZĐ](\.[A-ZĐ]){1,3}$/.test(upgraded.learner)) && seed.learner) {
-      upgraded.learner = seed.learner;
+    if (
+      String(lesson.id || '').startsWith('course-4w-toan-upcoming-s') &&
+      lesson.classPostId === 'post-101'
+    ) {
+      return true;
     }
-    if ((!upgraded.place || upgraded.place === 'Địa điểm minh họa') && seed.place) {
-      upgraded.place = seed.place;
-    }
-    if (!upgraded.format && seed.format) upgraded.format = seed.format;
-    return upgraded;
-  });
+    return false;
+  };
+
+  let lessons = (state.lessons || [])
+    .filter((lesson) => !isLegacyCollidingLesson(lesson))
+    .map((lesson) => {
+      if (needsClassFlowV2 && lesson.id === 'seed-0') {
+        const seed0 = templates.get('seed-0');
+        const hasLegacyPost101Link =
+          lesson.classPostId === 'post-101' ||
+          lesson.courseId === 'course-4w-toan-upcoming' ||
+          lesson.requestId === 'demo-01';
+        if (hasLegacyPost101Link && seed0) {
+          return {
+            ...lesson,
+            classPostId: 'post-108',
+            courseId: 'course-toan-luyende',
+            requestId: null,
+            sessionIndex: 1,
+            totalSessions: 12,
+            durationWeeks: 4,
+            level: seed0.level,
+            levels: structuredClone(seed0.levels),
+            sessionFee: lesson.sessionFee ?? seed0.sessionFee,
+            feePerSessionMinor: lesson.feePerSessionMinor ?? seed0.feePerSessionMinor,
+            place: !lesson.place || lesson.place === 'Địa điểm minh họa' ? seed0.place : lesson.place,
+            format: lesson.format || seed0.format,
+          };
+        }
+      }
+
+      if (
+        (needsClassFlowV2 &&
+          (String(lesson.id || '').startsWith('history-2026-11-ielts-gb-') ||
+            String(lesson.id || '').startsWith('history-2026-07-van-') ||
+            String(lesson.id || '').startsWith('history-2026-11-ly10-'))) ||
+        (needsClassFlowV5 && String(lesson.id || '').startsWith('history-2026-11-ly10-'))
+      ) {
+        if (historicalById.has(lesson.id)) {
+          const seedHist = historicalById.get(lesson.id);
+          return {
+            ...structuredClone(seedHist),
+            ...(lesson.absenceReport ? { absenceReport: lesson.absenceReport } : {}),
+            ...(Array.isArray(lesson.submissions) && lesson.submissions.length
+              ? { submissions: lesson.submissions }
+              : {}),
+            ...(Array.isArray(lesson.homeworkList) && lesson.homeworkList.length
+              ? { homeworkList: lesson.homeworkList }
+              : {}),
+          };
+        }
+      }
+
+      if (
+        needsClassFlowV4 &&
+        lesson.id === 'history-2026-11-ielts-gb-07' &&
+        historicalById.has(lesson.id) &&
+        (!Array.isArray(lesson.homeworkList) || lesson.homeworkList.length === 0)
+      ) {
+        const seedHist7 = historicalById.get(lesson.id);
+        if (Array.isArray(seedHist7?.homeworkList) && seedHist7.homeworkList.length) {
+          return {
+            ...lesson,
+            homeworkList: structuredClone(seedHist7.homeworkList),
+          };
+        }
+      }
+
+      if (
+        needsClassFlowV2 &&
+        String(lesson.id || '').startsWith('course-4w-ielts-active-s') &&
+        seedCourseLessonMap.has(lesson.id)
+      ) {
+        const seedCourseLesson = seedCourseLessonMap.get(lesson.id);
+        const hasLegacyEscrowNote =
+          typeof lesson.notes === 'string' && /Escrow-001/i.test(lesson.notes);
+        return {
+          ...structuredClone(seedCourseLesson),
+          status: lesson.status || seedCourseLesson.status,
+          ...(lesson.completedAt ? { completedAt: lesson.completedAt } : {}),
+          ...(lesson.tutorCompleted ? { tutorCompleted: lesson.tutorCompleted } : {}),
+          ...(lesson.tutorConfirmedCompletedAt
+            ? { tutorConfirmedCompletedAt: lesson.tutorConfirmedCompletedAt }
+            : {}),
+          ...(lesson.learnerConfirmed ? { learnerConfirmed: lesson.learnerConfirmed } : {}),
+          ...(lesson.learnerConfirmedCompletedAt
+            ? { learnerConfirmedCompletedAt: lesson.learnerConfirmedCompletedAt }
+            : {}),
+          ...(lesson.checkInPhoto ? { checkInPhoto: lesson.checkInPhoto } : {}),
+          ...(lesson.checkInStatus ? { checkInStatus: lesson.checkInStatus } : {}),
+          ...(lesson.checkInTime ? { checkInTime: lesson.checkInTime } : {}),
+          ...(lesson.absenceReport ? { absenceReport: lesson.absenceReport } : {}),
+          ...(Array.isArray(lesson.submissions) && lesson.submissions.length
+            ? { submissions: lesson.submissions }
+            : {}),
+          ...(Array.isArray(lesson.homeworkList) && lesson.homeworkList.length
+            ? { homeworkList: lesson.homeworkList }
+            : {}),
+          ...(Array.isArray(lesson.materials) && lesson.materials.length
+            ? { materials: lesson.materials }
+            : {}),
+          ...(!hasLegacyEscrowNote && lesson.notes ? { notes: lesson.notes } : {}),
+        };
+      }
+
+      const seed = templates.get(lesson.id);
+      if (!seed) return lesson;
+      const upgraded = { ...lesson };
+      if (upgraded.sessionFee == null && Number.isFinite(seed.sessionFee)) {
+        upgraded.sessionFee = seed.sessionFee;
+      }
+      if (!upgraded.courseId && seed.courseId) upgraded.courseId = seed.courseId;
+      if (!upgraded.classPostId && seed.classPostId) upgraded.classPostId = seed.classPostId;
+      if (!upgraded.requestId && seed.requestId) upgraded.requestId = seed.requestId;
+      if (needsClassFlowV5) {
+        upgraded.totalSessions = 12;
+        upgraded.durationWeeks = 4;
+        if (!upgraded.level && seed.level) upgraded.level = seed.level;
+        if ((!Array.isArray(upgraded.levels) || !upgraded.levels.length) && seed.levels) {
+          upgraded.levels = structuredClone(seed.levels);
+        }
+        if (Array.isArray(upgraded.homeworkList) && upgraded.date) {
+          upgraded.homeworkList = upgraded.homeworkList.map((hw) => {
+            const invalidWindow = !hw.startDate || hw.startDate < upgraded.date || !hw.dueDate || hw.dueDate < hw.startDate;
+            return invalidWindow
+              ? { ...hw, startDate: upgraded.date, dueDate: addDaysToDateKey(upgraded.date, 3) }
+              : hw;
+          });
+        }
+      } else if (!upgraded.totalSessions && seed.totalSessions) {
+        upgraded.totalSessions = seed.totalSessions;
+      }
+      if (!upgraded.learnerId && seed.learnerId) upgraded.learnerId = seed.learnerId;
+      if ((!upgraded.learner || /^[A-ZĐ](\.[A-ZĐ]){1,3}$/.test(upgraded.learner)) && seed.learner) {
+        upgraded.learner = seed.learner;
+      }
+      if ((!upgraded.place || upgraded.place === 'Địa điểm minh họa') && seed.place) {
+        upgraded.place = seed.place;
+      }
+      if (!upgraded.format && seed.format) upgraded.format = seed.format;
+      return upgraded;
+    });
+
   const ids = new Set(lessons.map((lesson) => lesson.id));
   for (const history of fixture.historicalLessons || []) {
     if (ids.has(history.id)) continue;
@@ -298,6 +664,62 @@ function reconcileLessonSeed(state) {
     lessons.push(structuredClone(scheduled));
     ids.add(scheduled.id);
   }
+  if (needsClassFlowV2 || needsClassFlowV5) {
+    const slotKeys = new Set(
+      lessons
+        .filter((l) => l.status !== 'cancelled')
+        .map((l) => `${l.tutorId}:${l.date}:${l.start}`),
+    );
+    const seed0Lesson = lessons.find((l) => l.id === 'seed-0');
+    const anchorMonday =
+      (seed0Lesson?.date && getMondayKeyForDateKey(seed0Lesson.date)) ||
+      getToanLuyendeWeekAnchor(now);
+    for (const template of fixture.lessonTemplates || []) {
+      if (ids.has(template.id)) continue;
+      const { day, weekOffset = 0, ...rest } = template;
+      const lessonDate = addDaysToDateKey(anchorMonday, weekOffset * 7 + day);
+      const dayOfWeek = day === 6 ? 0 : day + 1;
+      const startHh = String(Math.floor(rest.start / 60)).padStart(2, '0');
+      const startMm = String(rest.start % 60).padStart(2, '0');
+      const endHh = String(Math.floor(rest.end / 60)).padStart(2, '0');
+      const endMm = String(rest.end % 60).padStart(2, '0');
+      const normalizedHomework = Array.isArray(rest.homeworkList)
+        ? rest.homeworkList.map((hw) => ({
+            ...hw,
+            startDate: lessonDate,
+            dueDate: addDaysToDateKey(lessonDate, 3),
+          }))
+        : [];
+      const candidate = structuredClone({
+        ...rest,
+        date: lessonDate,
+        dayOfWeek,
+        dayLabel: WEEKDAY_LABELS[dayOfWeek],
+        timeRange: formatMinuteSlot(rest.start, rest.end),
+        startsAt: `${lessonDate}T${startHh}:${startMm}:00+07:00`,
+        endsAt: `${lessonDate}T${endHh}:${endMm}:00+07:00`,
+        weekNumber: weekOffset + 1,
+        homeworkList: normalizedHomework,
+      });
+      const key = `${candidate.tutorId}:${candidate.date}:${candidate.start}`;
+      if (!slotKeys.has(key)) {
+        lessons.push(candidate);
+        ids.add(candidate.id);
+        slotKeys.add(key);
+      }
+    }
+    for (const course of canonicalFourWeekCourses.filter((c) => c.courseStatus !== 'completed')) {
+      for (const courseLesson of course.lessons || []) {
+        if (courseLesson.status === 'completed' || ids.has(courseLesson.id)) continue;
+        const key = `${courseLesson.tutorId}:${courseLesson.date}:${courseLesson.start}`;
+        if (slotKeys.has(key)) continue;
+        lessons.push(structuredClone(courseLesson));
+        ids.add(courseLesson.id);
+        slotKeys.add(key);
+      }
+    }
+  }
+  lessons = reconcileDemoLessonStatuses(lessons, now);
 
   // Reconcile users
   const userMap = new Map((state.users || []).map((u) => [u.id, u]));
@@ -328,6 +750,14 @@ function reconcileLessonSeed(state) {
 
   // Reconcile profiles
   const profileMap = new Map((state.profiles || []).map((p) => [p.id, p]));
+  const normalizePendingDocs = (docs) =>
+    Array.isArray(docs)
+      ? docs.map((doc) =>
+          doc?.status === 'rejected'
+            ? doc
+            : { ...doc, status: 'pending', verified: false },
+        )
+      : docs;
   for (const profile of fixture.tutorProfiles || []) {
     if (!profileMap.has(profile.id)) {
       profileMap.set(profile.id, structuredClone(profile));
@@ -337,6 +767,11 @@ function reconcileLessonSeed(state) {
       if (!p.documents && profile.documents) p.documents = structuredClone(profile.documents);
       if (!p.verificationDocuments && profile.verificationDocuments) p.verificationDocuments = structuredClone(profile.verificationDocuments);
       if (!p.verificationDocs && profile.verificationDocs) p.verificationDocs = structuredClone(profile.verificationDocs);
+      if (needsClassFlowV5 && p.moderationStatus === 'pending' && profile.moderationStatus === 'pending') {
+        if (p.documents) p.documents = normalizePendingDocs(p.documents);
+        if (p.verificationDocuments) p.verificationDocuments = normalizePendingDocs(p.verificationDocuments);
+        if (p.verificationDocs) p.verificationDocs = normalizePendingDocs(p.verificationDocs);
+      }
     }
   }
 
@@ -423,8 +858,68 @@ function reconcileLessonSeed(state) {
     }
   }
 
+  // Gate 10 v5 wallet parity upgrade for post-106 8-session split (Oct 3 + Nov 5) without bumping walletSeedVersion
+  if (needsClassFlowV5) {
+    const maiAnhWallet = mergedWallets['user-tutor-active-2'];
+    const defaultMaiAnh = defaultWallets['user-tutor-active-2'];
+    if (
+      maiAnhWallet &&
+      defaultMaiAnh &&
+      !maiAnhWallet.ledger.some((tx) => tx.id === 'tx-seed-v2-mai-anh-withdraw-2026-11')
+    ) {
+      const runtimeTx = (maiAnhWallet.ledger || []).filter(
+        (tx) => !String(tx.id || '').startsWith('tx-seed-v2-mai-anh-'),
+      );
+      const combined = sortLedgerDesc([...runtimeTx, ...structuredClone(defaultMaiAnh.ledger)]);
+      mergedWallets['user-tutor-active-2'] = {
+        ...maiAnhWallet,
+        availableBalance: combined.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+        ledger: combined,
+      };
+    }
+
+    const learnerWallet = mergedWallets['demo-learner'];
+    const defaultLearner = defaultWallets['demo-learner'];
+    if (
+      learnerWallet &&
+      defaultLearner &&
+      !learnerWallet.ledger.some((tx) => tx.id === 'tx-l-10-ly10')
+    ) {
+      const oldLy10 = learnerWallet.ledger.find((tx) => tx.id === 'tx-l-11-ly10');
+      const oldDep11 = learnerWallet.ledger.find((tx) => tx.id === 'tx-l-11-dep');
+      if (oldLy10?.amount === -1260000 && oldDep11?.amount === 5360000) {
+        const seed11Dep = defaultLearner.ledger.find((tx) => tx.id === 'tx-l-11-dep');
+        const seed11Ly10 = defaultLearner.ledger.find((tx) => tx.id === 'tx-l-11-ly10');
+        const seed10Ly10 = defaultLearner.ledger.find((tx) => tx.id === 'tx-l-10-ly10');
+        const upgradedLedger = learnerWallet.ledger.map((tx) => {
+          if (tx.id === 'tx-l-11-dep' && seed11Dep) return structuredClone(seed11Dep);
+          if (tx.id === 'tx-l-11-ly10' && seed11Ly10) return structuredClone(seed11Ly10);
+          return tx;
+        });
+        if (seed10Ly10) upgradedLedger.push(structuredClone(seed10Ly10));
+        mergedWallets['demo-learner'] = {
+          ...learnerWallet,
+          ledger: sortLedgerDesc(upgradedLedger),
+        };
+      }
+    }
+  }
+
   // Symmetric escrowTransactions reconciliation (append missing defaults at end so index 0 stays untouched)
-  const existingEscrows = state.escrowTransactions || [];
+  const existingEscrows = (state.escrowTransactions || []).map((escrow) => {
+    if (
+      needsClassFlowV2 &&
+      escrow.id === 'escrow-001' &&
+      Array.isArray(escrow.lessonIds) &&
+      escrow.lessonIds.some((id) => id === 'sched-post104-11' || id === 'sched-post104-12')
+    ) {
+      return {
+        ...escrow,
+        lessonIds: ['course-4w-ielts-active-s09', 'course-4w-ielts-active-s10'],
+      };
+    }
+    return escrow;
+  });
   const seenEscrowIds = new Set(existingEscrows.map((e) => e.id));
   const missingEscrows = defaultEscrowTransactions.filter((e) => !seenEscrowIds.has(e.id));
   const reconciledEscrows = state.escrowTransactions
@@ -432,21 +927,159 @@ function reconcileLessonSeed(state) {
     : structuredClone(defaultEscrowTransactions);
 
   // Symmetric fourWeekCourses reconciliation
-  const seedCourseMap = new Map(canonicalFourWeekCourses.map((c) => [c.id, c]));
   const existingCourses = Array.isArray(state.fourWeekCourses) ? state.fourWeekCourses : [];
   const upgradedCourses = existingCourses
     .filter((c) => c.id !== 'course-4w-math-sample' || !seedCourseMap.has('course-4w-ielts-active'))
     .map((c) => {
       const seedCourse = seedCourseMap.get(c.id);
       if (!seedCourse) return c;
+      if (needsClassFlowV2) {
+        if (
+          c.id === 'course-4w-toan-upcoming' &&
+          (c.classPostId === 'post-101' || c.requestId === 'demo-01')
+        ) {
+          return structuredClone(seedCourse);
+        }
+        if (
+          c.id === 'course-4w-ielts-active' &&
+          (!Array.isArray(c.lessons) || c.lessons[0]?.id !== 'history-2026-11-ielts-gb-01')
+        ) {
+          return structuredClone(seedCourse);
+        }
+        if (c.id === 'course-4w-lit-done' && !c.learnerConfirmedCompletedAt) {
+          return structuredClone(seedCourse);
+        }
+      }
       if (!c.classPostId && seedCourse.classPostId) return structuredClone(seedCourse);
       return c;
     });
   const seenCourseIds = new Set(upgradedCourses.map((c) => c.id));
   const missingCourses = canonicalFourWeekCourses.filter((c) => !seenCourseIds.has(c.id));
-  const reconciledCourses = existingCourses.length
+  const baseCourses = existingCourses.length
     ? [...upgradedCourses, ...structuredClone(missingCourses)]
     : structuredClone(canonicalFourWeekCourses);
+  const reconciledCourses = needsClassFlowV2 || needsClassFlowV4 || needsClassFlowV5
+    ? syncFourWeekCoursesFull(baseCourses, lessons)
+    : baseCourses;
+
+  // Symmetric classPosts & requests reconciliation (Gate 10: clean open post-101 / demo-01 & guarantee post-104/105/106/107/108 links)
+  const seedPostMap = new Map(defaultClassPosts.map((p) => [p.id, p]));
+  let reconciledPosts = (state.classPosts || structuredClone(defaultClassPosts)).map((post) =>
+    post.moderationStatus === 'pending' ? { ...post, moderationStatus: 'approved' } : post,
+  );
+  if (needsClassFlowV2 || needsClassFlowV3 || needsClassFlowV5) {
+    reconciledPosts = reconciledPosts.map((post) => {
+      if ((needsClassFlowV2 || needsClassFlowV3) && post.id === 'post-101' && post.status === 'open') {
+        const cleaned = { ...post, tutorId: null };
+        if (cleaned.requestId === 'demo-01') {
+          delete cleaned.requestId;
+        }
+        return cleaned;
+      }
+      if ((needsClassFlowV2 || needsClassFlowV3) && post.id === 'post-104') {
+        return {
+          ...post,
+          requestId: 'demo-02',
+          tutorId: post.tutorId || 'quoc-bao',
+          courseId: post.courseId || 'course-4w-ielts-active',
+        };
+      }
+      if ((needsClassFlowV2 || needsClassFlowV3) && post.id === 'post-105') {
+        const seed105 = seedPostMap.get('post-105');
+        return {
+          ...post,
+          requestId: 'demo-03',
+          tutorId: post.tutorId || 'ha-linh',
+          courseId: post.courseId || 'course-4w-lit-done',
+          learningGoal: seed105?.learningGoal || post.learningGoal,
+          learnerConfirmedCompletedAt:
+            post.learnerConfirmedCompletedAt || seed105?.learnerConfirmedCompletedAt || '2026-07-26T21:00:00+07:00',
+        };
+      }
+      if (post.id === 'post-106') {
+        const seed106 = seedPostMap.get('post-106');
+        return {
+          ...post,
+          courseId: 'course-4w-ly10-done',
+          durationWeeks: 4,
+          sessionsPerWeek: 2,
+          totalSessions: 8,
+          weeklySlots: seed106?.weeklySlots ? structuredClone(seed106.weeklySlots) : post.weeklySlots,
+          status: 'closed',
+          createdAt: seed106?.createdAt || post.createdAt,
+          learningGoal: seed106?.learningGoal || post.learningGoal,
+          learnerConfirmedCompletedAt:
+            post.learnerConfirmedCompletedAt || seed106?.learnerConfirmedCompletedAt || '2026-11-15T16:30:00+07:00',
+        };
+      }
+      if (needsClassFlowV5 && post.id === 'post-108') {
+        const seed108 = seedPostMap.get('post-108');
+        return {
+          ...post,
+          courseId: 'course-toan-luyende',
+          durationWeeks: 4,
+          sessionsPerWeek: 3,
+          totalSessions: 12,
+          weeklySlots: seed108?.weeklySlots ? structuredClone(seed108.weeklySlots) : post.weeklySlots,
+          learningGoal: seed108?.learningGoal || post.learningGoal,
+        };
+      }
+      return post;
+    });
+    const seenPostIds = new Set(reconciledPosts.map((p) => p.id));
+    for (const postId of ['post-104', 'post-105', 'post-106', 'post-107', 'post-108']) {
+      if (!seenPostIds.has(postId) && seedPostMap.has(postId)) {
+        reconciledPosts.push(structuredClone(seedPostMap.get(postId)));
+        seenPostIds.add(postId);
+      }
+    }
+  }
+
+  let reconciledRequests = state.requests;
+  if ((needsClassFlowV2 || needsClassFlowV3) && Array.isArray(state.requests)) {
+    const seedDemo02 = canonicalDemoData.requests.find((r) => r.id === 'demo-02');
+    const seedDemo03 = canonicalDemoData.requests.find((r) => r.id === 'demo-03');
+    reconciledRequests = state.requests.map((req) => {
+      if (req.id === 'demo-01' && req.status === 'pending') {
+        return {
+          ...req,
+          classPostId: null,
+          goal:
+            req.goal === 'Củng cố kiến thức Toán lớp 8'
+              ? 'Đăng ký trực tiếp khóa Toán 9 chuyên đề hàm số'
+              : req.goal,
+        };
+      }
+      if (req.id === 'demo-02' && seedDemo02) {
+        return {
+          ...req,
+          classPostId: 'post-104',
+          goal: req.goal === 'Luyện giao tiếp' ? seedDemo02.goal : req.goal,
+          schedule: seedDemo02.schedule,
+          sessionsPerWeek: seedDemo02.sessionsPerWeek,
+          totalSessions: seedDemo02.totalSessions,
+          weeklySlots: structuredClone(seedDemo02.weeklySlots),
+        };
+      }
+      if (req.id === 'demo-03' && seedDemo03) {
+        return {
+          ...req,
+          classPostId: 'post-105',
+          goal: req.goal === 'Luyện viết' ? seedDemo03.goal : req.goal,
+        };
+      }
+      return req;
+    });
+  }
+
+  let reconciledTwoWayReviews = state.twoWayReviews || structuredClone(defaultTwoWayReviews);
+  if (needsClassFlowV2) {
+    const seenReviewIds = new Set(reconciledTwoWayReviews.map((r) => r.id));
+    const missingSeedReviews = defaultTwoWayReviews.filter((r) => !seenReviewIds.has(r.id));
+    if (missingSeedReviews.length) {
+      reconciledTwoWayReviews = [...reconciledTwoWayReviews, ...structuredClone(missingSeedReviews)];
+    }
+  }
 
   // Symmetric tutorOfferings reconciliation
   const existingOfferings = Array.isArray(state.tutorOfferings) ? state.tutorOfferings : [];
@@ -484,18 +1117,23 @@ function reconcileLessonSeed(state) {
   // Keep the free portions; occupied time must never remain bookable/rendered as free.
   return applyApprovedDemoCleanup({
     ...state,
+    classFlowSeedVersion: CURRENT_CLASS_FLOW_SEED_VERSION,
     profiles: [...profileMap.values()],
     appeals: state.appeals || [],
     nextAppealNumber: state.nextAppealNumber || 1,
     users: [...userMap.values()],
     reviews: [...reviewMap.values()],
     issues: [...issueMap.values()],
+    requests: reconciledRequests,
     lessons,
     availability: subtractLessons(state.availability || [], lessons),
     subjects: reconcileSubjectCatalog(state.subjects || structuredClone(defaultSubjects), defaultSubjects),
     locations: state.locations || structuredClone(defaultLocations),
     systemSettings: {
       platformFeePercent: state.systemSettings?.platformFeePercent ?? defaultSystemSettings.platformFeePercent,
+      platformFeeBps:
+        state.systemSettings?.platformFeeBps ??
+        Math.round((state.systemSettings?.platformFeePercent ?? defaultSystemSettings.platformFeePercent) * 100),
       autoSuspendThreshold: state.systemSettings?.autoSuspendThreshold ?? defaultSystemSettings.autoSuspendThreshold,
     },
     auditLogs: state.auditLogs || structuredClone(defaultAuditLogs),
@@ -504,14 +1142,12 @@ function reconcileLessonSeed(state) {
     escrowTransactions: reconciledEscrows,
     // Previously saved DEMO posts waiting for obsolete pre-moderation become visible immediately.
     // Preserve Admin-hidden ('rejected') posts and explicit closed statuses.
-    classPosts: (state.classPosts || structuredClone(defaultClassPosts)).map((post) =>
-      post.moderationStatus === 'pending' ? { ...post, moderationStatus: 'approved' } : post
-    ),
+    classPosts: reconciledPosts,
     proposals: state.proposals || structuredClone(defaultProposals),
     chatThreads: state.chatThreads || structuredClone(defaultChatThreads),
     messages: state.messages || structuredClone(defaultMessages),
     safetyLogs: state.safetyLogs || structuredClone(defaultSafetyLogs),
-    twoWayReviews: state.twoWayReviews || structuredClone(defaultTwoWayReviews),
+    twoWayReviews: reconciledTwoWayReviews,
     // Old pending DEMO records were blocked only by the obsolete Admin-approval UI.
     // They already debited available balance at creation. Migrate status only, never debit twice.
     payoutRequests: (state.payoutRequests || structuredClone(defaultPayoutRequests)).map((p) =>
@@ -533,7 +1169,7 @@ function reconcileLessonSeed(state) {
 }
 export function restoreDemoState(storage, now = new Date()) {
   const current = read(storage, DOMAIN_STORAGE_KEY);
-  if (current?.version === 1 && Array.isArray(current.profiles) && Array.isArray(current.requests)) return reconcileLessonSeed(current);
+  if (current?.version === 1 && Array.isArray(current.profiles) && Array.isArray(current.requests)) return reconcileLessonSeed(current, now);
   const state = createDemoState(now);
   // Compatibility inputs below replace fresh arrays; apply their correction after migration.
   delete state.appliedDemoCleanups;
@@ -569,7 +1205,7 @@ export function restoreDemoState(storage, now = new Date()) {
     target.areas = [target.location];
     if (!workspace?.settings) state.settings[CANONICAL_TUTOR_ID] = { sessionMinutes: normalizeSessionMinutes(profile.sessionMinutes) };
   }
-  return reconcileLessonSeed(state);
+  return reconcileLessonSeed(state, now);
 }
 export function requestIsCompleted(state, request) {
   const lessons = state.lessons.filter((l) => l.requestId === request.id && l.status !== 'cancelled');
@@ -723,9 +1359,21 @@ export const canCompleteLesson = (lesson) => ['confirmed', 'upcoming', 'ongoing'
 export function completeDomainLesson(state, tutorId, id) {
   const lesson = state.lessons.find(l => l.id === id && l.tutorId === tutorId && canCompleteLesson(l));
   if (!lesson) return state;
+  const nowIso = new Date().toISOString();
   const escrow = linkedEscrow(state, id);
   const next = escrow ? settleEscrow(state, escrow.id, { lessonId: id }) : state;
-  return { ...next, lessons: next.lessons.map(l => l.id === id ? { ...l, status: 'completed', completedAt: new Date().toISOString() } : l) };
+  const updatedLessons = next.lessons.map(l => l.id === id ? {
+    ...l,
+    status: 'completed',
+    completedAt: l.completedAt || nowIso,
+    tutorCompleted: true,
+    tutorConfirmedCompletedAt: l.tutorConfirmedCompletedAt || nowIso,
+  } : l);
+  return {
+    ...next,
+    lessons: updatedLessons,
+    fourWeekCourses: syncFourWeekCoursesWithLessons(next.fourWeekCourses, updatedLessons),
+  };
 }
 
 export function approveTutor(state, tutorId) {
@@ -1105,12 +1753,40 @@ export function toggleDomainLocationStatus(state, locationId) {
 // System Settings & Audit Logs
 export function updateDomainSystemSettings(state, patch) {
   if (!state || !patch) return state;
+  const hasPercent = patch.platformFeePercent !== undefined;
+  const hasBps = patch.platformFeeBps !== undefined;
+  if (hasPercent && !Number.isFinite(patch.platformFeePercent)) return state;
+  if (hasBps && !Number.isFinite(patch.platformFeeBps)) return state;
+
+  const platformFeePercent = hasPercent
+    ? patch.platformFeePercent
+    : hasBps
+      ? patch.platformFeeBps / 100
+      : (state.systemSettings?.platformFeePercent ?? 10);
+  const platformFeeBps = hasPercent
+    ? Math.round(platformFeePercent * 100)
+    : hasBps
+      ? Math.round(patch.platformFeeBps)
+      : (state.systemSettings?.platformFeeBps ?? Math.round(platformFeePercent * 100));
+
   const settings = {
-    platformFeePercent: patch.platformFeePercent ?? state.systemSettings?.platformFeePercent ?? 10,
+    platformFeePercent,
+    platformFeeBps,
     autoSuspendThreshold: patch.autoSuspendThreshold ?? state.systemSettings?.autoSuspendThreshold ?? 3,
   };
-  if (!Number.isFinite(settings.platformFeePercent) || settings.platformFeePercent < 0 || settings.platformFeePercent > 50
-    || !Number.isInteger(settings.autoSuspendThreshold) || settings.autoSuspendThreshold < 1 || settings.autoSuspendThreshold > 10) return state;
+  if (
+    !Number.isFinite(settings.platformFeePercent) ||
+    settings.platformFeePercent < 0 ||
+    settings.platformFeePercent > 50 ||
+    !Number.isFinite(settings.platformFeeBps) ||
+    settings.platformFeeBps < 0 ||
+    settings.platformFeeBps > 5000 ||
+    !Number.isInteger(settings.autoSuspendThreshold) ||
+    settings.autoSuspendThreshold < 1 ||
+    settings.autoSuspendThreshold > 10
+  ) {
+    return state;
+  }
   return { ...state, systemSettings: settings };
 }
 

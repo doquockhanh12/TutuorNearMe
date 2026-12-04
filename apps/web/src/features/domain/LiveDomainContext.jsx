@@ -47,7 +47,7 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
       result.listMeta.transactions = transactions.meta;
     }
   }
-  if (path === '/messages' || chatOpen) {
+  if (chatOpen) {
     const threads = await apiPage('/api/conversations', queries.conversations);
     if (!threads.ok) throw new Error(threads.error);
     result.chatThreads = threadsFor(user, threads.data); result.activeChatThread = null; result.listMeta.conversations = threads.meta;
@@ -121,7 +121,7 @@ export function LiveDomainProvider({ children }) {
         queries.current = { ...queries.current, lessons: { from, to, order: 'asc', page: 1, limit: 20 } };
         return refresh({ availabilityWindow: { from, to } });
       },
-      loadConversations: async () => { if (getState().listMeta.conversations && (chatOpen.current || location.pathname === '/messages')) return; chatOpen.current = true; return refreshRef.current(); },
+      loadConversations: async () => { if (getState().listMeta.conversations && chatOpen.current) return; chatOpen.current = true; return refreshRef.current(); },
       closeChat: () => { chatOpen.current = false; activeChat.current = null; chatVersion.current++; setState(previous=>({ ...previous, loadedChat:null, messages:[] })); },
       openChat: async (id, force = false) => {
         if (!id || !force && getState().loadedChat === id) return;

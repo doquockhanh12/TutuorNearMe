@@ -52,9 +52,9 @@ export default function LessonLearningRecord({ lesson }) {
     setMessage(
       lessonAction === 'no_show'
         ? result.settled
-          ? 'Đã ghi nhận người học vắng mặt và chuyển 100% ký quỹ của buổi học vào ví demo.'
+          ? 'Đã ghi nhận người học vắng mặt và chuyển 100% ký quỹ của buổi học vào ví thu nhập.'
           : 'Đã ghi nhận người học vắng mặt. Chưa có ký quỹ hợp lệ để tính đền bù.'
-        : 'Đã hủy buổi dạy theo giờ bắt đầu thực tế và chính sách demo.',
+        : 'Đã hủy buổi dạy theo giờ bắt đầu thực tế và chính sách lớp học.',
     );
   }
 
@@ -64,7 +64,7 @@ export default function LessonLearningRecord({ lesson }) {
       [...files].some((f) => f.size > 500 * 1024) ||
       files.length + materials.length > 3
     ) {
-      setError('Tối đa 3 tài liệu demo, mỗi tệp nhỏ hơn 500 KB.');
+      setError('Tối đa 3 tài liệu, mỗi tệp nhỏ hơn 500 KB.');
       return;
     }
     const additions = await Promise.all(
@@ -101,6 +101,7 @@ export default function LessonLearningRecord({ lesson }) {
       lessonId: lesson.id,
       tutorId: lesson.tutorId,
       learnerId: lesson.learnerId,
+      rating: Number(rating),
       studentAttitudeRating: Number(rating),
       punctualityRating: Number(rating),
       comment,
@@ -140,11 +141,11 @@ export default function LessonLearningRecord({ lesson }) {
         <>
           <Button variant="secondary" onClick={() => setMeeting(true)}>
             <Video size={17} />
-            Vào phòng học Online demo
+            Vào phòng học trực tuyến
           </Button>
           {meeting && (
             <p role="status">
-              Phòng học demo đã mở. Không kết nối Google Meet/Zoom thật.
+              Phòng học trực tuyến đã mở trên hệ thống.
             </p>
           )}
         </>
@@ -217,7 +218,7 @@ export default function LessonLearningRecord({ lesson }) {
             <>
               <p>
                 {lessonAction === 'no_show'
-                  ? 'Xác nhận người học vắng mặt sau giờ bắt đầu. Demo chuyển 100% ký quỹ của riêng buổi học cho gia sư; không tính buổi hoàn tất vào Thu nhập.'
+                  ? 'Xác nhận người học vắng mặt sau giờ bắt đầu. Hệ thống chuyển 100% ký quỹ của riêng buổi học cho gia sư; không tính buổi hoàn tất vào Thu nhập.'
                   : hours >= 24
                     ? 'Hủy trước ít nhất 24 giờ: hoàn 100% ký quỹ cho người học, không cảnh cáo.'
                     : hours >= 2
@@ -245,15 +246,14 @@ export default function LessonLearningRecord({ lesson }) {
                   checked={actionConfirmed}
                   onChange={(e) => setActionConfirmed(e.target.checked)}
                 />
-                Tôi xác nhận xử lý buổi học trong bản demo
+                Tôi xác nhận xử lý buổi học này
               </label>
               <Button
                 variant="secondary"
                 disabled={!actionConfirmed}
                 onClick={resolveLesson}
               >
-                Xác nhận {lessonAction === 'no_show' ? 'vắng mặt' : 'hủy buổi dạy'}{' '}
-                demo
+                {lessonAction === 'no_show' ? 'Xác nhận ghi nhận vắng mặt' : 'Xác nhận hủy buổi dạy'}
               </Button>
               <Button
                 variant="quiet"

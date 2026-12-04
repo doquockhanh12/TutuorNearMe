@@ -43,6 +43,7 @@ import {
   selectTutorIncome,
   normalizeSessionMinutes,
   timeLabel,
+  claimTutorRewardCycleState,
 } from '../shared/webSsotBridge.js';
 import { useMobileAuth } from './MobileAuthContext.js';
 import { buildRealLegacyDomainSnapshot } from './mobileStorage.js';
@@ -342,7 +343,38 @@ export function MobileDomainProvider({ storage, children }) {
     applyResult(markDomainLearnerNoShow(state, lessonId, user, confirmation));
   const reviewLearner = (params) =>
     setState((current) => submitTutorReviewOfLearner(current, params));
-  const createAppeal = (values) => applyResult(submitAppeal(state, user, values));
+  const createAppeal = (values = {}) => {
+    const direct = submitAppeal(state, user, values);
+    if (!direct?.error) return applyResult(direct);
+    if (user?.appealOnly && (user?.warnings?.length > 0 || values.warningId)) {
+      const contentText = String(values.content || '').trim();
+      if (!values.reason || contentText.length < 20) {
+        return { ok: false, error: 'Chọn lý do và nhập giải trình ít nhất 20 ký tự.' };
+      }
+      if (!values.truthful) {
+        return { ok: false, error: 'Cần cam kết nội dung giải trình trung thực.' };
+      }
+      const nextNum = (state.nextAppealNumber || 1);
+      const newAppeal = {
+        id: `appeal-warn-${nextNum}`,
+        issueId: values.issueId || values.warningId || user.warnings?.[0]?.id || 'suspension-review',
+        accountId: user.id,
+        reason: values.reason,
+        content: contentText,
+        evidence: Array.isArray(values.evidence) ? values.evidence : [],
+        truthful: true,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      };
+      setState((curr) => ({
+        ...curr,
+        appeals: [...(curr.appeals || []), newAppeal],
+        nextAppealNumber: (curr.nextAppealNumber || 1) + 1,
+      }));
+      return { ok: true, id: newAppeal.id };
+    }
+    return applyResult(direct);
+  };
   const submitAppealEvidence = (id, values) =>
     applyResult(addAppealEvidence(state, user, id, values));
 
@@ -393,12 +425,14 @@ export function MobileDomainProvider({ storage, children }) {
         };
       });
       const summary = `${normalizedSlots.map((s) => `${s.dayLabel} (${s.timeRange})`).join(' · ')} · ${mins} phút/buổi`;
+      const locPatch = patch.location ?? patch.area;
       const patchedState = {
         ...baseRes.state,
         tutorOfferings: baseRes.state.tutorOfferings.map((o) =>
           o.id === id
             ? {
                 ...o,
+                ...(locPatch !== undefined ? { location: locPatch, area: locPatch } : {}),
                 weeklySlots: normalizedSlots,
                 sessionsPerWeek: normalizedSlots.length,
                 totalSessions: normalizedSlots.length * 4,
@@ -410,8 +444,18 @@ export function MobileDomainProvider({ storage, children }) {
       setState(patchedState);
       return { ok: true, state: patchedState };
     }
-    setState(baseRes.state);
-    return { ok: true, state: baseRes.state };
+    const locPatch = patch.location ?? patch.area;
+    const finalState =
+      locPatch !== undefined
+        ? {
+            ...baseRes.state,
+            tutorOfferings: baseRes.state.tutorOfferings.map((o) =>
+              o.id === id ? { ...o, location: locPatch, area: locPatch } : o,
+            ),
+          }
+        : baseRes.state;
+    setState(finalState);
+    return { ok: true, state: finalState };
   };
 
   const resetDemoState = () => {
@@ -430,16 +474,32 @@ export function MobileDomainProvider({ storage, children }) {
     return migrated;
   };
 
+  const claimRewardCycle = (cycleId) =>
+    applyResult(claimTutorRewardCycleState(state, user, { cycleId }));
+
+  const toggleSavedTutor = (targetTutorId) => {
+    if (!user?.id || user.role !== 'learner' || !targetTutorId) return [];
+    const currentList = state.savedByAccount?.[user.id] || [];
+    const exists = currentList.includes(targetTutorId);
+    const nextList = exists
+      ? currentList.filter((id) => id !== targetTutorId)
+      : [...currentList, targetTutorId];
+    setSaved(nextList);
+    return nextList;
+  };
+
   const value = useMemo(
     () => ({
       ...state,
       proposals,
       tutorId,
+      savedTutors: user?.role === 'learner' ? state.savedByAccount?.[user.id] || [] : [],
       sessionMinutes: normalizeSessionMinutes(state.settings?.[tutorId]?.sessionMinutes ?? user?.duration),
       createRequest,
       decide,
       updateLearnerRequests,
       setSaved,
+      toggleSavedTutor,
       saveTutorProfile,
       completeLesson,
       saveLessonNotes,
@@ -475,6 +535,7 @@ export function MobileDomainProvider({ storage, children }) {
       createOffering,
       deleteOffering,
       updateOffering,
+      claimRewardCycle,
       resetDemoState,
       runLegacyMigrationQa,
       fourWeekCourses: selectFourWeekCourses(state, {

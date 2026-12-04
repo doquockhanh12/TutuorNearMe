@@ -2,18 +2,24 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
+  Download,
   ExternalLink,
   FileCheck2,
+  FileText,
   HeartHandshake,
+  LockKeyhole,
   Scale,
   ScrollText,
   ShieldCheck,
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from './PublicChrome.jsx';
 import {
+  ADMINISTRATIVE_DOCUMENTS,
   DATA_COLLECTION_NOTICE,
+  FORM_03_TEACHER_REPORT,
   OFFICIAL_LEGAL_DOCUMENTS,
   PLATFORM_POLICY_SECTIONS,
+  PLATFORM_SECURITY_STANDARDS,
   REWARDS_V2_ARTICLES,
   TERMS_OF_SERVICE_ARTICLES,
   buildLearnerCommitmentDocument,
@@ -25,63 +31,116 @@ import './public.css';
 const TABS = [
   { id: 'terms', label: 'Điều khoản sử dụng', icon: ScrollText },
   { id: 'policies', label: 'Chính sách vận hành', icon: ShieldCheck },
-  { id: 'commitments', label: 'Bản cam kết', icon: FileCheck2 },
+  { id: 'commitments', label: 'Bản cam kết & Biểu mẫu', icon: FileCheck2 },
   { id: 'rewards', label: 'Khen thưởng & Quỹ Trẻ Em', icon: HeartHandshake },
   { id: 'laws', label: 'Văn bản pháp luật', icon: Scale },
 ];
 
-const TUTOR_COMMITMENT_DEMOS = {
-  student: {
-    label: 'Mẫu 1 · Sinh viên',
-    legalFullName: 'Nguyễn Minh Quân',
-    verifiedDob: '14/05/2003 (đủ 18 tuổi)',
-    accountId: 'ACC-TUTOR-SV01',
-    occupationDisplay: 'Sinh viên',
-    workplaceDisplay: 'Trường Đại học Sư phạm TP. Hồ Chí Minh',
-    specialtyDisplay: 'Sư phạm Toán học',
-  },
-  university_lecturer: {
-    label: 'Mẫu 2 · Giảng viên đại học',
-    legalFullName: 'TS. Trần Gia Bảo',
-    verifiedDob: '22/09/1991 (đủ 18 tuổi)',
-    accountId: 'ACC-TUTOR-GV02',
-    occupationDisplay: 'Giảng viên đại học',
-    workplaceDisplay: 'Trường Đại học Khoa học Tự nhiên – ĐHQG TP.HCM',
-    specialtyDisplay: 'Giải tích & Toán ứng dụng',
-  },
-  active_school_teacher: {
-    label: 'Mẫu 3 · Giáo viên đang công tác',
-    legalFullName: 'Lê Thị Thu Hà',
-    verifiedDob: '08/11/1989 (đủ 18 tuổi)',
-    accountId: 'ACC-TUTOR-PT03',
-    occupationDisplay: 'Giáo viên còn đang công tác',
-    workplaceDisplay: 'Trường THCS Lê Quý Đôn (Công lập)',
-    specialtyDisplay: 'Toán THCS (Lớp 6–9)',
-  },
-  other: {
-    label: 'Mẫu 4 · Nghề nghiệp khác',
-    legalFullName: 'Phạm Hoàng Nam',
-    verifiedDob: '19/03/1995 (đủ 18 tuổi)',
-    accountId: 'ACC-TUTOR-KH04',
-    occupationDisplay: 'Kỹ sư phần mềm & Gia sư luyện thi IELTS',
-    workplaceDisplay: 'Công ty TNHH Giải pháp Công nghệ Minh Việt',
-    specialtyDisplay: 'IELTS Academic & Lập trình Python',
-  },
-};
+const TUTOR_BRANCH_TABS = [
+  { id: 'student', label: '01 · Sinh viên' },
+  { id: 'university_lecturer', label: '02 · Giảng viên đại học' },
+  { id: 'active_school_teacher', label: '03 · Giáo viên đang công tác' },
+  { id: 'other', label: '04 · Nghề nghiệp khác' },
+];
+
+const LEARNER_VARIANT_TABS = [
+  { id: 'self', label: '05 · Tự đăng ký học' },
+  { id: 'guardian', label: '06 · Phụ huynh / Đại diện hợp pháp' },
+];
+
+function OfficialCommitmentPaper({ doc, warnTone = true }) {
+  return (
+    <div className="lgc-commit-paper" data-testid="official-commitment-paper">
+      <div className="lgc-commit-paper__toolbar">
+        <span className="lpp-card__badge">{doc.branchSubtitle}</span>
+        <a
+          href={doc.fileUrl}
+          download={doc.downloadName}
+          className="lgc-btn lgc-btn--primary"
+          data-testid="download-official-docx-link"
+        >
+          <Download size={15} aria-hidden="true" />
+          <span>Tải bản Word (.docx)</span>
+        </a>
+      </div>
+
+      <div className="lgc-commit-paper__header">
+        <strong>{doc.headerLine1}</strong>
+        <span>{doc.headerLine2}</span>
+        <p className="lgc-commit-paper__date">{doc.dateLine}</p>
+        <h3>{doc.title}</h3>
+        <p className="lgc-commit-paper__subtitle">{doc.subtitle}</p>
+        <p className="lgc-commit-paper__branch">{doc.branchSubtitle}</p>
+        <span>{doc.recipient}</span>
+      </div>
+
+      <dl className="lgc-commit-paper__fields">
+        {doc.fields.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <p style={{ margin: 0, fontWeight: 700 }}>{doc.intro}</p>
+      <ul className="lgc-commit-paper__clauses">
+        {doc.clauses.map((c) => (
+          <li key={c}>{c}</li>
+        ))}
+      </ul>
+
+      <div className={`lgc-banner ${warnTone ? 'is-warn' : 'is-info'}`}>
+        <p className="lgc-banner__detail">
+          <strong>Lưu ý pháp lý:</strong> {doc.disclaimer}
+        </p>
+      </div>
+
+      <p style={{ margin: 0, fontSize: 13.5, fontStyle: 'italic' }}>{doc.affirmation}</p>
+
+      <div className="lgc-commit-paper__sign-block">
+        <strong>{doc.signerHeading}</strong>
+        <span>{doc.signerSub}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function LegalPoliciesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
+  const initialDocParam = searchParams.get('doc');
+
   const [activeTab, setActiveTab] = useState(
     TABS.some((t) => t.id === initialTab) ? initialTab : 'terms',
   );
-  const [commitmentRole, setCommitmentRole] = useState('tutor');
+  const [commitmentCategory, setCommitmentCategory] = useState(
+    initialDocParam === 'mau-03'
+      ? 'form03'
+      : initialDocParam?.startsWith('learner')
+        ? 'learner'
+        : 'tutor',
+  );
   const [tutorBranchPreview, setTutorBranchPreview] = useState('student');
+  const [learnerVariantPreview, setLearnerVariantPreview] = useState('self');
 
   useEffect(() => {
     const paramTab = searchParams.get('tab');
+    const paramDoc = searchParams.get('doc');
     if (paramTab && TABS.some((t) => t.id === paramTab)) {
       setActiveTab(paramTab);
+    }
+    if (paramDoc === 'mau-03') {
+      setCommitmentCategory('form03');
+    } else if (paramDoc === 'learner-self') {
+      setCommitmentCategory('learner');
+      setLearnerVariantPreview('self');
+    } else if (paramDoc === 'learner-guardian') {
+      setCommitmentCategory('learner');
+      setLearnerVariantPreview('guardian');
+    } else if (paramDoc && TUTOR_BRANCH_TABS.some((b) => b.id === paramDoc)) {
+      setCommitmentCategory('tutor');
+      setTutorBranchPreview(paramDoc);
     }
   }, [searchParams]);
 
@@ -90,24 +149,27 @@ export default function LegalPoliciesPage() {
     setSearchParams({ tab: tabId }, { replace: true });
   };
 
-  const tutorCommitmentPreview = useMemo(
-    () =>
-      buildTutorCommitmentDocument({
-        ...TUTOR_COMMITMENT_DEMOS[tutorBranchPreview],
-        timestampLabel: 'Ghi nhận tự động khi xác nhận',
-      }),
+  const tutorCommitmentDoc = useMemo(
+    () => buildTutorCommitmentDocument({ branch: tutorBranchPreview }),
     [tutorBranchPreview],
   );
 
-  const learnerCommitmentPreview = useMemo(
-    () =>
-      buildLearnerCommitmentDocument({
-        legalFullName: 'Nguyễn Thị Lan Anh',
-        accountId: 'ACC-LEARNER-01',
-        timestampLabel: 'Ghi nhận tự động khi xác nhận',
-      }),
-    [],
+  const learnerCommitmentDoc = useMemo(
+    () => buildLearnerCommitmentDocument({ variant: learnerVariantPreview }),
+    [learnerVariantPreview],
   );
+
+  const openDocumentFromCatalog = (doc) => {
+    if (doc.category === 'regulatory_form') {
+      setCommitmentCategory('form03');
+    } else if (doc.category === 'learner_commitment') {
+      setCommitmentCategory('learner');
+      setLearnerVariantPreview(doc.variant);
+    } else {
+      setCommitmentCategory('tutor');
+      setTutorBranchPreview(doc.variant);
+    }
+  };
 
   return (
     <div className="public-page public-page--home nl-v4">
@@ -116,11 +178,11 @@ export default function LegalPoliciesPage() {
         <header className="lpp-hero">
           <span className="lpp-hero__kicker">
             <BookOpen size={14} aria-hidden="true" />
-            <span>Trung tâm Pháp lý &amp; Điều khoản TutorNearMe</span>
+            <span>Trung tâm Pháp lý, Điều khoản &amp; Giấy tờ hành chính TutorNearMe</span>
           </span>
-          <h1>Điều khoản sử dụng, Chính sách &amp; Bản cam kết</h1>
+          <h1>Điều khoản sử dụng, Chính sách &amp; Biểu mẫu chính thức</h1>
           <p>
-            Toàn bộ quy định dành cho Người học, Phụ huynh và Gia sư được công bố đầy đủ, minh bạch — bao gồm chính sách bảo vệ dữ liệu trẻ em, quy tắc lớp học, thể lệ khen thưởng gia sư và Quỹ Quyên Góp Trẻ Em Nghèo Học Tập.
+            Toàn bộ quy định dành cho Người học, Phụ huynh và Gia sư được công bố đầy đủ — bao gồm 15 Điều khoản sử dụng, Chính sách bảo vệ dữ liệu trẻ em và quyền người tiêu dùng, Thể lệ khen thưởng gia sư, Quỹ Quyên Góp Trẻ Em Nghèo Học Tập và bộ 7 văn bản hành chính Word (.docx) chính thức.
           </p>
         </header>
 
@@ -146,7 +208,7 @@ export default function LegalPoliciesPage() {
         </nav>
 
         {activeTab === 'terms' && (
-          <section aria-label="Điều khoản sử dụng 10 điều" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <section aria-label="Điều khoản sử dụng 15 điều" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="lgc-banner is-info">
               <div className="lgc-banner__head">
                 <ShieldCheck size={18} className="lgc-banner__icon" aria-hidden="true" />
@@ -163,8 +225,11 @@ export default function LegalPoliciesPage() {
             </div>
 
             <div className="lpp-section-grid">
-              {TERMS_OF_SERVICE_ARTICLES.map((article) => (
-                <article key={article.number} className="lpp-card">
+              {TERMS_OF_SERVICE_ARTICLES.map((article, index) => (
+                <article
+                  key={article.number}
+                  className={`lpp-card ${index === 0 ? 'lpp-card--full' : ''}`}
+                >
                   <div className="lpp-card__head">
                     <span className="lpp-card__badge">{article.number}</span>
                   </div>
@@ -177,7 +242,7 @@ export default function LegalPoliciesPage() {
         )}
 
         {activeTab === 'policies' && (
-          <section aria-label="Chính sách vận hành phần B đến G" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <section aria-label="Chính sách vận hành phần B đến G và An ninh hệ thống" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {PLATFORM_POLICY_SECTIONS.map((sec) => (
               <article key={sec.code} className="lpp-policy-block">
                 <div className="lpp-policy-block__head">
@@ -194,96 +259,203 @@ export default function LegalPoliciesPage() {
                 </div>
               </article>
             ))}
+
+            <article className="lpp-policy-block">
+              <div className="lpp-policy-block__head">
+                <span className="lpp-policy-code" aria-hidden="true">
+                  <LockKeyhole size={15} />
+                </span>
+                <h2 style={{ margin: 0, fontSize: 18 }}>An ninh mạng, Bảo mật dữ liệu &amp; Cam kết chất lượng dịch vụ</h2>
+              </div>
+              <div className="lpp-policy-items">
+                {PLATFORM_SECURITY_STANDARDS.map((item) => (
+                  <div key={item.heading} className="lpp-policy-item">
+                    <h4>{item.heading}</h4>
+                    <p>{item.body}</p>
+                  </div>
+                ))}
+              </div>
+            </article>
           </section>
         )}
 
         {activeTab === 'commitments' && (
-          <section aria-label="Bản cam kết theo vai trò" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <section aria-label="Bản cam kết và Biểu mẫu hành chính" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="lpp-commit-switcher">
               <button
                 type="button"
-                className={`lpp-tab ${commitmentRole === 'tutor' ? 'is-active' : ''}`}
-                onClick={() => setCommitmentRole('tutor')}
+                className={`lpp-tab ${commitmentCategory === 'tutor' ? 'is-active' : ''}`}
+                onClick={() => setCommitmentCategory('tutor')}
                 data-commitment-role="tutor"
               >
-                Bản cam kết Gia sư
+                Bản cam kết Gia sư (4 mẫu)
               </button>
               <button
                 type="button"
-                className={`lpp-tab ${commitmentRole === 'learner' ? 'is-active' : ''}`}
-                onClick={() => setCommitmentRole('learner')}
+                className={`lpp-tab ${commitmentCategory === 'learner' ? 'is-active' : ''}`}
+                onClick={() => setCommitmentCategory('learner')}
                 data-commitment-role="learner"
               >
-                Bản cam kết Người học / Phụ huynh
+                Bản cam kết Người học (2 mẫu)
+              </button>
+              <button
+                type="button"
+                className={`lpp-tab ${commitmentCategory === 'form03' ? 'is-active' : ''}`}
+                onClick={() => setCommitmentCategory('form03')}
+                data-commitment-role="form03"
+              >
+                Mẫu số 03 · Báo cáo dạy thêm
               </button>
             </div>
 
-            {commitmentRole === 'tutor' ? (
+            {commitmentCategory === 'tutor' && (
               <>
                 <div className="lpp-commit-switcher">
-                  {Object.entries(TUTOR_COMMITMENT_DEMOS).map(([key, item]) => (
+                  {TUTOR_BRANCH_TABS.map((item) => (
                     <button
-                      key={key}
+                      key={item.id}
                       type="button"
-                      className={`lgc-btn ${tutorBranchPreview === key ? 'lgc-btn--primary' : 'lgc-btn--secondary'}`}
-                      onClick={() => setTutorBranchPreview(key)}
+                      className={`lgc-btn ${tutorBranchPreview === item.id ? 'lgc-btn--primary' : 'lgc-btn--secondary'}`}
+                      onClick={() => setTutorBranchPreview(item.id)}
+                      data-tutor-branch-tab={item.id}
                     >
                       {item.label}
                     </button>
                   ))}
                 </div>
-
-                <div className="lgc-commit-paper">
-                  <div className="lgc-commit-paper__header">
-                    <strong>{tutorCommitmentPreview.headerLine1}</strong>
-                    <span>{tutorCommitmentPreview.headerLine2}</span>
-                    <h3>{tutorCommitmentPreview.title}</h3>
-                    <span>{tutorCommitmentPreview.recipient}</span>
-                  </div>
-
-                  <dl className="lgc-commit-paper__fields">
-                    {tutorCommitmentPreview.fields.map((f) => (
-                      <div key={f.label}>
-                        <dt>{f.label}</dt>
-                        <dd>{f.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <p style={{ margin: 0, fontWeight: 700 }}>{tutorCommitmentPreview.intro}</p>
-                  <ul className="lgc-commit-paper__clauses">
-                    {tutorCommitmentPreview.clauses.map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                  <p className="lgc-commit-paper__signer">{tutorCommitmentPreview.signerLine}</p>
-
-                  <div className="lgc-banner is-warn">
-                    <p className="lgc-banner__detail">
-                      <strong>Tuyên bố bắt buộc:</strong> {tutorCommitmentPreview.disclaimer}
-                    </p>
-                  </div>
-                </div>
+                <OfficialCommitmentPaper doc={tutorCommitmentDoc} warnTone />
               </>
-            ) : (
-              <div className="lgc-commit-paper">
-                <div className="lgc-commit-paper__header">
-                  <h3>{learnerCommitmentPreview.title}</h3>
+            )}
+
+            {commitmentCategory === 'learner' && (
+              <>
+                <div className="lpp-commit-switcher">
+                  {LEARNER_VARIANT_TABS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`lgc-btn ${learnerVariantPreview === item.id ? 'lgc-btn--primary' : 'lgc-btn--secondary'}`}
+                      onClick={() => setLearnerVariantPreview(item.id)}
+                      data-learner-variant-tab={item.id}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
+                <OfficialCommitmentPaper doc={learnerCommitmentDoc} warnTone={false} />
+              </>
+            )}
+
+            {commitmentCategory === 'form03' && (
+              <div className="lgc-commit-paper" data-testid="form-03-paper">
+                <div className="lgc-commit-paper__toolbar">
+                  <span className="lpp-card__badge">{FORM_03_TEACHER_REPORT.codeLabel} · VBHN 04/VBHN-BGDĐT (2026)</span>
+                  <a
+                    href={FORM_03_TEACHER_REPORT.fileUrl}
+                    download={FORM_03_TEACHER_REPORT.downloadName}
+                    className="lgc-btn lgc-btn--primary"
+                    data-testid="download-form-03-link"
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    <span>Tải Mẫu số 03 (.docx)</span>
+                  </a>
+                </div>
+
+                <div className="lgc-form03-header">
+                  <div className="lgc-form03-header__col">
+                    {FORM_03_TEACHER_REPORT.agencyLines.map((line) => (
+                      <span key={line}>{line}</span>
+                    ))}
+                    <span className="lgc-form03-rule" aria-hidden="true">-------</span>
+                  </div>
+                  <div className="lgc-form03-header__col">
+                    <strong>{FORM_03_TEACHER_REPORT.nationalHeaderLine1}</strong>
+                    <span>{FORM_03_TEACHER_REPORT.nationalHeaderLine2}</span>
+                    <span className="lgc-form03-rule" aria-hidden="true">-------------------</span>
+                  </div>
+                </div>
+
+                <div className="lgc-commit-paper__header">
+                  <h3>{FORM_03_TEACHER_REPORT.codeLabel}. {FORM_03_TEACHER_REPORT.title}</h3>
+                  <span>{FORM_03_TEACHER_REPORT.recipient}</span>
+                </div>
+
                 <dl className="lgc-commit-paper__fields">
-                  {learnerCommitmentPreview.fields.map((f) => (
+                  {FORM_03_TEACHER_REPORT.teacherFields.map((f) => (
                     <div key={f.label}>
                       <dt>{f.label}</dt>
                       <dd>{f.value}</dd>
                     </div>
                   ))}
                 </dl>
-                <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.7 }}>{learnerCommitmentPreview.body}</p>
-                <div className="lgc-banner is-info">
-                  <p className="lgc-banner__detail">{learnerCommitmentPreview.disclaimer}</p>
+
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>{FORM_03_TEACHER_REPORT.intro}</p>
+                <ul className="lgc-commit-paper__clauses">
+                  {FORM_03_TEACHER_REPORT.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p style={{ margin: 0, fontSize: 13.5, fontStyle: 'italic' }}>
+                  {FORM_03_TEACHER_REPORT.closingStatement}
+                </p>
+
+                <div className="lgc-commit-paper__sign-block">
+                  <strong>{FORM_03_TEACHER_REPORT.signerHeading}</strong>
+                  <span>{FORM_03_TEACHER_REPORT.signerSub}</span>
+                </div>
+
+                <div className="lgc-form03-footnotes">
+                  <strong>Ghi chú hướng dẫn theo Thông tư 19/2026/TT-BGDĐT &amp; VBHN 04/VBHN-BGDĐT:</strong>
+                  <ul>
+                    {FORM_03_TEACHER_REPORT.footnotes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                  <p className="lgc-form03-footnotes__source">{FORM_03_TEACHER_REPORT.sourceFooter}</p>
                 </div>
               </div>
             )}
+
+            <div className="lpp-policy-block" style={{ marginTop: 4 }}>
+              <div className="lpp-policy-block__head">
+                <span className="lpp-policy-code" aria-hidden="true">
+                  <FileText size={15} />
+                </span>
+                <h2 style={{ margin: 0, fontSize: 18 }}>Trọn bộ {ADMINISTRATIVE_DOCUMENTS.length} giấy tờ hành chính chính thức (.docx)</h2>
+              </div>
+              <div className="lpp-doc-downloads">
+                {ADMINISTRATIVE_DOCUMENTS.map((doc, idx) => (
+                  <article
+                    key={doc.id}
+                    className={`lpp-law-card ${idx === ADMINISTRATIVE_DOCUMENTS.length - 1 ? 'lpp-card--full' : ''}`}
+                  >
+                    <div>
+                      <span className="lpp-card__badge">{doc.code}</span>
+                      <strong style={{ display: 'block', marginTop: 8 }}>{doc.title}</strong>
+                      <p>{doc.subtitle}</p>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      <button
+                        type="button"
+                        className="lgc-btn lgc-btn--secondary"
+                        onClick={() => openDocumentFromCatalog(doc)}
+                      >
+                        <FileText size={14} aria-hidden="true" />
+                        <span>Xem nội dung</span>
+                      </button>
+                      <a
+                        href={doc.fileUrl}
+                        download={doc.downloadName}
+                        className="lgc-btn lgc-btn--primary"
+                      >
+                        <Download size={14} aria-hidden="true" />
+                        <span>Tải .docx</span>
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </section>
         )}
 
@@ -298,7 +470,7 @@ export default function LegalPoliciesPage() {
               <div className="lpp-kpi">
                 <span>Xác suất 2 tầng độc lập</span>
                 <strong>95% / 5%</strong>
-                <small>95%: R từ 30,00% – 49,99% · 5%: R từ 50,00% – 80,00% (xác định ngẫu nhiên minh bạch 1 lần).</small>
+                <small>95%: R từ 30,00% – 49,99% · 5%: R từ 50,00% – 80,00% (xác định ngẫu nhiên một lần).</small>
               </div>
               <div className="lpp-kpi">
                 <span>Trần thưởng trước thuế (T)</span>
@@ -322,8 +494,11 @@ export default function LegalPoliciesPage() {
             </div>
 
             <div className="lpp-section-grid">
-              {REWARDS_V2_ARTICLES.map((article) => (
-                <article key={article.number} className="lpp-card">
+              {REWARDS_V2_ARTICLES.map((article, index) => (
+                <article
+                  key={article.number}
+                  className={`lpp-card ${index === REWARDS_V2_ARTICLES.length - 1 ? 'lpp-card--full' : ''}`}
+                >
                   <div className="lpp-card__head">
                     <span className="lpp-card__badge">{article.number}</span>
                   </div>
@@ -336,7 +511,7 @@ export default function LegalPoliciesPage() {
         )}
 
         {activeTab === 'laws' && (
-          <section aria-label="14 Văn bản pháp luật tham chiếu chính thức" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <section aria-label={`${OFFICIAL_LEGAL_DOCUMENTS.length} Văn bản pháp luật tham chiếu chính thức`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--muted, #475569)' }}>
               Danh mục đầy đủ {OFFICIAL_LEGAL_DOCUMENTS.length} văn bản quy phạm pháp luật Việt Nam làm căn cứ xây dựng Điều khoản, Chính sách và Thể lệ TutorNearMe (Cổng Thông tin điện tử Chính phủ — <code>vanban.chinhphu.vn</code>):
             </p>

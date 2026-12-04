@@ -10,6 +10,9 @@ function deepFreeze(value) {
   return value;
 }
 
+const FALLBACK_PDF_DATA_URL = 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==';
+const SHORT_FALLBACK_PDF_DATA_URL = 'data:application/pdf;base64,JVBERi0xLjQK';
+
 function toIsoOffset(dateStr, minuteOfDay) {
   const hh = String(Math.floor(minuteOfDay / 60)).padStart(2, '0');
   const mm = String(minuteOfDay % 60).padStart(2, '0');
@@ -209,18 +212,42 @@ function buildDemoLearnerLessonBatch({
   duration = 90,
   requestId = null,
   classPostId = null,
+  courseId = null,
+  sessionIndexStart = null,
+  totalSessions = null,
+  tutorConfirmedCompletedAt = null,
+  learnerConfirmedCompletedAt = null,
+  sessionTitles = null,
+  sessionTopics = null,
+  sessionNotes = null,
+  sessionProgresses = null,
+  durationWeeks = null,
+  courseStatus = null,
   topicPrefix = '',
 }) {
   const end = start + duration;
+  const timeRange = formatMinuteRange(start, end);
   return dates.map((date, idx) => {
     const seq = String(idx + 1).padStart(2, '0');
-    const title = `${topicPrefix || subject} · Buổi ${idx + 1}`;
+    const title = sessionTitles?.[idx] || `${topicPrefix || subject} · Buổi ${idx + 1}`;
+    const topic = sessionTopics?.[idx] || title;
+    const startsAt = toIsoOffset(date, start);
+    const endsAt = toIsoOffset(date, end);
+    const dayOfWeek = parseIsoDateAtNoon(date).getDay();
+    const tutorConfAt = tutorConfirmedCompletedAt === true ? endsAt : tutorConfirmedCompletedAt;
+    const learnerConfAt = learnerConfirmedCompletedAt === true ? endsAt : learnerConfirmedCompletedAt;
+    const sessionIndex = Number.isInteger(sessionIndexStart) ? sessionIndexStart + idx : null;
     return {
       id: `history-${prefix}-${seq}`,
       tutorId,
       tutorName,
       requestId,
       classPostId,
+      ...(courseId ? { courseId } : {}),
+      ...(sessionIndex ? { sessionIndex } : {}),
+      ...(Number.isInteger(totalSessions) ? { totalSessions } : {}),
+      ...(Number.isInteger(durationWeeks) ? { durationWeeks } : {}),
+      ...(courseStatus ? { courseStatus } : {}),
       learnerId: 'demo-learner',
       learner: 'Nguyễn Minh Anh',
       subject,
@@ -228,21 +255,26 @@ function buildDemoLearnerLessonBatch({
       level,
       levels: [level],
       date,
+      dayOfWeek,
+      dayLabel: DAY_OF_WEEK_LABELS[dayOfWeek],
       start,
       end,
-      startsAt: toIsoOffset(date, start),
-      endsAt: toIsoOffset(date, end),
+      timeRange,
+      startsAt,
+      endsAt,
       status: 'completed',
+      ...(tutorConfAt ? { tutorCompleted: true, tutorConfirmedCompletedAt: tutorConfAt } : {}),
+      ...(learnerConfAt ? { learnerConfirmed: true, learnerConfirmedCompletedAt: learnerConfAt } : {}),
       format,
       area,
       place,
       sessionFee,
       feePerSessionMinor: String(sessionFee),
       title,
-      topic: title,
-      progress: `Đã hoàn thành mục tiêu ${title.toLowerCase()} theo lộ trình chuẩn.`,
-      notes: 'Học viên chuẩn bị bài đầy đủ, nắm vững trọng tâm lý thuyết và bài tập.',
-      completedAt: toIsoOffset(date, end),
+      topic,
+      progress: sessionProgresses?.[idx] || 'Đã hoàn thành trọng tâm kiến thức và luyện tập đầy đủ theo lộ trình buổi học.',
+      notes: sessionNotes?.[idx] || 'Học viên chuẩn bị bài đầy đủ, nắm vững trọng tâm lý thuyết và bài tập.',
+      completedAt: endsAt,
     };
   });
 }
@@ -1000,16 +1032,16 @@ const tutorProfiles = [
     submittedAt: '2026-10-04T09:20:00+07:00',
     submitted: 'Hôm nay, 09:20',
     documents: [
-      { id: 'doc-1', title: 'Thẻ sinh viên', type: 'student_card', file: 'the_sv_hcmue.jpg', issuedBy: 'Trường ĐH Sư phạm TP.HCM', number: '46.01.701.082', fileType: 'JPG', fileSize: '1.8 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'verified', verified: true },
-      { id: 'doc-2', title: 'CCCD', type: 'id_card', file: 'cccd_lethaovy.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079198001234', fileType: 'PDF', fileSize: '2.4 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'verified', verified: true },
+      { id: 'doc-1', title: 'Thẻ sinh viên', type: 'student_card', file: 'the_sv_hcmue.jpg', issuedBy: 'Trường ĐH Sư phạm TP.HCM', number: '46.01.701.082', fileType: 'JPG', fileSize: '1.8 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'pending', verified: false },
+      { id: 'doc-2', title: 'CCCD', type: 'id_card', file: 'cccd_lethaovy.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079198001234', fileType: 'PDF', fileSize: '2.4 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'pending', verified: false },
     ],
     verificationDocuments: [
-      { id: 'doc-1', title: 'Thẻ sinh viên', type: 'student_card', file: 'the_sv_hcmue.jpg', issuedBy: 'Trường ĐH Sư phạm TP.HCM', number: '46.01.701.082', fileType: 'JPG', fileSize: '1.8 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'verified', verified: true },
-      { id: 'doc-2', title: 'CCCD', type: 'id_card', file: 'cccd_lethaovy.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079198001234', fileType: 'PDF', fileSize: '2.4 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'verified', verified: true },
+      { id: 'doc-1', title: 'Thẻ sinh viên', type: 'student_card', file: 'the_sv_hcmue.jpg', issuedBy: 'Trường ĐH Sư phạm TP.HCM', number: '46.01.701.082', fileType: 'JPG', fileSize: '1.8 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'pending', verified: false },
+      { id: 'doc-2', title: 'CCCD', type: 'id_card', file: 'cccd_lethaovy.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079198001234', fileType: 'PDF', fileSize: '2.4 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'pending', verified: false },
     ],
     verificationDocs: [
-      { id: 'doc-1', title: 'Thẻ sinh viên', type: 'student_card', file: 'the_sv_hcmue.jpg', issuedBy: 'Trường ĐH Sư phạm TP.HCM', number: '46.01.701.082', fileType: 'JPG', fileSize: '1.8 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'verified', verified: true },
-      { id: 'doc-2', title: 'CCCD', type: 'id_card', file: 'cccd_lethaovy.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079198001234', fileType: 'PDF', fileSize: '2.4 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'verified', verified: true },
+      { id: 'doc-1', title: 'Thẻ sinh viên', type: 'student_card', file: 'the_sv_hcmue.jpg', issuedBy: 'Trường ĐH Sư phạm TP.HCM', number: '46.01.701.082', fileType: 'JPG', fileSize: '1.8 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'pending', verified: false },
+      { id: 'doc-2', title: 'CCCD', type: 'id_card', file: 'cccd_lethaovy.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079198001234', fileType: 'PDF', fileSize: '2.4 MB', uploadedAt: '2026-10-04T09:20:00+07:00', status: 'pending', verified: false },
     ],
   },
   {
@@ -1043,16 +1075,16 @@ const tutorProfiles = [
     submittedAt: '2026-10-04T08:45:00+07:00',
     submitted: 'Hôm nay, 08:45',
     documents: [
-      { id: 'doc-hp-1', title: 'Căn cước công dân (2 mặt)', type: 'id_card', file: 'cccd_nguyenhoangphuc.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079199005678', fileType: 'PDF', fileSize: '2.1 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'verified' },
-      { id: 'doc-hp-2', title: 'Thẻ sinh viên ĐH Bách Khoa', type: 'student_card', file: 'the_sv_bachkhoa.jpg', issuedBy: 'ĐH Bách khoa - ĐHQG TP.HCM', number: '2113456', fileType: 'JPG', fileSize: '1.5 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending' },
+      { id: 'doc-hp-1', title: 'Căn cước công dân (2 mặt)', type: 'id_card', file: 'cccd_nguyenhoangphuc.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079199005678', fileType: 'PDF', fileSize: '2.1 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending', verified: false },
+      { id: 'doc-hp-2', title: 'Thẻ sinh viên ĐH Bách Khoa', type: 'student_card', file: 'the_sv_bachkhoa.jpg', issuedBy: 'ĐH Bách khoa - ĐHQG TP.HCM', number: '2113456', fileType: 'JPG', fileSize: '1.5 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending', verified: false },
     ],
     verificationDocuments: [
-      { id: 'doc-hp-1', title: 'Căn cước công dân (2 mặt)', type: 'id_card', file: 'cccd_nguyenhoangphuc.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079199005678', fileType: 'PDF', fileSize: '2.1 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'verified' },
-      { id: 'doc-hp-2', title: 'Thẻ sinh viên ĐH Bách Khoa', type: 'student_card', file: 'the_sv_bachkhoa.jpg', issuedBy: 'ĐH Bách khoa - ĐHQG TP.HCM', number: '2113456', fileType: 'JPG', fileSize: '1.5 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending' },
+      { id: 'doc-hp-1', title: 'Căn cước công dân (2 mặt)', type: 'id_card', file: 'cccd_nguyenhoangphuc.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079199005678', fileType: 'PDF', fileSize: '2.1 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending', verified: false },
+      { id: 'doc-hp-2', title: 'Thẻ sinh viên ĐH Bách Khoa', type: 'student_card', file: 'the_sv_bachkhoa.jpg', issuedBy: 'ĐH Bách khoa - ĐHQG TP.HCM', number: '2113456', fileType: 'JPG', fileSize: '1.5 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending', verified: false },
     ],
     verificationDocs: [
-      { id: 'doc-hp-1', title: 'Căn cước công dân (2 mặt)', type: 'id_card', file: 'cccd_nguyenhoangphuc.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079199005678', fileType: 'PDF', fileSize: '2.1 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'verified' },
-      { id: 'doc-hp-2', title: 'Thẻ sinh viên ĐH Bách Khoa', type: 'student_card', file: 'the_sv_bachkhoa.jpg', issuedBy: 'ĐH Bách khoa - ĐHQG TP.HCM', number: '2113456', fileType: 'JPG', fileSize: '1.5 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending' },
+      { id: 'doc-hp-1', title: 'Căn cước công dân (2 mặt)', type: 'id_card', file: 'cccd_nguyenhoangphuc.pdf', issuedBy: 'Cục CSQLHC về TTXH', number: '079199005678', fileType: 'PDF', fileSize: '2.1 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending', verified: false },
+      { id: 'doc-hp-2', title: 'Thẻ sinh viên ĐH Bách Khoa', type: 'student_card', file: 'the_sv_bachkhoa.jpg', issuedBy: 'ĐH Bách khoa - ĐHQG TP.HCM', number: '2113456', fileType: 'JPG', fileSize: '1.5 MB', uploadedAt: '2026-10-04T08:45:00+07:00', status: 'pending', verified: false },
     ],
   },
   {
@@ -1716,14 +1748,46 @@ export const canonicalTutorOfferings = deepFreeze([
 // Domain 4: Class Posts, Proposals & Exact 9 Canonical Requests
 // =============================================================================
 
+const activeIeltsSlots = [
+  { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1110, end: 1200, timeRange: '18:30–20:00' },
+  { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1110, end: 1200, timeRange: '18:30–20:00' },
+  { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 1110, end: 1200, timeRange: '18:30–20:00' },
+];
+
+const upcomingToanSlots = [
+  { dayOfWeek: 1, dayLabel: 'Thứ 2', start: 450, end: 540, timeRange: '07:30–09:00' },
+  { dayOfWeek: 3, dayLabel: 'Thứ 4', start: 1080, end: 1170, timeRange: '18:00–19:30' },
+];
+
+const doneEngSlots = [
+  { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1110, end: 1170, timeRange: '18:30–19:30' },
+  { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 540, end: 600, timeRange: '09:00–10:00' },
+];
+
+const doneLitSlots = [
+  { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1140, end: 1230, timeRange: '19:00–20:30' },
+  { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1140, end: 1230, timeRange: '19:00–20:30' },
+];
+
+const doneLy10Slots = [
+  { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 900, end: 990, timeRange: '15:00–16:30' },
+  { dayOfWeek: 0, dayLabel: 'Chủ nhật', start: 900, end: 990, timeRange: '15:00–16:30' },
+];
+
+const toanLuyendeSlots = [
+  { dayOfWeek: 1, dayLabel: 'Thứ 2', start: 900, end: 945, timeRange: '15:00–15:45' },
+  { dayOfWeek: 3, dayLabel: 'Thứ 4', start: 900, end: 945, timeRange: '15:00–15:45' },
+  { dayOfWeek: 5, dayLabel: 'Thứ 6', start: 900, end: 945, timeRange: '15:00–15:45' },
+];
+
 const requests = [
   {
     id: 'demo-01',
     tutorId: 'mai-anh',
-    classPostId: 'post-101',
+    classPostId: null,
     offeringId: 'cls-toan-9-ham-so',
     subject: 'Toán',
-    goal: 'Củng cố kiến thức Toán lớp 8',
+    goal: 'Đăng ký trực tiếp khóa Toán 9 chuyên đề hàm số',
     schedule: 'Thứ 3, Thứ 5 · 18:30–20:00',
     durationWeeks: 4,
     sessionsPerWeek: 2,
@@ -1746,13 +1810,11 @@ const requests = [
     escrowId: 'escrow-001',
     subject: 'Tiếng Anh',
     goal: 'Luyện giao tiếp & IELTS 6.5+',
-    schedule: 'Thứ 7 · 09:00',
+    schedule: 'Thứ 3, Thứ 5, Thứ 7 · 18:30–20:00',
     durationWeeks: 4,
-    sessionsPerWeek: 1,
-    totalSessions: 4,
-    weeklySlots: [
-      { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 540, end: 585, timeRange: '09:00–09:45' },
-    ],
+    sessionsPerWeek: 3,
+    totalSessions: 12,
+    weeklySlots: activeIeltsSlots,
     learnerId: 'demo-learner',
     learner: 'Nguyễn Minh Anh',
     sessionFee: 220000,
@@ -1938,7 +2000,7 @@ const classPosts = [
     learnerId: 'demo-learner',
     learnerName: 'Nguyễn Minh Anh',
     learnerInitials: 'MA',
-    requestId: 'demo-01',
+    tutorId: null,
     subject: 'Toán',
     grade: 'Lớp 8',
     format: 'offline',
@@ -2035,6 +2097,7 @@ const classPosts = [
     learnerInitials: 'MA',
     requestId: 'demo-02',
     tutorId: 'quoc-bao',
+    courseId: 'course-4w-ielts-active',
     escrowId: 'escrow-001',
     subject: 'Tiếng Anh',
     grade: 'IELTS 6.5+',
@@ -2046,11 +2109,7 @@ const classPosts = [
     durationWeeks: 4,
     sessionsPerWeek: 3,
     totalSessions: 12,
-    weeklySlots: [
-      { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1110, end: 1200, timeRange: '18:30–20:00' },
-      { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1110, end: 1200, timeRange: '18:30–20:00' },
-      { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 1110, end: 1200, timeRange: '18:30–20:00' },
-    ],
+    weeklySlots: activeIeltsSlots,
     budgetMode: 'fixed',
     budgetAmount: 220000,
     feePerSessionMinor: '220000',
@@ -2070,6 +2129,7 @@ const classPosts = [
     learnerInitials: 'MA',
     requestId: 'demo-03',
     tutorId: 'ha-linh',
+    courseId: 'course-4w-lit-done',
     subject: 'Ngữ văn',
     grade: 'Lớp 9',
     format: 'offline',
@@ -2080,18 +2140,16 @@ const classPosts = [
     durationWeeks: 4,
     sessionsPerWeek: 2,
     totalSessions: 8,
-    weeklySlots: [
-      { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1140, end: 1230, timeRange: '19:00–20:30' },
-      { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1140, end: 1230, timeRange: '19:00–20:30' },
-    ],
+    weeklySlots: doneLitSlots,
     budgetMode: 'fixed',
     budgetAmount: 160000,
     feePerSessionMinor: '160000',
     minBudget: 160000,
     maxBudget: 160000,
     trialLessonRequested: false,
-    learningGoal: 'Luyện viết Nghị luận xã hội & Đọc hiểu Ngữ văn 9 (hoàn tất 8/8 buổi)',
+    learningGoal: 'Luyện viết Nghị luận xã hội và Đọc hiểu Ngữ văn 9',
     status: 'closed',
+    learnerConfirmedCompletedAt: '2026-07-26T21:00:00+07:00',
     moderationStatus: 'approved',
     createdAt: '2026-07-01T09:00:00+07:00',
     proposalCount: 1,
@@ -2102,6 +2160,7 @@ const classPosts = [
     learnerName: 'Nguyễn Minh Anh',
     learnerInitials: 'MA',
     tutorId: 'mai-anh',
+    courseId: 'course-4w-ly10-done',
     subject: 'Vật lý',
     grade: 'Lớp 10',
     format: 'online',
@@ -2112,20 +2171,78 @@ const classPosts = [
     durationWeeks: 4,
     sessionsPerWeek: 2,
     totalSessions: 8,
-    weeklySlots: [
-      { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 900, end: 990, timeRange: '15:00–16:30' },
-      { dayOfWeek: 0, dayLabel: 'Chủ nhật', start: 900, end: 990, timeRange: '15:00–16:30' },
-    ],
+    weeklySlots: doneLy10Slots,
     budgetMode: 'fixed',
     budgetAmount: 180000,
     feePerSessionMinor: '180000',
     minBudget: 180000,
     maxBudget: 180000,
     trialLessonRequested: false,
-    learningGoal: 'Động học chất điểm & Các định luật Newton lớp 10 (7/7 buổi hoàn tất)',
+    learningGoal: 'Động học chất điểm và Các định luật Newton Vật lý 10 (Khóa 4 tuần · 8 buổi)',
+    status: 'closed',
+    learnerConfirmedCompletedAt: '2026-11-15T16:30:00+07:00',
+    moderationStatus: 'approved',
+    createdAt: '2026-10-23T10:00:00+07:00',
+    proposalCount: 1,
+  },
+  {
+    id: 'post-107',
+    learnerId: 'demo-learner',
+    learnerName: 'Nguyễn Minh Anh',
+    learnerInitials: 'MA',
+    tutorId: 'quoc-bao',
+    courseId: 'course-4w-toan-upcoming',
+    subject: 'Toán',
+    grade: 'Lớp 8 (Nâng cao)',
+    format: 'offline',
+    location: 'Bình Thạnh, TP. Hồ Chí Minh',
+    districtLabel: 'Bình Thạnh, TP.HCM',
+    address: '123 Điện Biên Phủ, P.15, Bình Thạnh',
+    scheduleDesc: 'Thứ 2 (07:30–09:00) & Thứ 4 (18:00–19:30)',
+    durationWeeks: 4,
+    sessionsPerWeek: 2,
+    totalSessions: 8,
+    weeklySlots: upcomingToanSlots,
+    budgetMode: 'fixed',
+    budgetAmount: 220000,
+    feePerSessionMinor: '220000',
+    minBudget: 220000,
+    maxBudget: 220000,
+    trialLessonRequested: false,
+    learningGoal: 'Bồi dưỡng Đại số & Hình học Toán 8 nâng cao theo lộ trình 4 tuần (8 buổi)',
     status: 'matched',
     moderationStatus: 'approved',
-    createdAt: '2026-10-25T10:00:00+07:00',
+    createdAt: '2026-11-18T09:00:00+07:00',
+    proposalCount: 1,
+  },
+  {
+    id: 'post-108',
+    learnerId: 'demo-learner',
+    learnerName: 'Nguyễn Minh Anh',
+    learnerInitials: 'MA',
+    tutorId: 'quoc-bao',
+    courseId: 'course-toan-luyende',
+    subject: 'Toán',
+    grade: 'Lớp 9 (Luyện đề trọng tâm)',
+    format: 'offline',
+    location: 'Bình Thạnh, TP. Hồ Chí Minh',
+    districtLabel: 'Bình Thạnh, TP.HCM',
+    address: '123 Điện Biên Phủ, P.15, Bình Thạnh',
+    scheduleDesc: 'Thứ 2, Thứ 4, Thứ 6 (15:00–15:45)',
+    durationWeeks: 4,
+    sessionsPerWeek: 3,
+    totalSessions: 12,
+    weeklySlots: toanLuyendeSlots,
+    budgetMode: 'fixed',
+    budgetAmount: 220000,
+    feePerSessionMinor: '220000',
+    minBudget: 220000,
+    maxBudget: 220000,
+    trialLessonRequested: false,
+    learningGoal: 'Tổng ôn phương trình, hàm số và luyện đề trọng tâm Toán 9 (Khóa 4 tuần · 12 buổi)',
+    status: 'matched',
+    moderationStatus: 'approved',
+    createdAt: '2026-11-22T09:00:00+07:00',
     proposalCount: 1,
   },
 ];
@@ -2196,331 +2313,208 @@ const proposals = [
 
 const lessonTemplates = [
   {
-    start: 420,
-    end: 465,
+    start: 900,
+    end: 945,
     subject: 'Toán',
+    subjects: ['Toán'],
     learnerId: 'demo-learner',
     learner: 'Nguyễn Minh Anh',
-    courseId: 'course-4w-toan-upcoming',
-    classPostId: 'post-101',
-    requestId: 'demo-01',
-    totalSessions: 8,
+    tutorId: 'quoc-bao',
+    tutorName: 'Trần Gia Bảo',
+    courseId: 'course-toan-luyende',
+    classPostId: 'post-108',
+    requestId: null,
+    sessionIndex: 1,
+    totalSessions: 12,
+    durationWeeks: 4,
+    level: 'Lớp 9 (Luyện đề trọng tâm)',
+    levels: ['Lớp 9 (Luyện đề trọng tâm)'],
     status: 'confirmed',
     id: 'seed-0',
-    tutorId: 'quoc-bao',
     place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
     format: 'Tại nhà',
     sessionFee: 220000,
     feePerSessionMinor: '220000',
-    day: 1,
-    title: 'Buổi 1: Toán - Ôn tập phương trình & hàm số',
-    topic: 'Phương trình bậc nhất và hàm số bậc hai',
+    weekOffset: 0,
+    day: 0,
+    title: 'Ôn tập phương trình & hàm số bậc hai',
+    topic: 'Phương trình bậc hai và đồ thị hàm số',
     learningRecord: {
-      progress: 'Đã nắm chắc công thức nghiệm và cách vẽ đồ thị parabol.',
+      progress: 'Chuẩn bị ôn tập công thức nghiệm và vẽ đồ thị hàm số parabol.',
       notes: 'Học viên làm bài tập chủ động, cần lưu ý điều kiện xác định.',
     },
     materials: [
       {
         id: 'mat-seed-0',
-        name: 'DeCuong_Toan_Buoi1.pdf',
+        name: 'DeCuong_Toan9_HamSo.pdf',
         type: 'application/pdf',
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==',
-        description: 'Đề cương tóm tắt lý thuyết buổi 1',
+        dataUrl: FALLBACK_PDF_DATA_URL,
+        description: 'Đề cương tóm tắt lý thuyết phương trình & hàm số bậc hai',
       },
     ],
     homeworkList: [
       {
         id: 'hw-seed-0',
-        title: 'Phiếu bài tập Hàm số bậc nhất',
-        description: 'Giải 5 bài tập ứng dụng đồ thị và tìm giao điểm.',
-        startDate: '2026-11-16',
-        dueDate: '2026-11-20',
+        title: 'Phiếu bài tập Hàm số bậc hai',
+        description: 'Giải 5 bài tập ứng dụng đồ thị và tìm giao điểm đường thẳng với parabol.',
+        startDate: '2026-11-23',
+        dueDate: '2026-11-26',
         submissions: [],
       },
     ],
   },
   {
-    start: 510,
-    end: 555,
-    subject: 'Tiếng Anh',
+    start: 900,
+    end: 945,
+    subject: 'Toán',
+    subjects: ['Toán'],
     learnerId: 'demo-learner',
     learner: 'Nguyễn Minh Anh',
-    courseId: 'course-4w-ielts-active',
-    classPostId: 'post-104',
-    requestId: 'demo-02',
-    totalSessions: 12,
-    status: 'upcoming',
-    id: 'seed-1',
     tutorId: 'quoc-bao',
-    place: 'Online · Google Meet',
-    format: 'Online',
+    tutorName: 'Trần Gia Bảo',
+    courseId: 'course-toan-luyende',
+    classPostId: 'post-108',
+    requestId: null,
+    sessionIndex: 2,
+    totalSessions: 12,
+    durationWeeks: 4,
+    level: 'Lớp 9 (Luyện đề trọng tâm)',
+    levels: ['Lớp 9 (Luyện đề trọng tâm)'],
+    status: 'confirmed',
+    id: 'seed-1',
+    place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
+    format: 'Tại nhà',
     sessionFee: 220000,
     feePerSessionMinor: '220000',
-    day: 3,
-    title: 'Buổi 9: Tiếng Anh IELTS 6.5+ - Speaking Part 2 & Từ vựng học thuật',
-    topic: 'Speaking Part 2 Cue Card & Academic Collocations',
+    weekOffset: 0,
+    day: 2,
+    title: 'Hệ thức lượng trong tam giác vuông & bài tập tổng hợp',
+    topic: 'Hệ thức lượng trong tam giác vuông & tỉ số lượng giác',
     learningRecord: {
-      progress: 'Chuẩn bị cấu trúc bài nói 2 phút theo khung PREP.',
-      notes: 'Cần mở rộng thêm ví dụ thực tế cho chủ đề Giáo dục.',
+      progress: 'Chuẩn bị chuyên đề 4 hệ thức cạnh và đường cao trong tam giác vuông.',
+      notes: 'Cần rèn thêm bài toán dựng hình phụ và chứng minh tam giác đồng dạng.',
     },
     materials: [
       {
         id: 'mat-seed-1',
-        name: 'Speaking_Part2_Outline.pdf',
+        name: 'HeThucLuong_TamGiacVuong.pdf',
         type: 'application/pdf',
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==',
-        description: 'Hướng dẫn triển khai ý Speaking Part 2',
+        dataUrl: FALLBACK_PDF_DATA_URL,
+        description: 'Bảng tổng hợp hệ thức lượng và bài tập mẫu',
       },
     ],
     homeworkList: [
       {
         id: 'hw-seed-1',
-        title: 'Ghi âm 2 đề Speaking Part 2',
-        description: 'Luyện nói trong 2 phút không ngắt quãng cho 2 chủ đề mẫu.',
-        startDate: '2026-11-18',
-        dueDate: '2026-11-22',
-        submissions: [],
+        title: 'Bài tập Hệ thức lượng tổng hợp',
+        description: 'Hoàn thành 4 bài chứng minh và tính độ dài cạnh trong tam giác vuông.',
+        startDate: '2026-11-25',
+        dueDate: '2026-11-28',
+        material: {
+          name: 'DeBai_HeThucLuong_Buoi2.pdf',
+          type: 'application/pdf',
+          dataUrl: FALLBACK_PDF_DATA_URL,
+        },
+        submissions: [
+          {
+            id: 'sub-seed-1',
+            learnerId: 'demo-learner',
+            learnerName: 'Nguyễn Minh Anh',
+            fileName: 'BaiLam_HeThucLuong_MinhAnh.pdf',
+            fileData: FALLBACK_PDF_DATA_URL,
+            submittedAt: '2026-11-25T19:30:00+07:00',
+            score: null,
+            feedback: '',
+          },
+        ],
       },
     ],
   },
   {
-    start: 780,
-    end: 825,
-    subject: 'Vật lý',
-    learnerId: 'user-learner-active-2',
-    learner: 'Lê Hoàng Nam',
-    courseId: 'course-4w-physics-pending',
-    classPostId: 'post-103',
-    requestId: null,
-    totalSessions: 4,
-    status: 'pending',
-    id: 'seed-2',
-    tutorId: 'quoc-bao',
-    place: 'Online · Google Meet',
-    format: 'Online',
-    sessionFee: 220000,
-    feePerSessionMinor: '220000',
-    day: 4,
-    title: 'Buổi 1: Vật lý 10 - Dao động điều hòa cơ bản',
-    topic: 'Phương trình dao động điều hòa và con lắc lò xo',
-    learningRecord: {
-      progress: 'Chờ xác nhận khung giờ học chính thức.',
-      notes: 'Chuẩn bị sẵn phiếu công thức dao động điều hòa.',
-    },
-    materials: [],
-    homeworkList: [],
-  },
-  {
-    start: 870,
-    end: 915,
+    start: 900,
+    end: 945,
     subject: 'Toán',
+    subjects: ['Toán'],
     learnerId: 'demo-learner',
     learner: 'Nguyễn Minh Anh',
-    courseId: 'course-4w-toan-upcoming',
-    classPostId: 'post-101',
-    requestId: 'demo-01',
-    totalSessions: 8,
-    status: 'ongoing',
-    id: 'seed-3',
     tutorId: 'quoc-bao',
+    tutorName: 'Trần Gia Bảo',
+    courseId: 'course-toan-luyende',
+    classPostId: 'post-108',
+    requestId: null,
+    sessionIndex: 3,
+    totalSessions: 12,
+    durationWeeks: 4,
+    level: 'Lớp 9 (Luyện đề trọng tâm)',
+    levels: ['Lớp 9 (Luyện đề trọng tâm)'],
+    status: 'upcoming',
+    id: 'seed-2',
     place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
     format: 'Tại nhà',
     sessionFee: 220000,
     feePerSessionMinor: '220000',
-    day: 2,
-    title: 'Buổi 2: Toán - Hệ thức lượng trong tam giác vuông',
-    topic: 'Tỉ số lượng giác góc nhọn & Hệ thức cạnh - đường cao',
+    weekOffset: 0,
+    day: 4,
+    title: 'Hệ thức Vi-ét & ứng dụng tìm tham số m',
+    topic: 'Định lý Vi-ét và bài toán tham số phương trình bậc hai',
     learningRecord: {
-      progress: 'Đang giảng dạy chuyên đề 4 hệ thức cơ bản.',
-      notes: 'Cần rèn thêm bài toán dựng hình phụ.',
-    },
-    materials: [
-      {
-        id: 'mat-seed-3',
-        name: 'HeThucLuong_TamGiac.pdf',
-        type: 'application/pdf',
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==',
-        description: 'Bảng tổng hợp hệ thức lượng và bài mẫu',
-      },
-    ],
-    homeworkList: [
-      {
-        id: 'hw-seed-3',
-        title: 'Bài tập Hình học tổng hợp',
-        description: 'Làm bài 1–4 trang 12 tài liệu phát kèm.',
-        startDate: '2026-11-17',
-        dueDate: '2026-11-21',
-        submissions: [],
-      },
-    ],
-  },
-  {
-    start: 1005,
-    end: 1050,
-    subject: 'Tiếng Anh',
-    learnerId: 'demo-learner',
-    learner: 'Nguyễn Minh Anh',
-    courseId: 'course-4w-ielts-active',
-    classPostId: 'post-104',
-    requestId: 'demo-02',
-    totalSessions: 12,
-    status: 'confirmed',
-    id: 'seed-4',
-    tutorId: 'quoc-bao',
-    place: 'Online · Google Meet',
-    format: 'Online',
-    sessionFee: 220000,
-    feePerSessionMinor: '220000',
-    day: 5,
-    title: 'Buổi 10: Tiếng Anh IELTS 6.5+ - Writing Task 1 Line Graph',
-    topic: 'Mô tả xu hướng biến thiên & so sánh số liệu',
-    learningRecord: {
-      progress: 'Biết cách nhóm số liệu mở đoạn Overview.',
-      notes: 'Lưu ý chia thì quá khứ đơn khi biểu đồ có mốc năm trước 2020.',
-    },
-    materials: [
-      {
-        id: 'mat-seed-4',
-        name: 'Writing_Task1_Trends.pdf',
-        type: 'application/pdf',
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==',
-        description: 'Mẫu câu mô tả xu hướng đạt band 7.0+',
-      },
-    ],
-    homeworkList: [
-      {
-        id: 'hw-seed-4',
-        title: 'Viết bài Writing Task 1 (150 từ)',
-        description: 'Phân tích biểu đồ đường mức tiêu thụ năng lượng 2010–2025.',
-        startDate: '2026-11-19',
-        dueDate: '2026-11-23',
-        submissions: [],
-      },
-    ],
-  },
-  {
-    start: 450,
-    end: 540,
-    subject: 'Tiếng Anh',
-    learnerId: 'user-learner-active-2',
-    learner: 'Lê Hoàng Nam',
-    courseId: 'course-4w-eng-done',
-    totalSessions: 8,
-    status: 'completed',
-    id: 'seed-5',
-    tutorId: 'quoc-bao',
-    place: 'Online · Google Meet',
-    format: 'Online',
-    sessionFee: null,
-    feePerSessionMinor: null,
-    day: 0,
-    title: 'Buổi 8: Tiếng Anh THCS - Tổng ôn Ngữ pháp nền tảng (Đã kết thúc)',
-    topic: 'Thì động từ và cấu trúc câu cơ bản',
-    learningRecord: {
-      progress: 'Đã hoàn thành 100% nội dung khóa 4 tuần Tiếng Anh THCS.',
-      notes: 'Buổi học minh họa trạng thái đã kết thúc (không tính phí đối soát).',
+      progress: '',
+      notes: 'Hệ thống hóa các dạng toán đối xứng nghiệm và điều kiện có nghiệm phân biệt.',
     },
     materials: [],
     homeworkList: [],
   },
+  ...[
+    { title: 'Rút gọn biểu thức chứa căn & câu hỏi phụ', topic: 'Biến đổi căn thức và bất đẳng thức phụ' },
+    { title: 'Giải bài toán bằng cách lập hệ phương trình', topic: 'Bài toán chuyển động, năng suất & phần trăm' },
+    { title: 'Góc với đường tròn & tứ giác nội tiếp', topic: 'Chứng minh tứ giác nội tiếp và hệ thức góc' },
+    { title: 'Đường tròn & tiếp tuyến: Bài toán chứng minh đồng quy', topic: 'Tiếp tuyến, cát tuyến và bài toán quỹ tích' },
+    { title: 'Hàm số bậc nhất & tương giao với parabol nâng cao', topic: 'Tìm m để đường thẳng cắt parabol thỏa mãn điều kiện' },
+    { title: 'Luyện đề thi vào 10 trọng tâm — Đề số 1', topic: 'Đề chuẩn cấu trúc Sở GD&ĐT (Phần Đại số & Hình học)' },
+    { title: 'Luyện đề thi vào 10 trọng tâm — Đề số 2', topic: 'Chữa lỗi trình bày và tối ưu tốc độ làm bài' },
+    { title: 'Chuyên đề bất đẳng thức & bài toán phân loại điểm 9–10', topic: 'Kỹ thuật đánh giá Cauchy và biến đổi tương đương' },
+    { title: 'Tổng duyệt đề thi thử & chiến thuật phân bổ thời gian', topic: 'Đề thi thử tổng hợp Toán 9 (120 phút)' },
+  ].map((meta, offset) => {
+    const idx = offset + 3;
+    return {
+      start: 900,
+      end: 945,
+      subject: 'Toán',
+      subjects: ['Toán'],
+      learnerId: 'demo-learner',
+      learner: 'Nguyễn Minh Anh',
+      tutorId: 'quoc-bao',
+      tutorName: 'Trần Gia Bảo',
+      courseId: 'course-toan-luyende',
+      classPostId: 'post-108',
+      requestId: null,
+      sessionIndex: idx + 1,
+      totalSessions: 12,
+      durationWeeks: 4,
+      level: 'Lớp 9 (Luyện đề trọng tâm)',
+      levels: ['Lớp 9 (Luyện đề trọng tâm)'],
+      status: 'upcoming',
+      id: `seed-${idx}`,
+      place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
+      format: 'Tại nhà',
+      sessionFee: 220000,
+      feePerSessionMinor: '220000',
+      weekOffset: Math.floor(idx / 3),
+      day: [0, 2, 4][idx % 3],
+      title: meta.title,
+      topic: meta.topic,
+      learningRecord: {
+        progress: '',
+        notes: '',
+      },
+      materials: [],
+      homeworkList: [],
+    };
+  }),
 ];
 
-// 2 scheduled sessions linked to escrow-001 (440,000 VND) for post-104 / demo-02
-const scheduledLessons = [
-  {
-    id: 'sched-post104-11',
-    tutorId: 'quoc-bao',
-    tutorName: 'Trần Gia Bảo',
-    requestId: 'demo-02',
-    classPostId: 'post-104',
-    courseId: 'course-4w-ielts-active',
-    escrowId: 'escrow-001',
-    learnerId: 'demo-learner',
-    learner: 'Nguyễn Minh Anh',
-    subject: 'Tiếng Anh',
-    subjects: ['Tiếng Anh'],
-    level: 'IELTS 6.5+',
-    levels: ['THPT', 'IELTS'],
-    date: '2026-11-21',
-    start: 540,
-    end: 585,
-    startsAt: '2026-11-21T09:00:00+07:00',
-    endsAt: '2026-11-21T09:45:00+07:00',
-    status: 'confirmed',
-    format: 'Online',
-    area: 'Thủ Đức',
-    place: 'Online · Google Meet',
-    sessionFee: 220000,
-    feePerSessionMinor: '220000',
-    title: 'Buổi 11: IELTS Speaking Part 3 – Thảo luận chủ đề Công nghệ & Giáo dục',
-    topic: 'Speaking Part 3 Abstract Questions & Fluency',
-    learningRecord: {
-      progress: 'Chuẩn bị buổi luyện phản xạ Part 3 theo bộ đề quý IV.',
-      notes: 'Đã khóa học phí vào két Escrow-001.',
-    },
-    materials: [
-      {
-        id: 'mat-post104-11',
-        name: 'IELTS_Speaking_Part3_Tech_Edu.pdf',
-        type: 'application/pdf',
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==',
-        description: 'Bộ câu hỏi Part 3 kèm cấu trúc lập luận nâng cao',
-      },
-    ],
-    homeworkList: [
-      {
-        id: 'hw-post104-11',
-        title: 'Chuẩn bị dàn ý 4 câu hỏi Part 3',
-        description: 'Ghi chú luận điểm và 2 ví dụ thực tế trước buổi học.',
-        startDate: '2026-11-18',
-        dueDate: '2026-11-21',
-        submissions: [],
-      },
-    ],
-  },
-  {
-    id: 'sched-post104-12',
-    tutorId: 'quoc-bao',
-    tutorName: 'Trần Gia Bảo',
-    requestId: 'demo-02',
-    classPostId: 'post-104',
-    courseId: 'course-4w-ielts-active',
-    escrowId: 'escrow-001',
-    learnerId: 'demo-learner',
-    learner: 'Nguyễn Minh Anh',
-    subject: 'Tiếng Anh',
-    subjects: ['Tiếng Anh'],
-    level: 'IELTS 6.5+',
-    levels: ['THPT', 'IELTS'],
-    date: '2026-11-24',
-    start: 1170,
-    end: 1215,
-    startsAt: '2026-11-24T19:30:00+07:00',
-    endsAt: '2026-11-24T20:15:00+07:00',
-    status: 'confirmed',
-    format: 'Online',
-    area: 'Thủ Đức',
-    place: 'Online · Google Meet',
-    sessionFee: 220000,
-    feePerSessionMinor: '220000',
-    title: 'Buổi 12: IELTS Writing Task 2 – Tổng ôn Opinion & Discussion Essay',
-    topic: 'Writing Task 2 Cohesion, Coherence & Lexical Resource',
-    learningRecord: {
-      progress: 'Tổng kết kỹ năng viết Task 2 trước kỳ thi thử.',
-      notes: 'Buổi học thuộc đợt ký quỹ Escrow-001.',
-    },
-    materials: [
-      {
-        id: 'mat-post104-12',
-        name: 'Writing_Task2_Final_Checklist.pdf',
-        type: 'application/pdf',
-        dataUrl: 'data:application/pdf;base64,JVBERi0xLjQKJcTl8uXrCg==',
-        description: 'Checklist rà soát ngữ pháp & từ vựng Task 2',
-      },
-    ],
-    homeworkList: [],
-  },
-];
+// No extra pre-scheduled lessons outside canonical courses and templates
+const scheduledLessons = [];
 
 // CRITICAL: Keep the first 15 quoc-bao records in 2026-05..2026-10 untouched in fee totals
 // so incomeSelectors.test.js preserves [180000, 360000, 400000, 620000, 880000, 660000].
@@ -2857,6 +2851,99 @@ const quocBaoCanonicalHistory = [
   },
 ];
 
+// Thg 11/2026: IELTS 6.5+ post-104 / demo-02 Buổi 1–7 (7 x 220,000 = 1,540,000 gross / 1,386,000 net) — GS Trần Gia Bảo (quoc-bao)
+const ieltsNovCompletedLessons = buildDemoLearnerLessonBatch({
+  prefix: '2026-11-ielts-gb',
+  tutorId: 'quoc-bao',
+  tutorName: 'Trần Gia Bảo',
+  subject: 'Tiếng Anh',
+  level: 'IELTS 6.5+',
+  format: 'Online',
+  area: 'Online · Google Meet',
+  place: 'Online · Google Meet',
+  sessionFee: 220000,
+  start: 1110,
+  duration: 90,
+  requestId: 'demo-02',
+  classPostId: 'post-104',
+  courseId: 'course-4w-ielts-active',
+  sessionIndexStart: 1,
+  totalSessions: 12,
+  durationWeeks: 4,
+  courseStatus: 'active',
+  tutorConfirmedCompletedAt: true,
+  learnerConfirmedCompletedAt: true,
+  dates: ['2026-11-05', '2026-11-07', '2026-11-10', '2026-11-12', '2026-11-14', '2026-11-17', '2026-11-19'],
+  sessionTitles: [
+    'IELTS Speaking Part 1: Trả lời tự nhiên & mở rộng ý',
+    'IELTS Writing Task 1: Phân tích biểu đồ cột & xu hướng',
+    'IELTS Speaking Part 2: Xây dựng dàn ý Cue Card 2 phút',
+    'IELTS Writing Task 2: Cấu trúc bài luận Opinion Essay',
+    'IELTS Speaking Part 2 & 3: Từ vựng học thuật chủ đề Giáo dục',
+    'IELTS Writing Task 1: So sánh số liệu bảng & biểu đồ tròn',
+    'IELTS Speaking Part 3: Lập luận đa chiều chủ đề Công nghệ',
+  ],
+  sessionTopics: [
+    'Speaking Part 1 Fluency & Coherence',
+    'Writing Task 1 Dynamic Charts & Overview',
+    'Speaking Part 2 Storytelling & Signposting',
+    'Writing Task 2 Thesis & Body Paragraphs',
+    'Academic Collocations: Education & Learning',
+    'Writing Task 1 Pie Charts & Comparison Language',
+    'Speaking Part 3 Abstract Reasoning & Hedging',
+  ],
+  sessionProgresses: [
+    'Hoàn thành luyện phản xạ 12 câu hỏi Part 1 quen thuộc và sửa lỗi phát âm âm cuối.',
+    'Nắm vững cấu trúc 4 đoạn Task 1 và cách viết câu Overview súc tích.',
+    'Thực hành triển khai Cue Card trong 1 phút chuẩn bị và nói liên tục 2 phút.',
+    'Hoàn thiện dàn ý và viết hoàn chỉnh 2 đoạn thân bài cho đề Opinion.',
+    'Áp dụng 15 collocation chủ đề Giáo dục vào bài nói Part 2 và Part 3.',
+    'Luyện diễn đạt tỷ lệ phần trăm và so sánh gấp nhiều lần trong biểu đồ tròn.',
+    'Tổng kết kỹ năng trả lời Part 3 với chiến lược phân tích nguyên nhân – giải pháp.',
+  ],
+  sessionNotes: [
+    'Phát âm rõ ràng hơn, tiếp tục duy trì tốc độ nói ổn định.',
+    'Lưu ý phân biệt thì quá khứ đơn và hiện tại hoàn thành khi mô tả số liệu.',
+    'Cách kể chuyện tự nhiên, cần bổ sung thêm từ nối chuyển ý giữa các phần.',
+    'Lập luận chặt chẽ; chú ý tránh lặp từ trong câu mở đầu đoạn.',
+    'Sử dụng từ vựng học thuật chính xác theo ngữ cảnh.',
+    'Bài viết có độ chính xác cao khi nhóm số liệu lớn nhất và nhỏ nhất.',
+    'Phản xạ tốt ở câu hỏi mở rộng, sẵn sàng chuyển sang phần luyện đề chuyên sâu.',
+  ],
+}).map((lesson, idx) =>
+  idx === 6
+    ? {
+        ...lesson,
+        homeworkList: [
+          {
+            id: 'hw-post104-s07-speaking',
+            title: 'Luyện nói IELTS Speaking Part 2 (Chủ đề Kỷ niệm đáng nhớ)',
+            description: 'Lập dàn ý 4 ý chính và ghi âm bài nói 2 phút theo cấu trúc mở bài – thân bài – cảm nhận.',
+            startDate: '2026-11-19',
+            dueDate: '2026-11-21',
+            material: null,
+            submissions: [
+              {
+                id: 'sub-post104-s07-1',
+                attemptNumber: 1,
+                isResubmission: false,
+                learnerId: 'demo-learner',
+                learnerName: 'Nguyễn Minh Anh',
+                fileName: 'MinhAnh_Speaking_Part2_Lan1.pdf',
+                fileData: FALLBACK_PDF_DATA_URL,
+                submittedAt: '2026-11-20T14:20:00+07:00',
+                note: '',
+                score: 7.5,
+                feedback: 'Ý tưởng rõ ràng, cần cải thiện ngữ điệu nối âm và bổ sung ví dụ thực tế ở đoạn kết.',
+                gradedAt: '2026-11-20T19:30:00+07:00',
+              },
+            ],
+          },
+        ],
+      }
+    : lesson,
+);
+
 // Additional demo-learner completed lessons (Jun..Nov 2026) — all prefixed with 'history-'
 // Matches 6-month ledger deposits: Jun 1,440k, Jul 2,560k, Aug 3,700k, Sep 5,640k, Oct 220k settled + 440k escrow, Nov 5,360k.
 const historicalLessons = [
@@ -2894,6 +2981,11 @@ const historicalLessons = [
     duration: 90,
     requestId: 'demo-03',
     classPostId: 'post-105',
+    courseId: 'course-4w-lit-done',
+    sessionIndexStart: 1,
+    totalSessions: 8,
+    tutorConfirmedCompletedAt: true,
+    learnerConfirmedCompletedAt: true,
     dates: ['2026-07-02', '2026-07-05', '2026-07-09', '2026-07-12', '2026-07-16', '2026-07-19', '2026-07-23', '2026-07-26'],
     topicPrefix: 'Ngữ văn 9 · Luyện viết Nghị luận',
   }),
@@ -3017,25 +3109,8 @@ const historicalLessons = [
     topicPrefix: 'Toán 9 Tăng tốc · Tổng ôn vào 10',
   }),
 
-  // Thg 11/2026: IELTS Intensive post-104 / demo-02 (7 x 220,000 = 1,540,000) — GS Trần Gia Bảo (quoc-bao)
-  // Combined with 2 in Sep + 1 in Oct = 10 completed sessions for post-104 / demo-02!
-  ...buildDemoLearnerLessonBatch({
-    prefix: '2026-11-ielts-gb',
-    tutorId: 'quoc-bao',
-    tutorName: 'Trần Gia Bảo',
-    subject: 'Tiếng Anh',
-    level: 'IELTS 6.5+',
-    format: 'Online',
-    area: 'Thủ Đức',
-    place: 'Online · Google Meet',
-    sessionFee: 220000,
-    start: 1140,
-    duration: 45,
-    requestId: 'settled-nov-ielts-gb',
-    courseId: 'course-4w-ielts-settled-nov',
-    dates: ['2026-11-02', '2026-11-04', '2026-11-06', '2026-11-09', '2026-11-11', '2026-11-13', '2026-11-16'],
-    topicPrefix: 'IELTS Intensive 6.5+ · Speaking & Writing',
-  }),
+  // Thg 11/2026: IELTS 6.5+ post-104 / demo-02 Buổi 1–7 (7 x 220,000 = 1,540,000) — GS Trần Gia Bảo (quoc-bao)
+  ...ieltsNovCompletedLessons,
 
   // Thg 11/2026: IELTS bổ trợ (3 x 220,000 = 660,000) — GS Võ Thu Trang
   ...buildDemoLearnerLessonBatch({
@@ -3054,7 +3129,7 @@ const historicalLessons = [
     topicPrefix: 'IELTS Lab · Reading & Vocabulary',
   }),
 
-  // Thg 11/2026: Vật lý 10 post-106 (7 x 180,000 = 1,260,000) — GS Nguyễn Mai Anh
+  // Thg 10–11/2026: Vật lý 10 post-106 (8 x 180,000 = 1,440,000: 3 Oct + 5 Nov) — GS Nguyễn Mai Anh
   ...buildDemoLearnerLessonBatch({
     prefix: '2026-11-ly10',
     tutorId: 'mai-anh',
@@ -3062,13 +3137,20 @@ const historicalLessons = [
     subject: 'Vật lý',
     level: 'THPT · Lớp 10',
     format: 'Online',
-    area: 'Bình Thạnh',
+    area: 'Online · Google Meet',
     place: 'Online · Google Meet',
     sessionFee: 180000,
     start: 900,
     duration: 90,
     classPostId: 'post-106',
-    dates: ['2026-11-01', '2026-11-07', '2026-11-08', '2026-11-10', '2026-11-14', '2026-11-15', '2026-11-17'],
+    courseId: 'course-4w-ly10-done',
+    sessionIndexStart: 1,
+    totalSessions: 8,
+    durationWeeks: 4,
+    courseStatus: 'completed',
+    tutorConfirmedCompletedAt: true,
+    learnerConfirmedCompletedAt: true,
+    dates: ['2026-10-24', '2026-10-25', '2026-10-31', '2026-11-01', '2026-11-07', '2026-11-08', '2026-11-14', '2026-11-15'],
     topicPrefix: 'Vật lý 10 · Động học & Định luật Newton',
   }),
 ];
@@ -3157,8 +3239,8 @@ const wallets = {
     availableBalance: 2340000,
     escrowBalance: 440000,
     // Keep tx-l-001 at index 0 (deposit_vietqr 3,000,000 on 2026-10-01) for baseline compatibility.
-    // Total deposits (Jun..Nov): 1,440k + 2,560k + 3,700k + 5,640k + 3,000k + 5,360k = 21,700,000
-    // Total debits (disbursed + held): -18,920,000 - 440,000 = -19,360,000 -> availableBalance = 2,340,000
+    // Total deposits (Jun..Nov): 1,440k + 2,560k + 3,700k + 5,640k + 3,000k + 5,540k = 21,880,000
+    // Total debits (disbursed + held): -19,100,000 - 440,000 = -19,540,000 -> availableBalance = 2,340,000
     ledger: [
       {
         id: 'tx-l-001',
@@ -3185,8 +3267,8 @@ const wallets = {
       {
         id: 'tx-l-11-dep',
         type: 'deposit_vietqr',
-        amount: 5360000,
-        description: 'Nạp tiền VietQR cho khóa tăng tốc Tháng 11/2026 (27 buổi: Toán 9, IELTS 6.5+, Vật lý 10)',
+        amount: 5540000,
+        description: 'Nạp tiền VietQR cho khóa tăng tốc Tháng 11/2026 (Toán 9, IELTS 6.5+, Vật lý 10)',
         status: 'completed',
         createdAt: '2026-11-01T09:00:00+07:00',
       },
@@ -3228,14 +3310,26 @@ const wallets = {
       {
         id: 'tx-l-11-ly10',
         type: 'lesson_disbursed',
-        amount: -1260000,
-        description: 'Quyết toán 7 buổi Vật lý 10 lớp #post-106 (GS Nguyễn Mai Anh · 7 × 180.000đ)',
+        amount: -900000,
+        description: 'Quyết toán 5 buổi Vật lý 10 lớp #post-106 Tháng 11 (GS Nguyễn Mai Anh · 5 × 180.000đ)',
         classPostId: 'post-106',
         tutorId: 'mai-anh',
-        sessionCount: 7,
+        sessionCount: 5,
         feePerSession: 180000,
         status: 'completed',
-        createdAt: '2026-11-17T17:00:00+07:00',
+        createdAt: '2026-11-15T17:00:00+07:00',
+      },
+      {
+        id: 'tx-l-10-ly10',
+        type: 'lesson_disbursed',
+        amount: -540000,
+        description: 'Quyết toán 3 buổi Vật lý 10 lớp #post-106 Tháng 10 (GS Nguyễn Mai Anh · 3 × 180.000đ)',
+        classPostId: 'post-106',
+        tutorId: 'mai-anh',
+        sessionCount: 3,
+        feePerSession: 180000,
+        status: 'completed',
+        createdAt: '2026-10-31T17:00:00+07:00',
       },
       {
         id: 'tx-l-10-ielts',
@@ -3428,6 +3522,16 @@ const wallets = {
       accountNumber: '1903456789',
       accountHolder: 'NGUYEN MAI ANH',
     },
+    extraTransactions: [
+      {
+        id: 'tx-seed-v2-mai-anh-withdraw-2026-11',
+        type: 'wallet_withdrawal',
+        amount: -162000,
+        description: 'Rút ví về Techcombank ••••6789 (NGUYEN MAI ANH)',
+        status: 'completed',
+        createdAt: '2026-11-16T10:00:00+07:00',
+      },
+    ],
   }),
   'user-tutor-suspended': {
     accountId: 'user-tutor-suspended',
@@ -3458,7 +3562,7 @@ const escrowTransactions = [
     id: 'escrow-001',
     classPostId: 'post-104',
     requestId: 'demo-02',
-    lessonIds: ['sched-post104-11', 'sched-post104-12'],
+    lessonIds: ['course-4w-ielts-active-s09', 'course-4w-ielts-active-s10'],
     proposalId: null,
     learnerId: 'demo-learner',
     tutorId: 'demo-tutor',
@@ -3763,6 +3867,20 @@ const twoWayReviews = [
     punctualityRating: 5,
     comment: 'Minh Anh rất chăm chỉ, đúng giờ và hoàn thành đầy đủ bài luyện tập.',
     createdAt: '2026-10-01T20:05:00+07:00',
+  },
+  {
+    id: 'tw-rev-002',
+    lessonId: 'history-2026-11-ielts-gb-07',
+    reviewerRole: 'learner',
+    reviewerId: 'demo-learner',
+    reviewerName: 'Nguyễn Minh Anh',
+    tutorId: 'quoc-bao',
+    learnerId: 'demo-learner',
+    classPostId: 'post-104',
+    courseId: 'course-4w-ielts-active',
+    rating: 5,
+    comment: 'Thầy Gia Bảo hướng dẫn cấu trúc Speaking Part 2 rất dễ hiểu và sửa phát âm chi tiết.',
+    createdAt: '2026-11-19T20:15:00+07:00',
   },
 ];
 
@@ -4316,20 +4434,20 @@ export const canonicalPublicContent = deepFreeze({
     {
       id: 'escrow',
       icon: 'secure_payment',
-      title: 'Chính sách Bảo hiểm Hoàn tiền 100% & Ký quỹ Escrow',
-      description: 'Bảo vệ toàn diện học phí của phụ huynh và học viên khỏi rủi ro.',
+      title: 'Chính sách Ký quỹ Escrow & Đối soát Học phí',
+      description: 'Bảo vệ học phí theo kết quả buổi học, quy tắc hủy lịch và đối soát khiếu nại.',
       items: [
         {
           q: 'Cơ chế Két Ký quỹ Escrow bảo vệ tiền của tôi như thế nào?',
-          a: 'Khi bạn thanh toán học phí cho buổi học, số tiền sẽ được chuyển vào Két Ký quỹ Escrow độc lập của TutorNearMe thay vì chuyển trực tiếp cho gia sư. Tiền được tạm giữ an toàn trong suốt thời gian buổi học diễn ra. Chỉ khi buổi học kết thúc tốt đẹp và không có khiếu nại, hệ thống mới giải ngân thù lao cho gia sư.',
+          a: 'Khi xác nhận lịch học, học phí được tạm giữ trong tài khoản ký quỹ Escrow thay vì chuyển trực tiếp cho gia sư. Tiền chỉ được giải ngân sau khi hai bên xác nhận hoàn tất buổi học hoặc theo kết quả đối soát khi phát sinh báo vắng, hủy lịch hay khiếu nại.',
         },
         {
-          q: 'Tôi có được hoàn tiền 100% nếu gia sư vắng mặt hoặc đi trễ không?',
-          a: 'CÓ! TutorNearMe cam kết bảo vệ quyền lợi người học 100%. Nếu gia sư vắng mặt (No-show), trễ hẹn từ 15 phút trở lên không báo trước, hoặc buổi đầu dạy không đúng năng lực cam kết, bạn chỉ cần bấm nút "Yêu cầu Hoàn tiền 100%" trong lịch học. Tiền cọc từ két Escrow sẽ lập tức được hoàn trả về số dư khả dụng trong ví của bạn.',
+          q: 'Khoản ký quỹ được xử lý thế nào nếu gia sư vắng mặt hoặc đi trễ?',
+          a: 'Nếu gia sư vắng mặt không báo trước hoặc đi trễ vượt ngưỡng quy định làm gián đoạn buổi học, bạn có thể gửi Báo vắng hoặc Khiếu nại kèm bằng chứng trên chi tiết buổi học. Sau khi đối soát xác nhận vi phạm thuộc phía gia sư, phần học phí ký quỹ tương ứng sẽ được hoàn về số dư khả dụng trong ví của bạn theo đúng tỷ lệ xử lý.',
         },
         {
-          q: 'Nếu tôi (học viên) muốn hủy hoặc dời lịch học thì quy định như thế nào?',
-          a: '• Hủy trước giờ học trên 24 tiếng: Hoàn 100% tiền cọc, gia sư mở lại lịch rảnh miễn phí.\n• Hủy từ 2 đến 24 tiếng: Hoàn 50% tiền cọc cho bạn, 50% còn lại được bồi thường vào ví gia sư vì đã giữ lịch cho bạn.\n• Hủy dưới 2 tiếng hoặc vắng mặt: Tiền cọc được giải ngân toàn bộ cho gia sư để bù đắp chi phí thời gian và di chuyển.',
+          q: 'Nếu học viên muốn hủy lịch học thì mức hoàn trả và bồi thường được tính ra sao?',
+          a: '• Hủy trước giờ học trên 24 tiếng: Hoàn toàn bộ phần ký quỹ của buổi học về ví học viên và mở lại khung giờ rảnh cho gia sư.\n• Hủy từ 2 đến 24 tiếng: Hoàn 50% học phí về ví học viên, 50% còn lại bồi thường cho gia sư giữ lịch.\n• Hủy dưới 2 tiếng hoặc vắng mặt: Học phí buổi học được chuyển bù cho gia sư để bù chi phí thời gian và di chuyển.',
         },
       ],
     },
@@ -4345,11 +4463,11 @@ export const canonicalPublicContent = deepFreeze({
         },
         {
           q: 'Tại sao không nên chuyển khoản hay giao dịch trực tiếp ngoài hệ thống?',
-          a: 'Giữ thỏa thuận và bằng chứng trong ứng dụng demo để đối chiếu khi có sự cố. Tiền ví, ký quỹ và quyết định hoàn tiền ở đây là mô phỏng; không có bảo hiểm hoặc bảo đảm pháp lý thật.',
+          a: 'Mọi thỏa thuận lịch học, trao đổi tin nhắn, học phí ký quỹ và hồ sơ buổi học cần được lưu trên nền tảng để làm căn cứ đối soát minh bạch khi phát sinh tranh chấp. Các giao dịch tự thỏa thuận bên ngoài hệ thống không có dữ liệu kiểm chứng để áp dụng cơ chế ký quỹ.',
         },
         {
           q: 'Tôi nên làm gì nếu phát hiện địa chỉ nhà hoặc yêu cầu có dấu hiệu lừa đảo/đa cấp?',
-          a: 'Bấm Báo cáo dấu hiệu bất thường và mô tả nội dung kèm bằng chứng để Admin xem xét trong bản demo. Không có cam kết thời gian xử lý tự động hoặc khóa tài khoản thật.',
+          a: 'Hãy sử dụng chức năng Báo cáo dấu hiệu bất thường trên tin lớp hoặc gửi Kháng cáo / Báo cáo sự cố kèm mô tả chi tiết và bằng chứng liên quan. Bộ phận vận hành sẽ tiếp nhận, đối soát và xử lý tài khoản vi phạm theo quy trình kiểm duyệt.',
         },
       ],
     },
@@ -4377,11 +4495,11 @@ export const canonicalPublicContent = deepFreeze({
       items: [
         {
           q: 'Làm thế nào để nạp tiền vào ví qua VietQR?',
-          a: 'Vào Ví của tôi, chọn Nạp tiền DEMO và số tiền. Số dư mô phỏng được cộng trực tiếp, không cần Admin duyệt. Chưa kết nối VietQR hay ngân hàng thật.',
+          a: 'Vào mục Ví của tôi, chọn Nạp tiền qua VietQR và nhập số tiền cần nạp để bổ sung vào số dư khả dụng cho việc ký quỹ giữ chỗ và thanh toán học phí theo từng buổi.',
         },
         {
           q: 'Tôi có phải chờ Admin duyệt rút tiền không?',
-          a: 'Không. Cả học viên và gia sư đều có thể tự rút từ số dư khả dụng trong ví DEMO mà không chờ Admin duyệt. Tiền đang ký quỹ không thể rút; Admin chỉ xử lý tranh chấp. Bản DEMO không chuyển khoản ngân hàng thật.',
+          a: 'Không. Cả học viên và gia sư đều có thể chủ động gửi lệnh rút tiền từ phần số dư khả dụng hợp lệ trong ví; phần tiền đang tạm giữ trong két ký quỹ Escrow sẽ không thể rút cho đến khi hoàn tất buổi học hoặc có kết quả đối soát tranh chấp.',
         },
       ],
     },
@@ -4967,12 +5085,7 @@ export const portraitTutorIds = deepFreeze(
     .map((profile) => profile.id)
 );
 
-const activeIeltsSlots = [
-  { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1110, end: 1200, timeRange: '18:30–20:00' },
-  { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1110, end: 1200, timeRange: '18:30–20:00' },
-  { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 1110, end: 1200, timeRange: '18:30–20:00' },
-];
-const activeIeltsLessons = generateFourWeekCourseLessons({
+const activeIeltsScheduleLessons = generateFourWeekCourseLessons({
   courseId: 'course-4w-ielts-active',
   title: 'Tiếng Anh IELTS 6.5+ · Khóa 4 tuần chuẩn',
   subject: 'Tiếng Anh',
@@ -4989,17 +5102,131 @@ const activeIeltsLessons = generateFourWeekCourseLessons({
   format: 'Online',
   area: 'Online · Google Meet',
   place: 'Online · Google Meet',
-}).map((l, idx) => ({ ...l, classPostId: 'post-104', requestId: 'demo-02', ...(idx >= 10 ? { escrowId: 'escrow-001' } : {}) }));
+});
 
-const upcomingToanSlots = [
-  { dayOfWeek: 1, dayLabel: 'Thứ 2', start: 450, end: 540, timeRange: '07:30–09:00' },
-  { dayOfWeek: 3, dayLabel: 'Thứ 4', start: 1080, end: 1170, timeRange: '18:00–19:30' },
+const activeIeltsRemainingMeta = [
+  {
+    status: 'ongoing',
+    title: 'IELTS Speaking Part 3: Thảo luận chủ đề Giáo dục & Đời sống',
+    topic: 'Speaking Part 3 Abstract Questions & Fluency',
+    progress: 'Đang luyện phản xạ câu hỏi trừu tượng Part 3 và mở rộng lập luận.',
+    notes: 'Tập trung nâng độ trôi chảy và sử dụng cụm từ liên kết tự nhiên.',
+    materials: [
+      {
+        id: 'mat-ielts-s08',
+        name: 'IELTS_Speaking_Part3_Guide.pdf',
+        type: 'application/pdf',
+        dataUrl: FALLBACK_PDF_DATA_URL,
+        description: 'Cấu trúc triển khai ý Part 3 đạt band 6.5+',
+      },
+    ],
+    homeworkList: [
+      {
+        id: 'hw-ielts-s08',
+        title: 'Luyện trả lời 4 câu hỏi Speaking Part 3',
+        description: 'Ghi âm phần trả lời 45–60 giây cho mỗi câu hỏi theo dàn ý đã học.',
+        startDate: '2026-11-21',
+        dueDate: '2026-11-24',
+        submissions: [],
+      },
+    ],
+  },
+  {
+    status: 'confirmed',
+    escrowId: 'escrow-001',
+    title: 'IELTS Writing Task 1: Phân tích biểu đồ kết hợp',
+    topic: 'Writing Task 1 Mixed Charts & Data Grouping',
+    progress: 'Chuẩn bị kỹ năng chọn lọc số liệu nổi bật khi kết hợp 2 biểu đồ.',
+    notes: 'Học phí buổi học đã được giữ an toàn trong ví ký quỹ.',
+    materials: [
+      {
+        id: 'mat-ielts-s09',
+        name: 'IELTS_Task1_MixedCharts.pdf',
+        type: 'application/pdf',
+        dataUrl: FALLBACK_PDF_DATA_URL,
+        description: 'Mẫu câu mô tả và so sánh hai biểu đồ',
+      },
+    ],
+    homeworkList: [
+      {
+        id: 'hw-ielts-s09',
+        title: 'Viết bài Writing Task 1 (150 từ)',
+        description: 'Hoàn thành bài mô tả biểu đồ cột kết hợp đường theo mẫu hướng dẫn.',
+        startDate: '2026-11-24',
+        dueDate: '2026-11-27',
+        submissions: [],
+      },
+    ],
+  },
+  {
+    status: 'confirmed',
+    escrowId: 'escrow-001',
+    title: 'IELTS Writing Task 2: Thảo luận hai chiều (Discussion Essay)',
+    topic: 'Writing Task 2 Balanced Arguments & Cohesion',
+    progress: 'Chuẩn bị khung bài luận 4 đoạn trình bày hai luồng quan điểm.',
+    notes: 'Học phí buổi học đã được giữ an toàn trong ví ký quỹ.',
+    materials: [
+      {
+        id: 'mat-ielts-s10',
+        name: 'IELTS_Task2_Discussion_Checklist.pdf',
+        type: 'application/pdf',
+        dataUrl: FALLBACK_PDF_DATA_URL,
+        description: 'Checklist kiểm tra ngữ pháp và liên kết đoạn Task 2',
+      },
+    ],
+    homeworkList: [
+      {
+        id: 'hw-ielts-s10',
+        title: 'Lập dàn ý & viết đoạn thân bài Task 2',
+        description: 'Viết phần mở bài và 2 đoạn thân bài chủ đề Công nghệ trong học tập.',
+        startDate: '2026-11-26',
+        dueDate: '2026-11-29',
+        submissions: [],
+      },
+    ],
+  },
+  {
+    status: 'upcoming',
+    title: 'IELTS Mock Test Speaking Part 1–3 tổng hợp',
+    topic: 'Full Speaking Mock Practice & Feedback',
+    materials: [],
+    homeworkList: [],
+  },
+  {
+    status: 'upcoming',
+    title: 'Tổng kết lộ trình IELTS 6.5+ & Đánh giá đầu ra',
+    topic: 'Final Writing Review & Progress Evaluation',
+    materials: [],
+    homeworkList: [],
+  },
 ];
+
+const activeIeltsLessons = [
+  ...ieltsNovCompletedLessons,
+  ...activeIeltsScheduleLessons.slice(7).map((lesson, idx) => ({
+    ...lesson,
+    classPostId: 'post-104',
+    requestId: 'demo-02',
+    ...activeIeltsRemainingMeta[idx],
+  })),
+];
+
+const upcomingToanSessionTopics = [
+  'Biểu thức đại số & Hằng đẳng thức nâng cao',
+  'Phân tích đa thức thành nhân tử chuyên sâu',
+  'Tứ giác & Hình thang cân trong hình học phẳng',
+  'Hình bình hành, hình chữ nhật & bài toán chứng minh',
+  'Phân thức đại số & Rút gọn biểu thức phức tạp',
+  'Phương trình bậc nhất một ẩn & Bài toán lập phương trình',
+  'Định lý Thales & Tam giác đồng dạng',
+  'Tổng ôn & Kiểm tra đánh giá cuối khóa Toán 8 nâng cao',
+];
+
 const upcomingToanLessons = generateFourWeekCourseLessons({
   courseId: 'course-4w-toan-upcoming',
-  title: 'Toán Lớp 8 · Khóa 4 tuần sắp khai giảng',
+  title: 'Toán Lớp 8 (Nâng cao) · Khóa 4 tuần sắp khai giảng',
   subject: 'Toán',
-  grade: 'Lớp 8',
+  grade: 'Lớp 8 (Nâng cao)',
   tutorId: 'quoc-bao',
   tutorName: 'Trần Gia Bảo',
   learnerId: 'demo-learner',
@@ -5012,12 +5239,37 @@ const upcomingToanLessons = generateFourWeekCourseLessons({
   format: 'Tại nhà',
   area: 'Bình Thạnh, TP.HCM',
   place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
-}).map((l) => ({ ...l, classPostId: 'post-101', requestId: 'demo-01' }));
+}).map((lesson, idx) => ({
+  ...lesson,
+  classPostId: 'post-107',
+  requestId: null,
+  grade: 'Lớp 8 (Nâng cao)',
+  level: 'Lớp 8 (Nâng cao)',
+  levels: ['Lớp 8 (Nâng cao)'],
+  title: upcomingToanSessionTopics[idx] || lesson.title,
+  topic: upcomingToanSessionTopics[idx] || lesson.topic,
+  status: idx < 2 ? 'confirmed' : 'upcoming',
+  ...(idx < 2
+    ? {
+        progress: 'Đã chốt lịch học và chuẩn bị sẵn đề cương ôn tập đầu khóa.',
+        notes: 'Học viên chuẩn bị vở ghi và sách bài tập Toán 8 nâng cao.',
+        materials: [
+          {
+            id: `mat-toan8-s0${idx + 1}`,
+            name: `DeCuong_Toan8_NangCao_Buoi${idx + 1}.pdf`,
+            type: 'application/pdf',
+            dataUrl: FALLBACK_PDF_DATA_URL,
+            description: `Đề cương lý thuyết và bài tập mẫu buổi ${idx + 1}`,
+          },
+        ],
+        homeworkList: [],
+      }
+    : {
+        materials: [],
+        homeworkList: [],
+      }),
+}));
 
-const doneEngSlots = [
-  { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1110, end: 1170, timeRange: '18:30–19:30' },
-  { dayOfWeek: 6, dayLabel: 'Thứ 7', start: 540, end: 600, timeRange: '09:00–10:00' },
-];
 const doneEngLessons = generateFourWeekCourseLessons({
   courseId: 'course-4w-eng-done',
   title: 'Tiếng Anh THCS · Ngữ Pháp & Giao Tiếp (Đã hoàn tất 4 tuần)',
@@ -5037,10 +5289,6 @@ const doneEngLessons = generateFourWeekCourseLessons({
   place: 'Online · Google Meet',
 });
 
-const doneLitSlots = [
-  { dayOfWeek: 2, dayLabel: 'Thứ 3', start: 1140, end: 1230, timeRange: '19:00–20:30' },
-  { dayOfWeek: 4, dayLabel: 'Thứ 5', start: 1140, end: 1230, timeRange: '19:00–20:30' },
-];
 const doneLitLessons = generateFourWeekCourseLessons({
   courseId: 'course-4w-lit-done',
   title: 'Ngữ Văn 9 · Luyện Viết Nghị Luận (Khóa 4 tuần)',
@@ -5059,6 +5307,26 @@ const doneLitLessons = generateFourWeekCourseLessons({
   area: 'Bình Thạnh, TP.HCM',
   place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
 }).map((l) => ({ ...l, classPostId: 'post-105', requestId: 'demo-03' }));
+
+const doneLy10Lessons = historicalLessons.filter((l) => l.classPostId === 'post-106');
+
+const toanLuyendeBaseLessons = lessonTemplates.map(({ day, weekOffset = 0, ...lesson }) => {
+  const baseDate = parseIsoDateAtNoon('2026-11-23');
+  baseDate.setDate(baseDate.getDate() + weekOffset * 7 + day);
+  const date = formatDateKey(baseDate);
+  const dayOfWeek = parseIsoDateAtNoon(date).getDay();
+  return {
+    ...lesson,
+    date,
+    dayOfWeek,
+    dayLabel: DAY_OF_WEEK_LABELS[dayOfWeek],
+    timeRange: formatMinuteRange(lesson.start, lesson.end),
+    startsAt: toIsoOffset(date, lesson.start),
+    endsAt: toIsoOffset(date, lesson.end),
+    weekNumber: weekOffset + 1,
+    courseStatus: 'active',
+  };
+});
 
 export const canonicalFourWeekCourses = deepFreeze([
   {
@@ -5096,11 +5364,11 @@ export const canonicalFourWeekCourses = deepFreeze([
   },
   {
     id: 'course-4w-toan-upcoming',
-    classPostId: 'post-101',
-    requestId: 'demo-01',
-    title: 'Toán Lớp 8 · Khóa 4 tuần sắp khai giảng',
+    classPostId: 'post-107',
+    requestId: null,
+    title: 'Toán Lớp 8 (Nâng cao) · Khóa 4 tuần sắp khai giảng',
     subject: 'Toán',
-    grade: 'Lớp 8',
+    grade: 'Lớp 8 (Nâng cao)',
     tutorId: 'quoc-bao',
     tutorAccountId: 'demo-tutor',
     tutorName: 'Trần Gia Bảo',
@@ -5190,6 +5458,72 @@ export const canonicalFourWeekCourses = deepFreeze([
     lifecyclePhase: 'completed',
     completionNote: 'Đã kết thúc khi học đủ 8/8 buổi',
     lessons: doneLitLessons,
+  },
+  {
+    id: 'course-4w-ly10-done',
+    classPostId: 'post-106',
+    requestId: null,
+    title: 'Vật lý 10 · Động học & Định luật Newton (Khóa 4 tuần)',
+    subject: 'Vật lý',
+    grade: 'Lớp 10',
+    tutorId: 'mai-anh',
+    tutorAccountId: 'user-tutor-active-2',
+    tutorName: 'Nguyễn Mai Anh',
+    learnerId: 'demo-learner',
+    learnerName: 'Nguyễn Minh Anh',
+    fee: 180000,
+    format: 'Online',
+    area: 'Online · Google Meet',
+    place: 'Online · Google Meet',
+    connectedAt: '2026-10-23',
+    connectedDayLabel: 'Thứ 6',
+    firstSessionDate: doneLy10Lessons[0].date,
+    firstSessionDayLabel: doneLy10Lessons[0].dayLabel,
+    lastSessionDate: doneLy10Lessons.at(-1).date,
+    lastSessionDayLabel: doneLy10Lessons.at(-1).dayLabel,
+    weeklySlots: doneLy10Slots,
+    sessionsPerWeek: 2,
+    durationWeeks: 4,
+    totalSessions: 8,
+    completedSessions: 8,
+    ongoingIndex: null,
+    courseStatus: 'completed',
+    lifecyclePhase: 'completed',
+    completionNote: 'Đã kết thúc khi học đủ 8/8 buổi',
+    lessons: doneLy10Lessons,
+  },
+  {
+    id: 'course-toan-luyende',
+    classPostId: 'post-108',
+    requestId: null,
+    title: 'Toán · Lớp 9 (Luyện đề trọng tâm) · Khóa 4 tuần',
+    subject: 'Toán',
+    grade: 'Lớp 9 (Luyện đề trọng tâm)',
+    tutorId: 'quoc-bao',
+    tutorAccountId: 'demo-tutor',
+    tutorName: 'Trần Gia Bảo',
+    learnerId: 'demo-learner',
+    learnerName: 'Nguyễn Minh Anh',
+    fee: 220000,
+    format: 'Tại nhà',
+    area: 'Bình Thạnh, TP.HCM',
+    place: '123 Điện Biên Phủ, P.15, Bình Thạnh',
+    connectedAt: '2026-11-22',
+    connectedDayLabel: 'Chủ nhật',
+    firstSessionDate: toanLuyendeBaseLessons[0].date,
+    firstSessionDayLabel: toanLuyendeBaseLessons[0].dayLabel,
+    lastSessionDate: toanLuyendeBaseLessons.at(-1).date,
+    lastSessionDayLabel: toanLuyendeBaseLessons.at(-1).dayLabel,
+    weeklySlots: toanLuyendeSlots,
+    sessionsPerWeek: 3,
+    durationWeeks: 4,
+    totalSessions: 12,
+    completedSessions: 0,
+    ongoingIndex: null,
+    courseStatus: 'active',
+    lifecyclePhase: 'upcoming',
+    completionNote: 'Lịch Thứ 2, Thứ 4, Thứ 6 (15:00–15:45) · 4 × 3 = 12 buổi',
+    lessons: toanLuyendeBaseLessons,
   },
 ]);
 

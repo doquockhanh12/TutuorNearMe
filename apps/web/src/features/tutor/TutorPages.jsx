@@ -1,4 +1,5 @@
 import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
+import { schedulingPending } from '../scheduling/schedulingStatus.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -493,12 +494,12 @@ function TutorVideosSection({ apiMode }) {
               <p className="tutor-stitch-card__desc">Video ngắn giới thiệu cách dạy và chuyên môn</p>
             </div>
           </div>
-          <span className="tutor-stitch-badge tutor-stitch-badge--neutral">Chế độ Demo</span>
+          <span className="tutor-stitch-badge tutor-stitch-badge--neutral">Chưa kích hoạt</span>
         </div>
         <div style={{ padding: '1.5rem', borderRadius: 'var(--radius-md)', background: 'var(--surface-container-low)', textAlign: 'center' }}>
           <TNMIcon name="video_call" size={56} animated motion="float" />
           <p style={{ margin: '0.75rem 0 0', fontSize: '0.85rem', color: 'var(--on-surface-variant)' }}>
-            Chế độ demo chưa hỗ trợ tải lên, chuyển mã MP4/WebM hoặc kiểm duyệt video.
+            Tính năng tải lên, chuyển mã MP4/WebM và kiểm duyệt video hiện khả dụng khi kết nối máy chủ.
           </p>
         </div>
       </Interactive3DCard>
@@ -675,7 +676,7 @@ export function TutorShell({ title, subtitle, children }) {
   const { requests } = useTutorWorkspace();
 
   return (
-    <div className="tutor-stitch">
+    <div className="tutor-stitch tutor-stitch--with-sidebar">
       {open && (
         <>
           <TutorSidebar
@@ -1010,7 +1011,7 @@ export function TutorProfile() {
               </div>
               {!publicReviews.length && (
                 <div className="tutor-profile-empty">
-                  <TNMIcon name="messages" size={68} animated motion="float" />
+                  <TNMIcon name="review_request" size={68} animated motion="float" />
                   <h3>Chưa có phản hồi công khai</h3>
                   <p>Đánh giá riêng tư, chưa duyệt hoặc thuộc gia sư khác không hiển thị ở đây.</p>
                 </div>
@@ -1524,12 +1525,25 @@ export function TutorRequests() {
 
 export function TutorRequestDetail() {
   const { id } = useParams();
-  const { requests, lessons = [], decide } = useTutorWorkspace();
+  const { requests, lessons = [], decide, consentRequest } = useTutorWorkspace();
   const [error, setError] = useState('');
   const [scheduling, setScheduling] = useState(null);
+  const [consentedLocal, setConsentedLocal] = useState(false);
+  const [consentNotice, setConsentNotice] = useState('');
+  const [awaitingFundingNotice, setAwaitingFundingNotice] = useState('');
+  const [consentBusy, setConsentBusy] = useState(false);
   const [restrictedFromAction, setRestrictedFromAction] = useState(false);
   const evaluation = useTutorEvaluationSummary(isApiMode(), lessons);
   const newClassRestricted = restrictedFromAction || evaluation?.newClassAllowed === false;
+
+  useEffect(() => {
+    setError('');
+    setScheduling(null);
+    setConsentedLocal(false);
+    setConsentNotice('');
+    setAwaitingFundingNotice('');
+    setConsentBusy(false);
+  }, [id]);
 
   const request = requests.find((item) => item.id === id);
 
@@ -1546,6 +1560,16 @@ export function TutorRequestDetail() {
     );
   }
 
+  const displayGoal = (request.note || request.notes || request.goal || '').trim();
+  const apiMode = isApiMode();
+  const isFunded = ['reserved', 'bound'].includes(request.funding?.fundingStatus);
+  const isConditionallyConsented =
+    consentedLocal || Boolean(request.tutorConsented || request.tutorConsentedAt || request.consentStatus === 'consented');
+  const isServerBound =
+    Boolean(scheduling) &&
+    !schedulingPending(scheduling) &&
+    scheduling?.status === 'completed' &&
+    scheduling?.winnerIds?.includes(scheduling?.requestId);
   const proposals = proposedLessons(request);
   const resolvedTotalSessions =
     request.totalSessions ||
@@ -1645,8 +1669,17 @@ export function TutorRequestDetail() {
                 </div>
               </div>
 
-              <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--surface-container-low)', marginBottom: '1.25rem', fontStyle: 'italic', color: 'var(--on-surface)' }}>
-                “{request.note}”
+              <div
+                style={{
+                  padding: '1rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--surface-container-low)',
+                  marginBottom: '1.25rem',
+                  fontStyle: displayGoal ? 'italic' : 'normal',
+                  color: displayGoal ? 'var(--on-surface)' : 'var(--on-surface-variant)',
+                }}
+              >
+                {displayGoal ? `“${displayGoal}”` : 'Người học chưa ghi mục tiêu học tập.'}
               </div>
 
               <div className="tutor-profile-form-columns" style={{ marginBottom: '1.5rem', fontSize: '0.88rem' }}>
@@ -1705,12 +1738,40 @@ export function TutorRequestDetail() {
           <div className="tutor-stitch-col-side">
             <div className="tutor-stitch-widget">
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: '0 0 0.5rem' }}>Phản hồi yêu cầu</h3>
-              {isApiMode() && <p>{['reserved', 'bound'].includes(request.funding?.fundingStatus) ? 'Người học đã giữ học phí.' : 'Người học chưa giữ học phí. Chưa thể nhận yêu cầu.'}{request.funding && ` ${request.funding.sessionCount} buổi · ${BigInt(request.funding.amountMinor).toLocaleString('vi-VN')} đ`}</p>}
+              {apiMode && (
+                <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--on-surface)', margin: '0 0 0.5rem' }}>
+                  {isFunded
+                    ? 'Người học đã giữ học phí.'
+                    : 'Chưa giữ học phí. Bước 1: Gia sư chấp thuận điều kiện · Bước 2: Học viên giữ học phí để hệ thống chốt lịch.'}
+                  {request.funding?.amountMinor != null &&
+                    ` ${request.funding.sessionCount ?? resolvedTotalSessions ?? '—'} buổi · ${BigInt(request.funding.amountMinor).toLocaleString('vi-VN')} đ`}
+                </p>
+              )}
               <p style={{ fontSize: '0.85rem', color: 'var(--on-surface-variant)', lineHeight: 1.5, margin: '0 0 1rem' }}>
-                {isApiMode() ? 'Chấp nhận sẽ đồng bộ lịch học khóa 4 tuần lên backend và tự động đóng khi học đủ số buổi; không tự tạo phần dư.' : 'Nhận yêu cầu sẽ đồng bộ các buổi dạy khóa 4 tuần vào thời khóa biểu trên thiết bị.'} Học phí cố định và lịch học gắn trực tiếp theo lớp.
+                {apiMode ? 'Chấp nhận sẽ đồng bộ lịch học khóa 4 tuần lên backend và tự động đóng khi học đủ số buổi; không tự tạo phần dư.' : 'Nhận yêu cầu sẽ đồng bộ các buổi dạy khóa 4 tuần vào thời khóa biểu trên thiết bị.'} Học phí cố định và lịch học gắn trực tiếp theo lớp.
               </p>
 
-              {scheduling && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
+              {scheduling?.batchId && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
+              {scheduling && !scheduling.batchId && scheduling.status === 'accepted' && (
+                <div className="tutor-stitch-badge tutor-stitch-badge--success flow-success" role="status" style={{ width: '100%', justifyContent: 'center', padding: '0.6rem 0.75rem', marginBottom: '0.75rem' }}>
+                  Máy chủ đã xác nhận nhận yêu cầu học.
+                </div>
+              )}
+              {scheduling && !scheduling.batchId && scheduling.status === 'awaiting_schedule' && (
+                <p role="status" style={{ fontSize: '0.85rem', color: 'var(--tertiary)', fontWeight: 600, marginBottom: '0.75rem' }}>
+                  Đã ghi nhận nhận yêu cầu; đang chờ học viên và hệ thống hoàn tất chốt lịch.
+                </p>
+              )}
+              {apiMode && !isFunded && awaitingFundingNotice && (
+                <p role="status" style={{ fontSize: '0.85rem', color: 'var(--warning, #b45309)', fontWeight: 600, marginBottom: '0.75rem' }}>
+                  {awaitingFundingNotice}
+                </p>
+              )}
+              {apiMode && !isFunded && !awaitingFundingNotice && (consentNotice || isConditionallyConsented) && (
+                <p role="status" style={{ fontSize: '0.85rem', color: 'var(--tertiary)', fontWeight: 600, marginBottom: '0.75rem' }}>
+                  {consentNotice || 'Đã ghi nhận chấp thuận điều kiện từ máy chủ; đang chờ học viên giữ học phí để chốt lịch.'}
+                </p>
+              )}
               {newClassRestricted && (
                 <div className="tutor-restriction-banner" role="alert" style={{ marginBottom: '0.75rem' }}>
                   <div>
@@ -1729,26 +1790,103 @@ export function TutorRequestDetail() {
 
               {request.status === 'pending' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  <button
-                    type="button"
-                    className="tutor-stitch-btn tutor-stitch-btn--primary"
-                    disabled={newClassRestricted || Boolean(scheduling) || isApiMode() && !['reserved', 'bound'].includes(request.funding?.fundingStatus)}
-                    onClick={async () => {
-                      const result = await decide(id, 'accepted');
-                      if (typeof result === 'string') {
-                        if (isTutorRestrictionError(result)) setRestrictedFromAction(true);
-                        setError(tutorRestrictionMessage(result));
-                      } else {
-                        setError('');
-                        setScheduling(result);
-                      }
-                    }}
-                  >
-                    Nhận yêu cầu
-                  </button>
+                  {apiMode && !isFunded ? (
+                    awaitingFundingNotice ? (
+                      <div
+                        className="tutor-stitch-badge tutor-stitch-badge--warning"
+                        role="status"
+                        style={{ width: '100%', justifyContent: 'center', padding: '0.55rem 0.75rem', textAlign: 'center' }}
+                      >
+                        Chờ học viên hoàn tất giữ học phí — chưa thể chốt lịch
+                      </div>
+                    ) : isConditionallyConsented ? (
+                      <div
+                        className="tutor-stitch-badge tutor-stitch-badge--info"
+                        role="status"
+                        style={{ width: '100%', justifyContent: 'center', padding: '0.55rem 0.75rem', textAlign: 'center' }}
+                      >
+                        Đã chấp thuận điều kiện · Chờ giữ học phí
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="tutor-stitch-btn tutor-stitch-btn--primary"
+                        disabled={newClassRestricted || consentBusy}
+                        onClick={async () => {
+                          setConsentBusy(true);
+                          const res = consentRequest
+                            ? await consentRequest(id)
+                            : { ok: false, error: 'Chưa kết nối thao tác chấp thuận điều kiện.' };
+                          setConsentBusy(false);
+                          if (res?.ok) {
+                            setError('');
+                            setAwaitingFundingNotice('');
+                            setConsentedLocal(true);
+                            setConsentNotice(
+                              res.message ||
+                                'Đã ghi nhận chấp thuận điều kiện; trạng thái tiếp theo tuân theo kết quả từ máy chủ.',
+                            );
+                            return;
+                          }
+                          setConsentedLocal(false);
+                          setConsentNotice('');
+                          if (res?.awaitingFunding) {
+                            setError('');
+                            setAwaitingFundingNotice('Chờ học viên hoàn tất giữ học phí — chưa thể chốt lịch');
+                            return;
+                          }
+                          setAwaitingFundingNotice('');
+                          if (isTutorRestrictionError(res?.error)) setRestrictedFromAction(true);
+                          setError(
+                            tutorRestrictionMessage(res?.error) ||
+                              'Chưa thể ghi nhận chấp thuận điều kiện từ máy chủ. Yêu cầu vẫn giữ nguyên trạng thái hiện tại.',
+                          );
+                        }}
+                      >
+                        {consentBusy ? 'Đang gửi…' : 'Chấp thuận điều kiện'}
+                      </button>
+                    )
+                  ) : isServerBound ? (
+                    <div
+                      className="tutor-stitch-badge tutor-stitch-badge--success flow-success"
+                      role="status"
+                      style={{ width: '100%', justifyContent: 'center', padding: '0.5rem' }}
+                    >
+                      Đã chốt
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="tutor-stitch-btn tutor-stitch-btn--primary"
+                      disabled={newClassRestricted || Boolean(scheduling)}
+                      onClick={async () => {
+                        const result = await decide(id, 'accepted');
+                        if (typeof result === 'string') {
+                          if (isTutorRestrictionError(result)) setRestrictedFromAction(true);
+                          const mapped =
+                            /PRE_MATCH_FUNDING_REQUIRED/i.test(result)
+                              ? 'Học viên chưa hoàn tất giữ học phí. Hệ thống chỉ chốt lịch sau khi học viên giữ học phí.'
+                              : /CONFLICT|409/i.test(result)
+                                ? 'Yêu cầu đang xung đột lịch hoặc trạng thái đã thay đổi trên máy chủ. Vui lòng tải lại trang.'
+                                : tutorRestrictionMessage(result);
+                          setError(mapped);
+                        } else {
+                          setError('');
+                          setScheduling(result || { status: 'accepted' });
+                        }
+                      }}
+                    >
+                      {apiMode
+                        ? scheduling
+                          ? 'Đang chốt lịch…'
+                          : 'Nhận yêu cầu'
+                        : 'Nhận yêu cầu'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="tutor-stitch-btn tutor-stitch-btn--secondary"
+                    disabled={Boolean(scheduling)}
                     onClick={async () => setError(tutorRestrictionMessage(await decide(id, 'rejected')))}
                   >
                     Từ chối
@@ -1766,12 +1904,12 @@ export function TutorRequestDetail() {
             </div>
 
             <div className="tutor-stitch-widget">
-              <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', fontWeight: 700 }}>Hỗ trợ xử lý sự cố</h4>
+              <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', fontWeight: 700 }}>Hỗ trợ &amp; Kháng cáo</h4>
               <p style={{ margin: '0 0 0.75rem', fontSize: '0.8rem', color: 'var(--on-surface-variant)' }}>
-                Nếu phụ huynh không phản hồi hoặc yêu cầu đổi lịch đột xuất:
+                Khiếu nại quyết định kiểm duyệt, hạn chế tài khoản hoặc đối soát giao dịch lớp học. Để báo vắng từng buổi, hãy thao tác trực tiếp trong Chi tiết lớp dạy.
               </p>
               <Link to="/appeals" className="tutor-stitch-btn tutor-stitch-btn--secondary" style={{ width: '100%' }}>
-                Gửi báo cáo / Kháng cáo
+                Hỗ trợ &amp; Kháng cáo →
               </Link>
             </div>
           </div>

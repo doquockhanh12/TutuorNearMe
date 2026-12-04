@@ -325,13 +325,11 @@ export function PublicFooter({ onReplayIntro } = {}) {
           </p>
           <div className="public-footer__contact-info">
             <p>
-              <strong>Trụ sở:</strong> Tòa nhà Innovation, Khu Công nghệ cao, TP. Thủ Đức, TP. Hồ Chí Minh
+              <strong>Hỗ trợ trực tuyến:</strong> Hỗ trợ trực tuyến qua Trung tâm Trợ giúp TutorNearMe
             </p>
             <p>
-              <strong>Hotline:</strong> <a href="tel:19006868">1900 6868</a> (08:00 – 21:30 hàng ngày)
-            </p>
-            <p>
-              <strong>Email hỗ trợ:</strong> <a href="mailto:support@tutornearme.vn">support@tutornearme.vn</a>
+              <Link to="/help">Trung tâm Trợ giúp</Link> · <Link to="/appeals">Hỗ trợ &amp; Kháng cáo</Link> ·{' '}
+              <Link to="/policies">Điều khoản &amp; Chính sách</Link>
             </p>
           </div>
           <div className="public-footer__socials">

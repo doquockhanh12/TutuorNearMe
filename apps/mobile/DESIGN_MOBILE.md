@@ -1,49 +1,83 @@
-# TutorNearMe Mobile — Design Authority & Unslop Contract
+# TutorNearMe Mobile — Coral Bloom Design System & Architecture (`apps/mobile`)
 
-## 1. Unslop 5-Line Direction ("Paper, Graphite & Botanical Ink")
+Clean-slate rebuild of **all 35 mobile screens** in React Native (`apps/mobile/src/`), visually unified 1:1 with the upgraded Website (`apps/web`) **Coral Bloom vNext (Light)** and **Warm Obsidian (Dark)** palette, Single Source of Truth domain/scheduling logic (`webSsotBridge.js`), **130 Coral Bloom 3D illustrations**, and **12 Lucian UX/UI** elements.
 
-- **Product:** Ứng dụng di động TutorNearMe kết nối người học/phụ huynh và gia sư qua khóa học 4 tuần với lịch dạy, bài tập, ký quỹ minh bạch và định danh eKYC ngay trên điện thoại.
-- **Character:** `calm, exact, tactile`
-- **World:** Sổ tay học thuật & mực giấy hiện đại ("Paper, Graphite & Botanical Ink") — bề mặt giấy ấm dịu tĩnh lặng (`#F6F5F0` Light / `#111312` Dark) để đọc lịch học, bài tập, sổ cái và số tiền lâu không mỏi mắt; điểm nhấn duy nhất bằng **Mực Xanh Ngọc Sâu (Botanical Teal `#0F6E56` Light / `#34B391` Dark)** sinh từ Astryx OKLCH.
-- **Moments:**
-  1. Khối Thời khóa biểu 7 ngày (`WeeklyTimelineNative`, 05:00 lead-in + 06:00–24:00) & Biểu đồ cột tài chính/thu nhập ròng 90% có lưới trục Y căn khít và `tabular-nums`.
-  2. Thẻ Vật thể Thực (Thẻ định danh eKYC CCCD + Chip NFC 5 bước & Thẻ Ví / Tài khoản nhận thu nhập).
-- **Signature:** **Đường chỉ lề sổ tay 3dp (`Notebook Margin Rule`)** chạy dọc mép trái của buổi học đang mở, bước eKYC đang thực hiện và khung lịch đang chọn.
+---
 
-## 2. Astryx OKLCH Semantic Tokens (Light & Dark Mode)
+## 1. Unified Website ↔ Mobile Palette Parity (`tokens.js`)
 
-| Role | Light Mode (Warm Paper) | Dark Mode (Night Ink) | Usage |
-|---|---|---|---|
-| `bg.canvas` | `#F6F5F0` | `#111312` | Toàn trang |
-| `bg.surface` | `#FFFFFF` | `#191C1A` | Thẻ, thanh điều hướng, bottom sheet |
-| `bg.raised` | `#ECEAE3` | `#232725` | Input, tab nền, chip chưa chọn |
-| `border.hairline` | `rgba(22, 27, 24, 0.09)` | `rgba(238, 242, 239, 0.10)` | Viền mỏng 1dp |
-| `text.primary` | `#161B18` | `#EEF2EF` | Tiêu đề, số liệu chính |
-| `text.secondary` | `#4E5852` | `#A7B0AA` | Mô tả phụ, nhãn trường nhập |
-| `text.muted` | `#6B756F` | `#808A84` | Meta, ngày giờ, chú thích (`>= 4.5:1`) |
-| `accent.primary` | `#0F6E56` | `#34B391` | CTA chính, tab đang chọn, cột hiện tại |
-| `accent.ink` | `#075844` | `#54BF9F` | Chữ/link nhấn trên nền sáng/tối |
-| `accent.subtle` | `#E6F4EF` | `#15332B` | Vùng chọn nhẹ, badge đang hoạt động |
-| `status.positive` | `#16794B` (bg `#E8F7EE`) | `#4CC38A` (bg `#142E22`) | Hoàn tất, đã giải ngân, đạt |
-| `status.warning` | `#9A6108` (bg `#FDF4E3`) | `#E8B349` (bg `#302614`) | Chờ phản hồi, kiểm duyệt |
-| `status.danger` | `#C2352B` (bg `#FDECEB`) | `#F06A60` (bg `#351918`) | SOS, hủy buổi phạt, lỗi |
-| `status.escrow` | `#3B5998` (bg `#EDF2FA`) | `#7FA3E8` (bg `#1B263B`) | Khoản tiền ký quỹ Escrow |
+Automated parity test: [`coralThemeParity.test.mjs`](tests/coralThemeParity.test.mjs) (100% hex match against `apps/web/src/styles/tokens.css`).
 
-## 3. Seven Cross-Platform Lock-In Rules (Android ↔ iOS)
+| Token Role | Coral Bloom Light (`LIGHT_COLORS`) | Warm Obsidian Dark (`DARK_COLORS`) |
+|---|---|---|
+| Canvas | `#FAF8F6` | `#0D131F` |
+| Surface | `#FFFFFF` | `#151D2E` |
+| Surface Subtle | `#FAF6F3` | `#111827` |
+| Surface Raised | `#F1F5F9` | `#1B253B` |
+| Border / Strong | `#E8E4DC` / `#CBD5E1` | `#263248` / `#334155` |
+| Coral Border | `#F2DCD6` | `rgba(242, 100, 87, 0.34)` |
+| Ink Primary / Secondary | `#18213B` / `#4B5874` | `#F8FAFC` / `#CBD5E1` |
+| Brand Coral / Hover | `#D83D2E` / `#B82F22` | `#F26457` / `#FF7A6E` |
+| Brand Coral Soft / Tint | `#F26457` / `#FFF0ED` | `#F26457` / `rgba(242, 100, 87, 0.16)` |
+| Brand Text | `#B82F22` | `#FF8A7A` |
+| Semantic Lime | `#58CC02` (`#EEFCE3` bg, `#2E7000` ink) | `#7EE33B` (`rgba(88, 204, 2, 0.14)` bg) |
+| Semantic Sky | `#1CB0F6` (`#E6F7FF` bg, `#07699A` ink) | `#38BDF8` (`rgba(56, 189, 248, 0.15)` bg) |
+| Semantic Purple | `#962FBF` (`#F8EBFC` bg, `#6D1B8F` ink) | `#D8B4FE` (`rgba(168, 85, 247, 0.18)` bg) |
+| Semantic Sun | `#FEDA75` (`#FFF9E2` bg, `#7A5800` ink) | `#FCD34D` (`rgba(254, 218, 117, 0.14)` bg) |
+| Semantic Danger | `#DC2626` (`#FEF2F2` bg, `#93000A` ink) | `#EF4444` (`rgba(239, 68, 68, 0.16)` bg) |
+| Chart Tiers (Low / Med / High) | `#1CB0F6` / `#FEDA75` / `#D83D2E` | Dark sky / sun / coral tiers |
 
-1. **Safe Area Insets:** Chỉ dùng `<SafeAreaView>` / `useSafeAreaInsets()`, không hardcode padding status bar/home bar.
-2. **Shadows:** Luôn gọi `platformShadow(level)` (`Platform.select` cho `shadow*` iOS vs `elevation` Android) kèm `borderWidth: 1` hairline.
-3. **Keyboard / IME:** Bọc mọi màn có form trong `<KeyboardAwareContainer>` (`Platform.OS === 'ios' ? 'padding' : 'height'` + `keyboardShouldPersistTaps="handled"`).
-4. **Fluid Sizing & Font Scale 1.3×:** 100% Flexbox (`flex: 1`, `minWidth: 0`), `minHeight: 48` trên nút/hàng bấm, cấm `width` cố định vượt `320dp`, luôn bật `tabular-nums` cho số tiền/giờ.
-5. **Pressable Feedback & Back Gestures:** Chỉ dùng `<Pressable>` (`android_ripple` + `pressed` opacity), `hitSlop={10}` trên icon nhỏ, giữ nguyên Predictive Back Android / Edge-swipe iOS.
-6. **Runtime & Native Guard:** Tương thích 100% với cả Dev Client (`com.tutornearme.verify`) lẫn Expo Go; lazy-load `supabaseClient` / Regula SDK khi mở `NativeEkycScreen`.
-7. **Zero-Slop Typography & Iconography:** Chỉ dùng weights `400 / 500 / 600`, sentence case 100%, không dấu `!`, không emoji, tối đa 1 icon/thẻ KPI theo đúng `ICON_ROLE_MATRIX.md`.
+---
 
-## 4. Per-Screen 100-Point Audit Rubric
+## 2. Coral Bloom 3D Assets & Lucian UX/UI MIT Components
 
-- **Unslop Craft (9 Passes):** 25 pts
-- **Native Ergonomics (Impeccable + UI-UX Pro Max):** 20 pts
-- **Functional Parity & Protected UX:** 20 pts
-- **SSOT Data & Arithmetic Integrity (Gates 8–10):** 20 pts
-- **Flow Closure, Icon-Role & Geometry (Gates 1–7):** 15 pts
-- **Verdict:** `APPROVE >= 85 & 0 Blocker` | `CONDITIONAL FIX 75–84 & 0 Blocker` | `REJECT < 75 or >= 1 Blocker`
+### 2.1 Coral Bloom 3D Illustrations
+- **130 static PNG assets** indexed via [`coralBloomAssets.js`](src/assets/coralBloomAssets.js) under `apps/mobile/assets/coral-bloom/`.
+- Subject icons (`Toán`, `Tiếng Anh`, `Vật lý`, `Hóa học`, `Ngữ văn`, `Piano`, ...), 3D rank medallions (`rank_elite`, `rank_inspiring`, `rank_tutor_of_the_year`), wallet/escrow icons (`earnings_wallet`, `escrow_held`), charity fund toy gift box (`toy_gift_box`), and verified badges (`id_verified` strictly gated to server-confirmed eKYC).
+
+### 2.2 Lucian UX/UI Elements Attribution (MIT License · `https://lucianlabs.dev/uxui-prompt/`)
+| Component (`src/components/lucian/`) | Prompt ID | Purpose in TutorNearMe Mobile |
+|---|---|---|
+| `LucianBottomTabBar.js` | `#057` | Raised center active Coral tab bar (`LEARNER_ROOT_TABS`, `TUTOR_ROOT_TABS`) |
+| `LucianAvatarMenu.js` | `#165` | Avatar dropdown menu with role links, theme anchor, & logout footer |
+| `LucianCategoryBar.js` | `#242` | Horizontal filter pills (`>=48dp`) with 3D icons & tab counts |
+| `LucianQuickActionGrid.js` | `#042` | Quick navigation shortcut grid on Landing & Dashboards |
+| `LucianBarChart.js` | `#248` | Interactive 6-month vertical bar chart with 3-tier colors & touch details |
+| `LucianBottomSheet.js` | `#089` | Native bottom sheets for Booking, Applying, Deposits, Payouts & Confirmations |
+| `LucianSkeleton.js` | `#097` | Non-blocking skeleton loaders |
+| `LucianEmptySearch.js` | `#109` | Empty filter recovery state with 1-tap reset chips |
+| `LucianToastAndAlert.js` | `#112` | Inline status alerts & dismissible banners (never pre-rendered on mount) |
+| `LucianNotificationBell.js` | `#174` | Unread badge counter in header chrome |
+| `LucianStepProgress.js` | `#201` | Multi-step eKYC & workflow indicator |
+| `LucianSegmentedControl.js` | `#198` | Compact Light/Dark segmented switcher |
+
+---
+
+## 3. Clean-Architecture SSOT & Hygiene Guarantees
+- **Zero Duplicate Domain Math:** [`webSsotBridge.js`](src/shared/webSsotBridge.js) imports canonical seeds, schedule selectors (`weekDates`, `localDateKey`, `selectPublicTutorSchedule`), ledger arithmetic, Primary Curriculum Guard, School Conflict, Rewards V2.0 (`computeRewardPoolSummary`), and Appeals directly from `apps/web/src/`.
+- **Gate 5 Role Isolation & Chrome:** Root `CoralHeader` embeds ZERO Demo Account Switchers; Admin sub-routes are completely excluded from Mobile; suspended accounts (`Phạm Quốc Huy` / `user.appealOnly`) isolate cleanly onto `M31 UserAppealsScreen` with no bottom tabs.
+- **Gate 12 Clean Copy:** Verified via [`uiHygiene.test.mjs`](tests/uiHygiene.test.mjs) — 0 spec IDs (`API x.y`), 0 internal audit codes (`LC-AUD-*`), 0 raw `bps` / `CSPRNG` / `NestJS` leaks, 0 legacy teal hex residue.
+
+---
+
+## 4. Real-Device 12-Gate Audit Scores (OPPO CPH2625 · `4T7LPZSCHMT4P7PJ`)
+
+All **35/35 screens** were rendered via Metro Dev Client (`com.tutornearme.verify`, port `8082`) on OPPO CPH2625, captured via real ADB screenshots, visually verified, and signed off by dedicated Android Screen Auditor subagents (**0 Blockers**):
+
+| Wave | Scope | Screens | Score Range | Verdict |
+|---|---|---|---|---|
+| **Wave 1** | Public, Auth & Legal (`M01–M06`, `M29–M30`) | 8 | `94–98 / 100` | **8/8 APPROVE** |
+| **Wave 2** | Learner Core & Booking (`M07–M11`, `M13`) | 6 | `95–97 / 100` | **6/6 APPROVE** |
+| **Wave 3** | Learner Classes, Week Schedule & Wallet (`M12`, `M14–M17`) | 5 | `96–99 / 100` | **5/5 APPROVE** |
+| **Wave 4** | Tutor Dashboard, Marketplace, Offerings & Classes (`M18–M23`) | 6 | `93–96 / 100` | **6/6 APPROVE** |
+| **Wave 5** | Class Detail, Read-Only Timetable, Wallet, Rewards, Profile, Appeals, Help, eKYC, Check-in & SOS (`M24–M28`, `M31–M35`) | 10 | `87–95 / 100` | **10/10 APPROVE** |
+| **Total** | **Full Mobile Application** | **35 / 35** | **`87–99 / 100`** | **35/35 APPROVE · 0 Blockers** |
+
+---
+
+## 5. Automated Verification & Cross-Role E2E Summary
+
+- `npm --prefix apps/mobile test`: **68/68 PASS** (`coralThemeParity`, `uiHygiene`, `latestSpecCompliance`, `walletArithmetic`, `storageMigration`, `ssotBridge`, `kyc`, `regula`, `apiClient`, `authRedirect`).
+- `npx expo export --platform android` (`apps/mobile`): **PASS** (`923 modules`, `173 assets`, `0 errors`).
+- `npm --prefix apps/web test`: **461/461 PASS** (`0` failures).
+- **OPPO CPH2625 Cross-Role E2E:** Learner `Nguyễn Minh Anh` posted `Hóa học Lớp 9` (`M11`) → Tutor `Trần Gia Bảo` applied (`M19`) → Learner selected Tutor (`M13` → `Chờ ký quỹ` / `Đã chọn`) → single-week `M15` schedule confirmed zero multi-month overlap (`E2E_learner_schedule_after_match.png`) → accessibility check at `font_scale 1.3` captured cleanly and restored to `1.0` (`E2E_font13_dashboard_dark.png`).

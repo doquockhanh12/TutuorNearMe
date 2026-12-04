@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   HelpCircle,
   Shield,
@@ -8,9 +8,6 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import Brand from '../../components/Brand.jsx';
-import Button from '../../components/Button.jsx';
-import useDemoDomain from '../domain/DemoDomainContext.jsx';
-import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { canonicalPublicContent } from '../../data/canonicalDemoData.js';
 import { ParallaxHero, ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
@@ -18,21 +15,6 @@ import { ThemeHeaderToggle } from '../theme/ThemeContext.jsx';
 import './help.css';
 
 export default function HelpCenterPage() {
-  const navigate = useNavigate();
-  const { user } = useDemoAuth();
-  const { openSupportConversation } = useDemoDomain();
-  const [feedback, setFeedback] = useState('');
-
-  function support() {
-    if (!user) {
-      navigate('/login?redirect=/help');
-      return;
-    }
-    const result = openSupportConversation();
-    if (result.error) setFeedback(result.error);
-    else navigate(`/messages?thread=${encodeURIComponent(result.threadId)}`);
-  }
-
   const [search, setSearch] = useState('');
   const [openItems, setOpenItems] = useState({ 'escrow-0': true, 'anti-scam-0': true });
 
@@ -103,8 +85,13 @@ export default function HelpCenterPage() {
                 <TNMIcon name="secure_payment" size={76} animated />
               </div>
               <div>
-                <h3>Hoàn tiền 100% vì Sự cố</h3>
-                <p>Két Escrow tạm giữ tiền cho đến khi buổi học hoàn tất tốt đẹp.</p>
+                <h3>Bảo vệ học phí qua Ký quỹ Escrow</h3>
+                <p>
+                  Học phí được ký quỹ theo lớp và hoàn hoặc khấu trừ theo kết quả buổi học, quy định xử phạt và đối soát cuối lớp.{' '}
+                  <Link to="/policies" style={{ color: '#c93628', fontWeight: 700, textDecoration: 'underline' }}>
+                    Xem chính sách
+                  </Link>
+                </p>
               </div>
             </div>
           </StaggerItem>
@@ -184,12 +171,9 @@ export default function HelpCenterPage() {
             </div>
             <h3>Vẫn chưa tìm thấy câu trả lời?</h3>
             <p>
-              Mở hội thoại trao đổi trực tiếp với đội ngũ hỗ trợ của TutorNearMe.
+              Xem chính sách áp dụng hoặc gửi khiếu nại để bộ phận quản trị xem xét.
             </p>
             <div className="help-contact-card__actions">
-              <Button variant="primary" onClick={support}>
-                Chat với đội ngũ hỗ trợ
-              </Button>
               <Link to="/policies" className="button button--secondary">
                 Điều khoản, Chính sách &amp; Bản cam kết
               </Link>
@@ -197,7 +181,6 @@ export default function HelpCenterPage() {
                 Gửi Đơn Khiếu nại / Kháng cáo
               </Link>
             </div>
-            {feedback && <p role="alert" className="help-feedback-alert">{feedback}</p>}
           </div>
         </ScrollReveal>
       </main>

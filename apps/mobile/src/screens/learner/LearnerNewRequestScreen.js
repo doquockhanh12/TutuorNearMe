@@ -1,225 +1,284 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralInput } from '../../components/coral/CoralControls';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { CoralWeeklyTimeline } from '../../components/coral/CoralWeeklyTimeline';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  FilterChip,
-  ScreenShell,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+  canonicalTutorOfferings,
+  detectSameSubjectOrUidConflict,
+  detectSchoolConflict,
+  evaluatePrimaryCurriculumGuard,
+  localDateKey,
+  normalizeSessionMinutes,
+  selectPublicTutorSchedule,
+  timeLabel,
+  weekDates,
+} from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
 import { formatVnd, useMobileDomain } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-export default function LearnerNewRequestScreen({
-  routeParams,
-  navigate,
-  goBack,
-}) {
+const GRADE_CHIPS = ['Lớp 3', 'Lớp 6', 'Lớp 9', 'Lớp 12', 'Kỹ năng / Năng khiếu'];
+
+/**
+ * M10 — Learner New Direct Request Screen (CoralWeeklyTimeline Slot Picker + Primary Guard).
+ * Gate 12: Alerts appear ONLY when user submits invalid data / triggers primary curriculum restriction.
+ */
+export default function LearnerNewRequestScreen({ routeParams = {}, navigate, goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const { tutorOfferings = [], createRequest } = useMobileDomain();
+  const domain = useMobileDomain();
+  const { profiles = [], tutorOfferings = [], lessons = [], users = [], createRequest } = domain;
 
-  const offering = useMemo(() => {
-    if (routeParams?.offeringId) {
-      return tutorOfferings.find((o) => o.id === routeParams.offeringId) || tutorOfferings[0];
-    }
-    return tutorOfferings.find((o) => o.tutorId === routeParams?.tutorId) || tutorOfferings[0];
-  }, [routeParams, tutorOfferings]);
+  const tutor = useMemo(
+    () => (profiles || []).find((p) => p.id === routeParams?.tutorId) || profiles?.[0] || null,
+    [profiles, routeParams?.tutorId],
+  );
+  const offering = useMemo(
+    () =>
+      [...(canonicalTutorOfferings || []), ...(tutorOfferings || [])].find(
+        (o) => o.id === routeParams?.offeringId,
+      ) || null,
+    [tutorOfferings, routeParams?.offeringId],
+  );
 
-  const weeklySlots = offering?.weeklySlots || [];
-  const [bookingMode, setBookingMode] = useState('official'); // 'official' | 'trial'
-  const [selectedSlotIdx, setSelectedSlotIdx] = useState(0);
-  const [address, setAddress] = useState(user?.address || 'Quận 3, TP.HCM');
+  const [subject, setSubject] = useState(offering?.subject || tutor?.subjects?.[0] || 'Toán');
+  const [grade, setGrade] = useState(offering?.level || 'Lớp 9');
+  const [format, setFormat] = useState(offering?.format || 'Tại nhà');
+  const [area, setArea] = useState(user?.address || tutor?.location || 'Quận 10, TP.HCM');
   const [note, setNote] = useState('');
-  const [error, setError] = useState('');
-  const [done, setDone] = useState(false);
+  const [selectedSlots, setSelectedSlots] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  if (!offering) {
-    return (
-      <ScreenShell header={<TopAppBar title="Đăng ký học" onBack={goBack} />}>
-        <SurfaceCard>
-          <Text style={[typography.body, { color: colors.inkSecondary }]}>
-            Không tìm thấy thông tin lớp gia sư.
-          </Text>
-          <AppButton label="Quay lại" onPress={goBack} />
-        </SurfaceCard>
-      </ScreenShell>
-    );
-  }
+  const sessionMinutes = normalizeSessionMinutes(offering?.sessionMinutes || 90);
+  const fee = Number(offering?.price ?? offering?.feePerSessionMinor ?? tutor?.price ?? 180000);
 
-  const fixedFee = Number(offering.feePerSessionMinor ?? offering.price ?? 200000);
-  const sessionMinutes = bookingMode === 'trial' ? 45 : offering.sessionMinutes || 90;
-  const sessionsCount = bookingMode === 'trial' ? 1 : offering.totalSessions || Math.max(1, weeklySlots.length) * 4;
-  const chosenSlot = weeklySlots[selectedSlotIdx] || {
-    dayLabel: 'Thứ 3',
-    start: 1080,
-    end: 1080 + sessionMinutes,
-    timeRange: '18:00–19:30',
-  };
+  const weekKeyList = useMemo(() => weekDates(0).map(localDateKey), []);
+  const weekKeySet = useMemo(() => new Set(weekKeyList), [weekKeyList]);
+  const tutorBusyBlocks = useMemo(() => {
+    if (!tutor?.id) return [];
+    return (lessons || [])
+      .filter((l) => l.tutorId === tutor.id && weekKeySet.has(String(l.date || '').slice(0, 10)))
+      .map((l) => {
+        const dKey = String(l.date || '').slice(0, 10);
+        const dow = new Date(`${dKey}T12:00:00`).getDay();
+        return {
+          ...l,
+          weekday: dow === 0 ? 7 : dow,
+          kind: 'busy',
+        };
+      });
+  }, [lessons, tutor?.id, weekKeySet]);
 
   const handleSubmit = () => {
-    setError('');
-    if (!address.trim()) {
-      setError('Vui lòng nhập địa điểm học hoặc ghi Online.');
+    setErrorMsg('');
+    if (!subject.trim()) {
+      setErrorMsg('Vui lòng nhập môn học cần tìm gia sư.');
       return;
     }
-    const res = createRequest({
-      tutorId: offering.tutorId,
-      offeringId: offering.id,
-      subject: offering.subject,
-      grade: offering.level,
-      bookingMode,
-      sessionMinutes,
-      fee: fixedFee,
-      totalSessions: sessionsCount,
-      format: offering.format,
-      place: address.trim(),
-      note: note.trim() || `Đăng ký gói ${offering.title}`,
-      proposal: {
-        day: chosenSlot.dayLabel || 'Thứ 3',
-        start: chosenSlot.start || 1080,
-        durationMinutes: sessionMinutes,
-      },
-      weeklySlots: bookingMode === 'trial' ? [chosenSlot] : weeklySlots,
+    const tutorAcc = (users || []).find((u) => u.id === tutor?.accountId || u.tutorProfileId === tutor?.id);
+    const occProfile = tutor?.occupationProfile || tutorAcc?.occupationProfile || null;
+    const tutorSchoolIds = occProfile?.schoolIds?.length
+      ? occProfile.schoolIds
+      : occProfile?.schoolId
+        ? [occProfile.schoolId]
+        : [];
+    if (
+      detectSchoolConflict({
+        tutorSchoolIds,
+        studentSchoolId: user?.studentProfile?.schoolId || null,
+      }).conflict
+    ) {
+      setErrorMsg('Gia sư đang công tác tại cùng trường với học viên, hệ thống không hỗ trợ ghép lớp này.');
+      return;
+    }
+    if (
+      detectSameSubjectOrUidConflict({
+        learnerAuthUid: user?.id,
+        tutorAuthUid: tutorAcc?.id || tutor?.accountId,
+        learnerEkycSubjectHash: user?.ekycSubjectHash,
+        tutorEkycSubjectHash: tutorAcc?.ekycSubjectHash,
+      }).conflict
+    ) {
+      setErrorMsg('Không thể tự gửi yêu cầu học tới tài khoản hoặc định danh của chính bạn.');
+      return;
+    }
+    const guard = evaluatePrimaryCurriculumGuard({
+      subjectName: subject.trim(),
+      grades: [grade],
+    });
+    if (guard.blocked) {
+      setErrorMsg(
+        'Hệ thống không hỗ trợ mở lớp dạy thêm các môn văn hóa chương trình phổ thông cho bậc Tiểu học (Lớp 1–5). Vui lòng chọn môn Năng khiếu/Kỹ năng hoặc cấp THCS/THPT.',
+      );
+      return;
+    }
+    let proposalSlot = null;
+    if (selectedSlots[0]) {
+      const targetDow = selectedSlots[0].weekday === 7 ? 0 : selectedSlots[0].weekday || 1;
+      const targetDate = weekKeyList.find((d) => new Date(`${d}T12:00:00`).getDay() === targetDow) || weekKeyList[0];
+      proposalSlot = { date: targetDate, start: selectedSlots[0].start, end: selectedSlots[0].end };
+    } else if (tutor) {
+      const sched = selectPublicTutorSchedule(domain, tutor, weekDates(0));
+      const freeRange = (sched?.ranges || [])[0];
+      if (freeRange) {
+        const dur = sched.sessionMinutes || sessionMinutes;
+        proposalSlot = { date: freeRange.date, start: freeRange.start, end: Math.min(freeRange.end, freeRange.start + dur) };
+      }
+    }
+    if (!proposalSlot) {
+      setErrorMsg('Vui lòng chạm chọn một khung giờ còn trống trên lịch bên dưới.');
+      return;
+    }
+
+    const res = createRequest?.({
+      tutorId: tutor?.id,
+      tutorName: tutor?.name,
+      subject: subject.trim(),
+      subjects: [subject.trim()],
+      levels: [grade],
+      formats: [format],
+      areas: [area.trim() || 'TP.HCM'],
+      goal: note.trim() || `Học kèm 1-1 môn ${subject.trim()} (${grade})`,
+      sessionFee: fee,
+      feePerSessionMinor: String(fee),
+      durationMinutes: sessionMinutes,
+      proposals: [proposalSlot],
     });
     if (res?.error) {
-      setError(res.error);
+      setErrorMsg(res.error);
       return;
     }
-    setDone(true);
+    navigate?.('LearnerRequests', { tab: 'direct' });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       keyboardAware
-      header={
-        <TopAppBar
-          title="Đăng ký học gia sư"
-          subtitle={`${offering.name} · ${offering.subject}`}
-          onBack={goBack}
-        />
-      }
+      header={<CoralHeader title="Đặt lịch học trực tiếp" subtitle={tutor?.name || 'Gia sư'} onBack={goBack} showThemeToggle />}
+      footer={<CoralButton label={`Gửi yêu cầu · ${formatVnd(fee)}/buổi`} icon="check-circle" onPress={handleSubmit} />}
     >
-      {/* Locked Creator Price & Schedule Guarantee */}
-      <SurfaceCard accentRule>
-        <BadgePill label="Học phí cố định theo lớp gia sư tạo" icon="lock" tone="accent" />
-        <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-          {offering.title}
-        </Text>
-        <View style={styles.summaryRow}>
-          <Text style={[typography.caption, { color: colors.inkSecondary }]}>Đơn giá cố định:</Text>
-          <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-            {formatVnd(fixedFee)} / buổi
-          </Text>
-        </View>
-        <View style={styles.summaryRow}>
-          <Text style={[typography.caption, { color: colors.inkSecondary }]}>Tổng dự kiến ({sessionsCount} buổi):</Text>
-          <Text style={[typography.figureMd, { color: colors.inkPrimary }]}>
-            {formatVnd(fixedFee * sessionsCount)}
-          </Text>
-        </View>
-      </SurfaceCard>
+      {errorMsg ? (
+        <LucianInlineAlert tone="danger" title="Không thể gửi yêu cầu" message={errorMsg} onDismiss={() => setErrorMsg('')} />
+      ) : null}
 
-      {done ? (
-        <SurfaceCard accentRule>
-          <BadgePill label="Đã gửi yêu cầu thành công" icon="check-circle" tone="success" />
-          <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-            Gia sư {offering.name} đã nhận yêu cầu của bạn
+      <CoralCard style={{ gap: spacing.md }}>
+        <CoralInput label="Môn học" value={subject} onChangeText={setSubject} required />
+
+        <View style={{ gap: 6 }}>
+          <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+            Khối lớp / Mục tiêu
           </Text>
-          <Text style={[typography.body, { color: colors.inkSecondary }]}>
-            Khi gia sư đồng ý, lịch học {bookingMode === 'trial' ? 'học thử 45 phút' : 'khóa 4 tuần'} sẽ tự động đồng bộ vào Thời khóa biểu và Ví ký quỹ.
-          </Text>
-          <View style={styles.doneBtns}>
-            <AppButton
-              label="Theo dõi Yêu cầu"
-              onPress={() => navigate('LearnerRequests', { initialTab: 'sent' })}
-            />
-            <AppButton label="Về Trang chủ" variant="secondary" onPress={() => navigate('LearnerDashboard')} />
-          </View>
-        </SurfaceCard>
-      ) : (
-        <SurfaceCard>
-          <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>Hình thức đăng ký</Text>
           <View style={styles.chipWrap}>
-            <FilterChip
-              label={`Khóa 4 tuần (${sessionsCount} buổi)`}
-              selected={bookingMode === 'official'}
-              onPress={() => setBookingMode('official')}
-            />
-            <FilterChip
-              label="Học thử 1 buổi (45 phút)"
-              selected={bookingMode === 'trial'}
-              onPress={() => setBookingMode('trial')}
-            />
+            {GRADE_CHIPS.map((g) => {
+              const active = grade === g;
+              return (
+                <Pressable
+                  key={g}
+                  onPress={() => setGrade(g)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? colors.brandTint : colors.surfaceSubtle,
+                      borderColor: active ? colors.brand : colors.border,
+                    },
+                  ]}
+                >
+                  <Text style={[typography.meta, { color: active ? colors.brandText : colors.inkPrimary }]}>
+                    {g}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
+        </View>
 
-          {weeklySlots.length > 0 ? (
-            <View style={styles.slotPickBlock}>
-              <Text style={[typography.cardTitle, { color: colors.inkPrimary }]}>
-                {bookingMode === 'trial' ? 'Chọn 1 buổi học thử' : 'Khung lịch cố định hàng tuần'}
-              </Text>
-              <View style={styles.chipWrap}>
-                {weeklySlots.map((slot, idx) => (
-                  <FilterChip
-                    key={`${slot.dayOfWeek}-${slot.start}`}
-                    label={`${slot.dayLabel} (${slot.timeRange})`}
-                    selected={bookingMode === 'official' || selectedSlotIdx === idx}
-                    onPress={() => setSelectedSlotIdx(idx)}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
+        <View style={styles.formatRow}>
+          {['Tại nhà', 'Online'].map((fmt) => {
+            const active = format === fmt;
+            return (
+              <Pressable
+                key={fmt}
+                onPress={() => setFormat(fmt)}
+                style={[
+                  styles.formatBtn,
+                  {
+                    backgroundColor: active ? colors.brand : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.onBrand : colors.inkPrimary }]}>
+                  {fmt}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
-          <AppInput
-            label="Địa điểm học / Ghi chú phòng Online"
-            value={address}
-            onChangeText={setAddress}
-            placeholder="Ví dụ: Quận 3, TP.HCM hoặc Online"
-          />
+        <CoralInput label="Khu vực học" value={area} onChangeText={setArea} required />
+        <CoralInput
+          label="Ghi chú cho gia sư"
+          value={note}
+          onChangeText={setNote}
+          placeholder="Trình độ hiện tại, mục tiêu ôn tập..."
+          multiline
+        />
+      </CoralCard>
 
-          <AppInput
-            label="Mục tiêu học tập gửi gia sư"
-            value={note}
-            onChangeText={setNote}
-            multiline
-            placeholder="Ví dụ: Cần củng cố phần hình học không gian và ôn thi giữa kỳ..."
-          />
+      <CoralSectionHeader
+        title="Chọn khung giờ dự kiến"
+        subtitle={
+          selectedSlots[0]
+            ? `Đã chọn: ${timeLabel(selectedSlots[0].start)}–${timeLabel(selectedSlots[0].end)}`
+            : 'Chạm vào lịch bên dưới để chọn khung giờ trống'
+        }
+      />
 
-          {error ? (
-            <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-              {error}
-            </Text>
-          ) : null}
+      <CoralWeeklyTimeline
+        mode="picker"
+        blocks={tutorBusyBlocks}
+        selectedSlots={selectedSlots}
+        onChangeSlots={setSelectedSlots}
+        sessionMinutes={sessionMinutes}
+        embeddedHeight={340}
+      />
 
-          <AppButton label="Gửi yêu cầu đăng ký học" onPress={handleSubmit} />
-        </SurfaceCard>
-      )}
-    </ScreenShell>
+      {selectedSlots.length > 0 ? (
+        <CoralBadge
+          tone="lime"
+          icon="clock"
+          label={`Khung giờ: ${timeLabel(selectedSlots[0].start)}–${timeLabel(selectedSlots[0].end)} (${sessionMinutes} phút)`}
+        />
+      ) : null}
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  slotPickBlock: {
     gap: spacing.xs,
   },
-  doneBtns: {
+  chip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+  },
+  formatRow: {
+    flexDirection: 'row',
     gap: spacing.sm,
-    marginTop: spacing.xs,
+  },
+  formatBtn: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

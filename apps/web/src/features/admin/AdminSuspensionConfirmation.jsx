@@ -38,14 +38,14 @@ export default function AdminSuspensionConfirmation({ target, onClose, onConfirm
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px', background: suspended ? '#F0FDF4' : '#FEF2F2', border: `1px solid ${suspended ? '#BBF7D0' : '#FECACA'}`, borderRadius: '8px' }}>
+        <div className={`admin-callout ${suspended ? 'admin-callout--success' : 'admin-callout--danger'}`}>
           {suspended ? (
-            <ShieldCheck size={20} color="#16A34A" style={{ flexShrink: 0, marginTop: 2 }} />
+            <ShieldCheck size={20} style={{ flexShrink: 0, marginTop: 2 }} />
           ) : (
-            <AlertTriangle size={20} color="#DC2626" style={{ flexShrink: 0, marginTop: 2 }} />
+            <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: 2 }} />
           )}
-          <p style={{ margin: 0, fontSize: '0.875rem', color: suspended ? '#166534' : '#991B1B' }}>
-            Đây là quyết định quản trị trong bản demo, được ghi vào nhật ký của tài khoản liên quan.
+          <p style={{ margin: 0 }}>
+            Quyết định quản trị này sẽ được ghi nhận vào nhật ký hoạt động của tài khoản liên quan.
           </p>
         </div>
 

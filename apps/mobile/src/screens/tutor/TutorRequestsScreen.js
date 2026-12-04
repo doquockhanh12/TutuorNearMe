@@ -1,240 +1,237 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  AppButton,
-  BadgePill,
-  EmptyStateBox,
-  ScreenShell,
-  SegmentTabs,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
-import { requestLabel, requestTone } from '../../shared/webSsotBridge';
+import { CoralBadge, CoralButton, CoralEmptyState } from '../../components/coral/CoralControls';
+import { CoralIcon3D, subjectToCoralIconName } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen } from '../../components/coral/CoralLayout';
+import { LucianCategoryBar } from '../../components/lucian/LucianCategoryBar';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
+import { requestLabel, requestTone, timeLabel } from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { formatVnd, useMobileDomain } from '../../store/MobileDomainContext';
+import { formatVnd, useMobileDomain, useTutorProfile } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
 import { spacing, typography } from '../../theme/tokens';
 
-export default function TutorRequestsScreen({
-  navigate,
-  goBack,
-}) {
+const PROPOSAL_STATUS_LABELS = {
+  pending: 'Đang chờ',
+  selected: 'Đã trúng tuyển',
+  matched: 'Đã nhận lớp',
+  withdrawn: 'Đã rút',
+  rejected: 'Không phù hợp',
+};
+
+/**
+ * M22 — Tutor Incoming Direct Requests & Sent Class Proposals Screen.
+ */
+export default function TutorRequestsScreen({ goBack }) {
   const { colors } = useAppTheme();
   const { user } = useMobileAuth();
-  const {
-    requests = [],
-    proposals = [],
-    classPosts = [],
-    tutorId,
-    decide,
-    withdrawProposal,
-  } = useMobileDomain();
+  const [tutorProfile] = useTutorProfile();
+  const { requests = [], proposals = [], classPosts = [], decide, withdrawProposal } = useMobileDomain();
 
-  const [activeTab, setActiveTab] = useState('incoming');
-  const [banner, setBanner] = useState('');
-  const [error, setError] = useState('');
+  const [tab, setTab] = useState('incoming');
+  const [notice, setNotice] = useState(null);
 
-  const incomingRequests = useMemo(
-    () => requests.filter((r) => r.tutorId === tutorId),
-    [requests, tutorId],
-  );
-
-  const postMap = useMemo(
-    () => Object.fromEntries(classPosts.map((p) => [p.id, p])),
-    [classPosts],
+  const incoming = useMemo(
+    () =>
+      (requests || []).filter(
+        (r) => r.tutorId === tutorProfile?.id || r.tutorId === user?.id || r.tutorAccountId === user?.id,
+      ),
+    [requests, tutorProfile?.id, user?.id],
   );
 
   const myProposals = useMemo(
-    () => proposals.filter((p) => p.tutorId === user?.id || p.tutorId === tutorId),
-    [proposals, user?.id, tutorId],
+    () =>
+      (proposals || []).filter(
+        (pr) =>
+          pr.tutorId === user?.id ||
+          pr.tutorId === tutorProfile?.id ||
+          pr.tutorProfileId === tutorProfile?.id,
+      ),
+    [proposals, user?.id, tutorProfile?.id],
   );
 
-  const handleDecide = (reqId, status) => {
-    setError('');
-    setBanner('');
-    const errMsg = decide(reqId, status);
-    if (errMsg) {
-      setError(errMsg);
+  const handleDecision = (reqId, status) => {
+    setNotice(null);
+    const res = decide?.(reqId, status);
+    if (typeof res === 'string' && res.trim()) {
+      setNotice({ tone: 'danger', msg: res });
       return;
     }
-    setBanner(
-      status === 'accepted'
-        ? 'Đã chấp nhận yêu cầu và đồng bộ lịch dạy vào Thời khóa biểu.'
-        : 'Đã từ chối yêu cầu học.',
-    );
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setNotice({
+      tone: status === 'accepted' ? 'success' : 'info',
+      msg: status === 'accepted' ? 'Đã chấp nhận yêu cầu và lên lịch buổi học.' : 'Đã từ chối yêu cầu học.',
+    });
   };
 
   const handleWithdraw = (propId) => {
-    setError('');
-    const res = withdrawProposal(propId);
-    if (res?.error) {
-      setError(res.error);
+    setNotice(null);
+    const res = withdrawProposal?.(propId);
+    if (typeof res === 'string' && res.trim()) {
+      setNotice({ tone: 'danger', msg: res });
       return;
     }
-    setBanner('Đã thu hồi hồ sơ ứng tuyển.');
+    if (res?.error) {
+      setNotice({ tone: 'danger', msg: res.error });
+      return;
+    }
+    setNotice({ tone: 'info', msg: 'Đã rút hồ sơ ứng tuyển lớp.' });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       header={
-        <TopAppBar
+        <CoralHeader
           title="Yêu cầu & Ứng tuyển"
-          subtitle="Quản lý lớp nhận dạy"
+          subtitle="Phản hồi học viên đúng hạn"
           onBack={goBack}
+          showThemeToggle
         />
       }
     >
-      <SegmentTabs
-        tabs={[
-          { key: 'incoming', label: 'Học viên đặt lịch', count: incomingRequests.length },
-          { key: 'proposals', label: 'Hồ sơ đã ứng tuyển', count: myProposals.length },
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
+      ) : null}
+
+      <LucianCategoryBar
+        items={[
+          { key: 'incoming', label: 'Lời mời trực tiếp', count: incoming.length },
+          { key: 'proposals', label: 'Đã ứng tuyển', count: myProposals.length },
         ]}
-        activeKey={activeTab}
-        onChange={setActiveTab}
+        activeKey={tab}
+        onSelect={setTab}
       />
 
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
-      ) : null}
-
-      {error ? (
-        <SurfaceCard>
-          <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
-          </Text>
-        </SurfaceCard>
-      ) : null}
-
-      {activeTab === 'incoming' ? (
-        incomingRequests.length === 0 ? (
-          <EmptyStateBox
-            icon="bell"
-            title="Chưa có yêu cầu đặt lịch trực tiếp"
-            description="Khi học viên đăng ký gói mở lớp của bạn, yêu cầu sẽ hiển thị tại đây để bạn xác nhận."
+      {tab === 'incoming' ? (
+        incoming.length === 0 ? (
+          <CoralEmptyState
+            icon3d="review_request"
+            title="Chưa có yêu cầu đặt lịch mới"
+            message="Khi học viên đặt lịch từ hồ sơ hoặc gói lớp của bạn, yêu cầu sẽ hiện tại đây."
           />
         ) : (
           <View style={styles.listGap}>
-            {incomingRequests.map((req) => {
-              const lbl = requestLabel ? requestLabel(req, 'tutor') : req.status;
-              const tone = requestTone ? requestTone(req) : 'neutral';
-              const isPending = req.status === 'pending';
-              const feeAmt = Number(req.sessionFee ?? req.feePerSessionMinor ?? req.fee ?? 0);
+            {incoming.map((req) => {
+              const tone = requestTone(req);
+              const badgeTone =
+                tone === 'success' ? 'lime' : tone === 'warning' ? 'sun' : tone === 'danger' ? 'danger' : 'sky';
+              const learnerDisplay = req.learner || req.learnerName || 'Học viên';
+              const schedLine =
+                req.schedule ||
+                (req.start != null
+                  ? `${req.date || ''} (${timeLabel(req.start)}–${timeLabel(req.end)})`.trim()
+                  : req.area || req.format);
+              const feeVal = req.sessionFee ?? req.fee ?? 0;
+              const metaLine = [schedLine, feeVal > 0 ? `${formatVnd(feeVal)}/buổi` : null]
+                .filter(Boolean)
+                .join(' · ');
+
               return (
-                <SurfaceCard key={req.id} accentRule={isPending}>
-                  <View style={styles.rowBetween}>
-                    <BadgePill label={lbl} tone={tone === 'info' ? 'escrow' : tone} />
-                    <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                      {formatVnd(feeAmt)}/buổi
-                    </Text>
+                <CoralCard key={req.id} style={{ gap: spacing.sm }}>
+                  <View style={styles.rowTop}>
+                    <CoralIcon3D name={subjectToCoralIconName(req.subject)} size={40} pedestal tone="coral" />
+                    <View style={styles.rowCol}>
+                      <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                        {req.subject || 'Môn học'} · {learnerDisplay}
+                      </Text>
+                      {metaLine ? (
+                        <Text style={[typography.caption, { color: colors.inkSecondary }]}>{metaLine}</Text>
+                      ) : null}
+                      {req.note || req.goal ? (
+                        <Text style={[typography.meta, { color: colors.inkMuted }]}>{req.note || req.goal}</Text>
+                      ) : null}
+                    </View>
+                    <CoralBadge tone={badgeTone} label={requestLabel(req, 'tutor')} />
                   </View>
-                  <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                    {req.subject} {req.grade ? `· ${req.grade}` : ''}
-                  </Text>
-                  <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                    {req.learner || req.learnerName || 'Học viên'} ·{' '}
-                    {req.bookingMode === 'trial' ? 'Học thử 45p' : 'Khóa 4 tuần'} · {req.schedule || req.place || 'Theo lịch gói'}
-                  </Text>
-                  {req.note ? (
-                    <Text style={[typography.caption, { color: colors.inkMuted }]}>{req.note}</Text>
-                  ) : null}
-                  {isPending ? (
-                    <View style={styles.twoBtns}>
-                      <AppButton
-                        label="Từ chối"
-                        variant="secondary"
-                        onPress={() => handleDecide(req.id, 'declined')}
-                        style={styles.halfBtn}
+
+                  {req.status === 'pending' ? (
+                    <View style={styles.btnRow}>
+                      <CoralButton
+                        label="Chấp nhận"
+                        icon="check-circle"
+                        onPress={() => handleDecision(req.id, 'accepted')}
+                        style={{ flex: 1 }}
                       />
-                      <AppButton
-                        label="Nhận lớp"
-                        onPress={() => handleDecide(req.id, 'accepted')}
-                        style={styles.halfBtn}
+                      <CoralButton
+                        label="Từ chối"
+                        variant="outline"
+                        onPress={() => handleDecision(req.id, 'rejected')}
+                        style={{ flex: 1 }}
                       />
                     </View>
                   ) : null}
-                </SurfaceCard>
+                </CoralCard>
               );
             })}
           </View>
         )
       ) : myProposals.length === 0 ? (
-        <EmptyStateBox
-          icon="file-text"
-          title="Chưa nộp hồ sơ ứng tuyển nào"
-          description="Khám phá danh sách lớp học viên đang tìm gia sư và gửi hồ sơ phù hợp."
-          action={
-            <AppButton
-              label="Tìm lớp học viên"
-              icon="search"
-              onPress={() => navigate('TutorFindStudents')}
-            />
-          }
+        <CoralEmptyState
+          icon3d="application_submit"
+          title="Chưa có hồ sơ ứng tuyển"
+          message="Vào mục Tìm lớp để gửi đề xuất cho các lớp đang mở."
         />
       ) : (
         <View style={styles.listGap}>
-          {myProposals.map((p) => {
-            const post = postMap[p.classPostId];
-            const statusTone =
-              p.status === 'selected'
-                ? 'success'
-                : p.status === 'withdrawn'
-                  ? 'neutral'
-                  : 'accent';
-            const statusLabel =
-              p.status === 'selected'
-                ? 'Đã được chọn'
-                : p.status === 'withdrawn'
-                  ? 'Đã thu hồi'
-                  : 'Chờ học viên chọn';
+          {myProposals.map((pr) => {
+            const post = (classPosts || []).find((p) => p.id === pr.classPostId);
+            const statusText = PROPOSAL_STATUS_LABELS[pr.status] || 'Đang xử lý';
+            const badgeTone =
+              pr.status === 'selected' || pr.status === 'matched'
+                ? 'lime'
+                : pr.status === 'pending'
+                  ? 'sun'
+                  : pr.status === 'rejected'
+                    ? 'danger'
+                    : 'neutral';
             return (
-              <SurfaceCard key={p.id} accentRule={p.status === 'selected'}>
-                <View style={styles.rowBetween}>
-                  <BadgePill label={statusLabel} tone={statusTone} />
-                  <Text style={[typography.cardTitle, typography.tabular, { color: colors.accentInk }]}>
-                    {formatVnd(p.proposedFee)}/buổi
-                  </Text>
+              <CoralCard key={pr.id} style={{ gap: spacing.xs }}>
+                <View style={styles.rowTop}>
+                  <CoralIcon3D name={subjectToCoralIconName(post?.subject)} size={38} pedestal tone="sun" />
+                  <View style={styles.rowCol}>
+                    <Text style={[typography.bodyMedium, { color: colors.inkPrimary }]}>
+                      {post?.title || post?.subject || 'Lớp tìm gia sư'}
+                    </Text>
+                    <Text style={[typography.caption, { color: colors.inkSecondary }]}>
+                      Đề xuất: {formatVnd(pr.proposedFee ?? pr.fee ?? post?.fee ?? 0)}/buổi
+                    </Text>
+                  </View>
+                  <CoralBadge tone={badgeTone} label={statusText} />
                 </View>
-                <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-                  {post ? `${post.subject} · ${post.grade}` : 'Tin lớp học viên'}
-                </Text>
-                <Text style={[typography.caption, { color: colors.inkSecondary }]}>
-                  {post?.districtLabel || post?.location || ''} · {post?.scheduleDesc || ''}
-                </Text>
-                {p.status === 'pending' ? (
-                  <AppButton
-                    label="Thu hồi hồ sơ"
-                    variant="secondary"
-                    onPress={() => handleWithdraw(p.id)}
-                  />
+
+                {pr.status === 'pending' ? (
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <CoralButton label="Rút ứng tuyển" variant="ghost" onPress={() => handleWithdraw(pr.id)} />
+                  </View>
                 ) : null}
-              </SurfaceCard>
+              </CoralCard>
             );
           })}
         </View>
       )}
-    </ScreenShell>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
   listGap: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  rowBetween: {
+  rowTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
+    gap: spacing.md,
   },
-  twoBtns: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  halfBtn: {
+  rowCol: {
     flex: 1,
     minWidth: 0,
+    gap: 2,
+  },
+  btnRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
 });

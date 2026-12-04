@@ -20,7 +20,7 @@
 | Tutor offerings | Create/manage offerings, tutor-specific subject/grade, prices, applications, request/class detail | Stronger editor usability and workbench | `tutor-stitch-search-classes.spec.js`, `tutor-completion-flows.spec.js` |
 | Shared scheduling | WeeklyTimeline geometry, 7 columns, 05:00 visual-only, 06:00–24:00, correct 24:00 wheel scroll, collision prevention | New colors, week navigation polish, crisp responsive calendar | `official-timetable-five-oclock.spec.js`, `schedule-readonly-and-overlap.spec.js`, `post-class-modal-scroll.spec.js` |
 | Official Tutor timetable | Immutable/read-only class schedule; no "+"/free-slot editor/drag; maintain view and week navigation | Refine typography and event cards; never introduce editing actions | `schedule-readonly-and-overlap.spec.js`, `timetable-regressions.spec.js` |
-| Messages/support/safety | Real send/read state, message visibility, chat navigation, reports, SOS/trip behavior and cases | Clearer state-specific feedback, micro-interactions, empty illustration | `learner-tutor-interface.spec.js`, safety and chat checks |
+| Notifications/support/safety | System notifications, reports, appeals, help and SOS/trip behavior | Clearer state-specific feedback, micro-interactions, empty illustration | Role smoke tests, appeals and safety checks |
 | Wallet/escrow/income | Balance, hold, fee ledger, withdrawal/deposit controls, statuses, disputes, numeric accuracy | More legible finance dashboard, restrained illustration | `learner-wallet-completion.spec.js`, `walletSafetySchedule.test.js`, income tests |
 | Admin/SuperAdmin | User/tutor control, reviews, reports, class moderation, finance, audit, credential and role restrictions | Polished dense dashboard and more usable flows | `admin-journey-qa.spec.js`, `admin-completion-flows.spec.js`, RBAC tests |
 | Assets/status | 130 icon IDs and role metadata, existing notifications, approval/warnings, loading/empty/error | 3D icons with Framer Motion, real Lottie, visual status transition | `iconRegistry.test.js`, confirmed-state gating |
@@ -120,7 +120,7 @@ The following list enumerates **54 distinct non-wildcard URL patterns** in the c
 | `/learner/search` | Learner |
 | `/learner/wallet` | Learner |
 | `/login` | Public/Auth |
-| `/messages` | Shared |
+| `/messages` | Shared legacy redirect. Messaging is deferred to the later MVP with AI Core V2. |
 | `/register` | Public/Auth |
 | `/requests` | Learner |
 | `/requests/:id` | Learner |

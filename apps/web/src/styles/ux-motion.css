@@ -87,7 +87,8 @@
 .bento-avatar-btn.u408-av,
 .learner-account.u408-av,
 .tutor-3col-topbar__avatar.u408-av,
-.tutor-stitch-profile-link.u408-av {
+.tutor-stitch-profile-link.u408-av,
+.admin-topbar__avatar.u408-av {
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -130,7 +131,8 @@
 
 .u408-av[aria-expanded="true"],
 .bento-avatar-btn.u408-av[aria-expanded="true"],
-.tutor-3col-topbar__avatar.u408-av[aria-expanded="true"] {
+.tutor-3col-topbar__avatar.u408-av[aria-expanded="true"],
+.admin-topbar__avatar.u408-av[aria-expanded="true"] {
   box-shadow: 0 0 0 3px var(--ux-page), 0 0 0 5px var(--ux-accent);
 }
 
@@ -627,7 +629,8 @@
 
 /* Keep links above sliding pill & neutralize static solid active fill */
 .u417-nav a.bento-nav-link,
-.u417-nav a.tutor-3col-nav__link {
+.u417-nav a.tutor-3col-nav__link,
+.u417-nav a.admin-nav-link {
   position: relative;
   z-index: 1;
   min-height: 40px;
@@ -638,18 +641,21 @@
 }
 
 .u417-nav a.bento-nav-link svg,
-.u417-nav a.tutor-3col-nav__link svg {
+.u417-nav a.tutor-3col-nav__link svg,
+.u417-nav a.admin-nav-link svg {
   flex: none;
   transition: transform 0.45s var(--ux-spring), color 0.2s var(--ux-ease);
 }
 
 .u417-nav a.bento-nav-link:active svg,
-.u417-nav a.tutor-3col-nav__link:active svg {
+.u417-nav a.tutor-3col-nav__link:active svg,
+.u417-nav a.admin-nav-link:active svg {
   transform: scale(0.85);
 }
 
 .u417-nav a.bento-nav-link:not(.is-active):hover,
-.u417-nav a.tutor-3col-nav__link:not(.is-active):hover {
+.u417-nav a.tutor-3col-nav__link:not(.is-active):hover,
+.u417-nav a.admin-nav-link:not(.is-active):hover {
   background: var(--ux-surface-2);
   border-color: transparent;
   transform: none;
@@ -657,8 +663,10 @@
 
 .u417-nav a.bento-nav-link.is-active,
 .u417-nav a.tutor-3col-nav__link.is-active,
+.u417-nav a.admin-nav-link.is-active,
 html[data-theme="dark"] .u417-nav a.bento-nav-link.is-active,
-html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active {
+html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active,
+html[data-theme="dark"] .u417-nav a.admin-nav-link.is-active {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -668,13 +676,16 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active {
 
 .u417-nav a.bento-nav-link.is-active svg,
 .u417-nav a.tutor-3col-nav__link.is-active svg,
+.u417-nav a.admin-nav-link.is-active svg,
 html[data-theme="dark"] .u417-nav a.bento-nav-link.is-active svg,
-html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
+html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg,
+html[data-theme="dark"] .u417-nav a.admin-nav-link.is-active svg {
   color: var(--ux-accent-deep) !important;
 }
 
 html[data-theme="dark"] .u417-nav a.bento-nav-link.is-active svg,
-html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
+html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg,
+html[data-theme="dark"] .u417-nav a.admin-nav-link.is-active svg {
   color: var(--ux-accent) !important;
 }
 
@@ -1066,6 +1077,118 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
   }
 }
 
+/* Desktop Admin Sidebar & Shell Spring Width */
+@media (min-width: 1024px) {
+  .admin-workspace {
+    transition: grid-template-columns 0.6s var(--ux-rail-spring);
+  }
+
+  .admin-workspace.has-collapsed-sidebar {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .admin-sidebar {
+    overflow: visible;
+    transition: width 0.6s var(--ux-rail-spring), padding 0.45s var(--ux-ease);
+  }
+
+  .admin-sidebar__nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .admin-sidebar__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-sidebar__brand {
+    justify-content: flex-start;
+    padding: 2px 3px 10px;
+  }
+
+  .admin-brand {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .admin-sidebar.is-collapsed {
+    width: 72px;
+    padding: 16px 12px 14px;
+    align-items: stretch;
+  }
+
+  .admin-sidebar.is-collapsed .u417-lb {
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition: opacity 0.15s var(--ux-ease), transform 0.25s var(--ux-ease);
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__label {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .admin-sidebar.is-collapsed .u417-nav a.admin-nav-link {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .admin-sidebar.is-collapsed .u417-bd {
+    position: absolute;
+    left: 26px;
+    top: 4px;
+    margin-left: 0;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 15px;
+    animation: u417-pop2 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__footer {
+    align-items: stretch;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__account {
+    justify-content: flex-start;
+    padding: 4px;
+    gap: 0.6rem;
+    overflow: hidden;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__logout {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  .admin-sidebar .u417-tg {
+    display: none;
+  }
+
+  .admin-sidebar.is-collapsed .u417-lb {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
 /* ==========================================================================
    4. Global Tactile Motion Smoothness (Lucian #408 Curves App-Wide)
    ========================================================================== */
@@ -1078,7 +1201,12 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
 .public-header__yellow,
 .public-header__plain,
 .theme-settings-option,
-.admin-header__logout {
+.admin-header__logout,
+.admin-sidebar__logout,
+.admin-tab,
+.admin-tab-btn,
+.admin-action-tab,
+.admin-row-actions button {
   transition:
     transform 0.35s var(--ux-spring),
     background-color 0.18s var(--ux-ease),
@@ -1096,7 +1224,12 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
 .public-header__yellow:active,
 .public-header__plain:active,
 .theme-settings-option:active,
-.admin-header__logout:active {
+.admin-header__logout:active,
+.admin-sidebar__logout:active,
+.admin-tab:active,
+.admin-tab-btn:active,
+.admin-action-tab:active,
+.admin-row-actions button:active {
   transform: scale(0.96);
   transition-duration: 0.1s;
 }
@@ -1104,7 +1237,9 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
 .bento-kpi-pill,
 .bento-class-card,
 .tutor-3col-card,
-.learner-class-card {
+.learner-class-card,
+.admin-card,
+.admin-section {
   transition:
     transform 0.28s var(--ux-ease),
     box-shadow 0.28s var(--ux-ease),
@@ -1148,11 +1283,16 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
   .u417-nav a.bento-nav-link svg,
   .u417-nav a.tutor-3col-nav__link,
   .u417-nav a.tutor-3col-nav__link svg,
+  .u417-nav a.admin-nav-link,
+  .u417-nav a.admin-nav-link svg,
   .bento-shell,
   .bento-sidebar,
   .bento-sidebar__logout,
   .tutor-3col-shell,
   .tutor-3col-sidebar,
+  .admin-workspace,
+  .admin-sidebar,
+  .admin-sidebar__logout,
   .public-dialog,
   .modal-card,
   .admin-slide-over,
@@ -1162,7 +1302,13 @@ html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg {
   .tutor-3col-cta-btn,
   .bento-kpi-pill,
   .bento-class-card,
-  .tutor-3col-card {
+  .tutor-3col-card,
+  .admin-card,
+  .admin-section,
+  .admin-tab,
+  .admin-tab-btn,
+  .admin-action-tab,
+  .admin-row-actions button {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

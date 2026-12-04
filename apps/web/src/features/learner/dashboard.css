@@ -777,7 +777,7 @@ a.bento-nav-link:nth-of-type(5):hover {
   padding: 8px 11px;
   border-radius: 11px;
   background: #58cc02;
-  color: #ffffff;
+  color: #0b2400;
   font-size: 0.8rem;
   font-weight: 800;
   text-decoration: none;
@@ -786,8 +786,22 @@ a.bento-nav-link:nth-of-type(5):hover {
 }
 
 .bento-sidebar__cta-btn:hover {
-  background: #2e7000;
+  background: #4bb500;
+  color: #0b2400;
   transform: translateY(-1px);
+}
+
+.bento-sidebar__cta-btn:focus-visible {
+  outline: 2px solid #0b2400;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(88, 204, 2, 0.35);
+}
+
+.bento-sidebar__cta-btn:disabled,
+.bento-sidebar__cta-btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .bento-sidebar-backdrop {
@@ -1657,7 +1671,7 @@ a.bento-nav-link:nth-of-type(5):hover {
   padding: 9px 15px;
   border-radius: 999px;
   background: #58cc02;
-  color: #ffffff;
+  color: #0b2400;
   font-size: 0.82rem;
   font-weight: 800;
   text-decoration: none;
@@ -1666,7 +1680,20 @@ a.bento-nav-link:nth-of-type(5):hover {
 }
 
 .bento-wallet-dark__btn:hover {
-  background: #2e7000;
+  background: #4bb500;
+  color: #0b2400;
+}
+
+.bento-wallet-dark__btn:focus-visible {
+  outline: 2px solid #0b2400;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(88, 204, 2, 0.35);
+}
+
+.bento-wallet-dark__btn:disabled,
+.bento-wallet-dark__btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .bento-wallet-dark__lock {
@@ -2157,7 +2184,7 @@ a.bento-nav-link:nth-of-type(5):hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #f26457;
+  background: var(--brand-cta-bg, #c93628);
   color: #ffffff;
   border-radius: 999px;
   padding: 10px 16px;
@@ -2170,7 +2197,8 @@ a.bento-nav-link:nth-of-type(5):hover {
 
 .learner-global-topbar .stitch-post-link:hover,
 .bento-topbar__actions .stitch-post-link:hover {
-  background: #d83d2e;
+  background: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
 }
 
 @media (max-width: 640px) {

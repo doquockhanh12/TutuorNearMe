@@ -1069,7 +1069,7 @@ export default function TutorPostClass() {
             {/* List of currently chosen slots inside modal */}
             {draftSlots.length > 0 && (
               <div className="learner-schedule-modal-chips">
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#464555', marginRight: '4px' }}>
+                <span className="schedule-modal-selected-label">
                   Đã chọn ({draftSlots.length} buổi):
                 </span>
                 {draftSlots.map((slot) => {

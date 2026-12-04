@@ -137,18 +137,19 @@
 
 .tutor-stitch .tutor-find__tabs button.is-active,
 .tutor-stitch .tutor-find__primary {
-  background: #f26457;
-  border-color: #d83d2e;
+  background: var(--brand-cta-bg, #c93628);
+  border-color: var(--brand-cta-bg, #c93628);
   color: #ffffff;
-  box-shadow: 0 4px 12px -2px rgba(216, 61, 46, 0.28);
+  box-shadow: 0 4px 12px -2px rgba(201, 54, 40, 0.28);
 }
 
 .tutor-stitch .tutor-find__tabs button.is-active:hover,
 .tutor-stitch .tutor-find__primary:hover {
-  background: #d83d2e;
-  border-color: #b82f22;
+  background: var(--brand-cta-hover, #b02b1e);
+  border-color: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px -2px rgba(216, 61, 46, 0.34);
+  box-shadow: 0 6px 16px -2px rgba(176, 43, 30, 0.34);
 }
 
 .tutor-stitch .tutor-find button:disabled {
@@ -244,14 +245,14 @@
 .tutor-stitch .tutor-find__search-submit {
   border-radius: 14px !important;
   padding: 12px 20px !important;
-  background: #f26457 !important;
-  border-color: #d83d2e !important;
+  background: var(--brand-cta-bg, #c93628) !important;
+  border-color: #a6281c !important;
   color: #ffffff !important;
   min-height: 52px;
 }
 
 .tutor-stitch .tutor-find__search-submit:hover {
-  background: #d83d2e !important;
+  background: #b02b1f !important;
 }
 
 .tutor-stitch .tutor-find__advanced {
@@ -421,23 +422,23 @@
 
 /* First pill: "Tất cả danh mục" — Flat Coral */
 .tutor-stitch .tutor-find__category-pill:first-child {
-  background: #f26457;
-  border: 1.5px solid #d83d2e;
+  background: var(--brand-cta-bg, #c93628);
+  border: 1.5px solid #a6281c;
   color: #ffffff;
 }
 
 .tutor-stitch .tutor-find__category-pill:first-child:hover {
-  background: #d83d2e;
-  border-color: #b82f22;
+  background: #b02b1f;
+  border-color: #9f2318;
   color: #ffffff;
   transform: translateY(-2px);
 }
 
 .tutor-stitch .tutor-find__category-pill:first-child.is-selected {
-  background: #f26457;
-  border-color: #d83d2e;
+  background: var(--brand-cta-bg, #c93628);
+  border-color: #a6281c;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(216, 61, 46, 0.24);
+  box-shadow: 0 4px 12px rgba(201, 54, 40, 0.24);
 }
 
 /* All subject pills — Unified Flat Lime Green */

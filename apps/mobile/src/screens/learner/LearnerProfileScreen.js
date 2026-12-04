@@ -1,270 +1,219 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CoralBadge, CoralButton, CoralInput } from '../../components/coral/CoralControls';
+import { CoralIcon3D } from '../../components/coral/CoralIcon3D';
+import { CoralCard, CoralHeader, CoralScreen, CoralSectionHeader } from '../../components/coral/CoralLayout';
+import { SchoolTreePicker } from '../../components/coral/SchoolTreePicker';
+import { LucianInlineAlert } from '../../components/lucian/LucianToastAndAlert';
 import {
-  AppButton,
-  AppInput,
-  BadgePill,
-  BottomSheetModal,
-  FilterChip,
-  ScreenShell,
-  SectionHeader,
-  SurfaceCard,
-  TopAppBar,
-} from '../../components/ui/Primitives';
+  GENERAL_SCHOOL_GROUPS,
+  findSchoolById,
+  isK12GeneralStudentGrade,
+} from '../../shared/webSsotBridge';
 import { useMobileAuth } from '../../store/MobileAuthContext';
-import { formatVnd, useMobileDomain, useSavedTutors } from '../../store/MobileDomainContext';
 import { useAppTheme } from '../../theme/ThemeContext';
-import { spacing, typography } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 
-export default function LearnerProfileScreen({
-  navigate,
-  goBack,
-  openSwitcher,
-}) {
+const GRADES = [
+  'Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5',
+  'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9', 'Lớp 10', 'Lớp 11', 'Lớp 12',
+  'Đại học / Tự học',
+];
+
+/**
+ * M17 — Learner / Parent Profile Screen (Editable Identity + K12 SchoolTreePicker + Quick Links).
+ */
+export default function LearnerProfileScreen({ navigate, goBack }) {
   const { colors } = useAppTheme();
   const { user, updateProfile, logout } = useMobileAuth();
-  const { tutorOfferings = [] } = useMobileDomain();
-  const [savedIds] = useSavedTutors();
 
   const [fullName, setFullName] = useState(user?.fullName || '');
-  const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
-  const [address, setAddress] = useState(user?.address || 'Quận 3, TP.HCM');
-  const [accountType, setAccountType] = useState(user?.accountType || 'learner');
-  const [banner, setBanner] = useState('');
-  const [error, setError] = useState('');
+  const [address, setAddress] = useState(user?.address || '');
+  const [accountType, setAccountType] = useState(user?.accountType === 'parent' ? 'parent' : 'learner');
+  const [grade, setGrade] = useState(user?.studentProfile?.grade || 'Lớp 9');
+  const [schoolId, setSchoolId] = useState(user?.studentProfile?.schoolId || '');
+  const [notice, setNotice] = useState(null);
 
-  // OTP Modal for fixing emailVerified/phoneVerified state cleanly
-  const [otpOpen, setOtpOpen] = useState(false);
-  const [otpTarget, setOtpTarget] = useState('both'); // 'email' | 'phone' | 'both'
-  const [otpCode, setOtpCode] = useState('123456');
-
-  const savedOfferings = useMemo(
-    () => tutorOfferings.filter((o) => savedIds.includes(o.id)),
-    [tutorOfferings, savedIds],
-  );
+  const needSchool = accountType === 'learner' && isK12GeneralStudentGrade(grade);
+  const resolvedSchool = useMemo(() => (schoolId ? findSchoolById(schoolId) : null), [schoolId]);
 
   const handleSave = () => {
-    setError('');
-    setBanner('');
-    const emailChanged = email.trim().toLowerCase() !== (user?.email || '').toLowerCase();
-    const phoneChanged = phone.replace(/\D/g, '') !== String(user?.phone || '').replace(/\D/g, '');
-    if (emailChanged || phoneChanged) {
-      setOtpTarget(emailChanged && phoneChanged ? 'both' : emailChanged ? 'email' : 'phone');
-      setOtpOpen(true);
+    setNotice(null);
+    if (needSchool && !schoolId) {
+      setNotice({ tone: 'danger', msg: 'Vui lòng chọn trường phổ thông đang theo học.' });
       return;
     }
-    const res = updateProfile({
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
+    const res = updateProfile?.({
+      fullName,
+      phone,
+      address,
       accountType,
-      emailVerified: Boolean(user?.verified?.email),
-      phoneVerified: Boolean(user?.verified?.phone),
+      studentProfile: {
+        grade,
+        schoolId: needSchool ? schoolId : null,
+        schoolName: needSchool ? resolvedSchool?.schoolName || '' : '',
+      },
     });
     if (res?.error) {
-      setError(res.error);
+      setNotice({ tone: 'danger', msg: res.error });
       return;
     }
-    setBanner('Đã lưu thông tin hồ sơ cá nhân.');
-  };
-
-  const handleConfirmOtp = () => {
-    setError('');
-    if (otpCode.trim().length < 4) {
-      setError('Vui lòng nhập mã OTP hợp lệ (mặc định demo: 123456).');
-      return;
-    }
-    const res = updateProfile({
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      accountType,
-      emailVerified: otpTarget === 'email' || otpTarget === 'both' ? true : Boolean(user?.verified?.email),
-      phoneVerified: otpTarget === 'phone' || otpTarget === 'both' ? true : Boolean(user?.verified?.phone),
-    });
-    if (res?.error) {
-      setError(res.error);
-      return;
-    }
-    setOtpOpen(false);
-    setBanner('Đã xác thực OTP và cập nhật trạng thái xác minh Email / SĐT.');
+    setNotice({ tone: 'success', msg: 'Đã cập nhật hồ sơ cá nhân thành công.' });
   };
 
   return (
-    <ScreenShell
+    <CoralScreen
       keyboardAware
       header={
-        <TopAppBar
-          title="Hồ sơ cá nhân"
-          subtitle="Tài khoản Học viên & Phụ huynh"
+        <CoralHeader
+          title="Hồ sơ học viên"
+          subtitle={accountType === 'parent' ? 'Tài khoản Phụ huynh' : 'Tài khoản Người học'}
           onBack={goBack}
-          onOpenSwitcher={openSwitcher}
+          showThemeToggle
         />
       }
     >
-      {banner ? (
-        <SurfaceCard accentRule>
-          <Text style={[typography.bodyMedium, { color: colors.positive }]}>{banner}</Text>
-        </SurfaceCard>
+      {notice ? (
+        <LucianInlineAlert tone={notice.tone} message={notice.msg} onDismiss={() => setNotice(null)} />
       ) : null}
 
-      <SurfaceCard accentRule>
-        <View style={styles.verifyHeader}>
-          <Text style={[typography.sectionTitle, { color: colors.inkPrimary }]}>
-            {user?.fullName}
-          </Text>
-          <View style={styles.badgeWrap}>
-            <BadgePill
-              label={user?.verified?.email ? 'Email đã xác thực' : 'Email chưa xác thực'}
-              icon={user?.verified?.email ? 'check-circle' : 'alert-circle'}
-              tone={user?.verified?.email ? 'success' : 'warning'}
-            />
-            <BadgePill
-              label={user?.verified?.phone ? 'SĐT đã xác thực' : 'SĐT chưa xác thực'}
-              icon={user?.verified?.phone ? 'check-circle' : 'alert-circle'}
-              tone={user?.verified?.phone ? 'success' : 'warning'}
-            />
-          </View>
-        </View>
-        {(!user?.verified?.email || !user?.verified?.phone) ? (
-          <AppButton
-            label="Xác thực OTP Email & Số điện thoại"
-            variant="secondary"
+      <CoralCard variant="coralTint" style={styles.heroRow}>
+        <CoralIcon3D
+          name={accountType === 'parent' ? 'parent_guardian' : 'learner_profile'}
+          size={54}
+          pedestal
+          tone="coral"
+        />
+        <View style={styles.heroCol}>
+          <Text style={[typography.title, { color: colors.inkPrimary }]}>{user?.fullName || 'Học viên'}</Text>
+          <Text style={[typography.caption, { color: colors.inkSecondary }]}>{user?.email}</Text>
+          <CoralBadge
+            tone={user?.verified?.phone ? 'lime' : 'sun'}
             icon="shield-check"
-            onPress={() => {
-              setOtpTarget('both');
-              setOtpOpen(true);
-            }}
-          />
-        ) : null}
-      </SurfaceCard>
-
-      <SurfaceCard>
-        <SectionHeader title="Chỉnh sửa thông tin" />
-        <View style={styles.chipRow}>
-          <FilterChip
-            label="Người học"
-            selected={accountType === 'learner'}
-            onPress={() => setAccountType('learner')}
-          />
-          <FilterChip
-            label="Phụ huynh"
-            selected={accountType === 'parent'}
-            onPress={() => setAccountType('parent')}
+            label={user?.verified?.phone ? 'Đã xác minh SĐT' : 'Chưa xác minh SĐT'}
           />
         </View>
-        <AppInput label="Họ và tên" value={fullName} onChangeText={setFullName} />
-        <AppInput label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" />
-        <AppInput label="Số điện thoại" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-        <AppInput label="Địa chỉ học mặc định" value={address} onChangeText={setAddress} />
-        {error ? (
-          <Text role="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
-          </Text>
-        ) : null}
-        <AppButton label="Lưu thay đổi hồ sơ" onPress={handleSave} />
-      </SurfaceCard>
+      </CoralCard>
 
-      {/* Saved Tutor Offerings */}
-      <SurfaceCard>
-        <SectionHeader
-          title={`Lớp gia sư đã lưu (${savedOfferings.length})`}
-          actionLabel="Tìm thêm"
-          onAction={() => navigate('LearnerSearch')}
-        />
-        {savedOfferings.length === 0 ? (
-          <Text style={[typography.caption, { color: colors.inkMuted }]}>
-            Chưa có lớp gia sư nào được đánh dấu lưu.
-          </Text>
-        ) : (
-          <View style={styles.savedList}>
-            {savedOfferings.map((o) => (
-              <AppButton
-                key={o.id}
-                label={`${o.title} (${formatVnd(o.feePerSessionMinor ?? o.price)})`}
-                variant="secondary"
-                onPress={() =>
-                  navigate('TutorPublicProfile', {
-                    offeringId: o.id,
-                    tutorId: o.tutorId,
-                  })
-                }
+      <CoralSectionHeader title="Thông tin cơ bản" />
+      <CoralCard style={{ gap: spacing.md }}>
+        <View style={styles.typeRow}>
+          {[
+            { id: 'learner', label: 'Học viên (18+)' },
+            { id: 'parent', label: 'Phụ huynh (18+)' },
+          ].map((opt) => {
+            const active = accountType === opt.id;
+            return (
+              <Pressable
+                key={opt.id}
+                onPress={() => setAccountType(opt.id)}
+                style={[
+                  styles.typeBtn,
+                  {
+                    backgroundColor: active ? colors.brand : colors.surfaceSubtle,
+                    borderColor: active ? colors.brand : colors.border,
+                  },
+                ]}
+              >
+                <Text style={[typography.meta, { color: active ? colors.onBrand : colors.inkPrimary }]}>
+                  {opt.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <CoralInput label="Họ và tên" value={fullName} onChangeText={setFullName} required />
+        <CoralInput label="Số điện thoại" value={phone} onChangeText={setPhone} keyboardType="phone-pad" required />
+        <CoralInput label="Địa chỉ / Khu vực mặc định" value={address} onChangeText={setAddress} required />
+
+        {accountType === 'learner' ? (
+          <>
+            <Text style={[typography.caption, { color: colors.inkSecondary, fontWeight: '700' }]}>
+              Khối lớp đang học
+            </Text>
+            <View style={styles.gradeWrap}>
+              {GRADES.map((g) => {
+                const active = grade === g;
+                return (
+                  <Pressable
+                    key={g}
+                    onPress={() => setGrade(g)}
+                    style={[
+                      styles.gradeChip,
+                      {
+                        backgroundColor: active ? colors.brandTint : colors.surfaceSubtle,
+                        borderColor: active ? colors.brand : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text style={[typography.meta, { color: active ? colors.brandText : colors.inkPrimary }]}>
+                      {g}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {needSchool ? (
+              <SchoolTreePicker
+                label="Trường phổ thông (chống trùng trường gia sư)"
+                allowedGroups={GENERAL_SCHOOL_GROUPS}
+                value={schoolId}
+                onChange={setSchoolId}
               />
-            ))}
-          </View>
-        )}
-      </SurfaceCard>
+            ) : null}
+          </>
+        ) : null}
 
-      {/* Governance & Quick Switch */}
-      <SurfaceCard>
-        <SectionHeader title="Hỗ trợ & Tài khoản" />
-        <View style={styles.savedList}>
-          <AppButton
-            label="Quản lý Đề xuất & Yêu cầu"
-            variant="secondary"
-            onPress={() => navigate('LearnerRequests')}
-          />
-          <AppButton
-            label="Gửi khiếu nại / Kháng cáo"
-            variant="secondary"
-            icon="scale"
-            onPress={() => navigate('UserAppeals')}
-          />
-          <AppButton
-            label="Trung tâm Trợ giúp & Chính sách"
-            variant="secondary"
-            icon="help-circle"
-            onPress={() => navigate('HelpCenter')}
-          />
-          <AppButton
-            label="Chuyển tài khoản / Giao diện Sáng–Tối"
-            variant="secondary"
-            icon="repeat"
-            onPress={openSwitcher}
-          />
-          <AppButton label="Đăng xuất" variant="danger" icon="log-out" onPress={logout} />
-        </View>
-      </SurfaceCard>
+        <CoralButton label="Lưu thay đổi hồ sơ" icon="check-circle" onPress={handleSave} />
+      </CoralCard>
 
-      {/* OTP Confirmation Modal */}
-      <BottomSheetModal
-        visible={otpOpen}
-        onClose={() => setOtpOpen(false)}
-        title="Xác thực mã OTP"
-        subtitle="Bảo mật thay đổi liên hệ"
-      >
-        <Text style={[typography.body, { color: colors.inkSecondary }]}>
-          Nhập mã OTP gồm 6 chữ số để xác nhận thay đổi và kích hoạt trạng thái đã xác thực (mã Demo: 123456).
-        </Text>
-        <AppInput
-          label="Mã xác thực OTP"
-          value={otpCode}
-          onChangeText={setOtpCode}
-          keyboardType="numeric"
-        />
-        <AppButton label="Xác thực & Lưu hồ sơ" onPress={handleConfirmOtp} />
-      </BottomSheetModal>
-    </ScreenShell>
+      <CoralSectionHeader title="Tiện ích & Hỗ trợ" />
+      <View style={{ gap: spacing.sm }}>
+        <CoralButton label="Bảo mật tài khoản" variant="outline" icon="shield-check" onPress={() => navigate?.('AccountSecurity')} />
+        <CoralButton label="Quỹ Khuyến Học" variant="outline" icon="star" onPress={() => navigate?.('CharityFund')} />
+        <CoralButton label="Chính sách & Điều khoản" variant="outline" icon="file-text" onPress={() => navigate?.('LegalPolicies')} />
+        <CoralButton label="Khiếu nại & Trung tâm trợ giúp" variant="outline" icon="help-circle" onPress={() => navigate?.('UserAppeals')} />
+        <CoralButton label="Đăng xuất" variant="danger" icon="log-out" onPress={logout} />
+      </View>
+    </CoralScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  verifyHeader: {
-    gap: spacing.sm,
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
-  badgeWrap: {
+  heroCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+    alignItems: 'flex-start',
+  },
+  typeRow: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  typeBtn: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gradeWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs,
   },
-  chipRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  savedList: {
-    gap: spacing.sm,
+  gradeChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
   },
 });

@@ -4,10 +4,16 @@ import { ArrowLeft, ArrowRight, CalendarDays, Plus, ShieldCheck } from 'lucide-r
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import RequestFunding from '../wallet/RequestFunding.jsx';
-import { requestLabel, requestTone } from '../domain/statusMetadata.js';
+import {
+  requestLabel,
+  requestTone,
+  resolveClassLifecycleMeta,
+  sessionStatusMeta,
+} from '../domain/statusMetadata.js';
 import RequestSelectionDetails from './RequestSelectionDetails.jsx';
 import useDemoDomain, { useLearnerRequests, usePublicTutors } from '../domain/DemoDomainContext.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
+import { canonicalTutorOfferings } from '../../data/canonicalDemoData.js';
 import { isApiMode } from '../../api/mode.js';
 import { money } from '../../data/public.js';
 import { proposalLabel } from '../../data/tutorSchedule.js';
@@ -28,9 +34,7 @@ function LearnerShell({ children, title, intro, icon = 'direct_tutor_request', a
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               {icon && <TNMIcon name={icon} size={52} className="learner-heading-illustration" />}
               <div>
-                <span className="learner-dashboard-kicker">
-                  {isApiMode() ? 'Không gian người học · API' : 'Không gian người học · Demo'}
-                </span>
+                <span className="learner-dashboard-kicker">Không gian người học</span>
                 <h1>{title}</h1>
                 <p>{intro}</p>
               </div>
@@ -46,10 +50,46 @@ function LearnerShell({ children, title, intro, icon = 'direct_tutor_request', a
 
 export function NewRequest() {
   const publicTutors = usePublicTutors();
+  const { tutorOfferings = [] } = useDemoDomain();
   const [params] = useSearchParams();
-  const tutorId = params.get('tutor') || publicTutors[0]?.id;
-  if (!tutorId) return <Navigate replace to="/learner/search" />;
-  return <Navigate replace to={`/tutors/${encodeURIComponent(tutorId)}?${params.toString()}#profile-request`} />;
+  const offeringId = (params.get('offering') || '').trim();
+  const requestedTutorId = (params.get('tutor') || '').trim();
+
+  if (!offeringId) return <Navigate replace to="/learner/search" />;
+
+  const demoOfferings = !isApiMode()
+    ? (tutorOfferings.length ? tutorOfferings : canonicalTutorOfferings).filter(
+        (item) => item.published !== false && (item.moderationStatus || 'approved') === 'approved',
+      )
+    : [];
+
+  const tutorHasOffering = (tutorItem, targetOfferingId) => {
+    const tid = tutorItem.tutorId || tutorItem.id;
+    return (
+      tutorItem.selectedOffering?.id === targetOfferingId ||
+      tutorItem.offeringId === targetOfferingId ||
+      (Array.isArray(tutorItem.offerings) && tutorItem.offerings.some((o) => o.id === targetOfferingId)) ||
+      demoOfferings.some((o) => o.id === targetOfferingId && o.tutorId === tid)
+    );
+  };
+
+  let resolvedTutorId = '';
+  if (requestedTutorId) {
+    const matchedTutor = publicTutors.find(
+      (item) => item.id === requestedTutorId || item.tutorId === requestedTutorId,
+    );
+    if (matchedTutor && tutorHasOffering(matchedTutor, offeringId)) {
+      resolvedTutorId = matchedTutor.tutorId || matchedTutor.id;
+    }
+  } else {
+    const matchedTutor = publicTutors.find((item) => tutorHasOffering(item, offeringId));
+    if (matchedTutor) {
+      resolvedTutorId = matchedTutor.tutorId || matchedTutor.id;
+    }
+  }
+
+  if (!resolvedTutorId) return <Navigate replace to="/learner/search" />;
+  return <Navigate replace to={`/tutors/${encodeURIComponent(resolvedTutorId)}?${params.toString()}#profile-request`} />;
 }
 
 export function MyRequests() {
@@ -61,10 +101,10 @@ export function RequestDetail() {
   const { id } = useParams();
   const { user } = useDemoAuth();
   const [requests, setRequests] = useLearnerRequests();
-  const { cancelRequest, lessons = [], classPosts = [] } = useDemoDomain();
+  const { cancelRequest, lessons = [], classPosts = [], tutorOfferings = [] } = useDemoDomain();
 
   const request = requests.find((item) => item.id === id);
-  const tutor = publicTutors.find((t) => t.id === request?.tutorId);
+  const tutor = publicTutors.find((t) => t.id === request?.tutorId || t.tutorId === request?.tutorId);
   const [rating, setRating] = useState(5);
   const [review, setReview] = useState('');
   const [actionError, setActionError] = useState('');
@@ -73,11 +113,7 @@ export function RequestDetail() {
     return (
       <LearnerShell
         title="Không tìm thấy yêu cầu"
-        intro={
-          isApiMode()
-            ? 'Không tìm thấy yêu cầu trong các yêu cầu thuộc tài khoản của bạn.'
-            : 'Yêu cầu này không có trong dữ liệu demo.'
-        }
+        intro="Không tìm thấy yêu cầu trong danh sách thuộc tài khoản của bạn."
         actions={
           <Link className="button button--primary button--md" to="/learner/my-classes">
             <ArrowLeft size={16} aria-hidden="true" /> Về Lớp của tôi
@@ -87,7 +123,7 @@ export function RequestDetail() {
         <section className="learner-class-panel learner-class-empty">
           <TNMIcon name="no_applications" size={88} animated className="learner-empty-illustration" />
           <h2>Không tìm thấy yêu cầu học</h2>
-          <p>Yêu cầu có thể thuộc tài khoản khác hoặc đã bị xóa khỏi sandbox.</p>
+          <p>Yêu cầu có thể thuộc tài khoản khác hoặc không còn tồn tại.</p>
           <Link className="button button--primary button--md" to="/requests">
             Xem các yêu cầu
           </Link>
@@ -102,6 +138,9 @@ export function RequestDetail() {
   const linkedPost = classPosts.find(
     (post) => post.requestId === request.id && (!user?.id || post.learnerId === user.id)
   );
+  const lifecycleMeta = linkedPost ? resolveClassLifecycleMeta(linkedPost, request, linkedLessons) : null;
+  const statusLabel = lifecycleMeta ? lifecycleMeta.label : requestLabel(request);
+  const statusTone = lifecycleMeta ? lifecycleMeta.tone : requestTone(request);
 
   const update = async (patch) => {
     if (isApiMode()) {
@@ -122,10 +161,39 @@ export function RequestDetail() {
       : 'Chưa có học phí'
     : `${money(request.sessionFee ?? tutor?.fee ?? 0)} đ / buổi`;
 
+  const requestOfferingId = (request.offeringId || '').trim();
+  const isOfferingActive = (item) =>
+    Boolean(item) &&
+    item.published !== false &&
+    item.status !== 'archived' &&
+    item.status !== 'inactive' &&
+    (item.moderationStatus || 'approved') === 'approved';
+  const tutorIdForOfferings = tutor?.tutorId || tutor?.id || request.tutorId;
+  const tutorOfferingsList = Array.isArray(tutor?.offerings) ? tutor.offerings : [];
+  const demoOfferingsList = !isApiMode()
+    ? (tutorOfferings.length ? tutorOfferings : canonicalTutorOfferings).filter(
+        (item) => item.tutorId === tutorIdForOfferings,
+      )
+    : [];
+  const matchedOffering = requestOfferingId
+    ? tutorOfferingsList.find((o) => o.id === requestOfferingId) ||
+      demoOfferingsList.find((o) => o.id === requestOfferingId) ||
+      (tutor?.selectedOffering?.id === requestOfferingId ? tutor.selectedOffering : null)
+    : null;
+  const hasLoadedOfferingsList = tutorOfferingsList.length > 0 || demoOfferingsList.length > 0;
+  const hasValidOffering = Boolean(
+    requestOfferingId &&
+      (matchedOffering
+        ? isOfferingActive(matchedOffering)
+        : tutor?.offeringId === requestOfferingId
+          ? true
+          : !hasLoadedOfferingsList && request.offeringActive !== false),
+  );
+
   return (
     <LearnerShell
       title="Chi tiết yêu cầu học"
-      intro={`Mã ${request.id} · ${requestLabel(request)}`}
+      intro={`Mã ${request.id} · ${statusLabel}`}
       icon="review_request"
       actions={
         <>
@@ -133,12 +201,21 @@ export function RequestDetail() {
             <ArrowLeft size={16} aria-hidden="true" /> Lớp của tôi
           </Link>
           {request.tutorId && (
-            <Link
-              className="button button--primary button--md"
-              to={`/requests/new?tutor=${encodeURIComponent(request.tutorId)}`}
-            >
-              <Plus size={16} aria-hidden="true" /> Tạo yêu cầu mới
-            </Link>
+            hasValidOffering ? (
+              <Link
+                className="button button--primary button--md"
+                to={`/requests/new?tutor=${encodeURIComponent(request.tutorId)}&offering=${encodeURIComponent(requestOfferingId)}`}
+              >
+                <Plus size={16} aria-hidden="true" /> Tạo yêu cầu mới
+              </Link>
+            ) : (
+              <Link
+                className="button button--primary button--md"
+                to={`/tutors/${encodeURIComponent(request.tutorId)}#offerings`}
+              >
+                <Plus size={16} aria-hidden="true" /> Chọn lớp của gia sư để tạo yêu cầu
+              </Link>
+            )
           )}
         </>
       }
@@ -146,6 +223,12 @@ export function RequestDetail() {
       <Link className="learner-class-back" to="/requests">
         <ArrowLeft size={16} aria-hidden="true" /> Tất cả yêu cầu &amp; lớp học
       </Link>
+
+      {request.tutorId && !hasValidOffering && (
+        <p className="learner-class-notice" style={{ marginBottom: '16px' }}>
+          Lớp học trong yêu cầu trước hiện không còn mở hoặc chưa gắn mã lớp; hãy chọn một lớp đang mở trên hồ sơ gia sư để tạo yêu cầu mới.
+        </p>
+      )}
 
       {actionError && (
         <p className="learner-class-error" role="alert" style={{ marginBottom: '20px' }}>
@@ -157,7 +240,7 @@ export function RequestDetail() {
         <div className="learner-class-detail-main">
           <ScrollReveal as="section" className="learner-class-panel" variant="fade-up">
             <div className="learner-owned-card-top" style={{ marginBottom: '14px' }}>
-              <Badge tone={requestTone(request)}>{requestLabel(request)}</Badge>
+              <Badge tone={statusTone}>{statusLabel}</Badge>
               <strong className="learner-owned-fee" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {feeDisplay}
               </strong>
@@ -212,27 +295,30 @@ export function RequestDetail() {
                 <span>{linkedLessons.length} buổi</span>
               </div>
               <ul className="learner-class-lesson-list">
-                {linkedLessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    <CalendarDays size={18} aria-hidden="true" />
-                    <div>
-                      <strong>{lesson.subject || request.subject}</strong>
-                      <span>
-                        {proposalLabel(lesson)} · {lesson.status === 'completed' ? 'Hoàn tất' : lesson.status === 'cancelled' ? 'Đã hủy' : 'Đã lên lịch'}
-                      </span>
-                    </div>
-                    <Link
-                      to={
-                        linkedPost
-                          ? `/learner/classes/${encodeURIComponent(linkedPost.id)}`
-                          : '/learner/schedule'
-                      }
-                      aria-label="Xem buổi học"
-                    >
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
+                {linkedLessons.map((lesson) => {
+                  const lessonMeta = sessionStatusMeta(lesson.status);
+                  return (
+                    <li key={lesson.id}>
+                      <CalendarDays size={18} aria-hidden="true" />
+                      <div>
+                        <strong>{lesson.subject || request.subject}</strong>
+                        <span>
+                          {proposalLabel(lesson)} · {lessonMeta.label}
+                        </span>
+                      </div>
+                      <Link
+                        to={
+                          linkedPost
+                            ? `/learner/classes/${encodeURIComponent(linkedPost.id)}?lesson=${encodeURIComponent(lesson.id)}`
+                            : '/learner/schedule'
+                        }
+                        aria-label="Xem buổi học"
+                      >
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </ScrollReveal>
           )}
@@ -274,7 +360,7 @@ export function RequestDetail() {
                       />
                     </label>
                     <div>
-                      <Button type="submit">Gửi đánh giá demo</Button>
+                      <Button type="submit">Gửi đánh giá</Button>
                     </div>
                   </>
                 )}
@@ -292,16 +378,14 @@ export function RequestDetail() {
                   ? request.funding?.fundingStatus === 'unfunded'
                     ? 'Xác nhận giữ học phí để gia sư có thể nhận yêu cầu.'
                     : 'Yêu cầu đang chờ gia sư phản hồi.'
-                  : 'Gia sư sẽ xem yêu cầu trong luồng demo.'
+                  : 'Yêu cầu đang chờ gia sư phản hồi.'
                 : request.status === 'accepted' && !request.completed
                   ? 'Lịch học đã được xác nhận. Bạn có thể xem chi tiết buổi học trong lớp học hoặc thời khóa biểu.'
                   : request.completed
                     ? 'Buổi học đã hoàn tất. Bạn có thể để lại đánh giá.'
                     : request.status === 'rejected'
                       ? 'Gia sư đã từ chối yêu cầu.'
-                      : isApiMode()
-                        ? 'Yêu cầu đã hủy.'
-                        : 'Yêu cầu đã hủy trong bản demo.'}
+                      : 'Yêu cầu đã hủy.'}
             </p>
             {request.status === 'pending' && (!isApiMode() || request.sourceType === 'direct') && (
               <button
@@ -309,7 +393,7 @@ export function RequestDetail() {
                 className="learner-profile-btn learner-profile-btn--coral-outline"
                 onClick={() => update({ status: 'cancelled' })}
               >
-                {isApiMode() ? 'Hủy yêu cầu' : 'Hủy yêu cầu demo'}
+                Hủy yêu cầu
               </button>
             )}
           </ScrollReveal>

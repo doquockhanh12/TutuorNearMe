@@ -1,48 +1,48 @@
 /**
- * Single Source of Truth (SSOT) cho Điều khoản sử dụng, Chính sách nền tảng,
- * Bản cam kết Tutor/Learner, Thể lệ Tutor Rewards V2.0 (15 Điều) và 14 Văn bản pháp luật.
- * Đồng bộ tuyệt đối với bộ tài liệu Baseline 27/11/2026 (API 4.18–4.19, Chính sách & Điều khoản A–J,
- * Thể lệ Tutor Rewards V2.0, Auth V5.0).
+ * Single Source of Truth (SSOT) cho Điều khoản sử dụng (15 Điều), Chính sách nền tảng (B–G & An ninh/Chất lượng),
+ * 6 Bản cam kết chính thức (4 nhánh Tutor + 2 nhánh Learner), Mẫu số 03 (VBHN 04/VBHN-BGDĐT 2026),
+ * Thể lệ Tutor Rewards V2.0 (15 Điều) và 26 Văn bản pháp luật chính thức.
+ * Đồng bộ với bộ tài liệu Pháp lý V2.0 (rà soát 01/12/2026) và thư mục Giấy tờ hành chính.
  */
 
-export const LEGAL_BASELINE_DATE = '27/11/2026';
+export const LEGAL_BASELINE_DATE = '01/12/2026';
 
 export const POLICY_VERSIONS = Object.freeze({
   terms: {
     type: 'terms_of_service',
-    version: '1.0-2026-11-27',
-    effectiveStatus: 'approved_internal_draft',
-    contentHash: 'sha256:tnm-tos-v1.0-20261127-baseline',
+    version: '2.0-2026-12-01',
+    effectiveStatus: 'active_review',
+    contentHash: 'sha256:tnm-tos-v2.0-20261201-review',
     title: 'Điều khoản sử dụng và Chính sách TutorNearMe',
   },
   tutorCommitment: {
     type: 'role_commitment_tutor',
     role: 'tutor',
-    version: '1.0-2026-11-27',
-    effectiveStatus: 'approved_internal_draft',
-    contentHash: 'sha256:tnm-commit-tutor-v1.0-20261127-baseline',
+    version: '2.0-2026-12-01',
+    effectiveStatus: 'active_review',
+    contentHash: 'sha256:tnm-commit-tutor-v2.0-20261201-review',
     title: 'Bản cam kết khai báo thông tin và tuân thủ quy định tham gia giảng dạy',
   },
   learnerCommitment: {
     type: 'role_commitment_learner',
     role: 'learner',
-    version: '1.0-2026-11-27',
-    effectiveStatus: 'approved_internal_draft',
-    contentHash: 'sha256:tnm-commit-learner-v1.0-20261127-baseline',
-    title: 'Bản cam kết dành cho Chủ tài khoản Người học / Phụ huynh',
+    version: '2.0-2026-12-01',
+    effectiveStatus: 'active_review',
+    contentHash: 'sha256:tnm-commit-learner-v2.0-20261201-review',
+    title: 'Bản cam kết khai báo thông tin và sử dụng dịch vụ học tập',
   },
   rewardsV2: {
     type: 'tutor_rewards_rules',
     policyId: 'tutor_of_the_year_reward',
     version: 'V2.0-2026-11-27',
-    effectiveStatus: 'approved_internal_draft',
+    effectiveStatus: 'active_review',
     contentHash: 'sha256:tnm-rewards-v2.0-20261127-baseline',
     title: 'Thể lệ chương trình Tutor Rewards V2.0 — Gia sư của năm',
   },
 });
 
 export const INTERNAL_DRAFT_NOTICE =
-  'Trạng thái hiệu lực (Baseline 27/11/2026): Nội dung nghiệp vụ đã được phê duyệt nội bộ, chưa ban hành đối ngoại chính thức. Chỉ có hiệu lực vận hành thương mại sau khi hoàn tất thông tin pháp nhân, thẩm định pháp lý, nhà cung cấp thanh toán, quy trình hỗ trợ và đối tác tiếp nhận đóng góp hợp pháp.';
+  'Tài liệu pháp lý phiên bản 2.0 (rà soát 01/12/2026).';
 
 export const DATA_COLLECTION_NOTICE = Object.freeze({
   title: 'Thông báo mục đích & căn cứ xử lý dữ liệu cá nhân (Trước khi thu thập)',
@@ -52,11 +52,11 @@ export const DATA_COLLECTION_NOTICE = Object.freeze({
     'Hồ sơ chức vụ/nghề nghiệp và đơn vị học tập/công tác chỉ phục vụ kiểm soát lớp hợp pháp và phòng ngừa xung đột lợi ích — không tự động công khai giấy tờ riêng tư.',
     'Dữ liệu học viên thực tế (tên, lớp, trường) được tách biệt khỏi tên pháp lý chủ tài khoản Learner, không công khai tổ hợp nhận diện trẻ em, địa chỉ học hay CCCD.',
     'Theo Điều 24 Luật 91/2025/QH15, việc công bố/tiết lộ đời sống riêng tư hoặc bí mật cá nhân của trẻ từ đủ 7 tuổi bắt buộc có sự đồng ý của cả trẻ và người đại diện theo pháp luật.',
-    'Chấp thuận Điều khoản sử dụng độc lập với căn cứ xử lý dữ liệu hợp pháp; người dùng có quyền xem lại, tải về, từ chối và thực hiện quyền chủ thể dữ liệu theo pháp luật.',
+    'Chấp thuận Điều khoản sử dụng độc lập với căn cứ xử lý dữ liệu hợp pháp; người dùng có quyền xem lại, tải về, từ chối và thực hiện quyền chủ thể dữ liệu theo pháp luật (phản hồi trong 02 ngày làm việc theo Điều 5 Nghị định 356/2025/NĐ-CP).',
   ],
 });
 
-/** 3 văn bản giáo dục cốt lõi bắt buộc gắn kèm mọi thông báo chặn lớp học (API 4.19.2) */
+/** 3 văn bản giáo dục cốt lõi bắt buộc gắn kèm thông báo chặn lớp học */
 export const EDUCATION_LAW_REFS = Object.freeze([
   {
     code: 'Thông tư 29/2024/TT-BGDĐT',
@@ -75,7 +75,7 @@ export const EDUCATION_LAW_REFS = Object.freeze([
   },
 ]);
 
-/** Thông báo chuẩn nguyên văn khi chặn lớp học theo API 4.19.2 */
+/** Thông báo chuẩn nguyên văn khi chặn lớp học */
 export const COMPLIANCE_BLOCK_MESSAGES = Object.freeze({
   PRIMARY_CURRICULUM_NOT_ALLOWED: {
     code: 'PRIMARY_CURRICULUM_NOT_ALLOWED',
@@ -90,7 +90,7 @@ export const COMPLIANCE_BLOCK_MESSAGES = Object.freeze({
     message:
       'Không thể ghép giáo viên với học viên cùng trường theo chính sách phòng ngừa xung đột lợi ích của TutorNearMe, tham chiếu khoản 2 Điều 4',
     detail:
-      'Lưu ý minh bạch: Đây là chính sách phòng ngừa xung đột lợi ích riêng của TutorNearMe (nghiêm hơn khoản 2 Điều 4 VBHN 04/VBHN-BGDĐT vốn cấm giáo viên dạy thêm thu tiền cho học sinh đang được nhà trường phân công giảng dạy), không diễn giải là nguyên văn lệnh cấm toàn trường của Bộ GD&ĐT.',
+      'Đây là chính sách phòng ngừa xung đột lợi ích riêng của TutorNearMe (nghiêm hơn khoản 2 Điều 4 VBHN 04/VBHN-BGDĐT vốn cấm giáo viên dạy thêm thu tiền cho học sinh đang được nhà trường phân công giảng dạy), không diễn giải là nguyên văn lệnh cấm toàn trường của Bộ GD&ĐT.',
     links: EDUCATION_LAW_REFS,
   },
   SAME_AUTH_UID: {
@@ -103,64 +103,89 @@ export const COMPLIANCE_BLOCK_MESSAGES = Object.freeze({
   },
 });
 
-/** Toàn văn 10 Điều — Phần A: Điều khoản sử dụng nền tảng */
+/** Toàn văn 15 Điều (Điều 0 – Điều 14) — Phần A: Điều khoản sử dụng nền tảng V2.0 */
 export const TERMS_OF_SERVICE_ARTICLES = Object.freeze([
+  {
+    number: 'Điều 0',
+    title: 'Chủ thể vận hành và phạm vi dịch vụ',
+    body: 'TutorNearMe hoạt động tại Việt Nam, cung cấp môi trường giới thiệu, kết nối, giao kết, quản lý lớp học, lưu giữ chứng cứ, thanh toán qua cơ chế hợp pháp và hỗ trợ tranh chấp. Gia sư cung ứng dịch vụ giảng dạy; Người học là bên sử dụng/đặt dịch vụ hoặc người đại diện hợp pháp. Vai trò được xác định theo hoạt động thực tế, không viện dẫn tư cách trung gian để loại trừ trách nhiệm thuộc phạm vi của nền tảng.',
+  },
   {
     number: 'Điều 1',
     title: 'Điều kiện tham gia',
-    body: 'Chủ tài khoản từ đủ 18 tuổi, có đầy đủ năng lực hành vi dân sự và hoàn tất xác minh danh tính. Không mượn danh tính, chuyển giao tài khoản trái phép hay tự giao kết lớp học giữa hai vai trò của cùng một người.',
+    body: 'Chủ tài khoản từ đủ 18 tuổi, có năng lực giao kết phù hợp và hoàn tất xác minh danh tính (eKYC). Không mượn danh tính, chuyển giao tài khoản trái phép hoặc tự giao kết lớp học giữa hai vai trò của cùng một cá nhân. Người học và Gia sư là hai vai trò độc lập; quyền của người được đại diện và nghĩa vụ của người đại diện được thực hiện theo pháp luật dân sự.',
   },
   {
     number: 'Điều 2',
-    title: 'Tính chính xác',
-    body: 'Cung cấp thông tin trung thực, chính xác, đầy đủ và cập nhật kịp thời khi có thay đổi. Họ tên pháp lý được xác minh theo giấy tờ định danh và chỉ điều chỉnh qua quy trình xác minh hợp lệ.',
+    title: 'Tính chính xác thông tin',
+    body: 'Người dùng cung cấp thông tin trung thực, chính xác, đầy đủ và cập nhật kịp thời khi có thay đổi. Họ tên pháp lý được xác minh theo giấy tờ định danh và chỉ điều chỉnh qua quy trình xác minh hợp lệ. Nghiêm cấm sử dụng giấy tờ giả, thông tin của người khác hoặc khai sai bằng cấp, kinh nghiệm; xác minh danh tính chỉ khẳng định nhân thân, không thay thế kiểm định năng lực chuyên môn.',
   },
   {
     number: 'Điều 3',
-    title: 'Trách nhiệm Người học / Phụ huynh',
-    body: 'Đăng ký cho bản thân hoặc học viên mà mình có quyền đại diện hợp pháp; khai đúng tên, khối lớp, trường học và bảo đảm sự tự nguyện học tập của người học. Chủ tài khoản chịu nghĩa vụ giao kết và thanh toán học phí.',
+    title: 'Trách nhiệm Người học và Người đại diện hợp pháp',
+    body: 'Đăng ký học cho bản thân hoặc học viên mà mình có quyền đại diện hợp pháp; khai đúng tên, khối lớp, trường học và bảo đảm sự tự nguyện cùng các đồng ý cần thiết. Chủ tài khoản chịu nghĩa vụ giao kết và thanh toán học phí. Người đại diện đặt lợi ích tốt nhất của trẻ em lên hàng đầu, không ép buộc học viên hay sử dụng dữ liệu của trẻ sai mục đích.',
   },
   {
     number: 'Điều 4',
     title: 'Trách nhiệm Gia sư',
-    body: 'Bảo đảm chuyên môn phù hợp và khai báo trung thực chức vụ, nghề nghiệp, đơn vị đào tạo hoặc công tác; giáo viên đang công tác thực hiện nghĩa vụ báo cáo Hiệu trưởng và tuân thủ hạn chế dạy thêm theo quy định, không khai sai để né chính sách xung đột lợi ích.',
+    body: 'Bảo đảm chuyên môn phù hợp và khai báo trung thực chức vụ, nghề nghiệp, đơn vị đào tạo hoặc công tác; giáo viên đang công tác thực hiện nghĩa vụ báo cáo Hiệu trưởng trước khi dạy thêm ngoài nhà trường và tuân thủ hạn chế dạy thêm theo quy định. Không khai sai để né chính sách xung đột lợi ích; Gia sư tự chịu trách nhiệm về điều kiện hành nghề, chất lượng giảng dạy và nghĩa vụ thuế tương ứng.',
   },
   {
     number: 'Điều 5',
     title: 'Nội dung lớp học hợp pháp',
-    body: 'Không đăng tải, kết nối hoặc mở lớp có nội dung bị pháp luật cấm. TutorNearMe chặn ghép giáo viên đang công tác với học viên cùng trường để phòng ngừa xung đột lợi ích và tuân thủ đúng phạm vi quy định dạy thêm, học thêm.',
+    body: 'Không đăng tải, kết nối hoặc mở lớp có nội dung bị pháp luật cấm. TutorNearMe chặn ghép giáo viên đang công tác với học viên cùng trường theo chính sách phòng ngừa xung đột lợi ích đã công bố và áp dụng đúng phạm vi Điều 4, Điều 6 VBHN 04/VBHN-BGDĐT (bao gồm không dạy thêm chương trình phổ thông cho học sinh tiểu học lớp 1–5).',
   },
   {
     number: 'Điều 6',
-    title: 'Học phí và quyết toán',
-    body: 'Mức học phí, lịch học, phí nền tảng và chính sách hủy, hoàn, phạt đều được hiển thị rõ ràng trước khi hai bên xác nhận lớp học; học phí được ký quỹ an toàn và đối soát minh bạch sau từng buổi học.',
+    title: 'Học phí, phí nền tảng và quyết toán',
+    body: 'Mọi khoản tiền, tổng học phí, lịch học, phí nền tảng, thuế (nếu có), phương thức thanh toán và chính sách hủy, hoàn, phạt đều được thông báo rõ ràng trước khi hai bên chấp thuận giao kết. Không mặc định mua thêm dịch vụ, không tự trừ tiền ngoài thỏa thuận; học phí được giữ tạm an toàn và đối soát minh bạch sau từng buổi học.',
   },
   {
     number: 'Điều 7',
     title: 'Khiếu nại và giải quyết tranh chấp',
-    body: 'Người dùng có quyền gửi khiếu nại trong thời hạn 24 giờ sau khi kết thúc buổi học để được hỗ trợ xem xét và giải quyết trong vòng 24 giờ tiếp nhận. Sau khi lớp học đã quyết toán xong, quyền phản ánh, yêu cầu bồi thường hoặc giải quyết tranh chấp theo pháp luật vẫn được bảo toàn đầy đủ qua kênh hỗ trợ riêng, với thông báo tiếp nhận trong vòng 03 ngày làm việc.',
+    body: 'Các mốc 24 giờ nội bộ chỉ áp dụng cho quy trình hỗ trợ và quyết toán tự động, không giới hạn thời hiệu khởi kiện hay quyền khiếu nại theo pháp luật. TutorNearMe tiếp nhận phản ánh, yêu cầu bồi thường hoặc giải quyết tranh chấp kể cả sau khi lớp đã quyết toán xong hoặc tài khoản bị hạn chế, với thông báo tiếp nhận đối với khiếu nại người tiêu dùng trong vòng 03 ngày làm việc.',
   },
   {
     number: 'Điều 8',
     title: 'Bảo vệ dữ liệu cá nhân',
-    body: 'Dữ liệu cá nhân được xử lý đúng mục đích và căn cứ đã thông báo với cơ chế bảo mật và thời hạn lưu trữ phù hợp; thông tin của học viên và trẻ em được bảo vệ nghiêm ngặt theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (Điều 24).',
+    body: 'Dữ liệu cá nhân được xử lý đúng mục đích và căn cứ đã thông báo với biện pháp bảo mật và thời hạn lưu trữ phù hợp; thông tin của học viên và trẻ em được bảo vệ nghiêm ngặt theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (Điều 24) và Nghị định 356/2025/NĐ-CP. Chấp thuận Điều khoản sử dụng không thay thế sự đồng ý xử lý dữ liệu cá nhân khi pháp luật yêu cầu tách riêng.',
   },
   {
     number: 'Điều 9',
     title: 'Chương trình khen thưởng & Quỹ Trẻ Em',
-    body: 'Chương trình khen thưởng Gia sư của năm áp dụng công khai trên cơ sở phí nền tảng thực thu (xác suất 95%/5%, trần 40 triệu đồng mỗi chu kỳ 48 tuần), đồng thời hệ thống tự trích doanh thu vào Quỹ Quyên Góp Trẻ Em Nghèo Học Tập. Nghiêm cấm thông đồng, tạo giao dịch giả hoặc can thiệp kết quả.',
+    body: 'Chương trình Tutor Rewards V2.0 áp dụng công khai trên cơ sở phí nền tảng thực thu (xác suất 95%/5%, trần 40 triệu đồng mỗi chu kỳ 48 tuần), đồng thời hệ thống tự phân bổ doanh thu vào Quỹ Quyên Góp Trẻ Em Nghèo Học Tập mà không khấu trừ vào thưởng Gia sư hay học phí Người học. Nghiêm cấm thông đồng, tạo giao dịch giả hoặc can thiệp kết quả.',
   },
   {
     number: 'Điều 10',
-    title: 'Trách nhiệm và hiệu lực',
-    body: 'Người dùng và TutorNearMe cùng chịu trách nhiệm thực hiện đầy đủ nghĩa vụ theo thỏa thuận và quy định pháp luật. Các điều chỉnh chính sách (nếu có) sẽ được thông báo công khai trước khi áp dụng và không hồi tố bất lợi cho quyền lợi đã xác lập.',
+    title: 'Trách nhiệm, bồi thường và hiệu lực',
+    body: 'Mỗi bên chịu trách nhiệm theo nghĩa vụ đã giao kết và hành vi của mình. TutorNearMe chịu trách nhiệm về chất lượng dịch vụ nền tảng, bảo mật, xử lý giao dịch và nghĩa vụ hỗ trợ thuộc phạm vi của mình, thực hiện bồi thường hoặc liên đới bồi thường khi có căn cứ luật định. Mọi điều chỉnh chính sách phải được thông báo trước rõ nội dung, ngày hiệu lực và không hồi tố bất lợi cho quyền lợi đã xác lập.',
+  },
+  {
+    number: 'Điều 11',
+    title: 'Hành vi bị nghiêm cấm và sử dụng có trách nhiệm',
+    body: 'Nghiêm cấm lừa đảo, mạo danh, chiếm đoạt tài khoản hoặc tiền, quấy rối, xâm hại trẻ em, mua bán dữ liệu cá nhân, phát tán mã độc, truy cập trái phép, làm giả chứng cứ, thao túng giao dịch/đánh giá, xâm phạm quyền tác giả hoặc lách cơ chế giao kết ngoài hệ thống. Mọi vi phạm được xử lý đúng quy trình, căn cứ và bảo đảm quyền giải trình, khiếu nại.',
+  },
+  {
+    number: 'Điều 12',
+    title: 'Quyền của người tiêu dùng và nhóm dễ bị tổn thương',
+    body: 'Người dùng được cung cấp thông tin trung thực, đầy đủ, được quyền lựa chọn, tiếp cận điều kiện giao kết, chứng từ và yêu cầu bồi thường theo luật. Đối với trẻ em, người cao tuổi, người khuyết tật và người tiêu dùng dễ bị tổn thương, nền tảng ưu tiên hỗ trợ phù hợp, không kỳ thị, không lợi dụng hạn chế nhận thức hoặc đặt thêm giấy tờ, chi phí cản trở quyền hợp pháp.',
+  },
+  {
+    number: 'Điều 13',
+    title: 'Quyền sở hữu trí tuệ và nội dung do người dùng cung cấp',
+    body: 'Người dùng giữ quyền sở hữu đối với bài giảng, tài liệu và bài làm của mình, chỉ cấp cho TutorNearMe quyền sử dụng không độc quyền giới hạn cho việc vận hành lớp học, lưu trữ và xử lý yêu cầu hợp pháp. Không sử dụng nội dung riêng tư để huấn luyện mô hình hay công khai trái phép; nền tảng duy trì đầu mối tiếp nhận và xử lý yêu cầu bảo vệ quyền sở hữu trí tuệ theo pháp luật.',
+  },
+  {
+    number: 'Điều 14',
+    title: 'Quảng cáo và hiển thị thông tin',
+    body: 'Thông tin về học phí, bằng cấp, chuyên môn, trạng thái xác minh, danh hiệu và nội dung tài trợ phải trung thực, phân biệt rõ nội dung quảng cáo với kết quả tự nhiên. Không cam kết chắc chắn điểm số hay kết quả đỗ kỳ thi thiếu căn cứ; công khai tiêu chí sắp xếp, đề xuất lớp học và không sử dụng giao diện gây hiểu nhầm để ép người dùng chấp thuận hoặc trả phí.',
   },
 ]);
 
 export const TERMS_CHECKBOX_LABEL =
   'Tôi đã đọc, hiểu và đồng ý với Điều khoản sử dụng TutorNearMe.';
 
-/** Phần B–G: Tóm lược đầy đủ Chính sách vận hành cho người dùng tra cứu */
+/** Phần B–G: Tóm lược Chính sách vận hành đồng bộ V2.0 cho người dùng tra cứu */
 export const PLATFORM_POLICY_SECTIONS = Object.freeze([
   {
     code: 'B',
@@ -168,95 +193,119 @@ export const PLATFORM_POLICY_SECTIONS = Object.freeze([
     items: [
       {
         heading: 'Xác minh đủ 18 tuổi & Định danh duy nhất',
-        body: 'Chủ tài khoản giao dịch phải từ đủ 18 tuổi và hoàn tất xác minh danh tính trước khi kích hoạt. Một cá nhân có thể mở độc lập 1 tài khoản Người học và 1 tài khoản Gia sư nhưng tuyệt đối không thể tự giao kết hai phía trong cùng một lớp học.',
+        body: 'Chủ tài khoản giao dịch phải từ đủ 18 tuổi và hoàn tất xác minh danh tính trước khi kích hoạt. Một cá nhân có thể mở độc lập 1 tài khoản Người học và 1 tài khoản Gia sư nhưng tuyệt đối không được tự giao kết hai phía trong cùng một lớp học; hai vai trò không chia sẻ ví hoặc quyền đăng nhập chéo.',
       },
       {
-        heading: 'Hồ sơ Học viên & Nghề nghiệp Gia sư',
-        body: 'Người học tách riêng thông tin chủ tài khoản (≥ 18 tuổi) với học viên thực tế (tên, khối lớp, trường học và sự đồng ý của phụ huynh). Gia sư chọn đúng 1 trong 4 nhóm nghề nghiệp: Sinh viên, Giảng viên đại học, Giáo viên đang công tác, hoặc Nghề nghiệp khác (tự nhập rõ nghề nghiệp và nơi công tác).',
+        heading: 'Hồ sơ Học viên tách biệt & 4 nhóm nghề nghiệp Gia sư',
+        body: 'Người học tách riêng họ tên pháp lý của chủ tài khoản (≥ 18 tuổi) với hồ sơ học viên thực tế (tên, khối lớp, trường học và sự đồng ý cần thiết). Gia sư chọn đúng 1 trong 4 nhóm nghề nghiệp: Sinh viên, Giảng viên đại học, Giáo viên còn đang công tác (3 nhóm cố định chọn trong cây danh mục trường), hoặc Nghề nghiệp khác (tự nhập rõ nghề nghiệp và đơn vị công tác).',
       },
       {
         heading: 'Cấm dạy thêm Tiểu học & Phòng ngừa xung đột cùng trường',
-        body: 'Không mở lớp dạy thêm nội dung chương trình giáo dục phổ thông cho học sinh tiểu học lớp 1–5 (cả Online và Tại nhà); ngoại lệ nghệ thuật, thể thao, kỹ năng sống chỉ được phép trong đúng phạm vi luật. Chặn ghép giáo viên đang công tác với học viên cùng trường theo chính sách phòng ngừa xung đột lợi ích của TutorNearMe (tham chiếu khoản 2 Điều 4 VBHN 04/VBHN-BGDĐT). Giáo viên thuộc diện điều chỉnh phải tự báo cáo Hiệu trưởng theo Mẫu số 03 (Điều 6); bản cam kết ứng dụng không thay thế Mẫu 03.',
+        body: 'Không mở lớp dạy thêm nội dung chương trình giáo dục phổ thông cho học sinh tiểu học lớp 1–5 (cả Online và Tại nhà); ngoại lệ nghệ thuật, thể thao, kỹ năng sống chỉ được phép trong đúng phạm vi luật. Chặn ghép giáo viên đang công tác với học viên cùng trường theo chính sách phòng ngừa xung đột lợi ích của TutorNearMe (tham chiếu khoản 2 Điều 4 VBHN 04/VBHN-BGDĐT). Giáo viên thuộc diện điều chỉnh phải tự báo cáo Hiệu trưởng theo Mẫu số 03 (Điều 6); bản cam kết ứng dụng không thay thế Mẫu số 03 hay đăng ký kinh doanh theo Mẫu số 02.',
       },
       {
         heading: 'Quy trình đọc & chấp thuận minh bạch',
-        body: 'Người dùng luôn được thông báo rõ mục đích xử lý dữ liệu trước khi thu thập, đọc đầy đủ Điều khoản sử dụng và Bản cam kết theo vai trò trước khi tự xác nhận, và có thể tải lưu hoặc xem lại bất cứ lúc nào.',
+        body: 'Người dùng luôn được thông báo rõ mục đích xử lý dữ liệu trước khi thu thập, đọc đầy đủ Điều khoản sử dụng và Bản cam kết theo vai trò trước khi tự tích xác nhận (không tích sẵn), đồng thời có thể tải bản Word (.docx) hoặc xem lại lịch sử chấp thuận bất cứ lúc nào.',
       },
     ],
   },
   {
     code: 'C',
-    title: 'Kết nối lớp học, Giữ chỗ & Lịch học 4 tuần',
+    title: 'Kết nối lớp học, Lịch 4 tuần & Quyền truy cập hợp đồng',
     items: [
       {
-        heading: 'Đăng tin công khai & Khóa lựa chọn ứng viên',
-        body: 'Tin tìm gia sư và tin mở lớp hợp lệ được hiển thị ngay để hai bên kết nối. Khi Người học chọn 1 gia sư, hệ thống tạm giữ lựa chọn đó tối đa 24 giờ để hoàn tất ký quỹ và chốt lịch; nếu chưa chốt kịp, Người học hoàn toàn chủ động chọn gia sư khác.',
+        heading: 'Kiểm duyệt bài đăng & Khóa lựa chọn ứng viên (24 giờ)',
+        body: 'Tin đăng tìm gia sư và tin mở lớp hợp lệ được kiểm soát chặt trước công khai (chặn lộ liên hệ riêng, địa chỉ tại nhà hoặc dữ liệu trẻ em) và có thể truy cập tối thiểu 01 năm kể từ ngày đăng. Khi Người học chọn 1 gia sư, hệ thống dành cửa sổ 24 giờ để hoàn tất xác nhận và ký quỹ; đề xuất gia hạn giữa hai bên cũng có hạn phản hồi 24 giờ và nhắc trước 48 giờ khi chu kỳ 4 tuần sắp kết thúc.',
       },
       {
-        heading: 'Khóa học 4 tuần & Ký quỹ an toàn 100%',
-        body: 'Mỗi khóa học kéo dài 4 tuần liên tiếp và được ký quỹ đủ 100% học phí trước khi chốt lịch chính thức. Lịch đã chốt được giữ cố định và không bị xáo trộn bởi các yêu cầu phát sinh sau.',
+        heading: 'Khóa học 4 tuần, Ký quỹ 100% & Gia hạn minh bạch',
+        body: 'Mỗi khóa học kéo dài 4 tuần liên tiếp (N = số buổi/tuần × 4) và ký quỹ đủ 100% học phí trước khi chốt lịch chính thức. Hệ thống không tự gia hạn hoặc tự trừ tiền; khi gia hạn lớp học tại nhà, Người học xác nhận lại địa chỉ học trước khi ký quỹ. Hợp đồng và chứng từ đã giao kết được duy trì cho phép tải/lưu ít nhất 03 năm kể từ ngày giao kết.',
       },
     ],
   },
   {
     code: 'D',
-    title: 'Điểm danh, Hoàn thành buổi học & Báo vắng',
+    title: 'Điểm danh, Bài tập, Báo vắng & An toàn học tập',
     items: [
       {
-        heading: 'Điểm danh & Xác nhận buổi học',
-        body: 'Các buổi học liền giờ trong cùng một lớp được điểm danh đầu và cuối buổi thống nhất. Cửa sổ xác nhận buổi học mở từ cuối buổi đến trước buổi học kế tiếp (hoặc trong vòng 12 giờ với buổi cuối cùng của khóa).',
+        heading: 'Điểm danh & Cửa sổ xác nhận buổi học',
+        body: 'Các buổi liền giờ trong cùng lớp được gộp chuỗi check-in đầu và checkout cuối thống nhất bằng chứng cứ thật. Cửa sổ xác nhận buổi học mở từ cuối buổi/khối đến trước giờ bắt đầu buổi kế tiếp (hoặc +12 giờ đối với buổi cuối cùng của khóa).',
       },
       {
-        heading: 'Báo vắng trước 24 giờ & Thu hồi thông báo vắng',
-        body: 'Thông báo vắng trước ít nhất 24 giờ được tính là đúng hạn và giải phóng ngay khung giờ cho cả hai bên. Người gửi có thể thu hồi thông báo vắng không muộn hơn 24 giờ trước giờ học, tối đa 3 lần trong mỗi tháng lịch.',
+        heading: 'Bài tập, Chấm bài & Nộp bài lại không giới hạn lượt',
+        body: 'Gia sư giao đề và đặt hạn nộp lần đầu cố định; Người học được sửa hoặc xóa bài khi Gia sư chưa tải bài về chấm (bài khóa chỉnh sửa ngay khi Gia sư thực hiện tải xuống). Sau khi nộp bài lần đầu đúng hạn và được Gia sư chấm điểm kèm nhận xét, Người học được mở lượt nộp bài lại không giới hạn số lần (chỉ cần chờ chấm xong lượt trước để mở lượt kế tiếp).',
       },
       {
-        heading: 'Chấm dứt lớp tự nguyện & Trường hợp bất khả kháng',
-        body: 'Yêu cầu chấm dứt sớm tự nguyện cần thực hiện trước giờ bắt đầu buổi cuối cùng và cho phép bên còn lại phản hồi trong 24 giờ. Trường hợp lớp thuộc diện phải dừng theo quy định pháp luật sẽ được giải quyết dừng ngay và bảo toàn đầy đủ kết quả các buổi đã học.',
+        heading: 'Báo vắng từng buổi & Thu hồi báo vắng',
+        body: 'Hai bên có thể gửi Báo vắng cho từng buổi chậm nhất vào đúng giờ kết thúc buổi (hệ thống không áp dụng xin đổi lịch xen ngang lịch đã chốt). Nếu báo vắng trước ít nhất 24 giờ, buổi chuyển sang chờ hủy và bên gửi có thể thu hồi chậm nhất trước mốc 24 giờ, tối đa 3 lần cho mỗi vai trò trong một tháng lịch; nếu báo vắng dưới 24 giờ hoặc sau khi buổi đã bắt đầu thì buổi hủy ngay và không thể thu hồi.',
+      },
+      {
+        heading: 'Chấm dứt lớp trước hạn & Bảo vệ an toàn người học',
+        body: 'Yêu cầu chấm dứt tự nguyện thực hiện trước giờ bắt đầu buổi cuối cùng (24 giờ phản hồi). Các trường hợp phải dừng lớp theo quyết định pháp luật được giải quyết ngay và bảo toàn kết quả các buổi đã học. Nghiêm cấm tự ý ghi âm, ghi hình, sao chép địa chỉ riêng tư hay dụ dỗ học viên gặp mặt trái phép.',
       },
     ],
   },
   {
     code: 'E',
-    title: 'Quy tắc vắng mặt, Xử phạt & Quyết toán',
+    title: 'Quy tắc vi phạm, Tạm khóa, Quyết toán & Thuế',
     items: [
       {
-        heading: 'Xử lý vắng mặt, đi trễ & chấm dứt sớm',
-        body: 'Vắng mặt không báo trước hoặc báo muộn dưới 24 giờ không được đồng thuận sẽ bị ghi nhận vi phạm và áp dụng tỷ lệ khấu trừ theo số lần trong tháng (từ cảnh cáo ở lần thứ 3 đến tạm khóa vai trò ở lần thứ 5). Đi trễ nhiều lần hoặc chấm dứt sớm không lý do chính đáng cũng bị áp dụng chế tài bảo vệ quyền lợi bên còn lại.',
+        heading: 'Xử lý vắng mặt, đi trễ & Tham số an toàn tập trung',
+        body: 'Vắng không báo hoặc báo muộn dưới 24 giờ không được đồng thuận sẽ ghi nhận vi phạm theo trọng số (từ cảnh cáo ở lần thứ 3 đến xem xét tạm khóa vai trò ở lần thứ 5). Các ngưỡng cảnh cáo và an toàn tài khoản toàn hệ thống được quản trị tập trung ở cấp SuperAdmin nhằm bảo đảm tính nhất quán, không tự ý thay đổi hồi tố trên từng hồ sơ.',
       },
       {
-        heading: 'Tạm khóa theo vai trò & Thứ tự thanh toán',
-        body: 'Biện pháp hạn chế chỉ áp dụng trên đúng vai trò vi phạm và không làm gián đoạn các lớp đang học bình thường hay quyền rút số dư hợp lệ. Khi quyết toán buổi học, hệ thống trừ khoản phạt (nếu có) trước khi tính phí nền tảng, tách riêng tiền bồi hoàn và hạch toán minh bạch vào ví.',
+        heading: 'Hạn chế theo vai trò & Thông báo trước 05 ngày với Gia sư',
+        body: 'Biện pháp hạn chế chỉ áp dụng trên đúng vai trò vi phạm, không làm gián đoạn lớp đang dạy hoặc quyền rút số dư khả dụng hợp lệ. Khi tạm ngừng hoặc hạn chế tài khoản cung ứng dịch vụ của Gia sư (trừ yêu cầu khẩn cấp từ cơ quan nhà nước có thẩm quyền), nền tảng cung cấp lý do chính đáng, thông báo trước ít nhất 05 ngày và bảo đảm quyền tải dữ liệu hợp đồng trong 03 năm.',
+      },
+      {
+        heading: 'Thứ tự quyết toán minh bạch, Thuế & Đối soát sai sót',
+        body: 'Khi quyết toán lớp (không trì hoãn để chờ nộp lại/chấm bài tập), hệ thống trừ phạt (nếu có) trước khi tính phí nền tảng, tách riêng khoản bồi hoàn và không thu hồi vượt quá khoản ký quỹ của lớp. Học phí, phí nền tảng, tiền thưởng và nghĩa vụ thuế được phân loại, đối soát minh bạch; người dùng không bao giờ được yêu cầu gửi OTP, mật khẩu hoặc PIN qua kênh hỗ trợ.',
       },
     ],
   },
   {
     code: 'F',
-    title: 'Khiếu nại & Bảo vệ dữ liệu trẻ em',
+    title: 'Khiếu nại, Quyền chủ thể dữ liệu & Bảo vệ trẻ em',
     items: [
       {
-        heading: 'Xử lý khiếu nại một đầu mối trong 24 giờ',
-        body: 'Mỗi sự việc được tiếp nhận qua một hồ sơ khiếu nại thống nhất, phản hồi xử lý trong 24 giờ và cho phép gửi yêu cầu xem xét lại trong vòng 24 giờ khi có bằng chứng mới. Quyền khiếu nại theo pháp luật luôn được bảo toàn qua kênh tiếp nhận chính thức trong vòng 03 ngày làm việc.',
+        heading: 'Khiếu nại một đầu mối & Kênh quyền pháp lý độc lập',
+        body: 'Mỗi sự việc nội bộ được tiếp nhận qua một hồ sơ thống nhất (thời hạn xử lý mục tiêu 24 giờ và tối đa 1 lượt xem xét lại khi có chứng cứ mới). Ngoài luồng nội bộ, quyền phản ánh, thương lượng, hòa giải, trọng tài hoặc khởi kiện theo pháp luật được bảo toàn đầy đủ, với thông báo tiếp nhận khiếu nại tiêu dùng trong vòng 03 ngày làm việc.',
       },
       {
-        heading: 'Bảo vệ thông tin riêng tư của trẻ em',
-        body: 'TutorNearMe không công khai tổ hợp họ tên, trường lớp, địa chỉ cụ thể, căn cước hay hình ảnh nhận diện của học viên nhỏ tuổi. Mọi thông tin liên quan đến trẻ em từ đủ 7 tuổi trở lên đều tuân thủ sự đồng thuận của cả trẻ và phụ huynh theo Điều 24 Luật 91/2025/QH15.',
+        heading: 'Quyền dữ liệu cá nhân (02 ngày làm việc) & Lưu trữ tại Việt Nam',
+        body: 'Chủ thể dữ liệu có quyền biết, đồng ý/rút lại đồng ý, truy cập, chỉnh sửa, yêu cầu cung cấp, xóa hoặc phản đối xử lý dữ liệu; nền tảng phản hồi yêu cầu đúng thủ tục trong 02 ngày làm việc theo Điều 5 Nghị định 356/2025/NĐ-CP (xử lý rút đồng ý/hạn chế trong 15–20 ngày, xóa dữ liệu trong 20–30 ngày). Dữ liệu người dùng tại Việt Nam tuân thủ nghĩa vụ lưu trữ trong nước theo Nghị định 333/2026/NĐ-CP và quy trình thông báo sự cố dữ liệu chậm nhất 72 giờ khi phát hiện.',
+      },
+      {
+        heading: 'Bảo vệ riêng tư trẻ em & Kiểm soát cookie',
+        body: 'TutorNearMe không công khai tổ hợp họ tên, trường lớp, địa chỉ, CCCD hay hình ảnh của học viên nhỏ tuổi; dữ liệu trẻ từ đủ 07 tuổi trở lên chỉ được tiết lộ trong phạm vi hợp pháp khi có sự đồng ý của cả trẻ và người đại diện theo Điều 24 Luật 91/2025/QH15. Cookie thiết yếu được tách biệt khỏi cookie phân tích/tiếp thị tùy chọn và không dùng OTP/thông báo giao dịch để quảng cáo.',
       },
     ],
   },
   {
     code: 'G',
-    title: 'Danh hiệu Gia sư & Tích lũy chu kỳ 4 tuần',
+    title: 'Đánh giá minh bạch, Danh hiệu & Chu kỳ 4 tuần',
     items: [
       {
-        heading: 'Ba huy hiệu đánh giá mỗi khóa 4 tuần',
-        body: 'Gia sư được ghi nhận qua 3 tiêu chí minh bạch ở mỗi khóa hoàn thành đủ 4 tuần: Gia sư nền nếp (đi sớm > 80% buổi đủ điều kiện), Gia sư thân thiện (đánh giá hợp lệ > 8,5/10), và Gia sư tận tụy (đủ tài liệu học tập đúng hạn ≥ 90%).',
+        heading: 'Minh bạch đánh giá & Tách biệt kết quả xác minh',
+        body: 'Nhận xét của Người học về buổi học và Gia sư được hiển thị đầy đủ, trung thực; nền tảng không xóa đánh giá bất lợi chỉ vì điểm thấp và nghiêm cấm mua bán đánh giá giả. Danh hiệu hệ thống được tách biệt rõ ràng với bằng cấp hay chứng chỉ do Nhà nước công nhận.',
       },
       {
-        heading: 'Lộ trình thăng hạng danh hiệu',
-        body: 'Mỗi khóa 4 tuần đạt chuẩn cộng thêm tuần tích lũy qua các bậc: Tiêu chuẩn (+8 tuần) → Gia sư ưu tú (+16 tuần) → Gia sư truyền lửa (+24 tuần) → Gia sư của năm (đủ mốc 48 tuần xét thưởng). Không đạt một kỳ chỉ đặt lại chuỗi hiện tại chứ không xóa tổng tuần lịch sử đã tích lũy.',
+        heading: 'Ba huy hiệu đánh giá & Lộ trình thăng hạng',
+        body: 'Mỗi chu kỳ 28 ngày hoàn thành không có tiêu chí không đạt sẽ cộng +4 tuần đạt chuẩn qua 3 tiêu chí: Gia sư nền nếp (đi sớm > 80% buổi đủ điều kiện), Gia sư thân thiện (đánh giá hợp lệ > 8,5/10), và Gia sư tận tụy (đủ tài liệu học tập đúng hạn ≥ 90%). Chuỗi đạt chuẩn thăng hạng từ Tiêu chuẩn (+8 tuần) → Gia sư ưu tú (+16 tuần) → Gia sư truyền lửa (+24 tuần) → Gia sư của năm (đủ mốc 48 tuần xét thưởng) và tổng tuần lịch sử luôn được bảo lưu.',
       },
     ],
+  },
+]);
+
+/** Tóm lược An ninh mạng, Chất lượng dịch vụ & Ứng phó sự cố (Phần J V2.0) */
+export const PLATFORM_SECURITY_STANDARDS = Object.freeze([
+  {
+    heading: 'Bảo mật hệ thống & Nhật ký an toàn',
+    body: 'Phân quyền chặt chẽ theo vai trò, kiểm soát truy cập tệp riêng tư và không ghi mật khẩu, OTP, khóa bí mật hay ảnh CCCD vào nhật ký hệ thống; nhật ký an toàn được lưu giữ tối thiểu 12 tháng theo Nghị định 333/2026/NĐ-CP và phối hợp cơ quan có thẩm quyền khi có yêu cầu hợp pháp theo Luật An ninh mạng 116/2025/QH15.',
+  },
+  {
+    heading: 'Cam kết dịch vụ, Sao lưu & Ứng phó sự cố',
+    body: 'Dữ liệu học tập, hợp đồng và giao dịch được sao lưu định kỳ, đối soát toàn vẹn khi khôi phục và thông báo kịp thời tới người dùng khi phát sinh gián đoạn lớn hoặc sự cố dữ liệu theo quy định pháp luật (chậm nhất 72 giờ đối với sự cố dữ liệu cá nhân thuộc Điều 23 Luật 91/2025/QH15).',
   },
 ]);
 
@@ -339,18 +388,18 @@ export const REWARDS_V2_ARTICLES = Object.freeze([
   },
 ]);
 
-/** Toàn văn 14 Văn bản pháp luật & đường dẫn chính thức (Phần J.2) */
+/** Toàn văn 26 Văn bản pháp luật & đường dẫn chính thức trên vanban.chinhphu.vn (Phần V2.0) */
 export const OFFICIAL_LEGAL_DOCUMENTS = Object.freeze([
   {
     id: 'vbhn-04-bgddt',
     code: 'VBHN 04/VBHN-BGDĐT',
-    scope: 'Dạy thêm, học thêm (Điều 2–4, 6 & Mẫu số 02/03)',
+    scope: 'Quy định dạy thêm, học thêm (Điều 2–4, 6 & Mẫu số 02/03)',
     url: 'https://vanban.chinhphu.vn/?docid=217950&pageid=27160',
   },
   {
     id: 'tt-29-2024',
     code: 'Thông tư 29/2024/TT-BGDĐT',
-    scope: 'Quy định về dạy thêm, học thêm',
+    scope: 'Quy định gốc về dạy thêm, học thêm ngoài nhà trường',
     url: 'https://vanban.chinhphu.vn/?docid=212362&pageid=27160',
   },
   {
@@ -360,39 +409,63 @@ export const OFFICIAL_LEGAL_DOCUMENTS = Object.freeze([
     url: 'https://vanban.chinhphu.vn/?docid=217679&pageid=27160',
   },
   {
+    id: 'luat-nha-giao-73-2025',
+    code: 'Luật Nhà giáo 73/2025/QH15',
+    scope: 'Địa vị pháp lý, chuẩn nghề nghiệp và quy định đối với nhà giáo',
+    url: 'https://vanban.chinhphu.vn/?docid=214559&pageid=27160',
+  },
+  {
     id: 'blds-91-2015',
     code: 'Bộ luật Dân sự 91/2015/QH13',
-    scope: 'Điều 20 — Năng lực hành vi dân sự & giao kết (đủ 18 tuổi)',
-    url: 'https://vanban.chinhphu.vn/?classid=1&docid=183188&pageid=27160',
+    scope: 'Năng lực hành vi dân sự, đại diện, hợp đồng & bồi thường thiệt hại',
+    url: 'https://vanban.chinhphu.vn/?docid=183188&pageid=27160',
   },
   {
     id: 'luat-19-2023',
-    code: 'Luật Bảo vệ quyền lợi người tiêu dùng 19/2023/QH15',
-    scope: 'Điều 25, 31 (03 ngày làm việc thông báo tiếp nhận), 39',
-    url: 'https://vanban.chinhphu.vn/?docid=208363&pageid=27160',
+    code: 'Luật Bảo vệ quyền lợi người tiêu dùng 19/2023/QH15 (47/VBHN-VPQH)',
+    scope: 'Quyền người tiêu dùng, nhóm dễ bị tổn thương & xử lý phản ánh (Điều 25, 31, 39)',
+    url: 'https://vanban.chinhphu.vn/?docid=217232&pageid=27160',
+  },
+  {
+    id: 'nd-55-2024',
+    code: 'Nghị định 55/2024/NĐ-CP',
+    scope: 'Quy định chi tiết thi hành Luật Bảo vệ quyền lợi người tiêu dùng',
+    url: 'https://vanban.chinhphu.vn/?docid=210254&pageid=27160',
   },
   {
     id: 'luat-20-2023',
-    code: 'Luật Giao dịch điện tử 20/2023/QH15',
-    scope: 'Giá trị pháp lý chấp thuận điện tử & chứng từ bất biến',
-    url: 'https://vanban.chinhphu.vn/?classid=1&docid=208421&pageid=27160',
+    code: 'Luật Giao dịch điện tử 20/2023/QH15 (154/2026/VBHN-LQ-VPQH)',
+    scope: 'Giá trị pháp lý của thông điệp dữ liệu, giao kết và chứng từ điện tử',
+    url: 'https://vanban.chinhphu.vn/?docid=219870&pageid=27160',
   },
   {
     id: 'luat-91-2025',
     code: 'Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15',
-    scope: 'Điều 24 — Bảo vệ dữ liệu & quyền đồng ý trẻ em từ đủ 7 tuổi',
+    scope: 'Nguyên tắc xử lý dữ liệu, thông báo sự cố 72h & bảo vệ trẻ ≥ 7 tuổi (Điều 24)',
     url: 'https://vanban.chinhphu.vn/?docid=214590&pageid=27160',
   },
   {
     id: 'nd-356-2025',
     code: 'Nghị định 356/2025/NĐ-CP',
-    scope: 'Quy định chi tiết thi hành Luật Bảo vệ dữ liệu cá nhân',
+    scope: 'Chi tiết thi hành Luật Bảo vệ dữ liệu cá nhân (mốc phản hồi 02 ngày làm việc)',
     url: 'https://vanban.chinhphu.vn/?docid=216387&pageid=27160',
+  },
+  {
+    id: 'luat-tre-em-102-2016',
+    code: 'Luật Trẻ em 102/2016/QH13',
+    scope: 'Quyền bí mật đời sống riêng tư và bảo vệ an toàn cho trẻ em (Điều 21, 54)',
+    url: 'https://vanban.chinhphu.vn/?docid=184566&pageid=27160',
+  },
+  {
+    id: 'nd-56-2017',
+    code: 'Nghị định 56/2017/NĐ-CP',
+    scope: 'Quy định chi tiết một số điều của Luật Trẻ em',
+    url: 'https://vanban.chinhphu.vn/?docid=189758&pageid=27160',
   },
   {
     id: 'luat-122-2025',
     code: 'Luật Thương mại điện tử 122/2025/QH15',
-    scope: 'Trách nhiệm nền tảng trung gian & thương mại điện tử',
+    scope: 'Trách nhiệm nền tảng trung gian, lưu giữ hợp đồng 3 năm & thông báo hạn chế 5 ngày',
     url: 'https://vanban.chinhphu.vn/?docid=216503&pageid=27160',
   },
   {
@@ -402,9 +475,51 @@ export const OFFICIAL_LEGAL_DOCUMENTS = Object.freeze([
     url: 'https://vanban.chinhphu.vn/?docid=218747&pageid=27160',
   },
   {
+    id: 'luat-an-ninh-mang-116-2025',
+    code: 'Luật An ninh mạng 116/2025/QH15',
+    scope: 'Bảo vệ an ninh mạng và phối hợp cung cấp thông tin hợp pháp (Điều 25)',
+    url: 'https://vanban.chinhphu.vn/?docid=216499&pageid=27160',
+  },
+  {
+    id: 'nd-333-2026',
+    code: 'Nghị định 333/2026/NĐ-CP',
+    scope: 'Lưu trữ dữ liệu tại Việt Nam & lưu giữ nhật ký tối thiểu 12 tháng (Điều 19–20)',
+    url: 'https://vanban.chinhphu.vn/?docid=219244&pageid=27160',
+  },
+  {
+    id: 'luat-shtt-160-2026',
+    code: 'Luật Sở hữu trí tuệ (160/2026/VBHN-LQ-VPQH)',
+    scope: 'Bảo vệ quyền tác giả đối với bài giảng, giáo trình và bài làm người dùng',
+    url: 'https://vanban.chinhphu.vn/?docid=219876&pageid=27160',
+  },
+  {
+    id: 'luat-quang-cao-88-vbhn',
+    code: 'Luật Quảng cáo (88/VBHN-VPQH)',
+    scope: 'Minh bạch thông tin dịch vụ, nội dung tài trợ và quảng cáo trung thực',
+    url: 'https://vanban.chinhphu.vn/?docid=215066&pageid=27160',
+  },
+  {
+    id: 'nd-52-2024',
+    code: 'Nghị định 52/2024/NĐ-CP',
+    scope: 'Quy định về thanh toán không dùng tiền mặt và đối soát giao dịch',
+    url: 'https://vanban.chinhphu.vn/?docid=210262&pageid=27160',
+  },
+  {
+    id: 'luat-pcrt-14-2022',
+    code: 'Luật Phòng, chống rửa tiền 14/2022/QH15',
+    scope: 'Kiểm soát giao dịch tài chính và phòng ngừa gian lận thanh toán',
+    url: 'https://vanban.chinhphu.vn/?docid=207710&pageid=27160',
+  },
+  {
+    id: 'luat-thuong-mai-36-2005',
+    code: 'Luật Thương mại 36/2005/QH11',
+    scope: 'Chế tài thương mại, khuyến mại và giải quyết tranh chấp (Điều 300–319)',
+    url: 'https://vanban.chinhphu.vn/?docid=14765&pageid=27160',
+  },
+  {
     id: 'nd-81-2018',
     code: 'Nghị định 81/2018/NĐ-CP',
-    scope: 'Hoạt động xúc tiến thương mại & chương trình khuyến mại',
+    scope: 'Hoạt động xúc tiến thương mại và chương trình khuyến mại',
     url: 'https://vanban.chinhphu.vn/?docid=193772&pageid=27160',
   },
   {
@@ -422,69 +537,321 @@ export const OFFICIAL_LEGAL_DOCUMENTS = Object.freeze([
   {
     id: 'nd-03-2026',
     code: 'Nghị định 03/2026/NĐ-CP',
-    scope: 'Tổ chức, hoạt động của quỹ xã hội, quỹ từ thiện',
+    scope: 'Tổ chức, hoạt động của quỹ xã hội và quỹ từ thiện',
     url: 'https://vanban.chinhphu.vn/?docid=216622&pageid=27160',
+  },
+  {
+    id: 'nd-117-2025',
+    code: 'Nghị định 117/2025/NĐ-CP',
+    scope: 'Quản lý thuế hoạt động kinh doanh trên nền tảng thương mại điện tử, nền tảng số',
+    url: 'https://vanban.chinhphu.vn/?docid=213883&pageid=27160',
   },
 ]);
 
-/** Tạo nội dung Bản cam kết Tutor nguyên văn Phần I.1 (điền đúng nguồn nhập 4 nhánh) */
+/** Danh mục 7 biểu mẫu & giấy tờ hành chính chính thức dạng Word (.docx) */
+export const ADMINISTRATIVE_DOCUMENTS = Object.freeze([
+  {
+    id: 'commit-tutor-student',
+    code: '01 · Gia sư (Sinh viên)',
+    category: 'tutor_commitment',
+    variant: 'student',
+    title: 'Bản cam kết Gia sư — Dành cho Sinh viên',
+    subtitle: 'Khai báo trường Đại học/Cao đẳng đang theo học và chuyên ngành.',
+    fileUrl: '/documents/01-ban-cam-ket-tutor-sinh-vien.docx',
+    downloadName: '01 — Bản cam kết Tutor — Sinh viên.docx',
+    format: 'DOCX',
+  },
+  {
+    id: 'commit-tutor-lecturer',
+    code: '02 · Gia sư (Giảng viên đại học)',
+    category: 'tutor_commitment',
+    variant: 'university_lecturer',
+    title: 'Bản cam kết Gia sư — Dành cho Giảng viên đại học',
+    subtitle: 'Khai báo cơ sở giáo dục đại học đang công tác và chuyên môn giảng dạy.',
+    fileUrl: '/documents/02-ban-cam-ket-tutor-giang-vien.docx',
+    downloadName: '02 — Bản cam kết Tutor — Giảng viên đại học.docx',
+    format: 'DOCX',
+  },
+  {
+    id: 'commit-tutor-teacher',
+    code: '03 · Gia sư (Giáo viên đang công tác)',
+    category: 'tutor_commitment',
+    variant: 'active_school_teacher',
+    title: 'Bản cam kết Gia sư — Dành cho Giáo viên đang công tác',
+    subtitle: 'Khai báo trường phổ thông, loại hình trường, môn phân công & nghĩa vụ Mẫu số 03.',
+    fileUrl: '/documents/03-ban-cam-ket-tutor-giao-vien.docx',
+    downloadName: '03 — Bản cam kết Tutor — Giáo viên đang công tác.docx',
+    format: 'DOCX',
+  },
+  {
+    id: 'commit-tutor-other',
+    code: '04 · Gia sư (Nghề nghiệp khác)',
+    category: 'tutor_commitment',
+    variant: 'other',
+    title: 'Bản cam kết Gia sư — Dành cho người có nghề nghiệp khác',
+    subtitle: 'Khai báo nghề nghiệp thực tế, đơn vị công tác và chuyên môn giảng dạy.',
+    fileUrl: '/documents/04-ban-cam-ket-tutor-nghe-khac.docx',
+    downloadName: '04 — Bản cam kết Tutor — Nghề nghiệp khác.docx',
+    format: 'DOCX',
+  },
+  {
+    id: 'commit-learner-self',
+    code: '05 · Người học (Tự đăng ký học)',
+    category: 'learner_commitment',
+    variant: 'self',
+    title: 'Bản cam kết Người học — Chủ tài khoản tự đăng ký học',
+    subtitle: 'Xác nhận đủ 18 tuổi, tự nguyện tham gia học tập và thông tin lớp/trường trung thực.',
+    fileUrl: '/documents/05-ban-cam-ket-learner-tu-dang-ky.docx',
+    downloadName: '05 — Bản cam kết Learner — Tự đăng ký học.docx',
+    format: 'DOCX',
+  },
+  {
+    id: 'commit-learner-guardian',
+    code: '06 · Người học (Phụ huynh / Đại diện)',
+    category: 'learner_commitment',
+    variant: 'guardian',
+    title: 'Bản cam kết Người học — Phụ huynh hoặc người đại diện hợp pháp',
+    subtitle: 'Khai báo quan hệ đại diện hợp pháp, thông tin học viên, lớp và trường đang học.',
+    fileUrl: '/documents/06-ban-cam-ket-learner-phu-huynh.docx',
+    downloadName: '06 — Bản cam kết Learner — Phụ huynh hoặc người đại diện hợp pháp.docx',
+    format: 'DOCX',
+  },
+  {
+    id: 'form-03-teacher-report',
+    code: 'Mẫu số 03 · VBHN 04/2026',
+    category: 'regulatory_form',
+    variant: 'form_03',
+    title: 'Mẫu số 03 — Báo cáo giáo viên tham gia dạy thêm ngoài nhà trường',
+    subtitle: 'Bản Word đối chiếu theo VBHN 04/VBHN-BGDĐT (cập nhật Thông tư 19/2026/TT-BGDĐT).',
+    fileUrl: '/documents/mau-so-03-bao-cao-day-them.docx',
+    downloadName: 'Mẫu số 03 — Báo cáo giáo viên tham gia dạy thêm (VBHN 04-2026, bản Word đối chiếu).docx',
+    format: 'DOCX',
+  },
+]);
+
+const TUTOR_BRANCH_CONFIG = Object.freeze({
+  student: {
+    branchSubtitle: '(Dành cho sinh viên)',
+    docId: 'commit-tutor-student',
+    occupationFixed: 'Sinh viên',
+    workplaceLabel: 'Trường đang theo học',
+    specialtyLabel: 'Chuyên ngành',
+  },
+  university_lecturer: {
+    branchSubtitle: '(Dành cho giảng viên đại học)',
+    docId: 'commit-tutor-lecturer',
+    occupationFixed: 'Giảng viên đại học',
+    workplaceLabel: 'Cơ sở giáo dục đại học đang công tác',
+    specialtyLabel: 'Chuyên môn',
+  },
+  active_school_teacher: {
+    branchSubtitle: '(Dành cho giáo viên đang công tác)',
+    docId: 'commit-tutor-teacher',
+    occupationFixed: 'Giáo viên đang công tác',
+    workplaceLabel: 'Trường đang công tác',
+    specialtyLabel: 'Môn học được phân công',
+  },
+  other: {
+    branchSubtitle: '(Dành cho người có nghề nghiệp khác)',
+    docId: 'commit-tutor-other',
+    occupationFixed: '',
+    workplaceLabel: 'Đơn vị công tác',
+    specialtyLabel: 'Chuyên môn',
+  },
+});
+
+const TUTOR_COMMITMENT_CLAUSES = Object.freeze([
+  '1. Cung cấp thông tin, hồ sơ và tài liệu trung thực, chính xác, hợp pháp.',
+  '2. Cập nhật kịp thời các thay đổi về chức vụ, nghề nghiệp, đơn vị học tập hoặc công tác, chuyên môn và điều kiện tham gia giảng dạy.',
+  '3. Tuân thủ quy định của pháp luật về dạy thêm, học thêm và các hạn chế áp dụng đối với chức vụ, nghề nghiệp của mình.',
+  '4. Nếu thuộc đối tượng phải báo cáo, thực hiện nghĩa vụ báo cáo người đứng đầu cơ sở giáo dục trước khi dạy thêm ngoài nhà trường và cập nhật khi có thay đổi theo quy định của pháp luật.',
+  '5. Không tổ chức hoặc giảng dạy lớp học bị pháp luật cấm; không khai báo sai trường học, chức vụ, người học hoặc nội dung giảng dạy nhằm trốn tránh quy định.',
+  '6. Tôn trọng quyền, lợi ích hợp pháp, danh dự, nhân phẩm và thông tin cá nhân của người học; không ép buộc, gian lận hoặc gây nguy hiểm.',
+  '7. Chịu trách nhiệm trước pháp luật về tính trung thực, chính xác của thông tin đã cung cấp và hành vi của mình.',
+]);
+
+/** Tạo nội dung Bản cam kết Tutor nguyên văn theo 4 mẫu Word chính thức (01–04) */
 export function buildTutorCommitmentDocument({
-  legalFullName = '[Họ tên xác minh từ eKYC]',
-  verifiedDob = '[Ngày sinh xác minh từ eKYC · ≥ 18 tuổi]',
-  accountId = '[Mã tài khoản hệ thống]',
-  occupationDisplay = '[Chức vụ / Nghề nghiệp đã khai]',
-  workplaceDisplay = '[Cơ sở đào tạo / Đơn vị đang công tác đã khai]',
-  specialtyDisplay = '[Chuyên môn / Môn phân công]',
-  timestampLabel = '[Thời điểm xác nhận điện tử do máy chủ ghi nhận]',
+  branch = 'student',
+  legalFullName = '..................................................',
+  verifiedDob = '……/……/………',
+  accountId = '…………………………',
+  occupationDisplay = '',
+  workplaceDisplay = '..................................................',
+  specialtyDisplay = '..................................................',
+  schoolType = '……………',
+  timestampLabel = '…………, ngày …… tháng …… năm …………',
 } = {}) {
+  const effectiveBranch =
+    branch === 'student' && occupationDisplay && !['Sinh viên', 'Giảng viên đại học', 'Giáo viên đang công tác', 'Giáo viên còn đang công tác'].includes(occupationDisplay)
+      ? 'other'
+      : TUTOR_BRANCH_CONFIG[branch]
+        ? branch
+        : 'student';
+
+  const cfg = TUTOR_BRANCH_CONFIG[effectiveBranch];
+  const docMeta = ADMINISTRATIVE_DOCUMENTS.find((d) => d.id === cfg.docId);
+  const resolvedOccupation = cfg.occupationFixed || occupationDisplay || '..................................................';
+
+  const fields = [
+    { label: 'Họ và tên', value: legalFullName },
+    { label: 'Ngày sinh', value: verifiedDob },
+    { label: 'Mã tài khoản', value: accountId },
+    { label: 'Nghề nghiệp', value: resolvedOccupation },
+    { label: cfg.workplaceLabel, value: workplaceDisplay },
+  ];
+
+  if (effectiveBranch === 'active_school_teacher') {
+    fields.push({ label: 'Loại hình trường', value: schoolType || '……………' });
+  }
+  fields.push({ label: cfg.specialtyLabel, value: specialtyDisplay });
+
   return {
+    branch: effectiveBranch,
     headerLine1: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
     headerLine2: 'Độc lập - Tự do - Hạnh phúc',
-    title: 'BẢN CAM KẾT KHAI BÁO THÔNG TIN VÀ TUÂN THỦ QUY ĐỊNH THAM GIA GIẢNG DẠY',
+    dateLine: timestampLabel,
+    title: 'BẢN CAM KẾT',
+    subtitle: 'Khai báo thông tin và tuân thủ quy định tham gia giảng dạy',
+    branchSubtitle: cfg.branchSubtitle,
     recipient: 'Kính gửi: Đơn vị vận hành TutorNearMe',
-    fields: [
-      { label: 'Họ và tên (eKYC)', value: legalFullName },
-      { label: 'Ngày sinh (đã xác minh)', value: verifiedDob },
-      { label: 'Mã tài khoản', value: accountId },
-      { label: 'Chức vụ / Nghề nghiệp', value: occupationDisplay },
-      { label: 'Cơ sở đào tạo / Công tác', value: workplaceDisplay },
-      { label: 'Chuyên môn', value: specialtyDisplay },
-    ],
-    intro: 'Tôi tự nguyện đăng ký và cam kết:',
-    clauses: [
-      '1. Thông tin, hồ sơ và tài liệu do tôi cung cấp trung thực, chính xác và hợp pháp.',
-      '2. Tôi cập nhật kịp thời khi thay đổi chức vụ, đơn vị công tác, chuyên môn hoặc điều kiện tham gia.',
-      '3. Tôi tuân pháp luật Việt Nam về dạy thêm, học thêm và hạn chế áp dụng với chức vụ/nghề nghiệp.',
-      '4. Nếu thuộc phạm vi điều chỉnh, tôi báo cáo người đứng đầu cơ sở giáo dục trước khi dạy thêm ngoài nhà trường và cập nhật thay đổi theo quy định.',
-      '5. Tôi không tổ chức/dạy lớp bị cấm, không khai sai trường/chức vụ/học viên/nội dung nhằm né quy định.',
-      '6. Tôi tôn trọng quyền lợi, danh dự, nhân phẩm, dữ liệu học viên; không ép buộc, gian lận hoặc gây nguy hiểm.',
-      '7. Tôi chịu trách nhiệm trước pháp luật về tính trung thực, chính xác và hành vi của mình; không thay thế trách nhiệm của TutorNearMe.',
-    ],
-    signerLine: `Người cam kết: ${legalFullName} · ${timestampLabel}`,
-    checkboxLabel:
-      'Tôi xác nhận thông tin đúng sự thật, đã đọc, hiểu, tự nguyện đồng ý và thực hiện cam kết.',
+    fields,
+    intro: 'Tôi tự nguyện đăng ký tham gia giảng dạy và cam kết:',
+    clauses: TUTOR_COMMITMENT_CLAUSES,
     disclaimer:
-      'Đây là mẫu cam kết của nền tảng, không phải Mẫu số 03 của Bộ Giáo dục và Đào tạo, không thay thế nghĩa vụ báo cáo Hiệu trưởng và không miễn trách nhiệm pháp lý của TutorNearMe.',
+      'Bản cam kết này không thay thế nghĩa vụ báo cáo theo Mẫu số 03 khi pháp luật yêu cầu và không miễn trừ trách nhiệm pháp lý của TutorNearMe.',
+    affirmation: 'Tôi đã đọc, hiểu rõ và tự nguyện cam kết thực hiện đầy đủ các nội dung nêu trên.',
+    signerHeading: 'NGƯỜI CAM KẾT',
+    signerSub: '(Ký và ghi rõ họ tên)',
+    signerLine: `${legalFullName} · ${timestampLabel}`,
+    checkboxLabel:
+      'Tôi xác nhận thông tin đúng sự thật, đã đọc, hiểu rõ và tự nguyện cam kết thực hiện đầy đủ các nội dung nêu trên.',
+    fileUrl: docMeta?.fileUrl || '/documents/01-ban-cam-ket-tutor-sinh-vien.docx',
+    downloadName: docMeta?.downloadName || '01 — Bản cam kết Tutor — Sinh viên.docx',
   };
 }
 
-/** Tạo nội dung Bản cam kết Learner nguyên văn Phần I.2 */
-export function buildLearnerCommitmentDocument({
-  legalFullName = '[Họ tên pháp lý xác minh từ eKYC]',
-  accountId = '[Mã tài khoản hệ thống]',
-  timestampLabel = '[Thời điểm xác nhận điện tử do máy chủ ghi nhận]',
-} = {}) {
-  return {
-    title: 'BẢN CAM KẾT DÀNH CHO CHỦ TÀI KHOẢN NGƯỜI HỌC / PHỤ HUYNH',
-    fields: [
-      { label: 'Họ tên pháp lý (eKYC)', value: legalFullName },
-      { label: 'Mã tài khoản', value: accountId },
-      { label: 'Thời điểm xác nhận', value: timestampLabel },
+const LEARNER_VARIANTS = Object.freeze({
+  self: {
+    docId: 'commit-learner-self',
+    branchSubtitle: '(Dành cho chủ tài khoản tự đăng ký học)',
+    clauses: [
+      '1. Tôi xác nhận mình đã đủ 18 tuổi và cung cấp thông tin, hồ sơ trung thực, chính xác, hợp pháp.',
+      '2. Chỉ đăng ký học cho bản thân và bảo đảm việc tham gia học tập là tự nguyện.',
+      '3. Khai báo đúng họ tên, lớp và trường của người học nếu có; không cung cấp thông tin sai lệch nhằm trốn tránh các quy định về dạy thêm, học thêm.',
+      '4. Không đồng thời đứng tên bên giảng dạy và bên đăng ký học trong cùng một giao kết lớp học; không tạo lớp học, giao dịch hoặc đánh giá giả mạo.',
+      '5. Chịu trách nhiệm trước pháp luật về tính trung thực, chính xác của thông tin đã cung cấp và hành vi của mình.',
     ],
-    body: `Tôi là ${legalFullName} (mã tài khoản ${accountId}). Tôi xác nhận từ đủ 18 tuổi, cung cấp thông tin đúng sự thật, chỉ đăng ký cho bản thân hoặc học viên mà tôi có quyền đại diện hợp pháp; khai đúng tên, khối lớp và trường đang học của học viên; bảo đảm sự tự nguyện học tập và sự đồng ý cần thiết của cha mẹ/người giám hộ (và trẻ từ đủ 7 tuổi theo phạm vi luật định); không tự giao kết lớp học giữa hai vai trò của cùng một người, không tạo lớp hay đánh giá giả, không khai sai dữ liệu để né quy định; chịu trách nhiệm về thông tin và hành vi của mình theo pháp luật. Tôi đã đọc, hiểu và tự nguyện đồng ý.`,
-    checkboxLabel:
-      'Tôi xác nhận thông tin đúng sự thật, đã đọc, hiểu và tự nguyện đồng ý.',
     disclaimer:
-      'Tên pháp lý của chủ tài khoản Người học được bảo vệ tách biệt và không bị ghi đè khi nhập thông tin học viên thực tế.',
+      'Bản cam kết này không thay thế sự đồng ý về xử lý dữ liệu cá nhân theo quy định của pháp luật, không miễn trừ trách nhiệm pháp lý của TutorNearMe.',
+  },
+  guardian: {
+    docId: 'commit-learner-guardian',
+    branchSubtitle: '(Dành cho phụ huynh hoặc người đại diện hợp pháp)',
+    clauses: [
+      '1. Tôi xác nhận mình đã đủ 18 tuổi và cung cấp thông tin, hồ sơ trung thực, chính xác, hợp pháp.',
+      '2. Chỉ đăng ký học cho người học mà tôi có quyền đại diện hợp pháp; bảo đảm tính tự nguyện và sự đồng ý cần thiết theo quy định của pháp luật.',
+      '3. Khai báo đúng họ tên, lớp và trường của người học nếu có; không cung cấp thông tin sai lệch nhằm trốn tránh các quy định về dạy thêm, học thêm.',
+      '4. Không đồng thời đứng tên bên giảng dạy và bên đăng ký học trong cùng một giao kết lớp học; không tạo lớp học, giao dịch hoặc đánh giá giả mạo.',
+      '5. Chịu trách nhiệm trước pháp luật về tính trung thực, chính xác của thông tin đã cung cấp và hành vi của mình.',
+    ],
+    disclaimer:
+      'Bản cam kết này không thay thế giấy tờ chứng minh quyền đại diện hợp pháp hoặc sự đồng ý về xử lý dữ liệu cá nhân theo quy định của pháp luật, không miễn trừ trách nhiệm pháp lý của TutorNearMe.',
+  },
+});
+
+/** Tạo nội dung Bản cam kết Learner nguyên văn theo 2 mẫu Word chính thức (05 & 06) */
+export function buildLearnerCommitmentDocument({
+  variant = 'self',
+  legalFullName = '..................................................',
+  verifiedDob = '……/……/………',
+  accountId = '…………………………',
+  relationshipDisplay = '..................................................',
+  studentFullName = '..................................................',
+  gradeDisplay = '……………',
+  schoolDisplay = '……………………………',
+  timestampLabel = '…………, ngày …… tháng …… năm …………',
+} = {}) {
+  const effectiveVariant = variant === 'guardian' || variant === 'parent' ? 'guardian' : 'self';
+  const cfg = LEARNER_VARIANTS[effectiveVariant];
+  const docMeta = ADMINISTRATIVE_DOCUMENTS.find((d) => d.id === cfg.docId);
+
+  const fields = [
+    { label: 'Họ và tên', value: legalFullName },
+    { label: 'Ngày sinh', value: verifiedDob },
+    { label: 'Mã tài khoản', value: accountId },
+  ];
+
+  if (effectiveVariant === 'guardian') {
+    fields.push({ label: 'Quan hệ với người học', value: relationshipDisplay });
+    fields.push({ label: 'Họ và tên người học', value: studentFullName });
+  }
+  fields.push({ label: 'Lớp', value: gradeDisplay });
+  fields.push({ label: 'Trường', value: schoolDisplay });
+
+  return {
+    variant: effectiveVariant,
+    headerLine1: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+    headerLine2: 'Độc lập - Tự do - Hạnh phúc',
+    dateLine: timestampLabel,
+    title: 'BẢN CAM KẾT',
+    subtitle: 'Khai báo thông tin và sử dụng dịch vụ học tập',
+    branchSubtitle: cfg.branchSubtitle,
+    recipient: 'Kính gửi: Đơn vị vận hành TutorNearMe',
+    fields,
+    intro: 'Tôi tự nguyện đăng ký sử dụng dịch vụ học tập và cam kết thực hiện các nội dung sau:',
+    clauses: cfg.clauses,
+    body: cfg.clauses.join(' '),
+    disclaimer: cfg.disclaimer,
+    affirmation: 'Tôi đã đọc, hiểu rõ và tự nguyện cam kết thực hiện đầy đủ các nội dung nêu trên.',
+    signerHeading: 'NGƯỜI CAM KẾT',
+    signerSub: '(Ký và ghi rõ họ tên)',
+    signerLine: `${legalFullName} · ${timestampLabel}`,
+    checkboxLabel:
+      'Tôi xác nhận thông tin đúng sự thật, đã đọc, hiểu rõ và tự nguyện cam kết thực hiện đầy đủ các nội dung nêu trên.',
+    fileUrl: docMeta?.fileUrl || '/documents/05-ban-cam-ket-learner-tu-dang-ky.docx',
+    downloadName: docMeta?.downloadName || '05 — Bản cam kết Learner — Tự đăng ký học.docx',
   };
 }
+
+/** Mẫu số 03 nguyên văn theo VBHN 04/VBHN-BGDĐT (24/04/2026) & Thông tư 19/2026/TT-BGDĐT */
+export const FORM_03_TEACHER_REPORT = Object.freeze({
+  codeLabel: 'Mẫu số 03',
+  title: 'Mẫu báo cáo của giáo viên đang dạy học tại cơ sở giáo dục tham gia dạy thêm ngoài nhà trường',
+  agencyLines: [
+    'SỞ GIÁO DỤC VÀ ĐÀO TẠO',
+    '(HOẶC ỦY BAN NHÂN DÂN CẤP XÃ/PHƯỜNG/ĐẶC KHU [14]) [4]',
+    'TRƯỜNG [5] ………………………',
+  ],
+  nationalHeaderLine1: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+  nationalHeaderLine2: 'Độc lập - Tự do - Hạnh phúc',
+  recipient: 'Kính gửi: Hiệu trưởng Trường [6] …………………………',
+  teacherFields: [
+    { label: 'Họ và tên giáo viên', value: '....................................................................................' },
+    { label: 'Môn học được phân công dạy học', value: '.............................. (tên môn học được phân công dạy học)' },
+  ],
+  intro:
+    'Trân trọng báo cáo với Hiệu trưởng Trường [7] ........................ về việc tham gia dạy thêm ngoài nhà trường của tôi trong năm học [8] .................... như sau:',
+  items: [
+    '1. Môn học dạy thêm: ...........................................................................................',
+    '2. Thời gian dạy thêm (Ngày trong tuần, khung giờ, thời điểm bắt đầu dạy thêm): ................................................................................................',
+    '3. Hình thức dạy thêm: .........................................................................................',
+    '4. Địa điểm dạy thêm: ............. (ghi rõ địa chỉ, số điện thoại của cơ sở dạy thêm).',
+    '5. [16] Mối quan hệ với chủ thể đứng tên đăng kí kinh doanh cơ sở dạy thêm: ................................................................................................',
+  ],
+  closingStatement: 'Tôi xin chịu trách nhiệm hoàn toàn về những nội dung báo cáo nêu trên.',
+  signerHeading: 'NGƯỜI BÁO CÁO [9]',
+  signerSub: '(Ký và ghi rõ họ tên)',
+  footnotes: [
+    '[4] Tên Sở Giáo dục và Đào tạo quản lý trực tiếp cơ sở giáo dục nơi giáo viên báo cáo đang dạy học (đối với cấp trung học phổ thông), Tên Ủy ban nhân dân cấp xã/phường/đặc khu [17] quản lý trực tiếp cơ sở giáo dục nơi giáo viên báo cáo đang dạy học (đối với cấp trung học cơ sở).',
+    '[5], [6], [7] Tên cơ sở giáo dục nơi giáo viên báo cáo đang dạy học.',
+    '[8] Ghi năm học giáo viên viết báo cáo.',
+    '[9] Tên giáo viên báo cáo.',
+    '[14], [17] Cụm từ “Phòng Giáo dục và Đào tạo” được sửa đổi bởi cụm từ “Ủy ban nhân dân cấp xã/phường/đặc khu” theo Điều 10 Thông tư số 19/2026/TT-BGDĐT sửa đổi Thông tư số 29/2024/TT-BGDĐT, hiệu lực từ ngày 15/05/2026.',
+    '[15] Dòng “...., ngày... tháng ... năm ...” được bãi bỏ theo Điều 10 Thông tư số 19/2026/TT-BGDĐT (hiệu lực từ ngày 15/05/2026).',
+    '[16] Khoản 5 được bổ sung theo Điều 10 Thông tư số 19/2026/TT-BGDĐT (hiệu lực từ ngày 15/05/2026).',
+  ],
+  sourceFooter: 'Bản Word đối chiếu từ VBHN 04/VBHN-BGDĐT (24/04/2026), trang PDF 13.',
+  fileUrl: '/documents/mau-so-03-bao-cao-day-them.docx',
+  downloadName: 'Mẫu số 03 — Báo cáo giáo viên tham gia dạy thêm (VBHN 04-2026, bản Word đối chiếu).docx',
+});

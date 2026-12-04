@@ -43,12 +43,18 @@
 }
 
 :root[data-theme="dark"] .learner-stitch {
-  --brand-primary-deep: #f26457;
+  --brand-primary: #c93628;
+  --brand-primary-deep: #c93628;
+  --brand-cta-bg: #c93628;
+  --brand-cta-hover: #b02b1e;
   --color-brand: #f26457;
   --color-brand-dark: #ff8a7a;
   --color-brand-light: rgba(242, 100, 87, 0.16);
   --brand-coral-light: rgba(242, 100, 87, 0.16);
   --surface-light-blue: rgba(56, 189, 248, 0.14);
+  --surface-soft: #1e293b;
+  --border: #334155;
+  --muted: #cbd5e1;
   --color-canvas: #0d131f;
   --color-surface-muted: #1e293b;
   --color-ink: #f8fafc;
@@ -115,16 +121,17 @@
 }
 
 .learner-stitch .button--primary {
-  background: #f26457;
-  border: 1px solid #d83d2e;
+  background: var(--brand-cta-bg, #c93628);
+  border: 1px solid var(--brand-cta-bg, #c93628);
   color: #ffffff;
-  box-shadow: 0 4px 12px -3px rgba(216, 61, 46, 0.28);
+  box-shadow: 0 4px 12px -3px rgba(201, 54, 40, 0.28);
 }
 
 .learner-stitch .button--primary:not(:disabled):hover {
-  background: #d83d2e;
-  border-color: #b82f22;
-  box-shadow: 0 6px 16px -3px rgba(216, 61, 46, 0.36);
+  background: var(--brand-cta-hover, #b02b1e);
+  border-color: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -3px rgba(176, 43, 30, 0.36);
   transform: translateY(-1px);
 }
 
@@ -278,7 +285,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #f26457;
+  background: var(--brand-cta-bg, #c93628);
   color: #ffffff;
   border-radius: 999px;
   padding: 10px 16px;
@@ -286,14 +293,15 @@
   font-weight: 700;
   font-size: 0.82rem;
   text-decoration: none;
-  box-shadow: 0 2px 10px rgba(216, 61, 46, 0.22);
+  box-shadow: 0 2px 10px rgba(201, 54, 40, 0.22);
   transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
 .learner-stitch .stitch-post-link:hover {
-  background: #d83d2e;
+  background: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(216, 61, 46, 0.3);
+  box-shadow: 0 4px 14px rgba(176, 43, 30, 0.3);
 }
 
 .learner-stitch .learner-account {
@@ -1071,16 +1079,17 @@
 
 .learner-stitch .stitch-search-banner .button {
   flex: none;
-  background: #f26457;
+  background: var(--brand-cta-bg, #c93628);
   color: #ffffff;
   font-weight: 800;
-  border-color: #d83d2e;
-  box-shadow: 0 4px 12px rgba(216, 61, 46, 0.22);
+  border-color: var(--brand-cta-bg, #c93628);
+  box-shadow: 0 4px 12px rgba(201, 54, 40, 0.22);
 }
 
 .learner-stitch .stitch-search-banner .button:hover {
-  background: #d83d2e;
-  border-color: #b82f22;
+  background: var(--brand-cta-hover, #b02b1e);
+  border-color: var(--brand-cta-hover, #b02b1e);
+  color: #ffffff;
 }
 
 .learner-stitch .stitch-area-notice {
@@ -1411,4 +1420,36 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* LRN-09: Learner registrant identity strip */
+.learner-registrant-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-soft, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.learner-registrant-strip__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.learner-registrant-strip__name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* TUT-09: Schedule modal selected slot label */
+.schedule-modal-selected-label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-right: 4px;
+  color: #334155;
 }

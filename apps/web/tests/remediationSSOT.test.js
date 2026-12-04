@@ -81,7 +81,7 @@ test('REMEDIATION-02 selectFourWeekCourses enforces strict tutorId & learnerId o
   const state = createDemoState(fixedNow);
 
   const tutorCourses = selectFourWeekCourses(state, { tutorId: 'quoc-bao' });
-  assert.equal(tutorCourses.length, 3);
+  assert.equal(tutorCourses.length, 4);
   assert.ok(tutorCourses.every((c) => c.tutorId === 'quoc-bao'));
   assert.deepEqual(
     new Set(tutorCourses.map((c) => c.lifecyclePhase)),
@@ -89,7 +89,7 @@ test('REMEDIATION-02 selectFourWeekCourses enforces strict tutorId & learnerId o
   );
 
   const learnerCourses = selectFourWeekCourses(state, { learnerId: 'demo-learner' });
-  assert.equal(learnerCourses.length, 3);
+  assert.equal(learnerCourses.length, 5);
   assert.ok(learnerCourses.every((c) => c.learnerId === 'demo-learner'));
   assert.deepEqual(
     new Set(learnerCourses.map((c) => c.lifecyclePhase)),

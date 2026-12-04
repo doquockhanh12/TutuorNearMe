@@ -110,6 +110,9 @@ test('Admin current catalog editing and valid settings persist across reload', a
   await page.reload();
   await expect(page.locator('main input[type=number]').first()).toHaveValue('10');
   await page.goto('/admin/logs');
+  await expect(page.locator('tbody')).not.toContainText('UPDATE_SYSTEM_SETTINGS');
+  await logout(page);
+  await login(page, 'superadmin', '/super-admin/logs');
   await expect(page.locator('tbody')).toContainText('UPDATE_SYSTEM_SETTINGS');
 });
 

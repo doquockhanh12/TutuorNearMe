@@ -19,6 +19,7 @@ import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { feeBounds, formatFee } from '../../data/tutorClassSearch.js';
 import { canonicalCategoryPills } from '../../data/canonicalDemoData.js';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
+import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
 import { classSearchQuery } from '../../api/search-query.js';
 import { distanceLabel } from '../../api/distance.js';
@@ -139,6 +140,8 @@ export default function TutorClassSearch() {
   const [reportPost, setReportPost] = useState(null);
   const [reportReason, setReportReason] = useState('');
   const [reportError, setReportError] = useState('');
+  const [reportUnavailable, setReportUnavailable] = useState(false);
+  const [reportedApiIds, setReportedApiIds] = useState([]);
 
   const closeApplication = () => {
     setSelectedPost(null);
@@ -147,6 +150,7 @@ export default function TutorClassSearch() {
   const closeReport = () => {
     setReportPost(null);
     setReportError('');
+    setReportUnavailable(false);
   };
   const applicationRef = useDialogFocus(
     closeApplication,
@@ -336,11 +340,52 @@ export default function TutorClassSearch() {
     setActiveTab('my-proposals');
   };
 
-  const report = (event) => {
+  const mapReportApiError = (status) => {
+    if ([404, 405, 501, 503].includes(status)) {
+      return 'Kênh báo cáo nhanh trên máy chủ hiện chưa sẵn sàng. Bạn có thể chuyển toàn bộ nội dung vừa nhập sang Hỗ trợ & Kháng cáo để gửi ngay.';
+    }
+    if ([401, 403].includes(status)) {
+      return 'Phiên làm việc hoặc quyền gửi báo cáo chưa hợp lệ. Vui lòng đăng nhập lại.';
+    }
+    if ([400, 422].includes(status)) {
+      return 'Nội dung báo cáo chưa hợp lệ. Vui lòng kiểm tra lại lý do.';
+    }
+    return 'Không thể gửi báo cáo lúc này. Vui lòng thử lại hoặc chuyển sang Hỗ trợ & Kháng cáo.';
+  };
+
+  const report = async (event) => {
     event.preventDefault();
     if (!reportReason.trim()) {
+      setReportUnavailable(false);
       setReportError('Vui lòng mô tả lý do báo cáo tin lớp.');
       return;
+    }
+    if (apiMode) {
+      try {
+        const res = await apiClient('/api/reports', {
+          method: 'POST',
+          body: {
+            targetType: 'class_post',
+            targetId: reportPost.id,
+            classPostId: reportPost.id,
+            reason: reportReason.trim(),
+          },
+        });
+        if (res?.ok !== true) {
+          const status = Number(res?.status || 0);
+          setReportUnavailable(![400, 401, 403, 422].includes(status));
+          setReportError(mapReportApiError(status));
+          return;
+        }
+        setReportedApiIds((prev) => (prev.includes(reportPost.id) ? prev : [...prev, reportPost.id]));
+        setMessage('Đã gửi báo cáo tin lớp đến bộ phận kiểm duyệt.');
+        closeReport();
+        return;
+      } catch {
+        setReportUnavailable(true);
+        setReportError(mapReportApiError(0));
+        return;
+      }
     }
     const result = reportSuspiciousClass({
       classPostId: reportPost.id,
@@ -350,7 +395,7 @@ export default function TutorClassSearch() {
       setReportError(result.error);
       return;
     }
-    setMessage(`Đã gửi báo cáo ${result.issueId} đến Admin trong bản demo.`);
+    setMessage(`Đã gửi báo cáo ${result.issueId} đến Admin.`);
     closeReport();
   };
 
@@ -697,12 +742,14 @@ export default function TutorClassSearch() {
                     proposal.tutorId === currentTutorId &&
                     proposal.status !== 'withdrawn',
                 );
-                const reported = issues.some(
-                  (issue) =>
-                    issue.relatedClassPostId === post.id &&
-                    issue.reporterId === currentTutorId &&
-                    ['new', 'in_progress'].includes(issue.status),
-                );
+                const reported =
+                  reportedApiIds.includes(post.id) ||
+                  issues.some(
+                    (issue) =>
+                      issue.relatedClassPostId === post.id &&
+                      issue.reporterId === currentTutorId &&
+                      ['new', 'in_progress'].includes(issue.status),
+                  );
                 const iconName = getSubjectIconName(post.subject);
                 const isOnline = ['online', 'Online'].includes(post.format);
                 const sessionsCount = fourWeekSessionsCount(post);
@@ -797,11 +844,12 @@ export default function TutorClassSearch() {
                       <button
                         className="tutor-find__secondary"
                         type="button"
-                        disabled={reported || isApiMode()}
+                        disabled={reported}
                         onClick={() => {
                           setReportPost(post);
                           setReportReason('');
                           setReportError('');
+                          setReportUnavailable(false);
                         }}
                       >
                         <ShieldAlert size={15} />
@@ -1081,8 +1129,7 @@ export default function TutorClassSearch() {
               {reportPost.subject} – {reportPost.grade} · Mã #{reportPost.id}
             </p>
             <p>
-              Admin sẽ xem xét báo cáo trong bản demo; tin đăng chưa tự động bị
-              ẩn.
+              Admin sẽ xem xét báo cáo; tin đăng chưa tự động bị ẩn.
             </p>
             <form onSubmit={report} noValidate>
               <label htmlFor="class-report-reason">Lý do báo cáo *</label>
@@ -1094,6 +1141,7 @@ export default function TutorClassSearch() {
                 onChange={(event) => {
                   setReportReason(event.target.value);
                   setReportError('');
+                  setReportUnavailable(false);
                 }}
                 aria-invalid={Boolean(reportError)}
                 aria-describedby={
@@ -1101,9 +1149,18 @@ export default function TutorClassSearch() {
                 }
               />
               {reportError && (
-                <p id="class-report-error" role="alert">
-                  {reportError}
-                </p>
+                <div id="class-report-error" role="alert">
+                  <p style={{ margin: 0 }}>{reportError}</p>
+                  {reportUnavailable && (
+                    <Link
+                      to={`/appeals?source=class_report&targetType=class_post&targetId=${encodeURIComponent(reportPost.id)}&title=${encodeURIComponent(reportPost.subject || reportPost.title || '')}&reason=${encodeURIComponent(reportReason.trim())}`}
+                      className="tutor-find__secondary"
+                      style={{ marginTop: '8px', display: 'inline-flex' }}
+                    >
+                      Mở Hỗ trợ &amp; Kháng cáo
+                    </Link>
+                  )}
+                </div>
               )}
               <div className="tutor-find__report-actions">
                 <Button variant="secondary" onClick={closeReport}>
@@ -1111,7 +1168,7 @@ export default function TutorClassSearch() {
                 </Button>
                 <Button type="submit">
                   <Send size={16} />
-                  Gửi báo cáo demo
+                  Gửi báo cáo
                 </Button>
               </div>
             </form>

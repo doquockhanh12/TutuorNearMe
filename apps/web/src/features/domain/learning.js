@@ -1,5 +1,6 @@
-import { accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer } from './commerce.js';
+import { accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, linkedEscrow, settleEscrow } from './commerce.js';
 import { isFutureSession, isValidProposal, selectPublicTutorSchedule, weekDates, subtractLessons, mergeAdjacentRanges } from '../../data/tutorSchedule.js';
+import { resolveFourWeekCourseStatus } from '../../data/canonicalDemoData.js';
 const MAX_FILE = 500 * 1024;
 export function reportSuspiciousClass(state, actor, values, now = new Date()) {
   const post = state.classPosts.find(p => p.id === values.classPostId && p.status === 'open' && p.moderationStatus !== 'rejected');
@@ -39,7 +40,23 @@ export function submitLessonReview(state, actor, lessonId, values) {
   const rating = Number(values.rating ?? values.studentAttitudeRating);
   if (!lesson || !owned || !Number.isInteger(rating) || rating < 1 || rating > 5) return { error: 'Chỉ hai bên của buổi đã hoàn tất mới được đánh giá từ 1–5 sao.' };
   if (state.twoWayReviews.some(r => r.lessonId === lessonId && r.reviewerId === actor.id)) return { error: 'Bạn đã đánh giá buổi học này.' };
-  const review = { id: `review-${lessonId}-${actor.id}`, lessonId, tutorId: lesson.tutorId, learnerId: lesson.learnerId, reviewerId: actor.id, reviewerRole: actor.role, rating, studentAttitudeRating: values.studentAttitudeRating, punctualityRating: values.punctualityRating, comment: values.comment?.trim() || '', moderationStatus: 'pending', createdAt: new Date().toISOString() };
+  const review = {
+    id: `review-${lessonId}-${actor.id}`,
+    lessonId,
+    tutorId: lesson.tutorId,
+    learnerId: lesson.learnerId,
+    classPostId: lesson.classPostId || null,
+    courseId: lesson.courseId || null,
+    reviewerId: actor.id,
+    reviewerRole: actor.role,
+    reviewerName: actor.fullName || (actor.role === 'learner' ? 'Học viên' : 'Gia sư'),
+    rating,
+    studentAttitudeRating: values.studentAttitudeRating,
+    punctualityRating: values.punctualityRating,
+    comment: values.comment?.trim() || '',
+    moderationStatus: 'pending',
+    createdAt: new Date().toISOString(),
+  };
   return { ok: true, state: { ...state, twoWayReviews: [...state.twoWayReviews, review], ...(actor.role === 'learner' ? { reviews: [...state.reviews, { ...review, tutorName: profileForTutor(state, lesson.tutorId)?.name, learnerName: actor.fullName, status: 'pending' }] } : {}) } };
 }
 export function submitHomework(state, actor, lessonId, file) {
@@ -91,18 +108,32 @@ export function createLessonHomework(state, actor, lessonId, homework) {
   return { ok: true, state: { ...state, lessons: state.lessons.map(l => l.id === lessonId ? { ...l, homeworkList } : l) } };
 }
 
-export function submitLessonHomeworkAssignment(state, actor, lessonId, homeworkId, file) {
+export function submitLessonHomeworkAssignment(state, actor, lessonId, homeworkId, file, options = {}) {
   const lesson = state.lessons.find(l => l.id === lessonId);
   if (!lesson || actor?.role !== 'learner' || (lesson.learnerId && lesson.learnerId !== actor.id)) {
     return { error: 'Chỉ học viên của buổi học mới có thể nộp bài tập.' };
   }
   if (!file?.name) return { error: 'Vui lòng chọn tệp bài nộp hợp lệ.' };
+  const targetHw = (lesson.homeworkList || []).find((hw) => hw.id === homeworkId);
+  if (!targetHw) {
+    return { error: 'Không tìm thấy bài tập cần nộp.' };
+  }
+  const existingSubmissions = Array.isArray(targetHw.submissions) ? targetHw.submissions : [];
+  const latestSubmission = existingSubmissions[existingSubmissions.length - 1];
+  if (latestSubmission && (latestSubmission.score === null || latestSubmission.score === undefined)) {
+    return { error: 'Bài nộp trước đó đang chờ gia sư chấm điểm. Bạn chỉ có thể nộp lại sau khi gia sư chấm xong.' };
+  }
+  const attemptNumber = existingSubmissions.length + 1;
+  const noteText = String(options?.note ?? file?.note ?? '').trim();
   const submission = {
-    id: `sub-${Date.now()}`,
+    id: `sub-${Date.now()}-${attemptNumber}`,
+    attemptNumber,
+    isResubmission: attemptNumber > 1,
     learnerId: actor.id,
     learnerName: actor.fullName || 'Học viên',
     fileName: file.name,
     fileData: file.dataUrl || file.data || '',
+    note: noteText,
     submittedAt: new Date().toISOString(),
     score: null,
     feedback: ''
@@ -169,5 +200,372 @@ export function checkInLessonSafety(state, actor, lessonId, photoFile, now = new
         checkInTime: now.toISOString()
       } : l)
     }
+  };
+}
+
+function isLessonOwner(state, actor, lesson) {
+  if (!lesson || !actor?.id) return false;
+  if (actor.role === 'learner') return lesson.learnerId === actor.id;
+  if (actor.role === 'tutor') return accountForTutor(state, lesson.tutorId) === actor.id;
+  return false;
+}
+
+export function syncFourWeekCoursesWithLessons(fourWeekCourses = [], updatedLessons = []) {
+  if (!Array.isArray(fourWeekCourses) || !fourWeekCourses.length) return fourWeekCourses;
+  const lessonById = new Map((updatedLessons || []).map((lesson) => [lesson.id, lesson]));
+  return fourWeekCourses.map((course) => {
+    const matchingLive = (updatedLessons || []).filter(
+      (lesson) =>
+        lesson.status !== 'cancelled' &&
+        ((lesson.courseId && lesson.courseId === course.id) ||
+          (course.classPostId && lesson.classPostId === course.classPostId) ||
+          (course.requestId && lesson.requestId === course.requestId)),
+    );
+    if (!matchingLive.length) return course;
+    const syncedLessons = Array.isArray(course.lessons)
+      ? course.lessons.map((item) => {
+          const live = lessonById.get(item.id);
+          if (!live) return item;
+          return {
+            ...item,
+            status: live.status,
+            ...(live.completedAt ? { completedAt: live.completedAt } : {}),
+            ...(live.tutorCompleted ? { tutorCompleted: live.tutorCompleted } : {}),
+            ...(live.tutorConfirmedCompletedAt ? { tutorConfirmedCompletedAt: live.tutorConfirmedCompletedAt } : {}),
+            ...(live.learnerConfirmed ? { learnerConfirmed: live.learnerConfirmed } : {}),
+            ...(live.learnerConfirmedCompletedAt ? { learnerConfirmedCompletedAt: live.learnerConfirmedCompletedAt } : {}),
+            ...(live.absenceReport ? { absenceReport: live.absenceReport } : {}),
+          };
+        })
+      : course.lessons;
+    const totalSessions = Number(course.totalSessions || matchingLive.length || 0);
+    const completedSessions = Math.min(
+      totalSessions || matchingLive.length,
+      matchingLive.filter((lesson) => lesson.status === 'completed').length,
+    );
+    const courseStatus = resolveFourWeekCourseStatus(completedSessions, totalSessions);
+    const hasOngoing = matchingLive.some((lesson) =>
+      ['ongoing', 'in_progress', 'started'].includes(lesson.status),
+    );
+    const lifecyclePhase =
+      courseStatus === 'completed'
+        ? 'completed'
+        : completedSessions > 0 || hasOngoing
+          ? 'ongoing'
+          : 'upcoming';
+    return {
+      ...course,
+      completedSessions,
+      courseStatus,
+      lifecyclePhase,
+      lessons: syncedLessons,
+    };
+  });
+}
+
+export function selectSessionReviews(state, lessonId) {
+  const list = (state?.twoWayReviews || []).filter((review) => review.lessonId === lessonId);
+  return {
+    learnerReview: list.find((review) => review.reviewerRole === 'learner') || null,
+    tutorReview: list.find((review) => review.reviewerRole === 'tutor') || null,
+  };
+}
+
+export function confirmSessionCompletion(state, actor, lessonId, { note = '' } = {}, now = new Date()) {
+  const lesson = (state?.lessons || []).find((item) => item.id === lessonId);
+  const allowedStatuses = ['confirmed', 'ongoing', 'in_progress', 'started', 'completed'];
+  if (!lesson || !isLessonOwner(state, actor, lesson) || !allowedStatuses.includes(lesson.status)) {
+    return { error: 'Chỉ học viên hoặc gia sư của buổi học đang diễn ra, đã xác nhận hoặc đã hoàn tất mới được xác nhận hoàn thành.' };
+  }
+
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const nowIso = effectiveNow.toISOString();
+  const trimmedNote = String(note || '').trim();
+  const alreadyConfirmed =
+    actor.role === 'tutor'
+      ? Boolean(lesson.tutorConfirmedCompletedAt)
+      : Boolean(lesson.learnerConfirmedCompletedAt);
+  const escrow = linkedEscrow(state, lessonId);
+
+  if (alreadyConfirmed && !trimmedNote && lesson.status === 'completed' && !escrow) {
+    return { ok: true, state };
+  }
+
+  const settledState = escrow ? settleEscrow(state, escrow.id, { lessonId, now: effectiveNow }) : state;
+  const updatedLessons = (settledState.lessons || []).map((item) => {
+    if (item.id !== lessonId) return item;
+    return {
+      ...item,
+      status: 'completed',
+      completedAt: item.completedAt || nowIso,
+      ...(actor.role === 'tutor'
+        ? {
+            tutorCompleted: true,
+            tutorConfirmedCompletedAt: item.tutorConfirmedCompletedAt || nowIso,
+          }
+        : {
+            learnerConfirmed: true,
+            learnerConfirmedCompletedAt: item.learnerConfirmedCompletedAt || nowIso,
+          }),
+      ...(trimmedNote ? { completionNote: trimmedNote } : {}),
+    };
+  });
+  const updatedCourses = syncFourWeekCoursesWithLessons(settledState.fourWeekCourses, updatedLessons);
+
+  const recipientId = actor.role === 'learner' ? accountForTutor(settledState, lesson.tutorId) : lesson.learnerId;
+  const targetSlug = lesson.classPostId || lesson.courseId || lesson.id;
+  const actorName = actor.fullName || (actor.role === 'learner' ? 'Học viên' : 'Gia sư');
+  const notifications = !alreadyConfirmed && recipientId
+    ? [
+        {
+          id: `notif-session-confirm-${lessonId}-${actor.role}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          recipientId,
+          type: 'lesson_completed',
+          title: 'Xác nhận hoàn tất buổi học',
+          message: `${actorName} đã xác nhận hoàn tất buổi học ${lesson.subject || ''}.`.trim(),
+          link: actor.role === 'learner' ? `/tutor/classes/${targetSlug}` : `/learner/classes/${targetSlug}`,
+          isRead: false,
+          createdAt: nowIso,
+        },
+        ...(settledState.notifications || []),
+      ]
+    : settledState.notifications || [];
+
+  return {
+    ok: true,
+    state: {
+      ...settledState,
+      lessons: updatedLessons,
+      fourWeekCourses: updatedCourses,
+      notifications,
+    },
+  };
+}
+
+export function confirmCourseCompletion(state, actor, targetId, now = new Date()) {
+  if (actor?.role !== 'learner' || !actor?.id) {
+    return { error: 'Chỉ học viên sở hữu lớp học mới có thể xác nhận hoàn thành lớp.' };
+  }
+  const posts = state?.classPosts || [];
+  const courses = state?.fourWeekCourses || [];
+  let post = posts.find(
+    (item) => item.learnerId === actor.id && (item.id === targetId || item.courseId === targetId),
+  );
+  const course = courses.find(
+    (item) =>
+      item.learnerId === actor.id &&
+      (item.id === targetId ||
+        item.classPostId === targetId ||
+        (post && (item.id === post.courseId || item.classPostId === post.id))),
+  );
+  if (!post && course?.classPostId) {
+    post = posts.find((item) => item.id === course.classPostId && item.learnerId === actor.id);
+  }
+  if (!post && !course) {
+    return { error: 'Không tìm thấy lớp học thuộc tài khoản của bạn.' };
+  }
+
+  const activeLessons = (state?.lessons || []).filter(
+    (lesson) =>
+      lesson.status !== 'cancelled' &&
+      lesson.learnerId === actor.id &&
+      ((post &&
+        (lesson.classPostId === post.id ||
+          (post.requestId && lesson.requestId === post.requestId) ||
+          (post.courseId && lesson.courseId === post.courseId))) ||
+        (course &&
+          (lesson.courseId === course.id ||
+            (course.classPostId && lesson.classPostId === course.classPostId)))),
+  );
+
+  if (!activeLessons.length || activeLessons.some((lesson) => lesson.status !== 'completed')) {
+    return { error: 'Cần hoàn tất toàn bộ các buổi học trước khi xác nhận hoàn thành lớp học.' };
+  }
+
+  const alreadyClosed =
+    (!post || (post.status === 'closed' && Boolean(post.learnerConfirmedCompletedAt))) &&
+    (!course || (course.courseStatus === 'completed' && Boolean(course.learnerConfirmedCompletedAt)));
+  if (alreadyClosed) {
+    return { ok: true, state };
+  }
+
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const nowIso = effectiveNow.toISOString();
+
+  const updatedPosts = posts.map((item) => {
+    const matchesPost =
+      (post && item.id === post.id) ||
+      (course && (item.id === course.classPostId || (item.courseId && item.courseId === course.id)));
+    if (!matchesPost || item.learnerId !== actor.id) return item;
+    return {
+      ...item,
+      status: 'closed',
+      learnerCompletedClass: true,
+      learnerConfirmedCompletedAt: item.learnerConfirmedCompletedAt || nowIso,
+    };
+  });
+
+  const updatedCourses = courses.map((item) => {
+    const matchesCourse =
+      (course && item.id === course.id) ||
+      (post && (item.classPostId === post.id || item.id === post.courseId));
+    if (!matchesCourse || item.learnerId !== actor.id) return item;
+    return {
+      ...item,
+      courseStatus: 'completed',
+      lifecyclePhase: 'completed',
+      completedSessions: Number(item.totalSessions || activeLessons.length || 0),
+      learnerConfirmedCompletedAt: item.learnerConfirmedCompletedAt || nowIso,
+    };
+  });
+
+  const tutorProfileId = post?.tutorId || course?.tutorId || activeLessons[0]?.tutorId;
+  const tutorAccountId = tutorProfileId ? accountForTutor(state, tutorProfileId) : null;
+  const targetSlug = post?.id || course?.id || targetId;
+  const notifications = tutorAccountId
+    ? [
+        {
+          id: `notif-course-confirm-${targetSlug}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          recipientId: tutorAccountId,
+          type: 'course_completed',
+          title: 'Học viên đã xác nhận hoàn thành lớp học',
+          message: `${actor.fullName || 'Học viên'} đã xác nhận hoàn thành lớp ${post?.subject || course?.subject || ''}.`.trim(),
+          link: `/tutor/classes/${targetSlug}`,
+          isRead: false,
+          createdAt: nowIso,
+        },
+        ...(state.notifications || []),
+      ]
+    : state.notifications || [];
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      classPosts: updatedPosts,
+      fourWeekCourses: updatedCourses,
+      notifications,
+    },
+  };
+}
+
+export function reportSessionAbsence(
+  state,
+  actor,
+  lessonId,
+  { reason = '' } = {},
+  now = new Date(),
+) {
+  const lesson = (state?.lessons || []).find((item) => item.id === lessonId);
+  const allowedStatuses = ['confirmed', 'upcoming', 'ongoing', 'in_progress', 'started', 'scheduled'];
+  if (!lesson || !isLessonOwner(state, actor, lesson) || !allowedStatuses.includes(lesson.status)) {
+    return { error: 'Chỉ thành viên của buổi học chưa kết thúc mới được gửi báo vắng.' };
+  }
+  if (typeof reason !== 'string' || reason.trim().length < 5) {
+    return { error: 'Vui lòng nhập lý do báo vắng rõ ràng (tối thiểu 5 ký tự).' };
+  }
+
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const nowIso = effectiveNow.toISOString();
+  const normalizedKind = 'absence';
+  const absenceReport = {
+    kind: normalizedKind,
+    reportedByRole: actor.role,
+    reportedById: actor.id,
+    reportedByName: actor.fullName || (actor.role === 'learner' ? 'Học viên' : 'Gia sư'),
+    reason: reason.trim(),
+    proposedNote: '',
+    status: 'pending',
+    createdAt: nowIso,
+  };
+
+  const updatedLessons = (state.lessons || []).map((item) =>
+    item.id === lessonId ? { ...item, absenceReport } : item,
+  );
+  const updatedCourses = syncFourWeekCoursesWithLessons(state.fourWeekCourses, updatedLessons);
+  const recipientId = actor.role === 'learner' ? accountForTutor(state, lesson.tutorId) : lesson.learnerId;
+  const targetSlug = lesson.classPostId || lesson.courseId || lesson.id;
+  const actionLabel = 'Báo vắng';
+  const notifications = recipientId
+    ? [
+        {
+          id: `notif-absence-${lessonId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          recipientId,
+          type: 'session_absence_report',
+          title: `${actionLabel} buổi học`,
+          message: `${absenceReport.reportedByName} đã gửi thông báo báo vắng (${lesson.subject || 'buổi học'}): ${absenceReport.reason}`,
+          link: actor.role === 'learner' ? `/tutor/classes/${targetSlug}` : `/learner/classes/${targetSlug}`,
+          isRead: false,
+          createdAt: nowIso,
+        },
+        ...(state.notifications || []),
+      ]
+    : state.notifications || [];
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      lessons: updatedLessons,
+      fourWeekCourses: updatedCourses,
+      notifications,
+    },
+  };
+}
+
+export function acknowledgeSessionAbsence(state, actor, lessonId, now = new Date()) {
+  const lesson = (state?.lessons || []).find((item) => item.id === lessonId);
+  if (
+    !lesson ||
+    !isLessonOwner(state, actor, lesson) ||
+    !lesson.absenceReport ||
+    actor.role === lesson.absenceReport.reportedByRole
+  ) {
+    return { error: 'Chỉ phía còn lại của buổi học mới có thể xác nhận đã tiếp nhận thông báo này.' };
+  }
+  if (lesson.absenceReport.status === 'acknowledged') {
+    return { ok: true, state };
+  }
+
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const nowIso = effectiveNow.toISOString();
+  const acknowledgerName = actor.fullName || (actor.role === 'learner' ? 'Học viên' : 'Gia sư');
+  const updatedReport = {
+    ...lesson.absenceReport,
+    status: 'acknowledged',
+    acknowledgedAt: nowIso,
+    acknowledgedBy: acknowledgerName,
+  };
+
+  const updatedLessons = (state.lessons || []).map((item) =>
+    item.id === lessonId ? { ...item, absenceReport: updatedReport } : item,
+  );
+  const updatedCourses = syncFourWeekCoursesWithLessons(state.fourWeekCourses, updatedLessons);
+  const recipientId = lesson.absenceReport.reportedById;
+  const targetSlug = lesson.classPostId || lesson.courseId || lesson.id;
+  const notifications = recipientId
+    ? [
+        {
+          id: `notif-absence-ack-${lessonId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          recipientId,
+          type: 'session_absence_acknowledged',
+          title: 'Đã xác nhận thông báo buổi học',
+          message: `${acknowledgerName} đã xác nhận tiếp nhận thông báo cho buổi học ${lesson.subject || ''}.`.trim(),
+          link: actor.role === 'learner' ? `/tutor/classes/${targetSlug}` : `/learner/classes/${targetSlug}`,
+          isRead: false,
+          createdAt: nowIso,
+        },
+        ...(state.notifications || []),
+      ]
+    : state.notifications || [];
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      lessons: updatedLessons,
+      fourWeekCourses: updatedCourses,
+      notifications,
+    },
   };
 }

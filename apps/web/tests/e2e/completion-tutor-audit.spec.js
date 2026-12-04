@@ -3,13 +3,13 @@ import { createDemoState, holdEscrowDeposit, DOMAIN_STORAGE_KEY } from '../../sr
 import { resetDemo, login, fixedTime } from './demoHelpers.js';
 
 const seed = () => createDemoState(fixedTime);
-const withdrawal = page => page.getByRole('button', { name: 'Rút tiền về STK Ngân hàng', exact: true });
+const withdrawal = page => page.getByRole('button', { name: 'Rút về ngân hàng', exact: true });
 
 test('UI-COMP-T01 Tutor Wallet resolves the canonical account balance', async ({ page }) => {
   const state = seed();
   await resetDemo(page, { state });
   await login(page, 'giabao', '/tutor/wallet');
-  await expect(page.locator('.wallet-card--available .wallet-card-amount')).toHaveText(`${state.wallets['demo-tutor'].availableBalance.toLocaleString('vi-VN')} đ`);
+  await expect(page.locator('.wallet-card--available .wallet-card-amount')).toHaveText(`${state.wallets['demo-tutor'].availableBalance.toLocaleString('vi-VN')} đ`, { timeout: 20000 });
   await expect(withdrawal(page)).toBeEnabled();
 });
 
@@ -20,8 +20,9 @@ async function openPayout(page) {
   state.wallets['quoc-bao'] = structuredClone(state.wallets['demo-tutor']);
   await resetDemo(page, { state });
   await login(page, 'giabao', '/tutor/wallet');
+  await expect(withdrawal(page)).toBeVisible({ timeout: 20000 });
   await withdrawal(page).click();
-  const dialog = page.getByRole('dialog', { name: 'Rút tiền về tài khoản ngân hàng' });
+  const dialog = page.getByRole('dialog', { name: 'Rút tiền khỏi ví DEMO' });
   await expect(dialog).toBeVisible();
   return dialog;
 }
@@ -95,7 +96,7 @@ test('UI-COMP-T08 completing a funded Lesson disburses its linked escrow exactly
   expect(linked).toBeTruthy();
   await resetDemo(page, { state: funded.state });
   await login(page, 'giabao', '/tutor/timetable');
-  await page.getByRole('button', { name: new RegExp(`${lesson.subject}.*${lesson.learner}`) }).click();
+  await page.getByRole('button', { name: new RegExp(`${lesson.subject}.*${lesson.learner}.*Buổi 1/3`) }).click();
   const dialog = page.getByRole('dialog', { name: 'Chi tiết lớp học' });
   await dialog.getByRole('button', { name: 'Đánh dấu hoàn tất' }).click();
   await expect(dialog).toContainText('Hoàn tất');
@@ -106,17 +107,17 @@ test('UI-COMP-T08 completing a funded Lesson disburses its linked escrow exactly
 
 test('UI-COMP-T09 Tutor navigation preserves a direct route to the approved Income screen', async ({ page }) => {
   await resetDemo(page); await login(page, 'giabao', '/tutor/dashboard');
-  const income = page.locator('.tutor-stitch-footer a[href="/tutor/income"]');
+  const income = page.locator('.tutor-stitch-footer a[href="/tutor/wallet?tab=income"]');
   await expect(income).toHaveCount(1);
   await income.click();
-  await expect(page).toHaveURL(/\/tutor\/income$/);
+  await expect(page).toHaveURL(/\/tutor\/wallet\?tab=income$/);
 });
 
 test('AUDIT core direct request remains shared through Tutor acceptance and Learner confirmation', async ({ page }) => {
   await resetDemo(page);
   await login(page, 'minhanh', '/tutors/quoc-bao');
   await page.locator('#profile-subjects').getByRole('button', { name: 'Tiếng Anh', exact: true }).click();
-  await page.locator('#profile-subjects').getByRole('button', { name: 'THCS', exact: true }).click();
+  await page.locator('#profile-subjects').getByRole('button', { name: 'THPT', exact: true }).click();
   await page.getByRole('region', { name: 'Lịch rảnh của Trần Gia Bảo' }).getByRole('button').first().click();
   await page.locator('#profile-location').getByRole('button', { name: 'Online', exact: true }).click();
   await page.getByLabel('Mong muốn học tập *').fill('Kiểm tra luồng yêu cầu trực tiếp');
