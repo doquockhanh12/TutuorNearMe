@@ -1,0 +1,24 @@
+{
+  "modeStrategy": "light-and-dark",
+  "families": [
+    {
+      "id": "accent",
+      "name": "Accent",
+      "seed": "#d83d2e",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 50,
+          "color": "#d83d2e",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 50,
+          "color": "#d83d2e",
+          "policy": "exact"
+        }
+      ]
+    }
+  ]
+}

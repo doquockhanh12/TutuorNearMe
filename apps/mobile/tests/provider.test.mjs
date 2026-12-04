@@ -67,7 +67,7 @@ test('front capture alone cannot skip the back and optical-server verification s
 });
 
 test('mobile flow forwards raw NFC proof separately, never client verification flags or scores', async () => {
-  for (const file of ['App.js', 'src/services/provider.js', 'src/services/apiClient.js']) {
+  for (const file of ['App.js', 'src/NativeVerificationApp.js', 'src/services/provider.js', 'src/services/apiClient.js']) {
     assert.ok(parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), { sourceType: 'module', plugins: ['jsx'] }));
   }
   const h = harness();

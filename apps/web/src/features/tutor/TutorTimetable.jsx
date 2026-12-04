@@ -1,30 +1,13 @@
-import { useEffect, useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
-  Check,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  Navigation,
-  MapPin,
-  Clock,
-  Share2,
-  PhoneCall,
-  Siren,
-  X,
-  Copy,
-  CheckCircle2,
-  AlertCircle,
-  AlertTriangle,
 } from 'lucide-react';
 import Button from '../../components/Button.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import { TutorShell } from './TutorPages.jsx';
 import useTutorWorkspace from './TutorWorkspaceState.jsx';
-import { isSpecificAddress } from './TutorClasses.jsx';
 import {
   localDateKey,
   shortDate,
@@ -33,26 +16,26 @@ import {
   weekDates,
 } from '../../data/tutorSchedule.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
-import SosHoldButton from './SosHoldButton.jsx';
-import useDialogFocus from '../../hooks/useDialogFocus.js';
+import LessonDetailModal from './LessonDetailModal.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
+import { StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
+import { selectFourWeekCourses } from '../domain/demoDomain.js';
+import { resolveClassLifecycleMeta } from '../domain/statusMetadata.js';
 import { isApiMode } from '../../api/mode.js';
 import './timetable.css';
 
 export function TimetableBoard() {
+  const domain = useTutorWorkspace();
   const {
     tutorId,
     lessons,
-    logSafety,
-    triggerSOS,
-    safetyLogs,
+    saveLessonNotes,
+    completeLesson,
     changeAvailabilityWindow,
-  } = useTutorWorkspace();
+  } = domain;
 
   const [offset, setOffset] = useState(0);
-  // Safety Shield Modal States
-  const [sosModalLesson, setSosModalLesson] = useState(null);
-  const [shareTripLesson, setShareTripLesson] = useState(null);
-  const [safetyFeedback, setSafetyFeedback] = useState('');
+  const [selectedLesson, setSelectedLesson] = useState(null);
 
   const dates = weekDates(offset);
   useEffect(() => {
@@ -63,7 +46,7 @@ export function TimetableBoard() {
   }, [offset]);
   const visibleDates = new Set(dates.map(localDateKey));
   const tutorLessons = lessons.filter(
-    (lesson) => lesson.tutorId === tutorId && lesson.status !== 'cancelled'
+    (lesson) => lesson.tutorId === tutorId && !['cancelled', 'pending'].includes(lesson.status)
   );
   const visibleLessons = tutorLessons.filter((lesson) => visibleDates.has(lesson.date));
   const conflicts = visibleLessons.flatMap((lesson, index) =>
@@ -72,51 +55,119 @@ export function TimetableBoard() {
       .filter((other) => overlaps(lesson, other))
       .map((other) => [lesson, other])
   );
-  const blocks = visibleLessons.map((lesson) => ({
-    ...lesson,
-    kind: 'lesson',
-    title: lesson.subject,
-    subtitle: lesson.learner + (lesson.status === 'completed' ? ' · Hoàn tất' : ''),
-    draft: false,
-  }));
-  // Upcoming lessons for Tutor Safety Shield
-  const upcomingSafetyLessons = useMemo(() => {
-    return tutorLessons.filter((l) => ['confirmed','upcoming'].includes(l.status));
-  }, [tutorLessons]);
-
-  // Safety Shield Handlers
-  const handleSafetyStep = (lesson, action) => {
-    if (isApiMode()) { setSafetyFeedback('Nhật ký an toàn chưa có API được duyệt.'); return; }
-    const actionLabels = {
-      moving: 'Bắt đầu di chuyển',
-      checkin: 'Check-in đã đến nơi an toàn',
-      checkout: 'Check-out ra về an toàn',
+  const blocks = visibleLessons.map((lesson) => {
+    const sessionPart =
+      Number.isFinite(lesson.sessionIndex) && Number.isFinite(lesson.totalSessions)
+        ? ` · Buổi ${lesson.sessionIndex}/${lesson.totalSessions}`
+        : '';
+    const statusPart = ['completed', 'ended'].includes(lesson.status)
+      ? ' · Hoàn tất'
+      : ['ongoing', 'in_progress', 'started'].includes(lesson.status)
+        ? ' · Đang diễn ra'
+        : '';
+    const absencePart = lesson.absenceReport ? ' · Báo vắng' : '';
+    return {
+      ...lesson,
+      kind: 'lesson',
+      title: lesson.subject,
+      subtitle: `${lesson.learner}${sessionPart}${statusPart}${absencePart}`,
+      draft: false,
     };
-    logSafety({
-      lessonId: lesson.id,
-      tutorId,
-      action,
-      location: lesson.place || '',
-      note: `Gia sư thực hiện: ${actionLabels[action] || action}`,
-    });
-    setSafetyFeedback(`✓ Đã ghi nhận: ${actionLabels[action] || action}`);
-    setTimeout(() => setSafetyFeedback(''), 4000);
-  };
+  });
 
-  const handleTriggerSOS = (lesson) => {
-    if (isApiMode()) { setSafetyFeedback('SOS chưa kết nối nhà cung cấp; không gửi cảnh báo thật.'); return; }
-    triggerSOS({
-      lessonId: lesson.id,
-      tutorId,
-      note: `BÁO ĐỘNG SOS KHẨN CẤP: Gia sư kích hoạt cảnh báo tại buổi dạy môn ${lesson.subject}`,
-      emergencyContact: '113',
-    });
-    setSosModalLesson(lesson);
+  // KPI stats for this week
+  const weekCompletedCount = visibleLessons.filter((l) => ['completed', 'ended'].includes(l.status)).length;
+  const weekOngoingCount = visibleLessons.filter((l) => ['ongoing', 'in_progress', 'started'].includes(l.status)).length;
+  const weekUpcomingCount = visibleLessons.filter((l) => ['upcoming', 'confirmed', 'scheduled'].includes(l.status)).length;
+  const weekTotalMinutes = visibleLessons.reduce((sum, l) => sum + (l.end - l.start), 0);
+  const weekHours = (weekTotalMinutes / 60).toFixed(1).replace('.0', '');
+  const weekStudentsCount = new Set(visibleLessons.map((l) => l.learner)).size;
+  const syncedFourWeekCourses = isApiMode()
+    ? []
+    : selectFourWeekCourses(domain, { tutorId });
+
+  const courseStatusMeta = (course) => {
+    const meta = resolveClassLifecycleMeta(
+      {
+        status: course.courseStatus === 'completed' ? 'closed' : 'matched',
+        courseStatus: course.courseStatus,
+        lifecyclePhase: course.lifecyclePhase,
+        completedSessions: course.completedSessions,
+        totalSessions: course.totalSessions,
+      },
+      null,
+      course.lessons || [],
+    );
+    const tone =
+      meta.group === 'completed' || meta.group === 'closed' || meta.allCompleted
+        ? 'completed'
+        : meta.label === 'Đang diễn ra'
+          ? 'ongoing'
+          : 'upcoming';
+    return { tone, label: meta.label };
   };
 
   return (
     <section className="teaching-timetable" aria-label="Thời khóa biểu giảng dạy chính thức">
-      {/* Timetable Toolbar */}
+      {/* 1. Header Highlight / Summary KPI Cards (Coral / Sky / Lime / Purple) */}
+      <StaggerGroup className="timetable-highlights-grid">
+        <StaggerItem>
+          <div className="timetable-kpi-card timetable-kpi-card--coral">
+            <div className="timetable-kpi-card__icon">
+              <TNMIcon name="schedule" size={38} />
+            </div>
+            <div className="timetable-kpi-card__body">
+              <span className="timetable-kpi-card__label">Buổi dạy tuần này</span>
+              <strong className="timetable-kpi-card__value timetable-kpi-card__value--coral">{visibleLessons.length} buổi</strong>
+              <span className="timetable-kpi-card__meta">Tuần {dates[0].toLocaleDateString('vi-VN')} – {dates[6].toLocaleDateString('vi-VN')}</span>
+            </div>
+          </div>
+        </StaggerItem>
+        <StaggerItem>
+          <div className="timetable-kpi-card timetable-kpi-card--sky">
+            <div className="timetable-kpi-card__icon">
+              <TNMIcon name="lesson_in_progress" size={38} />
+            </div>
+            <div className="timetable-kpi-card__body">
+              <span className="timetable-kpi-card__label">Sắp tới &amp; Đang dạy</span>
+              <strong className="timetable-kpi-card__value timetable-kpi-card__value--upcoming">{weekUpcomingCount + weekOngoingCount} buổi</strong>
+              <span className="timetable-kpi-card__meta">
+                {weekOngoingCount > 0 ? `${weekOngoingCount} buổi đang diễn ra · ${weekUpcomingCount} sắp diễn ra` : 'Cần chuẩn bị giáo án & di chuyển'}
+              </span>
+            </div>
+          </div>
+        </StaggerItem>
+        <StaggerItem>
+          <div className="timetable-kpi-card timetable-kpi-card--lime">
+            <div className="timetable-kpi-card__icon">
+              <TNMIcon name="completed_lesson" confirmed={true} size={38} />
+            </div>
+            <div className="timetable-kpi-card__body">
+              <span className="timetable-kpi-card__label">Hoàn thành tuần này</span>
+              <strong className="timetable-kpi-card__value timetable-kpi-card__value--completed">{weekCompletedCount} buổi</strong>
+              <span className="timetable-kpi-card__meta">Đã tính vào thu nhập đối soát</span>
+            </div>
+          </div>
+        </StaggerItem>
+        <StaggerItem>
+          <div className="timetable-kpi-card timetable-kpi-card--purple">
+            <div className="timetable-kpi-card__icon">
+              <TNMIcon name="classroom_lesson" size={38} />
+            </div>
+            <div className="timetable-kpi-card__body">
+              <span className="timetable-kpi-card__label">Thời lượng tuần này</span>
+              <strong className="timetable-kpi-card__value timetable-kpi-card__value--safety">
+                {weekHours} giờ dạy
+              </strong>
+              <span className="timetable-kpi-card__meta">
+                {weekStudentsCount > 0 ? `${weekStudentsCount} học viên trong tuần` : 'Chưa có buổi dạy tuần này'}
+              </span>
+            </div>
+          </div>
+        </StaggerItem>
+      </StaggerGroup>
+
+      {/* 2. Timetable Toolbar */}
       <div className="teaching-timetable__toolbar">
         <div className="teaching-timetable__week">
           <Button
@@ -144,19 +195,28 @@ export function TimetableBoard() {
             </Button>
           )}
         </div>
-
       </div>
 
+      {/* 3. Timetable Legend */}
       <div className="teaching-timetable__legend">
         <span>
-          <i className="legend-lesson" />
-          Lịch dạy
+          <i className="legend-completed" />
+          Hoàn tất (Xám)
+        </span>
+        <span>
+          <i className="legend-ongoing" />
+          Đang diễn ra (Xanh lá)
+        </span>
+        <span>
+          <i className="legend-upcoming" />
+          Sắp diễn ra (Vàng)
         </span>
         <p>
-          Chỉ hiển thị các buổi dạy chính thức của gia sư, không mở lịch rảnh tại đây.
+          Lịch học gắn trực tiếp với từng lớp trong chu kỳ 4 tuần (4 × số buổi/tuần). Buổi đầu tiên tự động bắt đầu từ buổi gần nhất kể từ ngày kết nối hai bên và kết thúc khi học đủ số buổi.
         </p>
       </div>
 
+      {/* 4. Conflict feedback if any */}
       {!!conflicts.length && (
         <div
           className="teaching-timetable__feedback teaching-timetable__feedback--error teaching-timetable__conflicts"
@@ -179,6 +239,8 @@ export function TimetableBoard() {
       )}
 
       <ApiPagination resource="lessons" label="Phân trang buổi học trong tuần" />
+
+      {/* 5. Protected Weekly Timeline (Read-Only) */}
       <WeeklyTimeline
         dates={dates}
         blocks={blocks}
@@ -186,280 +248,91 @@ export function TimetableBoard() {
         editable={false}
         readOnly
         label="Lịch dạy chính thức của gia sư"
+        onBlockClick={(block) => setSelectedLesson(block)}
       />
 
-      {/* 4. Tutor Safety Shield Panel for upcoming lessons */}
-      <details className="safety-shield-panel" open>
-        <summary><ShieldCheck size={20} /> {isApiMode() ? 'An toàn buổi dạy · Chưa kết nối API' : 'An toàn buổi dạy · Bản demo'}</summary>
-        <section aria-label="Khiên an toàn gia sư">
-        <div className="safety-shield-head">
+      {/* Empty week notice if no lessons */}
+      {visibleLessons.length === 0 && (
+        <div className="timetable-empty-banner">
+          <TNMIcon name="empty_timetable" size={68} animated motion="float" />
           <div>
-            <h2 className="safety-shield-title">
-              <ShieldCheck size={22} color="var(--brand-primary)" /> Khiên An Toàn Gia Sư (Tutor Safety Shield)
-            </h2>
-            <p className="safety-shield-subtitle">
-              {isApiMode() ? 'Check-in/out, chia sẻ hành trình và SOS chưa có API được duyệt; các thao tác đang bị khóa.' : 'Ghi nhận Check-in/out và cảnh báo trong bản demo. Giữ SOS 3 giây; không gửi GPS, SMS hoặc gọi tự động.'}
-            </p>
+            <h3>Tuần này không có buổi dạy chính thức nào</h3>
+            <p>Các buổi học được chấp nhận từ yêu cầu học sẽ tự động hiển thị trên thời khóa biểu theo chu kỳ 4 tuần.</p>
           </div>
-          {safetyFeedback && (
-            <div style={{ color: 'var(--status-success)', fontWeight: 700, fontSize: '0.88rem' }}>
-              {safetyFeedback}
-            </div>
-          )}
         </div>
+      )}
 
-        {upcomingSafetyLessons.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', margin: 0 }}>
-            Hiện không có buổi dạy nào sắp diễn ra để kích hoạt khiên an toàn.
-          </p>
-        ) : (
-          <div className="safety-lessons-list">
-            {upcomingSafetyLessons.map((lesson) => {
-              // Get latest action for this lesson
-              const lessonLogs = (safetyLogs || []).filter((l) => l.lessonId === lesson.id);
-              const latestLog = lessonLogs[0];
-              const currentAction = latestLog?.action || 'idle';
+      <p className="teaching-timetable__note">
+        Timeline hiển thị 06:00–24:00 và chỉ bao gồm các buổi giảng dạy chính thức theo từng lớp trong chu kỳ 4 tuần.
+      </p>
 
+      {/* 6. 4-Week Class-Bound Course Summary */}
+      {syncedFourWeekCourses.length > 0 && (
+        <section className="four-week-sync-section" aria-labelledby="tutor-four-week-sync-title">
+          <div className="four-week-sync-head">
+            <div>
+              <h2 id="tutor-four-week-sync-title">Lộ trình Khóa học 4 Tuần đang đồng bộ TKB</h2>
+              <p>
+                Lịch học gắn trực tiếp với từng lớp trong chu kỳ 4 tuần (4 × số buổi/tuần). Buổi đầu tiên tự động bắt đầu từ buổi gần nhất kể từ ngày kết nối hai bên và kết thúc khi học đủ số buổi.
+              </p>
+            </div>
+            <span className="four-week-sync-pill">{syncedFourWeekCourses.length} khóa 4 tuần</span>
+          </div>
+          <div className="four-week-sync-grid">
+            {syncedFourWeekCourses.map((course) => {
+              const { tone, label } = courseStatusMeta(course);
+              const total = course.totalSessions || 4 * (course.weeklySlots?.length || 1);
+              const completed = course.completedSessions ?? 0;
+              const pct = Math.min(100, Math.round((completed / Math.max(1, total)) * 100));
               return (
-                <article key={lesson.id} className="safety-lesson-card">
-                  <div className="safety-lesson-info">
-                    <div className="safety-lesson-name">
-                      {lesson.subject} · {lesson.learner}
+                <Link
+                  key={course.id}
+                  to={`/tutor/classes/${encodeURIComponent(course.id)}`}
+                  className={`four-week-course-card is-${tone}`}
+                >
+                  <div className="four-week-course-top">
+                    <div>
+                      <h3>{course.title || `${course.subject}${course.grade ? ` · ${course.grade}` : ''}`}</h3>
+                      <p className="four-week-course-partner">
+                        Học viên: {course.learnerName || 'Học viên'} · {course.format || 'Tại nhà'}
+                      </p>
                     </div>
-                    <div className="safety-lesson-meta">
-                      <span>
-                        <Clock size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '3px' }} />
-                        {shortDate(lesson.date)} ({timeLabel(lesson.start)} – {timeLabel(lesson.end)})
+                    <span className={`four-week-status-badge is-${tone}`}>{label}</span>
+                  </div>
+                  <div className="four-week-slots" aria-label="Lịch học hàng tuần">
+                    {(course.weeklySlots || []).map((slot, idx) => (
+                      <span key={`${course.id}-slot-${idx}`} className="four-week-slot-chip">
+                        {slot.dayLabel} ({slot.timeRange || `${timeLabel(slot.start)}–${timeLabel(slot.end)}`})
                       </span>
-                      {isSpecificAddress(lesson.place || lesson.address) && (
-                        <span>
-                          <MapPin size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '3px' }} />
-                          {lesson.place || lesson.address}
-                        </span>
-                      )}
-                      {currentAction !== 'idle' && (
-                        <span style={{ color: 'var(--brand-primary)', fontWeight: 700 }}>
-                          Trạng thái: {currentAction === 'moving' ? 'Đang di chuyển' : currentAction === 'checkin' ? 'Đã check-in an toàn' : currentAction === 'checkout' ? 'Đã check-out' : currentAction === 'sos' ? '🚨 ĐÃ BÁO ĐỘNG SOS' : currentAction}
-                        </span>
-                      )}
-                    </div>
+                    ))}
                   </div>
-
-                  <div className="safety-actions-cluster">
-                    {/* Progressive status buttons */}
-                    <button
-                      type="button"
-                      className={`safety-step-btn ${currentAction === 'moving' ? 'is-active' : ''}`}
-                      disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'moving')}
-                      title="Bắt đầu di chuyển đến điểm dạy"
-                    >
-                      <Navigation size={15} /> Bắt đầu di chuyển
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`safety-step-btn ${currentAction === 'checkin' ? 'is-active' : ''}`}
-                      disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'checkin')}
-                      title="Check-in đã đến nơi an toàn"
-                    >
-                      <ShieldCheck size={15} /> Check-in an toàn
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`safety-step-btn ${currentAction === 'checkout' ? 'is-active' : ''}`}
-                      disabled={isApiMode()} onClick={() => handleSafetyStep(lesson, 'checkout')}
-                      title="Check-out ra về an toàn"
-                    >
-                      <Check size={15} /> Check-out ra về
-                    </button>
-
-                    {/* Share trip button */}
-                    <button
-                      type="button"
-                      className="btn-share-trip"
-                      disabled={isApiMode()} onClick={() => setShareTripLesson(lesson)}
-                      title="Chia sẻ buổi dạy hôm nay cho người thân"
-                    >
-                      <Share2 size={15} /> Chia sẻ buổi dạy
-                    </button>
-
-                    {/* Prominent Red SOS Emergency Button */}
-                    <SosHoldButton disabled={isApiMode()} onActivate={() => handleTriggerSOS(lesson)} />
+                  <div className="four-week-meta-row">
+                    <span>
+                      Kết nối: <strong>{course.connectedDayLabel}</strong> → Buổi 1: <strong>{course.firstSessionDayLabel}</strong>
+                    </span>
+                    <strong>{completed}/{total} buổi ({course.sessionsPerWeek || course.weeklySlots?.length || 0} × 4 tuần)</strong>
                   </div>
-                </article>
+                  <div className="four-week-progress-track" aria-hidden="true">
+                    <span className={`four-week-progress-fill is-${tone}`} style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="four-week-course-link-cue">Xem chi tiết lớp →</span>
+                </Link>
               );
             })}
           </div>
-        )}
         </section>
-      </details>
-
-      <p className="teaching-timetable__note">
-        Timeline hiển thị 06:00–24:00 và chỉ bao gồm các buổi giảng dạy chính thức. {isApiMode() ? 'Dữ liệu từ tài khoản local backend hiện tại.' : 'Dữ liệu được mô phỏng trong prototype.'}
-      </p>
-
-      {/* SOS Emergency Modal */}
-      {sosModalLesson && (
-        <TutorSosEmergencyModal
-          lesson={sosModalLesson}
-          onClose={() => setSosModalLesson(null)}
-        />
       )}
 
-      {/* Share Trip Token Modal */}
-      {shareTripLesson && (
-        <TutorShareTripModal
-          lesson={shareTripLesson}
-          tutorId={tutorId}
-          onClose={() => setShareTripLesson(null)}
+      {/* Lesson Detail Modal */}
+      {selectedLesson && (
+        <LessonDetailModal
+          lesson={lessons.find((l) => l.id === selectedLesson.id) || selectedLesson}
+          onClose={() => setSelectedLesson(null)}
+          onSaveNotes={saveLessonNotes}
+          onComplete={completeLesson}
         />
       )}
     </section>
-  );
-}
-
-// SOS remains a local demo, with manual emergency dialing only.
-function TutorSosEmergencyModal({ lesson, onClose }) {
-  const dialogRef = useDialogFocus(onClose);
-  return createPortal(
-    <div className="wallet-modal-overlay" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className="wallet-modal sos-emergency-modal"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="sos-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button type="button" className="wallet-modal-close" onClick={onClose} aria-label="Đóng cảnh báo">
-          <X size={20} />
-        </button>
-
-        <div className="sos-badge-alarm">
-          <Siren size={36} />
-        </div>
-
-        <h2 id="sos-title" style={{ color: '#dc2626', fontSize: '1.4rem', fontWeight: 800, margin: '0 0 10px' }}>
-          CẢNH BÁO SOS DEMO ĐÃ KÍCH HOẠT
-        </h2>
-
-        <p style={{ color: '#334155', fontSize: '0.95rem', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Cảnh báo mô phỏng đã được ghi vào giao diện Admin trong trình duyệt này. Không liên hệ trung tâm ứng cứu thật.
-        </p>
-
-        <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '12px', textAlign: 'left', marginBottom: '16px', fontSize: '0.88rem' }}>
-          <div><strong>Buổi dạy:</strong> {lesson.subject} · {lesson.learner}</div>
-          {isSpecificAddress(lesson.place || lesson.address) && (
-            <div><strong>Địa điểm:</strong> {lesson.place || lesson.address}</div>
-          )}
-          <div><strong>Thời gian:</strong> {shortDate(lesson.date)} ({timeLabel(lesson.start)} – {timeLabel(lesson.end)})</div>
-          <div style={{ color: '#dc2626', fontWeight: 700, marginTop: '6px' }}>
-            Không gửi GPS hoặc SMS. Nếu có nguy hiểm thật, hãy chủ động gọi 113.
-          </div>
-        </div>
-
-        {/* 113 Hotline Button */}
-        <a href="tel:113" className="sos-call-btn">
-          <PhoneCall size={22} /> Gọi trực tiếp Hotline 113
-        </a>
-
-        <button
-          type="button"
-          onClick={onClose}
-          style={{ width: '100%', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '8px', background: '#f8fafc', fontWeight: 700, cursor: 'pointer' }}
-        >
-          Tôi đã an toàn / Đóng cảnh báo
-        </button>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
-// Share Trip Token Modal with copyable secure link
-function TutorShareTripModal({ lesson, tutorId, onClose }) {
-  const dialogRef = useDialogFocus(onClose);
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState('');
-  const localPath = `/safety/trip?lesson=${encodeURIComponent(lesson.id)}`;
-  const shareLink = `${window.location.origin}${localPath}`;
-
-  const handleCopy = async () => {
-    try { await navigator.clipboard.writeText(shareLink); setCopied(true); setCopyError(''); }
-    catch { setCopyError('Không thể sao chép tự động. Hãy chọn và chép liên kết bên dưới.'); }
-  };
-
-  return createPortal(
-    <div className="wallet-modal-overlay" onClick={onClose}>
-      <div
-        className="wallet-modal"
-        ref={dialogRef}
-        style={{ maxWidth: '520px' }}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="share-trip-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button type="button" className="wallet-modal-close" onClick={onClose} aria-label="Đóng cửa sổ">
-          <X size={20} />
-        </button>
-
-        <header style={{ marginBottom: '16px', paddingRight: '36px' }}>
-          <h2 id="share-trip-title" style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Share2 size={20} color="var(--brand-primary)" /> Chia sẻ hành trình dạy học cho người thân
-          </h2>
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-            Liên kết demo đọc buổi học và trạng thái trong trình duyệt này. Không có GPS trực tiếp, mã bảo mật hoặc đồng bộ sang thiết bị khác.
-          </p>
-        </header>
-
-        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', marginBottom: '16px', fontSize: '0.88rem', display: 'grid', gap: '6px' }}>
-          <div><strong>Môn dạy:</strong> {lesson.subject}</div>
-          <div><strong>Học viên:</strong> {lesson.learner}</div>
-          <div><strong>Thời gian:</strong> {shortDate(lesson.date)} · {timeLabel(lesson.start)} – {timeLabel(lesson.end)}</div>
-          {isSpecificAddress(lesson.place || lesson.address) && (
-            <div><strong>Địa chỉ:</strong> {lesson.place || lesson.address}</div>
-          )}
-        </div>
-
-        <div style={{ marginBottom: '18px' }}>
-          <label htmlFor="trip-demo-link" style={{ display: 'block', fontWeight: 700, fontSize: '0.85rem', marginBottom: '6px' }}>
-            Liên kết demo buổi dạy
-          </label>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <input
-              id="trip-demo-link"
-              type="text"
-              readOnly
-              value={shareLink}
-              style={{ flex: 1, minWidth: 0, padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f1f5f9', fontSize: '0.85rem', fontFamily: 'monospace' }}
-            />
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="wallet-btn-deposit"
-              style={{ padding: '8px 14px', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
-            >
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              {copied ? 'Đã chép!' : 'Sao chép'}
-            </button>
-          </div>
-        </div>
-        {copyError && <p role="alert">{copyError}</p>}
-        <Link to={localPath} className="button button--primary" onClick={onClose}>Xem hành trình demo</Link>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: 'white', fontWeight: 700, cursor: 'pointer' }}
-          >
-            Đóng
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body
   );
 }
 
@@ -467,7 +340,7 @@ export default function TutorTimetable() {
   return (
     <TutorShell
       title="Thời Khóa Biểu Giảng Dạy"
-      subtitle={isApiMode() ? "Xem thời khóa biểu giảng dạy chính thức. Không thể thêm, kéo, sửa hay xóa lịch tại đây. Dữ liệu từ backend." : "Xem thời khóa biểu giảng dạy chính thức. Không thể thêm, kéo, sửa hay xóa lịch tại đây. Dữ liệu demo."}
+      subtitle="Xem thời khóa biểu giảng dạy chính thức theo từng lớp trong chu kỳ 4 tuần."
     >
       <TimetableBoard />
     </TutorShell>

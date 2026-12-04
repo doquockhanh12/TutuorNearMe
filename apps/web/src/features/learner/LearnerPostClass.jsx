@@ -13,9 +13,21 @@ import {
   Minus,
   Plus,
   ShieldCheck,
+  UserCheck,
   X,
 } from 'lucide-react';
+import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import ComplianceBlockBanner from '../../components/ComplianceBlockBanner.jsx';
+import SchoolTreeSelect from '../../components/SchoolTreeSelect.jsx';
+import {
+  GENERAL_SCHOOL_GROUPS,
+  evaluatePrimaryCurriculumGuard,
+  findSchoolById,
+  isK12GeneralStudentGrade,
+} from '../../data/schoolCatalog.js';
+import { COMPLIANCE_BLOCK_MESSAGES } from '../../data/legalPolicyDocuments.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
@@ -25,76 +37,18 @@ import { classOperation, fixedClassFee } from './learnerClassForm.js';
 import WeeklyTimeline from '../scheduling/WeeklyTimeline.jsx';
 import { canPlaceWeeklySlot, canScheduleSession, emptyWeeklySchedule, weeklyScheduleError, weeklySlotLabel, weekdays } from '../scheduling/weeklySchedule.js';
 import { isApiMode } from '../../api/mode.js';
+import { canonicalPostClassCatalog } from '../../data/canonicalDemoData.js';
 import './learner.css';
 import './learner-classes.css';
 import './schedule.css';
 import '../scheduling/weekly-timeline.css';
 
-const ACADEMIC_SUBJECTS = [
-  'Toán học',
-  'Vật lý',
-  'Hóa học',
-  'Sinh học',
-  'Ngữ văn',
-  'Lịch sử',
-  'Địa lý',
-  'Tiếng Anh',
-  'Tin học & Lập trình',
-  'Kinh tế & Kinh doanh',
-];
-
-const TALENT_SUBJECTS = [
-  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
-  'Hội họa & Mỹ thuật',
-  'Nhảy & Khiêu vũ',
-  'Thể thao & Võ thuật',
-  'Cờ vua',
-  'Kỹ năng mềm',
-];
-
-const ACADEMIC_GRADES = [
-  'Mầm non',
-  'Lớp 1',
-  'Lớp 2',
-  'Lớp 3',
-  'Lớp 4',
-  'Lớp 5',
-  'Lớp 6',
-  'Lớp 7',
-  'Lớp 8',
-  'Lớp 9',
-  'Lớp 10',
-  'Lớp 11',
-  'Lớp 12',
-  'Đại học năm 1',
-  'Đại học năm 2',
-  'Đại học năm 3',
-  'Đại học năm 4',
-  'Người đi làm',
-];
-
-const TALENT_LEVELS = ['Sơ cấp', 'Trung cấp', 'Cao cấp'];
-
-// Canonical reference dates for Monday (2026-11-02) to Sunday (2026-11-08)
-const REFERENCE_DATES = [
-  new Date('2026-11-02T00:00:00'),
-  new Date('2026-11-03T00:00:00'),
-  new Date('2026-11-04T00:00:00'),
-  new Date('2026-11-05T00:00:00'),
-  new Date('2026-11-06T00:00:00'),
-  new Date('2026-11-07T00:00:00'),
-  new Date('2026-11-08T00:00:00'),
-];
-
-const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const DAY_NAMES = {
-  1: 'T2',
-  2: 'T3',
-  3: 'T4',
-  4: 'T5',
-  5: 'T6',
-  6: 'T7',
-  7: 'CN',
+const REFERENCE_DATES = canonicalPostClassCatalog.referenceDateStrings.map((iso) => new Date(iso));
+const DAY_LABELS = canonicalPostClassCatalog.dayLabels;
+const DAY_NAMES = canonicalPostClassCatalog.dayNames;
+const FORMAT_ICONS = {
+  offline: Home,
+  online: Laptop,
 };
 
 const feeLabel = (amount) => Number(amount || 0).toLocaleString('vi-VN');
@@ -103,8 +57,7 @@ function isTalentSubject(name = '', subjectsList = []) {
   const found = subjectsList.find((s) => s.name === name);
   if (found?.level_scheme === 'skill' || found?.category === 'Năng khiếu') return true;
   const lower = name.toLowerCase();
-  const keywords = ['âm nhạc', 'piano', 'guitar', 'thanh nhạc', 'mỹ thuật', 'hội họa', 'vẽ', 'nhảy', 'múa', 'khiêu vũ', 'thể thao', 'võ', 'cờ', 'nhiếp ảnh'];
-  return keywords.some((kw) => lower.includes(kw));
+  return canonicalPostClassCatalog.talentSubjectKeywords.some((kw) => lower.includes(kw));
 }
 
 function calculateEndTime(startsAt = '18:00', durationMinutes = 45) {
@@ -138,12 +91,23 @@ function generateProposalsFromSlots(slots = [], duration = 45) {
 
 export default function LearnerPostClass() {
   const navigate = useNavigate();
+  const { user } = useDemoAuth();
   const { subjects = [], educationLevels = [], skillLevels = [], learnerProfile, postClass } = useDemoDomain();
 
+  const savedStudentProfile = user?.studentProfile || learnerProfile?.studentProfile || null;
+  const [studentFullName, setStudentFullName] = useState(savedStudentProfile?.fullName || '');
+  const [studentSchoolId, setStudentSchoolId] = useState(savedStudentProfile?.schoolId || '');
+  const [studentOtherInstitution, setStudentOtherInstitution] = useState(savedStudentProfile?.otherInstitution || '');
+  const [guardianConsent, setGuardianConsent] = useState(false);
+
   const [title, setTitle] = useState('');
-  const [subject, setSubject] = useState('Toán học');
-  const [grade, setGrade] = useState('Lớp 8');
-  const [format, setFormat] = useState('offline');
+  const [subject, setSubject] = useState(canonicalPostClassCatalog.academicSubjects[0] || 'Toán học');
+  const [grade, setGrade] = useState(
+    canonicalPostClassCatalog.academicGrades.includes('Lớp 8')
+      ? 'Lớp 8'
+      : canonicalPostClassCatalog.academicGrades[0]
+  );
+  const [format, setFormat] = useState(canonicalPostClassCatalog.formatOptions[0]?.id || 'offline');
   const [sessionDuration, setSessionDuration] = useState(45);
   const [weeklySchedule, setWeeklySchedule] = useState({
     timezone: 'Asia/Ho_Chi_Minh',
@@ -153,7 +117,9 @@ export default function LearnerPostClass() {
     ],
   });
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
-  const [budgetAmount, setBudgetAmount] = useState('250000');
+  const [budgetAmount, setBudgetAmount] = useState(
+    String(canonicalPostClassCatalog.quickFeeChips[2] ?? canonicalPostClassCatalog.quickFeeChips[0] ?? 250000)
+  );
   const [learningGoal, setLearningGoal] = useState('');
   const [trialLessonRequested, setTrialLessonRequested] = useState(false);
   const [error, setError] = useState('');
@@ -191,14 +157,14 @@ export default function LearnerPostClass() {
 
     if (isApiMode()) return { academic, talent };
 
-    ACADEMIC_SUBJECTS.forEach((name) => {
+    canonicalPostClassCatalog.academicSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.replace(' học', ''))) {
         academic.push(name);
         seen.add(name);
       }
     });
 
-    TALENT_SUBJECTS.forEach((name) => {
+    canonicalPostClassCatalog.talentSubjects.forEach((name) => {
       if (!seen.has(name) && !seen.has(name.split(' (')[0])) {
         talent.push(name);
         seen.add(name);
@@ -209,7 +175,36 @@ export default function LearnerPostClass() {
   }, [activeSubjects]);
 
   const isTalent = isTalentSubject(subject, subjects);
-  const gradeOptions = isApiMode() ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name) : isTalent ? TALENT_LEVELS : ACADEMIC_GRADES;
+  const gradeOptions = isApiMode()
+    ? (isTalent ? skillLevels : educationLevels.filter(level => level.is_selectable !== false)).map(level => level.name)
+    : isTalent
+      ? canonicalPostClassCatalog.talentLevels
+      : canonicalPostClassCatalog.academicGrades;
+  const primaryGuard = useMemo(
+    () =>
+      evaluatePrimaryCurriculumGuard({
+        subjectName: subject,
+        grades: [grade],
+        subjectsCatalog: subjects,
+      }),
+    [subject, grade, subjects],
+  );
+  const requiresK12School = !isTalent && isK12GeneralStudentGrade(grade);
+  const selectedStudentSchool = useMemo(() => findSchoolById(studentSchoolId), [studentSchoolId]);
+
+  const handleAutoFillStudent = () => {
+    const preset = savedStudentProfile || {
+      fullName: 'Bé Minh An',
+      grade: 'Lớp 8',
+      schoolId: 'sch-sec-hcm-le-quy-don',
+    };
+    setStudentFullName(preset.fullName || 'Bé Minh An');
+    if (preset.schoolId) setStudentSchoolId(preset.schoolId);
+    if (!isTalent && preset.grade && gradeOptions.includes(preset.grade)) {
+      setGrade(preset.grade);
+    }
+    if (error) setError('');
+  };
   useEffect(() => {
     if (isApiMode() && activeSubjects.length && !activeSubjects.some(item => item.name === subject)) setSubject(activeSubjects[0].name);
   }, [activeSubjects, subject]);
@@ -221,10 +216,14 @@ export default function LearnerPostClass() {
   const handleSubjectChange = (newSubject) => {
     setSubject(newSubject);
     const talentSelected = isTalentSubject(newSubject, subjects);
-    if (talentSelected && !TALENT_LEVELS.includes(grade)) {
-      setGrade(TALENT_LEVELS[0]);
-    } else if (!talentSelected && !ACADEMIC_GRADES.includes(grade)) {
-      setGrade('Lớp 8');
+    if (talentSelected && !canonicalPostClassCatalog.talentLevels.includes(grade)) {
+      setGrade(canonicalPostClassCatalog.talentLevels[0]);
+    } else if (!talentSelected && !canonicalPostClassCatalog.academicGrades.includes(grade)) {
+      setGrade(
+        canonicalPostClassCatalog.academicGrades.includes('Lớp 8')
+          ? 'Lớp 8'
+          : canonicalPostClassCatalog.academicGrades[0]
+      );
     }
   };
 
@@ -322,6 +321,22 @@ export default function LearnerPostClass() {
       setError('Học thử chưa được API hỗ trợ. Bỏ chọn trước khi đăng lớp.');
       return;
     }
+    if (primaryGuard.blocked) {
+      setError(COMPLIANCE_BLOCK_MESSAGES.PRIMARY_CURRICULUM_NOT_ALLOWED.message);
+      return;
+    }
+    if (!studentFullName.trim()) {
+      setError('Vui lòng nhập họ tên học viên thực tế (hoặc bấm "Điền từ hồ sơ học viên").');
+      return;
+    }
+    if (requiresK12School && !studentSchoolId) {
+      setError('Vui lòng chọn trường học viên đang theo học từ cây danh mục chuẩn (bắt buộc với học sinh Lớp 1–12 để kiểm tra xung đột cùng trường).');
+      return;
+    }
+    if (!guardianConsent) {
+      setError('Vui lòng xác nhận quyền đại diện hợp pháp, sự tự nguyện học tập và tuân thủ bảo vệ dữ liệu trẻ em (Điều 24 Luật 91/2025/QH15).');
+      return;
+    }
     if (!subject.trim() || !learningGoal.trim()) {
       setError('Nhập môn học và mục tiêu học tập, không chỉ khoảng trắng.');
       return;
@@ -385,6 +400,12 @@ export default function LearnerPostClass() {
       allowNegotiation: false,
       learningGoal: learningGoal.trim(),
       trialLessonRequested,
+      studentFullName: studentFullName.trim(),
+      studentSchoolId: requiresK12School ? studentSchoolId : null,
+      studentSchoolName: requiresK12School
+        ? selectedStudentSchool?.schoolName || ''
+        : studentOtherInstitution.trim() || '',
+      guardianConsentConfirmed: guardianConsent,
     };
 
     operation.current = classOperation(operation.current, payload);
@@ -417,15 +438,12 @@ export default function LearnerPostClass() {
           <ArrowLeft size={16} /> Lớp học của tôi
         </Link>
         <div className="learner-class-intro">
-          <h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1>
-          <p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p>
+          <div className="learner-class-intro-content">
+            <h1>Đăng tin tìm gia sư &amp; Tạo lớp học mới</h1>
+            <p>Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.</p>
+          </div>
+          <TNMIcon name="learner_class_post" size={68} animated className="learner-post-hero-icon" />
         </div>
-        <p className="learner-class-demo">
-          <ShieldCheck size={18} />{' '}
-          {isApiMode()
-            ? 'Tin học được lưu qua API local và kiểm tra KYC. Học phí cố định, không thương lượng. TEST MONEY — NO REAL VALUE.'
-            : 'Sandbox demo: tin và ứng tuyển chỉ lưu trên trình duyệt. Bản thật yêu cầu xác minh danh tính trước khi tạo lớp.'}
-        </p>
 
         <div className="learner-class-layout">
           <form className="learner-post-form" onSubmit={review}>
@@ -434,7 +452,9 @@ export default function LearnerPostClass() {
             {/* 1. Thông tin lớp học */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">1</span> Thông tin lớp học
+                <span className="learner-post-number">1</span>
+                <TNMIcon name="post_class" size={24} className="learner-panel-icon" />
+                Thông tin lớp học
               </h2>
               <label htmlFor="class-name">Tên lớp học</label>
               <input
@@ -490,16 +510,7 @@ export default function LearnerPostClass() {
               </div>
 
               <div className="learner-post-chips">
-                {[
-                  'Toán học',
-                  'Ngữ văn',
-                  'Tiếng Anh',
-                  'Vật lý',
-                  'Hóa học',
-                  'Âm nhạc (Piano, Guitar, Thanh nhạc)',
-                  'Hội họa & Mỹ thuật',
-                  'Cờ vua',
-                ].map((name) => (
+                {canonicalPostClassCatalog.quickSubjectChips.map((name) => (
                   <button
                     className={subject === name ? 'is-selected' : ''}
                     aria-pressed={subject === name}
@@ -511,38 +522,125 @@ export default function LearnerPostClass() {
                   </button>
                 ))}
               </div>
+
+              {primaryGuard.blocked && (
+                <div style={{ marginTop: 14 }}>
+                  <ComplianceBlockBanner code="PRIMARY_CURRICULUM_NOT_ALLOWED" tone="danger" />
+                </div>
+              )}
+
+              {/* Thông tin người đăng ký & học viên thực tế */}
+              <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="learner-registrant-strip">
+                  <div>
+                    <span className="learner-registrant-strip__label">Người đăng ký</span>
+                    <strong className="learner-registrant-strip__name">{user?.fullName || 'Nguyễn Minh Anh'}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="lgc-btn lgc-btn--secondary"
+                    onClick={handleAutoFillStudent}
+                    data-testid="autofill-student-profile-btn"
+                  >
+                    <UserCheck size={15} aria-hidden="true" />
+                    <span>Điền từ hồ sơ học viên</span>
+                  </button>
+                </div>
+
+                <div className="lgc-occ__field">
+                  <label htmlFor="learner-student-name">
+                    Họ tên học viên thực tế<span className="lgc-occ__req">*</span>
+                  </label>
+                  <input
+                    id="learner-student-name"
+                    type="text"
+                    className="lgc-occ__input"
+                    value={studentFullName}
+                    onChange={(e) => setStudentFullName(e.target.value)}
+                    placeholder="VD: Nguyễn Minh An"
+                    maxLength={120}
+                    required
+                  />
+                </div>
+
+                {requiresK12School ? (
+                  <div className="lgc-occ__field">
+                    <label>
+                      Trường học viên đang theo học
+                      <span className="lgc-occ__req">*</span>
+                    </label>
+                    <SchoolTreeSelect
+                      allowedGroups={GENERAL_SCHOOL_GROUPS}
+                      multiple={false}
+                      value={studentSchoolId}
+                      onChange={(id) => setStudentSchoolId(id)}
+                      ariaLabel="Chọn trường học viên đang theo học"
+                    />
+                  </div>
+                ) : (
+                  <div className="lgc-occ__field">
+                    <label htmlFor="learner-other-institution">
+                      Cơ sở học tập / Công tác (tuỳ chọn)
+                    </label>
+                    <input
+                      id="learner-other-institution"
+                      type="text"
+                      className="lgc-occ__input"
+                      value={studentOtherInstitution}
+                      onChange={(e) => setStudentOtherInstitution(e.target.value)}
+                      placeholder="VD: Sinh viên năm 2 ĐH Kinh tế / Người đi làm..."
+                    />
+                  </div>
+                )}
+
+                <label className="lgc-modal__checkbox-row" style={{ fontSize: 13 }}>
+                  <input
+                    type="checkbox"
+                    checked={guardianConsent}
+                    onChange={(e) => setGuardianConsent(e.target.checked)}
+                    data-testid="learner-guardian-consent-checkbox"
+                  />
+                  <span>
+                    Tôi xác nhận đăng ký cho bản thân hoặc học viên mà tôi có quyền đại diện hợp pháp, bảo đảm sự tự nguyện học tập và quyền riêng tư của học viên.
+                  </span>
+                </label>
+              </div>
             </section>
 
             {/* 2. Hình thức học tập mong muốn */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">2</span> Hình thức học tập mong muốn
+                <span className="learner-post-number">2</span>
+                <TNMIcon name="classroom_location" size={24} className="learner-panel-icon" />
+                Hình thức học tập mong muốn
               </h2>
               <div className="learner-post-formats">
-                {[
-                  ['offline', Home, 'Tại nhà (Trực tiếp)', 'Gia sư đến địa điểm bạn chọn'],
-                  ['online', Laptop, 'Trực tuyến (Online)', 'Học qua phòng học trực tuyến'],
-                ].map(([value, Icon, labelText, description]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={format === value ? 'is-selected' : ''}
-                    aria-pressed={format === value}
-                    onClick={() => setFormat(value)}
-                  >
-                    <Icon size={24} />
-                    <strong>{labelText}</strong>
-                    <span>{description}</span>
-                    {format === value && <CheckCircle2 size={18} />}
-                  </button>
-                ))}
+                {canonicalPostClassCatalog.formatOptions.map(({ id: value, label: labelText, description }) => {
+                  const Icon = FORMAT_ICONS[value] || Home;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      className={format === value ? 'is-selected' : ''}
+                      aria-pressed={format === value}
+                      onClick={() => setFormat(value)}
+                    >
+                      <Icon size={24} />
+                      <strong>{labelText}</strong>
+                      <span>{description}</span>
+                      {format === value && <CheckCircle2 size={18} />}
+                    </button>
+                  );
+                })}
               </div>
             </section>
 
             {/* 3. Đặt lịch học */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">3</span> Đặt lịch học
+                <span className="learner-post-number">3</span>
+                <TNMIcon name="schedule" size={24} className="learner-panel-icon" />
+                Đặt lịch học
               </h2>
               <p>Lịch học lặp lại hàng tuần theo các thứ (T2 – CN). Gia sư sẽ theo dõi thời khóa biểu này để ứng tuyển.</p>
 
@@ -585,10 +683,12 @@ export default function LearnerPostClass() {
               </label>
             </section>
 
-            {/* 4. Học Phí */}
+            {/* 4. Học phí */}
             <section className="learner-class-panel learner-post-fee-panel">
               <h2>
-                <span className="learner-post-number">4</span> Học Phí
+                <span className="learner-post-number">4</span>
+                <TNMIcon name="fixed_price" size={24} className="learner-panel-icon" />
+                Học phí
               </h2>
               <p>Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.</p>
               <label htmlFor="class-budget">
@@ -626,7 +726,7 @@ export default function LearnerPostClass() {
                 </button>
               </div>
               <div className="learner-post-chips">
-                {[150000, 200000, 250000, 300000].map((amount) => (
+                {canonicalPostClassCatalog.quickFeeChips.map((amount) => (
                   <button
                     key={amount}
                     type="button"
@@ -641,7 +741,9 @@ export default function LearnerPostClass() {
             {/* 5. Ghi chú cho gia sư & Mục tiêu học tập */}
             <section className="learner-class-panel">
               <h2>
-                <span className="learner-post-number">5</span> Ghi chú cho gia sư &amp; Mục tiêu học tập
+                <span className="learner-post-number">5</span>
+                <TNMIcon name="goal_target" size={24} className="learner-panel-icon" />
+                Ghi chú cho gia sư &amp; Mục tiêu học tập
               </h2>
               <label htmlFor="class-goal">
                 Mục tiêu học tập cụ thể <span>*</span>
@@ -670,7 +772,7 @@ export default function LearnerPostClass() {
             <section className="learner-class-panel learner-post-preview">
               <div className="learner-post-preview-heading">
                 <h2>Bản xem trước tin đăng</h2>
-                <span>{isApiMode() ? 'API LOCAL' : 'DEMO'}</span>
+                <span>XEM TRƯỚC</span>
               </div>
               <div className="learner-post-preview-body">
                 <span className="learner-post-preview-subject">
@@ -717,19 +819,6 @@ export default function LearnerPostClass() {
                 </li>
               </ol>
             </section>
-
-            <section className="learner-post-sandbox">
-              <ShieldCheck size={22} />
-              <h2>Thông tin minh bạch</h2>
-              <p>
-                {isApiMode()
-                  ? 'Tin được gửi tới API local qua session thật. Mã thao tác giữ nguyên khi thử lại cùng nội dung; chưa phát sinh thanh toán.'
-                  : 'Chưa gửi tin tới API, chưa xác minh danh tính thật và chưa phát sinh thanh toán. Mã thao tác được giữ cho cùng nội dung khi thử lại.'}
-              </p>
-              <Link to="/help">
-                Xem hướng dẫn &amp; hỗ trợ <ArrowRight size={14} />
-              </Link>
-            </section>
           </aside>
         </div>
       </main>
@@ -747,9 +836,12 @@ export default function LearnerPostClass() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="learner-schedule-modal-header">
-              <div>
-                <h2 id="learner-schedule-modal-title">Thời khóa biểu học tập</h2>
-                <p>Chọn các buổi học bạn mong muốn trong tuần. Lịch hiển thị theo thứ (T2 – CN).</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <TNMIcon name="schedule" size={42} animated className="learner-modal-icon" />
+                <div>
+                  <h2 id="learner-schedule-modal-title">Thời khóa biểu học tập</h2>
+                  <p>Chọn các buổi học bạn mong muốn trong tuần. Lịch hiển thị theo thứ (T2 – CN).</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -778,7 +870,7 @@ export default function LearnerPostClass() {
                       timezone: 'Asia/Ho_Chi_Minh', slots: draftSlots,
                     }, val);
                     if (draftSlots.length && conflict) {
-                      setScheduleModalError(conflict);
+                      setScheduleModalError(conflict.includes('24:00') ? 'Thời lượng mới làm buổi học vượt quá 24:00 (kết thúc chậm nhất lúc 24:00).' : conflict);
                       return;
                     }
                     setDraftDuration(val);
@@ -813,7 +905,7 @@ export default function LearnerPostClass() {
             {/* List of currently chosen slots inside modal */}
             {draftSlots.length > 0 && (
               <div className="learner-schedule-modal-chips">
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#464555', marginRight: '4px' }}>
+                <span className="schedule-modal-selected-label">
                   Đã chọn ({draftSlots.length} buổi):
                 </span>
                 {draftSlots.map((slot) => {
@@ -937,12 +1029,15 @@ export default function LearnerPostClass() {
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="learner-post-confirm-title">Kiểm tra thông tin trước khi đăng tin</h2>
-            <p>
-              {isApiMode()
-                ? 'Thông tin dưới đây sẽ được lưu vào lớp trên máy chủ local.'
-                : 'Thông tin dưới đây sẽ được lưu vào lớp demo của bạn.'}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '14px' }}>
+              <TNMIcon name="learner_class_post" size={48} animated />
+              <div>
+                <h2 id="learner-post-confirm-title" style={{ margin: '0 0 4px' }}>Kiểm tra thông tin trước khi đăng tin</h2>
+                <p style={{ margin: 0 }}>
+                  Thông tin dưới đây sẽ được lưu vào tin tìm gia sư của bạn.
+                </p>
+              </div>
+            </div>
             <dl>
               <div>
                 <dt>Tên lớp</dt>
@@ -974,9 +1069,7 @@ export default function LearnerPostClass() {
                 onChange={(event) => setConsent(event.target.checked)}
               />
               <span>
-                {isApiMode()
-                  ? 'Tôi đã kiểm tra thông tin và đồng ý đăng lớp học với học phí cố định.'
-                  : 'Tôi đã kiểm tra thông tin và đồng ý lưu tin trong sandbox demo.'}
+                Tôi đã kiểm tra thông tin và xác nhận đăng tin tìm gia sư.
               </span>
             </label>
             <div className="learner-post-modal-actions">

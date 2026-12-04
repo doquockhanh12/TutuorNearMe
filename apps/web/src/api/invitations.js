@@ -30,3 +30,20 @@ export function invitationPayload(operationId, input, { thread, classPosts = [] 
   }
   return { ...payload, scheduleSlotIds: ids };
 }
+
+export const createCommercialOffer = (input = {}) => apiClient('/api/commercial-offers', {
+  method: 'POST',
+  body: { operationId: input.operationId || crypto.randomUUID(), ...input },
+});
+
+export const acceptCommercialOffer = (offerId, { operationId = crypto.randomUUID(), paymentConsent = true } = {}) =>
+  apiClient(`/api/commercial-offers/${encodeURIComponent(offerId)}/accept`, {
+    method: 'POST',
+    body: { operationId, paymentConsent },
+  });
+
+export const rejectCommercialOffer = offerId =>
+  apiClient(`/api/commercial-offers/${encodeURIComponent(offerId)}/reject`, { method: 'POST', body: {} });
+
+export const cancelCommercialOffer = offerId =>
+  apiClient(`/api/commercial-offers/${encodeURIComponent(offerId)}/cancel`, { method: 'POST', body: {} });

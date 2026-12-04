@@ -17,12 +17,12 @@ function harness() {
   return { store, auth, data, calls, opened, setHandler: next => { handler = next; } };
 }
 test('native Auth source, screens and App parse without a direct Supabase business-session path', () => {
-  for (const file of ['../App.js','../src/auth/AuthScreens.jsx','../src/auth/accountAuth.js','../src/auth/accountAuthCore.js','../src/auth/sessionCore.js']) {
+  for (const file of ['../App.js','../src/DemoApp.js','../src/NativeVerificationApp.js','../src/auth/AuthScreens.jsx','../src/auth/accountAuth.js','../src/auth/accountAuthCore.js','../src/auth/sessionCore.js']) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.ok(parse(source, { sourceType: 'module', plugins: ['jsx'] }));
     assert.doesNotMatch(source, /signInWithPassword|exchangeCodeForSession|supabase\.auth|getSupabaseSession/);
   }
-  const app = readFileSync(new URL('../App.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/NativeVerificationApp.js', import.meta.url), 'utf8');
   assert.match(app, /Linking\.getInitialURL\(\)/); assert.match(app, /accountAuth\.finishCallback\(url\)/); assert.match(app, /provider\.resetAccount\(\)/);
 });
 test('email and phone signup use NestJS, a role and an operation ID without editable legal name', async () => {

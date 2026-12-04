@@ -12,7 +12,10 @@ export const appealAttendance = (id, eventId, { operationId, reason }) => post(`
 export const decideNoShow = (id, { operationId, reason, decision, evidenceIds, expectedRevision }) => post(`${adminLesson(id)}/no-show/decisions`, { operationId, reason, decision, evidenceIds, expectedRevision });
 export const decideAttendance = (id, eventId, { operationId, reason, decision, evidenceId, expectedRevision }) => post(`${adminLesson(id)}/attendance/${encodeURIComponent(eventId)}/decisions`, { operationId, reason, decision, evidenceId, expectedRevision });
 export const fetchNoShowEvidence = (id, evidenceId) => apiClient(`${adminLesson(id)}/no-show/evidence/${encodeURIComponent(evidenceId)}`);
-export const fetchAttendanceEvidence = (id, eventId) => apiClient(`${adminLesson(id)}/attendance/${encodeURIComponent(eventId)}/evidence`);
+export const fetchAttendanceEvidence = (id, eventId, variant) => {
+  const query = variant ? `?variant=${encodeURIComponent(variant)}` : '';
+  return apiClient(`${adminLesson(id)}/attendance/${encodeURIComponent(eventId)}/evidence${query}`);
+};
 export const fetchTutorEvaluation = requestId => apiClient(`/api/tutor/classes/${encodeURIComponent(requestId)}/evaluation`);
 export const evaluateTutorClass = (requestId, operationId) => post(`/api/admin/tutor-evaluations/classes/${encodeURIComponent(requestId)}/evaluate`, { operationId });
 
@@ -27,6 +30,7 @@ export async function uploadNoShowEvidence(id, attempt) {
     if (!intent.data?.evidenceId) return { ok: false, status: 502, code: 'INVALID_RESPONSE' };
     attempt.evidenceId = intent.data.evidenceId;
   }
-  const body = new FormData(); body.append('file', attempt.photo, 'no-show-evidence.png');
+  const body = new FormData();
+  body.append('file', attempt.photo, 'no-show-evidence.png');
   return apiClient(`${lesson(id)}/evidence/${encodeURIComponent(attempt.evidenceId)}/content`, { method: 'POST', body });
 }

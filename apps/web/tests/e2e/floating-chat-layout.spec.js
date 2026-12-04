@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { resetDemo, login } from './demoHelpers.js';
+test.skip(true, 'The chat launcher is deferred to the later MVP with AI Core V2.');
 test('UI-COMP-S02 mobile chat launcher does not cover the post-class primary action', async ({ page }) => {
   await resetDemo(page);
   await page.setViewportSize({ width: 390, height: 900 });

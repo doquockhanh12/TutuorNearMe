@@ -9,8 +9,8 @@ test('Discovery sorts actual tutor cards and preserves profile targets without f
   expect(await page.locator('.tutor-card__bottom a').evaluateAll(links=>links.map(link=>link.getAttribute('href')).sort())).toEqual(targets);
   await expect(page.getByLabel('Bán kính')).toBeDisabled();
   await expect(page.locator('.tutor-map')).toHaveCount(0);
-  await page.locator('#tutor-search').fill('Trần Gia Bảo'); await expect(page.locator('.tutor-card')).toHaveCount(1);
-  await page.locator('#tutor-search').fill('no-tutor-matches'); await expect(page.getByRole('heading',{name:'Chưa tìm thấy gia sư phù hợp'})).toBeVisible();
+  await page.locator('#tutor-search').fill('Trần Gia Bảo'); await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click(); await expect(page.locator('.tutor-card')).toHaveCount(1);
+  await page.locator('#tutor-search').fill('no-tutor-matches'); await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click(); await expect(page.getByRole('heading',{name:'Chưa tìm thấy gia sư phù hợp'})).toBeVisible();
 });
 
 test('Tutor class radius is explicitly unavailable without approved distance data', async ({ page }) => {

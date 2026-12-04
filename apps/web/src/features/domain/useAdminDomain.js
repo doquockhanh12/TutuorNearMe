@@ -65,6 +65,12 @@ export const userRoleLabels = {
   admin: 'Quản trị viên',
 };
 
+const ADMIN_VISIBLE_USER_ROLES = new Set(['learner', 'parent', 'tutor']);
+
+export function isAdminManageableUser(user) {
+  return ADMIN_VISIBLE_USER_ROLES.has(String(user?.role || '').toLowerCase());
+}
+
 export const REVIEW_MODERATION_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',
@@ -242,9 +248,10 @@ export function selectAdminStats(state = {}) {
   const approvedTutorsCount = profiles.filter(
     (p) => (p.moderationStatus || 'approved') === TUTOR_MODERATION_STATUS.APPROVED
   ).length;
-  const totalUsersCount = users.length;
-  const activeUsersCount = users.filter((u) => u.status !== 'suspended').length;
-  const suspendedUsersCount = users.filter((u) => u.status === 'suspended').length;
+  const manageableUsers = users.filter(isAdminManageableUser);
+  const totalUsersCount = manageableUsers.length;
+  const activeUsersCount = manageableUsers.filter((u) => u.status !== 'suspended').length;
+  const suspendedUsersCount = manageableUsers.filter((u) => u.status === 'suspended').length;
 
   // Posts are published immediately; count only posts hidden in post-publication moderation.
   const hiddenClassPostsCount = classPosts.filter(c => c.moderationStatus === 'rejected').length;
@@ -483,7 +490,7 @@ export function selectAdminTutors(state = {}) {
 }
 
 export function selectAdminUsers(state = {}) {
-  const users = state.users || [];
+  const users = (state.users || []).filter(isAdminManageableUser);
   const lessons = state.lessons || [];
   const requests = state.requests || [];
   const issues = state.issues || [];
@@ -747,19 +754,33 @@ export function useAdminTutors() {
 export function useAdminUsers() {
   const domain = useDemoDomain();
   const users = selectAdminUsers(domain);
+  const findRawUser = (userId) => (domain.users || []).find((u) => u.id === userId);
+  const ensureManageable = (userId) => {
+    const rawUser = findRawUser(userId);
+    if (rawUser && !isAdminManageableUser(rawUser)) {
+      return { error: 'Admin chỉ có quyền quản lý tài khoản học viên, phụ huynh và gia sư.' };
+    }
+    return null;
+  };
 
   return {
     users,
     toggleSuspendUser: (userId, explicitState) => {
+      const denied = ensureManageable(userId);
+      if (denied) return denied;
       if (domain.toggleSuspendUser && explicitState === undefined) {
         return domain.toggleSuspendUser(userId);
       }
-      const user = (domain.users || []).find((u) => u.id === userId);
+      const user = findRawUser(userId);
       const isCurrentlySuspended = user?.status === 'suspended';
       const targetState = explicitState !== undefined ? explicitState : !isCurrentlySuspended;
       return domain.setUserSuspension(userId, targetState);
     },
-    setUserSuspension: (userId, isSuspended, reason) => domain.setUserSuspension(userId, isSuspended, reason),
+    setUserSuspension: (userId, isSuspended, reason) => {
+      const denied = ensureManageable(userId);
+      if (denied) return denied;
+      return domain.setUserSuspension(userId, isSuspended, reason);
+    },
   };
 }
 

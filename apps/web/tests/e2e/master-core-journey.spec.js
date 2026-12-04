@@ -8,6 +8,7 @@ import { resetDemo, login, logout, fixedTime, confirmLearnerPost } from './demoH
 const readState = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), DOMAIN_STORAGE_KEY);
 
 test('MASTER-CORE UI post → moderation → application → private offer → deposit → lessons → settlement → payout', async ({ page }) => {
+  test.skip(true, 'This legacy journey depends on in-chat offers deferred to the later MVP with AI Core V2.');
   test.setTimeout(120_000);
   page.setDefaultTimeout(15_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -81,12 +82,12 @@ test('MASTER-CORE UI post → moderation → application → private offer → d
     await card.getByRole('button', { name: /hồ sơ ứng tuyển/ }).click();
     const candidate = page.locator('.learner-application').filter({ hasText: profile.name });
     await candidate.getByRole('button', { name: 'Chọn gia sư này', exact: true }).click();
-    await expect(card).toContainText('Đã chọn · Chờ chốt lớp demo');
+    await expect(card).toContainText('Chờ xác nhận giữ chỗ');
     const selected = await readState(page);
     expect(selected.classPosts.find(post => post.id === created.id)).toMatchObject({ status: 'awaiting_deposit', selectedProposalId: application.id });
     expect(selected.lessons.map(lesson => lesson.id)).toEqual(seed.lessons.map(lesson => lesson.id));
     expect(selected.wallets[learner.id].availableBalance).toBe(seed.wallets[learner.id].availableBalance);
-    await page.getByRole('link', { name: 'Mở hội thoại demo', exact: true }).click();
+    await page.getByRole('link', { name: 'Mở hội thoại', exact: true }).click();
     await expect(page).toHaveURL(/\/messages\?thread=/);
     await page.getByLabel('Nội dung tin nhắn', { exact: true }).fill('Tin nhắn kiểm thử riêng: xác nhận hai buổi học đã chọn.');
     await page.getByRole('button', { name: 'Gửi', exact: true }).click();

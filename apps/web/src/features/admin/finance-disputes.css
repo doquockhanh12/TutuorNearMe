@@ -1,7 +1,119 @@
-.admin-finance-api .admin-section__filter,.admin-finance-api .admin-page-head{flex-wrap:wrap}
-.admin-finance-api .admin-section__filter p{min-width:0;flex:1 1 200px}
-.admin-finance-api .admin-section{padding:1rem;overflow-wrap:anywhere;margin-block:1rem}
-.admin-finance-api label{display:grid;gap:.5rem;margin-block:.75rem;max-width:100%}
-.admin-finance-api select,.admin-finance-api textarea{max-width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
-.admin-finance-api article{border-bottom:1px solid var(--color-border,#dde5df);padding-block:.75rem}
-.admin-finance-api button{max-width:100%;white-space:normal}
+.admin-finance-api .admin-section__filter,
+.admin-finance-api .admin-page-head {
+  flex-wrap: wrap;
+}
+
+.admin-finance-api .admin-section__filter p {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.admin-finance-api .admin-section {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  margin-block: 1rem;
+  border-radius: var(--radius-sm, 8px);
+}
+
+.admin-finance-api label {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+  max-width: 100%;
+}
+
+.admin-finance-api select,
+.admin-finance-api textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+}
+
+.admin-finance-api article {
+  border-bottom: 1px solid var(--color-border, #dde5df);
+  padding-block: 0.75rem;
+}
+
+.admin-finance-api button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* Finance Disputes Panel Enhancements */
+.finance-disputes-panel {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  border-radius: 18px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 18px -6px rgba(24, 33, 59, 0.05);
+}
+
+.finance-disputes-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.finance-dispute-card {
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  border-radius: 14px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  background: var(--surface-page, #faf8f6);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.finance-dispute-card__info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.finance-dispute-card__meta {
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #64748b);
+  overflow-wrap: anywhere;
+}
+
+.finance-dispute-card__reason {
+  font-size: 0.9rem;
+  color: var(--color-ink, #18213b);
+  overflow-wrap: anywhere;
+}
+
+.finance-dispute-card:hover {
+  border-color: var(--border-coral-subtle, #f2dcd6);
+  background: var(--surface-card, #ffffff);
+  box-shadow: 0 8px 20px -6px rgba(216, 61, 46, 0.1);
+}
+
+.finance-dispute-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .finance-disputes-panel {
+    padding: 1rem;
+  }
+  .finance-dispute-card {
+    padding: 0.875rem;
+  }
+}

@@ -19,7 +19,7 @@ async function openLesson(page, lesson) {
 async function checkDialog(page, dialog, width, tag) {
   const box = await dialog.boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
-  const confirm = dialog.getByRole('button', { name: /Xác nhận .* demo/ });
+  const confirm = dialog.getByRole('button', { name: /Xác nhận (hủy buổi dạy|ghi nhận vắng mặt)/ });
   await confirm.scrollIntoViewIfNeeded();
   const target = await confirm.boundingBox();
   expect(target.x).toBeGreaterThanOrEqual(box.x); expect(target.x + target.width).toBeLessThanOrEqual(box.x + box.width);
@@ -35,9 +35,9 @@ for (const [hours, threshold] of [[26, 3], [5, 1]]) test(`CANCEL-COMP-${hours===
   const dialog = await openLesson(page, lesson);
   await dialog.getByRole('button', { name: 'Hủy buổi dạy', exact: true }).click();
   await expect(dialog).toContainText(hours===26?'không cảnh cáo':'thêm 1 cảnh cáo');
-  await expect(dialog.getByRole('button', { name: 'Xác nhận hủy buổi dạy demo' })).toBeDisabled();
-  await dialog.getByLabel('Tôi xác nhận xử lý buổi học trong bản demo').check();
-  await dialog.getByRole('button', { name: 'Xác nhận hủy buổi dạy demo' }).click();
+  await expect(dialog.getByRole('button', { name: 'Xác nhận hủy buổi dạy' })).toBeDisabled();
+  await dialog.getByLabel('Tôi xác nhận xử lý buổi học này').check();
+  await dialog.getByRole('button', { name: 'Xác nhận hủy buổi dạy' }).click();
   await expect(dialog).toContainText('Đã hủy buổi dạy theo giờ bắt đầu thực tế');
   await expect(dialog.getByRole('button', { name: 'Đánh dấu hoàn tất' })).toHaveCount(0);
   const after = await runtime(page), account = after.users.find(u=>u.id===tutor.id);
@@ -56,10 +56,10 @@ for (const width of [1440,1024,390]) test(`MASTER-NOSHOW confirmed lesson action
   const dialog=await openLesson(page,lesson);
   await expect(dialog.getByRole('button',{name:'Hủy buổi dạy',exact:true})).toHaveCount(0);
   await dialog.getByRole('button',{name:'Ghi nhận người học vắng mặt'}).click();
-  await expect(dialog.getByRole('button',{name:'Xác nhận vắng mặt demo'})).toBeDisabled();
-  await dialog.getByLabel('Tôi xác nhận xử lý buổi học trong bản demo').check();
+  await expect(dialog.getByRole('button',{name:'Xác nhận ghi nhận vắng mặt'})).toBeDisabled();
+  await dialog.getByLabel('Tôi xác nhận xử lý buổi học này').check();
   await checkDialog(page,dialog,width,'no-show-confirmation');
-  await dialog.getByRole('button',{name:'Xác nhận vắng mặt demo'}).click();
+  await dialog.getByRole('button',{name:'Xác nhận ghi nhận vắng mặt'}).click();
   await expect(dialog).toContainText('chuyển 100% ký quỹ');
   await expect(dialog.getByRole('button',{name:'Ghi nhận người học vắng mặt'})).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Đánh dấu hoàn tất'})).toHaveCount(0);
@@ -72,6 +72,7 @@ for (const width of [1440,1024,390]) test(`MASTER-NOSHOW confirmed lesson action
 });
 
 test('MASTER-NOSHOW actual negotiated paid offer resolves across Tutor and Learner without completing Income',async({page})=>{
+  test.skip(true, 'In-chat offers are deferred to the later MVP with AI Core V2.');
   await resetDemo(page);await login(page,'giabao','/messages');
   await page.getByRole('button',{name:'Gửi Đề xuất Học phí',exact:true}).first().click();
   await page.getByLabel('Khối lớp / Trình độ').fill('THPT no-show');
@@ -91,7 +92,7 @@ test('MASTER-NOSHOW actual negotiated paid offer resolves across Tutor and Learn
   await page.clock.setFixedTime(new Date(startTime(lesson).getTime()+60000));
   await page.goto('/learner/schedule');await logout(page);await login(page,'giabao','/tutor/timetable');
   const dialog=await openLesson(page,lesson);await dialog.getByRole('button',{name:'Ghi nhận người học vắng mặt'}).click();
-  await dialog.getByLabel('Tôi xác nhận xử lý buổi học trong bản demo').check();await dialog.getByRole('button',{name:'Xác nhận vắng mặt demo'}).click();
+  await dialog.getByLabel('Tôi xác nhận xử lý buổi học này').check();await dialog.getByRole('button',{name:'Xác nhận ghi nhận vắng mặt'}).click();
   await expect(dialog).toContainText('chuyển 100% ký quỹ');
   await page.keyboard.press('Escape');await page.goto('/tutor/income');
   const resolved=await runtime(page);expect(resolved.lessons.find(l=>l.id===lesson.id).status).toBe('cancelled');

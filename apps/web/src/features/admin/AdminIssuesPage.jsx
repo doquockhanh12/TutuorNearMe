@@ -20,6 +20,7 @@ import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import AccountReportHistory from './AccountReportHistory.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   useAdminIssues,
   issueStatusLabels,
@@ -144,10 +145,15 @@ function AdminIssuesPageDemo() {
   return (
     <AdminShell title="Báo cáo & sự cố">
       <div className="admin-page-head">
-        <div>
-          <span className="eyebrow">XỬ LÝ KHIẾU NẠI & HỖ TRỢ</span>
-          <h1>Báo cáo & Sự cố</h1>
-          <p>Đối soát thông tin 2 bên, xử lý cảnh cáo tranh chấp (quá 3 lần sẽ tự động khóa) và hủy báo cáo thiếu xác thực.</p>
+        <div className="admin-page-head__title-group">
+          <div className="admin-page-head__avatar-badge">
+            <TNMIcon name="report_issue" size={42} />
+          </div>
+          <div>
+            <span className="eyebrow">XỬ LÝ KHIẾU NẠI & HỖ TRỢ</span>
+            <h1>Báo cáo & Sự cố</h1>
+            <p>Đối soát thông tin 2 bên, xử lý cảnh cáo tranh chấp (quá 3 lần sẽ tự động khóa) và hủy báo cáo thiếu xác thực.</p>
+          </div>
         </div>
         <Link to="/admin/appeals" className="admin-link-more">Xem kháng cáo</Link>
       </div>
@@ -223,21 +229,39 @@ function AdminIssuesPageDemo() {
                       <span className="admin-category-tag">{issue.categoryLabel || issue.category}</span>
                     </td>
                     <td>
-                      <span className="admin-cell-truncate" title={issue.reporter?.name || issue.learnerName || issue.reporter || 'Người học'}>
-                        {issue.reporter?.name || issue.learnerName || issue.reporter || 'Người học'}
-                      </span>
+                      <div className="admin-person">
+                        <Avatar
+                          initials={issue.reporter.initials}
+                          name={issue.reporter.name}
+                          tone={issue.reporter.avatarTone}
+                          size="xs"
+                        />
+                        <div>
+                          <strong title={issue.reporter.name}>{issue.reporter.name}</strong>
+                          <small title={`@${issue.reporter.username}`}>@{issue.reporter.username}</small>
+                        </div>
+                      </div>
                     </td>
                     <td>
-                      <span className="admin-cell-truncate" title={issue.targetUser?.name || issue.tutorName || issue.relatedTo || 'Gia sư'}>
-                        {issue.targetUser?.name || issue.tutorName || issue.relatedTo || 'Gia sư'}
-                      </span>
+                      <div className="admin-person">
+                        <Avatar
+                          initials={issue.targetUser.initials}
+                          name={issue.targetUser.name}
+                          tone={issue.targetUser.avatarTone}
+                          size="xs"
+                        />
+                        <div>
+                          <strong title={issue.targetUser.name}>{issue.targetUser.name}</strong>
+                          <small title={`@${issue.targetUser.username}`}>@{issue.targetUser.username}</small>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <span
                         className="admin-cell-truncate"
-                        title={issue.received || formatAdminDate(issue.receivedDate || issue.createdAt, 'Tháng 10/2026')}
+                        title={formatAdminDate(issue.receivedDate || issue.createdAt, 'Mới nhận')}
                       >
-                        {issue.received || formatAdminDate(issue.receivedDate || issue.createdAt, 'Tháng 10/2026')}
+                        {formatAdminDate(issue.receivedDate || issue.createdAt, 'Mới nhận')}
                       </span>
                     </td>
                     <td>
@@ -249,7 +273,7 @@ function AdminIssuesPageDemo() {
                           type="button"
                           onClick={() => handleOpenDrawer(issue)}
                           aria-label={`Xử lý sự cố ${issue.id}`}
-                          title="Xem & Xử lý"
+                          title="Xử lý sự cố"
                         >
                           <Eye size={17} />
                         </button>
@@ -261,7 +285,10 @@ function AdminIssuesPageDemo() {
               {filteredIssues.length === 0 && (
                 <tr>
                   <td colSpan="7" className="admin-table__empty">
-                    Không có báo cáo hoặc sự cố nào phù hợp với bộ lọc.
+                    <div className="admin-empty-wrap">
+                      <TNMIcon name="trusted_support" size={48} />
+                      <p>Không có báo cáo hoặc sự cố nào phù hợp với bộ lọc.</p>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -442,7 +469,7 @@ function AdminIssuesPageDemo() {
                 </div>
                 <div>
                   <dt>Ngày tiếp nhận</dt>
-                  <dd>{formatAdminDate(selectedIssue.receivedDate || selectedIssue.createdAt, 'Tháng 10/2026')}</dd>
+                  <dd>{formatAdminDate(selectedIssue.receivedDate || selectedIssue.createdAt, 'Chưa xác định')}</dd>
                 </div>
                 <div>
                   <dt>Trạng thái</dt>

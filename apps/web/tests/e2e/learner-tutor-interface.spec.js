@@ -23,7 +23,7 @@ test('Learner and Tutor screens avoid page overflow at mobile width', async ({ p
     '/requests',
     '/requests/demo-02',
     '/learner/dashboard',
-    '/learner/map',
+
   ]) {
     await expectNoPageOverflow(page, route);
   }
@@ -38,7 +38,7 @@ test('Learner and Tutor screens avoid page overflow at mobile width', async ({ p
     '/tutor/requests',
     '/tutor/requests/req-3',
     '/tutor/find-students',
-    '/tutor/map',
+
   ]) {
     await expectNoPageOverflow(page, route);
   }

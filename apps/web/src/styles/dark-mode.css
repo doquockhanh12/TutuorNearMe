@@ -1,0 +1,3528 @@
+/* ==========================================================================
+   TutorNearMe — Warm Obsidian & Graphite Dark Mode System
+   Synchronized 2-way via <html data-theme="dark"> & localStorage('tnm.theme')
+   Flat 2D surfaces + quiet hairlines (0px blur halos), >= 4.5:1 AA contrast
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared Header Theme Toggle & Settings Card (Both Light & Dark Modes)
+   -------------------------------------------------------------------------- */
+.theme-header-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #18213b);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.theme-header-toggle:hover {
+  background: var(--surface-pill-neutral, #f1f5f9);
+  border-color: var(--brand-primary, #d83d2e);
+  color: var(--brand-primary, #d83d2e);
+}
+
+.theme-header-toggle.is-compact {
+  padding: 0 9px;
+  min-width: 36px;
+}
+
+:root[data-theme="dark"] .theme-header-toggle {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .theme-header-toggle:hover {
+  background: #24314c;
+  border-color: #f26457;
+  color: #ff8a7a;
+}
+
+@media (max-width: 640px) {
+  .theme-header-toggle {
+    padding: 0 8px;
+    min-width: 36px;
+  }
+  .theme-header-toggle__label {
+    display: none;
+  }
+}
+
+/* Profile / Security Settings Theme Card */
+.theme-settings-card {
+  display: grid;
+  gap: 16px;
+}
+
+.theme-settings-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.theme-settings-card__title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.theme-settings-card__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--brand-primary-light, #fff0ed);
+  border: 1px solid var(--border-coral-subtle, #f2dcd6);
+  color: var(--brand-primary, #d83d2e);
+}
+
+.theme-settings-card__title-group h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+}
+
+.theme-settings-card__title-group p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #4b5874);
+  line-height: 1.45;
+}
+
+.theme-settings-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--status-neutral-bg, #f1f5f9);
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  color: var(--text-secondary, #4b5874);
+  white-space: nowrap;
+}
+
+.theme-settings-card__badge.is-dark {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ff8a7a;
+}
+
+.theme-settings-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .theme-settings-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.theme-settings-option {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-default-color, #e8e4dc);
+  background: var(--surface-warm, #faf8f6);
+  color: var(--text-primary, #18213b);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.theme-settings-option:hover {
+  border-color: var(--brand-primary, #d83d2e);
+}
+
+.theme-settings-option.is-selected {
+  background: var(--brand-primary-light, #fff0ed);
+  border-color: var(--brand-primary, #d83d2e);
+}
+
+.theme-settings-option__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+}
+
+.theme-settings-option.is-selected .theme-settings-option__top {
+  color: var(--brand-primary, #d83d2e);
+}
+
+.theme-settings-option small {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-secondary, #4b5874);
+}
+
+:root[data-theme="dark"] .theme-settings-option.is-selected .theme-settings-option__top {
+  color: #ff8a7a;
+}
+
+/* --------------------------------------------------------------------------
+   2. Dark Mode Canvas, Browser Surfaces & Typography Floor
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"],
+:root[data-theme="dark"] body {
+  background-color: #0d131f;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] ::selection {
+  background: rgba(242, 100, 87, 0.34);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0d131f;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+  border: 2px solid #0d131f;
+}
+
+:root[data-theme="dark"] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: #111827;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] option,
+:root[data-theme="dark"] optgroup {
+  background-color: #151d2e;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+:root[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.86);
+}
+
+:root[data-theme="dark"] input[type='checkbox'],
+:root[data-theme="dark"] input[type='radio'] {
+  accent-color: #f26457;
+}
+
+/* --------------------------------------------------------------------------
+   3. Global Chrome, Sidebars, Topbars & Footers (Tutor & Learner & Public)
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .bento-sidebar,
+:root[data-theme="dark"] .tutor-3col-sidebar,
+:root[data-theme="dark"] .tutor-stitch .tutor-sidebar {
+  background: #111827;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-topbar,
+:root[data-theme="dark"] .tutor-3col-topbar,
+:root[data-theme="dark"] .learner-stitch .stitch-header,
+:root[data-theme="dark"] .tutor-stitch-header,
+:root[data-theme="dark"] .public-header.is-scrolled,
+:root[data-theme="dark"] .help-header {
+  background: rgba(17, 24, 39, 0.94);
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-sidebar__brand-row,
+:root[data-theme="dark"] .tutor-3col-sidebar__footer {
+  border-color: #263248;
+}
+
+:root[data-theme="dark"] .bento-brand,
+:root[data-theme="dark"] .tutor-3col-brand strong,
+:root[data-theme="dark"] .tutor-3col-mobile-brand,
+:root[data-theme="dark"] .tutor-3col-account strong,
+:root[data-theme="dark"] .public-brand strong {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-3col-brand span,
+:root[data-theme="dark"] .tutor-3col-account span,
+:root[data-theme="dark"] .public-brand small {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .bento-nav-link,
+:root[data-theme="dark"] .tutor-3col-nav__link,
+:root[data-theme="dark"] .learner-stitch .stitch-navigation a,
+:root[data-theme="dark"] .public-nav a,
+:root[data-theme="dark"] .help-nav-link {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bento-nav-link:hover,
+:root[data-theme="dark"] .tutor-3col-nav__link:hover,
+:root[data-theme="dark"] .learner-stitch .stitch-navigation a:hover,
+:root[data-theme="dark"] .learner-stitch .stitch-mobile-menu a {
+  background: #1b253b;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-nav-link.is-active,
+:root[data-theme="dark"] .tutor-3col-nav__link.is-active {
+  background: #d83d2e;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .bento-nav-link.is-active svg,
+:root[data-theme="dark"] .tutor-3col-nav__link.is-active svg {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .bento-sidebar__collapse-btn,
+:root[data-theme="dark"] .tutor-3col-sidebar__collapse-btn,
+:root[data-theme="dark"] .bento-menu-trigger,
+:root[data-theme="dark"] .tutor-3col-menu-btn,
+:root[data-theme="dark"] .learner-stitch .stitch-menu-button,
+:root[data-theme="dark"] .bento-logout-btn,
+:root[data-theme="dark"] .public-header__menu {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-logout-btn:hover,
+:root[data-theme="dark"] .bento-sidebar__collapse-btn:hover,
+:root[data-theme="dark"] .tutor-3col-sidebar__collapse-btn:hover {
+  background: #24314c;
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .bento-sidebar__cta {
+  background: #151d2e;
+  border-color: #263248;
+}
+
+:root[data-theme="dark"] .bento-sidebar__cta strong {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-sidebar__cta p {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bento-sidebar__cta-kicker {
+  background: rgba(168, 85, 247, 0.2);
+  color: #d8b4fe;
+}
+
+:root[data-theme="dark"] .tutor-3col-mode-pill,
+:root[data-theme="dark"] .tutor-3col-period,
+:root[data-theme="dark"] .tutor-3col-pending-chip,
+:root[data-theme="dark"] .tutor-3col-topbar__avatar {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tutor-3col-topbar__username {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-3col-brand__mark {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+}
+
+:root[data-theme="dark"] .tutor-3col-logout {
+  background: #1b253b;
+  border-color: #334155;
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tutor-stitch-footer,
+:root[data-theme="dark"] .public-footer,
+:root[data-theme="dark"] .learner-stitch .learner-footer,
+:root[data-theme="dark"] .learner-class-page .public-footer {
+  background: #111827;
+  border-top: 1px solid #263248;
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .tutor-stitch-footer a,
+:root[data-theme="dark"] .public-footer p,
+:root[data-theme="dark"] .learner-stitch .learner-footer p,
+:root[data-theme="dark"] .learner-class-page .public-footer p,
+:root[data-theme="dark"] .public-footer__grid a:not(.public-brand),
+:root[data-theme="dark"] .learner-class-page .public-footer__grid a:not(.public-brand) {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .public-footer__grid > div > strong,
+:root[data-theme="dark"] .learner-class-page .public-footer__grid > div > strong,
+:root[data-theme="dark"] .public-footer .public-brand {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .public-footer__bottom,
+:root[data-theme="dark"] .learner-class-page .public-footer__bottom {
+  border-top-color: #263248;
+  color: #94a3b8;
+}
+
+/* --------------------------------------------------------------------------
+   4. Shared Cards, Badges, Buttons & Error/Support Utilities
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .cb-hero-banner,
+:root[data-theme="dark"] .cb-empty-state__icon-wrap,
+:root[data-theme="dark"] .tnm-error-card {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tnm-error-page {
+  background: #0d131f;
+}
+
+:root[data-theme="dark"] .tnm-error-btn--secondary {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .coral-badge-3d,
+:root[data-theme="dark"] .learner-stitch .coral-badge-3d--neutral,
+:root[data-theme="dark"] .coral-badge-3d--neutral,
+:root[data-theme="dark"] .tutor-card__demo-badge,
+:root[data-theme="dark"] .tutor-card__verified.coral-badge-3d--neutral {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .coral-badge-3d--verified,
+:root[data-theme="dark"] .learner-stitch .tutor-card__verified.coral-badge-3d {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #38bdf8;
+}
+
+:root[data-theme="dark"] .badge--success {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.4);
+  color: #7ee33b;
+}
+
+:root[data-theme="dark"] .badge--warning {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.4);
+  color: #fde047;
+}
+
+:root[data-theme="dark"] .badge--danger {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .badge--info {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+}
+
+:root[data-theme="dark"] .button--secondary,
+:root[data-theme="dark"] .learner-stitch .button--secondary,
+:root[data-theme="dark"] .tutor-stitch-btn--secondary,
+:root[data-theme="dark"] .tutor-stitch-btn--white,
+:root[data-theme="dark"] .tutor-classes__secondary {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .button--secondary:hover,
+:root[data-theme="dark"] .learner-stitch .button--secondary:not(:disabled):hover,
+:root[data-theme="dark"] .tutor-stitch-btn--secondary:hover,
+:root[data-theme="dark"] .tutor-stitch-btn--white:hover {
+  background: #24314c;
+  border-color: #475569;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   5. Learner Dashboard Bento & Workspace Cards
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .learner-stitch,
+:root[data-theme="dark"] .learner-class-page,
+:root[data-theme="dark"] .bento-page {
+  background: #0d131f;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-card,
+:root[data-theme="dark"] .bento-wallet-dark,
+:root[data-theme="dark"] .learner-stitch .bento-kpi-strip.learner-dashboard-stats > a.bento-kpi-pill,
+:root[data-theme="dark"] .learner-stitch .learner-dashboard-panel,
+:root[data-theme="dark"] .learner-stitch .stitch-panel,
+:root[data-theme="dark"] .learner-stitch .learner-dashboard-schedule {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-class-card,
+:root[data-theme="dark"] .bento-upcoming-item,
+:root[data-theme="dark"] .bento-active-class-card,
+:root[data-theme="dark"] .bento-saved-item,
+:root[data-theme="dark"] .bento-request-item,
+:root[data-theme="dark"] .bento-attention-item,
+:root[data-theme="dark"] .bento-support-btn,
+:root[data-theme="dark"] .bento-unsave-btn,
+:root[data-theme="dark"] .bento-calendar-nav button {
+  background: #1b253b;
+  border-color: #2b3952;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-class-card__icon,
+:root[data-theme="dark"] .bento-upcoming-item__icon {
+  background: #111827;
+  border-color: #263248;
+}
+
+:root[data-theme="dark"] .bento-bar-col__track,
+:root[data-theme="dark"] .bento-cal-cell:not(.is-today) {
+  background: #1b253b;
+  border-color: #263248;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bento-cal-cell.has-lesson:not(.is-today) {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.4);
+  color: #7ee33b;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__icon {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.4);
+  color: #fde047;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__kicker,
+:root[data-theme="dark"] .bento-kicker,
+:root[data-theme="dark"] .bento-link-all {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__head h2,
+:root[data-theme="dark"] .bento-wallet-dark__balance strong,
+:root[data-theme="dark"] .bento-greeting h1,
+:root[data-theme="dark"] .bento-greeting__title,
+:root[data-theme="dark"] .bento-section__head h2,
+:root[data-theme="dark"] .bento-calendar-card__head h2,
+:root[data-theme="dark"] .bento-class-card__title,
+:root[data-theme="dark"] .bento-active-class-card__info h3,
+:root[data-theme="dark"] .learner-stitch .bento-kpi-strip strong {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__balance span,
+:root[data-theme="dark"] .bento-greeting__meta,
+:root[data-theme="dark"] .bento-class-card__footer,
+:root[data-theme="dark"] .bento-active-class-card__info p,
+:root[data-theme="dark"] .bento-upcoming-item__body span,
+:root[data-theme="dark"] .bento-upcoming-item__body small,
+:root[data-theme="dark"] .bento-saved-item__body p,
+:root[data-theme="dark"] .bento-saved-item__body small,
+:root[data-theme="dark"] .learner-stitch .bento-kpi-strip span {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__lock,
+:root[data-theme="dark"] .bento-verify-chip:not(.is-ok) {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bento-verify-chip.is-ok {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.4);
+  color: #7ee33b;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__profile-summary,
+:root[data-theme="dark"] .bento-profile-drawer {
+  border-top-color: #263248;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__profile-link {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.5);
+  color: #e9d5ff;
+}
+
+:root[data-theme="dark"] .bento-profile-drawer__toggle {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__btn,
+:root[data-theme="dark"] .bento-sidebar__cta-btn {
+  background: #58cc02;
+  color: #0b2400;
+  font-weight: 800;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__btn:hover,
+:root[data-theme="dark"] .bento-sidebar__cta-btn:hover {
+  background: #4bb500;
+  color: #0b2400;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__btn:focus-visible,
+:root[data-theme="dark"] .bento-sidebar__cta-btn:focus-visible {
+  outline: 2px solid #9ef566;
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .bento-wallet-dark__btn:disabled,
+:root[data-theme="dark"] .bento-wallet-dark__btn[aria-disabled="true"],
+:root[data-theme="dark"] .bento-sidebar__cta-btn:disabled,
+:root[data-theme="dark"] .bento-sidebar__cta-btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:root[data-theme="dark"] .learner-registrant-strip {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+:root[data-theme="dark"] .learner-registrant-strip__label {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .learner-registrant-strip__name {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .schedule-modal-selected-label {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bento-subject-pill {
+  background: rgba(88, 204, 2, 0.16);
+  color: #7ee33b;
+}
+
+:root[data-theme="dark"] .bento-mode-pill.is-demo {
+  background: rgba(242, 100, 87, 0.18);
+  color: #ff8a7a;
+}
+
+/* --------------------------------------------------------------------------
+   6. Learner Search, Tutor Profile, Post Class, My Classes & Class Detail
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .learner-stitch .stitch-discovery-hero,
+:root[data-theme="dark"] .learner-stitch .stitch-search-banner,
+:root[data-theme="dark"] .learner-classes-heading,
+:root[data-theme="dark"] .learner-classes-cta {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-discovery-hero h1,
+:root[data-theme="dark"] .learner-stitch .stitch-search-banner h2,
+:root[data-theme="dark"] .learner-classes-heading h1,
+:root[data-theme="dark"] .learner-classes-cta h2 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-discovery-hero p,
+:root[data-theme="dark"] .learner-stitch .stitch-search-banner p,
+:root[data-theme="dark"] .learner-classes-heading p,
+:root[data-theme="dark"] .learner-classes-cta p,
+:root[data-theme="dark"] .learner-class-page p {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-discovery-hero__kicker {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-hero-badge,
+:root[data-theme="dark"] .learner-stitch .stitch-search-bar,
+:root[data-theme="dark"] .learner-stitch .stitch-search-bar > label,
+:root[data-theme="dark"] .learner-stitch .tutor-card,
+:root[data-theme="dark"] .learner-stitch .tutor-card--featured,
+:root[data-theme="dark"] .learner-stitch .stitch-filter-panel,
+:root[data-theme="dark"] .learner-stitch .learner-empty,
+:root[data-theme="dark"] .learner-class-panel,
+:root[data-theme="dark"] .learner-classes-stat-card,
+:root[data-theme="dark"] .learner-classes-stats > div,
+:root[data-theme="dark"] .learner-classes-toolbar,
+:root[data-theme="dark"] .learner-owned-card,
+:root[data-theme="dark"] .learner-class-detail-summary,
+:root[data-theme="dark"] .session-scrubber-panel,
+:root[data-theme="dark"] .session-detail-panel,
+:root[data-theme="dark"] .session-material-card,
+:root[data-theme="dark"] .session-homework-card,
+:root[data-theme="dark"] .learner-post-modal,
+:root[data-theme="dark"] .learner-applications-modal,
+:root[data-theme="dark"] .learner-schedule-modal,
+:root[data-theme="dark"] .myclass-proposal-card,
+:root[data-theme="dark"] .learner-profile-card,
+:root[data-theme="dark"] .profile-verification,
+:root[data-theme="dark"] .profile-rating {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-tutor-photo,
+:root[data-theme="dark"] .learner-stitch .tutor-card__badge-top,
+:root[data-theme="dark"] .learner-stitch .search-checkbox-item:hover,
+:root[data-theme="dark"] .learner-classes-search,
+:root[data-theme="dark"] .learner-post-fee-control,
+:root[data-theme="dark"] .learner-owned-goal,
+:root[data-theme="dark"] .learner-class-lesson-list li > a,
+:root[data-theme="dark"] .learner-class-material-list a,
+:root[data-theme="dark"] .learner-schedule-modal-toolbar,
+:root[data-theme="dark"] .session-locked-details,
+:root[data-theme="dark"] .session-submission-view,
+:root[data-theme="dark"] .session-submission-file-row,
+:root[data-theme="dark"] .session-grading-box,
+:root[data-theme="dark"] .session-submit-box,
+:root[data-theme="dark"] .learner-profile-dl__item,
+:root[data-theme="dark"] .learner-profile-address-box,
+:root[data-theme="dark"] .learner-profile-check-row,
+:root[data-theme="dark"] .learner-profile-shortcut,
+:root[data-theme="dark"] .request-selection-details,
+:root[data-theme="dark"] .learner-stitch .stitch-profile-identity,
+:root[data-theme="dark"] .learner-stitch .stitch-legal-fields > div,
+:root[data-theme="dark"] .learner-stitch .stitch-support-panel,
+:root[data-theme="dark"] .learner-stitch .learner-dashboard-details > div,
+:root[data-theme="dark"] .learner-stitch .learner-dashboard-request-list > a,
+:root[data-theme="dark"] .profile-media-empty__illustration {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-support-panel > div:last-child {
+  background: #111827;
+  border-color: #263248;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-hero-badge strong,
+:root[data-theme="dark"] .learner-stitch .tutor-card__identity h3 a,
+:root[data-theme="dark"] .learner-stitch .tutor-card__offering-title,
+:root[data-theme="dark"] .learner-stitch .stitch-search-summary h1,
+:root[data-theme="dark"] .learner-stitch .stitch-search-summary h2,
+:root[data-theme="dark"] .learner-stitch .stitch-filter-panel h2,
+:root[data-theme="dark"] .learner-stitch .search-checkbox-group legend,
+:root[data-theme="dark"] .learner-stitch .learner-empty h2,
+:root[data-theme="dark"] .learner-classes-stats strong,
+:root[data-theme="dark"] .learner-owned-card-title h2 a,
+:root[data-theme="dark"] .learner-schedule-modal-header h2,
+:root[data-theme="dark"] .session-scrubber-header h2,
+:root[data-theme="dark"] .session-locked-title,
+:root[data-theme="dark"] .session-lesson-title,
+:root[data-theme="dark"] .session-block-heading h3,
+:root[data-theme="dark"] .session-material-info strong,
+:root[data-theme="dark"] .session-homework-header h4,
+:root[data-theme="dark"] .learner-profile-identity__text h2,
+:root[data-theme="dark"] .learner-profile-dl__item dd,
+:root[data-theme="dark"] .learner-profile-address-box strong,
+:root[data-theme="dark"] .learner-profile-check-row strong,
+:root[data-theme="dark"] .request-selection-details dd {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-hero-badge span,
+:root[data-theme="dark"] .learner-stitch .tutor-card__identity p,
+:root[data-theme="dark"] .learner-stitch .tutor-card__intro,
+:root[data-theme="dark"] .learner-stitch .tutor-card__facts,
+:root[data-theme="dark"] .learner-stitch .tutor-card__fee span,
+:root[data-theme="dark"] .learner-stitch .search-checkbox-item,
+:root[data-theme="dark"] .learner-stitch .stitch-demo-notice,
+:root[data-theme="dark"] .learner-stitch .stitch-area-notice,
+:root[data-theme="dark"] .learner-stitch .learner-empty p,
+:root[data-theme="dark"] .learner-class-back,
+:root[data-theme="dark"] .learner-class-demo,
+:root[data-theme="dark"] .learner-classes-stats span,
+:root[data-theme="dark"] .learner-owned-meta,
+:root[data-theme="dark"] .learner-application dt,
+:root[data-theme="dark"] .learner-class-info dt,
+:root[data-theme="dark"] .learner-post-modal dt,
+:root[data-theme="dark"] .learner-schedule-modal-header p,
+:root[data-theme="dark"] .session-scrubber-hint,
+:root[data-theme="dark"] .session-locked-notice,
+:root[data-theme="dark"] .session-lesson-meta,
+:root[data-theme="dark"] .session-block-sub,
+:root[data-theme="dark"] .session-material-info p,
+:root[data-theme="dark"] .session-homework-desc,
+:root[data-theme="dark"] .learner-profile-card__desc,
+:root[data-theme="dark"] .learner-profile-username,
+:root[data-theme="dark"] .learner-profile-dl__item dt,
+:root[data-theme="dark"] .learner-profile-field > span,
+:root[data-theme="dark"] .learner-profile-field__hint,
+:root[data-theme="dark"] .learner-profile-address-box p,
+:root[data-theme="dark"] .learner-profile-kyc-card__copy,
+:root[data-theme="dark"] .learner-profile-shortcut small,
+:root[data-theme="dark"] .request-selection-details dt {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .learner-stitch .stitch-category-pill:not(:first-child),
+:root[data-theme="dark"] .learner-post-chips button:not(.is-selected),
+:root[data-theme="dark"] .learner-classes-filters button:not(.is-active),
+:root[data-theme="dark"] .learner-post-formats button:not(.is-selected),
+:root[data-theme="dark"] .learner-schedule-slot-pill,
+:root[data-theme="dark"] .session-milestone-node:not(.is-active) {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .learner-post-formats button.is-selected {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: #f26457;
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .learner-stitch .tutor-card__rating,
+:root[data-theme="dark"] .myclass-proposal-metric.is-rating {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.36);
+  color: #fde047;
+}
+
+:root[data-theme="dark"] .learner-stitch .tutor-card__level-chip,
+:root[data-theme="dark"] .learner-stitch .tutor-card__format-pill.is-inperson {
+  background: rgba(242, 100, 87, 0.16);
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .learner-stitch .tutor-card__format-pill.is-online {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+:root[data-theme="dark"] .learner-stitch .tutor-card__subject-more,
+:root[data-theme="dark"] .tutor-card__subject-more {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .learner-class-progress progress::-webkit-progress-bar,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes progress::-webkit-progress-bar,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail progress::-webkit-progress-bar {
+  background-color: #1e293b;
+}
+
+:root[data-theme="dark"] .learner-profile-field input[readonly] {
+  background: #111827;
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .learner-profile-verify-pill.is-verified,
+:root[data-theme="dark"] .learner-profile-check-row.is-done strong {
+  background: rgba(88, 204, 2, 0.16);
+  color: #7ee33b;
+}
+
+:root[data-theme="dark"] .learner-profile-verify-pill.is-pending {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.38);
+  color: #fde047;
+}
+
+:root[data-theme="dark"] .learner-schedule-modal-close {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* --------------------------------------------------------------------------
+   7. WeeklyTimeline, Schedule & Learner/Tutor Wallet Charts
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .weekly-timeline-scroll,
+:root[data-theme="dark"] .weekly-timeline-corner,
+:root[data-theme="dark"] .weekly-timeline-day-head,
+:root[data-theme="dark"] .weekly-timeline-axis,
+:root[data-theme="dark"] .weekly-timeline-axis-main,
+:root[data-theme="dark"] .weekly-timeline-axis-main button {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .weekly-timeline-day-head small,
+:root[data-theme="dark"] .weekly-timeline-minor-label,
+:root[data-theme="dark"] .weekly-timeline-end {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .weekly-timeline-cell,
+:root[data-theme="dark"] .weekly-timeline-hour,
+:root[data-theme="dark"] .weekly-timeline-axis-band {
+  border-color: #263248;
+}
+
+:root[data-theme="dark"] .weekly-timeline-day-head button {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #38bdf8;
+}
+
+:root[data-theme="dark"] .weekly-timeline-block.lesson,
+:root[data-theme="dark"] .learner-schedule-page .weekly-timeline-block.lesson.is-completed,
+:root[data-theme="dark"] .tutor-stitch .weekly-timeline-block.lesson.is-completed {
+  background: #1e293b !important;
+  border-color: #64748b !important;
+  color: #e2e8f0 !important;
+}
+
+:root[data-theme="dark"] .weekly-timeline-block.lesson.is-ongoing,
+:root[data-theme="dark"] .learner-schedule-page .weekly-timeline-block.lesson.is-ongoing {
+  background: #132a17 !important;
+  border-color: #58cc02 !important;
+  color: #9ef566 !important;
+}
+
+:root[data-theme="dark"] .weekly-timeline-block.lesson.is-upcoming,
+:root[data-theme="dark"] .learner-schedule-page .weekly-timeline-block.lesson.is-upcoming {
+  background: #2b2108 !important;
+  border-color: #feda75 !important;
+  color: #fde047 !important;
+}
+
+:root[data-theme="dark"] .weekly-timeline-block-status {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+:root[data-theme="dark"] .schedule-view-toggles,
+:root[data-theme="dark"] .week-nav-bar,
+:root[data-theme="dark"] .week-day-col,
+:root[data-theme="dark"] .week-day-head,
+:root[data-theme="dark"] .week-lesson-card,
+:root[data-theme="dark"] .lesson-card,
+:root[data-theme="dark"] .lesson-modal-dialog,
+:root[data-theme="dark"] .learner-schedule-page .four-week-sync-section,
+:root[data-theme="dark"] .four-week-sync-section,
+:root[data-theme="dark"] .four-week-course-card,
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-schedule-metrics > div {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .schedule-toggle-btn.is-active,
+:root[data-theme="dark"] .lesson-date-box,
+:root[data-theme="dark"] .lesson-section-box,
+:root[data-theme="dark"] .four-week-slot-chip,
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming:hover {
+  background: #24314c;
+  border-color: #f26457;
+}
+
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming strong,
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-schedule-metrics strong,
+:root[data-theme="dark"] .learner-schedule-page .four-week-sync-head h2,
+:root[data-theme="dark"] .four-week-sync-head h2,
+:root[data-theme="dark"] .four-week-course-top h3,
+:root[data-theme="dark"] .four-week-meta-row strong {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming span,
+:root[data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-schedule-metrics span,
+:root[data-theme="dark"] .learner-schedule-page .four-week-sync-head p,
+:root[data-theme="dark"] .four-week-sync-head p,
+:root[data-theme="dark"] .four-week-course-partner,
+:root[data-theme="dark"] .four-week-meta-row {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .penalty-calculator-box {
+  background: rgba(254, 218, 117, 0.12);
+  border-color: rgba(254, 218, 117, 0.35);
+  color: #fef08a;
+}
+
+:root[data-theme="dark"] .penalty-rule-item.is-current {
+  color: #fde047;
+}
+
+:root[data-theme="dark"] .one-click-refund-btn {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+
+/* Wallet (Learner & Tutor & Sandbox) */
+:root[data-theme="dark"] .wallet-card,
+:root[data-theme="dark"] .wallet-card--available,
+:root[data-theme="dark"] .wallet-card--escrow,
+:root[data-theme="dark"] .wallet-card--month,
+:root[data-theme="dark"] .wallet-card:nth-child(3),
+:root[data-theme="dark"] .wallet-modal,
+:root[data-theme="dark"] .vietqr-preview-box,
+:root[data-theme="dark"] .learner-stitch .stitch-wallet-policy,
+:root[data-theme="dark"] .wallet-page .stitch-wallet-policy,
+:root[data-theme="dark"] .learner-stitch .stitch-wallet-chart,
+:root[data-theme="dark"] .wallet-page .stitch-wallet-chart,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance--available,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance--escrow,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance--settled,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-chart.stitch-wallet-chart,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-ledger,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-aside,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-card,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-panel,
+:root[data-theme="dark"] .wallet-sandbox__form {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .wallet-table th,
+:root[data-theme="dark"] .wallet-sandbox th,
+:root[data-theme="dark"] .amount-chip,
+:root[data-theme="dark"] .wallet-modal-close,
+:root[data-theme="dark"] .bank-info-table,
+:root[data-theme="dark"] .learner-stitch .stitch-chart-track,
+:root[data-theme="dark"] .wallet-page .stitch-chart-track,
+:root[data-theme="dark"] .tutor-stitch .stitch-chart-track,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-filters button:not(.is-active),
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-notice {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .wallet-table td,
+:root[data-theme="dark"] .wallet-sandbox td {
+  border-color: #263248;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance > strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance .wallet-card-amount,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-section-head h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-aside h2,
+:root[data-theme="dark"] .stitch-wallet-chart-title-group h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-ledger strong,
+:root[data-theme="dark"] .learner-stitch .stitch-wallet-policy h2,
+:root[data-theme="dark"] .wallet-page .stitch-wallet-policy h2 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-balance > small,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-section-head p,
+:root[data-theme="dark"] .stitch-wallet-chart-title-group p,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-ledger p,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-ledger small,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-aside p,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-empty,
+:root[data-theme="dark"] .learner-stitch .stitch-wallet-policy p,
+:root[data-theme="dark"] .wallet-page .stitch-wallet-policy p,
+:root[data-theme="dark"] .stitch-chart-bar-label {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-bank-card {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-bank-card > span,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-bank-card strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-wallet-bank-card small {
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .stitch-legend-item,
+:root[data-theme="dark"] .tutor-3col-legend-item,
+:root[data-theme="dark"] .tutor-stitch .stitch-chart-summary-badge {
+  background: #1b253b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+/* --------------------------------------------------------------------------
+   8. Tutor Dashboard, Classes, Find Students, Detail, Timetable & Income
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .tutor-3col-card,
+:root[data-theme="dark"] .tutor-3col-welcome,
+:root[data-theme="dark"] .tutor-3col-ring-card,
+:root[data-theme="dark"] .tutor-stitch-card,
+:root[data-theme="dark"] .tutor-stitch-kpi-card,
+:root[data-theme="dark"] .tutor-stitch-search-hero,
+:root[data-theme="dark"] .tutor-stitch-bento-card,
+:root[data-theme="dark"] .tutor-stitch-widget,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__hero,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__search-panel,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__class,
+:root[data-theme="dark"] .tutor-stitch .my-proposal-card,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__safety,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__empty,
+:root[data-theme="dark"] .tutor-stitch .bidding-modal-panel,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__hero,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__kpi,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__card,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__empty,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__metrics article,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__panel,
+:root[data-theme="dark"] .tutor-stitch .tutor-homework-card,
+:root[data-theme="dark"] .tutor-stitch .tutor-homework-form,
+:root[data-theme="dark"] .tutor-modal-card,
+:root[data-theme="dark"] .timetable-kpi-card,
+:root[data-theme="dark"] .timetable-empty-banner,
+:root[data-theme="dark"] .teaching-timetable__legend,
+:root[data-theme="dark"] .lesson-detail-modal,
+:root[data-theme="dark"] .safety-shield-panel,
+:root[data-theme="dark"] .safety-lesson-card,
+:root[data-theme="dark"] .income-summary section,
+:root[data-theme="dark"] .income-chart,
+:root[data-theme="dark"] .income-lessons {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-3col-cycle-rule,
+:root[data-theme="dark"] .tutor-3col-cycle-row,
+:root[data-theme="dark"] .tutor-3col-ring-breakdown__item,
+:root[data-theme="dark"] .tutor-3col-kpi-mini,
+:root[data-theme="dark"] .tutor-3col-bar-track,
+:root[data-theme="dark"] .tutor-3col-class-row:hover,
+:root[data-theme="dark"] .tutor-3col-request-item__meta,
+:root[data-theme="dark"] .tutor-3col-btn-ghost,
+:root[data-theme="dark"] .tutor-onboarding__step-link,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__hero-badge,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__search-field,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__advanced-body,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__schedule-box,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__price,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__safety article,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__search,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__meta,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__fee,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__delete-btn,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__notice,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__pending-hint,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__application-note,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__history-wrap,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__icon,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__record,
+:root[data-theme="dark"] .tutor-stitch .tutor-lesson-title-edit-box,
+:root[data-theme="dark"] .tutor-stitch .tutor-material-item,
+:root[data-theme="dark"] .tutor-stitch .tutor-upload-btn,
+:root[data-theme="dark"] .tutor-stitch .tutor-btn-download,
+:root[data-theme="dark"] .tutor-stitch .tutor-submission-item,
+:root[data-theme="dark"] .tutor-stitch .tutor-grading-box,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-dropzone,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-file-preview-card,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-attached-box,
+:root[data-theme="dark"] .tutor-stitch .tutor-btn-edit-hw,
+:root[data-theme="dark"] .tutor-stitch .tutor-btn-preview-file,
+:root[data-theme="dark"] .tutor-stitch .tutor-btn-change-file,
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-proof-display,
+:root[data-theme="dark"] .tutor-checkin-upload-zone,
+:root[data-theme="dark"] .tutor-stitch .tutor-profile-preview-hero,
+:root[data-theme="dark"] .tutor-stitch .tutor-profile-preview-avatar,
+:root[data-theme="dark"] .tutor-stitch .tutor-profile-video-poster,
+:root[data-theme="dark"] .tutor-stitch .tutor-profile-video-caption,
+:root[data-theme="dark"] .income-chart__values li,
+:root[data-theme="dark"] .income-table tbody tr:hover {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-3col-welcome h2,
+:root[data-theme="dark"] .tutor-3col-header h1,
+:root[data-theme="dark"] .tutor-3col-card__title,
+:root[data-theme="dark"] .tutor-3col-cycle-row__title strong,
+:root[data-theme="dark"] .tutor-3col-income-amount,
+:root[data-theme="dark"] .tutor-3col-kpi-mini strong,
+:root[data-theme="dark"] .tutor-stitch-card__title,
+:root[data-theme="dark"] .tutor-stitch-page-head h1,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__hero h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__hero-badge strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__result-heading h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__class h3,
+:root[data-theme="dark"] .tutor-stitch .my-proposal-card h3,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__safety h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__safety h3,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__hero h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__kpi strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__section-heading h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__card h3,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__progress-label strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__panel h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__slot strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-lesson-timeline__header h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-shield__title h2,
+:root[data-theme="dark"] .tutor-stitch .tutor-material-item__info strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-homework-form h3,
+:root[data-theme="dark"] .tutor-stitch .tutor-homework-card__top h3,
+:root[data-theme="dark"] .tutor-stitch .tutor-submission-item__header strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-dropzone strong,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-file-details strong,
+:root[data-theme="dark"] .timetable-kpi-card__value,
+:root[data-theme="dark"] .teaching-timetable__week strong,
+:root[data-theme="dark"] .safety-shield-title,
+:root[data-theme="dark"] .safety-lesson-name,
+:root[data-theme="dark"] .safety-lesson-name-btn,
+:root[data-theme="dark"] .income-section-head h2,
+:root[data-theme="dark"] .income-chart__values strong {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-3col-date,
+:root[data-theme="dark"] .tutor-3col-cycle-row__title span,
+:root[data-theme="dark"] .tutor-3col-cycle-row__slots,
+:root[data-theme="dark"] .tutor-3col-cycle-row__meta,
+:root[data-theme="dark"] .tutor-3col-ring-breakdown__head span,
+:root[data-theme="dark"] .tutor-3col-ring-breakdown__meta,
+:root[data-theme="dark"] .tutor-3col-bar-val,
+:root[data-theme="dark"] .tutor-3col-bar-label,
+:root[data-theme="dark"] .tutor-stitch-card__desc,
+:root[data-theme="dark"] .tutor-stitch-page-head p,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__hero p,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__hero-badge span,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__search-field > span,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__learner-sub,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__address,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__goal,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__price > span,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__price small,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__posted,
+:root[data-theme="dark"] .tutor-stitch .tutor-find__safety p,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__hero p,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__kpi-label,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__kpi small,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__learner,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__meta,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__progress-label,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__fee,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__metrics span,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__metrics small,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__section-title p,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__hint,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__student p,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__sidebar > section > p,
+:root[data-theme="dark"] .tutor-stitch .tutor-class-detail__slot span,
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-shield__title p,
+:root[data-theme="dark"] .tutor-stitch .tutor-material-item__info small,
+:root[data-theme="dark"] .tutor-stitch .tutor-upload-hint,
+:root[data-theme="dark"] .tutor-stitch .tutor-homework-desc,
+:root[data-theme="dark"] .tutor-stitch .tutor-submission-item__header small,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-dropzone p,
+:root[data-theme="dark"] .tutor-stitch .tutor-hw-file-details small,
+:root[data-theme="dark"] .timetable-kpi-card__label,
+:root[data-theme="dark"] .timetable-kpi-card__meta,
+:root[data-theme="dark"] .timetable-empty-banner p,
+:root[data-theme="dark"] .teaching-timetable__note,
+:root[data-theme="dark"] .safety-shield-subtitle,
+:root[data-theme="dark"] .safety-lesson-meta,
+:root[data-theme="dark"] .lesson-detail-modal dt,
+:root[data-theme="dark"] .lesson-detail-modal dd {
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-find__tabs button:not(.is-active),
+:root[data-theme="dark"] .tutor-stitch .tutor-find__category-pill:not(:first-child):not(.is-active),
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__tabs button:not(.is-active),
+:root[data-theme="dark"] .tutor-stitch .tutor-post-grade-chip:not(.is-selected),
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-cat-btn:not(.is-expanded),
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-detail-chip:not(.is-selected),
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-btn:not(.btn-sos),
+:root[data-theme="dark"] .safety-step-btn,
+:root[data-theme="dark"] .btn-share-trip,
+:root[data-theme="dark"] .teaching-timetable__legend > span {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-cat-btn.has-selection:not(.is-expanded) {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.6);
+  color: #fecaca;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-cat-btn.has-selection:not(.is-expanded) .tutor-grade-cat-badge {
+  background: rgba(242, 100, 87, 0.28);
+  color: #fee2e2;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-detail-panel {
+  background: #141c2f;
+  border-color: rgba(242, 100, 87, 0.45);
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-detail-panel__title {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-detail-panel__toggle {
+  background: #1e293b;
+  border-color: rgba(242, 100, 87, 0.65);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-selected-bar {
+  background: #111827;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-selected-bar strong {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-selected-tag {
+  background: #1e293b;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-grade-picker__hint {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-shield {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-shield__eyebrow,
+:root[data-theme="dark"] .tutor-stitch .tutor-safety-badge-checked {
+  background: rgba(88, 204, 2, 0.16);
+  color: #7ee33b;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-lesson-milestone:not(.is-active) {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-lesson-milestone.is-future .tutor-lesson-milestone-circle {
+  background: #1e293b;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-lesson-milestone-title {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-lesson-milestone-status {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__history th,
+:root[data-theme="dark"] .income-table th {
+  background: #111827;
+  border-color: #263248;
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__history td,
+:root[data-theme="dark"] .income-table td {
+  border-color: #263248;
+  color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__history td > span:not(.tutor-classes__history-status) {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .income-chart__values li[data-selected="true"] {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: #f26457;
+}
+
+/* --------------------------------------------------------------------------
+   9. Public, Auth, Help, Appeals, Chat & Flows
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] .public-page:not(.learner-stitch):not(.tutor-stitch),
+:root[data-theme="dark"] .public-hero,
+:root[data-theme="dark"] .public-subjects,
+:root[data-theme="dark"] .public-needs,
+:root[data-theme="dark"] .public-featured,
+:root[data-theme="dark"] .public-community,
+:root[data-theme="dark"] .public-map-section,
+:root[data-theme="dark"] .public-consult,
+:root[data-theme="dark"] .public-stories,
+:root[data-theme="dark"] .public-final,
+:root[data-theme="dark"] .public-learner-finder,
+:root[data-theme="dark"] .public-learner-needs,
+:root[data-theme="dark"] .public-learner-tutors,
+:root[data-theme="dark"] .public-confidence,
+:root[data-theme="dark"] .public-learner-how,
+:root[data-theme="dark"] .public-learner-stories,
+:root[data-theme="dark"] .public-tutor-setup,
+:root[data-theme="dark"] .public-opportunities,
+:root[data-theme="dark"] .public-tutor-income,
+:root[data-theme="dark"] .public-tutor-profile,
+:root[data-theme="dark"] .appeals-page {
+  background: #0d131f;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .help-hero {
+  background: #0d131f;
+  color: #f8fafc;
+  border-bottom-color: #263248;
+}
+
+:root[data-theme="dark"] .public-subject-card,
+:root[data-theme="dark"] .public-value-card,
+:root[data-theme="dark"] .public-need-card,
+:root[data-theme="dark"] .public-tutor-card,
+:root[data-theme="dark"] .public-step-card,
+:root[data-theme="dark"] .public-stories article,
+:root[data-theme="dark"] .public-dialog,
+:root[data-theme="dark"] .public-finder__fields,
+:root[data-theme="dark"] .public-consult__form,
+:root[data-theme="dark"] .public-learner-how__card,
+:root[data-theme="dark"] .public-learner-stories article,
+:root[data-theme="dark"] .public-tutor-setup__fields,
+:root[data-theme="dark"] .public-request-card,
+:root[data-theme="dark"] .public-tutor-income__mini,
+:root[data-theme="dark"] .public-calculator,
+:root[data-theme="dark"] .public-tutor-step-card,
+:root[data-theme="dark"] .public-shortcuts,
+:root[data-theme="dark"] .public-empty,
+:root[data-theme="dark"] .help-feature-card,
+:root[data-theme="dark"] .help-accordion-item,
+:root[data-theme="dark"] .help-contact-card,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .auth-security-panel,
+:root[data-theme="dark"] .auth-modal,
+:root[data-theme="dark"] .appeal-stat-card,
+:root[data-theme="dark"] .appeal-form,
+:root[data-theme="dark"] .appeal-history,
+:root[data-theme="dark"] .appeal-record,
+:root[data-theme="dark"] .appeal-access-form,
+:root[data-theme="dark"] .flow-form,
+:root[data-theme="dark"] .flow-row,
+:root[data-theme="dark"] .flow-detail-panel aside {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .public-hero__eyebrow,
+:root[data-theme="dark"] .public-hero__proof > span,
+:root[data-theme="dark"] .public-float,
+:root[data-theme="dark"] .public-subject-card__icon,
+:root[data-theme="dark"] .public-tutor-card__portrait,
+:root[data-theme="dark"] .public-header__plain,
+:root[data-theme="dark"] .public-btn--outline,
+:root[data-theme="dark"] .public-availability__slots button:not(.is-selected),
+:root[data-theme="dark"] .auth-trust__item,
+:root[data-theme="dark"] .auth-providers button,
+:root[data-theme="dark"] .auth-method-row,
+:root[data-theme="dark"] .auth-contact-row,
+:root[data-theme="dark"] .auth-story__icon-badge,
+:root[data-theme="dark"] .appeal-stat-icon-wrap,
+:root[data-theme="dark"] .appeal-file-chip,
+:root[data-theme="dark"] .appeal-history-filter-tabs,
+:root[data-theme="dark"] .appeal-stepper,
+:root[data-theme="dark"] .appeal-record-reason-tag,
+:root[data-theme="dark"] .appeal-record details,
+:root[data-theme="dark"] .appeal-evidence-item,
+:root[data-theme="dark"] .appeal-evidence-icon-wrap,
+:root[data-theme="dark"] .appeal-evidence-btn--pdf,
+:root[data-theme="dark"] .appeal-access-icon-badge,
+:root[data-theme="dark"] .appeal-party__submission {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .public-hero__copy h1,
+:root[data-theme="dark"] .public-section-head h2,
+:root[data-theme="dark"] .public-subject-card h3,
+:root[data-theme="dark"] .public-value-card h3,
+:root[data-theme="dark"] .public-need-card h3,
+:root[data-theme="dark"] .public-tutor-card h3,
+:root[data-theme="dark"] .public-step-card h3,
+:root[data-theme="dark"] .public-stories h3,
+:root[data-theme="dark"] .public-final h2,
+:root[data-theme="dark"] .public-dialog h2,
+:root[data-theme="dark"] .public-shortcuts strong,
+:root[data-theme="dark"] .public-request-card h3,
+:root[data-theme="dark"] .public-tutor-step-card h3,
+:root[data-theme="dark"] .help-hero h1,
+:root[data-theme="dark"] .help-feature-card h3,
+:root[data-theme="dark"] .help-faq-group__title h2,
+:root[data-theme="dark"] .help-accordion-trigger,
+:root[data-theme="dark"] .help-contact-card h3,
+:root[data-theme="dark"] .appeal-access-form h2,
+:root[data-theme="dark"] .learner-flow__band h1 {
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .public-hero__copy > p,
+:root[data-theme="dark"] .public-section-head p,
+:root[data-theme="dark"] .public-finder__intro p,
+:root[data-theme="dark"] .public-subject-card p,
+:root[data-theme="dark"] .public-value-card p,
+:root[data-theme="dark"] .public-need-card p,
+:root[data-theme="dark"] .public-tutor-card__university,
+:root[data-theme="dark"] .public-tutor-card__rating span,
+:root[data-theme="dark"] .public-tutor-card__bio,
+:root[data-theme="dark"] .public-step-card p,
+:root[data-theme="dark"] .public-stories p,
+:root[data-theme="dark"] .public-final p,
+:root[data-theme="dark"] .public-dialog p,
+:root[data-theme="dark"] .public-shortcuts small,
+:root[data-theme="dark"] .public-request-card__top small,
+:root[data-theme="dark"] .public-request-card__facts,
+:root[data-theme="dark"] .public-tutor-step-card p,
+:root[data-theme="dark"] .help-hero p,
+:root[data-theme="dark"] .help-feature-card p,
+:root[data-theme="dark"] .help-faq-group__head p,
+:root[data-theme="dark"] .help-accordion-body,
+:root[data-theme="dark"] .help-contact-card p,
+:root[data-theme="dark"] .appeal-evidence-badge,
+:root[data-theme="dark"] .appeal-evidence-desc,
+:root[data-theme="dark"] .appeal-access-form p,
+:root[data-theme="dark"] .learner-flow__band p {
+  color: #cbd5e1;
+}
+
+/* Chat & Messages */
+:root[data-theme="dark"] .messages-topbar,
+:root[data-theme="dark"] .chat-threads-sidebar,
+:root[data-theme="dark"] .chat-conversation-area,
+:root[data-theme="dark"] .chat-conversation-header,
+:root[data-theme="dark"] .chat-input-area,
+:root[data-theme="dark"] .custom-offer-modal,
+:root[data-theme="dark"] .floating-chat-window {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+:root[data-theme="dark"] .chat-bubble-row.theirs .chat-bubble,
+:root[data-theme="dark"] .custom-offer-card,
+:root[data-theme="dark"] .custom-offer-card__header,
+:root[data-theme="dark"] .custom-offer-detail-item,
+:root[data-theme="dark"] .messages-topbar__back-btn,
+:root[data-theme="dark"] .floating-header-btn,
+:root[data-theme="dark"] .learner-chat-context,
+:root[data-theme="dark"] .tutor-chat-context {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* --------------------------------------------------------------------------
+   10. High-Specificity Lazy-Chunk & Surface/Contrast Remediation Rules
+   Guarantees victory over dynamically imported route CSS regardless of chunk order.
+   -------------------------------------------------------------------------- */
+
+/* Universal native form controls & select option popup contrast */
+html[data-theme="dark"][data-theme="dark"] :is(
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"])
+) {
+  background-color: #111827;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] select option,
+html[data-theme="dark"][data-theme="dark"] select optgroup {
+  background-color: #151d2e;
+  color: #f8fafc;
+}
+
+/* Form controls with extra specificity from learner-stitch / learner-post-form / tutor-find / appeals / public */
+html[data-theme="dark"][data-theme="dark"] .learner-stitch :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+html[data-theme="dark"][data-theme="dark"] .learner-post-form :is(input:not([type=checkbox]), select, textarea),
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__address-field input,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__distance-field select,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__result-heading select,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar > label,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar select,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar .search-input input,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-bar input.stitch-price-input,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-search-sort select,
+html[data-theme="dark"][data-theme="dark"] .appeal-form input:not([type=checkbox]),
+html[data-theme="dark"][data-theme="dark"] .appeal-form textarea,
+html[data-theme="dark"][data-theme="dark"] .appeal-form select,
+html[data-theme="dark"][data-theme="dark"] .public-page select,
+html[data-theme="dark"][data-theme="dark"] .public-page input:not([type=range]):not([type=checkbox]):not([type=radio]),
+html[data-theme="dark"][data-theme="dark"] .public-page textarea,
+html[data-theme="dark"][data-theme="dark"] .help-search-box input,
+html[data-theme="dark"][data-theme="dark"] .flow-form input,
+html[data-theme="dark"][data-theme="dark"] .flow-form select,
+html[data-theme="dark"][data-theme="dark"] .flow-form textarea,
+html[data-theme="dark"][data-theme="dark"] .flow-search input,
+html[data-theme="dark"][data-theme="dark"] .auth-field input,
+html[data-theme="dark"][data-theme="dark"] .auth-field select,
+html[data-theme="dark"][data-theme="dark"] .lesson-detail-notes textarea,
+html[data-theme="dark"][data-theme="dark"] .tutor-notes-textarea {
+  background: #111827;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+/* Shared avatars, badges, close buttons & 3D coral illustration stages */
+html[data-theme="dark"][data-theme="dark"] .avatar.avatar--blue,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .avatar.avatar--blue,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .avatar.avatar--blue {
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .avatar.avatar--slate,
+html[data-theme="dark"][data-theme="dark"] .badge--neutral,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-badge--neutral {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .avatar {
+  background: rgba(242, 100, 87, 0.18);
+  color: #ffb4a8;
+  border-color: rgba(242, 100, 87, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .coral-illustration-stage {
+  background: rgba(242, 100, 87, 0.14);
+  border: 1px solid rgba(242, 100, 87, 0.28);
+}
+
+html[data-theme="dark"][data-theme="dark"] .coral-badge-3d {
+  background: #1b253b;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .coral-badge-3d--verified {
+  background: rgba(16, 185, 129, 0.16);
+  color: #86efac;
+  border-color: rgba(52, 211, 153, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .coral-badge-3d--featured {
+  background: rgba(249, 115, 22, 0.16);
+  color: #fdba74;
+  border-color: rgba(251, 146, 60, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .bento-sidebar__close {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* Tutor Dashboard (.tutor-3col-*) */
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-welcome__eyebrow {
+  background: rgba(242, 100, 87, 0.18);
+  border: 1px solid rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-badge--purple {
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-card,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-ring-card,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-kpi-mini {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-rule strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-row__title strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-ring-breakdown__head,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-income-amount,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-legend-item {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-rule,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-row__title span,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-row__slots,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-row__meta,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-ring-breakdown__meta,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-bar-val,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-bar-label {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-ring-breakdown__head span {
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-cycle-progress,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-bar-fill.is-zero {
+  background: #263248;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-bar-fill.is-tier-high {
+  background: #f26457;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-bar-fill.is-tier-medium {
+  background: #feda75;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-bar-fill.is-tier-low {
+  background: #58cc02;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-class-row:hover,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-class-row__icon,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-request-item__meta,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-mode-pill,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-period,
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-btn-ghost {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* Tutor Find Students (.tutor-find__*) */
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero {
+  background: rgba(242, 100, 87, 0.12);
+  border-color: rgba(242, 100, 87, 0.32);
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero-kicker {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: rgba(242, 100, 87, 0.38);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero-badge,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__code {
+  background: #1b253b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero-badge strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero h2,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__advanced legend,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__filter-group legend,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__result-heading h2,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__learner,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__proposals h2,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__report-heading h2 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .bidding-modal-panel p,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__report-meta {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .bidding-modal-panel form label {
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .bidding-modal-panel textarea {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .bidding-modal-panel textarea::placeholder {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .bidding-modal-panel [role='alert'] {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero p,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__hero-badge span,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__search-field > span,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__advanced,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__advanced fieldset label,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__advanced fieldset label span,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__checkbox,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__checkbox span,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__min-fee,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__address-field,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__address-field small,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__distance-field,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__filter-foot,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__result-heading label,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__learner-sub,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__card-top small,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__proposal-meta {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__tabs button:not(.is-active),
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__secondary,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__tabs-link,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__filter-foot button,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__subject {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__tabs button:not(.is-active):hover,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__secondary:hover,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__filter-foot button:hover {
+  background: rgba(242, 100, 87, 0.26);
+  color: #fecdd3;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__category-pill:not(:first-child):not(.is-selected) {
+  background: rgba(88, 204, 2, 0.15);
+  border-color: rgba(126, 227, 59, 0.36);
+  color: #9ef05f;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__result-heading h2 span {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.36);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__applicants-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__advanced summary {
+  color: #ff8a7a;
+}
+
+/* Tutor Classes & Class Detail (.tutor-classes__*, .tutor-class-detail__*, .tutor-homework-*) */
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__subject-chip {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__badge--sun {
+  background: rgba(254, 218, 117, 0.15);
+  border-color: rgba(254, 218, 117, 0.36);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__badge--sky {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__badge--lime {
+  background: rgba(88, 204, 2, 0.15);
+  border-color: rgba(126, 227, 59, 0.36);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__badge--purple {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.36);
+  color: #e9d5ff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__hero > span,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__hero p,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__filter-bar,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__request-area,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__card--created p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__avatar {
+  background: rgba(242, 100, 87, 0.18);
+  color: #ffb4a8;
+  border-color: rgba(242, 100, 87, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__history-link,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__card--created a {
+  color: #d8b4fe;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__kpi--lime .tutor-classes__kpi-icon {
+  background: rgba(88, 204, 2, 0.16);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__kpi--sun .tutor-classes__kpi-icon {
+  background: rgba(254, 218, 117, 0.16);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__kpi--sky .tutor-classes__kpi-icon {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__kpi--purple .tutor-classes__kpi-icon {
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__secondary,
+html[data-theme="dark"][data-theme="dark"] .tutor-classes__secondary {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-lesson-milestone.is-active {
+  background: rgba(242, 100, 87, 0.2);
+  border-color: #f26457;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-lesson-milestone.is-active .tutor-lesson-milestone-title,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-lesson-milestone.is-active .tutor-lesson-milestone-status {
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .btn-sos {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.48);
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .btn-sos:hover:not(:disabled),
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .btn-sos.is-holding {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-btn-delete,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-btn-remove-file {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-homework-deadline-badge,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-lesson-timeline__badge,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-lesson-slider,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__journal-dot,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__status,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-upload-btn,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-btn-download,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-btn-preview-file {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__icon {
+  background: rgba(242, 100, 87, 0.18);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__icon.is-amber {
+  background: rgba(254, 218, 117, 0.16);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-submissions-section h4,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-homework-form h3,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-homework-card__top h3,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-submission-item__header strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-material-item__info strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-safety-proof-display strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-dropzone strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-file-details strong,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-edit-header h4,
+html[data-theme="dark"][data-theme="dark"] .tutor-modal-header h3 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__room,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__homework article,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__grading,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__journal article,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__quick,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-submission-item,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-homework-form,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-material-item,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-dropzone,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-file-preview-card,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-attached-box,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-btn-change-file,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-btn-edit-hw,
+html[data-theme="dark"][data-theme="dark"] .tutor-checkin-upload-zone,
+html[data-theme="dark"][data-theme="dark"] .tutor-modal-footer {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__room p,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__homework small,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__grading label,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__journal p,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-homework-form label,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-grading-inputs label,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-upload-label,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-hw-attached-info,
+html[data-theme="dark"][data-theme="dark"] .tutor-modal-body {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-future-lesson-banner,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-safety-shield__warning {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-graded-status,
+html[data-theme="dark"][data-theme="dark"] .lesson-detail-feedback,
+html[data-theme="dark"][data-theme="dark"] .tutor-checkin-preview-container span {
+  color: #86efac;
+}
+
+/* Tutor & Learner Post Class + Learner Classes + Session Scrubber + Profile */
+html[data-theme="dark"][data-theme="dark"] .learner-class-demo,
+html[data-theme="dark"][data-theme="dark"] .learner-class-empty-copy,
+html[data-theme="dark"][data-theme="dark"] .learner-post-process,
+html[data-theme="dark"][data-theme="dark"] .learner-post-modal dl,
+html[data-theme="dark"][data-theme="dark"] .session-progress-box {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-modal-scrim {
+  background: rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-applications-modal {
+  background: #151d2e;
+  border: 1px solid #263248;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-applications-heading h2 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-applications-heading p,
+html[data-theme="dark"][data-theme="dark"] .learner-empty-inline p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-application {
+  background: #1b253b;
+  border: 1px solid #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-application h3,
+html[data-theme="dark"][data-theme="dark"] .learner-application dd {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-application > p,
+html[data-theme="dark"][data-theme="dark"] .learner-application .learner-application-note {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-application dl div {
+  border-bottom-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-application dt {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-application .learner-post-hint {
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-slot-badge,
+html[data-theme="dark"][data-theme="dark"] .learner-post-number,
+html[data-theme="dark"][data-theme="dark"] .learner-post-session-list button,
+html[data-theme="dark"][data-theme="dark"] .learner-post-fee-control button,
+html[data-theme="dark"][data-theme="dark"] .learner-post-process li::before,
+html[data-theme="dark"][data-theme="dark"] .learner-class-section-heading > span,
+html[data-theme="dark"][data-theme="dark"] .learner-class-room-icon,
+html[data-theme="dark"][data-theme="dark"] .session-milestone-icon,
+html[data-theme="dark"][data-theme="dark"] .session-material-icon,
+html[data-theme="dark"][data-theme="dark"] .session-topic-pill,
+html[data-theme="dark"][data-theme="dark"] .session-scrubber-slider {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-fee-panel,
+html[data-theme="dark"][data-theme="dark"] .session-notes-box {
+  background: rgba(254, 218, 117, 0.12);
+  border-color: rgba(254, 218, 117, 0.32);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-fee-panel .learner-post-chips button:not(.is-selected),
+html[data-theme="dark"][data-theme="dark"] .learner-post-preview-heading > span {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.36);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-form label:not(.learner-post-checkbox) > span {
+  color: #ff8a7a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-fee-control > span,
+html[data-theme="dark"][data-theme="dark"] .learner-post-actions > a,
+html[data-theme="dark"][data-theme="dark"] .learner-post-checkbox,
+html[data-theme="dark"][data-theme="dark"] .learner-post-checkbox span,
+html[data-theme="dark"][data-theme="dark"] .learner-class-page .learner-post-checkbox > span,
+html[data-theme="dark"][data-theme="dark"] .learner-post-preview-body li,
+html[data-theme="dark"][data-theme="dark"] .learner-post-preview-fee > span,
+html[data-theme="dark"][data-theme="dark"] .learner-post-process span,
+html[data-theme="dark"][data-theme="dark"] .learner-class-page p,
+html[data-theme="dark"][data-theme="dark"] .learner-class-id,
+html[data-theme="dark"][data-theme="dark"] .learner-class-progress > div,
+html[data-theme="dark"][data-theme="dark"] .learner-class-agenda span,
+html[data-theme="dark"][data-theme="dark"] .session-scrubber-current-label,
+html[data-theme="dark"][data-theme="dark"] .session-homework-deadline,
+html[data-theme="dark"][data-theme="dark"] .session-submission-file-meta span,
+html[data-theme="dark"][data-theme="dark"] .session-grading-feedback,
+html[data-theme="dark"][data-theme="dark"] .session-grading-pending,
+html[data-theme="dark"][data-theme="dark"] .session-file-input {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-progress strong,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-modal-duration,
+html[data-theme="dark"][data-theme="dark"] .session-grading-feedback p {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-preview-body {
+  border-color: #334155;
+  background: #111827;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-sandbox,
+html[data-theme="dark"][data-theme="dark"] .learner-class-notice,
+html[data-theme="dark"][data-theme="dark"] .session-scrubber-badge,
+html[data-theme="dark"][data-theme="dark"] .learner-class-detail-counts > div:first-child {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-sandbox p,
+html[data-theme="dark"][data-theme="dark"] .learner-post-sandbox a {
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-owned-trial,
+html[data-theme="dark"][data-theme="dark"] .myclass-proposal-metric.is-punctuality,
+html[data-theme="dark"][data-theme="dark"] .session-milestone-node.is-completed:not(.is-active) .session-milestone-icon,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-alert--success,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-icon-box--lime {
+  background: rgba(88, 204, 2, 0.15);
+  color: #86efac;
+  border-color: rgba(126, 227, 59, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-owned-trial {
+  background: transparent;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-owned-kind-pill {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-owned-kind-pill.is-request,
+html[data-theme="dark"][data-theme="dark"] .learner-request-inline-link,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-icon-box--sky {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-owned-kind-pill.is-post,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-role-pill,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-icon-box--purple {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.36);
+  color: #e9d5ff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-profile-icon-box--sun,
+html[data-theme="dark"][data-theme="dark"] .learner-class-detail-counts > div:last-child {
+  background: rgba(254, 218, 117, 0.15);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .session-locked-card,
+html[data-theme="dark"][data-theme="dark"] .session-homework-assigned-file {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .session-homework-upload strong {
+  color: #fbbf24;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-profile-mode-pill {
+  background: #1b253b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-profile-btn--coral-outline,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-verify-btn {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.45);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-profile-btn--coral-outline:hover,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-verify-btn:hover {
+  background: #f26457;
+  color: #ffffff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-error,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-modal-error,
+html[data-theme="dark"][data-theme="dark"] .learner-profile-alert--error {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca !important;
+}
+
+/* Learner Workspace, Schedule, Timetable & Timeline (!important overrides matched safely) */
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .wallet-title,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-workspace-heading h1,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-panel h2,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-panel h2,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-schedule h2,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .four-week-sync-head h2,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-schedule-metrics strong,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming strong,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-saved-list article a,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-empty strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .wallet-subtitle,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-workspace-heading p,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-panel p,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .four-week-sync-head p,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-schedule-metrics span,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming span,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-empty p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .four-week-sync-section,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch.learner-schedule-page .stitch-upcoming,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-saved-list article,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .learner-dashboard-empty,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-disabled-action,
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__save {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .timetable-kpi-card__icon {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .timetable-kpi-card--sky .timetable-kpi-card__icon {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .timetable-kpi-card--lime .timetable-kpi-card__icon {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.36);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .timetable-kpi-card--purple .timetable-kpi-card__icon {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.36);
+  color: #e9d5ff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__feedback--error,
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__conflicts {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__feedback--error strong,
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__feedback--error p,
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__conflicts strong,
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__conflicts p {
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .four-week-sync-pill,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .four-week-sync-pill {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .four-week-status-badge.is-ongoing {
+  background: rgba(88, 204, 2, 0.16);
+  color: #86efac;
+  border-color: rgba(126, 227, 59, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .four-week-status-badge.is-upcoming {
+  background: rgba(254, 218, 117, 0.15);
+  color: #fde68a;
+  border-color: rgba(254, 218, 117, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .four-week-status-badge.is-completed {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .weekly-timeline-block.lesson.is-completed,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .weekly-timeline-block.lesson.is-completed {
+  background: #1e293b !important;
+  border-color: #64748b !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .weekly-timeline-block.lesson.is-ongoing,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .weekly-timeline-block.lesson.is-ongoing {
+  background: #142b1c !important;
+  border-color: #58cc02 !important;
+  color: #a3f76c !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .weekly-timeline-block.lesson.is-upcoming,
+html[data-theme="dark"][data-theme="dark"] .learner-schedule-page .weekly-timeline-block.lesson.is-upcoming {
+  background: #2b2210 !important;
+  border-color: #feda75 !important;
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .weekly-timeline-block.cancelled-lesson {
+  background: #2f1519 !important;
+  border-color: #f26457 !important;
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .legend-unselected {
+  background: #1b253b;
+}
+
+html[data-theme="dark"][data-theme="dark"] .legend-available {
+  background: rgba(88, 204, 2, 0.16);
+}
+
+html[data-theme="dark"][data-theme="dark"] .legend-lesson {
+  background: rgba(56, 189, 248, 0.16);
+}
+
+/* Wallets & Income (both Tutor & Learner) */
+html[data-theme="dark"][data-theme="dark"] .income-summary__total {
+  background: #151d2e !important;
+  border-color: #263248 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .wallet-header {
+  background: rgba(242, 100, 87, 0.12);
+  border-color: rgba(242, 100, 87, 0.34);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-status,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-toast {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .escrow-shield-badge {
+  background: rgba(254, 218, 117, 0.14);
+  border-color: rgba(254, 218, 117, 0.36);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .wallet-card-icon-wrap {
+  background: rgba(88, 204, 2, 0.16);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .wallet-card--escrow .wallet-card-icon-wrap {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+}
+
+html[data-theme="dark"][data-theme="dark"] .wallet-card--month .wallet-card-icon-wrap,
+html[data-theme="dark"][data-theme="dark"] .wallet-card:nth-child(3) .wallet-card-icon-wrap {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tx-badge--held {
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+  border: 1px solid rgba(192, 132, 252, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .tx-badge--refunded {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tx-amount--negative,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-tx-amount strong.is-outgoing {
+  color: #f87171;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-tx-amount strong {
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-card-note {
+  background: #1b253b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-balance--settled .tutor-wallet-card-note {
+  background: rgba(88, 204, 2, 0.14);
+  border-color: rgba(126, 227, 59, 0.32);
+  color: #a3f76c;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-balance--escrow .tutor-wallet-card-note {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-chart-summary-badge,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-summary-badge,
+html[data-theme="dark"][data-theme="dark"] .stitch-legend-item {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-summary-badge strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-bar-label,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-chart-bar-label,
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-bar-label {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-bar-col.is-active .stitch-chart-bar-label,
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-bar-col.is-active .stitch-chart-bar-label {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-bar-col.is-zero .stitch-chart-bar-val,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-bar-col.is-zero .stitch-chart-bar-val {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-bar-col.is-tier-high .stitch-chart-bar-val,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-bar-col.is-tier-high .stitch-chart-bar-val {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: rgba(242, 100, 87, 0.45);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-bar-col.is-tier-medium .stitch-chart-bar-val,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-bar-col.is-tier-medium .stitch-chart-bar-val {
+  background: rgba(254, 218, 117, 0.16);
+  border-color: rgba(254, 218, 117, 0.45);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .stitch-chart-bar-col.is-tier-low .stitch-chart-bar-val,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .stitch-chart-bar-col.is-tier-low .stitch-chart-bar-val {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.45);
+  color: #9ef05f;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-ledger strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-balance > small,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-balance--primary > small,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-ledger p,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-wallet-ledger small {
+  color: #cbd5e1;
+}
+
+/* Appeals (/appeals) */
+html[data-theme="dark"][data-theme="dark"] .appeal-page-wrapper {
+  background: #0d131f;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-hero-header h1,
+html[data-theme="dark"][data-theme="dark"] .appeal-page h1,
+html[data-theme="dark"][data-theme="dark"] .appeal-form-header h2,
+html[data-theme="dark"][data-theme="dark"] .appeal-history-header h2,
+html[data-theme="dark"][data-theme="dark"] .appeal-page h2,
+html[data-theme="dark"][data-theme="dark"] .appeal-workspace h2,
+html[data-theme="dark"][data-theme="dark"] .appeal-stat-value,
+html[data-theme="dark"][data-theme="dark"] .appeal-access-form h2 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-hero-desc,
+html[data-theme="dark"][data-theme="dark"] .appeal-page > header > p,
+html[data-theme="dark"][data-theme="dark"] .appeal-form-header p,
+html[data-theme="dark"][data-theme="dark"] .appeal-form p,
+html[data-theme="dark"][data-theme="dark"] .appeal-form label,
+html[data-theme="dark"][data-theme="dark"] .appeal-stat-desc,
+html[data-theme="dark"][data-theme="dark"] .appeal-access-form p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-form fieldset,
+html[data-theme="dark"][data-theme="dark"] .appeal-fieldset,
+html[data-theme="dark"][data-theme="dark"] .appeal-check,
+html[data-theme="dark"][data-theme="dark"] .appeal-history-empty-wrap,
+html[data-theme="dark"][data-theme="dark"] .appeal-mode-tabs,
+html[data-theme="dark"][data-theme="dark"] .appeal-record details {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-check:hover {
+  background: #24314c;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-filter-btn.is-active {
+  background: #151d2e;
+  color: #f8fafc;
+  border-color: #f26457;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-notice {
+  background: rgba(242, 100, 87, 0.14);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-field-hint {
+  background: rgba(254, 218, 117, 0.14);
+  border-color: rgba(254, 218, 117, 0.32);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-file-chip,
+html[data-theme="dark"][data-theme="dark"] .appeal-record-reason-tag {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.36);
+  color: #e9d5ff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-error {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-feedback-banner,
+html[data-theme="dark"][data-theme="dark"] .appeal-admin-response {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .appeal-admin-response p,
+html[data-theme="dark"][data-theme="dark"] .appeal-admin-response strong {
+  color: #a7f3d0;
+}
+
+/* Public, Help, Auth, Chat & Flows (scoped away from Nouva .nl-v4 landing/auth pages) */
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero--home,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero--learner,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero--tutor,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-values,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map-section--learner,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-final--learner,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-final--tutor,
+html[data-theme="dark"][data-theme="dark"] .learner-flow__band {
+  background: #111827;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence .public-section-head--light h2,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence__list span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-community .public-section-head--light h2,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-income .public-section-head--light h2,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map__tooltip strong,
+html[data-theme="dark"][data-theme="dark"] .help-feature-card h3,
+html[data-theme="dark"][data-theme="dark"] .help-faq-group__title h2,
+html[data-theme="dark"][data-theme="dark"] .help-accordion-trigger {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence .public-section-head--light p,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-community .public-section-head--light p,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-community__numbers span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-income .public-section-head--light p,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-finder__hint,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-results-head__tools,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-privacy small,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-card__bottom small,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-request-card__bottom small,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map__area,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map__tooltip small,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map__notice,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-availability p,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-privacy-card p,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-availability > small {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-btn--outline-blue,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-save,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-card__facts span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-availability,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-privacy-card,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map__tooltip,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header__menu,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-nav,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-dialog__close,
+html[data-theme="dark"][data-theme="dark"] .help-hero__badge,
+html[data-theme="dark"][data-theme="dark"] .flow-tabs button:not(.is-active),
+html[data-theme="dark"][data-theme="dark"] .learner-flow__facts span,
+html[data-theme="dark"][data-theme="dark"] .learner-flow__three span,
+html[data-theme="dark"][data-theme="dark"] .flow-row__icon,
+html[data-theme="dark"][data-theme="dark"] .flow-status,
+html[data-theme="dark"][data-theme="dark"] .tutor-flow__panel,
+html[data-theme="dark"][data-theme="dark"] .tutor-flow .flow-summary {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-shortcuts > div:nth-child(1) a .tnm-icon { background: rgba(88, 204, 2, 0.16); color: #86efac; }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-shortcuts > div:nth-child(2) a .tnm-icon { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-shortcuts > div:nth-child(3) a .tnm-icon { background: rgba(254, 218, 117, 0.16); color: #fde68a; }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-shortcuts > div:nth-child(4) a .tnm-icon { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-learner-need.tone-blue { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.45); color: #e0f2fe; }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-learner-need.tone-yellow { background: rgba(254, 218, 117, 0.15); border-color: rgba(254, 218, 117, 0.45); color: #fef3c7; }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-learner-need.tone-cyan { background: rgba(242, 100, 87, 0.16); border-color: rgba(242, 100, 87, 0.45); color: #fecdd3; }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-need-card--red { background: rgba(239, 68, 68, 0.14); border-color: rgba(248, 113, 113, 0.36); }
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-need-card--yellow { background: rgba(254, 218, 117, 0.14); border-color: rgba(254, 218, 117, 0.36); }
+
+html[data-theme="dark"][data-theme="dark"] .auth-page:not(.nl-v4) .auth-main {
+  background: #0d131f;
+}
+
+html[data-theme="dark"][data-theme="dark"] .auth-button--danger,
+html[data-theme="dark"][data-theme="dark"] .auth-message--error {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .auth-provider-state,
+html[data-theme="dark"][data-theme="dark"] .auth-security-badge.is-linked {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .auth-message--info,
+html[data-theme="dark"][data-theme="dark"] .auth-security-panel--highlight {
+  background: rgba(242, 100, 87, 0.14);
+  border-color: rgba(242, 100, 87, 0.36);
+}
+
+html[data-theme="dark"][data-theme="dark"] .auth-security-badge {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-messages-stitch .messages-container,
+html[data-theme="dark"][data-theme="dark"] .learner-messages-stitch .chat-messages-stream,
+html[data-theme="dark"][data-theme="dark"] .chat-quick-actions-bar,
+html[data-theme="dark"][data-theme="dark"] .custom-offer-modal__footer,
+html[data-theme="dark"][data-theme="dark"] .floating-chat-footer,
+html[data-theme="dark"][data-theme="dark"] .btn-modal-cancel,
+html[data-theme="dark"][data-theme="dark"] .btn-decline-offer {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .chat-safety-warning-banner,
+html[data-theme="dark"][data-theme="dark"] .floating-chat-safety-hint,
+html[data-theme="dark"][data-theme="dark"] .learner-messages-stitch .chat-safety-warning-banner {
+  background: rgba(254, 218, 117, 0.14);
+  border-color: rgba(254, 218, 117, 0.36);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .safety-warning-content strong {
+  color: #fef3c7;
+}
+
+html[data-theme="dark"][data-theme="dark"] .custom-offer-escrow-highlight {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+html[data-theme="dark"][data-theme="dark"] .offer-calc-box,
+html[data-theme="dark"][data-theme="dark"] .custom-offer-result-banner.accepted,
+html[data-theme="dark"][data-theme="dark"] .custom-offer-badge.badge-accepted {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .offer-calc-row,
+html[data-theme="dark"][data-theme="dark"] .offer-calc-row.total {
+  color: #a7f3d0;
+}
+
+/* Global CB Icon Badges */
+html[data-theme="dark"][data-theme="dark"] .cb-hero-banner,
+html[data-theme="dark"][data-theme="dark"] .cb-empty-state__icon-wrap,
+html[data-theme="dark"][data-theme="dark"] .cb-icon-badge {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: rgba(242, 100, 87, 0.36);
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .cb-icon-badge--mint {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.38);
+  color: #86efac;
+}
+
+html[data-theme="dark"][data-theme="dark"] .cb-icon-badge--amber {
+  background: rgba(254, 218, 117, 0.15);
+  border-color: rgba(254, 218, 117, 0.38);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .cb-icon-badge--indigo {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .cb-icon-badge--violet {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.38);
+  color: #e9d5ff;
+}
+
+/* Final micro-polish: coral avatars, history statuses, post-class fee input & lesson lists */
+html[data-theme="dark"][data-theme="dark"] .avatar.avatar--coral,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .avatar.avatar--coral,
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .avatar.avatar--coral {
+  background: rgba(242, 100, 87, 0.22);
+  color: #ffb4a8;
+  border-color: rgba(242, 100, 87, 0.42);
+}
+
+html[data-theme="dark"][data-theme="dark"] input[type="checkbox"],
+html[data-theme="dark"][data-theme="dark"] input[type="radio"] {
+  background-color: #1b253b;
+  border-color: #475569;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-fee-control {
+  background: #111827;
+  border: 1px solid #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-post-fee-control input {
+  background: #111827 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__history-status {
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.36);
+  color: #e9d5ff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__history-status.is-cancelled {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__history td a {
+  color: #d8b4fe;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__notice {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__notice strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__notice p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-classes__notice a {
+  color: #ff8a7a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__student > span,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__journal-dot:not(.is-complete) {
+  background: rgba(242, 100, 87, 0.18);
+  color: #ffb4a8;
+  border: 1px solid rgba(242, 100, 87, 0.34);
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__slot,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__record {
+  background: #1b253b;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__slot strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-class-detail__slot span {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__conflicts ul,
+html[data-theme="dark"][data-theme="dark"] .teaching-timetable__conflicts li {
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .session-submit-box {
+  background: #1b253b;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .session-submit-box strong {
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .session-submit-box p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-detail-summary,
+html[data-theme="dark"][data-theme="dark"] .learner-class-detail-counts > div {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-detail-counts > div:last-child {
+  background: rgba(254, 218, 117, 0.14);
+  color: #fde68a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-lesson-list li,
+html[data-theme="dark"][data-theme="dark"] .learner-class-material-list li,
+html[data-theme="dark"][data-theme="dark"] .learner-class-record,
+html[data-theme="dark"][data-theme="dark"] .learner-class-agenda li {
+  border-color: #263248;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-lesson-list li > div span {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-class-lesson-list li > a,
+html[data-theme="dark"][data-theme="dark"] .learner-class-material-list a {
+  background: rgba(242, 100, 87, 0.18);
+  color: #ffb4a8;
+}
+
+/* Public header, sections, finder labels, proof badges & auth trust cards (non-nl-v4 fallback) */
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header,
+html[data-theme="dark"][data-theme="dark"] .public-page--learner:not(.nl-v4) .public-header,
+html[data-theme="dark"][data-theme="dark"] .public-page--tutor:not(.nl-v4) .public-header,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header.is-scrolled {
+  background: rgba(15, 23, 42, 0.94);
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-brand strong,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header__brand strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-brand small,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header__brand small {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-section,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-finder,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-steps {
+  background: #0d131f;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-finder__fields label,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-setup__fields label,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-consult__form label,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-consult__form > label,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-results-head__tools label,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-calculator label {
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero__proof > span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-float,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-community__numbers span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-income__mini,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence__list > span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence__list .tnm-stagger-item,
+html[data-theme="dark"][data-theme="dark"] .auth-page:not(.nl-v4) .auth-trust__item {
+  background: #151d2e;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence__list .tnm-icon,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence__list .tnm-icon__pedestal,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-confidence__list .tnm-icon__visual {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-float b {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-float span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-community__numbers span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero__proof > span {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-map-section li strong,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-learner-how__card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-learner-stories h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-shortcuts strong,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-step-card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-stories h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-value-card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-need-card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-request-card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-tutor-step-card h3,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-dialog h2,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-section-head h2 {
+  color: #f8fafc;
+}
+
+/* Live /browser Audit Remediations */
+/* 1. Tutor Find Students online / inperson dark pills */
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__format-pill.is-online {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-find__format-pill.is-inperson {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(126, 227, 59, 0.42);
+  color: #86efac;
+}
+
+/* 2. Learner Search clear-filters CTA contrast */
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-clear-filters-btn {
+  background: rgba(242, 100, 87, 0.16);
+  border: 1px solid rgba(242, 100, 87, 0.38);
+  color: #ffb4a8;
+  padding: 6px 12px;
+  border-radius: 9999px;
+}
+
+html[data-theme="dark"][data-theme="dark"] .learner-stitch .stitch-clear-filters-btn:hover {
+  background: rgba(242, 100, 87, 0.28);
+  color: #ffffff;
+}
+
+/* 3. Public Tutor Profile (/tutors/quoc-bao) interactive chips */
+html[data-theme="dark"][data-theme="dark"] :is(.profile-choice-chip, .profile-choices button) {
+  background: #1b253b;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] :is(.profile-choice-chip:hover:not(:disabled), .profile-choices button:hover:not(:disabled)) {
+  background: rgba(242, 100, 87, 0.16);
+  border-color: #f26457;
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] :is(.profile-choice-chip.is-selected, .profile-choices button[aria-pressed="true"], .profile-choices button.is-selected) {
+  background: #f26457;
+  border-color: #ff8a7a;
+  color: #ffffff;
+}
+
+/* 4. Tutor Profile (/tutor/profile) textarea, bank CTA, level pills & sidebar logout */
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-input,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-textarea,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-select,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-input:focus,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-textarea:focus,
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-select:focus {
+  background: #111827;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-textarea:focus {
+  border-color: #f26457;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-btn--secondary {
+  background: #1b253b;
+  border: 1px solid #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-stitch .tutor-stitch-btn--secondary:hover {
+  background: #263248;
+  border-color: #f26457;
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-logout {
+  background: #1b253b;
+  border-color: #334155;
+  color: #fca5a5;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-3col-logout:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-level-options {
+  background: #111827 !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-level-options legend {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-level-options p {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-level-options label {
+  background: #1b253b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-level-options label:has(input:checked) {
+  background: rgba(242, 100, 87, 0.2);
+  border-color: #f26457;
+  color: #ffb4a8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .tutor-level-options label span {
+  color: inherit;
+}
+
+/* 5. ThemeSettingsCard & Bento sidebar/topbar deterministic contrast in both Light and Dark modes */
+html:not([data-theme="dark"]) .theme-settings-option {
+  background: #faf8f6;
+  border-color: #e8e4dc;
+  color: #18213b;
+}
+
+html:not([data-theme="dark"]) .theme-settings-option.is-selected {
+  background: #fff0ed;
+  border-color: #d83d2e;
+}
+
+html:not([data-theme="dark"]) .theme-settings-option__top {
+  color: #18213b;
+}
+
+html:not([data-theme="dark"]) .theme-settings-option.is-selected .theme-settings-option__top {
+  color: #d83d2e;
+}
+
+html:not([data-theme="dark"]) .theme-settings-option small {
+  color: #4b5874;
+}
+
+html[data-theme="dark"][data-theme="dark"] .theme-settings-option {
+  background: #111827;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .theme-settings-option.is-selected {
+  background: rgba(242, 100, 87, 0.18);
+  border-color: #f26457;
+}
+
+html[data-theme="dark"][data-theme="dark"] .theme-settings-option__top {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .theme-settings-option.is-selected .theme-settings-option__top {
+  color: #ff8a7a;
+}
+
+html[data-theme="dark"][data-theme="dark"] .theme-settings-option small {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .bento-nav-link:not(.is-active) {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .bento-topbar .theme-header-toggle,
+html[data-theme="dark"][data-theme="dark"] .bento-topbar .bento-logout-btn {
+  background: #1b253b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* 6. Appeals checkbox non-stretch guard & Slider drag text-selection prevention */
+.appeal-check {
+  display: flex;
+  align-items: flex-start;
+}
+
+.appeal-check input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  flex: 0 0 18px !important;
+  padding: 0 !important;
+}
+
+.appeal-check span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.session-scrubber-slider-wrap,
+.tutor-lesson-slider-wrap {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 7. Public Header sticky scroll dark lock (scoped away from Nouva .nl-v4), subtext readability, image frame, confidence icons */
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-header.is-scrolled,
+html[data-theme="dark"][data-theme="dark"] .public-page--learner:not(.nl-v4) .public-header,
+html[data-theme="dark"][data-theme="dark"] .public-page--learner:not(.nl-v4) .public-header.is-scrolled,
+html[data-theme="dark"][data-theme="dark"] .public-page--tutor:not(.nl-v4) .public-header,
+html[data-theme="dark"][data-theme="dark"] .public-page--tutor:not(.nl-v4) .public-header.is-scrolled {
+  background: rgba(15, 23, 42, 0.96) !important;
+  border-color: #263248 !important;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-float small,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero__proof > span,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-footer p,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-footer__grid a:not(.public-brand),
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-footer__bottom {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-community__image img,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero__photo-main,
+html[data-theme="dark"][data-theme="dark"] .public-page:not(.nl-v4) .public-hero__photo-side {
+  border-color: #263248;
+  background: #151d2e;
+}
+
+.public-confidence__list .tnm-icon,
+.public-confidence__list .tnm-icon span {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.public-learner-offer__seal {
+  overflow: visible;
+}
+
+.public-results-head__tools label {
+  white-space: nowrap;
+}
+
+/* 8. Admin Workspace Dark Mode Compatibility (preserves isolated Admin shell semantics) */
+html[data-theme="dark"][data-theme="dark"] .admin-workspace {
+  background: #0d131f;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-sidebar {
+  background: #111827;
+  border-color: #263248;
+  border-top-color: #f26457;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-sidebar__brand,
+html[data-theme="dark"][data-theme="dark"] .admin-sidebar__footer {
+  border-color: #263248;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-brand__mark {
+  background: #1b253b;
+  border-color: #f26457;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-brand__text strong,
+html[data-theme="dark"][data-theme="dark"] .admin-sidebar__account-meta strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-sidebar__logout {
+  background: #1b253b;
+  border-color: #334155;
+  color: #fca5a5;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-sidebar__logout:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-topbar {
+  background: rgba(17, 24, 39, 0.92);
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-mode-pill,
+html[data-theme="dark"][data-theme="dark"] .admin-page-head__date {
+  background: #151d2e;
+  border-color: #263248;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-page-head__avatar-badge,
+html[data-theme="dark"][data-theme="dark"] .admin-header-icon-box,
+html[data-theme="dark"][data-theme="dark"] .admin-stat-icon {
+  background: #1b253b;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-section,
+html[data-theme="dark"][data-theme="dark"] .admin-card,
+html[data-theme="dark"][data-theme="dark"] .admin-controls-card,
+html[data-theme="dark"][data-theme="dark"] .admin-finance-tabs-sticky,
+html[data-theme="dark"][data-theme="dark"] .admin-table-section,
+html[data-theme="dark"][data-theme="dark"] .admin-table-container,
+html[data-theme="dark"][data-theme="dark"] .admin-summary .stat-item,
+html[data-theme="dark"][data-theme="dark"] .finance-disputes-panel,
+html[data-theme="dark"][data-theme="dark"] .identity-review__image,
+html[data-theme="dark"][data-theme="dark"] .identity-review__checks,
+html[data-theme="dark"][data-theme="dark"] .identity-review__decision,
+html[data-theme="dark"][data-theme="dark"] .admin-blind-preview-card,
+html[data-theme="dark"][data-theme="dark"] .admin-blind-decision-card {
+  background: #151d2e;
+  border-color: #263248;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-summary .stat-item:hover {
+  background: #1b253b;
+  border-color: rgba(242, 100, 87, 0.45);
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-info-callout {
+  background: #172338;
+  border-color: #2a3e5c;
+  color: #dbeafe;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-info-callout strong {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-info-callout p {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-tab,
+html[data-theme="dark"][data-theme="dark"] .admin-tab-btn,
+html[data-theme="dark"][data-theme="dark"] .admin-filter-bar__search,
+html[data-theme="dark"][data-theme="dark"] .admin-select,
+html[data-theme="dark"][data-theme="dark"] .admin-input,
+html[data-theme="dark"][data-theme="dark"] .admin-textarea,
+html[data-theme="dark"][data-theme="dark"] .admin-action-tab,
+html[data-theme="dark"][data-theme="dark"] .admin-category-tag {
+  background: #1b253b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-tab:hover,
+html[data-theme="dark"][data-theme="dark"] .admin-tab-btn:hover,
+html[data-theme="dark"][data-theme="dark"] .admin-action-tab:hover {
+  background: #24314c;
+  border-color: #f26457;
+  color: #ffffff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-tab.is-active,
+html[data-theme="dark"][data-theme="dark"] .admin-tab-btn.is-active {
+  background: #c93628;
+  border-color: #c93628;
+  color: #ffffff;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-table th {
+  background: #1b253b;
+  color: #cbd5e1;
+  border-color: #263248;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-table td {
+  color: #f8fafc;
+  border-color: #263248;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-table tbody tr:hover {
+  background: #1b253b;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-row-actions button:not(.button) {
+  background: #1b253b;
+  border-color: #334155;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-row-actions--text .admin-row-actions__done {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-slideover__panel {
+  background: #151d2e;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-slideover__header,
+html[data-theme="dark"][data-theme="dark"] .admin-slideover__footer {
+  background: #111827;
+  border-color: #263248;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-detail-group,
+html[data-theme="dark"][data-theme="dark"] .admin-party-card,
+html[data-theme="dark"][data-theme="dark"] .admin-doc-item,
+html[data-theme="dark"][data-theme="dark"] .admin-issue-desc-box,
+html[data-theme="dark"][data-theme="dark"] .admin-review-quote,
+html[data-theme="dark"][data-theme="dark"] .finance-dispute-card,
+html[data-theme="dark"][data-theme="dark"] .admin-history-record,
+html[data-theme="dark"][data-theme="dark"] .admin-history-stat,
+html[data-theme="dark"][data-theme="dark"] .admin-blind-viewer,
+html[data-theme="dark"][data-theme="dark"] .admin-blind-specs > div,
+html[data-theme="dark"][data-theme="dark"] .admin-blind-choice {
+  background: #1b253b;
+  border-color: #263248;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-logs-target {
+  background: #24314c;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-header__logout:hover {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+/* ADM-09: AdminApiWorkspace & empty state dark overrides */
+html[data-theme="dark"][data-theme="dark"] .admin-empty-text {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-api-muted {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-api-detail-card,
+html[data-theme="dark"][data-theme="dark"] .admin-api-history-item {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-api-detail-label {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"][data-theme="dark"] .admin-api-detail-value {
+  color: #f8fafc;
+}
+
+/* LRN-06, TUT-03, FE-03: Accessible link & CTA contrast in Dark Mode */
+:root[data-theme="dark"] .learner-class-agenda a,
+:root[data-theme="dark"] .learner-class-text-link {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .learner-class-agenda a:hover,
+:root[data-theme="dark"] .learner-class-agenda a:focus-visible,
+:root[data-theme="dark"] .learner-class-text-link:hover,
+:root[data-theme="dark"] .learner-class-text-link:focus-visible {
+  color: #ffb3a8;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__section-heading > a,
+:root[data-theme="dark"] .tutor-class-detail__link {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__section-heading > a:hover,
+:root[data-theme="dark"] .tutor-stitch .tutor-classes__section-heading > a:focus-visible,
+:root[data-theme="dark"] .tutor-class-detail__link:hover,
+:root[data-theme="dark"] .tutor-class-detail__link:focus-visible {
+  color: #ffb3a8;
+}
+
+:root[data-theme="dark"] .btn-online-room {
+  background: #0369a1;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .btn-online-room:hover {
+  background: #075985;
+}
+
+:root[data-theme="dark"] .btn-online-room:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}

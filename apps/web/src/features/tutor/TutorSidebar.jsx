@@ -1,12 +1,13 @@
 import {
+  BookOpen,
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
   UserRound,
   Users,
   Wallet,
-  Star,
-  MessageSquare,
+  Trophy,
+  Gift,
   Settings,
   Scale,
   Plus,
@@ -14,24 +15,25 @@ import {
   X,
   LogOut,
 } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import SidebarItem from '../../components/SidebarItem.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { isApiMode } from '../../api/mode.js';
 
 const navigation = [
-  { label: 'Tổng quan', icon: LayoutDashboard, to: '/tutor/dashboard' },
-  { label: 'Đăng tin tìm lớp', icon: Plus, to: '/tutor/post-class' },
+  { label: 'Bàn làm việc', icon: LayoutDashboard, to: '/tutor/dashboard' },
+  { label: 'Đăng tin mở lớp', icon: Plus, to: '/tutor/post-class' },
+  { label: 'Tìm lớp mới', icon: Users, to: '/tutor/find-students' },
   { label: 'Yêu cầu học', icon: ClipboardList, to: '/tutor/requests' },
-  { label: 'Lớp dạy', icon: ClipboardList, to: '/tutor/classes' },
-  { label: 'Lịch dạy học', icon: CalendarDays, to: '/tutor/timetable' },
-  { label: 'Tìm học viên mới', icon: Users, to: '/tutor/find-students' },
-  { label: 'Ví & Thu nhập', icon: Wallet, to: '/tutor/wallet' },
-  { label: 'Hồ sơ gia sư', icon: UserRound, to: '/tutor/profile' },
-  { label: 'Tin nhắn', icon: MessageSquare, to: '/messages' },
+  { label: 'Lớp dạy', icon: BookOpen, to: '/tutor/classes' },
+  { label: 'Thời khóa biểu', icon: CalendarDays, to: '/tutor/timetable' },
+  { label: 'Ví thu nhập', icon: Wallet, to: '/tutor/wallet' },
+  { label: 'Xét thưởng', icon: Trophy, to: '/tutor/rewards' },
+  { label: 'Quỹ từ thiện', icon: Gift, to: '/tutor/charity' },
+  { label: 'Hồ sơ & Xác minh', icon: UserRound, to: '/tutor/profile' },
   { label: 'Kháng cáo', icon: Scale, to: '/appeals' },
-  { label: 'Trung tâm Trợ giúp', icon: HelpCircle, to: '/help' },
+  { label: 'Trợ giúp', icon: HelpCircle, to: '/help' },
 ];
 
 export default function TutorSidebar({ open, onClose, pendingCount }) {
@@ -63,10 +65,9 @@ export default function TutorSidebar({ open, onClose, pendingCount }) {
             badge={item.label === 'Yêu cầu học' ? pendingCount : undefined}
           />
         ))}
-        <Link to="/tutor/income" className="sr-only" onClick={onClose}>Thu nhập</Link>
         {isApiMode() && <SidebarItem label="Bảo mật tài khoản" icon={Settings} to="/account/security" onClose={onClose} />}
       </nav>
-      <button type="button" className="tutor-sidebar__logout" onClick={async () => { const result = await logout(); if (!result || result.ok || result.status === 401) { onClose?.(); navigate('/login', { replace: true }); } }}><LogOut size={18} />Đăng xuất</button>
+      <button type="button" className="tutor-sidebar__logout" onClick={async () => { const result = await logout(); if (!isApiMode() || !result || result.ok || result.status === 401) { onClose?.(); navigate('/login', { replace: true }); } }}><LogOut size={18} />Đăng xuất</button>
     </aside>
   );
 }

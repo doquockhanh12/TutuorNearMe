@@ -1,9 +1,312 @@
 import { reconcileSubjectCatalog, hasUploadedStudentCard } from './configuration.js';
+import {
+  canonicalDemoData,
+  canonicalFourWeekCourses,
+  canonicalTutorOfferings,
+  generateFourWeekCourseLessons,
+  computeFirstCourseSessionDate,
+  resolveFourWeekCourseStatus,
+} from '../../data/canonicalDemoData.js';
 import { demoReferenceData as fixture } from '../../data/demoReferenceData.js';
 import { linkedEscrow, settleEscrow, accountForTutor, profileForTutor, threadHasUser, openDomainConversation, acceptDomainOffer, selectTutorTier } from './commerce.js';
+import {
+  syncFourWeekCoursesWithLessons,
+  confirmSessionCompletion,
+  confirmCourseCompletion,
+  reportSessionAbsence,
+  acknowledgeSessionAbsence,
+  selectSessionReviews,
+} from './learning.js';
+import {
+  createDefaultTutorRewardPools,
+  createDefaultCharityFundPool,
+  reconcileRewardPoolV2,
+  claimTutorRewardCycleState,
+} from '../tutor/tutorRewardsModel.js';
 import { acceptanceResult, CANONICAL_TUTOR_ID, localDateKey, migrateWorkspaceV2, normalizeRanges, normalizeSessionMinutes, subtractLessons, subtractRange, weekDates, weeklyScheduleRanges, selectPublicTutorSchedule, isValidProposal, isFutureSession } from '../../data/tutorSchedule.js';
 
+export {
+  confirmSessionCompletion,
+  confirmCourseCompletion,
+  reportSessionAbsence,
+  acknowledgeSessionAbsence,
+  selectSessionReviews,
+};
+
 export const DOMAIN_STORAGE_KEY = 'tnm.demo.domain.v1';
+export const CURRENT_CLASS_FLOW_SEED_VERSION = 6;
+const WEEKDAY_LABELS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+function addDaysToDateKey(dateKey, offsetDays = 0) {
+  if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(dateKey)) return dateKey;
+  const [y, m, d] = dateKey.slice(0, 10).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getMondayKeyForDateKey(dateKey) {
+  if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(dateKey)) return null;
+  const [y, m, d] = dateKey.slice(0, 10).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const monOffset = (dt.getUTCDay() + 6) % 7;
+  return addDaysToDateKey(dateKey, -monOffset);
+}
+
+function getVietnamDateKey(now = new Date()) {
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const vn = new Date(effectiveNow.getTime() + 7 * 3600 * 1000);
+  return `${vn.getUTCFullYear()}-${String(vn.getUTCMonth() + 1).padStart(2, '0')}-${String(vn.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getToanLuyendeWeekAnchor(now = new Date()) {
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const todayKey = getVietnamDateKey(effectiveNow);
+  const monday0Key = getMondayKeyForDateKey(todayKey) || todayKey;
+  const monday0EndMs = Date.parse(`${monday0Key}T15:45:00+07:00`);
+  if (Number.isFinite(monday0EndMs) && effectiveNow.getTime() <= monday0EndMs) {
+    return monday0Key;
+  }
+  return addDaysToDateKey(monday0Key, 7);
+}
+
+const EFFECTIVE_STATUS_KEEP = new Set([
+  'completed',
+  'cancelled',
+  'absent',
+  'no_show',
+  'disputed',
+  'refunded',
+  'confirmed',
+]);
+const EFFECTIVE_STATUS_TIMED = new Set([
+  'ongoing',
+  'in_progress',
+  'started',
+  'upcoming',
+  'scheduled',
+]);
+
+function getVietnamDateAndMinutes(now = new Date()) {
+  const effectiveNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  const vn = new Date(effectiveNow.getTime() + 7 * 3600 * 1000);
+  const vnDate = `${vn.getUTCFullYear()}-${String(vn.getUTCMonth() + 1).padStart(2, '0')}-${String(vn.getUTCDate()).padStart(2, '0')}`;
+  const vnMin = vn.getUTCHours() * 60 + vn.getUTCMinutes();
+  return { vnDate, vnMin, effectiveNow };
+}
+
+export function resolveEffectiveLessonStatus(lesson, now = new Date()) {
+  if (!lesson || typeof lesson !== 'object') return lesson?.status || 'upcoming';
+  const rawStatus = lesson.status;
+  if (EFFECTIVE_STATUS_KEEP.has(rawStatus) || !EFFECTIVE_STATUS_TIMED.has(rawStatus)) {
+    return rawStatus;
+  }
+  const lessonDate = typeof lesson.date === 'string' ? lesson.date.slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lessonDate)) {
+    return rawStatus;
+  }
+  const { vnDate, vnMin } = getVietnamDateAndMinutes(now);
+  const hasStart = Number.isFinite(Number(lesson.start));
+  const start = hasStart ? Number(lesson.start) : 0;
+  const end = Number.isFinite(Number(lesson.end))
+    ? Number(lesson.end)
+    : hasStart
+      ? start + 90
+      : 1440;
+
+  if (lessonDate < vnDate || (lessonDate === vnDate && end <= vnMin)) {
+    return 'confirmed';
+  }
+  if (
+    (rawStatus === 'upcoming' || rawStatus === 'scheduled') &&
+    lessonDate === vnDate &&
+    start <= vnMin &&
+    vnMin < end
+  ) {
+    return 'ongoing';
+  }
+  if (
+    (rawStatus === 'ongoing' || rawStatus === 'in_progress' || rawStatus === 'started') &&
+    (lessonDate > vnDate || (lessonDate === vnDate && vnMin < start))
+  ) {
+    return 'upcoming';
+  }
+  return rawStatus;
+}
+
+export function reconcileDemoLessonStatuses(lessons = [], now = new Date()) {
+  if (!Array.isArray(lessons) || !lessons.length) return lessons;
+  const { effectiveNow } = getVietnamDateAndMinutes(now);
+  const nowMs = effectiveNow.getTime();
+  const terminalStatuses = new Set([
+    'completed',
+    'cancelled',
+    'absent',
+    'no_show',
+    'disputed',
+    'refunded',
+  ]);
+
+  const toanSeedLessons = lessons
+    .filter(
+      (lesson) =>
+        lesson &&
+        (String(lesson.id || '').startsWith('seed-') ||
+          lesson.courseId === 'course-toan-luyende' ||
+          lesson.classPostId === 'post-108'),
+    )
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.start || 0) - (b.start || 0));
+
+  const toanOverrideById = new Map();
+  for (let idx = 0; idx < toanSeedLessons.length; idx += 1) {
+    const lesson = toanSeedLessons[idx];
+    if (terminalStatuses.has(lesson.status)) continue;
+    if (!lesson.date || !Number.isFinite(lesson.start) || !Number.isFinite(lesson.end)) continue;
+    const startHh = String(Math.floor(lesson.start / 60)).padStart(2, '0');
+    const startMm = String(lesson.start % 60).padStart(2, '0');
+    const endHh = String(Math.floor(lesson.end / 60)).padStart(2, '0');
+    const endMm = String(lesson.end % 60).padStart(2, '0');
+    const startMs = Date.parse(`${lesson.date}T${startHh}:${startMm}:00+07:00`);
+    const endMs = Date.parse(`${lesson.date}T${endHh}:${endMm}:00+07:00`);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) continue;
+
+    if (nowMs >= startMs && nowMs < endMs) {
+      toanOverrideById.set(lesson.id, 'ongoing');
+    } else if (nowMs < startMs && idx < 2) {
+      toanOverrideById.set(lesson.id, 'confirmed');
+    }
+  }
+
+  let changed = false;
+  const updated = lessons.map((lesson) => {
+    if (!lesson || typeof lesson !== 'object') return lesson;
+    const nextStatus = toanOverrideById.get(lesson.id) || resolveEffectiveLessonStatus(lesson, effectiveNow);
+    if (!nextStatus || nextStatus === lesson.status) return lesson;
+    changed = true;
+    return { ...lesson, status: nextStatus };
+  });
+  return changed ? updated : lessons;
+}
+
+function syncFourWeekCoursesFull(courses = [], lessons = []) {
+  const synced = syncFourWeekCoursesWithLessons(courses, lessons);
+  const seedLessons = (lessons || [])
+    .filter((l) => l.courseId === 'course-toan-luyende' && l.status !== 'cancelled')
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.start || 0) - (b.start || 0));
+  if (!seedLessons.length) return synced;
+  return synced.map((course) => {
+    if (course.id !== 'course-toan-luyende') return course;
+    const first = seedLessons[0];
+    const last = seedLessons[seedLessons.length - 1];
+    return {
+      ...course,
+      firstSessionDate: first.date || course.firstSessionDate,
+      firstSessionDayLabel: first.dayLabel || course.firstSessionDayLabel,
+      lastSessionDate: last.date || course.lastSessionDate,
+      lastSessionDayLabel: last.dayLabel || course.lastSessionDayLabel,
+      lessons: seedLessons.map((l) => ({ ...l })),
+    };
+  });
+}
+
+function formatMinuteSlot(start, end) {
+  const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return `${fmt(start)}–${fmt(end)}`;
+}
+
+function deriveInitialsLocal(name = '') {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'HV';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[parts.length - 2][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function normalizeSlotEntry(slot = {}) {
+  const dayOfWeek = Number.isInteger(slot.dayOfWeek)
+    ? ((slot.dayOfWeek % 7) + 7) % 7
+    : Number.isInteger(slot.weekday)
+      ? (slot.weekday === 7 ? 0 : ((slot.weekday % 7) + 7) % 7)
+      : 1;
+  let start = Number(slot.start);
+  let end = Number(slot.end);
+  if (!Number.isFinite(start) && typeof slot.startsAt === 'string' && /^\d{2}:\d{2}/.test(slot.startsAt)) {
+    const [hh, mm] = slot.startsAt.split(':').map(Number);
+    start = hh * 60 + mm;
+  }
+  if (!Number.isFinite(start)) start = 1080;
+  if (!Number.isFinite(end)) {
+    const duration = Number(slot.duration || slot.sessionMinutes || 45);
+    end = Math.min(1440, start + (Number.isFinite(duration) && duration > 0 ? duration : 45));
+  }
+  return {
+    dayOfWeek,
+    dayLabel: slot.dayLabel || WEEKDAY_LABELS[dayOfWeek],
+    start,
+    end,
+    timeRange: slot.timeRange || formatMinuteSlot(start, end),
+  };
+}
+
+function deriveWeeklySlots(entity = {}, fallbackProposals = []) {
+  if (Array.isArray(entity?.weeklySlots) && entity.weeklySlots.length) {
+    return entity.weeklySlots.map(normalizeSlotEntry);
+  }
+  if (Array.isArray(entity?.weeklySchedule?.slots) && entity.weeklySchedule.slots.length) {
+    const duration = Number(entity.sessionDuration || entity.sessionMinutes || 45);
+    return entity.weeklySchedule.slots.map((slot) => normalizeSlotEntry({ ...slot, duration }));
+  }
+  const sourceProposals = (Array.isArray(entity?.proposals) && entity.proposals.length ? entity.proposals : fallbackProposals) || [];
+  if (sourceProposals.length) {
+    const seen = new Set();
+    const derived = [];
+    for (const proposal of sourceProposals) {
+      if (!proposal?.date || !Number.isFinite(proposal.start) || !Number.isFinite(proposal.end)) continue;
+      const dayOfWeek = new Date(`${proposal.date}T12:00:00`).getDay();
+      const key = `${dayOfWeek}:${proposal.start}:${proposal.end}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      derived.push(normalizeSlotEntry({ dayOfWeek, start: proposal.start, end: proposal.end }));
+    }
+    return derived.sort((a, b) => (a.dayOfWeek === 0 ? 7 : a.dayOfWeek) - (b.dayOfWeek === 0 ? 7 : b.dayOfWeek) || a.start - b.start);
+  }
+  if (Array.isArray(entity?.proposalTemplate?.days) && entity.proposalTemplate.days.length) {
+    return entity.proposalTemplate.days.map((idx) =>
+      normalizeSlotEntry({
+        dayOfWeek: idx === 6 ? 0 : idx + 1,
+        start: entity.proposalTemplate.start,
+        end: entity.proposalTemplate.end,
+      })
+    );
+  }
+  return [];
+}
+
+function buildFourWeekBinding(entity = {}, { connectedAt = null, completedCount = 0, fallbackProposals = [] } = {}) {
+  const weeklySlots = deriveWeeklySlots(entity, fallbackProposals);
+  const sessionsPerWeek = weeklySlots.length || Number(entity?.sessionsPerWeek) || 0;
+  const totalSessions = 4 * sessionsPerWeek;
+  const firstSession = connectedAt && weeklySlots.length ? computeFirstCourseSessionDate(connectedAt, weeklySlots) : null;
+  const lastPreview = connectedAt && weeklySlots.length
+    ? generateFourWeekCourseLessons({ connectedAt, weeklySlots }).at(-1)
+    : null;
+  const completed = Number.isFinite(entity?.completedSessions) ? entity.completedSessions : completedCount;
+  return {
+    durationWeeks: 4,
+    weeklySlots,
+    sessionsPerWeek,
+    totalSessions,
+    ...(connectedAt
+      ? {
+          connectedAt,
+          connectedDayLabel: firstSession?.connectedDayLabel || WEEKDAY_LABELS[new Date(`${connectedAt}T12:00:00`).getDay()],
+          firstSessionDate: firstSession?.date || null,
+          firstSessionDayLabel: firstSession?.dayLabel || null,
+          lastSessionDate: lastPreview?.date || null,
+          completedSessions: completed,
+          courseStatus: resolveFourWeekCourseStatus(completed, totalSessions),
+        }
+      : {}),
+  };
+}
 const APPROVED_TIMETABLE_CLEANUP = '2026-10-04-thursday-math-friday-availability';
 // One-time, explicitly approved correction of this dated demo, not a lifecycle rule.
 function applyApprovedDemoCleanup(state) {
@@ -41,418 +344,108 @@ export function addLearnerRequest(state, user, values, now = new Date()) {
   let number = state.nextRequestNumber;
   while (state.requests.some((r) => r.id === 'request-' + number)) number++;
   const id = 'request-' + number;
-  const request = normalizeRequest({ ...structuredClone(values), id, learnerId: user.id, learner: user.fullName,
+  const fourWeek = buildFourWeekBinding(values, { fallbackProposals: proposals });
+  const request = normalizeRequest({ ...structuredClone(values), ...fourWeek, id, learnerId: user.id, learner: user.fullName,
     status: 'pending', received: 'Vừa gửi', area: values.areas?.join(', ') || values.format,
     sessionFee: tutor.price });
   return { id, state: { ...state, nextRequestNumber: number + 1, requests: [...state.requests, request] } };
 }
-export const defaultSubjects = [
-  { id: 'sub-toan', name: 'Toán', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-van', name: 'Ngữ văn', category: 'Khoa học xã hội', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-anh', name: 'Tiếng Anh', category: 'Ngoại ngữ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-ly', name: 'Vật lý', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-hoa', name: 'Hóa học', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-sinh', name: 'Sinh học', category: 'Khoa học tự nhiên', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-su', name: 'Lịch sử', category: 'Khoa học xã hội', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-dia', name: 'Địa lý', category: 'Khoa học xã hội', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-tin', name: 'Tin học', category: 'Công nghệ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-ielts', name: 'IELTS', category: 'Chứng chỉ ngoại ngữ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-toeic', name: 'TOEIC', category: 'Chứng chỉ ngoại ngữ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'sub-py', name: 'Lập trình Python', category: 'Công nghệ', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-];
+export const defaultSubjects = canonicalDemoData.subjects;
 
-export const defaultLocations = [
-  { id: 'loc-q1', name: 'Quận 1', city: 'TP. Hồ Chí Minh', district: 'Quận 1', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q3', name: 'Quận 3', city: 'TP. Hồ Chí Minh', district: 'Quận 3', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q5', name: 'Quận 5', city: 'TP. Hồ Chí Minh', district: 'Quận 5', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q7', name: 'Quận 7', city: 'TP. Hồ Chí Minh', district: 'Quận 7', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-q10', name: 'Quận 10', city: 'TP. Hồ Chí Minh', district: 'Quận 10', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-binhthanh', name: 'Bình Thạnh', city: 'TP. Hồ Chí Minh', district: 'Bình Thạnh', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-phunhuan', name: 'Phú Nhuận', city: 'TP. Hồ Chí Minh', district: 'Phú Nhuận', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-thuduc', name: 'Thủ Đức', city: 'TP. Hồ Chí Minh', district: 'TP. Thủ Đức', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-caugiay', name: 'Cầu Giấy', city: 'Hà Nội', district: 'Cầu Giấy', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-  { id: 'loc-dongda', name: 'Đống Đa', city: 'Hà Nội', district: 'Đống Đa', isActive: true, createdAt: '2026-09-01T00:00:00Z' },
-];
+export const defaultLocations = canonicalDemoData.locations;
 
 export const defaultSystemSettings = {
-  platformFeePercent: 10,
-  autoSuspendThreshold: 3,
+  platformFeePercent: canonicalDemoData.systemSettings.platformFeePercent,
+  platformFeeBps: Math.round(canonicalDemoData.systemSettings.platformFeePercent * 100),
+  autoSuspendThreshold: canonicalDemoData.systemSettings.autoSuspendThreshold,
 };
 
-export const defaultAuditLogs = [
-  {
-    id: 'log-001',
-    actorId: 'demo-admin',
-    actorName: 'Quản trị viên',
-    role: 'admin',
-    action: 'APPROVE_TUTOR',
-    targetType: 'tutor_profile',
-    targetId: 'mai-anh',
-    details: 'Phê duyệt hồ sơ gia sư và cấp tích xanh chứng nhận thẻ sinh viên',
-    createdAt: '2026-10-01T09:30:00+07:00'
-  },
-  {
-    id: 'log-002',
-    actorId: 'demo-admin',
-    actorName: 'Quản trị viên',
-    role: 'admin',
-    action: 'RESOLVE_DISPUTE',
-    targetType: 'issue',
-    targetId: 'ISSUE-101',
-    details: 'Hòa giải tranh chấp dời lịch học do gia sư bị sốt cấp tính',
-    createdAt: '2026-10-02T14:15:00+07:00'
-  },
-  {
-    id: 'log-003',
-    actorId: 'demo-admin',
-    actorName: 'Quản trị viên',
-    role: 'admin',
-    action: 'UPDATE_SETTINGS',
-    targetType: 'system_settings',
-    targetId: 'fee_configuration',
-    details: 'Cập nhật phí nền tảng tiêu chuẩn 10%',
-    createdAt: '2026-10-03T10:00:00+07:00'
-  }
-];
+export const defaultAuditLogs = canonicalDemoData.auditLogs;
 
-export const defaultNotifications = [
-  {
-    id: 'notif-001',
-    recipientId: 'demo-learner',
-    type: 'bid_received',
-    title: 'Có gia sư ứng tuyển lớp mới!',
-    message: 'Gia sư Trần Gia Bảo vừa gửi hồ sơ ứng tuyển lớp Toán 8 của bạn với học phí 220.000 đ/buổi.',
-    link: '/learner/my-classes',
-    isRead: false,
-    createdAt: '2026-10-04T16:20:00+07:00'
-  },
-  {
-    id: 'notif-002',
-    recipientId: 'demo-tutor',
-    type: 'new_class',
-    title: 'Lớp học mới gần bạn!',
-    message: 'Có phụ huynh vừa đăng tin tìm gia sư Tiếng Anh lớp 9 tại Quận Bình Thạnh.',
-    link: '/tutor/find-students',
-    isRead: false,
-    createdAt: '2026-10-04T17:00:00+07:00'
-  },
-  {
-    id: 'notif-003',
-    recipientId: 'demo-admin',
-    type: 'verification_request',
-    title: 'Hồ sơ sinh viên chờ duyệt',
-    message: 'Gia sư Lê Thảo Vy vừa cập nhật thẻ sinh viên ĐH Bách Khoa cần đối soát cấp Tích xanh.',
-    link: '/admin/tutors',
-    isRead: false,
-    createdAt: '2026-10-05T08:00:00+07:00'
-  }
-];
+export const defaultNotifications = canonicalDemoData.notifications;
 
-export const defaultWallets = {
-  'demo-learner': {
-    accountId: 'demo-learner',
-    availableBalance: 2500000,
-    escrowBalance: 440000,
-    ledger: [
-      {
-        id: 'tx-l-001',
-        type: 'deposit_vietqr',
-        amount: 3000000,
-        description: 'Nạp tiền vào Ví học viên qua VietQR Napas 247',
-        status: 'completed',
-        createdAt: '2026-10-01T10:00:00+07:00'
-      },
-      {
-        id: 'tx-l-002',
-        type: 'escrow_hold',
-        amount: -440000,
-        description: 'Tạm giữ ký quỹ Escrow bảo vệ 2 buổi Toán lớp 8',
-        refId: 'escrow-001',
-        status: 'held',
-        createdAt: '2026-10-02T11:00:00+07:00'
-      }
-    ]
-  },
-  'demo-tutor': {
-    accountId: 'demo-tutor',
-    availableBalance: 1250000,
-    escrowBalance: 0,
-    bankAccount: {
-      bankName: 'Vietcombank',
-      accountNumber: '1012345678',
-      accountHolder: 'TRAN GIA BAO'
-    },
-    ledger: [
-      {
-        id: 'tx-t-001',
-        type: 'lesson_disbursed',
-        amount: 396000,
-        description: 'Thù lao buổi dạy Toán 8 hoàn tất (440.000đ trừ 10% phí sàn)',
-        refId: 'lesson-can-1',
-        status: 'completed',
-        createdAt: '2026-09-30T20:00:00+07:00'
-      },
-      {
-        id: 'tx-t-002',
-        type: 'cancellation_compensation',
-        amount: 110000,
-        description: 'Đền bù học viên hủy lịch sát giờ (50% học phí 220.000đ)',
-        status: 'completed',
-        createdAt: '2026-10-03T18:00:00+07:00'
-      }
-    ]
-  }
-};
+export const defaultWallets = canonicalDemoData.wallets;
 
-export const defaultEscrowTransactions = [
-  {
-    id: 'escrow-001',
-    classPostId: 'post-101',
-    proposalId: 'prop-201',
-    learnerId: 'demo-learner',
-    tutorId: 'demo-tutor',
-    subject: 'Toán lớp 8',
-    amount: 440000,
-    sessionCount: 2,
-    feePerSession: 220000,
-    platformFeePercent: 10,
-    status: 'held',
-    heldAt: '2026-10-02T11:00:00+07:00',
-    disbursedAt: null,
-    refundedAt: null,
-  }
-];
+export const defaultEscrowTransactions = canonicalDemoData.escrowTransactions;
 
-export const defaultClassPosts = [
-  {
-    id: 'post-101',
-    learnerId: 'demo-learner',
-    learnerName: 'Nguyễn Minh Anh',
-    subject: 'Toán',
-    grade: 'Lớp 8',
-    format: 'offline',
-    location: 'Bình Thạnh, TP. Hồ Chí Minh',
-    address: '123 Điện Biên Phủ, P.15, Bình Thạnh',
-    scheduleDesc: 'Thứ 3 và Thứ 5 (18:30 - 20:00)',
-    budgetMode: 'fixed',
-    budgetAmount: 220000,
-    minBudget: 200000,
-    maxBudget: 250000,
-    trialLessonRequested: true,
-    learningGoal: 'Lấy lại căn bản hình học không gian và ôn thi giữa kỳ',
-    status: 'open',
-    moderationStatus: 'approved',
-    createdAt: '2026-10-03T09:00:00+07:00',
-    proposalCount: 2,
-  },
-  {
-    id: 'post-102',
-    learnerId: 'demo-learner-2',
-    learnerName: 'Trần Thu Hà',
-    subject: 'Tiếng Anh',
-    grade: 'Lớp 9',
-    format: 'online',
-    location: 'Toàn quốc (Online)',
-    address: 'Học qua Google Meet',
-    scheduleDesc: 'Thứ 2, Thứ 4, Thứ 6 (19:30 - 21:00)',
-    budgetMode: 'range',
-    budgetAmount: 250000,
-    minBudget: 220000,
-    maxBudget: 280000,
-    trialLessonRequested: false,
-    learningGoal: 'Luyện đề thi tuyển sinh vào lớp 10 chuyên Anh',
-    status: 'open',
-    moderationStatus: 'approved',
-    createdAt: '2026-10-04T14:30:00+07:00',
-    proposalCount: 1,
-  },
-  {
-    id: 'post-103',
-    learnerId: 'demo-learner-3',
-    learnerName: 'Lê Hoàng Nam',
-    subject: 'Vật lý',
-    grade: 'Lớp 11',
-    format: 'offline',
-    location: 'Quận 3, TP. Hồ Chí Minh',
-    address: '45 Võ Văn Tần, P.6, Quận 3',
-    scheduleDesc: 'Thứ 7 & Chủ nhật (09:00 - 10:30)',
-    budgetMode: 'negotiable',
-    budgetAmount: 300000,
-    minBudget: 250000,
-    maxBudget: 350000,
-    trialLessonRequested: true,
-    learningGoal: 'Nắm vững kiến thức điện xoay chiều và dao động điều hòa',
-    status: 'open',
-    moderationStatus: 'approved',
-    createdAt: '2026-10-05T08:15:00+07:00',
-    proposalCount: 0,
-  }
-];
+export const defaultClassPosts = canonicalDemoData.classPosts;
 
-export const defaultProposals = [
-  {
-    id: 'prop-201',
-    classPostId: 'post-101',
-    tutorId: 'demo-tutor',
-    tutorName: 'Trần Gia Bảo',
-    tutorUniversity: 'ĐH Sư Phạm TP.HCM (Sư phạm Toán)',
-    tutorRating: 4.9,
-    tutorPunctualityRate: 99,
-    hasStudentBadge: true,
-    tier: 'top_rated',
-    proposedFee: 220000,
-    platformFee: 22000,
-    netPayout: 198000,
-    coverNote: 'Chào phụ huynh, em là sinh viên năm 3 Sư Phạm Toán, đã có 2 năm kinh nghiệm dạy kèm toán 8-9 lấy lại căn bản rất nhanh.',
-    status: 'pending',
-    createdAt: '2026-10-03T11:20:00+07:00',
-  },
-  {
-    id: 'prop-202',
-    classPostId: 'post-101',
-    tutorId: 'mai-anh',
-    tutorName: 'Nguyễn Mai Anh',
-    tutorUniversity: 'ĐH Bách Khoa TP.HCM (Khoa học Máy tính)',
-    tutorRating: 4.8,
-    tutorPunctualityRate: 97,
-    hasStudentBadge: true,
-    tier: 'pro',
-    proposedFee: 240000,
-    platformFee: 24000,
-    netPayout: 216000,
-    coverNote: 'Em có thế mạnh phương pháp tư duy logic và giải toán trắc nghiệm nhanh, sẵn sàng kèm học thử 1 buổi.',
-    status: 'pending',
-    createdAt: '2026-10-03T15:40:00+07:00',
-  },
-  {
-    id: 'prop-203',
-    classPostId: 'post-102',
-    tutorId: 'thao-vy',
-    tutorName: 'Lê Thảo Vy',
-    tutorUniversity: 'ĐH Ngoại Thương TP.HCM (Kinh tế Đối ngoại)',
-    tutorRating: 5.0,
-    tutorPunctualityRate: 100,
-    hasStudentBadge: true,
-    tier: 'top_rated',
-    proposedFee: 250000,
-    platformFee: 17500,
-    netPayout: 232500,
-    coverNote: 'IELTS 8.0, kinh nghiệm luyện thi vào lớp 10 các trường chuyên Lê Hồng Phong, Trần Đại Nghĩa.',
-    status: 'pending',
-    createdAt: '2026-10-04T16:10:00+07:00',
-  }
-];
+export const defaultProposals = canonicalDemoData.proposals;
 
-export const defaultChatThreads = [
-  {
-    id: 'thread-001',
-    learnerId: 'demo-learner',
-    tutorId: 'demo-tutor',
-    learnerName: 'Nguyễn Minh Anh',
-    tutorName: 'Trần Gia Bảo',
-    lastMessageText: 'Gia sư vừa gửi đề xuất học phí: 220.000 đ/buổi (2 buổi/tuần)',
-    lastMessageAt: '2026-10-04T15:10:00+07:00',
-    unreadCountLearner: 1,
-    unreadCountTutor: 0,
-  }
-];
+export const defaultChatThreads = canonicalDemoData.chatThreads;
 
-export const defaultMessages = [
-  {
-    id: 'msg-001',
-    threadId: 'thread-001',
-    senderId: 'demo-learner',
-    senderName: 'Nguyễn Minh Anh',
-    senderRole: 'learner',
-    text: 'Chào bạn Bảo, bé nhà mình hiện đang bị hổng phần hình học lớp 8, bạn có thể kèm tuần 2 buổi được không?',
-    type: 'text',
-    offerData: null,
-    createdAt: '2026-10-04T14:45:00+07:00'
-  },
-  {
-    id: 'msg-002',
-    threadId: 'thread-001',
-    senderId: 'demo-tutor',
-    senderName: 'Trần Gia Bảo',
-    senderRole: 'tutor',
-    text: 'Dạ chào chị Minh Anh! Em hoàn toàn sắp xếp được lịch vào tối Thứ 3 và Thứ 5 ạ. Em sẽ mang theo giáo án chuyên biệt để test năng lực buổi đầu cho bé.',
-    type: 'text',
-    offerData: null,
-    createdAt: '2026-10-04T15:00:00+07:00'
-  },
-  {
-    id: 'msg-003',
-    threadId: 'thread-001',
-    senderId: 'demo-tutor',
-    senderName: 'Trần Gia Bảo',
-    senderRole: 'tutor',
-    text: 'Đề xuất kế hoạch học tập môn Toán 8',
-    type: 'custom_offer',
-    offerData: {
-      id: 'offer-301',
-      subject: 'Toán lớp 8',
-      grade: 'Lớp 8',
-      sessionsCount: 2,
-      sessionFee: 220000,
-      totalAmount: 440000,
-      scheduleSummary: 'Thứ 3 & Thứ 5 (18:30 - 20:00)',
-      status: 'pending',
-    },
-    createdAt: '2026-10-04T15:10:00+07:00'
-  }
-];
+export const defaultMessages = canonicalDemoData.messages;
 
-export const defaultSafetyLogs = [
-  {
-    id: 'safe-001',
-    lessonId: 'lesson-can-1',
-    tutorId: 'demo-tutor',
-    action: 'checkin',
-    timestamp: '2026-10-01T18:25:00+07:00',
-    location: '123 Điện Biên Phủ, P.15, Bình Thạnh',
-    note: 'Gia sư đã check-in an toàn tại điểm dạy nhà phụ huynh',
-  }
-];
+export const defaultSafetyLogs = canonicalDemoData.safetyLogs;
 
-export const defaultTwoWayReviews = [
-  {
-    id: 'tw-rev-001',
-    lessonId: 'lesson-can-1',
-    tutorId: 'demo-tutor',
-    learnerId: 'demo-learner',
-    reviewerRole: 'tutor',
-    studentAttitudeRating: 5,
-    punctualityRating: 5,
-    comment: 'Bé An rất lễ phép, tập trung nghe giảng và làm bài tập đầy đủ. Phụ huynh chuẩn bị góc học tập rất yên tĩnh.',
-    createdAt: '2026-10-01T20:05:00+07:00'
-  }
-];
+export const defaultTwoWayReviews = canonicalDemoData.twoWayReviews;
 
-export const defaultPayoutRequests = [
-  {
-    id: 'payout-001',
-    tutorId: 'demo-tutor',
-    tutorName: 'Trần Gia Bảo',
-    bankName: 'Vietcombank',
-    accountNumber: '1012345678',
-    accountHolder: 'TRAN GIA BAO',
-    amount: 500000,
-    status: 'completed',
-    transferMode: 'demo_simulation',
-    requestedAt: '2026-10-04T16:00:00+07:00',
-    processedAt: '2026-10-04T16:00:00+07:00',
-    adminNote: '',
-  }
-];
+export const defaultPayoutRequests = canonicalDemoData.payoutRequests;
 
 export function createDemoState(now = new Date()) {
   const seed = structuredClone(fixture);
   const dates = weekDates(0, now);
-  const lessons = [...seed.lessonTemplates.map(({ day, ...lesson }) => ({ ...lesson, date: localDateKey(dates[day]) })), ...(seed.historicalLessons || [])];
+  const anchorMonday = getToanLuyendeWeekAnchor(now);
+  const initialCourseLessons = canonicalFourWeekCourses
+    .filter((c) => c.courseStatus !== 'completed')
+    .flatMap((c) => c.lessons || []);
+  const seenKeys = new Set();
+  const baseLessons = [
+    ...seed.lessonTemplates.map(({ day, weekOffset = 0, ...lesson }) => {
+      const lessonDate = addDaysToDateKey(anchorMonday, weekOffset * 7 + day);
+      const dayOfWeek = day === 6 ? 0 : day + 1;
+      const startHh = String(Math.floor(lesson.start / 60)).padStart(2, '0');
+      const startMm = String(lesson.start % 60).padStart(2, '0');
+      const endHh = String(Math.floor(lesson.end / 60)).padStart(2, '0');
+      const endMm = String(lesson.end % 60).padStart(2, '0');
+      const normalizedHomework = Array.isArray(lesson.homeworkList)
+        ? lesson.homeworkList.map((hw) => ({
+            ...hw,
+            startDate: lessonDate,
+            dueDate: addDaysToDateKey(lessonDate, 3),
+          }))
+        : [];
+      const mapped = {
+        ...lesson,
+        date: lessonDate,
+        dayOfWeek,
+        dayLabel: WEEKDAY_LABELS[dayOfWeek],
+        timeRange: formatMinuteSlot(lesson.start, lesson.end),
+        startsAt: `${lessonDate}T${startHh}:${startMm}:00+07:00`,
+        endsAt: `${lessonDate}T${endHh}:${endMm}:00+07:00`,
+        weekNumber: weekOffset + 1,
+        homeworkList: normalizedHomework,
+      };
+      seenKeys.add(`${mapped.tutorId}:${mapped.date}:${mapped.start}`);
+      return mapped;
+    }),
+    ...(seed.historicalLessons || []).map((l) => {
+      seenKeys.add(`${l.tutorId}:${l.date}:${l.start}`);
+      return l;
+    }),
+    ...(seed.scheduledLessons || []).filter((l) => {
+      const key = `${l.tutorId}:${l.date}:${l.start}`;
+      if (seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    }),
+  ];
+  const baseIds = new Set(baseLessons.map((l) => l.id));
+  const fourWeekUpcomingOrOngoing = initialCourseLessons.filter((l) => {
+    if (l.status === 'completed' || baseIds.has(l.id)) return false;
+    const key = `${l.tutorId}:${l.date}:${l.start}`;
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    baseIds.add(l.id);
+    return true;
+  });
+  const lessons = reconcileDemoLessonStatuses([...baseLessons, ...fourWeekUpcomingOrOngoing], now);
+  const fourWeekCourses = syncFourWeekCoursesFull(structuredClone(canonicalFourWeekCourses), lessons);
   const requests = seed.requests.map(({ proposalTemplate, ...request }) => normalizeRequest({ ...request,
     ...(proposalTemplate ? { proposals: proposalTemplate.days.map((day) => ({ date: localDateKey(dates[day]), start: proposalTemplate.start, end: proposalTemplate.end })) } : {}) }));
   return applyApprovedDemoCleanup({
     version: 1,
+    classFlowSeedVersion: CURRENT_CLASS_FLOW_SEED_VERSION,
     profiles: seed.tutorProfiles,
     requests,
     lessons,
@@ -463,7 +456,7 @@ export function createDemoState(now = new Date()) {
     users: seed.accounts || seed.users || [],
     reviews: seed.reviews || [],
     issues: seed.issues || [],
-    appeals: [],
+    appeals: structuredClone(seed.appeals || []),
     nextAppealNumber: 1,
     subjects: reconcileSubjectCatalog(structuredClone(defaultSubjects), defaultSubjects),
     locations: structuredClone(defaultLocations),
@@ -479,22 +472,254 @@ export function createDemoState(now = new Date()) {
     safetyLogs: structuredClone(defaultSafetyLogs),
     twoWayReviews: structuredClone(defaultTwoWayReviews),
     payoutRequests: structuredClone(defaultPayoutRequests),
+    fourWeekCourses,
+    tutorOfferings: structuredClone(canonicalTutorOfferings),
+    tutorRewardPools: createDefaultTutorRewardPools(),
+    charityFundPool: createDefaultCharityFundPool(),
   });
 }
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }
-function reconcileLessonSeed(state) {
+function reconcileLessonSeed(state, now = new Date()) {
+  const seedVer = Number(state?.classFlowSeedVersion || 0);
+  const needsClassFlowV2 = seedVer < 2;
+  const needsClassFlowV3 = seedVer < 3;
+  const needsClassFlowV4 = seedVer < 4;
+  const needsClassFlowV5 = seedVer < 5;
   const templates = new Map(fixture.lessonTemplates.map((lesson) => [lesson.id, lesson]));
-  const lessons = (state.lessons || []).map((lesson) => {
-    const seed = templates.get(lesson.id);
-    return lesson.sessionFee == null && Number.isFinite(seed?.sessionFee)
-      ? { ...lesson, sessionFee: seed.sessionFee } : lesson;
-  });
+  const historicalById = new Map((fixture.historicalLessons || []).map((lesson) => [lesson.id, lesson]));
+  const seedCourseMap = new Map(canonicalFourWeekCourses.map((c) => [c.id, c]));
+  const seedCourseLessonMap = new Map(
+    canonicalFourWeekCourses.flatMap((c) => (c.lessons || []).map((lesson) => [lesson.id, lesson])),
+  );
+
+  const isLegacyCollidingLesson = (lesson) => {
+    if (!needsClassFlowV2) return false;
+    if (lesson.id === 'sched-post104-11' || lesson.id === 'sched-post104-12') return true;
+    if (
+      /^seed-[1-5]$/.test(lesson.id || '') &&
+      (lesson.classPostId === 'post-101' ||
+        lesson.classPostId === 'post-103' ||
+        lesson.classPostId === 'post-104' ||
+        String(lesson.courseId || '').startsWith('course-4w-'))
+    ) {
+      return true;
+    }
+    if (
+      String(lesson.id || '').startsWith('course-4w-toan-upcoming-s') &&
+      lesson.classPostId === 'post-101'
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  let lessons = (state.lessons || [])
+    .filter((lesson) => !isLegacyCollidingLesson(lesson))
+    .map((lesson) => {
+      if (needsClassFlowV2 && lesson.id === 'seed-0') {
+        const seed0 = templates.get('seed-0');
+        const hasLegacyPost101Link =
+          lesson.classPostId === 'post-101' ||
+          lesson.courseId === 'course-4w-toan-upcoming' ||
+          lesson.requestId === 'demo-01';
+        if (hasLegacyPost101Link && seed0) {
+          return {
+            ...lesson,
+            classPostId: 'post-108',
+            courseId: 'course-toan-luyende',
+            requestId: null,
+            sessionIndex: 1,
+            totalSessions: 12,
+            durationWeeks: 4,
+            level: seed0.level,
+            levels: structuredClone(seed0.levels),
+            sessionFee: lesson.sessionFee ?? seed0.sessionFee,
+            feePerSessionMinor: lesson.feePerSessionMinor ?? seed0.feePerSessionMinor,
+            place: !lesson.place || lesson.place === 'Địa điểm minh họa' ? seed0.place : lesson.place,
+            format: lesson.format || seed0.format,
+          };
+        }
+      }
+
+      if (
+        (needsClassFlowV2 &&
+          (String(lesson.id || '').startsWith('history-2026-11-ielts-gb-') ||
+            String(lesson.id || '').startsWith('history-2026-07-van-') ||
+            String(lesson.id || '').startsWith('history-2026-11-ly10-'))) ||
+        (needsClassFlowV5 && String(lesson.id || '').startsWith('history-2026-11-ly10-'))
+      ) {
+        if (historicalById.has(lesson.id)) {
+          const seedHist = historicalById.get(lesson.id);
+          return {
+            ...structuredClone(seedHist),
+            ...(lesson.absenceReport ? { absenceReport: lesson.absenceReport } : {}),
+            ...(Array.isArray(lesson.submissions) && lesson.submissions.length
+              ? { submissions: lesson.submissions }
+              : {}),
+            ...(Array.isArray(lesson.homeworkList) && lesson.homeworkList.length
+              ? { homeworkList: lesson.homeworkList }
+              : {}),
+          };
+        }
+      }
+
+      if (
+        needsClassFlowV4 &&
+        lesson.id === 'history-2026-11-ielts-gb-07' &&
+        historicalById.has(lesson.id) &&
+        (!Array.isArray(lesson.homeworkList) || lesson.homeworkList.length === 0)
+      ) {
+        const seedHist7 = historicalById.get(lesson.id);
+        if (Array.isArray(seedHist7?.homeworkList) && seedHist7.homeworkList.length) {
+          return {
+            ...lesson,
+            homeworkList: structuredClone(seedHist7.homeworkList),
+          };
+        }
+      }
+
+      if (
+        needsClassFlowV2 &&
+        String(lesson.id || '').startsWith('course-4w-ielts-active-s') &&
+        seedCourseLessonMap.has(lesson.id)
+      ) {
+        const seedCourseLesson = seedCourseLessonMap.get(lesson.id);
+        const hasLegacyEscrowNote =
+          typeof lesson.notes === 'string' && /Escrow-001/i.test(lesson.notes);
+        return {
+          ...structuredClone(seedCourseLesson),
+          status: lesson.status || seedCourseLesson.status,
+          ...(lesson.completedAt ? { completedAt: lesson.completedAt } : {}),
+          ...(lesson.tutorCompleted ? { tutorCompleted: lesson.tutorCompleted } : {}),
+          ...(lesson.tutorConfirmedCompletedAt
+            ? { tutorConfirmedCompletedAt: lesson.tutorConfirmedCompletedAt }
+            : {}),
+          ...(lesson.learnerConfirmed ? { learnerConfirmed: lesson.learnerConfirmed } : {}),
+          ...(lesson.learnerConfirmedCompletedAt
+            ? { learnerConfirmedCompletedAt: lesson.learnerConfirmedCompletedAt }
+            : {}),
+          ...(lesson.checkInPhoto ? { checkInPhoto: lesson.checkInPhoto } : {}),
+          ...(lesson.checkInStatus ? { checkInStatus: lesson.checkInStatus } : {}),
+          ...(lesson.checkInTime ? { checkInTime: lesson.checkInTime } : {}),
+          ...(lesson.absenceReport ? { absenceReport: lesson.absenceReport } : {}),
+          ...(Array.isArray(lesson.submissions) && lesson.submissions.length
+            ? { submissions: lesson.submissions }
+            : {}),
+          ...(Array.isArray(lesson.homeworkList) && lesson.homeworkList.length
+            ? { homeworkList: lesson.homeworkList }
+            : {}),
+          ...(Array.isArray(lesson.materials) && lesson.materials.length
+            ? { materials: lesson.materials }
+            : {}),
+          ...(!hasLegacyEscrowNote && lesson.notes ? { notes: lesson.notes } : {}),
+        };
+      }
+
+      const seed = templates.get(lesson.id);
+      if (!seed) return lesson;
+      const upgraded = { ...lesson };
+      if (upgraded.sessionFee == null && Number.isFinite(seed.sessionFee)) {
+        upgraded.sessionFee = seed.sessionFee;
+      }
+      if (!upgraded.courseId && seed.courseId) upgraded.courseId = seed.courseId;
+      if (!upgraded.classPostId && seed.classPostId) upgraded.classPostId = seed.classPostId;
+      if (!upgraded.requestId && seed.requestId) upgraded.requestId = seed.requestId;
+      if (needsClassFlowV5) {
+        upgraded.totalSessions = 12;
+        upgraded.durationWeeks = 4;
+        if (!upgraded.level && seed.level) upgraded.level = seed.level;
+        if ((!Array.isArray(upgraded.levels) || !upgraded.levels.length) && seed.levels) {
+          upgraded.levels = structuredClone(seed.levels);
+        }
+        if (Array.isArray(upgraded.homeworkList) && upgraded.date) {
+          upgraded.homeworkList = upgraded.homeworkList.map((hw) => {
+            const invalidWindow = !hw.startDate || hw.startDate < upgraded.date || !hw.dueDate || hw.dueDate < hw.startDate;
+            return invalidWindow
+              ? { ...hw, startDate: upgraded.date, dueDate: addDaysToDateKey(upgraded.date, 3) }
+              : hw;
+          });
+        }
+      } else if (!upgraded.totalSessions && seed.totalSessions) {
+        upgraded.totalSessions = seed.totalSessions;
+      }
+      if (!upgraded.learnerId && seed.learnerId) upgraded.learnerId = seed.learnerId;
+      if ((!upgraded.learner || /^[A-ZĐ](\.[A-ZĐ]){1,3}$/.test(upgraded.learner)) && seed.learner) {
+        upgraded.learner = seed.learner;
+      }
+      if ((!upgraded.place || upgraded.place === 'Địa điểm minh họa') && seed.place) {
+        upgraded.place = seed.place;
+      }
+      if (!upgraded.format && seed.format) upgraded.format = seed.format;
+      return upgraded;
+    });
+
   const ids = new Set(lessons.map((lesson) => lesson.id));
   for (const history of fixture.historicalLessons || []) {
     if (ids.has(history.id)) continue;
     lessons.push(structuredClone(history));
     ids.add(history.id);
   }
+  for (const scheduled of fixture.scheduledLessons || []) {
+    if (ids.has(scheduled.id)) continue;
+    lessons.push(structuredClone(scheduled));
+    ids.add(scheduled.id);
+  }
+  if (needsClassFlowV2 || needsClassFlowV5) {
+    const slotKeys = new Set(
+      lessons
+        .filter((l) => l.status !== 'cancelled')
+        .map((l) => `${l.tutorId}:${l.date}:${l.start}`),
+    );
+    const seed0Lesson = lessons.find((l) => l.id === 'seed-0');
+    const anchorMonday =
+      (seed0Lesson?.date && getMondayKeyForDateKey(seed0Lesson.date)) ||
+      getToanLuyendeWeekAnchor(now);
+    for (const template of fixture.lessonTemplates || []) {
+      if (ids.has(template.id)) continue;
+      const { day, weekOffset = 0, ...rest } = template;
+      const lessonDate = addDaysToDateKey(anchorMonday, weekOffset * 7 + day);
+      const dayOfWeek = day === 6 ? 0 : day + 1;
+      const startHh = String(Math.floor(rest.start / 60)).padStart(2, '0');
+      const startMm = String(rest.start % 60).padStart(2, '0');
+      const endHh = String(Math.floor(rest.end / 60)).padStart(2, '0');
+      const endMm = String(rest.end % 60).padStart(2, '0');
+      const normalizedHomework = Array.isArray(rest.homeworkList)
+        ? rest.homeworkList.map((hw) => ({
+            ...hw,
+            startDate: lessonDate,
+            dueDate: addDaysToDateKey(lessonDate, 3),
+          }))
+        : [];
+      const candidate = structuredClone({
+        ...rest,
+        date: lessonDate,
+        dayOfWeek,
+        dayLabel: WEEKDAY_LABELS[dayOfWeek],
+        timeRange: formatMinuteSlot(rest.start, rest.end),
+        startsAt: `${lessonDate}T${startHh}:${startMm}:00+07:00`,
+        endsAt: `${lessonDate}T${endHh}:${endMm}:00+07:00`,
+        weekNumber: weekOffset + 1,
+        homeworkList: normalizedHomework,
+      });
+      const key = `${candidate.tutorId}:${candidate.date}:${candidate.start}`;
+      if (!slotKeys.has(key)) {
+        lessons.push(candidate);
+        ids.add(candidate.id);
+        slotKeys.add(key);
+      }
+    }
+    for (const course of canonicalFourWeekCourses.filter((c) => c.courseStatus !== 'completed')) {
+      for (const courseLesson of course.lessons || []) {
+        if (courseLesson.status === 'completed' || ids.has(courseLesson.id)) continue;
+        const key = `${courseLesson.tutorId}:${courseLesson.date}:${courseLesson.start}`;
+        if (slotKeys.has(key)) continue;
+        lessons.push(structuredClone(courseLesson));
+        ids.add(courseLesson.id);
+        slotKeys.add(key);
+      }
+    }
+  }
+  lessons = reconcileDemoLessonStatuses(lessons, now);
 
   // Reconcile users
   const userMap = new Map((state.users || []).map((u) => [u.id, u]));
@@ -525,6 +750,14 @@ function reconcileLessonSeed(state) {
 
   // Reconcile profiles
   const profileMap = new Map((state.profiles || []).map((p) => [p.id, p]));
+  const normalizePendingDocs = (docs) =>
+    Array.isArray(docs)
+      ? docs.map((doc) =>
+          doc?.status === 'rejected'
+            ? doc
+            : { ...doc, status: 'pending', verified: false },
+        )
+      : docs;
   for (const profile of fixture.tutorProfiles || []) {
     if (!profileMap.has(profile.id)) {
       profileMap.set(profile.id, structuredClone(profile));
@@ -534,57 +767,409 @@ function reconcileLessonSeed(state) {
       if (!p.documents && profile.documents) p.documents = structuredClone(profile.documents);
       if (!p.verificationDocuments && profile.verificationDocuments) p.verificationDocuments = structuredClone(profile.verificationDocuments);
       if (!p.verificationDocs && profile.verificationDocs) p.verificationDocs = structuredClone(profile.verificationDocs);
+      if (needsClassFlowV5 && p.moderationStatus === 'pending' && profile.moderationStatus === 'pending') {
+        if (p.documents) p.documents = normalizePendingDocs(p.documents);
+        if (p.verificationDocuments) p.verificationDocuments = normalizePendingDocs(p.verificationDocuments);
+        if (p.verificationDocs) p.verificationDocs = normalizePendingDocs(p.verificationDocs);
+      }
     }
   }
+
+  // Symmetric wallets reconciliation: preserve runtime user tx, replace legacy colliding seed tx via walletSeedVersion
+  const LEGACY_TUTOR_SEED_TX_IDS = new Set([
+    'tx-t-001', 'tx-t-002', 'tx-t-003', 'tx-t-004', 'tx-t-005', 'tx-t-006',
+    'tx-t-007', 'tx-t-008', 'tx-t-009', 'tx-t-010', 'tx-t-011', 'tx-ma-001',
+  ]);
+  const sortLedgerDesc = (list) =>
+    [...list].sort((a, b) => {
+      const ta = Date.parse(a.createdAt || '');
+      const tb = Date.parse(b.createdAt || '');
+      if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return tb - ta;
+      return (
+        String(b.createdAt || '').localeCompare(String(a.createdAt || '')) ||
+        String(a.id || '').localeCompare(String(b.id || ''))
+      );
+    });
+  const mergedWallets = {};
+  const existingWallets = state.wallets || structuredClone(defaultWallets);
+  for (const [id, wallet] of Object.entries(existingWallets)) {
+    const normalizedLedger = (wallet.ledger || []).map((tx) =>
+      tx.type === 'payout_hold' && tx.status === 'pending'
+        ? {
+            ...tx,
+            type: 'wallet_withdrawal',
+            status: 'completed',
+            description: 'Ghi nhận lệnh rút DEMO cũ theo cơ chế tự phục vụ; không chuyển khoản thật.',
+          }
+        : tx
+    );
+    const seedWallet = defaultWallets[id];
+    if (
+      seedWallet?.walletSeedVersion >= 2 &&
+      Number(wallet.walletSeedVersion || 0) < seedWallet.walletSeedVersion
+    ) {
+      const seedLedgerIds = new Set((seedWallet.ledger || []).map((tx) => tx.id));
+      const runtimeUserTx = normalizedLedger.filter(
+        (tx) =>
+          !LEGACY_TUTOR_SEED_TX_IDS.has(tx.id) &&
+          !seedLedgerIds.has(tx.id) &&
+          !String(tx.id || '').startsWith('tx-seed-v2-')
+      );
+      const combined = sortLedgerDesc([...runtimeUserTx, ...structuredClone(seedWallet.ledger || [])]);
+      const reconciledAvailable =
+        (Number(seedWallet.availableBalance) || 0) +
+        runtimeUserTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+      mergedWallets[id] = {
+        ...wallet,
+        walletSeedVersion: seedWallet.walletSeedVersion,
+        availableBalance: Math.max(0, reconciledAvailable),
+        escrowBalance:
+          id === 'demo-learner' && !runtimeUserTx.some((tx) => tx.type === 'escrow_hold')
+            ? Number(seedWallet.escrowBalance) || 0
+            : wallet.escrowBalance ?? seedWallet.escrowBalance ?? 0,
+        ...((wallet.bankAccount || seedWallet.bankAccount)
+          ? { bankAccount: wallet.bankAccount || seedWallet.bankAccount }
+          : {}),
+        ledger: combined,
+      };
+    } else if (seedWallet?.ledger?.length) {
+      const seenTxIds = new Set(normalizedLedger.map((tx) => tx.id));
+      const missingSeedTx = seedWallet.ledger.filter((tx) => !seenTxIds.has(tx.id));
+      const combined = sortLedgerDesc([...normalizedLedger, ...structuredClone(missingSeedTx)]);
+      mergedWallets[id] = {
+        ...wallet,
+        ...(seedWallet.walletSeedVersion ? { walletSeedVersion: seedWallet.walletSeedVersion } : {}),
+        ...((wallet.bankAccount || seedWallet.bankAccount)
+          ? { bankAccount: wallet.bankAccount || seedWallet.bankAccount }
+          : {}),
+        ledger: combined,
+      };
+    } else {
+      mergedWallets[id] = { ...wallet, ledger: sortLedgerDesc(normalizedLedger) };
+    }
+  }
+  for (const [id, seedWallet] of Object.entries(defaultWallets)) {
+    if (!mergedWallets[id]) {
+      const cloned = structuredClone(seedWallet);
+      if (Array.isArray(cloned.ledger) && cloned.ledger.length > 1) {
+        cloned.ledger = sortLedgerDesc(cloned.ledger);
+      }
+      mergedWallets[id] = cloned;
+    }
+  }
+
+  // Gate 10 v5 wallet parity upgrade for post-106 8-session split (Oct 3 + Nov 5) without bumping walletSeedVersion
+  if (needsClassFlowV5) {
+    const maiAnhWallet = mergedWallets['user-tutor-active-2'];
+    const defaultMaiAnh = defaultWallets['user-tutor-active-2'];
+    if (
+      maiAnhWallet &&
+      defaultMaiAnh &&
+      !maiAnhWallet.ledger.some((tx) => tx.id === 'tx-seed-v2-mai-anh-withdraw-2026-11')
+    ) {
+      const runtimeTx = (maiAnhWallet.ledger || []).filter(
+        (tx) => !String(tx.id || '').startsWith('tx-seed-v2-mai-anh-'),
+      );
+      const combined = sortLedgerDesc([...runtimeTx, ...structuredClone(defaultMaiAnh.ledger)]);
+      mergedWallets['user-tutor-active-2'] = {
+        ...maiAnhWallet,
+        availableBalance: combined.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+        ledger: combined,
+      };
+    }
+
+    const learnerWallet = mergedWallets['demo-learner'];
+    const defaultLearner = defaultWallets['demo-learner'];
+    if (
+      learnerWallet &&
+      defaultLearner &&
+      !learnerWallet.ledger.some((tx) => tx.id === 'tx-l-10-ly10')
+    ) {
+      const oldLy10 = learnerWallet.ledger.find((tx) => tx.id === 'tx-l-11-ly10');
+      const oldDep11 = learnerWallet.ledger.find((tx) => tx.id === 'tx-l-11-dep');
+      if (oldLy10?.amount === -1260000 && oldDep11?.amount === 5360000) {
+        const seed11Dep = defaultLearner.ledger.find((tx) => tx.id === 'tx-l-11-dep');
+        const seed11Ly10 = defaultLearner.ledger.find((tx) => tx.id === 'tx-l-11-ly10');
+        const seed10Ly10 = defaultLearner.ledger.find((tx) => tx.id === 'tx-l-10-ly10');
+        const upgradedLedger = learnerWallet.ledger.map((tx) => {
+          if (tx.id === 'tx-l-11-dep' && seed11Dep) return structuredClone(seed11Dep);
+          if (tx.id === 'tx-l-11-ly10' && seed11Ly10) return structuredClone(seed11Ly10);
+          return tx;
+        });
+        if (seed10Ly10) upgradedLedger.push(structuredClone(seed10Ly10));
+        mergedWallets['demo-learner'] = {
+          ...learnerWallet,
+          ledger: sortLedgerDesc(upgradedLedger),
+        };
+      }
+    }
+  }
+
+  // Symmetric escrowTransactions reconciliation (append missing defaults at end so index 0 stays untouched)
+  const existingEscrows = (state.escrowTransactions || []).map((escrow) => {
+    if (
+      needsClassFlowV2 &&
+      escrow.id === 'escrow-001' &&
+      Array.isArray(escrow.lessonIds) &&
+      escrow.lessonIds.some((id) => id === 'sched-post104-11' || id === 'sched-post104-12')
+    ) {
+      return {
+        ...escrow,
+        lessonIds: ['course-4w-ielts-active-s09', 'course-4w-ielts-active-s10'],
+      };
+    }
+    return escrow;
+  });
+  const seenEscrowIds = new Set(existingEscrows.map((e) => e.id));
+  const missingEscrows = defaultEscrowTransactions.filter((e) => !seenEscrowIds.has(e.id));
+  const reconciledEscrows = state.escrowTransactions
+    ? [...existingEscrows, ...structuredClone(missingEscrows)]
+    : structuredClone(defaultEscrowTransactions);
+
+  // Symmetric fourWeekCourses reconciliation
+  const existingCourses = Array.isArray(state.fourWeekCourses) ? state.fourWeekCourses : [];
+  const upgradedCourses = existingCourses
+    .filter((c) => c.id !== 'course-4w-math-sample' || !seedCourseMap.has('course-4w-ielts-active'))
+    .map((c) => {
+      const seedCourse = seedCourseMap.get(c.id);
+      if (!seedCourse) return c;
+      if (needsClassFlowV2) {
+        if (
+          c.id === 'course-4w-toan-upcoming' &&
+          (c.classPostId === 'post-101' || c.requestId === 'demo-01')
+        ) {
+          return structuredClone(seedCourse);
+        }
+        if (
+          c.id === 'course-4w-ielts-active' &&
+          (!Array.isArray(c.lessons) || c.lessons[0]?.id !== 'history-2026-11-ielts-gb-01')
+        ) {
+          return structuredClone(seedCourse);
+        }
+        if (c.id === 'course-4w-lit-done' && !c.learnerConfirmedCompletedAt) {
+          return structuredClone(seedCourse);
+        }
+      }
+      if (!c.classPostId && seedCourse.classPostId) return structuredClone(seedCourse);
+      return c;
+    });
+  const seenCourseIds = new Set(upgradedCourses.map((c) => c.id));
+  const missingCourses = canonicalFourWeekCourses.filter((c) => !seenCourseIds.has(c.id));
+  const baseCourses = existingCourses.length
+    ? [...upgradedCourses, ...structuredClone(missingCourses)]
+    : structuredClone(canonicalFourWeekCourses);
+  const reconciledCourses = needsClassFlowV2 || needsClassFlowV4 || needsClassFlowV5
+    ? syncFourWeekCoursesFull(baseCourses, lessons)
+    : baseCourses;
+
+  // Symmetric classPosts & requests reconciliation (Gate 10: clean open post-101 / demo-01 & guarantee post-104/105/106/107/108 links)
+  const seedPostMap = new Map(defaultClassPosts.map((p) => [p.id, p]));
+  let reconciledPosts = (state.classPosts || structuredClone(defaultClassPosts)).map((post) =>
+    post.moderationStatus === 'pending' ? { ...post, moderationStatus: 'approved' } : post,
+  );
+  if (needsClassFlowV2 || needsClassFlowV3 || needsClassFlowV5) {
+    reconciledPosts = reconciledPosts.map((post) => {
+      if ((needsClassFlowV2 || needsClassFlowV3) && post.id === 'post-101' && post.status === 'open') {
+        const cleaned = { ...post, tutorId: null };
+        if (cleaned.requestId === 'demo-01') {
+          delete cleaned.requestId;
+        }
+        return cleaned;
+      }
+      if ((needsClassFlowV2 || needsClassFlowV3) && post.id === 'post-104') {
+        return {
+          ...post,
+          requestId: 'demo-02',
+          tutorId: post.tutorId || 'quoc-bao',
+          courseId: post.courseId || 'course-4w-ielts-active',
+        };
+      }
+      if ((needsClassFlowV2 || needsClassFlowV3) && post.id === 'post-105') {
+        const seed105 = seedPostMap.get('post-105');
+        return {
+          ...post,
+          requestId: 'demo-03',
+          tutorId: post.tutorId || 'ha-linh',
+          courseId: post.courseId || 'course-4w-lit-done',
+          learningGoal: seed105?.learningGoal || post.learningGoal,
+          learnerConfirmedCompletedAt:
+            post.learnerConfirmedCompletedAt || seed105?.learnerConfirmedCompletedAt || '2026-07-26T21:00:00+07:00',
+        };
+      }
+      if (post.id === 'post-106') {
+        const seed106 = seedPostMap.get('post-106');
+        return {
+          ...post,
+          courseId: 'course-4w-ly10-done',
+          durationWeeks: 4,
+          sessionsPerWeek: 2,
+          totalSessions: 8,
+          weeklySlots: seed106?.weeklySlots ? structuredClone(seed106.weeklySlots) : post.weeklySlots,
+          status: 'closed',
+          createdAt: seed106?.createdAt || post.createdAt,
+          learningGoal: seed106?.learningGoal || post.learningGoal,
+          learnerConfirmedCompletedAt:
+            post.learnerConfirmedCompletedAt || seed106?.learnerConfirmedCompletedAt || '2026-11-15T16:30:00+07:00',
+        };
+      }
+      if (needsClassFlowV5 && post.id === 'post-108') {
+        const seed108 = seedPostMap.get('post-108');
+        return {
+          ...post,
+          courseId: 'course-toan-luyende',
+          durationWeeks: 4,
+          sessionsPerWeek: 3,
+          totalSessions: 12,
+          weeklySlots: seed108?.weeklySlots ? structuredClone(seed108.weeklySlots) : post.weeklySlots,
+          learningGoal: seed108?.learningGoal || post.learningGoal,
+        };
+      }
+      return post;
+    });
+    const seenPostIds = new Set(reconciledPosts.map((p) => p.id));
+    for (const postId of ['post-104', 'post-105', 'post-106', 'post-107', 'post-108']) {
+      if (!seenPostIds.has(postId) && seedPostMap.has(postId)) {
+        reconciledPosts.push(structuredClone(seedPostMap.get(postId)));
+        seenPostIds.add(postId);
+      }
+    }
+  }
+
+  let reconciledRequests = state.requests;
+  if ((needsClassFlowV2 || needsClassFlowV3) && Array.isArray(state.requests)) {
+    const seedDemo02 = canonicalDemoData.requests.find((r) => r.id === 'demo-02');
+    const seedDemo03 = canonicalDemoData.requests.find((r) => r.id === 'demo-03');
+    reconciledRequests = state.requests.map((req) => {
+      if (req.id === 'demo-01' && req.status === 'pending') {
+        return {
+          ...req,
+          classPostId: null,
+          goal:
+            req.goal === 'Củng cố kiến thức Toán lớp 8'
+              ? 'Đăng ký trực tiếp khóa Toán 9 chuyên đề hàm số'
+              : req.goal,
+        };
+      }
+      if (req.id === 'demo-02' && seedDemo02) {
+        return {
+          ...req,
+          classPostId: 'post-104',
+          goal: req.goal === 'Luyện giao tiếp' ? seedDemo02.goal : req.goal,
+          schedule: seedDemo02.schedule,
+          sessionsPerWeek: seedDemo02.sessionsPerWeek,
+          totalSessions: seedDemo02.totalSessions,
+          weeklySlots: structuredClone(seedDemo02.weeklySlots),
+        };
+      }
+      if (req.id === 'demo-03' && seedDemo03) {
+        return {
+          ...req,
+          classPostId: 'post-105',
+          goal: req.goal === 'Luyện viết' ? seedDemo03.goal : req.goal,
+        };
+      }
+      return req;
+    });
+  }
+
+  let reconciledTwoWayReviews = state.twoWayReviews || structuredClone(defaultTwoWayReviews);
+  if (needsClassFlowV2) {
+    const seenReviewIds = new Set(reconciledTwoWayReviews.map((r) => r.id));
+    const missingSeedReviews = defaultTwoWayReviews.filter((r) => !seenReviewIds.has(r.id));
+    if (missingSeedReviews.length) {
+      reconciledTwoWayReviews = [...reconciledTwoWayReviews, ...structuredClone(missingSeedReviews)];
+    }
+  }
+
+  // Symmetric tutorOfferings reconciliation
+  const existingOfferings = Array.isArray(state.tutorOfferings) ? state.tutorOfferings : [];
+  const seenOfferingIds = new Set(existingOfferings.map((o) => o.id));
+  const missingOfferings = canonicalTutorOfferings.filter((o) => !seenOfferingIds.has(o.id));
+  const reconciledOfferings = existingOfferings.length
+    ? [...existingOfferings, ...structuredClone(missingOfferings)]
+    : structuredClone(canonicalTutorOfferings);
+
+  // Symmetric tutorRewardPools & charityFundPool reconciliation (Gate 10: upgrade V1.0 -> V2.0 without losing claimed history)
+  const defaultRewardPools = createDefaultTutorRewardPools();
+  const existingRewardPools = state.tutorRewardPools && typeof state.tutorRewardPools === 'object' ? state.tutorRewardPools : {};
+  const reconciledRewardPools = {};
+  for (const [poolKey, defaultPool] of Object.entries(defaultRewardPools)) {
+    reconciledRewardPools[poolKey] = reconcileRewardPoolV2(existingRewardPools[poolKey], defaultPool);
+  }
+  for (const [poolKey, poolValue] of Object.entries(existingRewardPools)) {
+    if (!reconciledRewardPools[poolKey] && poolValue && typeof poolValue === 'object') {
+      reconciledRewardPools[poolKey] = reconcileRewardPoolV2(poolValue, null);
+    }
+  }
+  const defaultCharityPool = createDefaultCharityFundPool();
+  const existingCharityPool = state.charityFundPool && typeof state.charityFundPool === 'object' ? state.charityFundPool : null;
+  const reconciledCharityFundPool = existingCharityPool
+    ? {
+        ...defaultCharityPool,
+        ...existingCharityPool,
+        entries: Array.isArray(existingCharityPool.entries) && existingCharityPool.entries.length
+          ? existingCharityPool.entries
+          : defaultCharityPool.entries,
+      }
+    : defaultCharityPool;
 
   // Saved availability predates newly reconciled history in older demo state.
   // Keep the free portions; occupied time must never remain bookable/rendered as free.
   return applyApprovedDemoCleanup({
     ...state,
+    classFlowSeedVersion: CURRENT_CLASS_FLOW_SEED_VERSION,
     profiles: [...profileMap.values()],
     appeals: state.appeals || [],
     nextAppealNumber: state.nextAppealNumber || 1,
     users: [...userMap.values()],
     reviews: [...reviewMap.values()],
     issues: [...issueMap.values()],
+    requests: reconciledRequests,
     lessons,
     availability: subtractLessons(state.availability || [], lessons),
     subjects: reconcileSubjectCatalog(state.subjects || structuredClone(defaultSubjects), defaultSubjects),
     locations: state.locations || structuredClone(defaultLocations),
     systemSettings: {
       platformFeePercent: state.systemSettings?.platformFeePercent ?? defaultSystemSettings.platformFeePercent,
+      platformFeeBps:
+        state.systemSettings?.platformFeeBps ??
+        Math.round((state.systemSettings?.platformFeePercent ?? defaultSystemSettings.platformFeePercent) * 100),
       autoSuspendThreshold: state.systemSettings?.autoSuspendThreshold ?? defaultSystemSettings.autoSuspendThreshold,
     },
     auditLogs: state.auditLogs || structuredClone(defaultAuditLogs),
     notifications: state.notifications || structuredClone(defaultNotifications),
-    wallets: Object.fromEntries(Object.entries(state.wallets || structuredClone(defaultWallets))
-      .map(([id, wallet]) => [id, { ...wallet, ledger: (wallet.ledger || []).map(tx =>
-        tx.type === 'payout_hold' && tx.status === 'pending'
-          ? { ...tx, type: 'wallet_withdrawal', status: 'completed',
-            description: 'Ghi nhận lệnh rút DEMO cũ theo cơ chế tự phục vụ; không chuyển khoản thật.' }
-          : tx) }])),
-    escrowTransactions: state.escrowTransactions || structuredClone(defaultEscrowTransactions),
+    wallets: mergedWallets,
+    escrowTransactions: reconciledEscrows,
     // Previously saved DEMO posts waiting for obsolete pre-moderation become visible immediately.
     // Preserve Admin-hidden ('rejected') posts and explicit closed statuses.
-    classPosts: (state.classPosts || structuredClone(defaultClassPosts)).map(post => (
-      post.moderationStatus === 'pending' ? { ...post, moderationStatus: 'approved' } : post
-    )),
+    classPosts: reconciledPosts,
     proposals: state.proposals || structuredClone(defaultProposals),
     chatThreads: state.chatThreads || structuredClone(defaultChatThreads),
     messages: state.messages || structuredClone(defaultMessages),
     safetyLogs: state.safetyLogs || structuredClone(defaultSafetyLogs),
-    twoWayReviews: state.twoWayReviews || structuredClone(defaultTwoWayReviews),
+    twoWayReviews: reconciledTwoWayReviews,
     // Old pending DEMO records were blocked only by the obsolete Admin-approval UI.
     // They already debited available balance at creation. Migrate status only, never debit twice.
-    payoutRequests: (state.payoutRequests || structuredClone(defaultPayoutRequests)).map(p => p.status === 'pending'
-      ? { ...p, status: 'completed', transferMode: 'demo_simulation', processedAt: p.processedAt || p.requestedAt,
-        adminNote: 'Chuyển đổi luồng rút DEMO tự phục vụ; không có chuyển khoản ngân hàng thật.' }
-      : p),
+    payoutRequests: (state.payoutRequests || structuredClone(defaultPayoutRequests)).map((p) =>
+      p.status === 'pending'
+        ? {
+            ...p,
+            status: 'completed',
+            transferMode: 'demo_simulation',
+            processedAt: p.processedAt || p.requestedAt,
+            adminNote: 'Chuyển đổi luồng rút DEMO tự phục vụ; không có chuyển khoản ngân hàng thật.',
+          }
+        : p
+    ),
+    fourWeekCourses: reconciledCourses,
+    tutorOfferings: reconciledOfferings,
+    tutorRewardPools: reconciledRewardPools,
+    charityFundPool: reconciledCharityFundPool,
   });
 }
 export function restoreDemoState(storage, now = new Date()) {
   const current = read(storage, DOMAIN_STORAGE_KEY);
-  if (current?.version === 1 && Array.isArray(current.profiles) && Array.isArray(current.requests)) return reconcileLessonSeed(current);
+  if (current?.version === 1 && Array.isArray(current.profiles) && Array.isArray(current.requests)) return reconcileLessonSeed(current, now);
   const state = createDemoState(now);
   // Compatibility inputs below replace fresh arrays; apply their correction after migration.
   delete state.appliedDemoCleanups;
@@ -620,7 +1205,7 @@ export function restoreDemoState(storage, now = new Date()) {
     target.areas = [target.location];
     if (!workspace?.settings) state.settings[CANONICAL_TUTOR_ID] = { sessionMinutes: normalizeSessionMinutes(profile.sessionMinutes) };
   }
-  return reconcileLessonSeed(state);
+  return reconcileLessonSeed(state, now);
 }
 export function requestIsCompleted(state, request) {
   const lessons = state.lessons.filter((l) => l.requestId === request.id && l.status !== 'cancelled');
@@ -635,20 +1220,160 @@ export function updateLearnerRequest(state, accountId, id, patch) {
     return next;
   }) };
 }
-export function decideRequest(state, id, status, tutorId) {
+function attachFourWeekCourseRecord(nextState, { courseId, requestId = null, classPostId = null, entity = {}, createdLessons = [], connectedAt = null }) {
+  if (!nextState) return nextState;
+  const binding = buildFourWeekBinding(entity, { connectedAt, completedCount: 0, fallbackProposals: createdLessons });
+  const createdIdSet = new Set(createdLessons.map((l) => l.id));
+  const tutorId = entity.tutorId || CANONICAL_TUTOR_ID;
+  const tutorProfile = profileForTutor(nextState, tutorId);
+  const updatedRequests = requestId
+    ? (nextState.requests || []).map((r) => (r.id === requestId ? { ...r, ...binding } : r))
+    : nextState.requests;
+  const updatedPosts = classPostId
+    ? (nextState.classPosts || []).map((p) => (p.id === classPostId ? { ...p, ...binding } : p))
+    : nextState.classPosts;
+  const updatedLessonsBase = createdIdSet.size
+    ? (nextState.lessons || []).map((l) =>
+        createdIdSet.has(l.id)
+          ? {
+              ...l,
+              courseId,
+              classPostId: classPostId || l.classPostId || null,
+              durationWeeks: binding.durationWeeks,
+              sessionsPerWeek: binding.sessionsPerWeek,
+              totalSessions: binding.totalSessions,
+              weeklySlots: binding.weeklySlots,
+            }
+          : l
+      )
+    : nextState.lessons || [];
+  const existingCourses = nextState.fourWeekCourses || [];
+  const shouldAddCourse = binding.totalSessions > 0 && connectedAt && !existingCourses.some((c) => c.id === courseId);
+  const title = entity.subject || entity.title || 'Khóa học 4 tuần';
+  const subject = entity.subject || '';
+  const grade = entity.grade || entity.levels?.[0] || '';
+  const tutorName = entity.tutorName || tutorProfile?.name || '';
+  const learnerName = entity.learnerName || entity.learner || '';
+  const fee = entity.sessionFee;
+  const format = entity.format || entity.formats?.[0] || 'Tại nhà';
+  const area = entity.area || entity.districtLabel || entity.location || 'TP.HCM';
+  const generatedLessons = shouldAddCourse
+    ? generateFourWeekCourseLessons({
+        courseId,
+        title,
+        subject,
+        grade,
+        tutorId,
+        tutorName,
+        learnerId: entity.learnerId || null,
+        learnerName,
+        fee: fee ?? 0,
+        connectedAt,
+        weeklySlots: binding.weeklySlots,
+        completedCount: 0,
+        ongoingIndex: null,
+        format,
+        area,
+      }).map((l) => ({
+        ...l,
+        requestId,
+        classPostId,
+        sessionFee: fee,
+      }))
+    : [];
+
+  // Push missing 4-week schedule slots into state.lessons when connected via request acceptance
+  let nextLessons = updatedLessonsBase;
+  if (shouldAddCourse && generatedLessons.length && !entity.offerId) {
+    const existingSlotKeys = new Set(
+      updatedLessonsBase
+        .filter((l) => l.status !== 'cancelled')
+        .map((l) => `${l.tutorId}:${l.date}:${l.start}`)
+    );
+    const extraLessons = generatedLessons.filter(
+      (l) => !existingSlotKeys.has(`${l.tutorId}:${l.date}:${l.start}`)
+    );
+    if (extraLessons.length) {
+      nextLessons = [...updatedLessonsBase, ...extraLessons];
+    }
+  }
+
+  const nextCourses = shouldAddCourse
+    ? [
+        ...existingCourses,
+        {
+          id: courseId,
+          requestId,
+          classPostId,
+          title,
+          subject,
+          grade,
+          tutorId,
+          tutorAccountId: accountForTutor(nextState, tutorId),
+          tutorName,
+          learnerId: entity.learnerId || null,
+          learnerName,
+          fee: fee ?? entity.fee ?? entity.budgetAmount ?? null,
+          format,
+          area,
+          ...binding,
+          lessons: generatedLessons,
+        },
+      ]
+    : existingCourses;
+  return {
+    ...nextState,
+    requests: updatedRequests,
+    classPosts: updatedPosts,
+    lessons: nextLessons,
+    fourWeekCourses: nextCourses,
+  };
+}
+export function decideRequest(state, id, status, tutorId, now = new Date()) {
   const request = state.requests.find((r) => r.id === id && r.tutorId === tutorId);
   if (!request || request.status !== 'pending') return { error: 'Yêu cầu này không còn chờ phản hồi hoặc không thuộc gia sư.' };
-  if (status === 'accepted') return acceptanceResult(state, id);
+  if (status === 'accepted') {
+    const result = acceptanceResult(state, id);
+    if (!result || result.error || !result.state) return result;
+    const prevLessonIds = new Set((state.lessons || []).map((l) => l.id));
+    const createdLessons = (result.state.lessons || []).filter((l) => !prevLessonIds.has(l.id));
+    const acceptedReq = (result.state.requests || []).find((r) => r.id === id) || request;
+    const connectedAt = acceptedReq.connectedAt || localDateKey(now);
+    return {
+      ...result,
+      state: attachFourWeekCourseRecord(result.state, {
+        courseId: `course-${id}`,
+        requestId: id,
+        classPostId: acceptedReq.classPostId || null,
+        entity: acceptedReq,
+        createdLessons,
+        connectedAt,
+      }),
+    };
+  }
   if (status !== 'rejected') return { error: 'Trạng thái không hợp lệ.' };
   return { state: { ...state, requests: state.requests.map((r) => r.id === id ? { ...r, status } : r) } };
 }
-export const canCompleteLesson = (lesson) => ['confirmed', 'upcoming'].includes(lesson?.status);
+export const respondMatchRequest = decideRequest;
+export const canCompleteLesson = (lesson) => ['confirmed', 'upcoming', 'ongoing'].includes(lesson?.status);
 export function completeDomainLesson(state, tutorId, id) {
   const lesson = state.lessons.find(l => l.id === id && l.tutorId === tutorId && canCompleteLesson(l));
   if (!lesson) return state;
+  const nowIso = new Date().toISOString();
   const escrow = linkedEscrow(state, id);
   const next = escrow ? settleEscrow(state, escrow.id, { lessonId: id }) : state;
-  return { ...next, lessons: next.lessons.map(l => l.id === id ? { ...l, status: 'completed', completedAt: new Date().toISOString() } : l) };
+  const updatedLessons = next.lessons.map(l => l.id === id ? {
+    ...l,
+    status: 'completed',
+    completedAt: l.completedAt || nowIso,
+    tutorCompleted: true,
+    tutorConfirmedCompletedAt: l.tutorConfirmedCompletedAt || nowIso,
+  } : l);
+  return {
+    ...next,
+    lessons: updatedLessons,
+    fourWeekCourses: syncFourWeekCoursesWithLessons(next.fourWeekCourses, updatedLessons),
+  };
 }
 
 export function approveTutor(state, tutorId) {
@@ -1028,12 +1753,40 @@ export function toggleDomainLocationStatus(state, locationId) {
 // System Settings & Audit Logs
 export function updateDomainSystemSettings(state, patch) {
   if (!state || !patch) return state;
+  const hasPercent = patch.platformFeePercent !== undefined;
+  const hasBps = patch.platformFeeBps !== undefined;
+  if (hasPercent && !Number.isFinite(patch.platformFeePercent)) return state;
+  if (hasBps && !Number.isFinite(patch.platformFeeBps)) return state;
+
+  const platformFeePercent = hasPercent
+    ? patch.platformFeePercent
+    : hasBps
+      ? patch.platformFeeBps / 100
+      : (state.systemSettings?.platformFeePercent ?? 10);
+  const platformFeeBps = hasPercent
+    ? Math.round(platformFeePercent * 100)
+    : hasBps
+      ? Math.round(patch.platformFeeBps)
+      : (state.systemSettings?.platformFeeBps ?? Math.round(platformFeePercent * 100));
+
   const settings = {
-    platformFeePercent: patch.platformFeePercent ?? state.systemSettings?.platformFeePercent ?? 10,
+    platformFeePercent,
+    platformFeeBps,
     autoSuspendThreshold: patch.autoSuspendThreshold ?? state.systemSettings?.autoSuspendThreshold ?? 3,
   };
-  if (!Number.isFinite(settings.platformFeePercent) || settings.platformFeePercent < 0 || settings.platformFeePercent > 50
-    || !Number.isInteger(settings.autoSuspendThreshold) || settings.autoSuspendThreshold < 1 || settings.autoSuspendThreshold > 10) return state;
+  if (
+    !Number.isFinite(settings.platformFeePercent) ||
+    settings.platformFeePercent < 0 ||
+    settings.platformFeePercent > 50 ||
+    !Number.isFinite(settings.platformFeeBps) ||
+    settings.platformFeeBps < 0 ||
+    settings.platformFeeBps > 5000 ||
+    !Number.isInteger(settings.autoSuspendThreshold) ||
+    settings.autoSuspendThreshold < 1 ||
+    settings.autoSuspendThreshold > 10
+  ) {
+    return state;
+  }
   return { ...state, systemSettings: settings };
 }
 
@@ -1274,10 +2027,13 @@ export function createClassPost(state, learnerUser, postData) {
   if (!state || learnerUser?.role !== 'learner' || !postData?.subject) return { error: 'Dữ liệu bài đăng lớp học không hợp lệ.' };
   const postId = `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const nowIso = new Date().toISOString();
+  const fourWeek = buildFourWeekBinding(postData, { fallbackProposals: postData.proposals || [] });
   const newPost = {
     id: postId,
     learnerId: learnerUser.id,
     learnerName: learnerUser.fullName || 'Học viên',
+    learnerInitials: postData.learnerInitials || deriveInitialsLocal(learnerUser.fullName || 'Học viên'),
+    districtLabel: postData.districtLabel || postData.location || '',
     subject: postData.subject,
     grade: postData.grade || '',
     format: postData.format || 'offline',
@@ -1291,6 +2047,7 @@ export function createClassPost(state, learnerUser, postData) {
     trialLessonRequested: Boolean(postData.trialLessonRequested),
     learningGoal: postData.learningGoal || '',
     proposals: structuredClone(postData.proposals || []),
+    ...fourWeek,
     status: 'open',
     // No pre-publication Admin approval: new classes are visible immediately.
     moderationStatus: 'approved',
@@ -1380,9 +2137,21 @@ export function selectTutorProposal(state, learnerId, proposalId) {
   const user = state.users.find(u => u.id === learnerId) || { id: learnerId, fullName: post.learnerName, role: 'learner' };
   const conversation = openDomainConversation(state, { ...user, role: 'learner' }, proposal.tutorId, post.id);
   if (conversation.error) return conversation;
+  const selectedBinding = buildFourWeekBinding({
+    ...post,
+    ...proposal,
+    weeklySlots: proposal.weeklySlots?.length ? proposal.weeklySlots : post.weeklySlots,
+  });
   return { threadId: conversation.threadId, state: { ...conversation.state,
     proposals: state.proposals.map(p => p.classPostId === post.id ? { ...p, status: p.id === proposalId ? 'selected' : p.status } : p),
-    classPosts: state.classPosts.map(p => p.id === post.id ? { ...p, status: 'awaiting_deposit', selectedProposalId: proposalId } : p),
+    classPosts: state.classPosts.map(p => p.id === post.id
+      ? {
+          ...p,
+          status: 'awaiting_deposit',
+          selectedProposalId: proposalId,
+          ...(selectedBinding.totalSessions > 0 ? selectedBinding : { durationWeeks: p.durationWeeks || 4 }),
+        }
+      : p),
   } };
 }
 
@@ -1473,8 +2242,31 @@ export function sendInChatOffer(state, threadId, tutorUser, offerData) {
   };
 }
 
-export function respondInChatOffer(state, messageId, decision, learnerUser, selection, now) {
-  return acceptDomainOffer(state, messageId, decision, learnerUser, selection, now).state || state;
+export function respondInChatOffer(state, messageId, decision, learnerUser, selection, now = new Date()) {
+  const res = acceptDomainOffer(state, messageId, decision, learnerUser, selection, now);
+  if (!res?.state) return state;
+  if (decision !== 'accepted' || !res.requestId) return res.state;
+  const acceptedReq = (res.state.requests || []).find((r) => r.id === res.requestId);
+  if (!acceptedReq) return res.state;
+  const matchedPost = acceptedReq.classPostId
+    ? (res.state.classPosts || []).find((p) => p.id === acceptedReq.classPostId)
+    : null;
+  const createdLessons = (res.state.lessons || []).filter((l) => (res.lessonIds || []).includes(l.id));
+  const effectiveNow = Number.isFinite(now?.getTime?.()) ? now : new Date();
+  const connectedAt = localDateKey(effectiveNow);
+  const mergedEntity = {
+    ...matchedPost,
+    ...acceptedReq,
+    weeklySlots: acceptedReq.weeklySlots?.length ? acceptedReq.weeklySlots : matchedPost?.weeklySlots,
+  };
+  return attachFourWeekCourseRecord(res.state, {
+    courseId: `course-${res.requestId}`,
+    requestId: res.requestId,
+    classPostId: acceptedReq.classPostId || null,
+    entity: mergedEntity,
+    createdLessons,
+    connectedAt,
+  });
 }
 
 // Safety Shield
@@ -1508,7 +2300,7 @@ export function triggerLessonSOS(state, { lessonId, tutorId, note, emergencyCont
     action: 'sos',
     timestamp: nowIso,
     location: 'Tín hiệu nội bộ demo; không truy cập GPS hoặc gửi SMS',
-    note: note || 'BÁO ĐỘNG SOS KHẨN CẤP ĐÃ KÍCH HOẠT!',
+    note: note || 'BÁO ĐỘNG SOS KHẨN CẤP ĐÃ KÍCH HOẠT',
     emergencyContact: emergencyContact || 'Hotline 113',
   };
 
@@ -1516,7 +2308,7 @@ export function triggerLessonSOS(state, { lessonId, tutorId, note, emergencyCont
     id: `notif-sos-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     recipientId: 'demo-admin',
     type: 'sos_alert',
-    title: '🚨 BÁO ĐỘNG SOS KHẨN CẤP TỪ GIA SƯ!',
+    title: 'BÁO ĐỘNG SOS KHẨN CẤP TỪ GIA SƯ',
     message: `Gia sư ${tutorId} vừa kích hoạt tín hiệu SOS tại buổi dạy ${lessonId || 'trực tiếp'}.`,
     link: '/admin/dashboard',
     isRead: false,
@@ -1584,5 +2376,205 @@ export function submitTutorReviewOfLearner(state, { lessonId, tutorId, learnerId
   return {
     ...state,
     twoWayReviews: [newReview, ...(state.twoWayReviews || [])],
+  };
+}
+
+export function selectClassFourWeekSummary(entity = {}, connectedAt = null) {
+  const effectiveConnectedAt = connectedAt || entity?.connectedAt || null;
+  const binding = buildFourWeekBinding(entity, { connectedAt: effectiveConnectedAt });
+  const totalSessions = Number(entity?.totalSessions || binding.totalSessions || 0);
+  const completedSessions = Number.isFinite(entity?.completedSessions) ? entity.completedSessions : 0;
+  return {
+    durationWeeks: 4,
+    sessionsPerWeek: Number(entity?.sessionsPerWeek || binding.sessionsPerWeek || 0),
+    totalSessions,
+    weeklySlots: binding.weeklySlots,
+    connectedAt: binding.connectedAt || entity?.connectedAt || null,
+    connectedDayLabel: binding.connectedDayLabel || entity?.connectedDayLabel || null,
+    firstSessionDate: binding.firstSessionDate || entity?.firstSessionDate || null,
+    firstSessionDayLabel: binding.firstSessionDayLabel || entity?.firstSessionDayLabel || null,
+    lastSessionDate: binding.lastSessionDate || entity?.lastSessionDate || null,
+    completedSessions,
+    courseStatus: entity?.courseStatus || resolveFourWeekCourseStatus(completedSessions, totalSessions),
+  };
+}
+
+export function selectFourWeekCourses(state, { tutorId, learnerId } = {}) {
+  const baseCourses = state?.fourWeekCourses || canonicalFourWeekCourses;
+  const liveLessons = state?.lessons || [];
+  return baseCourses
+    .filter((course) => {
+      if (tutorId && course.tutorId !== tutorId && course.tutorAccountId !== tutorId) return false;
+      if (learnerId && course.learnerId !== learnerId) return false;
+      return true;
+    })
+    .map((course) => {
+      const courseLessons = Array.isArray(course.lessons) ? course.lessons : [];
+      const matchingLiveLessons = liveLessons.filter(
+        (l) => l.courseId === course.id
+      );
+      const totalSessions = Number(course.totalSessions || courseLessons.length || 0);
+      const completedInSeed = courseLessons.filter((l) => l.status === 'completed').length;
+      const completedLive = matchingLiveLessons.filter((l) => l.status === 'completed').length;
+      const completedSessions = Math.min(
+        totalSessions,
+        Math.max(Number(course.completedSessions || 0), completedInSeed, completedLive)
+      );
+      const courseStatus = resolveFourWeekCourseStatus(completedSessions, totalSessions);
+      const normalizedLessons = completedLive > completedInSeed && courseLessons.length
+        ? courseLessons.map((lesson, idx) =>
+            idx < completedLive && lesson.status !== 'completed'
+              ? { ...lesson, status: 'completed' }
+              : lesson
+          )
+        : courseLessons;
+      return {
+        ...course,
+        durationWeeks: 4,
+        totalSessions,
+        completedSessions,
+        courseStatus,
+        progressPercent: totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0,
+        lessons: normalizedLessons,
+      };
+    });
+}
+
+// Unified Tutor Offerings (connected across TutorPostClass -> TutorClasses -> LearnerSearch)
+export function createDomainOffering(state, actor, payload = {}) {
+  if (!state || !actor || actor.role !== 'tutor') {
+    return { error: 'Đăng nhập tài khoản gia sư để tạo lớp mở mới.' };
+  }
+  const profile = profileForTutor(state, actor.id);
+  const tutorId = profile?.id || actor.tutorProfileId || CANONICAL_TUTOR_ID;
+  const tutorAccountId = accountForTutor(state, tutorId) || actor.id;
+  const slots = Array.isArray(payload.schedule?.slots)
+    ? payload.schedule.slots.map((slot) =>
+        normalizeSlotEntry({
+          weekday: slot.weekday,
+          startsAt: slot.startsAt,
+          duration: payload.sessionMinutes || 45,
+        })
+      )
+    : Array.isArray(payload.weeklySlots)
+      ? payload.weeklySlots.map(normalizeSlotEntry)
+      : [];
+  const durationWeeks = 4;
+  const sessionsPerWeek = slots.length || 2;
+  const totalSessions = durationWeeks * sessionsPerWeek;
+  const fee = Number(payload.feePerSessionMinor ?? payload.price ?? profile?.price ?? 200000);
+  if (!Number.isFinite(fee) || fee <= 0) return { error: 'Học phí lớp mở phải là số dương.' };
+  const subjectName = payload.subjectName || payload.subject || 'Toán';
+  const formats = Array.isArray(payload.teachingFormats)
+    ? payload.teachingFormats.map((f) => (f === 'online' || f === 'ONLINE' ? 'Online' : 'Tại nhà'))
+    : Array.isArray(payload.formats) && payload.formats.length
+      ? payload.formats
+      : ['Online'];
+  const id = `cls-offering-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const offering = {
+    id,
+    tutorId,
+    tutorAccountId,
+    accountId: tutorAccountId,
+    name: actor.fullName || profile?.name || 'Gia sư',
+    initials: deriveInitialsLocal(actor.fullName || profile?.name || 'GS'),
+    avatarTone: profile?.avatarTone || 'coral',
+    image: profile?.image || `/learner-demo/${tutorId}.jpg`,
+    university: profile?.university || 'Đại học',
+    title: payload.title?.trim() || `${subjectName} · Khóa 4 tuần`,
+    classTitle: payload.title?.trim() || `${subjectName} · Khóa 4 tuần`,
+    subject: subjectName,
+    subjects: [subjectName],
+    level: payload.level || profile?.levels?.[0] || 'THCS & THPT',
+    levels: Array.isArray(payload.levels) && payload.levels.length ? payload.levels : profile?.levels || ['THCS', 'THPT'],
+    scheduleSummary: slots.length
+      ? `${slots.map((s) => `${s.dayLabel} (${s.timeRange})`).join(' · ')} · ${payload.sessionMinutes || 45} phút/buổi`
+      : 'Theo lịch khóa 4 tuần',
+    durationWeeks,
+    sessionsPerWeek,
+    totalSessions,
+    weeklySlots: slots,
+    sessionMinutes: Number(payload.sessionMinutes) || 45,
+    availability: profile?.availability || ['Buổi tối'],
+    format: formats[0],
+    formats,
+    location: payload.location || profile?.location || 'TP.HCM',
+    price: fee,
+    feePerSessionMinor: String(fee),
+    rating: profile?.rating ?? null,
+    reviews: profile?.reviews ?? 0,
+    featured: false,
+    verified: Boolean(profile?.verified),
+    published: payload.published !== false,
+    moderationStatus: 'approved',
+    intro: payload.description?.trim() || 'Khóa học 4 tuần bám sát mục tiêu học viên.',
+    description: payload.description?.trim() || 'Khóa học 4 tuần bám sát mục tiêu học viên.',
+    createdAt: new Date().toISOString(),
+  };
+  return {
+    ok: true,
+    offeringId: id,
+    state: {
+      ...state,
+      tutorOfferings: [offering, ...(state.tutorOfferings || [])],
+    },
+  };
+}
+
+export function deleteDomainOffering(state, actor, id) {
+  if (!state || !actor || actor.role !== 'tutor' || !id) return { error: 'Không thể lưu trữ lớp này.' };
+  const target = (state.tutorOfferings || []).find((o) => o.id === id);
+  if (!target || (target.tutorAccountId !== actor.id && target.accountId !== actor.id && target.tutorId !== actor.tutorProfileId)) {
+    return { error: 'Bạn chỉ có thể lưu trữ lớp do chính bạn tạo.' };
+  }
+  return {
+    ok: true,
+    state: {
+      ...state,
+      tutorOfferings: (state.tutorOfferings || []).filter((o) => o.id !== id),
+    },
+  };
+}
+
+export function updateDomainOffering(state, actor, id, patch = {}) {
+  if (!state || !actor || actor.role !== 'tutor' || !id) return { error: 'Không thể cập nhật gói môn này.' };
+  const target = (state.tutorOfferings || []).find((o) => o.id === id);
+  if (!target || (target.tutorAccountId !== actor.id && target.accountId !== actor.id && target.tutorId !== actor.tutorProfileId)) {
+    return { error: 'Bạn chỉ có thể cập nhật gói môn của chính bạn.' };
+  }
+  const formats = Array.isArray(patch.teachingFormats)
+    ? patch.teachingFormats.map((f) => (/online/i.test(f) ? 'Online' : 'Tại nhà'))
+    : patch.formats || target.formats;
+  const published = 'published' in patch ? Boolean(patch.published) : target.published !== false;
+  const next = {
+    ...target,
+    ...(patch.title ? { title: patch.title.trim(), classTitle: patch.title.trim() } : {}),
+    ...(patch.subjectName ? { subject: patch.subjectName, subjects: [patch.subjectName] } : {}),
+    ...(patch.description !== undefined ? { description: patch.description, intro: patch.description } : {}),
+    ...(patch.feePerSessionMinor !== undefined ? { price: Number(patch.feePerSessionMinor), feePerSessionMinor: String(patch.feePerSessionMinor) } : {}),
+    ...(patch.sessionMinutes !== undefined ? { sessionMinutes: Number(patch.sessionMinutes) || target.sessionMinutes } : {}),
+    ...(Array.isArray(patch.levels) ? { levels: patch.levels, level: patch.levels.join(', ') } : {}),
+    ...(formats ? { formats, format: formats[0] || target.format } : {}),
+    published,
+    status: published ? 'active' : 'archived',
+    updatedAt: new Date().toISOString(),
+  };
+  return {
+    ok: true,
+    data: next,
+    state: {
+      ...state,
+      tutorOfferings: (state.tutorOfferings || []).map((o) => (o.id === id ? next : o)),
+    },
+  };
+}
+
+export function claimTutorRewardCycle(state, actor, options = {}) {
+  const result = claimTutorRewardCycleState(state, actor, options);
+  if (!result?.ok || !result.state) return result;
+  if (result.idempotent || !result.notification) return result;
+  return {
+    ...result,
+    state: addDomainNotification(result.state, result.notification),
   };
 }

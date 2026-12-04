@@ -22,9 +22,11 @@ function useHomeworkRead(read) {
     setState(previous => ({ ...previous, loading: true, error: '' }));
     const result = await read(controller.signal);
     if (!controller.signal.aborted) {
+      const valid = result.ok && Array.isArray(result.data?.items);
       setState(previous => ({
-        value: result.ok ? result.data : previous.value,
-        loading: false, error: result.ok ? '' : result.error,
+        value: valid ? result.data : previous.value,
+        loading: false,
+        error: valid ? '' : result.error || 'Máy chủ trả về dữ liệu bài tập không hợp lệ.',
       }));
     }
   }, [read]);

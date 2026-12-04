@@ -9,8 +9,10 @@ test('Stitch search filters, empty state, keyboard dialog and blocked geography'
   await expect(page.locator('.tutor-map')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Đã xác minh');
   await page.locator('#tutor-search').fill('Trần Gia Bảo');
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(page.locator('.tutor-card')).toHaveCount(1);
   await page.locator('#tutor-search').fill('Thủ Đức');
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Chưa tìm thấy gia sư phù hợp' })).toBeVisible();
   await page.getByRole('button', { name: 'Đặt lại bộ lọc' }).click();
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
@@ -72,7 +74,7 @@ const ownedClass = state.classPosts.find(post => post.learnerId === 'demo-learne
 const routes = [
   ['search','/learner/search'], ['profile','/tutors/quoc-bao'], ['post','/learner/post-class'],
   ['classes','/learner/my-classes'], ['class-detail', `/learner/classes/${ownedClass.id}`],
-  ['dashboard','/learner/dashboard'], ['schedule','/learner/schedule'], ['wallet','/learner/wallet'], ['messages','/messages'],
+  ['dashboard','/learner/dashboard'], ['schedule','/learner/schedule'], ['wallet','/learner/wallet'],
 ];
 for (const width of [1440,1024,390,320]) {
   test(`Stitch learner screens fit ${width}px with reference captures`, async ({ page }, testInfo) => {
@@ -87,11 +89,6 @@ for (const width of [1440,1024,390,320]) {
       const dimensions = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
       expect(dimensions.content, `${route} overflows at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
       await page.screenshot({ path: testInfo.outputPath(`${name}-${width}.png`), fullPage: true, animations: 'disabled' });
-      if (name === 'messages' && width < 768) {
-        await page.locator('.chat-thread-item').first().click();
-        await expect(page.locator('.chat-conversation-area')).toBeVisible();
-        await page.screenshot({ path: testInfo.outputPath(`messages-conversation-${width}.png`), fullPage: true, animations: 'disabled' });
-      }
       if (name === 'schedule') {
         const scroll = page.locator('.weekly-timeline-scroll');
         if (await scroll.count()) { await scroll.evaluate(node => { node.scrollTop = node.scrollHeight; node.scrollLeft = node.scrollWidth; }); await page.screenshot({ path: testInfo.outputPath(`schedule-evening-${width}.png`), fullPage: true }); }

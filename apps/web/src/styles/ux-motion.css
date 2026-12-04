@@ -1,0 +1,1318 @@
+/* ==========================================================================
+   TutorNearMe — Lucian #408 & #417 Motion System (Light & Dark Unified)
+   Harmonizes Coral Bloom (Light) & Warm Obsidian (Dark) with crisp spring physics.
+   ========================================================================== */
+
+:root {
+  --ux-page: #faf8f6;
+  --ux-surface: #ffffff;
+  --ux-surface-2: #faf6f3;
+  --ux-surface-3: #f1ede8;
+  --ux-ink: #18213b;
+  --ux-ink-2: #4b5874;
+  --ux-ink-3: #64748b;
+  --ux-line: rgba(24, 33, 59, 0.09);
+  --ux-line-2: rgba(24, 33, 59, 0.16);
+  --ux-accent: #f26457;
+  --ux-accent-deep: #d83d2e;
+  --ux-accent-soft: rgba(242, 100, 87, 0.12);
+  --ux-accent-ink: #ffffff;
+  --ux-mint: #16a34a;
+  --ux-danger: #dc2626;
+  --ux-shadow: rgba(24, 33, 59, 0.12);
+  --ux-shadow-strong: rgba(24, 33, 59, 0.24);
+  --ux-pill-bg: #fff0ed;
+  --ux-pill-line: rgba(216, 61, 46, 0.24);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ux-rail-spring: cubic-bezier(0.3, 1.3, 0.45, 1);
+  --ux-pill-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+:root[data-theme="dark"] {
+  --ux-page: #0d131f;
+  --ux-surface: #151d2e;
+  --ux-surface-2: #1b253b;
+  --ux-surface-3: #24314c;
+  --ux-ink: #f8fafc;
+  --ux-ink-2: #cbd5e1;
+  --ux-ink-3: #94a3b8;
+  --ux-line: rgba(255, 255, 255, 0.08);
+  --ux-line-2: rgba(255, 255, 255, 0.16);
+  --ux-accent: #ff7c70;
+  --ux-accent-deep: #f26457;
+  --ux-accent-soft: rgba(242, 100, 87, 0.16);
+  --ux-accent-ink: #ffffff;
+  --ux-mint: #4ade80;
+  --ux-danger: #f87171;
+  --ux-shadow: rgba(0, 0, 0, 0.46);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  --ux-pill-bg: rgba(242, 100, 87, 0.16);
+  --ux-pill-line: rgba(242, 100, 87, 0.34);
+}
+
+/* Prevent topbar clipping so popovers & badges never truncate */
+.bento-topbar,
+.bento-topbar__right,
+.bento-topbar__actions,
+.tutor-3col-topbar,
+.tutor-3col-topbar__right,
+.admin-topbar,
+.admin-topbar__actions {
+  overflow: visible;
+}
+
+/* ==========================================================================
+   1. LUCIAN #408 — Header UserAvatarMenu Popover
+   ========================================================================== */
+.u408-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.u408-wrap.is-open {
+  z-index: 1150;
+}
+
+.u408-trigger-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.u408-av,
+.bento-avatar-btn.u408-av,
+.learner-account.u408-av,
+.tutor-3col-topbar__avatar.u408-av,
+.tutor-stitch-profile-link.u408-av,
+.admin-topbar__avatar.u408-av {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  overflow: visible;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 0.3s var(--ux-ease), transform 0.45s var(--ux-spring);
+}
+
+.u408-av .avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+  pointer-events: none;
+}
+
+.u408-av .avatar > span {
+  pointer-events: none;
+}
+
+.u408-av:hover {
+  transform: scale(1.05);
+}
+
+.u408-av:active {
+  transform: scale(0.94);
+  transition-duration: 0.3s, 0.1s;
+}
+
+.u408-av[aria-expanded="true"],
+.bento-avatar-btn.u408-av[aria-expanded="true"],
+.tutor-3col-topbar__avatar.u408-av[aria-expanded="true"],
+.admin-topbar__avatar.u408-av[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px var(--ux-page), 0 0 0 5px var(--ux-accent);
+}
+
+.u408-av:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 3px;
+}
+
+.u408-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ux-mint);
+  box-shadow: 0 0 0 2.5px var(--ux-page);
+  pointer-events: none;
+}
+
+.u408-name-pill {
+  border: 0;
+  background: transparent;
+  color: var(--ux-ink-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 767px) {
+  .u408-name-pill {
+    display: none;
+  }
+}
+
+.u408-m {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: min(244px, calc(100vw - 24px));
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--ux-line),
+    0 22px 44px -18px var(--ux-shadow-strong),
+    0 4px 12px -6px var(--ux-shadow);
+  transform-origin: calc(100% - 20px) -18px;
+  transform: scale(0.16);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1200;
+  transition: transform 0.28s var(--ux-ease), opacity 0.2s var(--ux-ease), visibility 0s 0.28s;
+}
+
+.u408-m::before {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ux-surface);
+  box-shadow: -1px -1px 0 0 var(--ux-line);
+  transform: rotate(45deg);
+}
+
+.u408-wrap.is-open .u408-m {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.55s var(--ux-spring), opacity 0.15s var(--ux-ease), visibility 0s;
+}
+
+.u408-m > * {
+  position: relative;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.15s var(--ux-ease), transform 0.35s var(--ux-spring);
+}
+
+.u408-wrap.is-open .u408-m > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(70ms + var(--i, 0) * 35ms);
+}
+
+.u408-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 9px;
+}
+
+.u408-hd b {
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ux-ink);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.u408-hd span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ux-ink-3);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.u408-hr {
+  height: 1px;
+  margin: 4px;
+  background: var(--ux-line);
+}
+
+.u408-it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ux-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ux-ease), color 0.16s var(--ux-ease), transform 0.2s var(--ux-spring);
+}
+
+.u408-it:hover,
+.u408-it:focus-visible {
+  background: var(--ux-surface-2);
+  color: var(--ux-ink);
+  outline: none;
+}
+
+.u408-it:active {
+  transform: scale(0.97);
+}
+
+.u408-it svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--ux-ink-2);
+  transition: color 0.16s var(--ux-ease), transform 0.25s var(--ux-spring);
+}
+
+.u408-it:hover svg {
+  color: var(--ux-accent-deep);
+}
+
+.u408-it.is-out {
+  color: var(--ux-danger);
+}
+
+.u408-it.is-out svg {
+  color: var(--ux-danger);
+}
+
+.u408-it.is-out:hover,
+.u408-it.is-out:focus-visible {
+  background: color-mix(in srgb, var(--ux-danger) 12%, transparent);
+  color: var(--ux-danger);
+}
+
+.u408-it.is-out:hover svg {
+  color: var(--ux-danger);
+}
+
+/* ==========================================================================
+   2. LUCIAN #408 Synced NotificationBell Popover
+   ========================================================================== */
+.u408-notif-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.u408-notif-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--ux-line-2);
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    transform 0.45s var(--ux-spring),
+    box-shadow 0.3s var(--ux-ease),
+    background-color 0.2s var(--ux-ease),
+    border-color 0.2s var(--ux-ease);
+}
+
+.u408-notif-btn:hover {
+  transform: scale(1.05);
+  border-color: var(--ux-accent);
+}
+
+.u408-notif-btn:active {
+  transform: scale(0.94);
+  transition-duration: 0.3s, 0.1s;
+}
+
+.u408-notif-btn[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px var(--ux-page), 0 0 0 5px var(--ux-accent);
+  border-color: var(--ux-accent);
+}
+
+.u408-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ux-danger);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--ux-page);
+  pointer-events: none;
+  animation: u417-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.u408-notif-panel {
+  position: fixed;
+  max-height: calc(100dvh - 96px);
+  border-radius: 16px;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--ux-line),
+    0 22px 44px -18px var(--ux-shadow-strong),
+    0 4px 12px -6px var(--ux-shadow);
+  z-index: 1200;
+  overflow: visible;
+  transform-origin: var(--notif-origin-x, calc(100% - 24px)) -16px;
+  transform: scale(0.16);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.28s var(--ux-ease), opacity 0.2s var(--ux-ease), visibility 0s 0.28s;
+}
+
+.u408-notif-panel::before {
+  content: "";
+  position: absolute;
+  left: var(--notif-caret-x, auto);
+  right: var(--notif-caret-right, 20px);
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ux-surface-2);
+  box-shadow: -1px -1px 0 0 var(--ux-line);
+  transform: rotate(45deg);
+}
+
+.u408-notif-wrap.is-open .u408-notif-panel,
+.u408-notif-panel.is-open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.55s var(--ux-spring), opacity 0.15s var(--ux-ease), visibility 0s;
+}
+
+.u408-notif-inner {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--ux-surface);
+}
+
+.u408-notif-head {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--ux-line);
+  background: var(--ux-surface-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.u408-notif-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--ux-ink);
+}
+
+.u408-notif-title span {
+  color: var(--ux-accent-deep);
+}
+
+.u408-notif-markall {
+  background: transparent;
+  border: 0;
+  color: var(--ux-accent-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background-color 0.16s var(--ux-ease), transform 0.2s var(--ux-spring);
+}
+
+.u408-notif-markall:hover {
+  background: var(--ux-accent-soft);
+}
+
+.u408-notif-markall:active {
+  transform: scale(0.95);
+}
+
+.u408-notif-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.u408-notif-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--ux-ink-3);
+  font-size: 0.875rem;
+}
+
+.u408-notif-empty p {
+  margin: 0;
+}
+
+.u408-notif-item {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--ux-line);
+  background: var(--ux-surface);
+  cursor: pointer;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    background-color 0.16s var(--ux-ease),
+    opacity 0.15s var(--ux-ease),
+    transform 0.35s var(--ux-spring);
+}
+
+.u408-notif-item.is-unread {
+  background: var(--ux-pill-bg);
+}
+
+.u408-notif-wrap.is-open .u408-notif-item,
+.u408-notif-panel.is-open .u408-notif-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(65ms + var(--i, 0) * 30ms);
+}
+
+.u408-notif-item:hover,
+.u408-notif-item:focus-visible {
+  background: var(--ux-surface-2);
+  outline: none;
+}
+
+.u408-notif-item__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ux-accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.u408-notif-item__icon.is-sos {
+  background: color-mix(in srgb, var(--ux-danger) 14%, transparent);
+}
+
+.u408-notif-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.u408-notif-item__title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--ux-ink);
+  margin-bottom: 2px;
+  word-break: break-word;
+}
+
+.u408-notif-item__msg {
+  font-size: 0.79rem;
+  color: var(--ux-ink-2);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.u408-notif-item__time {
+  font-size: 0.71rem;
+  color: var(--ux-ink-3);
+  margin-top: 4px;
+}
+
+.u408-notif-item__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ux-accent-deep);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   3. LUCIAN #417 — Collapsible Spring Sidebar Rail & Sliding Active Pill
+   ========================================================================== */
+@keyframes u417-pop {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes u417-pop2 {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Label slide/fade choreography */
+.u417-lb {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.28s var(--ux-ease) 0.1s, transform 0.42s var(--ux-ease) 0.08s;
+}
+
+/* Nav container hosting sliding pill */
+.u417-nav {
+  position: relative;
+}
+
+.u417-pl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--ph, 40px);
+  border-radius: 12px;
+  background: var(--ux-pill-bg);
+  box-shadow: inset 0 0 0 1px var(--ux-pill-line), 0 4px 12px -6px var(--ux-shadow);
+  transform: translateY(var(--py, 0px));
+  transition:
+    transform 0.55s var(--ux-pill-spring),
+    height 0.3s var(--ux-ease),
+    opacity 0.2s var(--ux-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.u417-pl.is-instant {
+  transition: none !important;
+}
+
+/* Keep links above sliding pill & neutralize static solid active fill */
+.u417-nav a.bento-nav-link,
+.u417-nav a.tutor-3col-nav__link,
+.u417-nav a.admin-nav-link {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  padding: 0 10px 0 13px;
+  border-color: transparent;
+  background: transparent;
+  transition: color 0.2s var(--ux-ease), background-color 0.2s var(--ux-ease);
+}
+
+.u417-nav a.bento-nav-link svg,
+.u417-nav a.tutor-3col-nav__link svg,
+.u417-nav a.admin-nav-link svg {
+  flex: none;
+  transition: transform 0.45s var(--ux-spring), color 0.2s var(--ux-ease);
+}
+
+.u417-nav a.bento-nav-link:active svg,
+.u417-nav a.tutor-3col-nav__link:active svg,
+.u417-nav a.admin-nav-link:active svg {
+  transform: scale(0.85);
+}
+
+.u417-nav a.bento-nav-link:not(.is-active):hover,
+.u417-nav a.tutor-3col-nav__link:not(.is-active):hover,
+.u417-nav a.admin-nav-link:not(.is-active):hover {
+  background: var(--ux-surface-2);
+  border-color: transparent;
+  transform: none;
+}
+
+.u417-nav a.bento-nav-link.is-active,
+.u417-nav a.tutor-3col-nav__link.is-active,
+.u417-nav a.admin-nav-link.is-active,
+html[data-theme="dark"] .u417-nav a.bento-nav-link.is-active,
+html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active,
+html[data-theme="dark"] .u417-nav a.admin-nav-link.is-active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ux-ink);
+  font-weight: 800;
+}
+
+.u417-nav a.bento-nav-link.is-active svg,
+.u417-nav a.tutor-3col-nav__link.is-active svg,
+.u417-nav a.admin-nav-link.is-active svg,
+html[data-theme="dark"] .u417-nav a.bento-nav-link.is-active svg,
+html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg,
+html[data-theme="dark"] .u417-nav a.admin-nav-link.is-active svg {
+  color: var(--ux-accent-deep) !important;
+}
+
+html[data-theme="dark"] .u417-nav a.bento-nav-link.is-active svg,
+html[data-theme="dark"] .u417-nav a.tutor-3col-nav__link.is-active svg,
+html[data-theme="dark"] .u417-nav a.admin-nav-link.is-active svg {
+  color: var(--ux-accent) !important;
+}
+
+/* Badge pop on expanded & rail sidebars */
+.u417-bd {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ux-accent-deep);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 19px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--ux-surface);
+  animation: u417-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* Floating Circular Edge Collapse Button */
+.u417-tg {
+  position: absolute;
+  right: -13px;
+  top: 22px;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 4px 10px -2px var(--ux-shadow-strong);
+  color: var(--ux-ink-2);
+  cursor: pointer;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.2s var(--ux-ease), background-color 0.2s var(--ux-ease);
+}
+
+.u417-tg:hover {
+  color: var(--ux-accent-deep);
+  background: var(--ux-surface);
+  transform: scale(1.12);
+}
+
+.u417-tg:active {
+  transform: scale(0.92);
+}
+
+.u417-tg svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.is-collapsed .u417-tg svg {
+  transform: rotate(180deg);
+}
+
+.u417-tg:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 2px;
+}
+
+/* Learner Sidebar Footer Logout Button (replaces redundant topbar button, preserves test selector) */
+.bento-sidebar__logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--ux-line);
+  background: var(--ux-surface-2);
+  color: var(--ux-danger);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s var(--ux-ease), border-color 0.18s var(--ux-ease), transform 0.25s var(--ux-spring);
+}
+
+.bento-sidebar__logout:hover {
+  background: color-mix(in srgb, var(--ux-danger) 10%, var(--ux-surface));
+  border-color: color-mix(in srgb, var(--ux-danger) 30%, transparent);
+}
+
+.bento-sidebar__logout:active {
+  transform: scale(0.97);
+}
+
+.bento-sidebar__logout svg {
+  flex: none;
+}
+
+/* Desktop Learner Sidebar & Shell Spring Width */
+@media (min-width: 1025px) {
+  .bento-shell {
+    transition: grid-template-columns 0.6s var(--ux-rail-spring);
+  }
+
+  .bento-shell.has-collapsed-sidebar {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  :is(.public-page--learner, .learner-stitch):has(.learner-global-sidebar) {
+    transition: padding-left 0.6s var(--ux-rail-spring);
+  }
+
+  :is(.public-page--learner, .learner-stitch):has(.bento-sidebar.learner-global-sidebar.is-collapsed) {
+    padding-left: 108px;
+  }
+
+  .bento-sidebar,
+  .bento-sidebar.learner-global-sidebar {
+    overflow: visible;
+    padding: 16px 12px 14px;
+    transition: width 0.6s var(--ux-rail-spring), padding 0.45s var(--ux-ease);
+  }
+
+  .bento-sidebar__nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .bento-sidebar__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bento-sidebar__brand-row {
+    padding: 2px 4px 10px;
+    justify-content: flex-start;
+  }
+
+  .bento-brand {
+    width: 100%;
+    padding-left: 5px;
+    overflow: hidden;
+  }
+
+  .bento-sidebar.is-collapsed,
+  .bento-sidebar.learner-global-sidebar.is-collapsed {
+    width: 72px;
+    padding: 16px 12px 14px;
+    align-items: stretch;
+  }
+
+  .bento-sidebar.is-collapsed .u417-lb {
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition: opacity 0.15s var(--ux-ease), transform 0.25s var(--ux-ease);
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__brand-row {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 2px 4px 10px;
+  }
+
+  .bento-sidebar.is-collapsed .bento-brand {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__nav {
+    align-items: stretch;
+  }
+
+  .bento-sidebar.is-collapsed .u417-nav a.bento-nav-link {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .bento-sidebar.is-collapsed .u417-bd {
+    position: absolute;
+    left: 26px;
+    top: 4px;
+    margin-left: 0;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 15px;
+    animation: u417-pop2 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__cta-kicker,
+  .bento-sidebar.is-collapsed .bento-sidebar__cta strong,
+  .bento-sidebar.is-collapsed .bento-sidebar__cta p {
+    display: none;
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__cta {
+    padding: 6px 0 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    display: flex;
+    justify-content: center;
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__cta-btn {
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__cta-btn .u417-lb {
+    display: none;
+  }
+
+  .bento-sidebar.is-collapsed .bento-sidebar__logout {
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 1024px) {
+  .bento-sidebar .u417-tg {
+    display: none;
+  }
+
+  .bento-sidebar.is-collapsed .u417-lb {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+/* Desktop Tutor Sidebar & Shell Spring Width */
+@media (min-width: 1100px) {
+  .tutor-3col-shell {
+    transition: grid-template-columns 0.6s var(--ux-rail-spring);
+  }
+
+  .tutor-3col-shell.has-collapsed-sidebar {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .tutor-stitch:has(.tutor-global-sidebar) {
+    transition: padding-left 0.6s var(--ux-rail-spring);
+  }
+
+  .tutor-stitch:has(.tutor-global-sidebar.is-collapsed) {
+    padding-left: 72px;
+  }
+
+  .tutor-3col-sidebar,
+  .tutor-3col-sidebar.tutor-global-sidebar {
+    overflow: visible;
+    padding: 16px 13px 14px;
+    transition: width 0.6s var(--ux-rail-spring), padding 0.45s var(--ux-ease);
+  }
+
+  .tutor-3col-sidebar__top {
+    width: 100%;
+  }
+
+  .tutor-3col-nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .tutor-3col-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tutor-3col-sidebar__brand-row {
+    justify-content: flex-start;
+    padding: 0 2px;
+  }
+
+  .tutor-3col-brand {
+    width: 100%;
+    padding: 2px 3px;
+    overflow: hidden;
+  }
+
+  .tutor-3col-sidebar.is-collapsed,
+  .tutor-3col-sidebar.tutor-global-sidebar.is-collapsed {
+    width: 72px;
+    padding: 16px 13px 14px;
+    align-items: stretch;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .u417-lb {
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition: opacity 0.15s var(--ux-ease), transform 0.25s var(--ux-ease);
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-sidebar__brand-row {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-brand {
+    justify-content: flex-start;
+    gap: 0.65rem;
+    padding: 2px 3px;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-cta-btn {
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    align-self: center;
+    overflow: hidden;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-cta-btn .u417-lb {
+    display: none;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-nav {
+    align-items: stretch;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .u417-nav a.tutor-3col-nav__link {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 0.65rem;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .u417-bd {
+    position: absolute;
+    left: 26px;
+    top: 4px;
+    margin-left: 0;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 15px;
+    animation: u417-pop2 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-sidebar__footer {
+    align-items: stretch;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-account {
+    justify-content: flex-start;
+    padding: 4px;
+    gap: 0.6rem;
+    overflow: hidden;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .tutor-3col-logout {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1099px) {
+  .tutor-3col-sidebar .u417-tg {
+    display: none;
+  }
+
+  .tutor-3col-sidebar.is-collapsed .u417-lb {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+/* Desktop Admin Sidebar & Shell Spring Width */
+@media (min-width: 1024px) {
+  .admin-workspace {
+    transition: grid-template-columns 0.6s var(--ux-rail-spring);
+  }
+
+  .admin-workspace.has-collapsed-sidebar {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .admin-sidebar {
+    overflow: visible;
+    transition: width 0.6s var(--ux-rail-spring), padding 0.45s var(--ux-ease);
+  }
+
+  .admin-sidebar__nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .admin-sidebar__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-sidebar__brand {
+    justify-content: flex-start;
+    padding: 2px 3px 10px;
+  }
+
+  .admin-brand {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .admin-sidebar.is-collapsed {
+    width: 72px;
+    padding: 16px 12px 14px;
+    align-items: stretch;
+  }
+
+  .admin-sidebar.is-collapsed .u417-lb {
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition: opacity 0.15s var(--ux-ease), transform 0.25s var(--ux-ease);
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__label {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .admin-sidebar.is-collapsed .u417-nav a.admin-nav-link {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .admin-sidebar.is-collapsed .u417-bd {
+    position: absolute;
+    left: 26px;
+    top: 4px;
+    margin-left: 0;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 15px;
+    animation: u417-pop2 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__footer {
+    align-items: stretch;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__account {
+    justify-content: flex-start;
+    padding: 4px;
+    gap: 0.6rem;
+    overflow: hidden;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar__logout {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  .admin-sidebar .u417-tg {
+    display: none;
+  }
+
+  .admin-sidebar.is-collapsed .u417-lb {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+/* ==========================================================================
+   4. Global Tactile Motion Smoothness (Lucian #408 Curves App-Wide)
+   ========================================================================== */
+.theme-header-toggle,
+.stitch-post-link,
+.tutor-stitch-post-link,
+.tutor-3col-cta-btn,
+.tutor-3col-pending-chip,
+.public-header__blue,
+.public-header__yellow,
+.public-header__plain,
+.theme-settings-option,
+.admin-header__logout,
+.admin-sidebar__logout,
+.admin-tab,
+.admin-tab-btn,
+.admin-action-tab,
+.admin-row-actions button {
+  transition:
+    transform 0.35s var(--ux-spring),
+    background-color 0.18s var(--ux-ease),
+    border-color 0.18s var(--ux-ease),
+    color 0.18s var(--ux-ease),
+    box-shadow 0.25s var(--ux-ease);
+}
+
+.theme-header-toggle:active,
+.stitch-post-link:active,
+.tutor-stitch-post-link:active,
+.tutor-3col-cta-btn:active,
+.tutor-3col-pending-chip:active,
+.public-header__blue:active,
+.public-header__yellow:active,
+.public-header__plain:active,
+.theme-settings-option:active,
+.admin-header__logout:active,
+.admin-sidebar__logout:active,
+.admin-tab:active,
+.admin-tab-btn:active,
+.admin-action-tab:active,
+.admin-row-actions button:active {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+
+.bento-kpi-pill,
+.bento-class-card,
+.tutor-3col-card,
+.learner-class-card,
+.admin-card,
+.admin-section {
+  transition:
+    transform 0.28s var(--ux-ease),
+    box-shadow 0.28s var(--ux-ease),
+    border-color 0.2s var(--ux-ease);
+}
+
+@keyframes ux-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.public-dialog,
+.modal-card,
+.admin-slide-over {
+  animation: ux-dialog-in 0.36s var(--ux-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u408-av,
+  .u408-m,
+  .u408-m > *,
+  .u408-it,
+  .u408-it svg,
+  .u408-notif-btn,
+  .u408-notif-badge,
+  .u408-notif-panel,
+  .u408-notif-item,
+  .u408-notif-markall,
+  .u417-lb,
+  .u417-pl,
+  .u417-tg,
+  .u417-tg svg,
+  .u417-bd,
+  .u417-nav a.bento-nav-link,
+  .u417-nav a.bento-nav-link svg,
+  .u417-nav a.tutor-3col-nav__link,
+  .u417-nav a.tutor-3col-nav__link svg,
+  .u417-nav a.admin-nav-link,
+  .u417-nav a.admin-nav-link svg,
+  .bento-shell,
+  .bento-sidebar,
+  .bento-sidebar__logout,
+  .tutor-3col-shell,
+  .tutor-3col-sidebar,
+  .admin-workspace,
+  .admin-sidebar,
+  .admin-sidebar__logout,
+  .public-dialog,
+  .modal-card,
+  .admin-slide-over,
+  .theme-header-toggle,
+  .stitch-post-link,
+  .tutor-stitch-post-link,
+  .tutor-3col-cta-btn,
+  .bento-kpi-pill,
+  .bento-class-card,
+  .tutor-3col-card,
+  .admin-card,
+  .admin-section,
+  .admin-tab,
+  .admin-tab-btn,
+  .admin-action-tab,
+  .admin-row-actions button {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

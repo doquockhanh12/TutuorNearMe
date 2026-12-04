@@ -125,7 +125,7 @@ test('SA Web uses confirmed fee state, revision conflicts and server-side audit 
     await admin.goto('/super-admin/settings');
     await expect(admin).toHaveURL(new RegExp('/admin/dashboard$'));
     await admin.goto('/admin/logs');
-    await expect(admin).toHaveURL(new RegExp('/admin/dashboard$'));
+    await expect(admin.getByRole('heading', { name: 'Lịch sử hồ sơ nghiệp vụ' })).toBeVisible();
     await admin.goto('/admin/users');
     await expect(admin.getByText('Người học QA')).toBeVisible();
     await admin.getByLabel('Vai trò', { exact: true }).selectOption('learner');

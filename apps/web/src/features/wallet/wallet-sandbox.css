@@ -1,7 +1,178 @@
-.wallet-sandbox{margin:1.5rem 0;padding:1.5rem;border:1px solid var(--border,#dde5df);border-radius:20px;background:var(--surface,#fff);color:var(--text,#263d33)}
-.wallet-sandbox h2,.wallet-sandbox h3{margin:.25rem 0 1rem}.wallet-sandbox p{line-height:1.6;overflow-wrap:anywhere}
-.wallet-sandbox__actions{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;margin:1rem 0}.wallet-sandbox label{display:grid;gap:.4rem;font-size:.9rem}
-.wallet-sandbox input,.wallet-sandbox select,.wallet-sandbox textarea{max-width:100%;box-sizing:border-box;padding:.65rem;border:1px solid #c6d3cb;border-radius:10px;font:inherit;background:#fff;color:#263d33}
-.wallet-sandbox__table{max-width:100%;max-height:32rem;overflow:auto;margin:1rem 0}.wallet-sandbox table{width:100%;min-width:640px;border-collapse:collapse;text-align:left}.wallet-sandbox th{position:sticky;top:0;background:#fff;z-index:1}.wallet-sandbox th,.wallet-sandbox td{padding:.75rem;border-bottom:1px solid #e0e7e2}.wallet-sandbox td:first-child{min-width:12rem;max-width:13rem;overflow-wrap:anywhere}.wallet-sandbox td button{margin:.25rem}
-.wallet-sandbox__form{display:grid;gap:1rem;padding:1rem;background:#f4f8f5;border-radius:14px}.wallet-sandbox dd{margin:0 0 .75rem;overflow-wrap:anywhere}.wallet-sandbox [role=alert]{color:#9c2626}.wallet-sandbox [role=status]{color:#24553b}
-@media(max-width:390px){.wallet-sandbox{padding:1rem}.wallet-sandbox__actions{align-items:stretch;flex-direction:column}.wallet-sandbox select{width:100%}}
+/* TutorNearMe - Wallet Sandbox Clean 2D Coral Blossom Styling */
+
+.wallet-sandbox {
+  margin: 1.5rem 0;
+  padding: 1.75rem;
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  border-radius: 24px;
+  background: var(--surface-white, #ffffff);
+  color: var(--text-primary, #18213b);
+  box-shadow: var(--shadow-sm, 0 4px 20px rgba(24, 33, 59, 0.04));
+}
+
+.wallet-sandbox-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0.5rem;
+}
+
+.wallet-sandbox h2,
+.wallet-sandbox h3 {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 800;
+  color: var(--text-primary, #18213b);
+}
+
+.wallet-sandbox p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary, #4b5874);
+  font-size: 0.9rem;
+}
+
+.wallet-sandbox__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.wallet-sandbox label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary, #18213b);
+}
+
+.wallet-sandbox input,
+.wallet-sandbox select,
+.wallet-sandbox textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border-strong, #c8c2b5);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--surface-white, #ffffff);
+  color: var(--text-primary, #18213b);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wallet-sandbox input:focus,
+.wallet-sandbox select:focus,
+.wallet-sandbox textarea:focus {
+  border-color: var(--coral-600, #d83d2e);
+  box-shadow: 0 0 0 3px rgba(216, 61, 46, 0.14);
+}
+
+.wallet-sandbox__table {
+  max-width: 100%;
+  max-height: 32rem;
+  overflow: auto;
+  margin: 1.25rem 0;
+  border: 1px solid var(--border-default-color, #e8e4dc);
+  border-radius: 14px;
+}
+
+.wallet-sandbox table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.wallet-sandbox th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-warm, #fff9f5);
+  z-index: 1;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary, #4b5874);
+  border-bottom: 1px solid var(--coral-200, #fed7d7);
+}
+
+.wallet-sandbox th,
+.wallet-sandbox td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-subtle, #f2eee6);
+}
+
+.wallet-sandbox td:first-child {
+  min-width: 12rem;
+  max-width: 13rem;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.wallet-sandbox td button {
+  margin: 0.2rem 0.25rem 0.2rem 0;
+}
+
+.wallet-sandbox__form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface-warm, #fff9f5);
+  border: 1px solid var(--coral-200, #fed7d7);
+  border-radius: 16px;
+  margin-top: 1.25rem;
+}
+
+.wallet-sandbox dd {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.wallet-sandbox dt {
+  font-size: 0.85rem;
+  color: var(--text-muted, #5e6d8a);
+}
+
+.wallet-sandbox [role=alert] {
+  color: var(--status-danger, #dc2626);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--status-danger-bg, #fef2f2);
+  border-radius: 8px;
+  margin: 0.5rem 0;
+}
+
+.wallet-sandbox [role=status] {
+  color: var(--status-success, #059669);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--status-success-bg, #ecfdf5);
+  border-radius: 8px;
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .wallet-sandbox {
+    padding: 1.25rem;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .wallet-sandbox {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+  .wallet-sandbox__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .wallet-sandbox select,
+  .wallet-sandbox input {
+    width: 100%;
+  }
+}

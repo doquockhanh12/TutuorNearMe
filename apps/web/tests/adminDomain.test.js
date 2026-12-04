@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import * as demoDomain from '../src/features/domain/demoDomain.js';
 import { demoReferenceData } from '../src/data/demoReferenceData.js';
 
@@ -33,6 +35,7 @@ const {
   selectAdminUsers,
   selectAdminReviews,
   selectAdminIssues,
+  isAdminManageableUser,
   deriveInitials,
   formatMinutes,
   formatTimeRange,
@@ -871,4 +874,48 @@ test('ADM-HOOK-019 selectAdminOverview and selectAdminStats exclude dismissed is
   assert.equal(target.status, 'dismissed');
   assert.equal(target.isDismissed, true);
   assert.equal(target.isOpen, false);
+});
+
+test('ADM-HOOK-020 selectAdminUsers and selectAdminOverview restrict Admin visibility to learner/parent/tutor only', () => {
+  const state = createSampleAdminState();
+  state.users.push(
+    { id: 'user-admin-peer', fullName: 'Admin Khác', username: 'admin2', role: 'admin', status: 'active' },
+    { id: 'user-super-admin', fullName: 'Super Admin', username: 'superadmin', role: 'super_admin', status: 'active' },
+  );
+
+  const visibleUsers = selectAdminUsers(state);
+  assert.equal(visibleUsers.length, 5);
+  assert.equal(visibleUsers.some((u) => ['admin', 'super_admin', 'superadmin'].includes(u.role)), false);
+  assert.equal(visibleUsers.every((u) => ['learner', 'parent', 'tutor'].includes(u.role)), true);
+  assert.equal(isAdminManageableUser({ role: 'admin' }), false);
+  assert.equal(isAdminManageableUser({ role: 'super_admin' }), false);
+  assert.equal(isAdminManageableUser({ role: 'tutor' }), true);
+  assert.equal(isAdminManageableUser({ role: 'learner' }), true);
+  assert.equal(isAdminManageableUser({ role: 'parent' }), true);
+
+  const stats = selectAdminStats(state);
+  assert.equal(stats.totalUsers, 5);
+  assert.equal(stats.activeUsers, 3);
+  assert.equal(stats.suspendedUsers, 2);
+
+  const seededState = createDemoState(now);
+  const seededAdminUsers = selectAdminUsers(seededState);
+  assert.equal(
+    seededAdminUsers.some((u) => ['admin', 'super_admin', 'superadmin'].includes(String(u.role || '').toLowerCase())),
+    false,
+    'Seeded Admin user directory must exclude admin and super_admin accounts',
+  );
+});
+
+test('ADM-SETTINGS-001 AdminSettingsPage hides SuperAdmin platform config while SuperAdminDashboard keeps it', () => {
+  const settingsPath = path.resolve(import.meta.dirname, '../src/features/admin/AdminSettingsPage.jsx');
+  const superAdminPath = path.resolve(import.meta.dirname, '../src/features/super-admin/SuperAdminDashboard.jsx');
+  const settingsSrc = fs.readFileSync(settingsPath, 'utf8');
+  const superAdminSrc = fs.readFileSync(superAdminPath, 'utf8');
+
+  assert.match(settingsSrc, /export function AdminSettingsContent\(\{ allowSystemConfig = true \} = \{\}\)/);
+  assert.match(settingsSrc, /<AdminSettingsContent allowSystemConfig=\{false\} \/>/);
+  assert.match(settingsSrc, /export default function AdminSettingsPage\(\) \{\s*return <AdminSettingsPageDemo \/>;\s*\}/);
+  assert.match(settingsSrc, /\{allowSystemConfig && \(\s*<form onSubmit=\{handleSubmit\}/);
+  assert.match(superAdminSrc, /<AdminSettingsContent \/>/);
 });

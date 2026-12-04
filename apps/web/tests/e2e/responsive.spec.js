@@ -47,7 +47,7 @@ for (const width of [1440, 1024, 390]) {
     await page.keyboard.press('Escape');
     await login(page, 'minhanh', '/learner/search');
     for (const route of ['/learner/search','/learner/dashboard','/tutors/quoc-bao','/requests','/requests/demo-02']) await check(route);
-    await check('/requests/new?tutor=quoc-bao', '/tutors/quoc-bao');
+    await check('/requests/new?tutor=quoc-bao&offering=cls-ielts-65-speaking-writing', '/tutors/quoc-bao');
     await logout(page);
     await login(page, 'giabao', '/tutor/dashboard');
     for (const route of ['/tutor/dashboard','/tutor/income','/tutor/profile','/tutor/timetable','/tutor/find-students','/tutor/requests','/tutor/requests/req-1']) await check(route);

@@ -13,11 +13,19 @@ export function ProtectedRoute({ children, role }) {
   const location = useLocation();
   if (loading) return <p role="status">Đang khôi phục phiên đăng nhập…</p>;
   if (!authenticated) {
+    if (location.pathname.startsWith('/login') || location.pathname.startsWith('/register')) return null;
     const target = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={authPath('/login', target)} replace state={{ from: target }} />;
   }
-  if (user.appealOnly) return <Navigate to="/appeals" replace />;
-  if (role && user.role !== role) return <Navigate to={defaultDestination(user.role)} replace />;
+  if (user.appealOnly) {
+    if (location.pathname.startsWith('/appeals')) return null;
+    return <Navigate to="/appeals" replace />;
+  }
+  if (role && user.role !== role) {
+    const dest = defaultDestination(user.role);
+    if (location.pathname.startsWith(dest)) return null;
+    return <Navigate to={dest} replace />;
+  }
   return children;
 }
 

@@ -14,6 +14,7 @@ import AdminApiWorkspace from './AdminApiWorkspace.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AdminSlideOver from './AdminSlideOver.jsx';
 import { formatRecordCount, formatAdminDate } from './AdminTutorsPage.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   useAdminReviews,
   reviewModerationLabels,
@@ -81,10 +82,15 @@ function AdminReviewsPageDemo() {
   return (
     <AdminShell title="Kiểm duyệt đánh giá">
       <div className="admin-page-head">
-        <div>
-          <span className="eyebrow">CHẤT LƯỢNG CỘNG ĐỒNG</span>
-          <h1>Kiểm duyệt Đánh giá</h1>
-          <p>Duyệt và kiểm soát các nhận xét, đánh giá từ học viên về gia sư sau các buổi học.</p>
+        <div className="admin-page-head__title-group">
+          <div className="admin-page-head__avatar-badge">
+            <TNMIcon name="completion_review" size={42} />
+          </div>
+          <div>
+            <span className="eyebrow">CHẤT LƯỢNG CỘNG ĐỒNG</span>
+            <h1>Kiểm duyệt Đánh giá</h1>
+            <p>Duyệt và kiểm soát các nhận xét, đánh giá từ học viên về gia sư sau các buổi học.</p>
+          </div>
         </div>
       </div>
 
@@ -160,18 +166,21 @@ function AdminReviewsPageDemo() {
                     </td>
                     <td>
                       <div className="admin-stars-cell">
-                        <Star size={14} className="star-filled" />
+                        <Star size={15} className="star-filled" />
                         <strong>{rev.rating}/5</strong>
                       </div>
                     </td>
                     <td>
                       <span className="admin-excerpt-cell" title={rev.comment || rev.excerpt}>
-                        “{rev.comment || rev.excerpt}”
+                        "{rev.comment || rev.excerpt}"
                       </span>
                     </td>
                     <td>
-                      <span className="admin-cell-truncate" title={formatAdminDate(rev.date || rev.submitted, 'Tháng 10/2026')}>
-                        {formatAdminDate(rev.date || rev.submitted, 'Tháng 10/2026')}
+                      <span
+                        className="admin-cell-truncate"
+                        title={formatAdminDate(rev.date || rev.createdAt, 'Gần đây')}
+                      >
+                        {formatAdminDate(rev.date || rev.createdAt, 'Gần đây')}
                       </span>
                     </td>
                     <td>
@@ -182,7 +191,7 @@ function AdminReviewsPageDemo() {
                         <button
                           type="button"
                           onClick={() => handleOpenDrawer(rev.id)}
-                          aria-label={`Xem chi tiết đánh giá từ ${rev.author || 'người học'}`}
+                          aria-label={`Xem chi tiết đánh giá ${rev.id}`}
                           title="Xem chi tiết"
                         >
                           <Eye size={17} />
@@ -215,7 +224,10 @@ function AdminReviewsPageDemo() {
               {filteredReviews.length === 0 && (
                 <tr>
                   <td colSpan="7" className="admin-table__empty">
-                    Không có đánh giá nào phù hợp với bộ lọc.
+                    <div className="admin-empty-wrap">
+                      <TNMIcon name="empty_search" size={48} />
+                      <p>Không có đánh giá nào phù hợp với bộ lọc.</p>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -247,18 +259,24 @@ function AdminReviewsPageDemo() {
                 <Button
                   variant="primary"
                   size="sm"
-                  onClick={() => handleApprove(selectedReview.id)}
+                  onClick={() => {
+                    handleApprove(selectedReview.id);
+                    handleCloseDrawer();
+                  }}
                 >
-                  <Check size={16} /> Duyệt hiển thị công khai
+                  <Check size={16} /> Phê duyệt hiển thị
                 </Button>
               )}
               {selectedReview.moderationStatus !== 'hidden' && (
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => handleHide(selectedReview.id)}
+                  onClick={() => {
+                    handleHide(selectedReview.id);
+                    handleCloseDrawer();
+                  }}
                 >
-                  <EyeOff size={16} /> Ẩn khỏi trang gia sư
+                  <EyeOff size={16} /> Ẩn khỏi trang công khai
                 </Button>
               )}
             </div>
@@ -268,33 +286,14 @@ function AdminReviewsPageDemo() {
         {selectedReview && (
           <div className="admin-drawer-detail">
             <div className="admin-detail-group">
-              <h3 className="admin-detail-group__title">Điểm xếp hạng</h3>
-              <div className="admin-rating-display">
-                <div className="admin-rating-stars">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={20}
-                      className={star <= selectedReview.rating ? 'star-filled' : 'star-empty'}
-                    />
-                  ))}
-                </div>
-                <strong>{selectedReview.rating} trên 5 sao</strong>
-              </div>
-            </div>
-
-            <div className="admin-detail-group">
               <h3 className="admin-detail-group__title">Nội dung nhận xét</h3>
               <blockquote className="admin-review-quote">
-                “{selectedReview.comment || selectedReview.excerpt}”
+                "{selectedReview.comment || selectedReview.excerpt}"
               </blockquote>
-              <div className="admin-detail-meta">
-                <span>Gửi vào lúc: <strong>{selectedReview.date || selectedReview.submitted || 'Tháng 10/2026'}</strong></span>
-              </div>
             </div>
 
             <div className="admin-detail-group">
-              <h3 className="admin-detail-group__title">Thông tin buổi học liên quan</h3>
+              <h3 className="admin-detail-group__title">Thông tin buổi học</h3>
               <dl className="admin-detail-grid">
                 <div>
                   <dt>Người đánh giá</dt>
@@ -305,12 +304,25 @@ function AdminReviewsPageDemo() {
                   <dd>{selectedReview.tutorName || selectedReview.tutor}</dd>
                 </div>
                 <div>
-                  <dt>Môn học</dt>
-                  <dd>{selectedReview.subject || selectedReview.relatedLesson?.subject || 'Theo khóa học'}</dd>
+                  <dt>Điểm đánh giá</dt>
+                  <dd>
+                    <div className="admin-rating-display">
+                      <strong>{selectedReview.rating} / 5 sao</strong>
+                      <div className="admin-rating-stars">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            size={16}
+                            className={star <= selectedReview.rating ? 'star-filled' : 'star-empty'}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </dd>
                 </div>
                 <div>
-                  <dt>Mã buổi học</dt>
-                  <dd>{selectedReview.relatedLessonId || selectedReview.lessonId || 'Đã liên kết lớp học'}</dd>
+                  <dt>Ngày đánh giá</dt>
+                  <dd>{formatAdminDate(selectedReview.date || selectedReview.createdAt, 'Mới đây')}</dd>
                 </div>
               </dl>
             </div>

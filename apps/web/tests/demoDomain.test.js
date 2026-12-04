@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { demoReferenceData } from '../src/data/demoReferenceData.js';
 import { tutors, subjectOptions, locationOptions } from '../src/data/tutors.js';
 import { overlaps } from '../src/data/tutorSchedule.js';
-import { createDemoState, restoreDemoState, DOMAIN_STORAGE_KEY, updateLearnerRequest, completeDomainLesson, addLearnerRequest, decideRequest } from '../src/features/domain/demoDomain.js';
+import { createDemoState, restoreDemoState, resolveEffectiveLessonStatus, DOMAIN_STORAGE_KEY, updateLearnerRequest, completeDomainLesson, addLearnerRequest, decideRequest } from '../src/features/domain/demoDomain.js';
 const now = new Date('2026-10-05T06:00:00+07:00');
 
 test('SCHED-005 approved demo cleanup removes only Thursday Math and Friday evening free ranges once', () => {
@@ -41,7 +41,7 @@ test('SCHED-003 historical reconciliation removes occupied time from legacy avai
   const restored = restoreDemoState({ getItem: (key) => key === DOMAIN_STORAGE_KEY ? persisted : null }, now);
   assert.ok(restored.availability.every((range) => !restored.lessons.some((lesson) => lesson.status !== 'cancelled' && overlaps(range, lesson))), 'availability must be reconciled after historical lessons join');
   assert.equal(restored.lessons.find((lesson) => lesson.id === 'seed-0').notes, 'Keep runtime note');
-  assert.ok(result.lessons.every((lesson) => restored.lessons.some((next) => next.id === lesson.id && next.date === lesson.date && next.status === lesson.status)));
+  assert.ok(result.lessons.every((lesson) => restored.lessons.some((next) => next.id === lesson.id && next.date === lesson.date && next.status === resolveEffectiveLessonStatus(lesson, now))));
   for (const key of ['requests', 'profiles', 'settings', 'savedByAccount', 'nextRequestNumber']) assert.deepEqual(restored[key], result[key]);
   const again = restoreDemoState({ getItem: (key) => key === DOMAIN_STORAGE_KEY ? JSON.stringify(restored) : null }, now);
   assert.deepEqual(again, restored);

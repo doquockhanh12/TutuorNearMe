@@ -1,20 +1,28 @@
 import { isApiMode } from './mode.js';
 import { offeringView, tutorPages } from './tutor.js';
-// API client module for Tutor Offerings (Rule D-07)
-// Backend Endpoints: GET /api/tutors/me/offerings, POST /api/tutors/me/offerings,
-// PATCH /api/tutors/me/offerings/{offeringId}, POST /api/tutors/me/offerings/{offeringId}/archive
-
 import { apiClient } from './client.js';
 
+// API client module for Tutor Offerings (Rule D-07)
+// Backend Endpoints: GET /api/tutors/me/offerings, POST /api/tutors/me/offerings,
+// GET/PATCH /api/tutors/me/offerings/{offeringId}, POST /api/tutors/me/offerings/{offeringId}/publish|archive
 
 const pendingCreates = new Map();
-const offeringInput = payload => ({ title: payload.title, description: payload.description || '',
-  disciplineId: payload.disciplineId || payload.subjectId, sessionMinutes: Number(payload.sessionMinutes),
-  formats: payload.formats || payload.teachingFormats, educationLevelIds: payload.educationLevelIds || [], skillLevelIds: payload.skillLevelIds || [], schedule: payload.schedule });
+const offeringInput = payload => ({
+  title: payload.title,
+  description: payload.description || '',
+  disciplineId: payload.disciplineId || payload.subjectId,
+  sessionMinutes: Number(payload.sessionMinutes),
+  formats: payload.formats || payload.teachingFormats,
+  educationLevelIds: payload.educationLevelIds || [],
+  skillLevelIds: payload.skillLevelIds || [],
+  ...(payload.schedule ? { schedule: payload.schedule } : {}),
+});
+
 export async function fetchTutorOffering(id) {
-  const detail = await apiClient(`/api/tutors/me/offerings/${id}`);
+  const detail = await apiClient(`/api/tutors/me/offerings/${encodeURIComponent(id)}`, { cache: 'no-store' });
   return detail.ok ? { ...detail, data: offeringView(detail.data) } : detail;
 }
+
 const detailAfter = async (id, result) => {
   if (!result.ok) return result;
   return fetchTutorOffering(id);
@@ -68,7 +76,7 @@ function getLocalOfferings() {
       educationLevelIds: ['level-thpt', 'level-daihoc'],
       published: true,
       createdAt: '2026-10-01T14:00:00Z',
-    }
+    },
   ];
 }
 
@@ -81,20 +89,30 @@ function saveLocalOfferings(offerings) {
 }
 
 export async function fetchTutorOfferings(params = {}) {
-  if (isApiMode()) { const result = await tutorPages('/api/tutors/me/offerings', params); return result.ok ? { ...result, data: result.data.map(offeringView) } : result; }
+  if (isApiMode()) {
+    const result = await tutorPages('/api/tutors/me/offerings', params);
+    return result.ok ? { ...result, data: result.data.map(offeringView) } : result;
+  }
   const result = await apiClient('/api/tutors/me/offerings');
   if (result.ok && Array.isArray(result.data)) {
     return { ok: true, data: result.data, source: 'API' };
   }
-  // Explicit DEMO mode only; API mode returns above without a fallback.
   return { ok: true, data: getLocalOfferings(), source: 'DEMO' };
 }
 
 export async function createTutorOffering(payload) {
   if (isApiMode()) {
-    const body = { ...offeringInput(payload), feePerSessionMinor: String(payload.feePerSessionMinor), status: payload.published ? 'active' : 'draft' };
-    const key = JSON.stringify(body); if (!pendingCreates.has(key)) pendingCreates.set(key, payload.operationId || crypto.randomUUID());
-    const result = await apiClient('/api/tutors/me/offerings', { method: 'POST', body: { ...body, operationId: pendingCreates.get(key) } });
+    const body = {
+      ...offeringInput(payload),
+      feePerSessionMinor: String(payload.feePerSessionMinor),
+      status: payload.published ? 'active' : 'draft',
+    };
+    const key = JSON.stringify(body);
+    if (!pendingCreates.has(key)) pendingCreates.set(key, payload.operationId || crypto.randomUUID());
+    const result = await apiClient('/api/tutors/me/offerings', {
+      method: 'POST',
+      body: { ...body, operationId: pendingCreates.get(key) },
+    });
     if (result.ok) pendingCreates.delete(key);
     return result.ok ? detailAfter(result.data.id, result) : result;
   }
@@ -105,7 +123,6 @@ export async function createTutorOffering(payload) {
   if (result.ok && result.data) {
     return { ok: true, data: result.data, source: 'API' };
   }
-  // Fallback to local storage update
   const offerings = getLocalOfferings();
   const newOffering = {
     id: `offering-${Date.now()}`,
@@ -120,10 +137,13 @@ export async function createTutorOffering(payload) {
 
 export async function updateTutorOffering(offeringId, payload) {
   if (isApiMode()) {
-    if ('published' in payload) return detailAfter(offeringId, await apiClient(`/api/tutors/me/offerings/${offeringId}/${payload.published ? 'publish' : 'archive'}`, { method: 'POST', body: {} }));
-    return detailAfter(offeringId, await apiClient(`/api/tutors/me/offerings/${offeringId}`, { method: 'PATCH', body: offeringInput(payload) }));
+    const encoded = encodeURIComponent(offeringId);
+    if ('published' in payload) {
+      return detailAfter(offeringId, await apiClient(`/api/tutors/me/offerings/${encoded}/${payload.published ? 'publish' : 'archive'}`, { method: 'POST', body: {} }));
+    }
+    return detailAfter(offeringId, await apiClient(`/api/tutors/me/offerings/${encoded}`, { method: 'PATCH', body: offeringInput(payload) }));
   }
-  const result = await apiClient(`/api/tutors/me/offerings/${offeringId}`, {
+  const result = await apiClient(`/api/tutors/me/offerings/${encodeURIComponent(offeringId)}`, {
     method: 'PATCH',
     body: payload,
   });
@@ -141,8 +161,10 @@ export async function updateTutorOffering(offeringId, payload) {
 }
 
 export async function deleteTutorOffering(offeringId) {
-  if (isApiMode()) return apiClient(`/api/tutors/me/offerings/${offeringId}/archive`, { method: 'POST', body: {} });
-  const result = await apiClient(`/api/tutors/me/offerings/${offeringId}`, {
+  if (isApiMode()) {
+    return apiClient(`/api/tutors/me/offerings/${encodeURIComponent(offeringId)}/archive`, { method: 'POST', body: {} });
+  }
+  const result = await apiClient(`/api/tutors/me/offerings/${encodeURIComponent(offeringId)}`, {
     method: 'DELETE',
   });
   if (result.ok) {

@@ -1,12 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Send, FileCheck } from 'lucide-react';
 import Button from '../../components/Button.jsx';
-import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT } from '../domain/appeals.js';
+import { appealReasons, evidenceTypes, EVIDENCE_FILE_LIMIT, EVIDENCE_TOTAL_LIMIT, safeEvidenceLink } from '../domain/appeals.js';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 
-export default function AppealForm({ issues = [], onSubmit, response = false, allowFiles = true }) {
+function resolveInitialReasonState(initialReason) {
+  const trimmed = String(initialReason || '').trim();
+  if (!trimmed) return { reasonCode: 'misunderstanding', contentText: '' };
+  if (Object.prototype.hasOwnProperty.call(appealReasons, trimmed)) {
+    return { reasonCode: trimmed, contentText: '' };
+  }
+  return { reasonCode: 'exceptional', contentText: trimmed };
+}
+
+export default function AppealForm({
+  issues = [],
+  onSubmit,
+  response = false,
+  allowFiles = true,
+  initialReason = '',
+  initialTargetId = '',
+  initialTargetTitle = '',
+  initialTargetType = '',
+  initialSource = '',
+}) {
+  const initialReasonState = resolveInitialReasonState(initialReason);
   const [issueId, setIssueId] = useState('');
-  const [reason, setReason] = useState('misunderstanding');
-  const [content, setContent] = useState('');
+  const [reason, setReason] = useState(initialReasonState.reasonCode);
+  const [content, setContent] = useState(initialReasonState.contentText);
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState([]);
@@ -14,12 +35,36 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const dirtyRef = useRef({ issueId: false, reason: false, content: false });
+  const initialKey = JSON.stringify([initialReason, initialTargetId, initialTargetTitle, initialTargetType, initialSource]);
+  const prevInitialKeyRef = useRef(initialKey);
 
-  const readFiles = async event => {
+  useEffect(() => {
+    if (prevInitialKeyRef.current === initialKey) return;
+    prevInitialKeyRef.current = initialKey;
+    const nextState = resolveInitialReasonState(initialReason);
+    if (!dirtyRef.current.reason) setReason(nextState.reasonCode);
+    if (!dirtyRef.current.content) setContent(nextState.contentText);
+    if (!dirtyRef.current.issueId) setIssueId('');
+  }, [initialKey, initialReason]);
+
+  useEffect(() => {
+    if (response || dirtyRef.current.issueId || issueId || !initialTargetId || !issues.length) return;
+    const matched = issues.find(
+      (i) =>
+        i.id === initialTargetId ||
+        i.targetId === initialTargetId ||
+        i.classPostId === initialTargetId ||
+        i.relatedClassPostId === initialTargetId,
+    );
+    if (matched) setIssueId(matched.id);
+  }, [response, issues, initialTargetId, issueId]);
+
+  const readFiles = async (event) => {
     const selected = [...event.target.files];
     if (
       selected.length > 3 ||
-      selected.some(f => f.size > EVIDENCE_FILE_LIMIT || !evidenceTypes.includes(f.type)) ||
+      selected.some((f) => f.size > EVIDENCE_FILE_LIMIT || !evidenceTypes.includes(f.type)) ||
       selected.reduce((sum, f) => sum + f.size, 0) > EVIDENCE_TOTAL_LIMIT
     ) {
       setError('Chọn tối đa 3 ảnh/PDF, mỗi tệp ≤ 500 KB, tổng ≤ 1 MB.');
@@ -30,18 +75,22 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
     setError('');
     try {
       const payloads = await Promise.all(
-        selected.map(file => new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = reject;
-          reader.onload = () => resolve({
-            kind: 'file',
-            name: file.name,
-            type: file.type,
-            data: reader.result,
-            size: file.size,
-          });
-          reader.readAsDataURL(file);
-        }))
+        selected.map(
+          (file) =>
+            new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onerror = reject;
+              reader.onload = () =>
+                resolve({
+                  kind: 'file',
+                  name: file.name,
+                  type: file.type,
+                  data: reader.result,
+                  size: file.size,
+                });
+              reader.readAsDataURL(file);
+            })
+        )
       );
       setFiles(payloads);
     } catch {
@@ -51,39 +100,118 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
     }
   };
 
-  const submit = async event => {
+  const submit = async (event) => {
     event.preventDefault();
+    if (!allowFiles) {
+      if (!response && !issueId && !initialTargetId) {
+        setError('Chọn sự cố liên quan tới bạn.');
+        return;
+      }
+      const trimmedContent = content.trim();
+      if (trimmedContent.length < 20 || trimmedContent.length > 10000) {
+        setError('Nội dung giải trình phải từ 20 đến 10.000 ký tự.');
+        return;
+      }
+      if (!safeEvidenceLink(url.trim())) {
+        setError('Liên kết bằng chứng phải là URL http/https hợp lệ.');
+        return;
+      }
+      if (!description.trim()) {
+        setError('Mô tả rõ nguồn và nội dung của bằng chứng.');
+        return;
+      }
+      if (!truthful) {
+        setError('Cần cam kết nội dung và bằng chứng trung thực.');
+        return;
+      }
+    }
     const evidence = [
-      ...files.map(file => ({ ...file, description })),
-      ...(url.trim() ? [{ kind: 'link', url: url.trim(), description }] : [])
+      ...files.map((file) => ({ ...file, description: description.trim() })),
+      ...(url.trim() ? [{ kind: 'link', url: url.trim(), description: description.trim() }] : []),
     ];
     setSubmitting(true);
     try {
-      const result = await onSubmit({ issueId, reason, content, evidence, truthful });
+      const result = await onSubmit({
+        issueId,
+        reason,
+        content: allowFiles ? content : content.trim(),
+        evidence,
+        truthful,
+        ...(initialTargetType ? { targetType: initialTargetType } : {}),
+        ...(initialTargetId ? { targetId: initialTargetId } : {}),
+        ...(initialTargetTitle ? { targetTitle: initialTargetTitle } : {}),
+        ...(initialSource ? { source: initialSource } : {}),
+      });
       if (result?.error) setError(result.error);
       else {
-        setError(''); setContent(''); setUrl(''); setDescription(''); setFiles([]); setTruthful(false); event.target.reset();
+        setError('');
+        setContent('');
+        setUrl('');
+        setDescription('');
+        setFiles([]);
+        setTruthful(false);
+        dirtyRef.current = { issueId: false, reason: false, content: false };
+        event.target.reset();
       }
-    } catch (failure) { setError(failure.message || 'Không gửi được kháng cáo.'); }
-    finally { setSubmitting(false); }
+    } catch (failure) {
+      setError(failure.message || 'Không gửi được kháng cáo.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <form className="appeal-form" onSubmit={submit} noValidate>
       <div className="appeal-form-header">
-        <h2>{response ? 'Bổ sung giải trình và bằng chứng' : 'Gửi kháng cáo'}</h2>
-        <p>Giải thích rõ sự việc và cung cấp tài liệu có thể đối chiếu. Bằng chứng sẽ được Admin xem xét, chưa được xác thực tự động.</p>
+        <div className="appeal-form-header__top">
+          <TNMIcon name={response ? 'dispute_evidence' : 'user_appeal'} size={38} animated />
+          <h2>{response ? 'Bổ sung giải trình và bằng chứng' : 'Gửi kháng cáo'}</h2>
+        </div>
+        <p>
+          Giải thích rõ sự việc và cung cấp tài liệu có thể đối chiếu. Bằng chứng sẽ được Admin xem xét, chưa được xác thực tự động.
+        </p>
       </div>
+
+      {!response && initialTargetId && (
+        <div className="appeal-notice" role="status" data-testid="appeal-target-context" style={{ marginBottom: '16px' }}>
+          <div>
+            <strong>Đối tượng liên quan:</strong>{' '}
+            <span>
+              {initialTargetTitle ? `${initialTargetTitle} · ` : ''}
+              Mã {initialTargetId}
+            </span>
+            {initialTargetType && (
+              <span>
+                {' '}
+                (
+                {initialTargetType === 'class_post'
+                  ? 'Tin đăng lớp'
+                  : initialTargetType === 'lesson'
+                    ? 'Buổi học'
+                    : initialTargetType}
+                )
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {!response && (
         <>
           <label>
             Sự cố cần kháng cáo
-            <select value={issueId} onChange={e => setIssueId(e.target.value)} required>
+            <select
+              value={issueId}
+              onChange={(e) => {
+                dirtyRef.current.issueId = true;
+                setIssueId(e.target.value);
+              }}
+              required={!initialTargetId}
+            >
               <option value="">Chọn sự cố liên quan tới bạn</option>
-              {issues.map(i => (
+              {issues.map((i) => (
                 <option value={i.id} key={i.id}>
-                  {i.id} · {i.title || i.label}
+                  {i.title || i.label || i.id}
                 </option>
               ))}
             </select>
@@ -94,7 +222,13 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
 
           <label>
             Lý do kháng cáo
-            <select value={reason} onChange={e => setReason(e.target.value)}>
+            <select
+              value={reason}
+              onChange={(e) => {
+                dirtyRef.current.reason = true;
+                setReason(e.target.value);
+              }}
+            >
               {Object.entries(appealReasons).map(([code, label]) => (
                 <option value={code} key={code}>
                   {label}
@@ -110,7 +244,10 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
           {response ? 'Nội dung phản hồi' : 'Nội dung giải trình'}
           <textarea
             value={content}
-            onChange={e => setContent(e.target.value)}
+            onChange={(e) => {
+              dirtyRef.current.content = true;
+              setContent(e.target.value);
+            }}
             rows={5}
             required
             minLength={20}
@@ -126,32 +263,38 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
 
       <fieldset className="appeal-fieldset">
         <legend>Bằng chứng bắt buộc</legend>
-        <p>{allowFiles ? 'Cung cấp liên kết hoặc tải ảnh/PDF. Tối đa 3 bằng chứng; tệp ≤ 500 KB, tổng tệp ≤ 1 MB trong bản demo.' : 'API hiện nhận liên kết bằng chứng. Tải ảnh/PDF chưa được hỗ trợ.'}</p>
+        <p>
+          {allowFiles
+            ? 'Cung cấp liên kết hoặc tải ảnh/PDF. Tối đa 3 bằng chứng; tệp ≤ 500 KB, tổng tệp ≤ 1 MB trong bản demo.'
+            : 'API hiện nhận liên kết bằng chứng. Tải ảnh/PDF chưa được hỗ trợ.'}
+        </p>
 
         <label>
           {response ? 'Liên kết bằng chứng phản hồi' : 'Liên kết bằng chứng'}
           <input
             type="url"
             value={url}
-            onChange={e => setUrl(e.target.value)}
+            onChange={(e) => setUrl(e.target.value)}
             placeholder="https://..."
             required={!allowFiles}
           />
         </label>
 
-        {allowFiles && <label className="appeal-file-field">
-          Tệp bằng chứng
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,application/pdf"
-            multiple
-            onChange={readFiles}
-          />
-        </label>}
+        {allowFiles && (
+          <label className="appeal-file-field">
+            Tệp bằng chứng
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              multiple
+              onChange={readFiles}
+            />
+          </label>
+        )}
 
         {allowFiles && files.length > 0 && (
           <div className="appeal-files-chips">
-            {files.map(f => (
+            {files.map((f) => (
               <span key={f.name} className="appeal-file-chip">
                 <FileCheck size={14} />
                 <span className="appeal-file-chip-name">{f.name}</span>
@@ -171,7 +314,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
             rows={3}
             required
             value={description}
-            onChange={e => setDescription(e.target.value)}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder="Ai cung cấp, thời điểm ghi nhận và nội dung cần đối chiếu..."
           />
         </label>
@@ -181,7 +324,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
         <input
           type="checkbox"
           checked={truthful}
-          onChange={e => setTruthful(e.target.checked)}
+          onChange={(e) => setTruthful(e.target.checked)}
         />
         {response
           ? 'Tôi cam kết phản hồi và bằng chứng trung thực, không chỉnh sửa gây hiểu nhầm.'
@@ -192,7 +335,7 @@ export default function AppealForm({ issues = [], onSubmit, response = false, al
 
       <Button
         type="submit"
-          disabled={reading || submitting || (!response && !issues.length)}
+        disabled={reading || submitting || (!response && !issues.length && !initialTargetId)}
       >
         {reading ? 'Đang đọc bằng chứng...' : submitting ? 'Đang gửi...' : response ? 'Gửi phản hồi' : 'Gửi kháng cáo'}
       </Button>

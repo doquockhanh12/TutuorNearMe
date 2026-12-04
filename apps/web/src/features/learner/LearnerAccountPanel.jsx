@@ -1,7 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { BadgeCheck, MapPin, Pencil, UserRound, CheckCircle2, AlertCircle, X, ShieldCheck, Mail, Phone } from 'lucide-react';
+import {
+  BadgeCheck,
+  MapPin,
+  Pencil,
+  UserRound,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  ShieldCheck,
+  Mail,
+  Phone,
+} from 'lucide-react';
 import Button from '../../components/Button.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
+import OtpCodeInput from '../../components/OtpCodeInput.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -38,14 +51,30 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
   const submit = async (event) => {
     event.preventDefault();
     if (isApiMode()) {
-      if (draft.email !== user.email || draft.phone !== (user.phone || '')) { setError('Thay đổi email/điện thoại cần quy trình xác minh chưa được API hỗ trợ.'); return; }
-      const result = await updateProfile(addressOnly ? { address: draft.address } : { accountType: draft.accountType, ...(draft.address.trim() ? { address: draft.address.trim() } : {}) });
-      if (result?.error) { setError(result.error); return; }
-      await refresh(); setEditing(false); setNotice('Đã cập nhật hồ sơ trên máy chủ.'); return;
+      if (draft.email !== user.email || draft.phone !== (user.phone || '')) {
+        setError('Thay đổi email/điện thoại cần quy trình xác minh chưa được API hỗ trợ.');
+        return;
+      }
+      const result = await updateProfile(
+        addressOnly
+          ? { address: draft.address }
+          : { accountType: draft.accountType, ...(draft.address.trim() ? { address: draft.address.trim() } : {}) }
+      );
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+      await refresh();
+      setEditing(false);
+      setNotice('Đã cập nhật hồ sơ trên máy chủ.');
+      return;
     }
     if (addressOnly) {
       const result = updateProfile({ address: draft.address });
-      if (result.error) { setError(result.error); return; }
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
       setEditing(false);
       setNotice('Đã lưu địa chỉ trong demo local.');
       return;
@@ -101,12 +130,21 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
   };
 
   const startDirectVerify = (type) => {
-    if (isApiMode()) { setError('Xác minh email/điện thoại chưa được API hỗ trợ; không sử dụng OTP demo.'); return; }
+    if (isApiMode()) {
+      setError('Xác minh email/điện thoại chưa được API hỗ trợ; không sử dụng OTP demo.');
+      return;
+    }
     setVerifyChanges({
       [type]: user[type],
     });
     setVerifyOpen(true);
   };
+
+  const iconName = addressOnly
+    ? 'classroom_location'
+    : user.accountType === 'parent'
+    ? 'parent_guardian'
+    : 'learner_profile';
 
   return (
     <section
@@ -120,7 +158,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
             {addressOnly ? 'ĐỊA CHỈ CỦA BẠN' : 'HỒ SƠ TÀI KHOẢN'}
           </span>
           <h2 id={addressOnly ? 'address-title' : 'profile-title'}>
-            {addressOnly ? <MapPin size={21} /> : <UserRound size={21} />}
+            <TNMIcon name={iconName} size={22} decorative />
             {addressOnly ? 'Địa chỉ đang sinh sống' : 'Thông tin cá nhân'}
           </h2>
         </div>
@@ -154,7 +192,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
                 <input
                   readOnly
                   value={user.fullName || ''}
-                  style={{ background: '#f8fafc', cursor: 'not-allowed', color: '#64748b' }}
+                  style={{ background: 'var(--surface-warm, #f8fafc)', cursor: 'not-allowed', color: 'var(--text-muted, #64748b)' }}
                 />
                 <small style={{ color: 'var(--text-muted)' }}>
                   Muốn thay đổi họ tên cần gửi yêu cầu đối chiếu CCCD/giấy tờ cho Admin; không sửa trực tiếp trong hồ sơ.
@@ -227,7 +265,7 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
         </form>
       ) : addressOnly ? (
         <div className="learner-dashboard-address">
-          <MapPin size={26} />
+          <TNMIcon name="classroom_location" size={32} decorative />
           <div>
             <strong>{user.address || 'Bạn chưa cập nhật địa chỉ'}</strong>
             <p>
@@ -283,7 +321,9 @@ export default function LearnerAccountPanel({ addressOnly = false }) {
 
       {!addressOnly && (
         <p className="learner-dashboard-note">
-          {isApiMode() ? 'Tên hiển thị, loại tài khoản học viên/phụ huynh và địa chỉ được lưu qua API. Thay đổi email/điện thoại chưa được API hỗ trợ.' : 'Chỉnh sửa được lưu trong demo trên trình duyệt. Username và Họ và tên được giữ nguyên. Khi thay đổi email hoặc số điện thoại, bạn cần xác thực mã OTP trước khi cập nhật.'}
+          {isApiMode()
+            ? 'Tên hiển thị, loại tài khoản học viên/phụ huynh và địa chỉ được lưu qua API. Thay đổi email/điện thoại chưa được API hỗ trợ.'
+            : 'Chỉnh sửa được lưu trong demo trên trình duyệt. Username và Họ và tên được giữ nguyên. Khi thay đổi email hoặc số điện thoại, bạn cần xác thực mã OTP trước khi cập nhật.'}
         </p>
       )}
 
@@ -341,48 +381,120 @@ function Verification({ verified, onVerify }) {
 
 function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }) {
   const [otp, setOtp] = useState('');
+  const [otpStatus, setOtpStatus] = useState('idle');
   const [error, setError] = useState('');
   const [seconds, setSeconds] = useState(30);
+  const otpInputRef = useRef(null);
+  const timersRef = useRef([]);
+  const verifiedRef = useRef(false);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  const schedule = (fn, ms) => {
+    const id = setTimeout(() => {
+      timersRef.current = timersRef.current.filter((item) => item !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+  };
+
   const dialogRef = useDialogFocus(() => {
     if (open) onClose();
   }, open);
 
+  useEffect(() => clearTimers, []);
+
   useEffect(() => {
     if (open) {
+      clearTimers();
+      verifiedRef.current = false;
       setOtp('');
+      setOtpStatus('idle');
       setError('');
       setSeconds(30);
+    } else {
+      clearTimers();
     }
   }, [open]);
 
   useEffect(() => {
     if (!open || seconds <= 0) return undefined;
+    if (otpStatus === 'checking' || otpStatus === 'ok' || otpStatus === 'bad') return undefined;
     const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => clearTimeout(timer);
-  }, [open, seconds]);
+  }, [open, seconds, otpStatus]);
 
   if (!open) return null;
 
   const emailTarget = pendingChanges.email;
   const phoneTarget = pendingChanges.phone;
 
+  const handleOtpChange = (next) => {
+    clearTimers();
+    setOtp(next);
+    if (otpStatus !== 'idle') setOtpStatus('idle');
+    if (error) setError('');
+  };
+
+  const runContactOtpCheck = (code) => {
+    clearTimers();
+    setError('');
+    setOtpStatus('checking');
+    const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    schedule(() => {
+      if (code === '123456') {
+        setOtpStatus('ok');
+        schedule(() => {
+          if (verifiedRef.current) return;
+          verifiedRef.current = true;
+          onVerified({
+            ...pendingChanges,
+            emailVerified: true,
+            phoneVerified: true,
+          });
+        }, rm ? 60 : 480);
+      } else {
+        setOtpStatus('bad');
+        setError('Mã xác thực OTP chưa đúng. Vui lòng nhập mã demo là 123456.');
+        schedule(() => {
+          setOtpStatus('idle');
+          setOtp('');
+          otpInputRef.current?.focus();
+        }, rm ? 600 : 900);
+      }
+    }, rm ? 60 : 640);
+  };
+
   const handleVerify = () => {
+    clearTimers();
     if (otp !== '123456') {
+      const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setOtpStatus('bad');
       setError('Mã xác thực OTP chưa đúng. Vui lòng nhập mã demo là 123456.');
+      schedule(() => {
+        setOtpStatus('idle');
+        setOtp('');
+        otpInputRef.current?.focus();
+      }, rm ? 600 : 900);
       return;
     }
-    onVerified({
-      ...pendingChanges,
-      emailVerified: true,
-      phoneVerified: true,
-    });
+    setError('');
+    setOtpStatus('ok');
+    if (!verifiedRef.current) {
+      verifiedRef.current = true;
+      onVerified({
+        ...pendingChanges,
+        emailVerified: true,
+        phoneVerified: true,
+      });
+    }
   };
 
   return createPortal(
-    <div
-      className="wallet-modal-overlay learner-stitch stitch-workspace-modal"
-      onClick={onClose}
-    >
+    <div className="wallet-modal-overlay learner-stitch stitch-workspace-modal" onClick={onClose}>
       <div
         className="wallet-modal"
         ref={dialogRef}
@@ -403,19 +515,8 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         </button>
 
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <div
-            style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              background: '#eeebff',
-              color: '#5641d8',
-              display: 'grid',
-              placeItems: 'center',
-              margin: '0 auto 12px',
-            }}
-          >
-            <ShieldCheck size={28} />
+          <div style={{ margin: '0 auto 12px', display: 'grid', placeItems: 'center' }}>
+            <TNMIcon name="otp_verification" size={48} animated decorative />
           </div>
           <span className="learner-dashboard-kicker">XÁC THỰC BẢO MẬT</span>
           <h2
@@ -431,8 +532,8 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
 
         <div
           style={{
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: 'var(--surface-warm, #f8fafc)',
+            border: '1px solid var(--border-default-color, #e2e8f0)',
             borderRadius: '12px',
             padding: '12px 16px',
             marginBottom: '20px',
@@ -443,7 +544,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         >
           {emailTarget && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Mail size={16} color="#64748b" />
+              <Mail size={16} color="var(--text-muted, #64748b)" />
               <span>
                 Email mới: <strong>{emailTarget}</strong>
               </span>
@@ -451,7 +552,7 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
           )}
           {phoneTarget && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Phone size={16} color="#64748b" />
+              <Phone size={16} color="var(--text-muted, #64748b)" />
               <span>
                 Số điện thoại mới: <strong>{phoneTarget}</strong>
               </span>
@@ -462,36 +563,30 @@ function LearnerContactVerifyModal({ open, onClose, pendingChanges, onVerified }
         <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="verify-otp-input"
-            style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}
+            style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '10px', textAlign: 'center' }}
           >
             Mã OTP 6 chữ số
           </label>
-          <input
+          <OtpCodeInput
             id="verify-otp-input"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
+            label="Mã OTP 6 chữ số"
             value={otp}
-            onChange={(e) => {
-              setOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
-              setError('');
-            }}
-            placeholder="••••••"
-            style={{
-              width: '100%',
-              minHeight: '48px',
-              padding: '10px 14px',
-              fontSize: '18px',
-              letterSpacing: '0.25em',
-              textAlign: 'center',
-              border: error ? '1px solid #ef4444' : '1px solid #cbd5e1',
-              borderRadius: '10px',
-              fontWeight: 700,
-            }}
+            onChange={handleOtpChange}
+            onComplete={runContactOtpCheck}
+            status={otpStatus}
+            statusMessage={
+              otpStatus === 'checking'
+                ? 'Đang kiểm tra mã…'
+                : otpStatus === 'ok'
+                  ? 'Đã xác thực'
+                  : otpStatus === 'bad'
+                    ? 'Mã chưa khớp'
+                    : ''
+            }
+            inputRef={otpInputRef}
           />
-          <small style={{ color: '#6366f1', display: 'block', marginTop: '6px', textAlign: 'center' }}>
-            Mã OTP demo thử nghiệm: <strong>123456</strong>
+          <small style={{ color: 'var(--text-muted, #64748b)', display: 'block', marginTop: '8px', textAlign: 'center' }}>
+            Mã xác thực thử nghiệm: <strong>123456</strong>
           </small>
         </div>
 

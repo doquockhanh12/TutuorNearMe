@@ -50,7 +50,10 @@ export default function CredentialPreview({ blob, fileName, onClose }) {
     target.postMessage({ type: 'tnm-pdf-connect' }, '*', [channel.port2]);
   };
   return <div className="credential-preview" role="dialog" aria-modal="true" aria-label={`Xem ${fileName}`}>
-    <div className="credential-preview__toolbar"><strong>{fileName}</strong><button type="button" onClick={onClose} autoFocus>Đóng</button></div>
+    <div className="credential-preview__toolbar">
+      <strong>{fileName}</strong>
+      <button type="button" className="tutor-stitch-btn tutor-stitch-btn--secondary" onClick={onClose} autoFocus>Đóng</button>
+    </div>
     {error && <p role="alert">{error}</p>}
     {pdf && source && <iframe ref={frame} title="Xem chứng chỉ PDF" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={source} onLoad={connect} />}
     {!pdf && imageUrl && <img src={imageUrl} alt={fileName} referrerPolicy="no-referrer" onError={() => setError('Không thể giải mã ảnh.')} />}

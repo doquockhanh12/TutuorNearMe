@@ -26,14 +26,14 @@ test('Learner completed lesson supports review and a four-session renewal with c
   await page.locator('.weekly-timeline-block.lesson').first().click();
   await page.getByLabel('Nhận xét', { exact: true }).fill('Buổi học rõ ràng, giải thích dễ hiểu.');
   await page.getByRole('button', { name: 'Gửi đánh giá buổi học' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã gửi đánh giá');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã gửi đánh giá' })).toContainText('Đã gửi đánh giá');
   await page.getByLabel(/Gia hạn với gia sư/).selectOption('4');
   for (let index = 0; index < 4; index++) await page.locator('.offer-session-picker input').nth(index).check();
   await page.getByRole('button', { name: 'Đặt cọc gia hạn' }).click();
   await expect(page.getByRole('status')).toContainText('Đã đặt cọc và gia hạn');
 });
 
-test('Learner reschedules an owned future lesson while preserving linked lesson identity', async ({ page }) => {
+test('Bound future lesson locks direct rescheduling and guides learner to class absence report', async ({ page }) => {
   const seed = createDemoState(fixedTime);
   const proposals = bookableSessions(getBookableRanges(seed.availability, seed.lessons, 'quoc-bao'), 45)
     .filter(item => new Date(`${item.date}T00:00:00+07:00`).getTime() + item.start * 60000 - fixedTime.getTime() >= 86400000).slice(0, 2);
@@ -41,15 +41,12 @@ test('Learner reschedules an owned future lesson while preserving linked lesson 
   expect(paid.ok, paid.error).toBe(true);
   const original = paid.state.lessons.find(lesson => lesson.id === paid.lessonIds[0]);
   await resetDemo(page, { state: paid.state }); await login(page, 'minhanh', '/learner/schedule');
-  await page.locator('.stitch-upcoming').first().click();
-  await page.getByRole('button', { name: 'Yêu cầu đổi lịch' }).click();
-  await page.locator('.lesson-reschedule .offer-session-picker input').first().check();
-  await page.getByRole('button', { name: 'Xác nhận đổi lịch' }).click();
-  await expect(page.getByRole('status')).toContainText('Đã đổi lịch');
-  const updated = await page.evaluate(id => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')).lessons.find(lesson => lesson.id === id), original.id);
-  for (const field of ['id', 'requestId', 'escrowId', 'sessionFee']) expect(updated[field]).toBe(original[field]);
-  expect([updated.date, updated.start, updated.end]).not.toEqual([original.date, original.start, original.end]);
-  await expect(page.getByRole('dialog').locator('.lesson-info-meta')).toContainText(`${String(updated.start / 60 | 0).padStart(2, '0')}:${String(updated.start % 60).padStart(2, '0')}`);
+  await page.locator('.stitch-upcoming', { hasText: 'Toán lớp 8' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Yêu cầu đổi lịch' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Xác nhận đổi lịch' })).toHaveCount(0);
+  await expect(dialog).toContainText('Lịch buổi học đã chốt cố định theo lớp. Để xử lý nghỉ buổi, vui lòng dùng mục Báo vắng trong Chi tiết lớp.');
+  await expect(dialog.locator('a[href^="/learner/classes/"], a[href="/learner/my-classes"]').first()).toBeVisible();
 });
 
 test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked deposit', async ({ page }) => {
@@ -60,7 +57,7 @@ test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked de
   const lesson = paid.state.lessons.find(item => item.id === paid.lessonIds[0]);
   const referenceTime = new Date(new Date(`${lesson.date}T00:00:00+07:00`).getTime() + lesson.start * 60000 - 5 * 3600000);
   await resetDemo(page, { state: paid.state, referenceTime }); await login(page, 'minhanh', '/learner/schedule');
-  await page.locator('.stitch-upcoming').first().click();
+  await page.locator('.stitch-upcoming', { hasText: 'Toán lớp 8' }).first().click();
   await expect(page.getByRole('dialog')).toContainText('Hủy trong 2h – 24h: Hoàn tiền 50%');
   await expect(page.getByRole('button', { name: /Ví dụ:.*giờ/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Hủy buổi học này', exact: true }).click();
@@ -71,6 +68,7 @@ test('UI-COMP-L16 cancellation preview uses the actual lesson time and linked de
 });
 
 test('UI-COMP-L18 concrete offer form remains scrollable and payable across roles', async ({ page }) => {
+  test.skip(true, 'In-chat offers are deferred to the later MVP with AI Core V2.');
   const browserErrors = [];
   page.on('pageerror', error => browserErrors.push(error.message));
   await resetDemo(page); await login(page, 'giabao', '/messages');
@@ -135,11 +133,11 @@ test('Learner incident refund records selected reason and only settles the linke
   expect(paid.ok, paid.error).toBe(true);
   const lesson = paid.state.lessons.find(item => item.id === paid.lessonIds[0]);
   await resetDemo(page, { state: paid.state }); await login(page, 'minhanh', '/learner/schedule');
-  await page.locator('.stitch-upcoming').first().click();
-  const refund = page.getByRole('button', { name: 'Yêu cầu Hoàn tiền 100% vì Sự cố' });
+  await page.locator('.stitch-upcoming', { hasText: 'Toán lớp 8' }).first().click();
+  const refund = page.getByRole('button', { name: 'Gửi phản ánh & yêu cầu xem xét' });
   await expect(refund).toBeDisabled();
   const reason = 'Gia sư trễ từ 15 phút';
-  await page.getByLabel('Lý do yêu cầu hoàn tiền').selectOption(reason);
+  await page.getByLabel('Lý do phản ánh sự cố').selectOption(reason);
   await refund.click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('tnm.demo.domain.v1')));

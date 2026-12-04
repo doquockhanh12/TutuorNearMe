@@ -47,7 +47,7 @@
   place-items: center;
   color: var(--text-muted);
   font-weight: 800;
-  background: linear-gradient(to bottom, var(--surface-white) 56px, transparent 56px);
+  background: var(--surface-white);
 }
 
 .weekly-timeline.is-scrolled .weekly-timeline-corner {
@@ -273,6 +273,7 @@
 
   z-index: 8;
 
+  box-sizing: border-box;
   overflow: hidden;
 
   border: 1px solid var(--status-success);
@@ -295,6 +296,10 @@
 
 .weekly-timeline.is-read-only .weekly-timeline-block-content {
   cursor: default;
+}
+
+.weekly-timeline.is-read-only .weekly-timeline-day-head {
+  padding-right: 10px;
 }
 
 /*
@@ -385,7 +390,10 @@
 }
 
 .weekly-timeline-block-subtitle {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 
   width: 100%;
   min-width: 0;
@@ -393,11 +401,29 @@
   overflow: hidden;
 
   font-size: 11px;
-  line-height: 1.08;
+  line-height: 1.25;
 
   text-align: center;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.weekly-timeline-block-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid currentColor;
+  color: inherit;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .weekly-timeline-block-content > small {
@@ -454,7 +480,6 @@
   color: var(--status-warning);
 }
 
-.weekly-timeline-block.lesson,
 .weekly-timeline-block.selected {
   border-color: var(--brand-primary);
 
@@ -462,15 +487,40 @@
   color: var(--brand-primary-deep);
 }
 
+.weekly-timeline-block.lesson {
+  border: 2px solid #FEDA75;
+  background: #FFF9E2;
+  color: #7A5800;
+}
+
 .weekly-timeline-block.is-dragging {
   opacity: 0.4;
 }
 
 .weekly-timeline-block.lesson.is-completed {
-  border-color: var(--color-border-strong);
-  background: var(--surface-page);
-  color: var(--text-muted);
-  opacity: .7;
+  background: #F1F5F9 !important;
+  border: 2px solid #64748B !important;
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+.weekly-timeline-block.lesson.is-ongoing {
+  background: #EEFCE3 !important;
+  border: 2px solid #58CC02 !important;
+  color: #2E7000 !important;
+}
+
+.weekly-timeline-block.lesson.is-upcoming {
+  background: #FFF9E2 !important;
+  border: 2px solid #FEDA75 !important;
+  color: #7A5800 !important;
+}
+
+.weekly-timeline-block.cancelled-lesson {
+  background: #FEF2F2 !important;
+  border: 2px solid #F26457 !important;
+  color: #93000A !important;
+  opacity: 0.85;
 }
 
 /* =========================
@@ -570,7 +620,9 @@
 
   padding: var(--space-4);
 
-  background: #18213b66;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .schedule-confirm {
@@ -654,4 +706,11 @@
     padding-left: 8px;
     padding-right: 38px;
   }
+}
+
+.schedule-modal-selected-label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-right: 4px;
+  color: #334155;
 }

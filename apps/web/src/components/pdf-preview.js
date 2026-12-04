@@ -94,6 +94,6 @@ export async function createPdfPreviewDocument() {
   const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}' data:; worker-src data:; connect-src 'none'; img-src blob: data:; font-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer"><style>body{margin:0;background:#eee;color:#222;font:16px sans-serif}nav{position:sticky;top:0;display:flex;gap:1rem;align-items:center;padding:1rem;background:#fff}canvas{display:block;max-width:100%;height:auto;margin:1rem auto}button{padding:.5rem}</style></head>
+<meta name="referrer" content="no-referrer"><style>body{margin:0;background:#faf8f6;color:#18213b;font:16px sans-serif}nav{position:sticky;top:0;display:flex;gap:1rem;align-items:center;padding:1rem;background:#fff;border-bottom:1px solid #e8e4dc}canvas{display:block;max-width:100%;height:auto;margin:1rem auto;background:#fff}button{padding:.5rem .9rem;border-radius:999px;border:1px solid #e8e4dc;background:#fff;cursor:pointer;font-weight:700}</style></head>
 <body><nav><button id="previous" disabled>Trang trước</button><span id="status" role="status">Đang mở PDF…</span><button id="next" disabled>Trang sau</button></nav><canvas id="page"></canvas><script type="module">${script}</script></body></html>`;
 }

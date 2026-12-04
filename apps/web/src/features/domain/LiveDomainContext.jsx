@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useMatch } from 'react-router-dom';
 import { apiPage, financeView } from '../../api/page.js';
 import { invitationPayload, loadInvitationOfferings } from '../../api/invitations.js';
 import { financialError } from '../../api/payments.js';
@@ -13,11 +13,12 @@ const empty = () => ({ apiMode: true, source: 'API', profiles: [], users: [], re
   classPosts: [], proposals: [], subjects: [], educationLevels: [], locations: [], settings: {}, wallets: {},
   savedByAccount: {}, anonymousSaved: [], notifications: [], chatThreads: [], messages: [], escrowTransactions: [],
   payoutRequests: [], safetyLogs: [], auditLogs: [], reviews: [], appeals: [], issues: [], reports: [],
+  tutorRewardPools: {},
   systemSettings: {}, sessionMinutes: null, loadErrors: [], listMeta: {}, listQueries: {} });
 const unavailable = ['updateLearnerRequests','setClassPostStatus','saveTutorVerificationDocuments','saveLessonLearningRecord',
   'submitTutorReview','renewLesson','submitLessonHomework','rescheduleLesson','reportSuspiciousClass','logSafety','triggerSOS',
   'cancelLessonWithPenalty','markLearnerNoShow','depositFunds','holdEscrow','disburseEscrow','refundEscrow','requestPayout',
-  'processPayout','openSupportConversation','setSessionMinutes','createAppeal','submitAppealEvidence','sendOffer'];
+  'processPayout','openSupportConversation','setSessionMinutes','createAppeal','submitAppealEvidence','sendOffer','claimRewardCycle'];
 
 function messagesFor(threadId, rows) {
   return [...rows].reverse().map(row => ({ id: row.id, threadId,
@@ -37,7 +38,7 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
     const wallet = await apiClient('/api/wallet/me');
     if (!wallet.ok) throw Object.assign(new Error(wallet.error), { status: wallet.status });
     result.wallets = { [user.id]: { accountId: user.id, availableBalance: wallet.data.data.find(row => row.currency === 'VND')?.balance_minor ?? null,
-      escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,ledger: [] } };
+      escrowBalance: wallet.data.held_balance_minor,pendingBalance:wallet.data.pending_balance_minor,sandbox:wallet.data.sandbox,topup:wallet.data.topup,ledger: [] } };
     if (financeView(path, search) === 'wallet') {
       const transactions = await apiPage('/api/wallet/me/transactions', { summary: 'income', ...queries.transactions });
       if (!transactions.ok) throw new Error(transactions.error);
@@ -46,7 +47,7 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
       result.listMeta.transactions = transactions.meta;
     }
   }
-  if (path === '/messages' || chatOpen) {
+  if (chatOpen) {
     const threads = await apiPage('/api/conversations', queries.conversations);
     if (!threads.ok) throw new Error(threads.error);
     result.chatThreads = threadsFor(user, threads.data); result.activeChatThread = null; result.listMeta.conversations = threads.meta;
@@ -62,6 +63,9 @@ async function commonData(user, { path, search, queries, chatOpen, activeChat })
 export function LiveDomainProvider({ children }) {
   const { user, error: authError } = useDemoAuth();
   const location = useLocation(), route = location.pathname + location.search;
+  // /login is public and renders no domain data. Keep it mounted through the
+  // confirmed-login transition; every protected destination still waits below.
+  const isLogin = Boolean(useMatch('/login'));
   const [state, setState] = useState(empty), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const stateRef = useRef(state), version = useRef(0), operations = useRef(new Map()), pending = useRef(null);
   const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0), invitationVersion = useRef(0);
@@ -117,7 +121,7 @@ export function LiveDomainProvider({ children }) {
         queries.current = { ...queries.current, lessons: { from, to, order: 'asc', page: 1, limit: 20 } };
         return refresh({ availabilityWindow: { from, to } });
       },
-      loadConversations: async () => { if (getState().listMeta.conversations && (chatOpen.current || location.pathname === '/messages')) return; chatOpen.current = true; return refreshRef.current(); },
+      loadConversations: async () => { if (getState().listMeta.conversations && chatOpen.current) return; chatOpen.current = true; return refreshRef.current(); },
       closeChat: () => { chatOpen.current = false; activeChat.current = null; chatVersion.current++; setState(previous=>({ ...previous, loadedChat:null, messages:[] })); },
       openChat: async (id, force = false) => {
         if (!id || !force && getState().loadedChat === id) return;
@@ -179,6 +183,6 @@ export function LiveDomainProvider({ children }) {
   }, [user?.id, refresh, setListQuery]);
   openChatRef.current = actions.openChat;
   notificationsRef.current = actions.loadNotifications;
-  return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError }}>{(error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{user && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError }}>{(error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && user && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
 }
 export function useLiveDomain() { const value = useContext(Context); if (!value) throw new Error('LiveDomainProvider missing'); return value; }

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, CheckCircle2, XCircle, Clock, BookOpen, Calendar } from 'lucide-react';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import OfferSessionPicker from './OfferSessionPicker.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import { proposalLabel } from '../../data/tutorSchedule.js';
@@ -67,13 +68,16 @@ export default function CustomOfferCard({
   return (
     <div className="custom-offer-card" data-testid="custom-offer-card">
       <div className="custom-offer-card__header">
-        <div>
-          <span className="custom-offer-card__tag">
-            <BookOpen size={14} aria-hidden="true" /> {isApiMode() ? 'Lời mời học cố định' : 'Đề xuất học phí'}
-          </span>
-          <h4 className="custom-offer-card__title">
-            {offer.subject || 'Môn học'}{offer.grade ? ` · ${offer.grade}` : ''}
-          </h4>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <TNMIcon name="custom_offer_chat" size={32} />
+          <div>
+            <span className="custom-offer-card__tag">
+              <BookOpen size={14} aria-hidden="true" /> {isApiMode() ? 'Lời mời học cố định' : 'Đề xuất học phí'}
+            </span>
+            <h4 className="custom-offer-card__title">
+              {offer.subject || 'Môn học'}{offer.grade ? ` · ${offer.grade}` : ''}
+            </h4>
+          </div>
         </div>
         {status === 'accepted' ? (
           <span className="custom-offer-badge badge-accepted" data-status="accepted" title={isApiMode() ? 'Đã xác nhận buổi học' : 'Đã chốt & Đặt cọc thành công'}>
@@ -111,11 +115,12 @@ export default function CustomOfferCard({
         </div>
 
         <div className="custom-offer-escrow-highlight">
-          <div className="custom-offer-escrow-highlight__header">
-            <span>
+          <div className="custom-offer-escrow-highlight__header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <ShieldCheck size={16} aria-hidden="true" />
               {isApiMode() ? 'Tổng học phí đã niêm yết' : 'Tổng tiền cọc ký quỹ (Escrow)'}
             </span>
+            <TNMIcon name="fixed_price" size={24} />
           </div>
           <div className="custom-offer-escrow-highlight__amount">
             {totalAmount.toLocaleString('vi-VN')} đ
@@ -169,7 +174,41 @@ export default function CustomOfferCard({
           </div>
         )}
       </div>
-      {confirmOpen && createPortal(<div className="custom-offer-modal-overlay" onClick={closeConfirm}><div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'} onClick={event => event.stopPropagation()}><div className="custom-offer-modal__form"><h3>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</h3><p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p><strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong><ul>{(offer.proposals?.length ? offer.proposals : selected).map(session => <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>)}</ul><p>{isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí và gửi lịch để máy chủ tối ưu. Chờ kết quả ghép lớp trước khi coi lịch là chính thức.' : 'Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.'}</p><>{isApiMode() && <label><input type="checkbox" checked={paymentConsent} disabled={busy} onChange={event => setPaymentConsent(event.target.checked)} /> Tôi đồng ý giữ {totalAmount.toLocaleString('vi-VN')} đ cho {sessionsCount} buổi học.</label>}{error && <p role="alert">{error} <Link to="/learner/wallet">Mở ví</Link></p>}</><button type="button" disabled={busy} className="button button--secondary" onClick={closeConfirm}>Quay lại</button><button type="button" className="button button--primary" disabled={busy || isApiMode() && !paymentConsent} onClick={() => handleRespond('accepted')}>{busy ? 'Đang xác nhận…' : isApiMode() ? 'Xác nhận giữ học phí & lịch học' : 'Xác nhận đặt cọc'}</button></div></div></div>, document.body)}
+      {confirmOpen && createPortal(
+        <div className="custom-offer-modal-overlay" onClick={closeConfirm}>
+          <div className="custom-offer-modal" ref={confirmRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'} onClick={event => event.stopPropagation()}>
+            <div className="custom-offer-modal__form">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <TNMIcon name="fixed_price" size={32} />
+                <h3 style={{ margin: 0 }}>{isApiMode() ? 'Xác nhận lịch học' : 'Xác nhận đặt cọc'}</h3>
+              </div>
+              <p>{sessionsCount} buổi · {sessionFee.toLocaleString('vi-VN')} đ / buổi</p>
+              <strong>Tổng tiền: {totalAmount.toLocaleString('vi-VN')} đ</strong>
+              <ul>
+                {(offer.proposals?.length ? offer.proposals : selected).map(session => (
+                  <li key={`${session.date}-${session.start}`}>{proposalLabel(session)}</li>
+                ))}
+              </ul>
+              <p>{isApiMode() ? 'Xác nhận sẽ giữ toàn bộ học phí và gửi lịch để máy chủ tối ưu. Chờ kết quả ghép lớp trước khi coi lịch là chính thức.' : 'Tiền demo chuyển vào ký quỹ và chỉ giải ngân sau buổi học. Không có giao dịch ngân hàng thật.'}</p>
+              <>
+                {isApiMode() && (
+                  <label>
+                    <input type="checkbox" checked={paymentConsent} disabled={busy} onChange={event => setPaymentConsent(event.target.checked)} /> Tôi đồng ý giữ {totalAmount.toLocaleString('vi-VN')} đ cho {sessionsCount} buổi học.
+                  </label>
+                )}
+                {error && <p role="alert">{error} <Link to="/learner/wallet">Mở ví</Link></p>}
+              </>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '12px' }}>
+                <button type="button" disabled={busy} className="button button--secondary" onClick={closeConfirm}>Quay lại</button>
+                <button type="button" className="button button--primary" disabled={busy || isApiMode() && !paymentConsent} onClick={() => handleRespond('accepted')}>
+                  {busy ? 'Đang xác nhận…' : isApiMode() ? 'Xác nhận giữ học phí & lịch học' : 'Xác nhận đặt cọc'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

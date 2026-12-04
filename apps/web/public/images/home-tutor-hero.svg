@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="tutor-hero-title">
+  <title id="tutor-hero-title">Minh họa gia sư quản lý lớp dạy và thu nhập minh bạch</title>
+  <defs>
+    <linearGradient id="th-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf8f6" />
+      <stop offset="55%" stop-color="#fff4f1" />
+      <stop offset="100%" stop-color="#fde8e4" />
+    </linearGradient>
+    <linearGradient id="th-navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18213b" />
+      <stop offset="100%" stop-color="#253257" />
+    </linearGradient>
+    <linearGradient id="th-coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f26457" />
+      <stop offset="100%" stop-color="#c93628" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" rx="28" fill="url(#th-bg)" />
+
+  <circle cx="690" cy="90" r="82" fill="#f26457" fill-opacity="0.09" />
+  <circle cx="95" cy="410" r="95" fill="#18213b" fill-opacity="0.06" />
+
+  <!-- Teaching Schedule Board (Left) -->
+  <g transform="translate(58 58)">
+    <rect x="0" y="0" width="440" height="350" rx="24" fill="#ffffff" stroke="#e9d8d3" stroke-width="2" />
+    <rect x="20" y="20" width="400" height="54" rx="14" fill="url(#th-navy)" />
+    <circle cx="48" cy="47" r="10" fill="#f26457" />
+    <rect x="70" y="40" width="150" height="14" rx="7" fill="#faf8f6" />
+    <rect x="330" y="34" width="74" height="26" rx="13" fill="#58cc02" />
+    <path d="M356 47 L363 54 L377 40" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- 3 Schedule Slots -->
+    <g transform="translate(20 92)">
+      <rect x="0" y="0" width="400" height="68" rx="14" fill="#faf8f6" stroke="#ede2de" />
+      <rect x="14" y="14" width="54" height="40" rx="10" fill="url(#th-coral)" />
+      <rect x="26" y="28" width="30" height="10" rx="5" fill="#ffffff" />
+      <rect x="84" y="18" width="180" height="11" rx="5.5" fill="#18213b" />
+      <rect x="84" y="38" width="120" height="9" rx="4.5" fill="#18213b" fill-opacity="0.32" />
+      <circle cx="370" cy="34" r="12" fill="#58cc02" fill-opacity="0.16" />
+      <path d="M364 34 L368 38 L376 30" fill="none" stroke="#58cc02" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <g transform="translate(20 174)">
+      <rect x="0" y="0" width="400" height="68" rx="14" fill="#faf8f6" stroke="#ede2de" />
+      <rect x="14" y="14" width="54" height="40" rx="10" fill="#18213b" />
+      <rect x="26" y="28" width="30" height="10" rx="5" fill="#faf8f6" />
+      <rect x="84" y="18" width="198" height="11" rx="5.5" fill="#18213b" />
+      <rect x="84" y="38" width="136" height="9" rx="4.5" fill="#18213b" fill-opacity="0.32" />
+      <circle cx="370" cy="34" r="12" fill="#f26457" fill-opacity="0.16" />
+      <circle cx="370" cy="34" r="5" fill="#f26457" />
+    </g>
+
+    <g transform="translate(20 256)">
+      <rect x="0" y="0" width="400" height="68" rx="14" fill="#faf8f6" stroke="#ede2de" />
+      <rect x="14" y="14" width="54" height="40" rx="10" fill="#58cc02" />
+      <rect x="26" y="28" width="30" height="10" rx="5" fill="#ffffff" />
+      <rect x="84" y="18" width="160" height="11" rx="5.5" fill="#18213b" />
+      <rect x="84" y="38" width="112" height="9" rx="4.5" fill="#18213b" fill-opacity="0.32" />
+      <circle cx="370" cy="34" r="12" fill="#58cc02" fill-opacity="0.16" />
+      <path d="M364 34 L368 38 L376 30" fill="none" stroke="#58cc02" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- Right Card: Credential & Transparent Earnings Shield -->
+  <g transform="translate(466 112)">
+    <rect x="0" y="0" width="276" height="330" rx="24" fill="#ffffff" stroke="#e9d8d3" stroke-width="2" />
+    <!-- Shield Crest -->
+    <g transform="translate(94 28)">
+      <path d="M44 4 L82 18 V48 C82 74, 66 92, 44 102 C22 92, 6 74, 6 48 V18 Z" fill="url(#th-coral)" />
+      <path d="M44 16 L70 26 V48 C70 66, 58 80, 44 88 C30 80, 18 66, 18 48 V26 Z" fill="#faf8f6" fill-opacity="0.18" />
+      <path d="M31 50 L41 60 L58 41" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Chart Bars representing settled sessions -->
+    <rect x="26" y="156" width="224" height="96" rx="16" fill="#faf8f6" stroke="#ede2de" />
+    <rect x="46" y="206" width="24" height="30" rx="6" fill="#18213b" fill-opacity="0.22" />
+    <rect x="84" y="192" width="24" height="44" rx="6" fill="#18213b" fill-opacity="0.4" />
+    <rect x="122" y="180" width="24" height="56" rx="6" fill="#f26457" />
+    <rect x="160" y="170" width="24" height="66" rx="6" fill="#c93628" />
+    <rect x="198" y="164" width="24" height="72" rx="6" fill="#58cc02" />
+
+    <!-- Bottom pill -->
+    <rect x="26" y="272" width="224" height="36" rx="12" fill="#18213b" />
+    <rect x="68" y="286" width="140" height="8" rx="4" fill="#faf8f6" />
+  </g>
+</svg>

@@ -1,11 +1,13 @@
 /* ==========================================================================
-   TutorNearMe Appeals System Styles (Consistent with Stitch & Design System)
+   TutorNearMe Appeals System Styles — Playful Premium & Responsive
+   Zero horizontal overflow across 320px, 390px, 768px, 1024px, 1440px
    ========================================================================== */
 
 /* Main page layout */
 .appeal-page-wrapper {
   min-height: 100vh;
   background-color: var(--color-canvas, #f8fafc);
+  overflow-x: clip;
 }
 
 .appeal-page {
@@ -24,26 +26,31 @@
   margin-bottom: 28px;
 }
 
+.appeal-hero-header__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
 .appeal-hero-kicker {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-brand, #4f46e5);
-  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--brand-primary, #FF6B5B);
+  margin-bottom: 4px;
 }
 
 .appeal-hero-header h1,
 .appeal-page h1 {
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--color-text, #1e1b4b);
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 850;
+  line-height: 1.2;
+  color: var(--color-text, #0f172a);
   letter-spacing: -0.03em;
-  margin: 4px 0 10px;
+  margin: 0;
 }
 
 .appeal-hero-desc,
@@ -52,29 +59,29 @@
   font-size: 15px;
   line-height: 1.6;
   max-width: 760px;
-  margin: 0;
+  margin: 8px 0 0;
 }
 
-/* Appeal Notice (when account is appealOnly or suspended) */
+/* Appeal Notice */
 .appeal-notice {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 4px solid var(--color-brand, #2563eb);
-  border-radius: 12px;
+  background: var(--brand-tint, #FFF2EE);
+  border: 1px solid #FBD5CC;
+  border-left: 4px solid var(--brand-primary, #FF6B5B);
+  border-radius: 14px;
   padding: 14px 18px;
   margin-bottom: 24px;
-  color: #1e40af;
+  color: #9A3412;
   font-size: 14px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .appeal-notice svg {
   flex-shrink: 0;
-  color: #2563eb;
+  color: var(--brand-primary, #FF6B5B);
 }
 
 /* Overview Summary Stats Grid */
@@ -86,50 +93,45 @@
 }
 
 .appeal-stat-card {
-  background: var(--color-surface, #ffffff);
+  position: relative;
+  background: #ffffff;
   border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 16px;
-  padding: 18px 20px;
+  border-radius: 20px;
+  padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 16px rgba(24, 33, 59, 0.05);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 0.2s ease;
 }
 
 .appeal-stat-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(24, 33, 59, 0.1);
+  border-color: rgba(216, 61, 46, 0.28);
 }
 
 .appeal-stat-icon-wrap {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  background: #fff7f4;
+  border: 1px solid #f2dcd6;
 }
 
-.appeal-stat-icon-wrap--warning {
-  background: #fef3c7;
-  color: #d97706;
-}
-
-.appeal-stat-icon-wrap--brand {
-  background: #ede9fe;
-  color: #6366f1;
-}
-
-.appeal-stat-icon-wrap--info {
-  background: #e0f2fe;
-  color: #0284c7;
-}
-
-.appeal-stat-icon-wrap--success {
-  background: #dcfce7;
-  color: #16a34a;
+.appeal-stat-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #f8fafc;
 }
 
 .appeal-stat-content {
@@ -137,8 +139,8 @@
 }
 
 .appeal-stat-label {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 750;
   color: var(--color-text-secondary, #64748b);
   margin-bottom: 2px;
   white-space: nowrap;
@@ -147,16 +149,16 @@
 }
 
 .appeal-stat-value {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--color-text, #1e1b4b);
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--color-text, #0f172a);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .appeal-stat-desc {
-  font-size: 11px;
-  color: var(--color-text-muted, #94a3b8);
+  font-size: 11.5px;
+  color: #94a3b8;
   margin-top: 2px;
 }
 
@@ -168,33 +170,54 @@
   align-items: start;
 }
 
+.appeal-form-column {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.appeal-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #FFF2EE;
+  border: 1px solid #FBD5CC;
+  padding: 5px;
+  border-radius: 14px;
+}
+
 /* Card Panels */
 .appeal-form,
 .appeal-history {
   min-width: 0;
-  background: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #e2e8f0);
+  background: #ffffff;
+  border: 1px solid var(--color-border, #f2dcd6);
   border-radius: 20px;
-  padding: 26px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: 28px;
+  box-shadow: 0 4px 16px rgba(24, 33, 59, 0.05);
+  transition: box-shadow 200ms ease;
 }
 
 .appeal-form-header,
 .appeal-history-header {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+}
+
+.appeal-form-header__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
 .appeal-form-header h2,
 .appeal-history-header h2,
 .appeal-page h2,
 .appeal-workspace h2 {
-  font-size: 18px;
-  font-weight: 750;
-  color: var(--color-text, #1e1b4b);
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
+  margin: 0;
   letter-spacing: -0.02em;
 }
 
@@ -215,7 +238,7 @@
 .appeal-form label:not(.appeal-check):not(.appeal-file-field) {
   display: grid;
   gap: 7px;
-  font-weight: 700;
+  font-weight: 750;
   font-size: 13.5px;
   color: var(--color-text, #1e293b);
 }
@@ -226,12 +249,12 @@
   width: 100%;
   min-width: 0;
   border: 1px solid var(--color-border, #cbd5e1);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 10px 14px;
   font: inherit;
   font-size: 14px;
   color: var(--color-text, #0f172a);
-  background: var(--color-surface, #ffffff);
+  background: #ffffff;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   box-sizing: border-box;
 }
@@ -240,8 +263,8 @@
 .appeal-form textarea:focus,
 .appeal-form select:focus {
   outline: none;
-  border-color: var(--color-brand, #4f46e5);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  border-color: var(--brand-primary, #FF6B5B);
+  box-shadow: 0 0 0 3px rgba(255, 107, 91, 0.18);
 }
 
 .appeal-form textarea {
@@ -254,9 +277,9 @@
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: var(--color-text-muted, #94a3b8);
-  font-weight: 500;
-  margin-top: -2px;
+  color: #94a3b8;
+  font-weight: 550;
+  margin-top: 4px;
 }
 
 .appeal-field-hint {
@@ -264,8 +287,8 @@
   color: #92400e;
   background: #fef3c7;
   padding: 8px 12px;
-  border-radius: 8px;
-  margin: -6px 0 4px;
+  border-radius: 10px;
+  margin: -4px 0 4px;
 }
 
 /* Fieldset for Evidence */
@@ -276,16 +299,14 @@
   gap: 14px;
   border: 1px solid var(--color-border, #e2e8f0);
   background: #f8fafc;
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 16px;
+  padding: 20px;
 }
 
 .appeal-form legend {
-  font-size: 13px;
-  font-weight: 750;
-  color: var(--color-brand, #4f46e5);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--brand-primary, #FF6B5B);
   padding: 0 8px;
 }
 
@@ -300,7 +321,7 @@
 .appeal-file-field {
   display: grid;
   gap: 7px;
-  font-weight: 700;
+  font-weight: 750;
   font-size: 13.5px;
   color: var(--color-text, #1e293b);
 }
@@ -319,7 +340,7 @@
   background: #ede9fe;
   color: #5b21b6;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid #ddd6fe;
@@ -348,11 +369,11 @@
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--color-text, #334155);
-  font-weight: 600;
+  font-weight: 650;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   transition: background 0.15s ease;
 }
 
@@ -365,18 +386,18 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: var(--color-brand, #4f46e5);
+  accent-color: var(--brand-primary, #FF6B5B);
 }
 
 /* Errors */
 .appeal-error {
-  color: #b91c1c !important;
+  color: #dc2626 !important;
   background: #fef2f2;
   border: 1px solid #fecaca;
   padding: 10px 14px;
   border-radius: 10px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   margin: 0;
 }
 
@@ -392,14 +413,14 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .appeal-history-top h2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 750;
-  color: var(--color-text, #1e1b4b);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
 }
 
 .appeal-history-filter-tabs {
@@ -416,7 +437,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--color-text-secondary, #64748b);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -424,8 +445,8 @@
 
 .appeal-filter-btn.is-active {
   background: #ffffff;
-  color: var(--color-brand, #4f46e5);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  color: var(--brand-primary, #FF6B5B);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 .appeal-feedback-banner {
@@ -433,20 +454,29 @@
   color: #15803d;
   border: 1px solid #bbf7d0;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 650;
   margin: 0 0 16px;
 }
 
+.appeal-history-empty-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed var(--color-border, #cbd5e1);
+  border-radius: 16px;
+}
+
 .appeal-history-empty {
-  padding: 32px 16px;
+  padding: 8px 16px;
   text-align: center;
   color: var(--color-text-secondary, #64748b);
   font-size: 14px;
-  background: #f8fafc;
-  border: 1px dashed var(--color-border, #cbd5e1);
-  border-radius: 12px;
+  margin: 0;
 }
 
 /* Individual Appeal Record Card */
@@ -457,17 +487,20 @@
 }
 
 .appeal-record {
+  position: relative;
   background: #ffffff;
-  border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 16px;
-  padding: 20px;
+  border: 1px solid var(--color-border, #f2dcd6);
+  border-radius: 18px;
+  padding: 22px;
   overflow-wrap: anywhere;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-  transition: border-color 0.15s ease;
+  box-shadow: 0 4px 12px rgba(24, 33, 59, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 0.2s ease;
 }
 
 .appeal-record:hover {
-  border-color: #cbd5e1;
+  border-color: rgba(216, 61, 46, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -6px rgba(24, 33, 59, 0.1);
 }
 
 .appeal-record > header {
@@ -482,20 +515,20 @@
 }
 
 .appeal-record > header strong {
-  font-size: 14px;
-  color: var(--color-text, #1e1b4b);
+  font-size: 14.5px;
+  color: var(--color-text, #0f172a);
   letter-spacing: -0.01em;
 }
 
-/* Timeline Stepper Inside Record */
+/* Timeline Stepper */
 .appeal-stepper {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   background: #f8fafc;
-  border-radius: 10px;
-  padding: 8px 12px;
+  border-radius: 12px;
+  padding: 10px 14px;
   margin-bottom: 14px;
 }
 
@@ -503,8 +536,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 750;
   color: #94a3b8;
 }
 
@@ -513,7 +546,7 @@
 }
 
 .appeal-step.is-active {
-  color: #4f46e5;
+  color: var(--brand-primary, #FF6B5B);
 }
 
 .appeal-step-line {
@@ -529,7 +562,7 @@
 .appeal-record-reason-tag {
   display: inline-block;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 750;
   color: #4338ca;
   background: #ede9fe;
   padding: 4px 10px;
@@ -565,7 +598,7 @@
   margin-top: 12px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 10px 14px;
 }
 
@@ -575,8 +608,8 @@
 
 .appeal-record summary {
   font-size: 13px;
-  font-weight: 700;
-  color: var(--color-brand, #4f46e5);
+  font-weight: 750;
+  color: var(--brand-primary, #FF6B5B);
   cursor: pointer;
   user-select: none;
 }
@@ -597,8 +630,8 @@
   padding: 12px 14px;
   background: #ffffff;
   border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .appeal-evidence-item__head {
@@ -609,11 +642,11 @@
 }
 
 .appeal-evidence-icon-wrap {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: #f1f5f9;
-  color: var(--color-brand, #4f46e5);
+  color: var(--brand-primary, #FF6B5B);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -634,7 +667,7 @@
 
 .appeal-evidence-badge {
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 650;
   background: #e2e8f0;
   color: #475569;
   padding: 2px 7px;
@@ -653,7 +686,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 700;
   padding: 6px 12px;
   border-radius: 8px;
   text-decoration: none;
@@ -661,9 +694,24 @@
 }
 
 .appeal-evidence-btn--link {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background: var(--brand-tint, #FFF2EE);
+  color: var(--brand-primary, #FF6B5B);
+  border: 1px solid #FBD5CC;
+}
+
+.appeal-attendance-history {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  display: grid;
+  gap: 12px;
+}
+
+.appeal-attendance-history h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text, #0f172a);
 }
 
 .appeal-evidence-btn--link:hover {
@@ -699,7 +747,7 @@
   padding: 12px 14px;
   background: #f0fdf4;
   border-left: 4px solid #16a34a;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .appeal-admin-response p {
@@ -722,36 +770,50 @@
   border-top: 1px dashed #cbd5e1;
 }
 
-/* Authentication / AppealAccess for unauthenticated / suspended */
+/* Authentication / AppealAccess */
 .appeal-access-container {
-  max-width: 500px;
-  margin: 20px auto;
+  max-width: 480px;
+  margin: 24px auto;
 }
 
 .appeal-access-form {
+  position: relative;
   background: #ffffff;
   border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  padding: 32px 28px;
+  box-shadow: 0 8px 24px -6px rgba(24, 33, 59, 0.08);
+  padding: 36px 30px;
   text-align: center;
+  border: 1px solid #f2dcd6;
+  transition: box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .appeal-access-icon-badge {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: #ede9fe;
-  color: #6366f1;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 18px;
+  border-radius: 30px;
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  box-shadow: 0 10px 24px -8px rgba(220, 38, 38, 0.16);
+  margin: 0 auto 18px;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.appeal-access-form:hover .appeal-access-icon-badge {
+  transform: translateY(-6px) scale(1.06) rotate(-2deg);
+}
+
+.appeal-access-icon-badge {
+  display: grid;
+  place-items: center;
   margin: 0 auto 16px;
 }
 
 .appeal-access-form h2 {
-  font-size: 20px;
-  font-weight: 800;
-  color: #1e1b4b;
+  font-size: 22px;
+  font-weight: 850;
+  color: #0f172a;
   margin: 0 0 8px;
   justify-content: center;
 }
@@ -775,8 +837,8 @@
 
 .appeal-login-alt-link {
   font-size: 13px;
-  color: var(--color-brand, #4f46e5);
-  font-weight: 650;
+  color: var(--brand-primary, #FF6B5B);
+  font-weight: 700;
   text-decoration: underline;
 }
 
@@ -789,9 +851,6 @@
   .appeal-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .appeal-form {
-    max-width: none;
-  }
 }
 
 @media (max-width: 767px) {
@@ -800,8 +859,8 @@
   }
   .appeal-form,
   .appeal-history {
-    padding: 18px 16px;
-    border-radius: 16px;
+    padding: 20px 16px;
+    border-radius: 18px;
   }
   .appeal-stats-grid {
     grid-template-columns: 1fr;

@@ -56,7 +56,7 @@ test('BUG-003 learner filters use canonical states with separate completed lesso
 test('BUG-004 learner request badges expose distinct semantic tones', async ({ page }) => {
   await login(page, 'minhanh', '/requests/demo-01');
   await expect(page.locator('main .badge').filter({ hasText: 'Chờ phản hồi' })).toHaveClass(/badge--warning/);
-  await page.getByRole('button', { name: 'Hủy yêu cầu demo' }).click();
+  await page.getByRole('button', { name: 'Hủy yêu cầu' }).click();
   await expect(page.locator('main .badge').filter({ hasText: 'Đã hủy' })).toHaveClass(/badge--danger/);
   await page.goto('/requests/demo-02');
   await expect(page.locator('main .badge').filter({ hasText: 'Đã xác nhận' })).toHaveClass(/badge--success/);
@@ -106,7 +106,7 @@ test('BUG-008 functional tutor fees use session units and keep existing amounts'
 
 test('BUG-003 tutor sees learner cancellation as cancelled rather than rejected', async ({ page }) => {
   await login(page, 'minhanh', '/requests/demo-01');
-  await page.getByRole('button', { name: 'Hủy yêu cầu demo' }).click();
+  await page.getByRole('button', { name: 'Hủy yêu cầu' }).click();
   // demo-01 belongs to another public Tutor; use the canonical Tutor's request flow.
   await page.goto('/tutors/quoc-bao');
   await page.locator('#profile-subjects').getByRole('button', { name: 'Tiếng Anh', exact: true }).click();
@@ -117,7 +117,7 @@ test('BUG-003 tutor sees learner cancellation as cancelled rather than rejected'
   await page.getByRole('button', { name: 'Gửi yêu cầu học', exact: true }).click();
   await expect(page).toHaveURL(/\/requests\/[^/]+$/);
   const id = new URL(page.url()).pathname.split('/').at(-1);
-  await page.getByRole('button', { name: 'Hủy yêu cầu demo' }).click();
+  await page.getByRole('button', { name: 'Hủy yêu cầu' }).click();
   await logout(page);
   await login(page, 'giabao', `/tutor/requests/${id}`);
   await expect(page.locator('main .badge')).toHaveText('Đã hủy');

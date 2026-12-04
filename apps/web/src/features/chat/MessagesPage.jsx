@@ -20,6 +20,7 @@ import Avatar from '../../components/Avatar.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import CustomOfferCard from './CustomOfferCard.jsx';
 import OfferSessionPicker from './OfferSessionPicker.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
 import LearnerHeader from '../learner/LearnerHeader.jsx';
 import TutorHeader from '../tutor/TutorHeader.jsx';
@@ -174,7 +175,7 @@ export default function MessagesPage() {
   const backLink = isTutor ? '/tutor/dashboard' : isLearner ? '/learner/dashboard' : '/';
 
   return (
-    <div className={`messages-page-wrapper ${isLearner ? 'learner-stitch learner-messages-stitch' : isTutor ? 'tutor-stitch tutor-messages-stitch' : ''}`}>
+    <div className={`messages-page-wrapper ${isLearner ? 'public-page--learner learner-stitch learner-messages-stitch' : isTutor ? 'tutor-stitch tutor-messages-stitch' : ''}`}>
       {/* Top Header Bar */}
       {isTutor && tutorMenuOpen && <><TutorSidebar open onClose={() => setTutorMenuOpen(false)} /><button className="workspace-scrim" aria-label="Đóng điều hướng" onClick={() => setTutorMenuOpen(false)} /></>}
       {isLearner ? <LearnerHeader stitch /> : isTutor ? <TutorHeader onOpen={() => setTutorMenuOpen(true)} /> : <header className="messages-topbar">
@@ -202,7 +203,7 @@ export default function MessagesPage() {
         <aside className={`chat-threads-sidebar ${mobileConversation ? 'mobile-hidden' : ''}`}>
           <div className="chat-threads-header">
             <div className="chat-threads-header__top">
-              <h2 className="chat-threads-header__title">{isTutor ? 'Đoạn chat' : 'Tin nhắn'}</h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><TNMIcon name="messages" size={26} /><h2 className="chat-threads-header__title">{isTutor ? 'Đoạn chat' : 'Tin nhắn'}</h2></div>
               {isTutor && <span className="tutor-stitch-badge tutor-stitch-badge--primary">{displayThreads.length} hội thoại</span>}
             </div>
             <div className="chat-threads-search">
@@ -220,7 +221,7 @@ export default function MessagesPage() {
           {isTutor && <div className="tutor-chat-filters" aria-label="Lọc hội thoại"><button aria-pressed={threadFilter === 'all'} onClick={() => setThreadFilter('all')}>Tất cả</button><button disabled={isApiMode()} title={isApiMode() ? 'API chưa cung cấp trạng thái đã đọc' : undefined} aria-pressed={threadFilter === 'unread'} onClick={() => setThreadFilter('unread')}>Chưa đọc ({isApiMode() ? 'chưa hỗ trợ' : displayThreads.filter(th => Number(th.unreadCountTutor) > 0).length})</button></div>}
 
           <ul className="chat-threads-list" role="list">
-            {(isLearner || isTutor) && !filteredThreads.length && <li className="chat-empty-state">{searchQuery || threadFilter === 'unread' ? 'Không có hội thoại phù hợp. Thử bộ lọc khác.' : isApiMode() ? 'Chưa có hội thoại. Chọn một gia sư để bắt đầu trao đổi.' : 'Chưa có hội thoại. Chọn một lớp để bắt đầu trao đổi demo.'}</li>}
+            {(isLearner || isTutor) && !filteredThreads.length && <li className="chat-empty-state" style={{ display: 'grid', placeItems: 'center', textAlign: 'center', padding: '32px 16px', gap: '8px' }}><TNMIcon name="empty_messages" size={44} /><p style={{ margin: 0 }}>{searchQuery || threadFilter === 'unread' ? 'Không có hội thoại phù hợp. Thử bộ lọc khác.' : isApiMode() ? 'Chưa có hội thoại. Chọn một gia sư để bắt đầu trao đổi.' : 'Chưa có hội thoại. Chọn một lớp để bắt đầu trao đổi demo.'}</p></li>}
             {filteredThreads.map((th) => {
               const other = getOtherParticipant(th);
               const initials = other.name.split(' ').slice(-2).map((w) => w[0]).join('') || 'TN';
@@ -260,7 +261,7 @@ export default function MessagesPage() {
         {offerError && <p className="offer-error" role="alert">{offerError}</p>}
         {/* Right Column: Conversation Window */}
         <Conversation className={`chat-conversation-area ${mobileConversation ? 'mobile-active' : ''}`}>
-          {!activeThread && <p className="chat-empty-state" role="status">Chưa có cuộc trò chuyện. Chọn một gia sư hoặc ứng viên để bắt đầu.</p>}
+          {!activeThread && <div style={{ display: 'grid', placeItems: 'center', textAlign: 'center', padding: '48px 24px', gap: '12px' }}><TNMIcon name="empty_messages" size={56} /><p className="chat-empty-state" role="status" style={{ margin: 0 }}>Chưa có cuộc trò chuyện. Chọn một gia sư hoặc ứng viên để bắt đầu.</p></div>}
           {/* Conversation Top Header */}
           <div className="chat-conversation-header">
             <button type="button" className="chat-mobile-back icon-button" aria-label="Trở lại danh sách hội thoại" onClick={() => setMobileConversation(false)}><ArrowLeft size={20} /></button>
@@ -288,7 +289,7 @@ export default function MessagesPage() {
                   aria-label="Gửi Đề xuất Học phí"
                   title={isApiMode() ? 'Lời mời học cố định lưu tại local backend' : 'Kế hoạch học mẫu, chỉ lưu trên trình duyệt'}
                 >
-                  <Sparkles size={16} aria-hidden="true" />
+                  <TNMIcon name="custom_offer_chat" size={18} />
                   <span>{isApiMode() ? 'Lời mời học cố định' : 'Lời mời học demo'}</span>
                 </button>
               )}
@@ -296,10 +297,10 @@ export default function MessagesPage() {
           </div>
 
           {/* Yellow Safety Warning Box */}
-          <div className="chat-safety-warning-banner" role="alert">
+          <div className="chat-safety-warning-banner" role="note">
             <ShieldAlert className="safety-warning-icon" size={22} aria-hidden="true" />
             <div className="safety-warning-content">
-              <strong>CẢNH BÁO AN TOÀN:</strong> {isApiMode() ? 'Môi trường local sử dụng tiền thử nghiệm, không có giá trị thật. Chưa hỗ trợ ký quỹ hoặc thanh toán.' : <>Không chuyển khoản ngoài nền tảng. Ký quỹ ở đây chỉ là mô phỏng frontend; <strong>không chuyển tiền thật</strong> trong bản demo.</>}
+              <strong>Lưu ý an toàn:</strong> Luôn trao đổi và thanh toán học phí qua hệ thống TutorNearMe để được bảo vệ ký quỹ. Không chuyển khoản trực tiếp ngoài nền tảng.
             </div>
           </div>
 
@@ -366,12 +367,12 @@ export default function MessagesPage() {
           </div>
         </Conversation>
         {isTutor && <aside className="tutor-chat-context" aria-label="Thông tin lớp học trong hội thoại">
-          <div className="tutor-chat-context__person"><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeParticipant.role}</p></div>
+          <div className="tutor-chat-context__person"><TNMIcon name="student_message" size={32} style={{ margin: '0 auto 8px' }} /><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeParticipant.role}</p></div>
           <section><h3>Thông tin hội thoại</h3><dl><div><dt>Người học</dt><dd>{activeThread?.learnerName || 'Chưa chọn'}</dd></div><div><dt>Lớp học</dt><dd>{activeThread?.classPostId || 'Trao đổi trực tiếp'}</dd></div></dl><p>Không có số điện thoại hoặc địa chỉ được chia sẻ trong dữ liệu hội thoại này.</p></section>
           <h3>Nghiệp vụ dạy học</h3><Link to="/tutor/classes">Quản lý lớp & tài liệu <span>›</span></Link><Link to="/tutor/timetable">Ghi nhận & nhật ký buổi học <span>›</span></Link><Link to="/tutor/requests">Theo dõi yêu cầu học <span>›</span></Link>
-          <section><h3>{isApiMode() ? 'Hội thoại API local' : 'Bản demo giao diện'}</h3><p>{isApiMode() ? 'Tin nhắn được lưu trên máy chủ. Chưa hỗ trợ cập nhật realtime hoặc gửi tệp. Lời mời dùng offering và học phí niêm yết cố định.' : 'Tin nhắn lưu trên trình duyệt. Chưa kết nối chat realtime hoặc gửi tệp. Học phí production cố định theo lớp; biểu mẫu kế hoạch cũ chỉ dùng để kiểm tra demo.'}</p></section>
+          <section><h3>Thanh toán &amp; Bảo vệ</h3><p>Học phí được niêm yết cố định theo lớp và giữ ký quỹ an toàn cho tới khi hoàn tất buổi học.</p></section>
         </aside>}
-        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>{isApiMode() ? 'Trao đổi qua API local' : 'Trao đổi trong bản demo'}</h3><p>{isApiMode() ? 'Tin nhắn và lời mời được lưu trên máy chủ. Chưa hỗ trợ gửi tệp hoặc cập nhật realtime.' : 'Tin nhắn và đề xuất được lưu trên trình duyệt này. Chưa có API chat, gửi tệp hoặc cập nhật realtime.'}</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
+        {isLearner && <aside className="learner-chat-context" aria-label="Thông tin hội thoại"><TNMIcon name="messages" size={32} style={{ margin: '0 auto 8px' }} /><Avatar initials={activeParticipant.name.split(' ').slice(-2).map(word => word[0]).join('')} name={activeParticipant.name} size="xl" /><h2>{activeThread ? activeParticipant.name : 'Hộp thư của bạn'}</h2><p>{activeThread ? activeParticipant.role : 'Chọn một hội thoại để bắt đầu'}</p><Link className="button button--primary" to="/learner/schedule">Xem lịch học</Link><Link className="button button--secondary" to="/learner/my-classes">Quản lý lớp học</Link><section><h3>Hỗ trợ giao dịch</h3><p>Mọi lời mời học và điều chỉnh lịch được lưu gắn liền với lớp học của bạn trên hệ thống.</p></section><Link to="/requests">Theo dõi yêu cầu học</Link><Link to="/help">Trợ giúp & an toàn</Link></aside>}
       </div>
       {isTutor && <TutorFooter compact />}
 
@@ -380,7 +381,7 @@ export default function MessagesPage() {
         <div className="custom-offer-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title">
           <div className="custom-offer-modal" ref={offerDialogRef} tabIndex={-1}>
             <div className="custom-offer-modal__header">
-              <h3 id="offer-modal-title">{isApiMode() ? 'Lời mời học cố định' : isTutor ? 'Lời mời học · demo cũ' : 'Gửi Đề xuất Học phí (Custom Offer)'}</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><TNMIcon name="custom_offer_chat" size={28} /><h3 id="offer-modal-title" style={{ margin: 0 }}>{isApiMode() ? 'Lời mời học cố định' : isTutor ? 'Lời mời học · demo cũ' : 'Gửi Đề xuất Học phí (Custom Offer)'}</h3></div>
               <button
                 type="button"
                 className="custom-offer-modal__close"

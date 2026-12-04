@@ -15,6 +15,7 @@ import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import ApiPagination from '../../components/ApiPagination.jsx';
 import CustomOfferCard from './CustomOfferCard.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import './chat.css';
 
 export default function FloatingChatWidget() {
@@ -45,7 +46,7 @@ export default function FloatingChatWidget() {
   const respondOffer = domain?.respondOffer;
 
   const [isOpen, setIsOpen] = useState(false);
-  const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || (isApiMode() ? '' : 'thread-001'));
+  const [activeThreadId, setActiveThreadId] = useState(() => chatThreads[0]?.id || '');
   const [sendError, setSendError] = useState('');
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef(null);
@@ -145,7 +146,7 @@ export default function FloatingChatWidget() {
             <div className="floating-chat-header__info">
               <Avatar initials={otherInitials} name={otherName} size="sm" tone={isLearner ? 'blue' : 'green'} />
               <div>
-                <h4>{otherName}</h4>
+                <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><span>{otherName}</span><TNMIcon name="messages" size={16} /></h4>
                 <p>{isApiMode() ? 'Tin nhắn lưu trên máy chủ · Chưa có realtime' : isLearner ? 'Hội thoại demo · Chưa có realtime' : 'Trực tuyến · Ký quỹ an toàn'}</p>
               </div>
             </div>

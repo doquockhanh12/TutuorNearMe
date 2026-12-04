@@ -54,8 +54,18 @@ function PrototypeAuthProvider({ children }) {
   };
   const updateProfile = (changes) => {
     if (!state.user) return { error: 'Bạn cần đăng nhập để cập nhật hồ sơ.' };
-    const allowed = ['fullName', 'email', 'phone', 'accountType', 'address'];
+    const allowed = ['fullName', 'email', 'phone', 'accountType', 'address', 'university'];
     const fields = Object.fromEntries(allowed.filter((key) => key in changes).map((key) => [key, String(changes[key]).trim()]));
+    const structuredFields = {};
+    if ('occupationProfile' in changes && changes.occupationProfile && typeof changes.occupationProfile === 'object') {
+      structuredFields.occupationProfile = changes.occupationProfile;
+    }
+    if ('studentProfile' in changes && changes.studentProfile && typeof changes.studentProfile === 'object') {
+      structuredFields.studentProfile = changes.studentProfile;
+    }
+    if ('legalConsents' in changes && changes.legalConsents && typeof changes.legalConsents === 'object') {
+      structuredFields.legalConsents = changes.legalConsents;
+    }
     if ('phone' in fields) {
       const rawPhone = fields.phone;
       const digits = rawPhone.replace(/\D/g, '');
@@ -70,7 +80,7 @@ function PrototypeAuthProvider({ children }) {
     if ('address' in fields && !fields.address) return { error: 'Vui lòng nhập địa chỉ đang sinh sống.' };
     const duplicate = allAccounts().some((account) => account.id !== state.user.id && ((fields.email && identityKey(account.email) === identityKey(fields.email)) || (fields.phone && normalizePhone(account.phone) === fields.phone)));
     if (duplicate) return { error: 'Email hoặc số điện thoại đã được dùng bởi tài khoản demo khác.' };
-    const user = { ...state.user, ...fields, verified: { ...state.user.verified } };
+    const user = { ...state.user, ...fields, ...structuredFields, verified: { ...state.user.verified } };
     if ('email' in fields && identityKey(fields.email) !== identityKey(state.user.email)) {
       user.verified.email = Boolean(fields.emailVerified);
     } else if ('emailVerified' in fields) {
@@ -116,8 +126,25 @@ function PrototypeAuthProvider({ children }) {
     const user = { id: `demo-${Date.now()}`, role, ...values, ...(role === 'tutor' ? { duration: String(normalizeSessionMinutes(values.duration)) } : {}), password: values.password, linkedProviders: provider ? [provider] : [], verified: { email: Boolean(values.emailVerified), phone: Boolean(values.phoneVerified) } };
     const accounts = [...(state.accounts || []), user]; persist({ accounts, user }); return { user };
   };
+  const resetPassword = (identity, newPassword) => {
+    const key = identityKey(identity);
+    const phoneKey = normalizePhone(identity);
+    const target = allAccounts().find((item) =>
+      [item.username, item.email, item.phone].some((v) => identityKey(v) === key)
+      || (phoneKey.length >= 10 && normalizePhone(item.phone) === phoneKey)
+    );
+    if (!target) return { error: 'Không tìm thấy tài khoản phù hợp trong hệ thống.' };
+    if (target.status === 'suspended') return { error: SUSPENDED_ACCOUNT_ERROR };
+    const updated = { ...target, password: newPassword };
+    const nextAccounts = allAccounts().map((account) => (account.id === target.id ? updated : account));
+    const nextUser = state.user?.id === target.id ? updated : state.user;
+    let remember = true;
+    try { remember = Boolean(localStorage.getItem(STORAGE_KEY)); } catch { /* storage unavailable */ }
+    persist({ ...state, user: nextUser, accounts: nextAccounts }, remember);
+    return { ok: true, account: updated };
+  };
   const logout = () => persist({ ...state, user: null });
-  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, logout, updateProfile }), [state, state.user]);
+  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, resetPassword, logout, updateProfile }), [state, state.user]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export default function useDemoAuth() {

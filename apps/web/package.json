@@ -14,17 +14,22 @@
     "test:e2e:api": "playwright test --config playwright.api.config.js"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.16",
+    "@astryxdesign/theme-neutral": "^0.7.16",
     "@fontsource/nunito": "^5.3.0",
     "@fontsource/nunito-sans": "^5.3.0",
+    "@stylexjs/stylex": "^0.19.2",
     "framer-motion": "^14.9.0",
     "lottie-react": "^3.1.2",
     "lucide-react": "^1.48.0",
     "pdfjs-dist": "6.5.438",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.16",
     "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "^6.1.1",
     "vite": "^8.3.1"

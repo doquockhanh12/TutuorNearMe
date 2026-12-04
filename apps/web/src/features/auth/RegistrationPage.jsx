@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, BadgeCheck, Info } from 'lucide-react';
+import { BadgeCheck, FileCheck2 } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
 import { isApiMode } from '../../api/mode.js';
 import AuthProviderButtons from './AuthProviderButtons.jsx';
@@ -8,11 +8,45 @@ import PhoneAuthModal from './PhoneAuthModal.jsx';
 import useDemoAuth, { MOCK_PROVIDER_PAYLOADS } from './DemoAuthContext.jsx';
 import { authPath, normalizePhone } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
+import TNMIcon from '../../design-system/TNMIcon.jsx';
 import ApiRegistrationPage from './ApiRegistrationPage.jsx';
+import TutorOccupationFieldset from '../../components/TutorOccupationFieldset.jsx';
+import SequentialConsentModal from '../../components/SequentialConsentModal.jsx';
+import {
+  isAdultAtVietnamDate,
+  validateTutorOccupationProfile,
+} from '../../data/schoolCatalog.js';
+import '../../components/legal-compliance.css';
+import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
+import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
+
+const fieldLabels244 = {
+  fullName: 'Họ và tên đầy đủ', birthDate: 'Ngày sinh', accountType: 'Vai trò', username: 'Username',
+  phone: 'Số điện thoại', email: 'Email', address: 'Địa chỉ đang sinh sống', password: 'Mật khẩu', confirmPassword: 'Xác nhận mật khẩu',
+};
+
+function registrationIssues244(values) {
+  const errors = {};
+  for (const key of Object.keys(fieldLabels244)) {
+    if (!String(values[key]).trim()) errors[key] = key === 'accountType' ? 'Vui lòng chọn vai trò.' : `Vui lòng nhập ${fieldLabels244[key].toLocaleLowerCase('vi')}.`;
+  }
+  const add = (key, when, text) => { if (when && !errors[key]) errors[key] = text; };
+  add('birthDate', !isAdultAtVietnamDate(values.birthDate), 'Chủ tài khoản giao kết bắt buộc từ đủ 18 tuổi theo ngày sinh xác minh (Điều 1 Điều khoản sử dụng & Điều 20 Bộ luật Dân sự 91/2015/QH13).');
+  add('accountType', !['learner','parent','tutor'].includes(values.accountType), 'Vui lòng chọn vai trò: Người học, Phụ huynh hoặc Gia sư.');
+  add('username', !/^[A-Za-z0-9._-]{4,30}$/.test(values.username), 'Username cần 4–30 ký tự; dùng chữ, số, dấu chấm, gạch dưới hoặc gạch ngang, không có khoảng trắng.');
+  const phone = normalizePhone(values.phone);
+  add('phone', phone.length < 10 || phone.length > 11, 'Số điện thoại chưa hợp lệ.');
+  add('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email), 'Email chưa đúng định dạng.');
+  add('password', values.password.length < 8, 'Mật khẩu cần có ít nhất 8 ký tự.');
+  add('confirmPassword', values.password !== values.confirmPassword, 'Mật khẩu xác nhận chưa khớp.');
+  return errors;
+}
+
 
 export default function RegistrationPage({ role }) {
   return isApiMode() ? <ApiRegistrationPage role={role} /> : <PrototypeRegistrationPage role={role} />;
 }
+
 function PrototypeRegistrationPage({ role }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -23,6 +57,7 @@ function PrototypeRegistrationPage({ role }) {
 
   const [values, setValues] = useState({
     fullName: '',
+    birthDate: '1998-05-15',
     accountType: initialRole,
     username: '',
     phone: '',
@@ -31,6 +66,20 @@ function PrototypeRegistrationPage({ role }) {
     password: '',
     confirmPassword: '',
   });
+
+  const [occupationDraft, setOccupationDraft] = useState({
+    occupationType: 'student',
+    schoolId: '',
+    schoolIds: [],
+    customOccupation: '',
+    customWorkplace: '',
+    specialty: '',
+    schoolType: 'Công lập',
+    declaredGeneralSchoolIds: [],
+  });
+  const [showOccValidation, setShowOccValidation] = useState(false);
+  const [consentModalOpen, setConsentModalOpen] = useState(false);
+  const [pendingPayload, setPendingPayload] = useState(null);
 
   const [provider, setProvider] = useState('');
   const [verified, setVerified] = useState({ email: false, phone: false });
@@ -130,67 +179,58 @@ function PrototypeRegistrationPage({ role }) {
     setNotice('Số điện thoại đã xác minh bằng OTP. Bạn vẫn cần tạo mật khẩu TutorNearMe.');
   };
 
-  const submit = async (event) => {
+  const feedback = useRegistrationFeedback(fieldLabels244, registrationIssues244(values), 'auth');
+  const submit = (event) => {
     event.preventDefault();
     setError('');
-
-    const required = [
-      'fullName',
-      'accountType',
-      'username',
-      'phone',
-      'email',
-      'address',
-      'password',
-      'confirmPassword',
-    ];
-    const missing = required.find((key) => !String(values[key]).trim());
-    if (missing) {
-      setError('Vui lòng điền đầy đủ các thông tin bắt buộc.');
-      document.getElementById(`auth-${missing}`)?.focus();
-      return;
-    }
-
-    if (!/^[A-Za-z0-9._-]{4,30}$/.test(values.username)) {
-      setError('Username cần 4–30 ký tự, không có khoảng trắng; chỉ dùng chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      setError('Email chưa đúng định dạng.');
-      return;
-    }
+    if (!feedback.validate()) return;
     const phone = normalizePhone(values.phone);
-    if (phone.length < 10 || phone.length > 11) {
-      setError('Số điện thoại chưa hợp lệ.');
-      return;
-    }
-    if (values.password.length < 8) {
-      setError('Mật khẩu cần có ít nhất 8 ký tự.');
-      return;
-    }
-    if (values.password !== values.confirmPassword) {
-      setError('Mật khẩu xác nhận chưa khớp.');
-      return;
-    }
-    if (!['learner', 'parent', 'tutor'].includes(values.accountType)) {
-      setError('Vui lòng chọn vai trò: Người học, Phụ huynh hoặc Gia sư.');
-      return;
-    }
 
     const registeredRole = values.accountType === 'tutor' ? 'tutor' : 'learner';
-    const { confirmPassword, ...accountFields } = values;
+    let normalizedOccupation = null;
+    if (registeredRole === 'tutor') {
+      setShowOccValidation(true);
+      const occCheck = validateTutorOccupationProfile(occupationDraft, occupationDraft);
+      if (!occCheck.ok) {
+        setError(occCheck.error);
+        return;
+      }
+      normalizedOccupation = occCheck.normalized;
+    }
 
-    const result = await register(
+    const { confirmPassword, ...accountFields } = values;
+    setPendingPayload({
       registeredRole,
-      {
+      accountData: {
         ...accountFields,
         role: registeredRole,
         accountType: values.accountType,
         phone,
         emailVerified: verified.email,
         phoneVerified: verified.phone,
+        ...(normalizedOccupation
+          ? {
+              occupationProfile: normalizedOccupation,
+              university: normalizedOccupation.workplaceDisplay,
+            }
+          : {}),
       },
-      provider
+      normalizedOccupation,
+    });
+    setConsentModalOpen(true);
+  };
+
+  const handleConsentComplete = async (consents) => {
+    setConsentModalOpen(false);
+    if (!pendingPayload) return;
+
+    const result = await register(
+      pendingPayload.registeredRole,
+      {
+        ...pendingPayload.accountData,
+        legalConsents: consents,
+      },
+      provider,
     );
 
     if (result.error) {
@@ -198,17 +238,22 @@ function PrototypeRegistrationPage({ role }) {
       return;
     }
 
-    navigate(authSuccessTarget(location.search, registeredRole), { replace: true });
+    navigate(authSuccessTarget(location.search, pendingPayload.registeredRole), { replace: true });
   };
 
   const field = (key, label, options = {}) => (
-    <div className={`auth-field ${options.className || ''}`} key={key}>
-      <label htmlFor={`auth-${key}`}>
+    <div
+      className={`auth-field ${options.className || ''}`}
+      data-244-state={feedback.state(key)}
+      key={key}
+      style={options.className?.includes('auth-field--full') ? { gridColumn: '1 / -1' } : undefined}
+    >
+      <label htmlFor={feedback.id(key)}>
         <span>{label} *</span>
       </label>
-      {options.select ? (
+      <div className="register244-box">{options.select ? (
         <select
-          id={`auth-${key}`}
+          {...feedback.inputProps(key)}
           required
           value={values[key]}
           onChange={(e) => setField(key, e.target.value)}
@@ -221,7 +266,7 @@ function PrototypeRegistrationPage({ role }) {
         </select>
       ) : (
         <input
-          id={`auth-${key}`}
+          {...feedback.inputProps(key)}
           required
           type={options.type || 'text'}
           inputMode={options.inputMode}
@@ -235,6 +280,8 @@ function PrototypeRegistrationPage({ role }) {
           }
         />
       )}
+      <RegistrationFieldTick /></div>
+      <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />
       {key === 'email' && <VerificationState active={verified.email} changed={needsVerification.email} />}
       {key === 'phone' && <VerificationState active={verified.phone} changed={needsVerification.phone} />}
       {options.hint && <small>{options.hint}</small>}
@@ -242,29 +289,45 @@ function PrototypeRegistrationPage({ role }) {
   );
 
   const passwordField = (key, label, visible, setVisible) => (
-    <div className="auth-field" key={key}>
-      <label htmlFor={`auth-${key}`}>
+    <div className="auth-field auth-field--full" data-244-state={feedback.state(key)} key={key} style={{ gridColumn: '1 / -1' }}>
+      <label htmlFor={feedback.id(key)}>
         <span>{label} *</span>
       </label>
-      <div className="auth-password">
-        <input
-          id={`auth-${key}`}
+      {key === 'password' ? (
+        <PasswordStrengthInput
+          id={feedback.inputProps('password').id}
+          ariaInvalid={feedback.inputProps('password')['aria-invalid']}
+          ariaDescribedBy={feedback.inputProps('password')['aria-describedby']}
+          minLength={8}
+          maxLength={128}
+          value={values.password}
+          onChange={(next) => setField('password', next)}
+          visible={visible}
+          onToggleVisible={() => setVisible(!visible)}
+          placeholder="Tối thiểu 8 ký tự"
+          boxClassName="register244-box"
+          trailingSlot={<RegistrationFieldTick />}
           required
-          type={visible ? 'text' : 'password'}
-          autoComplete="new-password"
-          value={values[key]}
-          onChange={(e) => setField(key, e.target.value)}
-          placeholder={key === 'password' ? 'Tối thiểu 8 ký tự' : 'Nhập lại mật khẩu'}
         />
-        <button
-          type="button"
-          aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-          aria-pressed={visible}
-          onClick={() => setVisible(!visible)}
-        >
-          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
-      </div>
+      ) : (
+        <div className="auth-password register244-box">
+          <input
+            {...feedback.inputProps(key)}
+            required
+            type={visible ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={values[key]}
+            onChange={(e) => setField(key, e.target.value)}
+            placeholder="Nhập lại mật khẩu"
+          />
+          <PasswordEyeToggle
+            visible={visible}
+            onToggle={() => setVisible(!visible)}
+          />
+          <RegistrationFieldTick />
+        </div>
+      )}
+      <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />
     </div>
   );
 
@@ -274,14 +337,17 @@ function PrototypeRegistrationPage({ role }) {
     <AuthFrame kind={isTutor ? 'tutor' : 'learner'}>
       <section className="auth-card auth-card--register" aria-labelledby="auth-register-title">
         <header className="auth-card__head">
-          <span>ĐĂNG KÝ TÀI KHOẢN</span>
+          <div className="auth-card__icon-header">
+            <TNMIcon name={isTutor ? 'create_offering' : 'signup_account'} size={44} animated />
+            <span>ĐĂNG KÝ TÀI KHOẢN</span>
+          </div>
           <h2 id="auth-register-title">
             Tạo tài khoản {isTutor ? 'gia sư' : 'người học'}
           </h2>
           <p>
             {isTutor
-              ? 'Tạo tài khoản gia sư để bắt đầu nhận lớp và kết nối học viên.'
-              : 'Thông tin tài khoản để bắt đầu tìm kiếm gia sư phù hợp.'}
+              ? 'Chủ tài khoản từ đủ 18 tuổi, khai báo thông tin nghề nghiệp và xác nhận Điều khoản & Bản cam kết Gia sư.'
+              : 'Chủ tài khoản từ đủ 18 tuổi, xác nhận Điều khoản sử dụng và Bản cam kết Người học / Phụ huynh.'}
           </p>
         </header>
 
@@ -293,7 +359,11 @@ function PrototypeRegistrationPage({ role }) {
                 onProvider={providerContinue}
                 onPhone={() => isApiMode() ? setError('Đăng nhập số điện thoại chưa được hỗ trợ trong môi trường API local.') : setPhoneOpen(true)}
                 compact
+                allowFacebook={false}
               />
+              <p className="auth-form__foot auth-form__note" style={{ marginTop: 8 }}>
+                Facebook chỉ dùng để đăng nhập cho tài khoản đã chủ động liên kết trong Cài đặt bảo mật.
+              </p>
             </div>
             <div className="auth-divider auth-divider--manual">
               <span>Hoặc điền thủ công</span>
@@ -309,39 +379,18 @@ function PrototypeRegistrationPage({ role }) {
         )}
 
         <form className="auth-form" onSubmit={submit} noValidate>
+          <RegistrationErrorSummary feedback={feedback} />
           <div className="auth-form__grid">
-            {field('fullName', 'Họ và tên', { autoComplete: 'name', placeholder: 'Họ và tên của bạn' })}
+            {field('fullName', 'Họ và tên đầy đủ', { autoComplete: 'name', placeholder: 'Họ và tên trên CCCD' })}
+            {field('birthDate', 'Ngày sinh (bắt buộc ≥ 18 tuổi)', { type: 'date' })}
             {field('accountType', 'Bạn là', {
               select: [
-                ['', 'Chọn'],
-                ['learner', 'Người học'],
-                ['parent', 'Phụ huynh'],
+                ['', 'Chọn vai trò'],
+                ['learner', 'Người học (≥ 18 tuổi)'],
+                ['parent', 'Phụ huynh / Người đại diện hợp pháp'],
                 ['tutor', 'Gia sư'],
               ],
             })}
-            {isTutor && (
-              <div
-                className="auth-tutor-register-hint"
-                style={{
-                  gridColumn: '1 / -1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  borderRadius: '8px',
-                  padding: '10px 14px',
-                  color: '#166534',
-                  fontSize: '0.85rem',
-                  lineHeight: '1.4',
-                }}
-              >
-                <Info size={16} style={{ flexShrink: 0 }} />
-                <span>
-                  Thông tin chuyên môn, môn dạy, học phí và lịch rảnh bạn có thể hoàn thiện sau trong bảng điều khiển gia sư.
-                </span>
-              </div>
-            )}
             {field('username', 'Username', {
               autoComplete: 'username',
               placeholder: '4–30 ký tự',
@@ -352,10 +401,25 @@ function PrototypeRegistrationPage({ role }) {
             {field('address', 'Địa chỉ đang sinh sống', {
               autoComplete: 'street-address',
               placeholder: 'Nhập địa chỉ của bạn',
+              className: 'auth-field--full',
             })}
             {passwordField('password', 'Mật khẩu', showPassword, setShowPassword)}
             {passwordField('confirmPassword', 'Xác nhận mật khẩu', showConfirm, setShowConfirm)}
           </div>
+
+          {isTutor && (
+            <div style={{ marginTop: 14 }}>
+              <TutorOccupationFieldset
+                value={occupationDraft}
+                onChange={(next) => {
+                  setOccupationDraft(next);
+                  if (error) setError('');
+                }}
+                legalFullName={values.fullName.trim() || '[Họ tên bạn nhập ở trên]'}
+                showValidation={showOccValidation}
+              />
+            </div>
+          )}
 
           {error && (
             <p className="auth-message auth-message--error" role="alert">
@@ -363,15 +427,33 @@ function PrototypeRegistrationPage({ role }) {
             </p>
           )}
 
-          <button className="auth-button auth-button--primary" type="submit">
-            Tạo tài khoản {isTutor ? 'gia sư' : 'người học'}
+          <button className="auth-button auth-button--primary" type="submit" data-testid="register-continue-consent-btn">
+            <FileCheck2 size={17} aria-hidden="true" style={{ marginRight: 6 }} />
+            Tiếp tục: Đọc Điều khoản &amp; Ký Bản cam kết
           </button>
 
           <p className="auth-form__foot">
-            Đã có tài khoản? <Link to={authPath('/login', redirect)}>Đăng nhập</Link>
+            Đã có tài khoản? <Link to={authPath('/login', redirect)}>Đăng nhập</Link> ·{' '}
+            <Link to="/policies">Điều khoản &amp; Chính sách</Link>
           </p>
         </form>
       </section>
+
+      <SequentialConsentModal
+        open={consentModalOpen}
+        role={pendingPayload?.registeredRole || (isTutor ? 'tutor' : 'learner')}
+        learnerVariant={values.accountType === 'parent' ? 'guardian' : 'self'}
+        occupationType={pendingPayload?.normalizedOccupation?.occupationType || occupationDraft.occupationType}
+        schoolType={pendingPayload?.normalizedOccupation?.schoolType || occupationDraft.schoolType}
+        legalFullName={values.fullName.trim()}
+        verifiedDob={values.birthDate}
+        accountId={values.username ? `@${values.username}` : 'Cấp phát khi hoàn tất'}
+        occupationDisplay={pendingPayload?.normalizedOccupation?.occupationLabel || ''}
+        workplaceDisplay={pendingPayload?.normalizedOccupation?.workplaceDisplay || ''}
+        specialtyDisplay={pendingPayload?.normalizedOccupation?.specialty || ''}
+        onDecline={() => setConsentModalOpen(false)}
+        onComplete={handleConsentComplete}
+      />
 
       <PhoneAuthModal open={phoneOpen} onClose={() => setPhoneOpen(false)} onVerified={phoneVerified} />
     </AuthFrame>

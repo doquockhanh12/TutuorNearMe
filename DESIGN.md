@@ -12,6 +12,8 @@
 **Old references are NOT design instructions.** Historical Stitch/Figma/static examples and outdated design specifications live in `docs/archive/legacy-ui-2026-11-02/` and/or historical evidence under `artifacts/`. Open an archived item only to recover a specific *valuable interaction or layout detail*, never to restore an outdated palette/font or to copy a template wholesale.
 
 ## Non-negotiable preservation
+
+- **Phân kỳ 04/12/2026:** Core V1 dùng thông báo hệ thống và màn nghiệp vụ cho kết nối, phản hồi yêu cầu, giữ học phí và gia hạn. Nhắn tin nội bộ, chat hỗ trợ và lời mời qua chat chuyển sang MVP sau cùng đợt AI Core V2 theo Bản đặc tả API 4.3. URL cũ `/messages` chuyển hướng về trang phù hợp với vai trò.
 - Preserve all web roles, permissions, links, workflows, edge states and data integrity. Do not change APIs, DB schemas, backend, auth, escrow, KYC or payment behavior merely to accomplish a visual redesign.
 - The reusable `WeeklyTimeline`, official read-only Tutor timetable, 05:00 visual lead-in, 06:00–24:00 operational time range, overlap prevention, full modal scrolling and existing schedule/post-class interaction are **protected UX assets**.
 - Preserve Learner and Tutor post-class forms, fee and validation semantics, selected offering / tutor identity distinction, message and wallet accuracy, moderation, admin workflows, responsive and keyboard interactions.
