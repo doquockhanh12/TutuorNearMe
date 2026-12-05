@@ -1,89 +1,96 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "60fps-animation": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/60fps-animation/SKILL.md",
-      "computedHash": "3750e18ec8049d581f94f0f49a5204bc0b3ba2a6f9c5fcc4e3c1b08757143a46"
+      "computedHash": "3783bf5371256b4a496fb3a3ee3e345a66887dc9141091b49984e47bad822811"
     },
     "accessible-animation": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/accessible-animation/SKILL.md",
-      "computedHash": "95904f741088363b8073d5399600107becd24f23cf81920d4b00a368a7d78d99"
+      "computedHash": "396a43fbb461daa4cb93a2795910459ae96c82937f965906b2b84f2703aef76c"
     },
     "ascii-animation": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/ascii-animation/SKILL.md",
-      "computedHash": "0e4fa3f778c41e372cdcc1895fb206d0886c4fd5de221f69bfd12788920e8e3a"
+      "computedHash": "b8b5f56046c43c82c3300d46c4295014c590bc340cb9351cfbe89f41f0a8f2b7"
     },
     "framer-motion-gestures": {
       "source": "C-Jeril/framer-motion-skills",
       "sourceType": "github",
       "skillPath": "skills/framer-motion-gestures/SKILL.md",
-      "computedHash": "5729e0fd140ec8fb26dbea2592aac830cad61f6458b4891b5920220690dd6ff0"
+      "computedHash": "79b45a1cb9ba5acb7a55e96f860e066f434f31d7eaaca5bb732671681c779acb"
     },
     "framer-motion-layout": {
       "source": "C-Jeril/framer-motion-skills",
       "sourceType": "github",
       "skillPath": "skills/framer-motion-layout/SKILL.md",
-      "computedHash": "731a80c91da6e4975f452245e72eb398698ba18ca5040b1b424d5ac8418c0fb3"
+      "computedHash": "6a81d3b8cda4f35d5ba49523a92760beb5bc825babd5e399d963231059bfee20"
     },
     "framer-motion-react": {
       "source": "C-Jeril/framer-motion-skills",
       "sourceType": "github",
       "skillPath": "skills/framer-motion-react/SKILL.md",
-      "computedHash": "05afba82bf872e148b95c300ed1ca41432878c63aca79d9c1280a029a41af3bd"
+      "computedHash": "01d9c4f6d39f1a0081688ed5488a2ff4288db47d6f84294f29f7da794e2b9eb5"
     },
     "framer-motion-scroll": {
       "source": "C-Jeril/framer-motion-skills",
       "sourceType": "github",
       "skillPath": "skills/framer-motion-scroll/SKILL.md",
-      "computedHash": "238eabe19ce3cf6396f7bf555036a008184e869a073cea6f874e5aa266b976b1"
+      "computedHash": "7f4165bd52849819ac35af3c455197a9eb3335ce9b47f4083c7b42c44e331d80"
     },
     "framer-motion-variants": {
       "source": "C-Jeril/framer-motion-skills",
       "sourceType": "github",
       "skillPath": "skills/framer-motion-variants/SKILL.md",
-      "computedHash": "a186d6cad8c75ff61efa8d70cf3ba2246bfbf62bba157b433d13c516557f81ac"
+      "computedHash": "bdeef458abfd22b8b765765829f4e86ebac8925b76ff5477d75985f2261fd1c8"
     },
     "glassmorphism": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/glassmorphism/SKILL.md",
-      "computedHash": "c4324b3381b3252afb6644a4ad12facc2226d51a47778fa7f1bb6a1cb800cc2b"
+      "computedHash": "52c31c76c1ce3c52485ed43c3dc36796c833972a0f916215392c2b611209a2dc"
     },
     "gsap-web": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/gsap-web/SKILL.md",
-      "computedHash": "d32db5fd4c702ca088dd5360da6410f430db1a31885212d6b4b6e265c1ee966e"
+      "computedHash": "acd6638268c8bf2d9b0eb935472659dfbc0f072a5237d486e462235b32045177"
     },
     "lottie-animation": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/lottie-animation/SKILL.md",
-      "computedHash": "d9b5d4c44af9fe24f1479cfee035cf65b816f22443d25a5631d0c3f430462619"
+      "computedHash": "1d3c9dac2ff3e7e54f1fb5a622ed5667992efab37966256a1906276d86b254b9"
+    },
+    "lucian-uxui": {
+      "source": "Seokwoooo/lucian-uxui",
+      "commit": "36f9a57dac3bee6b74c83a362d51479c3041bde4",
+      "sourceType": "github",
+      "skillPath": "skills/lucian-uxui/SKILL.md",
+      "computedHash": "2d703220414628fbf62615af29b8688c62a07ebfa3e4be842f5b87cfa567d4fa"
     },
     "micro-interaction": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/micro-interaction/SKILL.md",
-      "computedHash": "5da171547f62f04a7c243607f276f8b4d1a8a449150ca5eb1c00aeb6cd15ece4"
+      "computedHash": "35fe04bed325e1f7cdbf7d25e7327f33b868b854a999eaa0d523a0899331d071"
     },
     "page-transition-animation": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/page-transition-animation/SKILL.md",
-      "computedHash": "2ca70040f86cc93643877b9cc1fe16653908b9729e87f5711fd6e74e62a789f4"
+      "computedHash": "23248658c4bbae44a1a11a66a350dffd2cb97a20ebca20dca9369ec63365ef78"
     },
     "svg-animation": {
       "source": "iart-ai/web-animation-skills",
       "sourceType": "github",
       "skillPath": "skills/svg-animation/SKILL.md",
-      "computedHash": "34619073e227bfb7c4c1daa2487006e7b759116f8f88ec9cde5c2dd0a11dfb96"
+      "computedHash": "cfcf1a801009db1ee4d5141c749acbf6c5eff23534610c4ac3c87c16580809df"
     }
   }
 }
