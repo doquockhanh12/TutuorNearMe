@@ -25,6 +25,7 @@ export { adoptAccountContext, contextSnapshot } from './session-context.js';
 const sessionMutation = /^\/api\/auth\/(?:login|refresh|logout(?:-all)?|accounts|account\/(?:switch|select)|methods\/[^/]+(?:\/link)?|providers\/(?:callback|(?:google|facebook)\/start)|signup(?:\/(?:verify|phone|complete))?|email\/verify|flows\/[^/]+|password\/(?:forgot|change|reset)|primary\/(?:start|consent|verify))(?:[/?]|$)/;
 const anonymousPath = /^\/api\/auth\/(?:login|refresh|signup(?:\/(?:verify|phone|complete))?|flows\/[^/]+|account\/select|password\/(?:forgot|reset)|primary\/verify|email\/verify|providers\/callback)(?:[/?]|$)/;
 const explicitAuthentication = /^\/api\/auth\/(?:login|signup|email\/verify|providers\/callback|account\/select)(?:[/?]|$)/;
+const credentialRejections = new Set(['AUTH_INVALID_CREDENTIALS', 'AUTH_REAUTHENTICATION_REQUIRED']);
 
 if (typeof window !== 'undefined') {
   window.addEventListener('tnm:context-stale', () => { sessionCsrf = null; });
@@ -223,7 +224,7 @@ export async function apiClient(endpoint, options = {}) {
     clearApiSession(true);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('tnm:unauthorized'));
   }
-  if (result.status === 401 && !anonymous) {
+  if (result.status === 401 && !anonymous && !credentialRejections.has(result.code)) {
     clearApiSession();
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('tnm:unauthorized'));
   }

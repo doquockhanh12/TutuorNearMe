@@ -170,8 +170,11 @@ function LiveAccountSecurity() {
     setBusy(true);
     try {
       const result = await auth.changePassword(currentPassword, newPassword);
-      if (!result.ok) setError(authErrorMessage(result, 'reset'));
-      else {
+      if (!result.ok) {
+        setError(result.code === 'AUTH_INVALID_CREDENTIALS'
+          ? 'Mật khẩu hiện tại chưa đúng.'
+          : authErrorMessage(result, 'reset'));
+      } else {
         setCurrentPassword('');
         setNewPassword('');
         setConfirmation('');
