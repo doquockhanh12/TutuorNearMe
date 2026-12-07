@@ -1747,8 +1747,18 @@
           "tests": [
             "V4-ARTIFACTS"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+            ]
+          }
         },
         {
           "id": "C-09",
@@ -2865,13 +2875,13 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
             ]
           }
         },
@@ -2960,8 +2970,18 @@
           "tests": [
             "CC-429-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+            ]
+          }
         },
         {
           "id": "CC-SEC-02",
@@ -2971,8 +2991,18 @@
           "tests": [
             "CC-SEC-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+            ]
+          }
         },
         {
           "id": "CC-SEC-04",

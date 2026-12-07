@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
+  "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+  "reports": [
+    "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+  ]
+}
