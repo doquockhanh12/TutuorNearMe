@@ -85,6 +85,34 @@ async function qualifyForActivation(page, db, role, account, origin) {
   expect((await identity.json()).status).toBe('verified');
 }
 
+async function verifyNoticePersistence(page, db, role, accountId) {
+  const stream = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/realtime');
+  await page.goto(`/${role}/dashboard`);
+  expect((await stream).status()).toBe(200);
+  const bell = page.getByRole('button', { name: 'Thông báo', exact: true }).filter({ visible: true });
+  const badge = bell.locator('.u408-notif-badge');
+  await expect(badge).toHaveCount(0);
+  const id = randomUUID();
+  const title = 'Lịch học kiểm thử đã cập nhật';
+  await db.query(`INSERT INTO public.notifications (id, recipient_id, type, title, body)
+    VALUES ($1, $2, 'lesson', $3, 'Thông báo tổng hợp từ bài kiểm desktop')`, [id, accountId, title]);
+  await expect(badge).toHaveText('1', { timeout: 12_000 });
+  await bell.click();
+  const panel = page.getByRole('region', { name: 'Thông báo của bạn' }).filter({ visible: true });
+  const [read] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'PATCH' &&
+      new URL(response.url()).pathname === `/api/notifications/${id}/read`),
+    panel.getByRole('button', { name: new RegExp(title) }).click(),
+  ]);
+  expect(read.status()).toBe(200);
+  expect((await db.query('SELECT read_at IS NOT NULL AS read FROM public.notifications WHERE id=$1', [id])).rows).toEqual([{ read: true }]);
+  await page.reload();
+  await expect(bell).toBeVisible();
+  await bell.click();
+  await expect(panel.getByText(title, { exact: true })).toBeVisible();
+  await expect(badge).toHaveCount(0);
+}
+
 for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/dashboard']]) {
   test(`TE-E01-01 ${role} with ready policy and identity fixtures activates and logs in again`, async ({ browser }, testInfo) => {
     const live = await startLiveBackend(startPortableAuthProfile);
@@ -134,6 +162,8 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       expect(active.status()).toBe(200);
       expect(await active.json()).toMatchObject({ accessScope: 'business', user: { id: account.accountId, role } });
       expect(requests.some(({ path }) => path === '/api/identity/verification/start')).toBe(false);
+      await test.step('T-API-162-WEB-SYNC reads a database notification received over desktop SSE', () =>
+        verifyNoticePersistence(page, profile.operator, role, account.accountId));
     } finally {
       await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });
       await context?.close();

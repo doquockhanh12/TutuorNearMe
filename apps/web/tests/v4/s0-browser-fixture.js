@@ -43,7 +43,9 @@ function mockApi(path, request, state) {
     return { json: { ...json, state: 'authenticated' } };
   }
   if (path === '/api/identity/verification/status') return { json: { status: 'verified' } };
-  if (path === '/api/tutors/me/profile') return { json: { id: fixtureId, moderation_status: 'approved' } };
+  if (path === '/api/tutors/me/profile') return { json: {
+    id: fixtureId, moderation_status: 'approved', tutor_subjects: [], tutor_levels: [], tutor_formats: [],
+  } };
   if (path === '/api/wallet/me') return { json: { data: [{ currency: 'VND', balance_minor: '0' }], held_balance_minor: '0', pending_balance_minor: '0' } };
   if (path === '/api/learners/me/profile') return { json: { id: current?.id, account_type: 'learner' } };
   if (path === '/api/notifications') return { json: { data: state.notifications ?? [], meta: pageMeta } };

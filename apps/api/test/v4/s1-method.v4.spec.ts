@@ -209,6 +209,16 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const flowCookie = browser(authenticated);
     expect(flowCookie).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
     const selection = { flowId: authenticated.body.flowId, accountId: learner.user.id, operationId: randomUUID() };
+    const concurrentLogins = await Promise.all([
+      publicPost(loginPath, { phone: '+' + owner.phone, password }),
+      publicPost(loginPath, { phone: '+' + owner.phone, password }),
+    ]);
+    for (const attempt of concurrentLogins) {
+      expect(attempt.status).toBe(200);
+      expect(attempt.body.state).toBe('account_selection_required');
+      expect(browser(attempt)).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+    }
+    expect(new Set([...concurrentLogins.map(attempt => attempt.body.flowId), selection.flowId]).size).toBe(3);
     expect((await post(selectPath, selection)).status).toBe(403);
     for (const dto of [{ ...selection, accountId: undefined }, { ...selection, operationId: 1 }, { ...selection, flowId: 'x'.repeat(100) }, { ...selection, role: 'learner' }])
       expectInvalidDto(await publicPost(selectPath, dto, flowCookie));
@@ -253,7 +263,10 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect((await db.query("SELECT role FROM public.users WHERE auth_user_id=$1 ORDER BY role", [owner.uid])).rows).toEqual([{ role: 'learner' }, { role: 'tutor' }]);
     expect((await db.query("SELECT role FROM public.users WHERE auth_user_id=$1", [other.uid])).rows).toEqual([{ role: 'tutor' }]);
     expect((await db.query("SELECT enabled FROM tnm_private.account_login_grants WHERE account_id=$1", [created.body.user.id])).rows).toEqual([{ enabled: false }]);
-    expect((await http({ ...data, operationId: randomUUID() })).status).toBe(409);
+    const repeat = await http({ ...data, operationId: randomUUID() });
+    expect(repeat.status).toBe(401);
+    expect((await db.query('SELECT id FROM public.users WHERE auth_user_id=$1 AND role=$2', [owner.uid, 'tutor'])).rows)
+      .toEqual([{ id: created.body.user.id }]);
   }, 25_000);
 
   it('T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay', async () => {
@@ -275,6 +288,10 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(registered.status).toBe(202);
     expect(dummy.status).toBe(202);
     expect({ ...dummy.body, flowId: registered.body.flowId }).toEqual(registered.body);
+    expect(registered.body.flowId).not.toBe(dummy.body.flowId);
+    expect(Number((await db.query('SELECT count(*) FROM tnm_private.auth_recovery_outbox WHERE flow_id IN ($1,$2)', [
+      registered.body.flowId, dummy.body.flowId,
+    ])).rows[0].count)).toBe(2);
     expect(browser(registered)).not.toMatch(/tnm_(access|refresh)_dev=/);
     const input = { flowId: registered.body.flowId, operationId: randomUUID(), tokenHash: 'a'.repeat(64), newPassword: 'synthetic rotated fixture password' };
     const cookie = browser(registered);
