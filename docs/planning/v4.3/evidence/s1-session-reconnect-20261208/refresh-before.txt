@@ -1,0 +1,6 @@
+✖ TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired (16598.0356ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired (16598.0356ms)
+  page.waitForResponse: Timeout 12000ms exceeded while waiting for event "response"

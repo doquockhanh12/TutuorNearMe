@@ -76,19 +76,23 @@ async function desktop(browser, contexts) {
   return context;
 }
 
+async function seedVerifiedRole(db, accountId, fingerprint) {
+  await db.query(`INSERT INTO public.user_identity_documents(user_id,document_type,storage_key,document_number_ciphertext,
+    document_number_hash,encryption_key_version,extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,
+    sha256,verification_status,verification_method,verified_at)
+    VALUES($1,'identity_card',$2,$3,$4,1,'S1 Fixture Adult','1990-05-20','image/png',1,$5,'verified','provider',now())`,
+  [accountId, `synthetic/s1-live/${randomUUID()}`, Buffer.from('synthetic-fixture'), fingerprint,
+    createHash('sha256').update(fingerprint).digest('hex')]);
+}
+
 async function seedRoleResources(db, accounts, peer) {
-  const dob = '1990-05-20';
   await db.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
     SELECT role,kind,'s1-role-resources',now(),'S1 role fixture',encode(sha256(convert_to('S1 role fixture','UTF8')),'hex'),ARRAY['s1-test-fixture']
     FROM unnest(ARRAY['learner','tutor']) role CROSS JOIN unnest(ARRAY['terms_and_policy','role_commitment']) kind`);
   for (const roles of [accounts, peer]) {
     const fingerprint = randomBytes(32);
     for (const role of ['learner', 'tutor']) {
-      await db.query(`INSERT INTO public.user_identity_documents(user_id,document_type,storage_key,document_number_ciphertext,
-        document_number_hash,encryption_key_version,extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,
-        sha256,verification_status,verification_method,verified_at)
-        VALUES($1,'identity_card',$2,$3,$4,1,'S1 Fixture Adult',$5,'image/png',1,$6,'verified','provider',now())`,
-      [roles[role], `synthetic/s1-live/${randomUUID()}`, Buffer.from('synthetic-fixture'), fingerprint, dob, createHash('sha256').update(fingerprint).digest('hex')]);
+      await seedVerifiedRole(db, roles[role], fingerprint);
       await db.query(`INSERT INTO tnm_private.role_policy_acceptances(account_id,auth_user_id,role,kind,document_id,content_hash,
         session_id,login_method,grant_id,credential_revision,grant_revision,operation_id)
         SELECT u.id,u.auth_user_id,d.role,d.kind,d.id,d.content_hash,gen_random_uuid(),g.method,g.id,s.credential_revision,g.revision,gen_random_uuid()
@@ -135,6 +139,13 @@ async function verifyRoleResources(page, context, resources) {
 
 test.beforeAll(async () => { live = await startLiveBackend(startPortableAuthProfile); });
 test.afterAll(async () => { await live?.stop(); });
+
+async function freshLoginWindow() {
+  const previous = live;
+  live = undefined;
+  await previous.stop();
+  live = await startLiveBackend(startPortableAuthProfile);
+}
 
 test('TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context', async ({ browser }) => {
   const contexts = [];
@@ -223,11 +234,31 @@ test('TE-E02-02 replays five expired reads after one real refresh and rejects mi
 });
 
 test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry', async ({ browser }, testInfo) => {
+  await freshLoginWindow();
   const contexts = [];
   const trace = [];
   try {
     const db = live.profile.operator;
     const accounts = await seedRoles(db);
+    const reporters = [await seedRoles(db), await seedRoles(db)];
+    const subject = randomUUID();
+    const postId = randomUUID();
+    await db.query(`INSERT INTO public.disciplines(id,name,slug,level_scheme) VALUES($1,'Môn học tổng hợp',$2,'none')`, [subject, `s1-${subject}`]);
+    await db.query(`INSERT INTO public.class_posts(id,learner_id,discipline_id,title,format,learning_goal,budget_mode,
+      budget_min_minor,budget_max_minor,moderation_status,expires_at)
+      VALUES($1,$2,$3,'Tin lớp tổng hợp','online','Mục tiêu kiểm thử','fixed',230000,230000,'approved',now()+interval '40 hours')`,
+    [postId, accounts.learner, subject]);
+    const reportPath = `/api/classes/${postId}/reports`;
+    const report = async (actor, expected) => {
+      await seedVerifiedRole(db, actor.tutor, randomBytes(32));
+      const reporter = await (await desktop(browser, contexts)).newPage();
+      const principal = await signIn(reporter, actor.username, 'tutor');
+      const response = await post(reporter, reportPath, { expectedRevision: '1', operationId: randomUUID() }, principal.context);
+      expect(response.status(), `Tutor report produces ${expected}`).toBe(200);
+      expect((await response.json()).state).toBe(expected);
+      trace.push({ path: '/api/classes/:id/reports', role: 'tutor', status: response.status(), state: expected });
+    };
+    await report(reporters[0], 'queued');
     const context = await desktop(browser, contexts);
     const page = await context.newPage();
     await page.addInitScript(() => {
@@ -255,10 +286,10 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     await expect(badge).toHaveCount(0);
     await context.setOffline(true);
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem('s1-network-state'))).toBe('offline');
-    const id = randomUUID();
-    const title = 'Lịch học thay đổi trong lúc mất mạng';
-    await db.query(`INSERT INTO public.notifications(id,recipient_id,type,title,body)
-      VALUES ($1,$2,'lesson',$3,'S1')`, [id, accounts.learner, title]);
+    await report(reporters[1], 'hidden');
+    const { rows: [notice] } = await db.query(`SELECT id,title FROM public.notifications
+      WHERE recipient_id=$1 AND type='class_post_report_review'`, [accounts.learner]);
+    expect(notice?.title).toBe('Bài đăng tạm ẩn để rà soát');
     await db.query(`INSERT INTO public.notifications(id,recipient_id,type,title,body)
       VALUES ($1,$2,'lesson','Thông báo riêng của gia sư','S1')`, [randomUUID(), accounts.tutor]);
     await expect(badge).toHaveCount(0);
@@ -269,12 +300,12 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     await expect(badge).toHaveText('1', { timeout: 12_000 });
     await bell.click();
     const panel = page.getByRole('region', { name: 'Thông báo của bạn' }).filter({ visible: true });
-    const entry = panel.getByRole('button', { name: new RegExp(title) });
+    const entry = panel.getByRole('button', { name: new RegExp(notice.title) });
     await expect(entry).toHaveCount(1);
     await expect(panel.getByText('Thông báo riêng của gia sư')).toHaveCount(0);
     await entry.click();
     await expect(badge).toHaveCount(0);
-    await expect.poll(async () => (await db.query('SELECT read_at IS NOT NULL AS read FROM public.notifications WHERE id=$1', [id])).rows).toEqual([{ read: true }]);
+    await expect.poll(async () => (await db.query('SELECT read_at IS NOT NULL AS read FROM public.notifications WHERE id=$1', [notice.id])).rows).toEqual([{ read: true }]);
   } finally {
     await testInfo.attach('notification-transport', { contentType: 'application/json', body: JSON.stringify(trace) });
     for (const context of contexts) await context.close();
@@ -323,10 +354,7 @@ test('T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification st
 
 test('TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role', async ({ browser }) => {
   // This case legitimately logs in five times. Give it a fresh limiter window on its own loopback app.
-  const previous = live;
-  live = undefined;
-  await previous.stop();
-  live = await startLiveBackend(startPortableAuthProfile);
+  await freshLoginWindow();
   const contexts = [];
   try {
     const accounts = await seedRoles(live.profile.operator);

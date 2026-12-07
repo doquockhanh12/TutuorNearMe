@@ -139,6 +139,50 @@ test('TF-NOTICE-02 browser fixture: an old message link lands on the role dashbo
   }
 });
 
+test('TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired', async () => {
+  const rows = { learner: [] };
+  const { page, context } = await notificationFixture(rows);
+  const pinned = { accountId: '10000000-0000-4000-8000-000000000001', context: '20000000-0000-4000-8000-000000000001' };
+  let expireNextRead = false;
+  let streams = 0;
+  let refreshes = 0;
+  await page.route('**/api/notifications?**', route => {
+    if (!expireNextRead) return route.fallback();
+    expireNextRead = false;
+    return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_EXPIRED' } });
+  });
+  await page.route('**/api/auth/refresh', route => {
+    refreshes++;
+    assert.equal(route.request().headers()['x-account-context'], pinned.context);
+    return route.fulfill({ json: { context: pinned, csrfToken: 'rotated-s1-fixture' } });
+  });
+  await page.route('**/api/auth/realtime', route => {
+    streams++;
+    assert.equal(route.request().headers()['x-account-id'], pinned.accountId);
+    if (streams === 1) return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_EXPIRED' } });
+    rows.learner.push({ ...learnerNotice });
+    return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\nevent: notifications.changed\ndata: {}\n\n' });
+  });
+  const isStream = response => new URL(response.url()).pathname === '/api/auth/realtime';
+  try {
+    const rejected = page.waitForResponse(response => isStream(response) && response.status() === 401);
+    await page.goto('/learner/dashboard');
+    await rejected;
+    const reconnected = page.waitForResponse(response => isStream(response) && response.status() === 200, { timeout: 12_000 });
+    expireNextRead = true;
+    try {
+      await Promise.all([bell(page).trigger.click(), expect.poll(() => refreshes).toBe(1), reconnected]);
+    } catch (error) {
+      assert.equal(refreshes, 1, 'The browser must finish refreshing the same account before checking SSE');
+      throw error;
+    }
+    assert.equal(refreshes, 1);
+    assert.equal(streams, 2);
+    await expect(bell(page).badge).toHaveText('1');
+    await expect(bell(page).panel.getByText(learnerNotice.title, { exact: true })).toHaveCount(1);
+  } finally { await context.close(); }
+});
+
 test('TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list', async () => {
   const rows = { learner: [{ ...learnerNotice }, { ...legacyNotice }], tutor: [{ ...tutorNotice }] };
   const { page, context, state } = await notificationFixture(rows);

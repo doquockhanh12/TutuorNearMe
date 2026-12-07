@@ -1,0 +1,8 @@
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session 3840ms
+   → expected 204 to be 400 // Object.is equality
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-202 validates logout-all and leaves the other UID role signed in 5798ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account 10962ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 7543ms
+AssertionError: expected 204 to be 400 // Object.is equality
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed | 27 skipped (31)

@@ -262,9 +262,10 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       await test.step('T-API-162-WEB-SYNC reads a database notification received over desktop SSE', () =>
         verifyNoticePersistence(page, profile.operator, role, account.accountId));
     } finally {
-      await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });
-      await context?.close();
-      await live.stop();
+      try {
+        await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });
+        await context?.close();
+      } finally { await live.stop(); }
     }
   });
 }
@@ -375,8 +376,8 @@ for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['
       await expect(page).toHaveURL(url => url.pathname === '/login');
       expect(await grants()).toEqual([{ ...expectedGrant, enabled: true }]);
     } finally {
-      await context?.close();
-      await live?.stop();
+      try { await context?.close(); }
+      finally { await live?.stop(); }
     }
   });
 }

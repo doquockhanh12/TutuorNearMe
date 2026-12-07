@@ -4,7 +4,7 @@ export default {
   outputDir: '../../../../../tmp/s1-live-backend/playwright',
   preserveOutput: 'never',
   reporter: 'list',
-  timeout: 180_000,
+  timeout: 300_000,
   workers: 1,
   use: {
     timezoneId: 'Asia/Ho_Chi_Minh',

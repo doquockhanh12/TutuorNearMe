@@ -303,6 +303,7 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     const accept = (payload: object) => request(app.getHttpServer()).post(receiptPath)
       .set(actor.session.headers).set('Cookie', csrf.cookie).set('Origin', frontendOrigin)
       .set('X-CSRF-Token', csrf.token).send(payload);
+    await request(app.getHttpServer()).post(receiptPath).set('Origin', frontendOrigin).send(body).expect(401);
     const deniedContext = await request(app.getHttpServer()).post(receiptPath).set(another.session.headers)
       .set('Origin', frontendOrigin).set('Cookie', csrf.cookie).set('X-CSRF-Token', csrf.token).send(body);
     expect(deniedContext.status).toBe(409);

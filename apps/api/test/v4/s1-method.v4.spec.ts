@@ -304,6 +304,57 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect((await publicPost(selectPath, { ...selection, operationId: randomUUID() }, flowCookie)).status).toBe(409);
   }, 25_000);
 
+  it('T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner);
+    const tutor = await actor('tutor', owner);
+    const stranger = await actor('learner', other);
+    const session = await cookieSession(learner), peer = await cookieSession(tutor);
+    const unrelated = await cookieSession(stranger);
+    const http = request(app.getHttpServer());
+    const path = '/api/auth/logout';
+    const send = (headers: Record<string, string>) => http.post(path).set({ ...headers, ...forwardTestClient() });
+    const { 'X-CSRF-Token': _nonce, ...noCsrf } = session;
+    await send({ Origin: origin }).expect(401);
+    await send(noCsrf).expect(403);
+    await send({ ...session, ...accountHeaders(stranger) }).expect(409);
+    expectInvalidDto(await send(session).send({ accountId: tutor.user.id }));
+    expectInvalidDto(await send(session).send(['unexpected fixture']));
+    await http.get('/api/auth/me').set(session).expect(200);
+    const logout = await send(session).expect(204);
+    expect(logout.text).toBe('');
+    expect(String(logout.headers['set-cookie'])).toContain('tnm_access_dev=');
+    await send(session).expect(401);
+    await http.get('/api/auth/me').set(session).expect(401);
+    expect((await http.get('/api/auth/me').set(peer).expect(200)).body.user).toEqual(tutor.user);
+    expect((await http.get('/api/auth/me').set(unrelated).expect(200)).body.user).toEqual(stranger.user);
+  }, 25_000);
+
+  it('T-API-202 validates logout-all and leaves the other UID role signed in', async () => {
+    const owner = await uidFixture();
+    const learner = await actor('learner', owner), tutor = await actor('tutor', owner);
+    const path = '/api/auth/logout-all';
+    const session = await cookieSession(learner), peer = await cookieSession(tutor);
+    const http = request(app.getHttpServer());
+    const { 'X-CSRF-Token': _nonce, ...noCsrf } = session;
+    const send = (headers: Record<string, string>, body: object) =>
+      http.post(path).set({ ...headers, ...forwardTestClient() }).send(body);
+    const operationId = randomUUID();
+    const input = { operationId };
+    await send({ Origin: origin }, input).expect(401);
+    await send(noCsrf, input).expect(403);
+    await send({ ...session, ...accountHeaders(tutor) }, input).expect(409);
+    for (const invalid of [{}, { operationId: 7 }, { operationId: 'x'.repeat(70) }, { ...input, accountId: tutor.user.id }]) {
+      expectInvalidDto(await send(session, invalid));
+    }
+    await http.get('/api/auth/me').set(session).expect(200);
+    const signedOut = await send(session, input).expect(200);
+    expect(signedOut.body).toEqual({ state: 'signed_out', operationId });
+    await send(session, input).expect(401);
+    await http.get('/api/auth/me').set(session).expect(401);
+    expect((await http.get('/api/auth/me').set(peer).expect(200)).body.user).toEqual(tutor.user);
+  }, 25_000);
+
   it('T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow', async () => {
     const owner = await uidFixture(), other = await uidFixture();
     const learner = await actor('learner', owner);
@@ -393,8 +444,11 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       expectInvalidDto(await http(dto));
     expect((await http({ ...data, currentPassword: 'wrong synthetic password' })).status).toBe(401);
     expect((await http({ ...data, role: 'learner' })).status).toBe(400);
-    const created = await http(data);
-    expect(created.status).toBe(201);
+    const parallel = await Promise.all([http(data), http(data)]);
+    for (const result of parallel) expect([201, 401, 409]).toContain(result.status);
+    const successful = parallel.filter(result => result.status === 201);
+    expect(new Set(successful.map(result => result.body.user.id)).size).toBe(1);
+    const [created] = successful;
     expect(created.body).toMatchObject({ accessScope: 'onboarding', user: { role: 'tutor' } });
     expect((await db.query("SELECT role FROM public.users WHERE auth_user_id=$1 ORDER BY role", [owner.uid])).rows).toEqual([{ role: 'learner' }, { role: 'tutor' }]);
     expect((await db.query("SELECT role FROM public.users WHERE auth_user_id=$1", [other.uid])).rows).toEqual([{ role: 'tutor' }]);
