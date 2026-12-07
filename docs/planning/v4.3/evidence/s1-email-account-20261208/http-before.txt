@@ -1,0 +1,10 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-205 rotates the UID password once and revokes both roles without touching another UID 7071ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-213 refreshes a session once and pins every replay to its original role 2690ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 6011ms
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-198-DTO-400 rejects incomplete, oversized or unknown email verification inputs 15ms
+   → expected 401 to be 400 // Object.is equality
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role 4902ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 4657ms
+AssertionError: expected 401 to be 400 // Object.is equality
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed | 28 skipped (34)

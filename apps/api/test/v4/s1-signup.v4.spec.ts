@@ -315,10 +315,18 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     expect(deniedDocument.body.code).toBe('ROLE_POLICY_VERSION_CHANGED');
     await request(app.getHttpServer()).post(receiptPath).set(actor.session.headers)
       .set('Origin', frontendOrigin).set('Cookie', actor.session.cookie).send(body).expect(403);
-    const invalid = await accept({ ...body, accepted: false }).expect(400);
-    expect(invalid.body).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
-    const first = await accept(body).expect(200);
+    for (const malformed of [
+      { ...body, accepted: false }, { ...body, version: undefined },
+      { ...body, operationId: 7 }, { ...body, version: 'x'.repeat(121) },
+      { ...body, accountId: another.id },
+    ]) {
+      const invalid = await accept(malformed).expect(400);
+      expect(invalid.body).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
+    }
+    await expect(activationState(actor.id)).resolves.toEqual({ active: false, grants: [], receipts: 0, audit: 0 });
+    const [first, concurrent] = await Promise.all([accept(body).expect(200), accept(body).expect(200)]);
     expect(first.body).toMatchObject({ ...terms, acceptanceId: expect.any(String), acceptedAt: expect.any(String) });
+    expect(concurrent.body).toEqual(first.body);
     expect((await accept(body).expect(200)).body).toEqual(first.body);
     const reused = await accept({ ...body, ...commitment }).expect(409);
     expect(reused.body.code).toBe('ROLE_POLICY_ACCEPTANCE_CONFLICT');

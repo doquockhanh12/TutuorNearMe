@@ -355,6 +355,87 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect((await http.get('/api/auth/me').set(peer).expect(200)).body.user).toEqual(tutor.user);
   }, 25_000);
 
+  it('T-API-205 rotates the UID password once and revokes both roles without touching another UID', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner), tutor = await actor('tutor', owner);
+    const foreign = await actor('learner', other);
+    const session = await cookieSession(learner), peer = await cookieSession(tutor), unrelated = await cookieSession(foreign);
+    const http = request(app.getHttpServer());
+    const path = '/api/auth/password/change';
+    const input = { currentPassword: password, newPassword: 'S1 synthetic replacement only', operationId: randomUUID() };
+    const send = (headers: Record<string, string>, data: object = input) => http.post(path).set({ ...headers, ...forwardTestClient() }).send(data);
+    const revisions = async () => (await db.query<{ role: string; credential_revision: number }>(`SELECT u.role,s.credential_revision::int FROM public.users u
+       JOIN tnm_private.account_auth_state s ON s.account_id=u.id WHERE u.auth_user_id=$1 ORDER BY u.role`, [owner.uid])).rows;
+    const initial = await revisions();
+    const { 'X-CSRF-Token': _csrf, ...noCsrf } = session;
+    await send({ Origin: origin }).expect(401);
+    await send(noCsrf).expect(403);
+    await send({ ...session, ...accountHeaders(foreign) }).expect(409);
+    for (const invalid of [
+      { ...input, currentPassword: undefined }, { ...input, newPassword: 7 },
+      { ...input, newPassword: 'short' }, { ...input, newPassword: 'x'.repeat(129) },
+      { ...input, accountId: foreign.user.id },
+    ]) expectInvalidDto(await send(session, invalid));
+    await send(session, { ...input, currentPassword: 'invalid synthetic password' }).expect(401);
+    expect(await revisions()).toEqual(initial);
+    const results = await Promise.all([send(session), send(peer)]);
+    expect(results.filter(response => response.status === 204)).toHaveLength(1);
+    expect(results.filter(response => [401, 409].includes(response.status))).toHaveLength(1);
+    const updated = await revisions();
+    expect(updated).toEqual(initial.map(row => ({ ...row, credential_revision: row.credential_revision + 1 })));
+    await send(session).expect(401);
+    await http.get('/api/auth/me').set(session).expect(401);
+    await http.get('/api/auth/me').set(peer).expect(401);
+    await http.get('/api/auth/me').set(unrelated).expect(200);
+    expect((await publicPost('/api/auth/login', { email: owner.email, password })).status).toBe(401);
+    const signedIn = await publicPost('/api/auth/login', { email: owner.email, password: input.newPassword });
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.body.accounts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: learner.user.id, selectable: true }),
+      expect.objectContaining({ id: tutor.user.id, selectable: true }),
+    ]));
+  }, 35_000);
+
+  it('T-API-213 refreshes a session once and pins every replay to its original role', async () => {
+    const owner = await uidFixture();
+    const learner = await actor('learner', owner), tutor = await actor('tutor', owner);
+    const path = '/api/auth/refresh';
+    const http = request(app.getHttpServer());
+    const refreshCookie = 'tnm_refresh_dev=' + learner.tokens.refreshToken;
+    const input = { operationId: randomUUID() };
+    const send = async (data: object, headers: Record<string, string> = accountHeaders(learner), cookie = refreshCookie) => {
+      const client = forwardTestClient();
+      const nonce = await http.get('/api/auth/csrf').set(client).expect(200);
+      return http.post(path).set({ ...headers, ...client, Origin: origin, Cookie: `${browser(nonce)}; ${cookie}`,
+        'X-CSRF-Token': nonce.body.csrfToken }).send(data);
+    };
+    await http.post(path).set({ ...accountHeaders(learner), Origin: origin, Cookie: refreshCookie }).send(input).expect(403);
+    expect((await send(input, accountHeaders(learner), '')).status).toBe(401);
+    const wrongAccount = await send(input, accountHeaders(tutor));
+    expect(wrongAccount.status).toBe(409);
+    expect(wrongAccount.body.code).toBe('AUTH_ACCOUNT_CONTEXT_CHANGED');
+    for (const invalid of [{}, { operationId: 7 }, { operationId: 'x'.repeat(70) }, { ...input, accountId: tutor.user.id }])
+      expectInvalidDto(await send(invalid));
+    const results = await Promise.all([send(input), send(input)]);
+    for (const refreshed of results) {
+      expect(refreshed.status).toBe(200);
+      expect(refreshed.body).toMatchObject({ user: learner.user, context: learner.context, csrfToken: expect.any(String) });
+      expect(refreshed.body).not.toHaveProperty('tokens');
+    }
+    const token = (response: Response) => browser(response).split('; ').find(cookie => cookie.startsWith('tnm_refresh_dev='));
+    expect(token(results[0]) === refreshCookie).toBe(false);
+    expect(token(results[1]) === token(results[0])).toBe(true);
+    const retry = await send(input);
+    expect(retry.status).toBe(200);
+    expect(token(retry) === token(results[0])).toBe(true);
+    expect((await send({ operationId: randomUUID() })).status).toBe(409);
+    const sid = learner.tokens.refreshToken.split('.')[0];
+    const { rows: [{ count }] } = await db.query<{ count: number }>(`SELECT count(*)::int FROM tnm_private.account_refresh_receipts WHERE session_id=$1`, [sid]);
+    expect(count).toBe(1);
+    expect((await send({ operationId: randomUUID() }, accountHeaders(learner), token(retry))).status).toBe(200);
+    await http.get('/api/auth/me').set(await cookieSession(tutor)).expect(200);
+  }, 35_000);
+
   it('T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow', async () => {
     const owner = await uidFixture(), other = await uidFixture();
     const learner = await actor('learner', owner);
@@ -550,6 +631,17 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect((await http().get(methodsPath).set(learner).expect(200).expect('Content-Type', /application\/json/)).body).toEqual(empty);
 
     const add = { kind: 'email', value: other.email, operationId: randomUUID() };
+    const { 'X-CSRF-Token': _token, ...noCsrf } = learner;
+    const wrongContext = { ...learner, 'X-Account-Id': tutor['X-Account-Id'], 'X-Account-Context': tutor['X-Account-Context'] };
+    const addAs = (headers: Record<string, string>, payload: object) =>
+      http().post(contactsPath).set({ ...headers, ...forwardTestClient() }).send(payload);
+    await addAs({ Origin: origin }, add).expect(401);
+    await addAs(noCsrf, add).expect(403);
+    await addAs(wrongContext, add).expect(409);
+    for (const bad of [{ ...add, value: undefined }, { ...add, kind: 'unknown' }, { ...add, value: 17 },
+      { ...add, value: 'x'.repeat(255) }, { ...add, accountId: tutor['X-Account-Id'] }]) expectInvalidDto(await addAs(learner, bad));
+    expect((await http().get(methodsPath).set(learner).expect(200)).body).toEqual(empty);
+    expect((await http().get(methodsPath).set(tutor).expect(200)).body).toEqual(empty);
     const [added, replay] = await Promise.all([
       http().post(contactsPath).set(learner).send(add).expect(200),
       http().post(contactsPath).set(learner).send(add).expect(200),
@@ -565,6 +657,16 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     )).then(({ rows }) => rows)).toEqual([]);
 
     const remove = { id: added.body.id, operationId: randomUUID() };
+    const removeAs = (headers: Record<string, string>, payload: object) =>
+      http().delete(contactsPath).set({ ...headers, ...forwardTestClient() }).send(payload);
+    await removeAs({ Origin: origin }, remove).expect(401);
+    await removeAs(noCsrf, remove).expect(403);
+    await removeAs(wrongContext, remove).expect(409);
+    expect([403, 404]).toContain((await removeAs(tutor, remove)).status);
+    for (const bad of [{ ...remove, id: undefined }, { ...remove, id: 'x'.repeat(80) },
+      { ...remove, operationId: 7 }, { ...remove, accountId: tutor['X-Account-Id'] }]) expectInvalidDto(await removeAs(learner, bad));
+    expect((await http().get(methodsPath).set(learner).expect(200)).body)
+      .toEqual({ ...empty, secondary: [{ id: added.body.id, kind: 'email', value: other.email }] });
     const [removed, repeated] = await Promise.all([
       http().delete(contactsPath).set(learner).send(remove).expect(200),
       http().delete(contactsPath).set(learner).send(remove).expect(200),
@@ -572,7 +674,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(removed.body).toEqual({ state: 'updated', id: added.body.id });
     expect(repeated.body).toEqual(removed.body);
     expect((await http().get(methodsPath).set(learner).expect(200)).body).toEqual(empty);
-  }, 20_000);
+  }, 35_000);
 
   it('T-API-003-RACE-STATE retains the only enabled login method for each active role', async () => {
     const owner = await uidFixture(), session = await actor('learner', owner);
@@ -583,6 +685,19 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const state = await request(app.getHttpServer()).get(methodsPath).set(headers).expect(200);
     expect(state.body.methods.filter((method: { enabled: boolean }) => method.enabled))
       .toEqual([{ method: 'email_password', enabled: true }]);
+  });
+
+  it('T-API-198-DTO-400 rejects incomplete, oversized or unknown email verification inputs', async () => {
+    const path = '/api/auth/email/verify';
+    const proof = { flowId: randomUUID(), tokenHash: randomUUID() };
+    const previous = identity.verifyEmail.mock.calls.length;
+    for (const invalid of [
+      { tokenHash: proof.tokenHash }, { flowId: proof.flowId },
+      { ...proof, tokenHash: 2 }, { ...proof, tokenHash: 'x'.repeat(257) },
+      { ...proof, role: 'learner' }, { ...proof, otp: '111111' },
+    ]) expectInvalidDto(await publicPost(path, invalid));
+    expectInvalidDto(await publicPost(path + '?role=learner', proof));
+    expect(identity.verifyEmail.mock.calls).toHaveLength(previous);
   });
 
   it('T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role', async () => {
@@ -602,16 +717,24 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(signup.body.code).toBe('AUTH_FACEBOOK_SIGNUP_DISABLED');
     expect(facebook.startFacebook).not.toHaveBeenCalled();
 
+    const unlinkedId = randomUUID();
+    const unlinked = await publicPost(startPath, { intent: 'login', operationId: unlinkedId });
+    expect(unlinked.status).toBe(200);
+    const rejected = await publicPost(callbackPath, { flowId: unlinkedId, code: 'synthetic-unlinked-provider' }, browser(unlinked));
+    expect(rejected.status).toBe(401);
+    expect(rejected.body.code).toBe('AUTH_METHOD_NOT_LINKED');
+    expect(String(rejected.headers['set-cookie'] ?? '')).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+
     const linkId = randomUUID();
-    const linked = await request(app.getHttpServer()).post(startPath).set(await cookieSession(learner))
+    const linked = await request(app.getHttpServer()).post(startPath).set(await cookieSession(tutor))
       .send({ operationId: linkId, intent: 'link', currentPassword: password }).expect(200);
     expect(linked.body).toEqual({ flowId: linkId, authorizationUrl: 'https://facebook.example.invalid/fixture' });
     const linkedCallback = await publicPost(callbackPath, { flowId: linkId, code: 'synthetic-link-code' }, browser(linked));
     expect(linkedCallback.status).toBe(200);
-    expect(linkedCallback.body.user).toEqual({ id: learner.user.id, role: 'learner' });
+    expect(linkedCallback.body.user).toEqual({ id: tutor.user.id, role: 'tutor' });
 
     const methods = await request(app.getHttpServer()).get(methodsPath)
-      .set(await cookieSession(tutor)).expect(200);
+      .set(await cookieSession(learner)).expect(200);
     expect(methods.body.methods.find((method: { method: string }) => method.method === 'facebook'))
       .toEqual({ method: 'facebook', enabled: false });
     const loginId = randomUUID();
@@ -621,18 +744,18 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(login.status).toBe(200);
     expect(login.body.state).toBe('account_selection_required');
     expect(login.body.accounts).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: learner.user.id, role: 'learner', selectable: true }),
-      expect.objectContaining({ id: tutor.user.id, role: 'tutor', selectable: false }),
+      expect.objectContaining({ id: learner.user.id, role: 'learner', selectable: false }),
+      expect.objectContaining({ id: tutor.user.id, role: 'tutor', selectable: true }),
     ]));
     expect(login.body.accounts).toHaveLength(2);
     expect(login.body).not.toHaveProperty('user');
     const select = (accountId: string) => publicPost('/api/auth/account/select', {
       flowId: login.body.flowId, accountId, operationId: randomUUID(),
     }, browser(start));
-    expect((await select(tutor.user.id)).status).toBe(401);
-    const selected = await select(learner.user.id);
+    expect((await select(learner.user.id)).status).toBe(401);
+    const selected = await select(tutor.user.id);
     expect(selected.status).toBe(200);
-    expect(selected.body.user).toEqual({ id: learner.user.id, role: 'learner' });
+    expect(selected.body.user).toEqual({ id: tutor.user.id, role: 'tutor' });
     expect(selected.body).not.toHaveProperty('tokens');
     expect(identity.cleanup).toHaveBeenCalledTimes(priorCleanup + 1);
   }, 20_000);

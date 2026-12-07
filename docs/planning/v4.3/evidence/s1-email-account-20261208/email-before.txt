@@ -1,0 +1,8 @@
+  x  1 tests\e2e\live-v4-e01.spec.js:274:3 › TE-E01-03 AV-02 resumes email_password signup and activates only its first grant (31.4s)
+    - Expected  - 1
+    + Received  + 1
+        "nextStep": "phone_required",
+    -   "path": "/api/auth/email/verify",
+    +   "path": "/api/auth/signup/verify",
+        "status": 200,
+  1 failed

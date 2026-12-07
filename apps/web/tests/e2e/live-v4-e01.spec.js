@@ -271,7 +271,7 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
 }
 
 for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['google', 'tutor', 'AV-01']]) {
-  test(`TE-E01-03 ${legacy} resumes ${method} signup and activates only its first grant`, async ({ browser }) => {
+  test(`TE-E01-03 ${legacy} resumes ${method} signup and activates only its first grant`, async ({ browser }, testInfo) => {
     const uid = randomUUID();
     const providerId = randomUUID();
     const email = `${uid}@example.test`;
@@ -339,6 +339,7 @@ for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['
       await page.goto(`/register/start?role=${role}`);
       await page.getByTestId('register-entry-new').click();
       await page.getByTestId('register-entry-continue').click();
+      await expect(page.getByRole('button', { name: /Facebook/i })).toHaveCount(0);
       if (method === 'email_password') {
         await page.getByLabel('Phương thức đăng ký').selectOption('email_password');
         await page.getByLabel('Email chính', { exact: true }).fill(email);
@@ -349,7 +350,38 @@ for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['
         await expect(page.getByText(/Mở liên kết trong email/)).toBeVisible();
         const flow = new URL(page.url()).searchParams.get('flow');
         expect((await page.request.get('/api/auth/me')).status()).toBe(401);
+        const verifyPath = '/api/auth/email/verify';
+        const proof = { flowId: flow, tokenHash: callbackProof };
+        const send = (data, headers = { Origin: origin }) => page.request.post(verifyPath, { data, headers });
+        expect((await send(proof)).status()).toBe(403);
+        const csrf = await page.request.get('/api/auth/csrf');
+        expect(csrf.status()).toBe(200);
+        const headers = { Origin: origin, 'X-CSRF-Token': (await csrf.json()).csrfToken };
+        const guest = await browser.newContext({ baseURL: origin });
+        try {
+          const guestCsrf = await guest.request.get('/api/auth/csrf');
+          expect(guestCsrf.status()).toBe(200);
+          const wrongBrowser = await guest.request.post(verifyPath, {
+            headers: { Origin: origin, 'X-CSRF-Token': (await guestCsrf.json()).csrfToken }, data: proof,
+          });
+          expect(wrongBrowser.status()).toBe(401);
+        } finally { await guest.close(); }
+        expect(emailVerified).toBe(false);
+        const callbackResponse = page.waitForResponse(reply => {
+          return ['/api/auth/email/verify', '/api/auth/signup/verify'].includes(new URL(reply.url()).pathname)
+            && reply.request().method() === 'POST';
+        });
         await page.goto(`/auth/callback?${new URLSearchParams({ flow, token_hash: callbackProof, type: 'signup' })}`);
+        const response = await callbackResponse;
+        const trace = { path: new URL(response.url()).pathname, status: response.status(), nextStep: (await response.json()).nextStep };
+        await testInfo.attach('email-verification-route', { contentType: 'application/json', body: JSON.stringify(trace) });
+        expect(trace).toEqual({ path: verifyPath, status: 200, nextStep: 'phone_required' });
+        expect(emailVerified).toBe(true);
+        const { rows: [verified] } = await db.query('SELECT email_confirmed_at IS NOT NULL AS confirmed FROM auth.users WHERE id=$1', [uid]);
+        expect(verified.confirmed).toBe(true);
+        const retries = await Promise.all([send(proof, headers), send(proof, headers)]);
+        expect(retries.every(reply => [401, 409].includes(reply.status()))).toBe(true);
+        expect((await (await page.request.get('/api/auth/flows/' + flow)).json()).nextStep).toBe('phone_required');
       } else await page.getByRole('button', { name: 'Tiếp tục với Google' }).click();
 
       await expect(page.getByRole('button', { name: 'Gửi mã xác minh' })).toBeVisible();
