@@ -1,0 +1,11 @@
+✔ transport preserves support request ID from headers even on invalid JSON (60.1913ms)
+✔ transport rejects external and normalized non-API paths before network access (0.7311ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (14.654ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (2.1516ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (1.869ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (56.668ms)
+✔ uncertain mutation retries preserve operation id; successful operation releases it (9.5936ms)
+✔ TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context (79.9759ms)
+ℹ tests 24
+ℹ pass 24
+ℹ fail 0

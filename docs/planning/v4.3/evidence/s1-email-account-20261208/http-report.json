@@ -1,0 +1,21 @@
+{
+  "runId": "s1-v43-account-http-after",
+  "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+  "status": "PASS",
+  "tests": {
+    "T-API-198-DTO-400": "PASS",
+    "T-API-213-MUTATION": "PASS",
+    "T-API-213-AUTH-CSRF": "PASS",
+    "T-API-213-DTO-400": "PASS",
+    "T-API-213-SCOPE-OWN": "PASS",
+    "T-API-213-RACE-STATE": "PASS",
+    "T-API-216-MUTATION": "PASS",
+    "T-API-216-AUTH-CSRF": "PASS",
+    "T-API-216-DTO-400": "PASS",
+    "T-API-216-SCOPE-OWN": "PASS",
+    "T-API-216-RACE-STATE": "PASS",
+    "AV-33": "PASS",
+    "AV-37": "PASS",
+    "AV-39": "PASS"
+  }
+}

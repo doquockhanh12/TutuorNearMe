@@ -1,0 +1,5 @@
+{
+  "path": "/api/auth/email/verify",
+  "status": 200,
+  "nextStep": "phone_required"
+}

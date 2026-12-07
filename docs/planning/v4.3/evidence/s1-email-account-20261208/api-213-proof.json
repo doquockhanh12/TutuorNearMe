@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+  "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+    "docs/planning/v4.3/evidence/s1-email-account-20261208/refresh-report.json"
+  ]
+}

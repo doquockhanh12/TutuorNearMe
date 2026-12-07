@@ -1,0 +1,9 @@
+✔ T-API-201-WEB-SYNC signs out the selected role with its session nonce (7340.2529ms)
+✔ T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contact across reloads (7353.0089ms)
+✔ T-API-216-WEB-SYNC TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation (7510.6023ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (7.2595ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (114.1917ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (3.0993ms)
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0

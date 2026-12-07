@@ -1,0 +1,5 @@
+  ok 1 tests\e2e\live-v4-e01.spec.js:207:3 › TE-E01-01 learner with ready policy and identity fixtures activates and logs in again (55.9s)
+  ok 2 tests\e2e\live-v4-e01.spec.js:207:3 › TE-E01-01 tutor with ready policy and identity fixtures activates and logs in again (38.4s)
+  ok 3 tests\e2e\live-v4-e01.spec.js:274:3 › TE-E01-03 AV-02 resumes email_password signup and activates only its first grant (26.0s)
+  ok 4 tests\e2e\live-v4-e01.spec.js:274:3 › TE-E01-03 AV-01 resumes google signup and activates only its first grant (28.4s)
+  4 passed (2.7m)

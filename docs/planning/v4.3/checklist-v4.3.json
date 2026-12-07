@@ -2303,8 +2303,16 @@
             "T-API-198-RACE-STATE",
             "T-API-198-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/email-report.json"
+            ]
+          }
         },
         {
           "id": "API-199",
@@ -2596,8 +2604,16 @@
             "T-API-213-RACE-STATE",
             "T-API-213-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/refresh-report.json"
+            ]
+          }
         },
         {
           "id": "API-214",
@@ -2648,8 +2664,16 @@
             "T-API-216-RACE-STATE",
             "T-API-216-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/actions-report.json"
+            ]
+          }
         },
         {
           "id": "API-217",
@@ -3841,8 +3865,15 @@
           "tests": [
             "AV-11"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+            ]
+          }
         },
         {
           "id": "AV-12",
@@ -3918,8 +3949,15 @@
           "tests": [
             "AV-19"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+            ]
+          }
         },
         {
           "id": "AV-20",
@@ -4061,8 +4099,15 @@
           "tests": [
             "AV-32"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/register-report.json"
+            ]
+          }
         },
         {
           "id": "AV-33",
@@ -4072,8 +4117,15 @@
           "tests": [
             "AV-33"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-34",
@@ -4116,8 +4168,15 @@
           "tests": [
             "AV-37"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-38",
@@ -4138,8 +4197,16 @@
           "tests": [
             "AV-39"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/actions-report.json"
+            ]
+          }
         },
         {
           "id": "AV-40",
@@ -4226,8 +4293,15 @@
           "tests": [
             "AV-47"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+            ]
+          }
         },
         {
           "id": "AV-48",
@@ -4248,8 +4322,15 @@
           "tests": [
             "AV-49"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-email-account-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-email-account-20261208/uid-report.json"
+            ]
+          }
         },
         {
           "id": "AV-50",
