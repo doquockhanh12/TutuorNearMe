@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { ConflictException, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
@@ -54,12 +54,17 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   let record: string;
   let fixtureSequence = 100;
   let requestSequence = 0;
-  const facebook = {
+  const providers = {
     startFacebook: vi.fn().mockResolvedValue({
       authorizationUrl: 'https://facebook.example.invalid/fixture',
       codeVerifier: 'fixture-pkce-verifier',
     }),
     verifyFacebookCode: vi.fn(),
+    startGoogle: vi.fn().mockResolvedValue({
+      authorizationUrl: 'https://google.example.invalid/fixture',
+      codeVerifier: 'fixture-pkce-google',
+    }),
+    verifyGoogleCode: vi.fn(),
   };
   const identity = {
     bridgeEmail: vi.fn(),
@@ -114,7 +119,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), AuthModule],
     }).overrideProvider(ConfigService).useValue(config)
       .overrideProvider(PrismaService).useValue(prisma)
-      .overrideProvider(IdentityProviderGateway).useValue(facebook)
+      .overrideProvider(IdentityProviderGateway).useValue(providers)
       .overrideProvider(IdentitySessionGateway).useValue(identity)
       .compile();
     app = module.createNestApplication();
@@ -134,7 +139,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     } finally {
       await cluster?.stop();
     }
-  }, 20_000);
+  }, 45_000);
 
   async function uidFixture() {
     const uid = randomUUID(), email = `${uid}@example.invalid`;
@@ -1025,7 +1030,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const identityId = randomUUID();
     await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'facebook')", [identityId, owner.uid]);
     identity.bridgeEmail.mockResolvedValueOnce({ accessToken: 'synthetic-bridge-access', user: { id: owner.uid } });
-    facebook.verifyFacebookCode.mockResolvedValue({
+    providers.verifyFacebookCode.mockResolvedValue({
       authUserId: owner.uid, method: 'facebook', providerIdentityId: identityId, providerSubject: 'facebook-fixture-subject',
     });
     const startPath = '/api/auth/providers/facebook/start';
@@ -1039,20 +1044,20 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const signup = await publicPost(startPath, { operationId: randomUUID(), intent: 'signup' });
     expect(signup.status).toBe(403);
     expect(signup.body.code).toBe('AUTH_FACEBOOK_SIGNUP_DISABLED');
-    expect(facebook.startFacebook).not.toHaveBeenCalled();
+    expect(providers.startFacebook).not.toHaveBeenCalled();
 
     const starts = await Promise.all([publicPost(startPath, loginIntent), publicPost(startPath, loginIntent)]);
     expect(starts.map(response => response.status).sort()).toEqual([200, 409]);
     const unlinked = starts.find(response => response.status === 200)!;
     expect((await publicPost(startPath, loginIntent, browser(unlinked))).body).toEqual(unlinked.body);
-    expect(facebook.startFacebook).toHaveBeenCalledTimes(1);
+    expect(providers.startFacebook).toHaveBeenCalledTimes(1);
     const unlinkedProof = { flowId: loginIntent.operationId, code: 'synthetic-unlinked-provider' };
     await http.post(callbackPath).set({ Origin: origin, ...forwardTestClient() }).send(unlinkedProof).expect(403);
     expect((await publicPost(callbackPath, unlinkedProof)).status).toBe(401);
     for (const invalid of [{ ...unlinkedProof, flowId: undefined }, { ...unlinkedProof, code: 8 },
       { ...unlinkedProof, code: 'x'.repeat(2049) }, { ...unlinkedProof, accountId: learner.user.id }])
       expectInvalidDto(await publicPost(callbackPath, invalid, browser(unlinked)));
-    expect(facebook.verifyFacebookCode).not.toHaveBeenCalled();
+    expect(providers.verifyFacebookCode).not.toHaveBeenCalled();
     const rejected = await publicPost(callbackPath, unlinkedProof, browser(unlinked));
     expect(rejected.status).toBe(401);
     expect(rejected.body.code).toBe('AUTH_METHOD_NOT_LINKED');
@@ -1074,11 +1079,11 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const start = await publicPost(startPath, { intent: 'login', operationId: loginId });
     expect(start.status).toBe(200);
     const signinProof = { flowId: loginId, code: 'synthetic-login-code' };
-    const beforeSignin = facebook.verifyFacebookCode.mock.calls.length;
+    const beforeSignin = providers.verifyFacebookCode.mock.calls.length;
     const callbacks = await Promise.all([publicPost(callbackPath, signinProof, browser(start)), publicPost(callbackPath, signinProof, browser(start))]);
     const login = callbacks.find(response => response.status === 200)!;
     expect(callbacks.filter(response => [401, 409].includes(response.status))).toHaveLength(1);
-    expect(facebook.verifyFacebookCode.mock.calls).toHaveLength(beforeSignin + 1);
+    expect(providers.verifyFacebookCode.mock.calls).toHaveLength(beforeSignin + 1);
     expect((await publicPost(callbackPath, signinProof, browser(start))).status).toBe(401);
     expect(login.status).toBe(200);
     expect(login.body.state).toBe('account_selection_required');
@@ -1111,7 +1116,8 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       { role: 'learner', enabled: true, provider_identity_id: identityId },
       { role: 'tutor', enabled: true, provider_identity_id: identityId },
     ]);
-    await http.delete(methodsPath + '/facebook').set(await replySession(learnerLinked))
+    const learnerAfterLink = await replySession(learnerLinked);
+    await http.delete(methodsPath + '/facebook').set(learnerAfterLink)
       .send({ operationId: randomUUID() }).expect(200);
     expect(await grants()).toEqual([
       { role: 'learner', enabled: false, provider_identity_id: identityId },
@@ -1125,7 +1131,126 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       expect.objectContaining({ id: learner.user.id, selectable: false }),
       expect.objectContaining({ id: tutor.user.id, selectable: true }),
     ]));
+
+    const secondFacebook = randomUUID();
+    identity.bridgeEmail.mockResolvedValueOnce({ accessToken: 'synthetic-second-facebook-bridge', user: { id: owner.uid } });
+    const attempted = await http.post(startPath).set({ ...learnerAfterLink, ...forwardTestClient() })
+      .send({ operationId: randomUUID(), intent: 'link', currentPassword: password }).expect(200);
+    providers.verifyFacebookCode.mockImplementationOnce(async () => {
+      await expect(db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'facebook')", [secondFacebook, owner.uid]))
+        .rejects.toMatchObject({ code: '23505', message: 'AUTH_FACEBOOK_IDENTITY_ALREADY_LINKED' });
+      throw new ConflictException('AUTH_FACEBOOK_IDENTITY_ALREADY_LINKED');
+    });
+    const conflict = await publicPost(callbackPath, { flowId: attempted.body.flowId, code: 'synthetic-distinct-facebook-proof' }, browser(attempted));
+    expect(conflict.status).toBe(409);
+    expect((await db.query("SELECT id FROM auth.identities WHERE user_id=$1 AND provider='facebook'", [owner.uid])).rows)
+      .toEqual([{ id: identityId }]);
+    expect(await grants()).toEqual([
+      { role: 'learner', enabled: false, provider_identity_id: identityId },
+      { role: 'tutor', enabled: true, provider_identity_id: identityId },
+    ]);
   }, 50_000);
+
+  it('AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const googleIdentity = randomUUID(), foreignIdentity = randomUUID();
+    await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'google'),($3,$4,'google')",
+      [googleIdentity, owner.uid, foreignIdentity, other.uid]);
+    const tutor = await actor('tutor', owner, 'google', googleIdentity);
+    const learner = await actor('learner', owner);
+    const foreign = await actor('tutor', other, 'google', foreignIdentity);
+    const learnerHeaders = await cookieSession(learner);
+    const tutorHeaders = await cookieSession(tutor);
+    const http = request(app.getHttpServer());
+    const endpoint = '/api/auth/providers/google/start';
+    const proof = { authUserId: owner.uid, providerIdentityId: googleIdentity, method: 'google' };
+    const sibling = { authUserId: other.uid, providerIdentityId: foreignIdentity, method: 'google' };
+    const grants = async () => (await db.query(`SELECT g.account_id,g.provider_identity_id,g.enabled
+       FROM tnm_private.account_login_grants g JOIN public.users u ON u.id=g.account_id
+       WHERE u.auth_user_id=ANY($1) AND g.method='google'`, [[owner.uid, other.uid]])).rows;
+    const first = [
+      { account_id: tutor.user.id, provider_identity_id: googleIdentity, enabled: true },
+      { account_id: foreign.user.id, provider_identity_id: foreignIdentity, enabled: true },
+    ];
+    const startLogin = () => publicPost(endpoint, { intent: 'login', operationId: randomUUID() });
+    const confirm = (start: Response, code: string) => publicPost(callbackPath, { flowId: start.body.flowId, code }, browser(start));
+    const choice = async () => {
+      const start = await startLogin();
+      expect(start.status).toBe(200);
+      providers.verifyGoogleCode.mockResolvedValueOnce(proof);
+      const callback = await confirm(start, 'synthetic-google-login');
+      expect(callback.status).toBe(200);
+      return new Map(callback.body.accounts.map((account: { role: string; selectable: boolean }) => [account.role, account.selectable]));
+    };
+    expect(await choice()).toEqual(new Map([['learner', false], ['tutor', true]]));
+    await http.post('/api/auth/account/switch').set({ ...tutorHeaders, ...forwardTestClient() })
+      .send({ accountId: learner.user.id, operationId: randomUUID() }).expect(403);
+    await http.get('/api/auth/me').set(tutorHeaders).expect(200);
+    expect(await grants()).toEqual(expect.arrayContaining(first));
+    expect(await grants()).toHaveLength(2);
+
+    const startLink = async () => {
+      identity.bridgeEmail.mockResolvedValueOnce({ accessToken: 'synthetic-google-bridge', user: { id: owner.uid } });
+      return http.post(endpoint).set({ ...learnerHeaders, ...forwardTestClient() })
+        .send({ intent: 'link', operationId: randomUUID(), currentPassword: password }).expect(200);
+    };
+    const deniedLink = await startLink();
+    providers.verifyGoogleCode.mockResolvedValueOnce(sibling);
+    const denied = await confirm(deniedLink, 'synthetic-foreign-google-identity');
+    expect([401, 403, 409]).toContain(denied.status);
+    expect(await grants()).toEqual(expect.arrayContaining(first));
+    expect(await grants()).toHaveLength(2);
+
+    const ownLink = await startLink();
+    providers.verifyGoogleCode.mockResolvedValueOnce(proof);
+    const linked = await confirm(ownLink, 'synthetic-owned-google-identity');
+    expect(linked.status).toBe(200);
+    expect(linked.body.user).toEqual(learner.user);
+    expect(await grants()).toEqual(expect.arrayContaining([
+      ...first, { account_id: learner.user.id, provider_identity_id: googleIdentity, enabled: true },
+    ]));
+    expect(await grants()).toHaveLength(3);
+    expect(await choice()).toEqual(new Map([['learner', true], ['tutor', true]]));
+  }, 40_000);
+
+  it('AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity', async () => {
+    const owner = await uidFixture(), googleUid = randomUUID();
+    const googleEmail = `google-${googleUid}@example.invalid`;
+    const existing = await actor('learner', owner);
+    const existingGoogle = randomUUID(), newGoogle = randomUUID();
+    await db.query('INSERT INTO auth.users(id,email,email_confirmed_at) VALUES($1,$2,now())', [googleUid, googleEmail]);
+    await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'google'),($3,$4,'google')",
+      [existingGoogle, owner.uid, newGoogle, googleUid]);
+    const appRequest = request(app.getHttpServer());
+    await appRequest.post(contactsPath).set(await cookieSession(existing))
+      .send({ kind: 'email', value: googleEmail, operationId: randomUUID() }).expect(200);
+    const endpoint = '/api/auth/providers/google/start';
+    const start = async (intent: 'signup' | 'login') => {
+      const response = await publicPost(endpoint, { intent, operationId: randomUUID() });
+      expect(response.status).toBe(200);
+      return response;
+    };
+    const complete = (response: Response, code: string) => publicPost(callbackPath, { flowId: response.body.flowId, code }, browser(response));
+    const signup = await start('signup');
+    providers.verifyGoogleCode.mockResolvedValueOnce({ authUserId: googleUid, providerIdentityId: newGoogle, method: 'google' });
+    const onboarding = await complete(signup, 'synthetic-new-google-proof');
+    expect(onboarding.status).toBe(200);
+    expect(onboarding.body).toMatchObject({ state: 'verification_required', nextStep: 'phone_required', flowId: signup.body.flowId });
+    expect(String(onboarding.headers['set-cookie'] ?? '')).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+    const flowOwner = await db.query('SELECT auth_user_id FROM tnm_private.auth_flows WHERE id=$1', [signup.body.flowId]);
+    expect(flowOwner.rows).toEqual([{ auth_user_id: googleUid }]);
+    expect((await db.query('SELECT id FROM public.users WHERE auth_user_id=$1', [googleUid])).rows).toEqual([]);
+    const oldAccount = await appRequest.get(methodsPath).set(await cookieSession(existing)).expect(200);
+    expect(oldAccount.body.secondary).toEqual([expect.objectContaining({ kind: 'email', value: googleEmail })]);
+
+    const login = await start('login');
+    providers.verifyGoogleCode.mockResolvedValueOnce({ authUserId: owner.uid, providerIdentityId: existingGoogle, method: 'google' });
+    const denied = await complete(login, 'synthetic-primary-auto-linked-google-proof');
+    expect(denied.status).toBe(401);
+    expect(denied.body.code).toBe('AUTH_METHOD_NOT_LINKED');
+    const grants = await db.query("SELECT method FROM tnm_private.account_login_grants WHERE account_id=$1 AND enabled", [existing.user.id]);
+    expect(grants.rows).toEqual([{ method: 'email_password' }]);
+  }, 30_000);
 
   it('T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants', async () => {
     const owner = await uidFixture();

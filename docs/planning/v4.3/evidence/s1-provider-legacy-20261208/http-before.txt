@@ -1,0 +1,5 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 40441ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 27387ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 3567ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 21 skipped (24)
