@@ -1,0 +1,7 @@
+  ok 1 tests\e2e\live-v4-e02.spec.js:154:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (7.3s)
+  ok 2 tests\e2e\live-v4-e02.spec.js:196:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (3.2s)
+  ok 4 tests\e2e\live-v4-e02.spec.js:320:1 › T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL (8.8s)
+  ok 5 tests\e2e\live-v4-e02.spec.js:360:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (34.2s)
+    error: null value in column "session_minutes" of relation "class_posts" violates not-null constraint
+  1 failed
+  4 passed (2.5m)

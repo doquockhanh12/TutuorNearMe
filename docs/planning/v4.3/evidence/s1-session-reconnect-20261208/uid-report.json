@@ -1,0 +1,8 @@
+{
+  "runId": "s1-v43-session-candidate-uid",
+  "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+  "status": "PASS",
+  "tests": {
+    "T-API-196-WEB-SYNC": "PASS"
+  }
+}

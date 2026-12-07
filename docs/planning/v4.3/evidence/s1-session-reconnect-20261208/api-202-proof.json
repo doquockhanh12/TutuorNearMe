@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+  "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
+    "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/session-website-report.json"
+  ]
+}

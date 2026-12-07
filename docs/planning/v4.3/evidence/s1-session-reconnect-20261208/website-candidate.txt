@@ -1,0 +1,12 @@
+✔ TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload (3712.5841ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes (2168.3107ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across mobile routes (2108.3993ms)
+✔ TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls (1249.7129ms)
+✔ TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired (1472.1329ms)
+✔ TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list (3109.6617ms)
+✔ T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications (3549.1047ms)
+✔ T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list (3576.9878ms)
+✔ T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context (3025.2429ms)
+ℹ tests 31
+ℹ pass 31
+ℹ fail 0

@@ -1,0 +1,50 @@
+[
+  {
+    "path": "/api/classes/:id/reports",
+    "role": "tutor",
+    "status": 200,
+    "state": "queued"
+  },
+  {
+    "path": "/api/auth/realtime",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/auth/realtime",
+    "status": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/classes/:id/reports",
+    "role": "tutor",
+    "status": 200,
+    "state": "hidden"
+  },
+  {
+    "path": "/api/auth/realtime",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  }
+]

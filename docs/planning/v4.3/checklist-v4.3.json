@@ -2264,8 +2264,16 @@
             "T-API-196-RACE-STATE",
             "T-API-196-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/uid-report.json"
+            ]
+          }
         },
         {
           "id": "API-197",
@@ -2379,8 +2387,16 @@
             "T-API-202-RACE-STATE",
             "T-API-202-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/session-website-report.json"
+            ]
+          }
         },
         {
           "id": "API-203",
@@ -3034,8 +3050,15 @@
             "TF-NOTICE-03",
             "TF-NOTICE-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/notice-flow-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E01-01",
@@ -3155,8 +3178,15 @@
           "tests": [
             "TE-E02-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+            "criteria": "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-session-reconnect-20261208/reconnect-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E02-04",

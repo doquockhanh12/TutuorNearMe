@@ -1,0 +1,7 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session 2763ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-202 validates logout-all and leaves the other UID role signed in 2242ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account 4688ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-151-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 55ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-151-CONTRACT opens a private SSE stream and emits empty ready/change frames 5109ms
+ Test Files  5 passed (5)
+      Tests  69 passed (69)

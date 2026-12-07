@@ -1,0 +1,17 @@
+{
+  "runId": "s1-v43-session-candidate-api",
+  "build": "0254bd4-web-0a66135f6a263e5f-api-43994c664e4f8fd2",
+  "status": "PASS",
+  "tests": {
+    "T-API-196-MUTATION": "PASS",
+    "T-API-196-AUTH-CSRF": "PASS",
+    "T-API-196-DTO-400": "PASS",
+    "T-API-196-SCOPE-OWN": "PASS",
+    "T-API-196-RACE-STATE": "PASS",
+    "T-API-202-MUTATION": "PASS",
+    "T-API-202-AUTH-CSRF": "PASS",
+    "T-API-202-DTO-400": "PASS",
+    "T-API-202-SCOPE-OWN": "PASS",
+    "T-API-202-RACE-STATE": "PASS"
+  }
+}
