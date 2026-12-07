@@ -104,18 +104,22 @@ describe('CC-SEC-04 V5 session context on protected mutations', () => {
     }
   });
 
-  it('T-API-070-AUTH-RBAC keeps Admin and SuperAdmin out of customer role policy endpoints', async () => {
+  it('T-API-070-AUTH-RBAC and T-API-069-AUTH-RBAC keep staff out of participant policy and discipline history', async () => {
     const auth = await createAuthTestApp(true, { apiErrorFilter: true });
-    const route = '/api/auth/role-policies';
+    const routes = ['/api/auth/role-policies', '/api/auth/restrictions'];
     try {
-      await request(auth.app.getHttpServer()).get(route).expect(401);
+      for (const route of routes) await request(auth.app.getHttpServer()).get(route).expect(401);
       for (const role of ['admin', 'super_admin']) {
         auth.prisma.$queryRaw.mockResolvedValue([{ ...validAccountRow, role }]);
         const headers = { ...ACCOUNT_HEADERS, Cookie: 'tnm_access_dev=valid-access' };
         const me = await request(auth.app.getHttpServer()).get('/api/auth/me').set(headers).expect(200);
         expect(me.body.user.role).toBe(role);
-        const denied = await request(auth.app.getHttpServer()).get(route).set(headers).expect(403);
-        expect(denied.body.documents).toBeUndefined();
+        for (const route of routes) {
+          const denied = await request(auth.app.getHttpServer()).get(route).set(headers).expect(403);
+          expect(denied.body.documents).toBeUndefined();
+          expect(denied.body.restrictions).toBeUndefined();
+          expect(denied.body.warnings).toBeUndefined();
+        }
       }
       expect(auth.prisma.$transaction).not.toHaveBeenCalled();
     } finally { await auth.app.close(); }

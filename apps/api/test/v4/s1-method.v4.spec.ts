@@ -122,7 +122,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     app.useGlobalFilters(new ApiErrorFilter());
     await app.listen(0, '127.0.0.1');
     sessions = app.get(AccountSessionService);
-  }, 60_000);
+  }, 120_000);
 
   afterAll(async () => {
     try {
@@ -454,6 +454,31 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   it('T-API-068-AUTH-RBAC requires a session before listing methods and contact details', async () => {
     await request(app.getHttpServer()).get(methodsPath).expect(401);
   });
+
+  it('T-API-069-CONTRACT returns warning and restriction history for only the selected account', async () => {
+    const uid = await uidFixture();
+    const learner = await actor('learner', uid), tutor = await actor('tutor', uid);
+    const day = '2026-11-06T01:00:00.000Z';
+    const lifted = '2026-11-07T01:00:00.000Z';
+    const warning = randomUUID(), restriction = randomUUID();
+    await db.query(`INSERT INTO public.account_warnings(id,user_id,reason,issued_at,revoked_at)
+      VALUES ($1,$2,'Cảnh cáo tổng hợp của học viên',$3,$4)`, [warning, learner.user.id, day, lifted]);
+    await db.query(`INSERT INTO public.account_restrictions(id,user_id,restriction_type,reason,starts_at,lifted_at)
+      VALUES($1,$2,'cannot_accept_classes','Hạn chế tổng hợp của gia sư',$3,$4)`, [restriction, tutor.user.id, day, lifted]);
+    const path = '/api/auth/restrictions';
+    const http = request(app.getHttpServer());
+    await http.get(path).expect(401);
+    const learnerHistory = await http.get(path).set(await cookieSession(learner)).expect(200);
+    expect(learnerHistory.headers['cache-control']).toBe('private, no-store');
+    expect(learnerHistory.body).toEqual({ restrictions: [], warnings: [
+      { id: warning, reason: 'Cảnh cáo tổng hợp của học viên', issuedAt: '2026-11-06T01:00:00+00:00', revokedAt: '2026-11-07T01:00:00+00:00' },
+    ] });
+    const tutorHistory = await http.get(path).set(await cookieSession(tutor)).expect(200);
+    expect(tutorHistory.body).toEqual({ warnings: [], restrictions: [
+      { id: restriction, reason: 'Hạn chế tổng hợp của gia sư', type: 'cannot_accept_classes', startsAt: '2026-11-06T01:00:00+00:00',
+        endsAt: null, liftedAt: '2026-11-07T01:00:00+00:00' },
+    ] });
+  }, 25_000);
 
   it('T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal', async () => {
     const owner = await uidFixture(), other = await uidFixture();

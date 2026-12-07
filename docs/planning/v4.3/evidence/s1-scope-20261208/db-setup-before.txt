@@ -1,0 +1,2 @@
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > T-API-070-AUTH-RBAC and T-API-069-AUTH-RBAC keep staff out of participant policy and discipline history 574ms
+Error: Hook timed out in 60000ms.

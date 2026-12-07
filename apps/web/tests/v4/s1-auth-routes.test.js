@@ -82,3 +82,38 @@ test('WEB-003 redirects guests before loading protected methods or accounts', as
     assert.equal(requests.some(({ path }) => ['/api/auth/accounts', '/api/auth/methods'].includes(path)), false);
   } finally { await context.close(); }
 });
+
+test('WEB-070 requires a role choice and orders, locks and offers roles using the current flow', async () => {
+  const learner = { id: '10000000-0000-4000-8000-000000000001', role: 'learner', selectable: true };
+  const tutor = { id: '10000000-0000-4000-8000-000000000002', role: 'tutor', selectable: true };
+  const rows = [
+    [[learner], 'tutor', ['role-card-learner', 'role-card-create-tutor']],
+    [[tutor], 'learner', ['role-card-tutor', 'role-card-create-learner']],
+    [[learner, tutor], null, ['role-card-tutor', 'role-card-learner']],
+    [[{ ...learner, selectable: false }, tutor], null, ['role-card-tutor', 'role-card-learner-locked']],
+  ];
+  for (const [accounts, missingRole, expected] of rows) {
+    const flow = { state: 'account_selection_required', flowId, accounts, missingRole };
+    const { page, context, requests } = await scenario(browser, { role: 'guest', loginResponse: { json: flow } });
+    await context.route(`**/api/auth/flows/${flowId}`, route => route.fulfill({ json: flow }));
+    try {
+      await page.goto('/login');
+      await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *').fill('fixture@example.test');
+      await page.getByLabel('Mật khẩu *', { exact: true }).fill('Fixture-password-only');
+      await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+      await expect(page).toHaveURL(url => url.pathname === '/auth/select-role');
+      await page.reload();
+      const cards = page.locator('[data-testid^="role-card-"]');
+      await expect(cards).toHaveCount(expected.length);
+      assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.getAttribute('data-testid'))), expected);
+      assert.equal(requests.some(request => request.path === '/api/auth/account/select'), false);
+      if (expected.includes('role-card-learner-locked')) {
+        await page.getByTestId('role-card-learner-locked').click();
+        await page.getByRole('button', { name: 'Xác thực bằng phương thức khác' }).click();
+        await expect(page).toHaveURL(url => url.pathname === '/login');
+        assert.equal(requests.some(request => request.path === '/api/auth/account/select'), false);
+      }
+      assertNoChat(requests);
+    } finally { await context.close(); }
+  }
+});

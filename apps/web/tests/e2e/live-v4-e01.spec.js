@@ -175,14 +175,14 @@ async function verifyReadOnlyIdentity(context, page, role) {
   const secondTab = await context.newPage();
   try {
     const statusEndpoint = '/api/identity/verification/status';
-    for (const tab of [page, secondTab]) {
+    for (const [tab, destination] of [[page, 'profile'], [secondTab, 'profile'], [secondTab, 'wallet']]) {
       const response = tab.waitForResponse(reply => new URL(reply.url()).pathname === statusEndpoint);
-      await tab.goto(`/${role}/profile`);
+      await tab.goto(`/${role}/${destination}`);
       const reply = await response;
       expect(reply.request().method()).toBe('GET');
       expect(reply.status()).toBe(200);
       expect((await reply.json()).status).toBe('verified');
-      await expect(tab.getByText(/đã xác minh(?: eKYC| danh tính)?/i).first()).toBeVisible();
+      if (destination === 'profile') await expect(tab.getByText(/đã xác minh(?: eKYC| danh tính)?/i).first()).toBeVisible();
     }
   } finally { await secondTab.close(); }
 }
@@ -253,6 +253,8 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       const active = await page.request.get('/api/auth/me');
       expect(active.status()).toBe(200);
       expect(await active.json()).toMatchObject({ accessScope: 'business', user: { id: account.accountId, role } });
+      expect((await profile.operator.query('SELECT method,enabled FROM tnm_private.account_login_grants WHERE account_id=$1',
+        [account.accountId])).rows).toEqual([{ method: 'phone_password', enabled: true }]);
       await test.step('TE-E01-04 T-API-083-WEB-LIVE TF-IDENTITY-03 reads the same stored identity status in two tabs', () =>
         verifyReadOnlyIdentity(context, page, role));
       expect(requests.filter(({ path }) => path.startsWith('/api/identity/verification/')).every(({ path, method }) =>
@@ -263,6 +265,118 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });
       await context?.close();
       await live.stop();
+    }
+  });
+}
+
+for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['google', 'tutor', 'AV-01']]) {
+  test(`TE-E01-03 ${legacy} resumes ${method} signup and activates only its first grant`, async ({ browser }) => {
+    const uid = randomUUID();
+    const providerId = randomUUID();
+    const email = `${uid}@example.test`;
+    const callbackProof = randomUUID();
+    const session = { user: { id: uid, email, emailConfirmed: true }, accessToken: 'fixture-access', refreshToken: 'fixture-refresh' };
+    let live, context, phoneTarget;
+    let emailSent = false;
+    let emailVerified = false;
+    let googleVerified = false;
+    const providers = {
+      startGoogle: async flowId => ({
+        authorizationUrl: `https://oauth-fixture.example.test/google?flow=${encodeURIComponent(flowId)}`,
+        codeVerifier: 's1-provider-verifier',
+      }),
+      verifyGoogleCode: async (code, verifier) => {
+        expect(method).toBe('google');
+        expect(code === callbackProof && verifier === 's1-provider-verifier' && !googleVerified).toBe(true);
+        googleVerified = true;
+        return { authUserId: uid, providerIdentityId: providerId, method: 'google' };
+      },
+    };
+    const identity = {
+      signupEmail: async address => {
+        expect(method === 'email_password' && address === email).toBe(true);
+        emailSent = true;
+      },
+      verifyEmail: async ({ tokenHash, type }) => {
+        expect(emailSent && !emailVerified && tokenHash === callbackProof && type === 'signup').toBe(true);
+        emailVerified = true;
+        await live.profile.operator.query('UPDATE auth.users SET email_confirmed_at=now() WHERE id=$1', [uid]);
+        return session;
+      },
+      bridgeEmail: async (claimedUid, address) => {
+        expect(googleVerified && claimedUid === uid && address === email).toBe(true);
+        return session;
+      },
+      requestPrimaryChange: async (proof, kind, value) => {
+        expect(proof.user.id === uid && kind === 'phone').toBe(true);
+        phoneTarget = value;
+      },
+      verifyPhone: async ({ phone, otp, type }) => {
+        expect(Boolean(phoneTarget && phoneTarget === phone && otp === live.profile.otp && type === 'phone_change')).toBe(true);
+        await live.profile.operator.query('UPDATE auth.users SET phone=$2,phone_confirmed_at=now() WHERE id=$1', [uid, phone.replace(/^\+/, '')]);
+        return { ...session, user: { ...session.user, phone, phoneConfirmed: true } };
+      },
+      cleanup: async () => {},
+    };
+    try {
+      live = await startLiveBackend(startPortableAuthProfile, undefined, providers, identity);
+      const { origin, profile } = live;
+      const db = profile.operator;
+      await db.query(`INSERT INTO auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_at)
+        VALUES($1,'authenticated','authenticated',$2,CASE WHEN $3 THEN now() END,now(),now())`, [uid, email, method === 'google']);
+      if (method === 'google') await db.query(`INSERT INTO auth.identities(id,user_id,provider_id,provider,identity_data)
+        VALUES($1,$2,$3,'google',jsonb_build_object('sub',$3::text,'email',$4::text))`, [providerId, uid, `fixture-${uid}`, email]);
+      context = await browser.newContext({ baseURL: origin, viewport: { width: 1440, height: 900 } });
+      await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      await context.route('https://oauth-fixture.example.test/google?**', route => {
+        const flow = new URL(route.request().url()).searchParams.get('flow');
+        const parameters = new URLSearchParams({ flow, code: callbackProof });
+        return route.fulfill({ status: 302, headers: { Location: `${origin}/auth/callback?${parameters}` } });
+      });
+      const page = await context.newPage();
+      page.setDefaultTimeout(12_000);
+      await page.goto(`/register/start?role=${role}`);
+      await page.getByTestId('register-entry-new').click();
+      await page.getByTestId('register-entry-continue').click();
+      if (method === 'email_password') {
+        await page.getByLabel('Phương thức đăng ký').selectOption('email_password');
+        await page.getByLabel('Email chính', { exact: true }).fill(email);
+        const password = `TnmV4-${randomBytes(12).toString('hex')}`;
+        await page.getByLabel('Mật khẩu TutorNearMe', { exact: true }).fill(password);
+        await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(password);
+        await page.getByRole('button', { name: 'Tiếp tục xác minh' }).click();
+        await expect(page.getByText(/Mở liên kết trong email/)).toBeVisible();
+        const flow = new URL(page.url()).searchParams.get('flow');
+        expect((await page.request.get('/api/auth/me')).status()).toBe(401);
+        await page.goto(`/auth/callback?${new URLSearchParams({ flow, token_hash: callbackProof, type: 'signup' })}`);
+      } else await page.getByRole('button', { name: 'Tiếp tục với Google' }).click();
+
+      await expect(page.getByRole('button', { name: 'Gửi mã xác minh' })).toBeVisible();
+      await page.reload();
+      const flow = new URL(page.url()).searchParams.get('flow');
+      expect((await page.request.get('/api/auth/flows/' + flow)).status()).toBe(200);
+      expect((await page.request.get('/api/auth/me')).status()).toBe(401);
+      await page.getByLabel('Số điện thoại chính', { exact: true }).fill(profile.phone);
+      await page.getByRole('button', { name: 'Gửi mã xác minh' }).click();
+      await page.getByRole('textbox', { name: 'Mã xác minh số điện thoại' }).fill(profile.otp);
+      await page.getByRole('button', { name: 'Xác nhận và tiếp tục' }).click();
+      if (method === 'google') await page.getByLabel('Vai trò tài khoản').selectOption(role);
+      await page.getByRole('button', { name: 'Tiếp tục thiết lập hồ sơ' }).click();
+      await expect(page.getByRole('heading', { name: /Hoàn tất hồ sơ/ })).toBeVisible();
+      const me = await (await page.request.get('/api/auth/me')).json();
+      expect(me).toMatchObject({ accessScope: 'onboarding', user: { role } });
+      const grants = () => db.query(`SELECT g.method,g.enabled,g.provider_identity_id FROM tnm_private.account_login_grants g
+        JOIN public.users u ON u.id=g.account_id WHERE u.auth_user_id=$1`, [uid]).then(result => result.rows);
+      const expectedGrant = { method, enabled: false, provider_identity_id: method === 'google' ? providerId : null };
+      expect(await grants()).toEqual([expectedGrant]);
+      await qualifyForActivation(page, db, role, me.context, origin);
+      await page.reload();
+      await page.getByRole('button', { name: 'Kích hoạt vai trò' }).click();
+      await expect(page).toHaveURL(url => url.pathname === '/login');
+      expect(await grants()).toEqual([{ ...expectedGrant, enabled: true }]);
+    } finally {
+      await context?.close();
+      await live?.stop();
     }
   });
 }

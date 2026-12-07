@@ -52,7 +52,7 @@ function proxy(req, res, upstream, path) {
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
-export async function startLiveBackend(startProfile, binaryPath, providerFixture) {
+export async function startLiveBackend(startProfile, binaryPath, providerFixture, identityFixture) {
   assert.ok(fs.existsSync(join(web, 'index.html')), 'Build the Website in API mode before running the live spec');
   const scratchRoot = join(root, 'tmp', 's1-live-backend');
   fs.mkdirSync(scratchRoot, { recursive: true });
@@ -130,6 +130,10 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
     if (providerFixture) {
       const { IdentityProviderGateway } = await load('auth/identity-provider.gateway');
       builder.overrideProvider(IdentityProviderGateway).useValue(providerFixture);
+    }
+    if (identityFixture) {
+      const { IdentitySessionGateway } = await load('auth/identity-session.gateway');
+      builder.overrideProvider(IdentitySessionGateway).useValue(identityFixture);
     }
     const module = await builder.compile();
     app = module.createNestApplication({ rawBody: true, logger: false });

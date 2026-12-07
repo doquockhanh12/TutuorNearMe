@@ -161,6 +161,39 @@ test('TF-NOTICE-04 browser fixture: changing role replaces the previous role not
   }
 });
 
+test('DV-30 discards a learner response released after the tutor notification list is visible', async () => {
+  const { page, context } = await notificationFixture({ tutor: [{ ...tutorNotice }] });
+  const release = Promise.withResolvers();
+  const learnerId = '10000000-0000-4000-8000-000000000001';
+  const isLearnerRead = request => new URL(request.url()).pathname === '/api/notifications' && request.headers()['x-account-id'] === learnerId;
+  await page.route('**/api/notifications?**', async route => {
+    if (!isLearnerRead(route.request())) return route.fallback();
+    await release.promise;
+    return route.fulfill({ json: { data: [learnerNotice, legacyNotice], meta: { page: 1, limit: 20, hasMore: false } } });
+  });
+  try {
+    const requested = page.waitForRequest(isLearnerRead);
+    await page.goto('/account/security');
+    await requested;
+    const form = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Chuyển tài khoản' }) });
+    await form.getByRole('combobox').selectOption({ label: 'Gia sư' });
+    await form.getByRole('button', { name: 'Xác thực và chuyển', exact: true }).click();
+    await expect(page).toHaveURL(/\/tutor\/dashboard$/);
+    const { trigger, badge, panel } = bell(page);
+    await trigger.click();
+    await expect(panel.getByText(tutorNotice.title, { exact: true })).toBeVisible();
+    const stale = page.waitForResponse(response => isLearnerRead(response.request()));
+    release.resolve();
+    await (await stale).finished();
+    await expect(badge).toHaveText('1');
+    await expect(panel.getByText(tutorNotice.title, { exact: true })).toBeVisible();
+    await expect(panel.getByText(learnerNotice.title, { exact: true })).toHaveCount(0);
+  } finally {
+    release.resolve();
+    await context.close();
+  }
+});
+
 test('T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications', async () => {
   for (const role of ['learner', 'tutor', 'admin']) {
     const { page, context, state, traffic } = await notificationFixture({ [role]: [] }, { role });

@@ -1,0 +1,7 @@
+✔ DV-30 discards a learner response released after the tutor notification list is visible (11151.4383ms)
+✖ T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals (40200.1175ms)
+ℹ tests 2
+ℹ pass 1
+ℹ fail 1
+✖ T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals (40200.1175ms)
+  Error: element(s) not found

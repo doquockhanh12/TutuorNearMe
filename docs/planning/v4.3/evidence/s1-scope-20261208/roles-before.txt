@@ -1,0 +1,2 @@
+✔ WEB-070 API Website loads and reloads at desktop browser widths 1440 and 390 (16794.7968ms)
+✔ WEB-070 requires a role choice and orders, locks and offers roles using the current flow (36946.5834ms)

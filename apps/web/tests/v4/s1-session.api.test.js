@@ -131,3 +131,46 @@ test('T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable 
     } finally { await context.close(); }
   } finally { await browser.close(); }
 });
+
+test('T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals', async () => {
+  const browser = await browserFixture();
+  try {
+    for (const [role, scope] of [['learner', 'business'], ['tutor', 'limited']]) {
+      const { context, page, requests } = await scenario(browser, { role });
+      const suffix = role === 'learner' ? '1' : '2';
+      const id = `10000000-0000-4000-8000-00000000000${suffix}`;
+      const contextId = `20000000-0000-4000-8000-00000000000${suffix}`;
+      const requestId = '23a9c61e-55a8-4ed7-98f1-a2f266cb3220';
+      const stamp = '2026-12-07T12:00:00.000Z';
+      const reason = `Hạn chế lưu trong hồ sơ ${role === 'learner' ? 'Học viên' : 'Gia sư'}`;
+      const warning = 'Cảnh cáo đã được gửi tới tài khoản hiện tại';
+      let fail = false;
+      let seen = 0;
+      await context.route('**/api/auth/me', route => route.fulfill({ json: {
+        user: { id, role }, accessScope: scope, context: { accountId: id, context: contextId },
+      } }));
+      await context.route('**/api/auth/restrictions', route => {
+        seen++;
+        assert.equal(route.request().method(), 'GET');
+        assert.equal(route.request().headers()['x-account-id'], id);
+        assert.equal(route.request().headers()['x-account-context'], contextId);
+        return route.fulfill(fail ? { status: 500, headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId } }
+          : { json: { restrictions: [{ id: contextId, reason, type: 'cannot_accept_classes', startsAt: stamp, endsAt: null, liftedAt: null }],
+            warnings: [{ id, reason: warning, issuedAt: stamp, revokedAt: null }] } });
+      });
+      try {
+        await page.goto('/appeals');
+        const history = page.getByRole('region', { name: 'Lịch sử vi phạm' });
+        await expect(history.getByText(reason, { exact: true })).toBeVisible();
+        await expect(history.getByText(warning, { exact: true })).toBeVisible();
+        await expect(history.getByRole('alert')).toHaveCount(0);
+        fail = true;
+        await page.reload();
+        await expect(history.getByRole('alert')).toContainText(requestId);
+        await expect(history.getByText(reason, { exact: true })).toHaveCount(0);
+        assert.equal(seen, 2);
+        assertNoChat(requests);
+      } finally { await context.close(); }
+    }
+  } finally { await browser.close(); }
+});
