@@ -1,0 +1,5 @@
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection (6894.6597ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection (5399.6745ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

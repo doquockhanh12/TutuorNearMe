@@ -1,0 +1,15 @@
+✔ T-API-201-WEB-SYNC signs out the selected role with its session nonce (15762.709ms)
+✔ T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contact across reloads (16714.3252ms)
+✔ T-API-203-WEB-SYNC and T-API-003-WEB-SYNC reflect the selected role’s login grants after linking and removal (20263.4985ms)
+✔ T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject an expired proof cleanly (12868.1077ms)
+✖ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection (6541.384ms)
+✖ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection (6828.6361ms)
+ℹ tests 6
+ℹ pass 4
+ℹ fail 2
+✖ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection (6541.384ms)
+  Received: "http://127.0.0.1:47550/login"
+    matcherResult: { name: 'toHaveURL', pass: false, message: 'expect(page).toHaveURL(expected) failed\n\nExpected: predicate to succeed\nReceived: "http://127.0.0.1:47550/login"\nTimeout:  5000ms\n', actual: 'http://127.0.0.1:47550/login', timeout: 5000 }
+✖ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection (6828.6361ms)
+  Received: "http://127.0.0.1:47550/login"
+    matcherResult: { name: 'toHaveURL', pass: false, message: 'expect(page).toHaveURL(expected) failed\n\nExpected: predicate to succeed\nReceived: "http://127.0.0.1:47550/login"\nTimeout:  5000ms\n', actual: 'http://127.0.0.1:47550/login', timeout: 5000 }

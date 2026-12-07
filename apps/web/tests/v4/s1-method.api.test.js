@@ -73,3 +73,64 @@ test('T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject
     await context.close();
   }
 });
+
+for (const [provider, title] of [['google', 'Google'], ['facebook', 'Facebook']]) {
+  test(`T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts ${title} from the common login and shows provider eligibility before role selection`, async () => {
+    const { context, page } = await scenario(browser, { role: 'guest' });
+    const authorization = `https://oauth-fixture.example.test/${provider}`;
+    const account = { id: '10000000-0000-4000-8000-000000000002', role: 'tutor', selectable: true };
+    const proof = 'synthetic-oauth-proof';
+    const origin = 'http://127.0.0.1:47550';
+    let callbackCount = 0;
+    const starts = [];
+    const paths = [];
+    context.on('response', response => {
+      const url = new URL(response.url());
+      if (url.pathname.startsWith('/api/auth/')) paths.push({ path: url.pathname.replace(/\/flows\/[^/]+$/, '/flows/:id'), status: response.status() });
+    });
+    await context.route(`**/api/auth/providers/${provider}/start`, route => {
+      const request = route.request();
+      assert.equal(request.method(), 'POST');
+      assert.equal(request.headers()['x-csrf-token'], 'fixture');
+      const { operationId, ...intent } = request.postDataJSON();
+      assert.match(operationId, /^[a-f0-9-]{36}$/);
+      assert.deepEqual(intent, { intent: 'login' });
+      starts.push(operationId);
+      return route.fulfill({ json: { flowId: operationId, authorizationUrl: `${authorization}?flow=${operationId}` } });
+    });
+    await context.route(`${authorization}?**`, route => route.fulfill({ status: 302, headers: {
+      Location: `${origin}/auth/callback?${new URLSearchParams({ flow: new URL(route.request().url()).searchParams.get('flow'), code: proof })}`,
+      'Cache-Control': 'no-store',
+    } }));
+    await context.route('**/api/auth/flows/*', route => route.fulfill({ json: {
+      kind: 'oauth', state: 'account_selection_required', flowId: starts.at(-1), accounts: [account],
+    } }));
+    await context.route('**/api/auth/providers/callback', route => {
+      const request = route.request();
+      assert.equal(request.method(), 'POST');
+      assert.equal(request.headers()['x-csrf-token'], 'fixture');
+      assert.deepEqual(request.postDataJSON(), { flowId: starts.at(-1), code: proof });
+      callbackCount++;
+      return route.fulfill(callbackCount === 1 ? { status: 401, json: { code: 'AUTH_METHOD_NOT_LINKED' } }
+        : { json: { state: 'account_selection_required', flowId: starts.at(-1), accounts: [account] } });
+    });
+    try {
+      await page.goto('/login');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      const cta = page.getByRole('button', { name: `Tiếp tục với ${title}`, exact: true });
+      await cta.click();
+      await expect(page.getByRole('alert')).toContainText(/chưa được liên kết/i);
+      await page.getByRole('link', { name: 'Quay lại đăng nhập' }).click();
+      const secondCallback = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/providers/callback');
+      await cta.click();
+      assert.equal((await secondCallback).status(), 200);
+      await expect(page, JSON.stringify(paths)).toHaveURL(url => url.pathname === '/auth/select-role');
+      await expect(page.getByTestId('role-card-tutor')).toBeVisible();
+      await page.reload();
+      await expect(page.getByTestId('role-card-tutor')).toBeVisible();
+      assert.equal(starts.length, 2);
+      assert.notEqual(starts[0], starts[1]);
+      assert.equal(callbackCount, 2);
+    } finally { await context.close(); }
+  });
+}

@@ -1,0 +1,4 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003/203 lets each role manage its own grants without changing the UID credential 12055ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 8305ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 18 skipped (20)

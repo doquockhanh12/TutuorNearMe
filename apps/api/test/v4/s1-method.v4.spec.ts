@@ -145,14 +145,19 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     return { uid, email, phone };
   }
 
-  async function actor(role: 'learner' | 'tutor', { uid, email }: Awaited<ReturnType<typeof uidFixture>>) {
+  async function actor(
+    role: 'learner' | 'tutor',
+    { uid, email }: Awaited<ReturnType<typeof uidFixture>>,
+    method: 'email_password' | 'phone_password' | 'google' = 'email_password',
+    providerIdentityId: string | null = null,
+  ) {
     const id = randomUUID();
     await db.query(`INSERT INTO public.users(id, auth_user_id, role, status, username, full_name, display_name, email)
       VALUES ($1,$2,$3,'active',$4,'S1 synthetic account','S1 synthetic account',$5)`,
     [id, uid, role, 's1_' + id.replaceAll('-', '').slice(0, 16), email]);
     await db.query('INSERT INTO tnm_private.account_auth_state(account_id) VALUES ($1)', [id]);
-    const { rows: [{ grant }] } = await db.query<{ grant: string }>(`INSERT INTO tnm_private.account_login_grants(account_id,method)
-      VALUES ($1,'email_password') RETURNING id AS grant`, [id]);
+    const { rows: [{ grant }] } = await db.query<{ grant: string }>(`INSERT INTO tnm_private.account_login_grants(account_id,method,provider_identity_id)
+      VALUES ($1,$2,$3) RETURNING id AS grant`, [id, method, providerIdentityId]);
     const session = await sessions.open({
       account_id: id, auth_user_id: uid, role, password_record: record,
       grant_id: grant, credential_revision: '1', grant_revision: '1',
@@ -169,6 +174,13 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const csrf = await request(app.getHttpServer()).get('/api/auth/csrf/session').set(accountHeaders(session))
       .set('Cookie', cookie).expect(200);
     return { Cookie: cookie + '; ' + browser(csrf), Origin: origin, 'X-CSRF-Token': String(csrf.body.csrfToken), ...accountHeaders(session) };
+  }
+
+  async function replySession(response: Response) {
+    const context = { 'X-Account-Id': response.body.context.accountId, 'X-Account-Context': response.body.context.context };
+    const Cookie = browser(response);
+    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf/session').set({ ...context, Cookie }).expect(200);
+    return { ...context, Cookie, 'X-CSRF-Token': String(csrf.body.csrfToken), Origin: origin };
   }
 
   function forwardTestClient() {
@@ -690,6 +702,74 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       .toEqual([{ method: 'email_password', enabled: true }]);
   });
 
+  it('T-API-003/203 lets each role manage its own grants without changing the UID credential', async () => {
+    const owner = await uidFixture(), foreignOwner = await uidFixture();
+    const googleIdentity = randomUUID();
+    await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'google')", [googleIdentity, owner.uid]);
+    const tutor = await actor('tutor', owner, 'phone_password');
+    await db.query("INSERT INTO tnm_private.account_login_grants(account_id,method) VALUES($1,'email_password')", [tutor.user.id]);
+    const learner = await actor('learner', owner, 'google', googleIdentity);
+    const stranger = await actor('learner', foreignOwner);
+    const session = await cookieSession(learner);
+    const http = request(app.getHttpServer());
+    const credentials = { email: owner.email, password };
+    const selection = async (body: object) => {
+      const response = await publicPost('/api/auth/login', body);
+      expect(response.status).toBe(200);
+      return new Map(response.body.accounts.map((account: { role: string; selectable: boolean }) => [account.role, account.selectable]));
+    };
+    const tutorOnly = new Map([['tutor', true], ['learner', false]]);
+    expect(await selection(credentials)).toEqual(tutorOnly);
+    expect(await selection({ phone: '+' + owner.phone, password })).toEqual(tutorOnly);
+    const grant = async (headers: Record<string, string>, body: object, method = 'email_password') =>
+      http.post(methodsPath + '/' + method + '/link').set({ ...headers, ...forwardTestClient() }).send(body);
+    const mutation = { operationId: randomUUID(), currentPassword: password };
+    const { 'X-CSRF-Token': _nonce, ...noCsrf } = session;
+    expect((await grant({ Origin: origin }, mutation)).status).toBe(401);
+    expect((await grant(noCsrf, mutation)).status).toBe(403);
+    expect((await grant({ ...session, ...accountHeaders(stranger) }, mutation)).status).toBe(409);
+    for (const invalid of [{}, { ...mutation, currentPassword: 2 }, { ...mutation, currentPassword: 'x'.repeat(1025) },
+      { ...mutation, userId: tutor.user.id }]) expectInvalidDto(await grant(session, invalid));
+    expectInvalidDto(await grant(session, mutation, 'unsupported'));
+    expect((await grant(session, { ...mutation, currentPassword: 'wrong synthetic password' })).status).toBe(401);
+    const outcomes = await Promise.all([grant(session, mutation), grant(session, mutation)]);
+    expect(outcomes.some(reply => reply.status === 200)).toBe(true);
+    expect(outcomes.every(reply => [200, 401, 409].includes(reply.status))).toBe(true);
+    const linked = outcomes.find(reply => reply.status === 200)!;
+    expect(linked.body.user).toEqual(learner.user);
+
+    const linkedSession = await replySession(linked);
+    expect(await selection(credentials)).toEqual(new Map([['tutor', true], ['learner', true]]));
+    expect(await selection({ phone: '+' + owner.phone, password })).toEqual(tutorOnly);
+    const read = async (headers: Record<string, string>) => {
+      const response = await http.get(methodsPath).set(headers).expect(200);
+      return response.body.methods.filter((method: { enabled: boolean }) => method.enabled).map((method: { method: string }) => method.method);
+    };
+    expect(await read(linkedSession)).toEqual(['email_password', 'google']);
+    const renewed = await grant(linkedSession, { ...mutation, operationId: randomUUID() }, 'phone_password');
+    expect(renewed.status).toBe(200);
+    const renewedSession = await replySession(renewed);
+    expect(await read(renewedSession)).toEqual(['email_password', 'google', 'phone_password']);
+    expect(await read(await cookieSession(tutor))).toEqual(['email_password', 'phone_password']);
+
+    const revoke = (headers: Record<string, string>, body: object, method = 'email_password') =>
+      http.delete(methodsPath + '/' + method).set({ ...headers, ...forwardTestClient() }).send(body);
+    const unlink = { operationId: randomUUID() };
+    const { 'X-CSRF-Token': _linkCsrf, ...missingNonce } = renewedSession;
+    await revoke({ Origin: origin }, unlink).expect(401);
+    await revoke(missingNonce, unlink).expect(403);
+    await revoke({ ...renewedSession, ...accountHeaders(tutor) }, unlink).expect(409);
+    for (const malformed of [{}, { operationId: 2 }, { operationId: 'x'.repeat(80) }, { ...unlink, accountId: tutor.user.id }])
+      expectInvalidDto(await revoke(renewedSession, malformed));
+    expectInvalidDto(await revoke(renewedSession, unlink, 'unsupported'));
+    const [removed, replay] = await Promise.all([revoke(renewedSession, unlink).expect(200), revoke(renewedSession, unlink).expect(200)]);
+    expect(removed.body).toEqual(replay.body);
+    expect(await read(renewedSession)).toEqual(['google', 'phone_password']);
+    expect(await read(await cookieSession(tutor))).toEqual(['email_password', 'phone_password']);
+    expect((await db.query('SELECT count(*)::integer AS count FROM tnm_private.auth_uid_passwords WHERE auth_user_id=$1', [owner.uid])).rows)
+      .toEqual([{ count: 1 }]);
+  }, 50_000);
+
   it('T-API-198-DTO-400 rejects incomplete, oversized or unknown email verification inputs', async () => {
     const path = '/api/auth/email/verify';
     const proof = { flowId: randomUUID(), tokenHash: randomUUID() };
@@ -812,7 +892,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(refreshed.body).toMatchObject({ user: created.body.user, accessScope: 'onboarding' });
   }, 50_000);
 
-  it('T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role', async () => {
+  it('T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped', async () => {
     const priorCleanup = identity.cleanup.mock.calls.length;
     const owner = await uidFixture();
     const learner = await actor('learner', owner);
@@ -824,15 +904,31 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       authUserId: owner.uid, method: 'facebook', providerIdentityId: identityId, providerSubject: 'facebook-fixture-subject',
     });
     const startPath = '/api/auth/providers/facebook/start';
+    const http = request(app.getHttpServer());
+    const loginIntent = { intent: 'login', operationId: randomUUID() };
+    await http.post(startPath).set({ Origin: origin, ...forwardTestClient() }).send(loginIntent).expect(403);
+    expect((await publicPost(startPath, { intent: 'link', operationId: randomUUID() })).status).toBe(401);
+    for (const invalid of [{ intent: 'login' }, { ...loginIntent, intent: 8 }, { ...loginIntent, currentPassword: 'x'.repeat(1025) },
+      { ...loginIntent, accountId: learner.user.id }]) expectInvalidDto(await publicPost(startPath, invalid));
+    expectInvalidDto(await publicPost('/api/auth/providers/unsupported/start', loginIntent));
     const signup = await publicPost(startPath, { operationId: randomUUID(), intent: 'signup' });
     expect(signup.status).toBe(403);
     expect(signup.body.code).toBe('AUTH_FACEBOOK_SIGNUP_DISABLED');
     expect(facebook.startFacebook).not.toHaveBeenCalled();
 
-    const unlinkedId = randomUUID();
-    const unlinked = await publicPost(startPath, { intent: 'login', operationId: unlinkedId });
-    expect(unlinked.status).toBe(200);
-    const rejected = await publicPost(callbackPath, { flowId: unlinkedId, code: 'synthetic-unlinked-provider' }, browser(unlinked));
+    const starts = await Promise.all([publicPost(startPath, loginIntent), publicPost(startPath, loginIntent)]);
+    expect(starts.map(response => response.status).sort()).toEqual([200, 409]);
+    const unlinked = starts.find(response => response.status === 200)!;
+    expect((await publicPost(startPath, loginIntent, browser(unlinked))).body).toEqual(unlinked.body);
+    expect(facebook.startFacebook).toHaveBeenCalledTimes(1);
+    const unlinkedProof = { flowId: loginIntent.operationId, code: 'synthetic-unlinked-provider' };
+    await http.post(callbackPath).set({ Origin: origin, ...forwardTestClient() }).send(unlinkedProof).expect(403);
+    expect((await publicPost(callbackPath, unlinkedProof)).status).toBe(401);
+    for (const invalid of [{ ...unlinkedProof, flowId: undefined }, { ...unlinkedProof, code: 8 },
+      { ...unlinkedProof, code: 'x'.repeat(2049) }, { ...unlinkedProof, accountId: learner.user.id }])
+      expectInvalidDto(await publicPost(callbackPath, invalid, browser(unlinked)));
+    expect(facebook.verifyFacebookCode).not.toHaveBeenCalled();
+    const rejected = await publicPost(callbackPath, unlinkedProof, browser(unlinked));
     expect(rejected.status).toBe(401);
     expect(rejected.body.code).toBe('AUTH_METHOD_NOT_LINKED');
     expect(String(rejected.headers['set-cookie'] ?? '')).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
@@ -852,7 +948,13 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const loginId = randomUUID();
     const start = await publicPost(startPath, { intent: 'login', operationId: loginId });
     expect(start.status).toBe(200);
-    const login = await publicPost(callbackPath, { flowId: loginId, code: 'synthetic-login-code' }, browser(start));
+    const signinProof = { flowId: loginId, code: 'synthetic-login-code' };
+    const beforeSignin = facebook.verifyFacebookCode.mock.calls.length;
+    const callbacks = await Promise.all([publicPost(callbackPath, signinProof, browser(start)), publicPost(callbackPath, signinProof, browser(start))]);
+    const login = callbacks.find(response => response.status === 200)!;
+    expect(callbacks.filter(response => [401, 409].includes(response.status))).toHaveLength(1);
+    expect(facebook.verifyFacebookCode.mock.calls).toHaveLength(beforeSignin + 1);
+    expect((await publicPost(callbackPath, signinProof, browser(start))).status).toBe(401);
     expect(login.status).toBe(200);
     expect(login.body.state).toBe('account_selection_required');
     expect(login.body.accounts).toEqual(expect.arrayContaining([
@@ -870,7 +972,35 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(selected.body.user).toEqual({ id: tutor.user.id, role: 'tutor' });
     expect(selected.body).not.toHaveProperty('tokens');
     expect(identity.cleanup).toHaveBeenCalledTimes(priorCleanup + 1);
-  }, 20_000);
+
+    identity.bridgeEmail.mockResolvedValueOnce({ accessToken: 'synthetic-learner-bridge', user: { id: owner.uid } });
+    const learnerLinkId = randomUUID();
+    const learnerLink = await http.post(startPath).set({ ...await cookieSession(learner), ...forwardTestClient() })
+      .send({ operationId: learnerLinkId, intent: 'link', currentPassword: password }).expect(200);
+    const learnerLinked = await publicPost(callbackPath, { flowId: learnerLinkId, code: 'synthetic-learner-link' }, browser(learnerLink));
+    expect(learnerLinked.status).toBe(200);
+    expect(learnerLinked.body.user).toEqual(learner.user);
+    const grants = async () => (await db.query(`SELECT u.role,g.enabled,g.provider_identity_id FROM tnm_private.account_login_grants g
+      JOIN public.users u ON u.id=g.account_id WHERE u.auth_user_id=$1 AND g.method='facebook' ORDER BY u.role`, [owner.uid])).rows;
+    expect(await grants()).toEqual([
+      { role: 'learner', enabled: true, provider_identity_id: identityId },
+      { role: 'tutor', enabled: true, provider_identity_id: identityId },
+    ]);
+    await http.delete(methodsPath + '/facebook').set(await replySession(learnerLinked))
+      .send({ operationId: randomUUID() }).expect(200);
+    expect(await grants()).toEqual([
+      { role: 'learner', enabled: false, provider_identity_id: identityId },
+      { role: 'tutor', enabled: true, provider_identity_id: identityId },
+    ]);
+    const nextStart = await publicPost(startPath, { intent: 'login', operationId: randomUUID() });
+    expect(nextStart.status).toBe(200);
+    const next = await publicPost(callbackPath, { flowId: nextStart.body.flowId, code: 'synthetic-tutor-only-after-unlink' }, browser(nextStart));
+    expect(next.status).toBe(200);
+    expect(next.body.accounts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: learner.user.id, selectable: false }),
+      expect.objectContaining({ id: tutor.user.id, selectable: true }),
+    ]));
+  }, 50_000);
 
   it('T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants', async () => {
     const owner = await uidFixture();

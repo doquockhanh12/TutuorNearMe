@@ -1,0 +1,14 @@
+✔ T-API-201-WEB-SYNC signs out the selected role with its session nonce (3574.1607ms)
+✔ T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contact across reloads (11114.4557ms)
+✔ T-API-203-WEB-SYNC and T-API-003-WEB-SYNC reflect the selected role’s login grants after linking and removal (14298.0901ms)
+✔ T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject an expired proof cleanly (12789.8046ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection (10123.4609ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection (11874.3656ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67609.3157
