@@ -1,0 +1,10 @@
+{
+  "runId": "s1-next-desktop-acceptance",
+  "build": "s1-desktop-d8827f351a2fc629bd52",
+  "status": "PASS",
+  "tests": {
+    "T-API-204-WEB-SYNC": "PASS",
+    "T-API-206-WEB-SYNC": "PASS",
+    "T-API-207-WEB-SYNC": "PASS"
+  }
+}

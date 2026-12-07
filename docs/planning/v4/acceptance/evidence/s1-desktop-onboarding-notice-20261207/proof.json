@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "build": "s1-desktop-d8827f351a2fc629bd52",
+  "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+  "reports": [
+    "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "runId": "s1-next-activation-scope",
+  "build": "s1-desktop-d8827f351a2fc629bd52",
+  "status": "PASS",
+  "tests": {
+    "T-API-204-SCOPE-OWN": "PASS"
+  }
+}

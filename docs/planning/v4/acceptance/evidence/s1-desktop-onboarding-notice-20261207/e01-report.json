@@ -1,0 +1,11 @@
+{
+  "runId": "s1-next-e01-acceptance",
+  "build": "s1-desktop-d8827f351a2fc629bd52",
+  "status": "PASS",
+  "tests": {
+    "TE-E01-01": "PASS",
+    "T-API-194-WEB-SYNC": "PASS",
+    "T-API-162-WEB-SYNC": "PASS",
+    "AV-03": "PASS"
+  }
+}

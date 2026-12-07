@@ -1,0 +1,12 @@
+✔ TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload (5470.7897ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes (2633.1814ms)
+✔ TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls (1380.1639ms)
+✔ TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list (3170.65ms)
+✔ T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications (1248.5446ms)
+✔ T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject an expired proof cleanly (7747.2412ms)
+✔ T-API-204-WEB-SYNC browser fixture submits activation after provisioning and requires new login (4081.9211ms)
+✔ S1 SIGNUP browser fixture reads eKYC status and presents no Web start action (1336.8186ms)
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+ℹ skipped 0

@@ -1,0 +1,29 @@
+{
+  "runId": "s1-next-api-final",
+  "build": "s1-desktop-d8827f351a2fc629bd52",
+  "status": "PASS",
+  "tests": {
+    "T-API-162-MUTATION": "PASS",
+    "T-API-162-AUTH-CSRF": "PASS",
+    "T-API-162-DTO-400": "PASS",
+    "T-API-162-SCOPE-OWN": "PASS",
+    "T-API-162-RACE-STATE": "PASS",
+    "T-API-194-MUTATION": "PASS",
+    "T-API-194-AUTH-CSRF": "PASS",
+    "T-API-194-DTO-400": "PASS",
+    "T-API-194-RACE-STATE": "PASS",
+    "T-API-204-MUTATION": "PASS",
+    "T-API-204-AUTH-CSRF": "PASS",
+    "T-API-204-DTO-400": "PASS",
+    "T-API-204-RACE-STATE": "PASS",
+    "T-API-206-MUTATION": "PASS",
+    "T-API-206-AUTH-CSRF": "PASS",
+    "T-API-206-DTO-400": "PASS",
+    "T-API-206-RACE-STATE": "PASS",
+    "T-API-207-MUTATION": "PASS",
+    "T-API-207-AUTH-CSRF": "PASS",
+    "T-API-207-DTO-400": "PASS",
+    "T-API-207-RACE-STATE": "PASS",
+    "DV-03": "PASS"
+  }
+}
