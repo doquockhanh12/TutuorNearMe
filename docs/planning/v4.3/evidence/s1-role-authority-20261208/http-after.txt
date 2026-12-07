@@ -1,0 +1,5 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow 7012ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context 6927ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change 12565ms
+ Test Files  4 passed (4)
+      Tests  114 passed (114)

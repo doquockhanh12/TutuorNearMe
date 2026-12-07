@@ -1,0 +1,7 @@
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (3.7948ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (49.3028ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (2.9063ms)
+✔ T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value (8076.2431ms)
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0

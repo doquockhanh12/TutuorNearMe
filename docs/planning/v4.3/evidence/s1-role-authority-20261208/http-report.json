@@ -1,0 +1,18 @@
+{
+  "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+  "runId": "s1-v43-role-authority-http-after",
+  "status": "PASS",
+  "tests": {
+    "T-API-195-MUTATION": "PASS",
+    "T-API-195-AUTH-CSRF": "PASS",
+    "T-API-195-DTO-400": "PASS",
+    "T-API-195-SCOPE-OWN": "PASS",
+    "T-API-195-RACE-STATE": "PASS",
+    "T-API-208-MUTATION": "PASS",
+    "T-API-208-AUTH-CSRF": "PASS",
+    "T-API-208-DTO-400": "PASS",
+    "T-API-208-SCOPE-OWN": "PASS",
+    "T-API-208-RACE-STATE": "PASS",
+    "AV-52": "PASS"
+  }
+}

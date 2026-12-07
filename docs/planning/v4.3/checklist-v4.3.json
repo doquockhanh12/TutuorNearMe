@@ -2267,8 +2267,17 @@
             "T-API-195-RACE-STATE",
             "T-API-195-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+            ]
+          }
         },
         {
           "id": "API-196",
@@ -2587,8 +2596,17 @@
             "T-API-208-RACE-STATE",
             "T-API-208-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+            ]
+          }
         },
         {
           "id": "API-209",
@@ -4596,8 +4614,17 @@
           "tests": [
             "AV-52"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-authority-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/web-report.json",
+              "docs/planning/v4.3/evidence/s1-role-authority-20261208/e02-report.json"
+            ]
+          }
         },
         {
           "id": "AV-53",
