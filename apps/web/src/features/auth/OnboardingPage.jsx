@@ -13,7 +13,6 @@ import OtpCodeInput from '../../components/OtpCodeInput.jsx';
 import TutorOccupationFieldset from '../../components/TutorOccupationFieldset.jsx';
 import SequentialConsentModal from '../../components/SequentialConsentModal.jsx';
 import { validateTutorOccupationProfile } from '../../data/schoolCatalog.js';
-import { startIdentityVerification as startIdentityVerificationApi } from '../../api/tutor.js';
 import '../../components/legal-compliance.css';
 
 const ONBOARDING_DRAFT_PREFIX = 'tnm_onboarding_draft_';
@@ -102,7 +101,6 @@ function DemoOnboardingPage() {
     verifySignup,
     attachPhone,
     completeSignup,
-    startIdentityVerification,
   } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -130,7 +128,6 @@ function DemoOnboardingPage() {
   const [consents, setConsents] = useState(initialDraft?.consents ?? null);
   const [ekycStatus, setEkycStatus] = useState('not_started');
   const [ekycNotice, setEkycNotice] = useState('');
-  const [ekycBusy, setEkycBusy] = useState(false);
   const [startEkycAfterComplete, setStartEkycAfterComplete] = useState(
     Boolean(initialDraft?.startEkycAfterComplete),
   );
@@ -257,52 +254,10 @@ function DemoOnboardingPage() {
     setConsentModalOpen(true);
   };
 
-  const handleStartEkyc = async () => {
-    if (ekycBusy || busy) return;
-    setEkycBusy(true);
+  const showIdentityInstructions = () => {
     setError('');
-    setEkycNotice('');
-    try {
-      const result = startIdentityVerification
-        ? await startIdentityVerification(ekycStatus === 'rejected' || ekycStatus === 'failed')
-        : await startIdentityVerificationApi(
-            crypto.randomUUID(),
-            ekycStatus === 'rejected' || ekycStatus === 'failed',
-          );
-
-      if (result?.redirecting) {
-        clearOnboardingDraft(flowId);
-        return;
-      }
-
-      if (result?.ok) {
-        const nextStatus = result.data?.status || 'pending';
-        setStartEkycAfterComplete(false);
-        setEkycStatus(nextStatus);
-        setEkycNotice('Đã khởi tạo phiên xác minh danh tính. Hoàn tất bước kiểm tra và cập nhật trạng thái bên dưới.');
-        if (readFlow) {
-          const latest = await readFlow(flowId);
-          if (latest.ok) syncFlowState(latest.data);
-        }
-        return;
-      }
-
-      if (result?.status === 401 || result?.code === 'AUTH_SESSION_INVALID') {
-        setStartEkycAfterComplete(true);
-        setEkycNotice(
-          hasAcceptedConsents
-            ? 'Nút Hoàn tất kích hoạt đã sẵn sàng — bấm Hoàn tất kích hoạt để nhận phiên và tiếp tục xác minh danh tính.'
-            : 'Vui lòng đọc Điều khoản & ký Bản cam kết ở bước bên dưới để mở khóa nút Hoàn tất kích hoạt; hệ thống sẽ tự động mở xác minh danh tính ngay sau khi kích hoạt.',
-        );
-        return;
-      }
-
-      setError(authErrorMessage(result || { status: 0 }, 'signup'));
-    } catch {
-      setError('Không thể khởi tạo phiên xác minh danh tính lúc này.');
-    } finally {
-      setEkycBusy(false);
-    }
+    setStartEkycAfterComplete(false);
+    setEkycNotice('Dùng ứng dụng di động TutorNearMe để xác minh danh tính.');
   };
 
   const handleRefreshFlow = async () => {
@@ -595,11 +550,11 @@ function DemoOnboardingPage() {
                       <button
                         type="button"
                         className="auth-button auth-button--secondary auth-button--compact"
-                        onClick={handleStartEkyc}
-                        disabled={ekycBusy || busy}
-                        data-testid="onboarding-start-ekyc-btn"
+                        onClick={showIdentityInstructions}
+                        disabled={busy}
+                        data-testid="onboarding-identity-instructions"
                       >
-                        {ekycBusy ? 'Đang khởi tạo…' : 'Bắt đầu xác minh danh tính (eKYC)'}
+                        Hướng dẫn xác minh danh tính
                       </button>
                       {isIdentityGateStep && (
                         <button

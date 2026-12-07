@@ -204,22 +204,6 @@ export default function ApiAuthProvider({ context: Context, children }) {
     return { ok: true, data: consents };
   }, []);
 
-  const startIdentityVerification = useCallback(async (restart = false) => {
-    const result = await apiClient('/api/identity/verification/start', {
-      method: 'POST',
-      body: { operationId: crypto.randomUUID(), ...(restart ? { restart: true } : {}) },
-    });
-    if (result.ok && result.data?.authorizationUrl) {
-      try {
-        window.location.assign(providerRedirectUrl(result.data.authorizationUrl));
-        return { ...result, redirecting: true };
-      } catch {
-        return { ok: false, status: 502, code: 'AUTH_PROVIDER_RESPONSE_INVALID' };
-      }
-    }
-    return result;
-  }, []);
-
   const completeSignup = useCallback(async (flowId, role, metadata) => {
     setError('');
     setLoading(true);
@@ -316,16 +300,11 @@ export default function ApiAuthProvider({ context: Context, children }) {
         }
       }
 
-      if (metadata.startEkycAfterComplete && result.user) {
-        const ekycRes = await startIdentityVerification(false).catch(() => null);
-        if (ekycRes?.redirecting) return ekycRes;
-      }
-
       return result;
     } finally {
       setLoading(false);
     }
-  }, [loadUser, startIdentityVerification, submitConsents]);
+  }, [loadUser, submitConsents]);
 
   const value = useMemo(() => ({
     user,
@@ -355,7 +334,6 @@ export default function ApiAuthProvider({ context: Context, children }) {
     attachPhone: (flowId, phone) => authMutation('/api/auth/signup/phone', { flowId, phone: identityPayload(phone).phone }),
     completeSignup,
     submitConsents,
-    startIdentityVerification,
     oauthCallback: (flowId, code) => authMutation('/api/auth/providers/callback', { flowId, code }),
     selectAccount: (flowId, accountId) => authMutation('/api/auth/account/select', { flowId, accountId, operationId: crypto.randomUUID() }),
     switchAccount: (accountId, password) => authMutation('/api/auth/account/switch', {
@@ -382,7 +360,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       return result;
     },
     loginForAppeal: () => ({ ok: false, error: 'Vui lòng dùng luồng xác thực kháng cáo được hỗ trợ.' }),
-  }), [user, loading, error, pendingFlow, accounts, loadUser, completeSignup, submitConsents, startIdentityVerification]);
+  }), [user, loading, error, pendingFlow, accounts, loadUser, readFlow, completeSignup, submitConsents]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

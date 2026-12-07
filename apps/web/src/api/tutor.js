@@ -53,12 +53,6 @@ export function retryOperation() {
 export const fetchIdentityVerificationStatus = signal =>
   apiClient('/api/identity/verification/status', { cache: 'no-store', signal });
 
-export const startIdentityVerification = (operationId, restart = false) =>
-  apiClient('/api/identity/verification/start', {
-    method: 'POST',
-    body: { operationId, ...(restart ? { restart: true } : {}) },
-  });
-
 export function isTutorRestrictionError(input) {
   if (!input) return false;
   if (typeof input === 'string') {

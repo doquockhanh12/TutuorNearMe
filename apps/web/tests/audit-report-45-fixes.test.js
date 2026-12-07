@@ -113,7 +113,8 @@ test('PUB-01..04 & AUTH-01..02 fixes remove unverified claims, external images, 
   const onboardingSrc = readWeb('features/auth/OnboardingPage.jsx');
   assert.ok(onboardingSrc.includes('SequentialConsentModal'));
   assert.ok(onboardingSrc.includes('TutorOccupationFieldset'));
-  assert.ok(onboardingSrc.includes('startIdentityVerification'));
+  assert.match(onboardingSrc, /showIdentityInstructions/);
+  assert.doesNotMatch(onboardingSrc, /startIdentityVerification/);
 });
 
 test('LRN-01..13 & TUT-01..12 structural and data invariants hold across DEMO & API modes', () => {

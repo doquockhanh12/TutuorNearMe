@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { isApiMode } from '../../api/mode.js';
-import { fetchIdentityVerificationStatus, startIdentityVerification } from '../../api/tutor.js';
+import { fetchIdentityVerificationStatus } from '../../api/tutor.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
@@ -34,10 +34,7 @@ const CHIP_CHECK_LABELS = {
 function ApiTutorVerification({ profile }) {
   const [ekyc, setEkyc] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const startOpRef = useRef(null);
 
   const loadStatus = useCallback(async (signal) => {
     setLoading(true);
@@ -45,6 +42,7 @@ function ApiTutorVerification({ profile }) {
     if (signal?.aborted) return;
     setLoading(false);
     if (!result.ok) {
+      setEkyc(null);
       setError(result.error || 'Không tải được trạng thái eKYC.');
       return;
     }
@@ -58,29 +56,11 @@ function ApiTutorVerification({ profile }) {
     return () => controller.abort();
   }, [loadStatus]);
 
-  const handleStart = async (restart = false) => {
-    if (starting) return;
-    setStarting(true);
-    setError('');
-    setNotice('');
-    if (!startOpRef.current || restart) startOpRef.current = crypto.randomUUID();
-    const result = await startIdentityVerification(startOpRef.current, restart);
-    setStarting(false);
-    if (!result.ok) {
-      setError(result.error || 'Không thể khởi tạo phiên xác minh eKYC.');
-      return;
-    }
-    startOpRef.current = null;
-    setNotice('Đã tạo/khôi phục phiên Hybrid eKYC. Vui lòng tiếp tục quét CCCD, chip NFC và Active Liveness trên ứng dụng di động TutorNearMe.');
-    await loadStatus();
-  };
-
-  const accountStatus = ekyc?.status || profile?.identityVerificationStatus || 'unverified';
+  const accountStatus = ekyc?.status ?? (error ? null : profile?.identityVerificationStatus ?? 'unverified');
   const caseStatus = ekyc?.verificationStatus || 'not_started';
   const session = ekyc?.session || null;
-  const isVerified = accountStatus === 'verified' || Boolean(profile?.verified);
-  const canStart = !isVerified && !['pending_review', 'processing'].includes(caseStatus);
-  const needsRestart = ['expired', 'retry_required', 'rejected'].includes(caseStatus);
+  const isVerified = accountStatus === 'verified';
+  const accountStatusLabel = EKYC_STATUS_LABELS[accountStatus] || 'Chưa có thông tin';
 
   return (
     <section className="tutor-stitch-card flow-form tutor-verification" aria-label="Xác minh danh tính">
@@ -93,13 +73,13 @@ function ApiTutorVerification({ profile }) {
           </div>
         </div>
         <span className={`tutor-stitch-badge ${isVerified ? 'tutor-stitch-badge--success' : caseStatus === 'pending_review' ? 'tutor-stitch-badge--primary' : 'tutor-stitch-badge--neutral'}`}>
-          {EKYC_STATUS_LABELS[accountStatus] || accountStatus}
+          {accountStatusLabel}
         </span>
       </div>
 
       <div style={{ display: 'grid', gap: '0.4rem', fontSize: '0.84rem', marginBottom: '0.75rem' }}>
         <p style={{ margin: 0 }}>
-          Trạng thái danh tính: <strong>{EKYC_STATUS_LABELS[accountStatus] || accountStatus}</strong>
+          Trạng thái danh tính: <strong>{accountStatusLabel}</strong>
           {ekyc?.verifiedAt ? ` · Xác minh lúc ${new Date(ekyc.verifiedAt).toLocaleString('vi-VN')}` : ''}
         </p>
         <p style={{ margin: 0 }}>
@@ -144,7 +124,7 @@ function ApiTutorVerification({ profile }) {
       )}
 
       <p style={{ fontSize: '0.8rem', color: 'var(--on-surface-variant)', margin: '0 0 0.9rem' }}>
-        Quét CCCD gắn chip, đọc NFC (PA/AA/CA) và Active Liveness được thực hiện trực tiếp trên ứng dụng di động TutorNearMe. Trình duyệt web chỉ khởi tạo phiên và theo dõi trạng thái thực tế từ máy chủ.
+        Dùng ứng dụng di động TutorNearMe để xác minh danh tính. Trạng thái trên Web được lấy từ máy chủ.
       </p>
 
       {error && (
@@ -152,24 +132,7 @@ function ApiTutorVerification({ profile }) {
           {error}
         </p>
       )}
-      {notice && (
-        <p role="status" style={{ color: 'var(--tertiary)', fontSize: '0.84rem', fontWeight: 600, margin: '0 0 0.75rem' }}>
-          {notice}
-        </p>
-      )}
-
       <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-        {canStart && (
-          <button
-            type="button"
-            className="tutor-stitch-btn tutor-stitch-btn--primary"
-            disabled={starting || loading}
-            onClick={() => handleStart(needsRestart)}
-            style={{ flex: 1 }}
-          >
-            {starting ? 'Đang xử lý…' : needsRestart ? 'Khởi tạo lại phiên eKYC' : session ? 'Tiếp tục phiên eKYC (App di động)' : 'Bắt đầu phiên eKYC (App di động)'}
-          </button>
-        )}
         <button
           type="button"
           className="tutor-stitch-btn tutor-stitch-btn--secondary"
