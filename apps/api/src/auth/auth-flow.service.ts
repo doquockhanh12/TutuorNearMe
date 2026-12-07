@@ -1097,6 +1097,9 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
         : normalizeOtpPhone(input.value!);
     if (!value || (input.kind === 'email' && !isEmail(value)))
       throw this.invalid();
+    const [existing] = await this.rows<IdentityFacts>('identity_facts', [null, input.kind, value]);
+    if (existing && existing.auth_user_id !== actor.authUserId)
+      throw conflict(input.kind === 'email' ? 'AUTH_PRIMARY_EMAIL_EXISTS' : 'AUTH_PRIMARY_PHONE_EXISTS');
     const payload: Payload = {
       kind: input.kind as 'email' | 'phone',
       value,
