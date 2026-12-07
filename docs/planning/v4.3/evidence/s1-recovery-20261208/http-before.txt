@@ -1,0 +1,12 @@
+Run: s1-v43-recovery-before-20261208 | source b9fcc26
+vitest run test/v4/s1-method.v4.spec.ts --maxWorkers=1 --reporter=verbose -t AV-43|AV-44/45/46
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-43 resets a Google-only UID via verified primary email without enabling password login 1477ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels 6386ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-43 resets a Google-only UID via verified primary email without enabling password login
+AssertionError: expected 401 to be 200 // Object.is equality
+ ❯ test/v4/s1-method.v4.spec.ts:1275:27
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 24 skipped (26)
+   Duration  43.00s (transform 1.26s, setup 0ms, import 6.95s, tests 35.44s, environment 0ms)

@@ -74,6 +74,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     verifyPhone: vi.fn(),
     cleanup: vi.fn().mockResolvedValue(undefined),
     sendRecoveryEmail: vi.fn().mockResolvedValue(undefined),
+    sendRecoveryPhone: vi.fn().mockResolvedValue(undefined),
   };
 
   async function withBackend<T>(run: (client: Client) => Promise<T>) {
@@ -1251,6 +1252,93 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const grants = await db.query("SELECT method FROM tnm_private.account_login_grants WHERE account_id=$1 AND enabled", [existing.user.id]);
     expect(grants.rows).toEqual([{ method: 'email_password' }]);
   }, 30_000);
+
+  it('AV-43 resets a Google-only UID via verified primary email without enabling password login', async () => {
+    const owner = await uidFixture();
+    await db.query('DELETE FROM tnm_private.auth_uid_passwords WHERE auth_user_id=$1', [owner.uid]);
+    const google = randomUUID();
+    await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'google')", [google, owner.uid]);
+    const tutor = await actor('tutor', owner, 'google', google);
+    const session = await cookieSession(tutor);
+    const registered = await publicPost('/api/auth/password/forgot', { email: owner.email, role: 'tutor' });
+    expect(registered.status).toBe(202);
+    const input = { flowId: registered.body.flowId, operationId: randomUUID(), tokenHash: randomUUID(),
+      newPassword: 'A synthetic new UID password' };
+    const recovery = await db.query('SELECT auth_user_id FROM tnm_private.auth_flows WHERE id=$1', [registered.body.flowId]);
+    expect(registered.body).toMatchObject({ state: 'verification_required', purpose: 'recovery', nextStep: 'email_verification' });
+    const verifyPrevious = identity.verifyEmail.mock.calls.length;
+    identity.verifyEmail.mockImplementationOnce(async (proof: { tokenHash: string; type: string }) => {
+      expect(proof.tokenHash === input.tokenHash && proof.type === 'recovery').toBe(true);
+      return { user: { id: owner.uid, email: owner.email, emailConfirmed: true } };
+    });
+    const answer = await publicPost('/api/auth/password/reset', input, browser(registered));
+    expect(answer.status).toBe(200);
+    expect(answer.body).toEqual({ state: 'password_changed' });
+    expect(recovery.rows).toEqual([{ auth_user_id: owner.uid }]);
+    expect(identity.verifyEmail.mock.calls).toHaveLength(verifyPrevious + 1);
+    expect((await db.query('SELECT auth_user_id FROM tnm_private.auth_uid_passwords WHERE auth_user_id=$1', [owner.uid])).rows)
+      .toEqual([{ auth_user_id: owner.uid }]);
+    const methods = await db.query("SELECT method,provider_identity_id FROM tnm_private.account_login_grants WHERE account_id=$1 AND enabled",
+      [tutor.user.id]);
+    expect(methods.rows).toEqual([{ method: 'google', provider_identity_id: google }]);
+    await request(app.getHttpServer()).get('/api/auth/me').set(session).expect(401);
+    const next = await publicPost('/api/auth/login', { email: owner.email, password: input.newPassword });
+    expect(next.status).toBe(200);
+    expect(next.body).toMatchObject({ state: 'account_selection_required',
+      accounts: [expect.objectContaining({ id: tutor.user.id, selectable: false })] });
+    const denied = await publicPost('/api/auth/account/select', {
+      flowId: next.body.flowId, accountId: tutor.user.id, operationId: randomUUID(),
+    }, browser(next));
+    expect(denied.status).toBe(401);
+    expect(denied.body.code).toBe('AUTH_METHOD_NOT_LINKED');
+    expect(browser(denied)).not.toContain('tnm_access_dev');
+  }, 30_000);
+
+  it('AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels', async () => {
+    const owner = await uidFixture();
+    await db.query('UPDATE auth.users SET email=NULL,email_confirmed_at=NULL WHERE id=$1', [owner.uid]);
+    const learner = await actor('learner', owner, 'phone_password');
+    const session = await cookieSession(learner);
+    const secondary = `secondary-${owner.uid}@example.invalid`;
+    const http = request(app.getHttpServer());
+    await http.post(contactsPath).set({ ...session, ...forwardTestClient() })
+      .send({ kind: 'email', value: secondary, operationId: randomUUID() }).expect(200);
+    const forgot = '/api/auth/password/forgot', reset = '/api/auth/password/reset';
+    const phone = '+' + owner.phone;
+    const previousEmail = identity.verifyEmail.mock.calls.length;
+    const secondaryFlow = await publicPost(forgot, { email: secondary, role: 'learner' });
+    expect(secondaryFlow.status).toBe(202);
+    const resetInput = { flowId: secondaryFlow.body.flowId, operationId: randomUUID(), tokenHash: randomUUID(),
+      newPassword: 'Another synthetic UID password' };
+    expect((await publicPost(reset, resetInput, browser(secondaryFlow))).status).toBe(401);
+    expect(identity.verifyEmail.mock.calls).toHaveLength(previousEmail);
+    const expire = await publicPost(forgot, { phone, role: 'learner' });
+    expect(expire.status).toBe(202);
+    await db.query("UPDATE tnm_private.auth_flows SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1", [expire.body.flowId]);
+    const verifyPrevious = identity.verifyPhone.mock.calls.length;
+    const change = { flowId: expire.body.flowId, operationId: randomUUID(), otp: '654321', newPassword: resetInput.newPassword };
+    expect((await publicPost(reset, change, browser(expire))).status).toBe(401);
+    expect(identity.verifyPhone.mock.calls).toHaveLength(verifyPrevious);
+    await http.get('/api/auth/me').set(session).expect(200);
+    const fresh = await publicPost(forgot, { phone, role: 'learner' });
+    expect(fresh.status).toBe(202);
+    const data = { ...change, flowId: fresh.body.flowId, operationId: randomUUID() };
+    identity.verifyPhone.mockImplementationOnce(async (proof: { phone: string; otp: string; type: string }) => {
+      expect(proof.phone === phone && proof.otp === data.otp && proof.type === 'sms').toBe(true);
+      return { user: { id: owner.uid, phone, phoneConfirmed: true } };
+    });
+    const completed = await publicPost(reset, data, browser(fresh));
+    expect(completed.status).toBe(200);
+    expect(completed.body).toEqual({ state: 'password_changed' });
+    expect(identity.verifyPhone.mock.calls).toHaveLength(verifyPrevious + 1);
+    const enabled = await db.query('SELECT method FROM tnm_private.account_login_grants WHERE account_id=$1 AND enabled', [learner.user.id]);
+    expect(enabled.rows).toEqual([{ method: 'phone_password' }]);
+    await http.get('/api/auth/me').set(session).expect(401);
+    expect((await publicPost('/api/auth/login', { phone, password })).status).toBe(401);
+    const chooser = await publicPost('/api/auth/login', { phone, password: data.newPassword });
+    expect(chooser.status).toBe(200);
+    expect(chooser.body.accounts).toEqual([expect.objectContaining({ id: learner.user.id, selectable: true })]);
+  }, 40_000);
 
   it('T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants', async () => {
     const owner = await uidFixture();
