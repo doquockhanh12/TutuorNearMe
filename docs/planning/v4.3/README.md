@@ -5,6 +5,9 @@ V4.3 là bộ nghiệm thu hiện hành cho S0–S6. V4.2 vẫn đối chiếu �
 - [Kế hoạch](TutorNearMe_Web_V4.3.md) và [bản Word](TutorNearMe_Web_V4.3.docx)
 - [Workbook ca kiểm](TutorNearMe_Web_V4.3.xlsx) và [manifest](integration-manifest.json)
 - [Checklist hiện hành](checklist-v4.3.json) và [khóa SHA-256](v4.3-baseline.lock.json)
+- [Đính chính mã lỗi theo ngữ cảnh phiên S1](auth-context-errata.md)
+
+SHA-256 của biên bản đính chính sau khi chuẩn hóa xuống dòng LF là `15b4780178f593e21095dfcbd46574c191c17c77d670d997d5ddf30b24fb0715`.
 
 Các mục có tiêu chí hoặc ca bắt buộc thay đổi cần bằng chứng V4.3. Kết quả cũ còn hiệu lực nếu tiêu chí giữ nguyên. Khi đóng lát, tất cả mục của lát phải có bằng chứng đồng nhất trên một bản dựng.
 
