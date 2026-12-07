@@ -66,7 +66,7 @@ export class AuthLifecycleController {
     @Res({ passthrough: true }) response: Response,
     @Query() _query: NoQueryDto = {},
   ) {
-    // Recovery revokes only its fixed target account; never clear an unrelated sibling's cookies.
+    // Recovery verifies the selected role before rotating the password and sessions for its UID.
     return this.transport.flow(
       this.flows.resetPassword(input, this.transport.client(request, input)),
       request,

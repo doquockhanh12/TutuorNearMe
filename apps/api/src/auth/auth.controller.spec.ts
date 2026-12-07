@@ -334,21 +334,21 @@ describe('AuthController canonical Account V5 transport', () => {
       {},
     );
   });
-  it('switches using a verified source and target-role password with the same operation ID', async () => {
+  it('forwards the verified source, shared UID password and operation ID when switching roles', async () => {
     const h = setup();
     await h.controller.switchAccount(
-      { accountId: other, password: 'target-role-password', operationId: id },
+      { accountId: other, password: 'uid-password', operationId: id },
       h.request({}, true),
       h.response,
     );
     expect(h.sessions.switchAccount).toHaveBeenCalledWith(
       expect.objectContaining({ accountId: id }),
       other,
-      'target-role-password',
+      'uid-password',
       id,
     );
   });
-  it('reset never clears cookies belonging to a sibling account', async () => {
+  it('returns the reset receipt without issuing or clearing browser session cookies', async () => {
     const h = setup();
     expect(
       await h.lifecycle.reset(
@@ -364,7 +364,7 @@ describe('AuthController canonical Account V5 transport', () => {
     ).toEqual({ state: 'password_changed' });
     expect(h.cookies.clearSession).not.toHaveBeenCalled();
   });
-  it('changes only the active account password and clears its session after commit', async () => {
+  it('forwards the active role for the UID password change and clears browser cookies after commit', async () => {
     const h = setup();
     await h.lifecycle.change(
       {

@@ -360,7 +360,10 @@ export default function ApiAuthProvider({ context: Context, children }) {
       role,
       operationId: crypto.randomUUID(),
     }),
-    verifySignup: (flowId, proof) => authMutation('/api/auth/signup/verify', { flowId, ...proof }),
+    verifySignup: (flowId, proof) => authMutation(
+      proof.otp !== undefined ? '/api/auth/signup/verify' : '/api/auth/email/verify',
+      { flowId, ...proof },
+    ),
     attachPhone: (flowId, phone) => authMutation('/api/auth/signup/phone', { flowId, phone: identityPayload(phone).phone }),
     completeSignup,
     submitConsents,

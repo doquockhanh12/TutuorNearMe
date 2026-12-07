@@ -110,7 +110,7 @@ export class AuthFlowDto {
   @Optional() @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) flowNonce?: string;
 }
 export class AuthProofDto extends AuthFlowDto {
-  @Validate(OneVerificationProof) declare flowId: string;
+  @IsUUID('4') @Validate(OneVerificationProof) declare flowId: string;
   @Optional()
   @IsString()
   @Matches(/^[A-Za-z0-9_-]{20,256}$/)

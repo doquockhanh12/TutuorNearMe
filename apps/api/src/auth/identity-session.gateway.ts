@@ -68,7 +68,7 @@ export class IdentitySessionGateway {
   }
   async signupPhone(phone: string): Promise<{ authUserId?: string }> {
     const normalized = normalizeOtpPhone(phone); this.otp.assertPhoneOperation(normalized);
-    // Supabase owns the one-use phone proof; role passwords never become UID passwords.
+    // Supabase owns the one-use phone proof. TutorNearMe stores the shared UID password separately.
     // OTP also lets an expired onboarding resume without stranding a verified Auth UID.
     return this.signupResult(await this.request('otp', { phone: normalized, create_user: true, channel: 'sms', data: {} }));
   }

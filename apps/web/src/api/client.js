@@ -22,9 +22,9 @@ export const clearApiSession = (broadcast = false) => {
 export const setSessionCsrf = token => { sessionCsrf = typeof token === 'string' ? token : null; };
 export { adoptAccountContext, contextSnapshot } from './session-context.js';
 
-const sessionMutation = /^\/api\/auth\/(?:login|refresh|logout(?:-all)?|accounts|account\/(?:switch|select)|methods\/[^/]+(?:\/link)?|providers\/(?:callback|(?:google|facebook)\/start)|signup(?:\/(?:verify|phone|complete))?|flows\/[^/]+|password\/(?:forgot|change|reset)|primary\/(?:start|consent|verify))(?:[/?]|$)/;
+const sessionMutation = /^\/api\/auth\/(?:login|refresh|logout(?:-all)?|accounts|account\/(?:switch|select)|methods\/[^/]+(?:\/link)?|providers\/(?:callback|(?:google|facebook)\/start)|signup(?:\/(?:verify|phone|complete))?|email\/verify|flows\/[^/]+|password\/(?:forgot|change|reset)|primary\/(?:start|consent|verify))(?:[/?]|$)/;
 const anonymousPath = /^\/api\/auth\/(?:login|refresh|signup(?:\/(?:verify|phone|complete))?|flows\/[^/]+|account\/select|password\/(?:forgot|reset)|primary\/verify|email\/verify|providers\/callback)(?:[/?]|$)/;
-const explicitAuthentication = /^\/api\/auth\/(?:login|signup|providers\/callback|account\/select)(?:[/?]|$)/;
+const explicitAuthentication = /^\/api\/auth\/(?:login|signup|email\/verify|providers\/callback|account\/select)(?:[/?]|$)/;
 
 if (typeof window !== 'undefined') {
   window.addEventListener('tnm:context-stale', () => { sessionCsrf = null; });
