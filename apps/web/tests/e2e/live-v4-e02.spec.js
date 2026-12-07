@@ -245,7 +245,7 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     const db = live.profile.operator;
     const accounts = await seedRoles(db);
     const reporters = [await seedRoles(db), await seedRoles(db)];
-    await seedEligibleRoles(db, [accounts]);
+    await seedEligibleRoles(db, [accounts, ...reporters]);
     const subject = randomUUID();
     const postId = randomUUID();
     await db.query(`INSERT INTO public.disciplines(id,name,slug,level_scheme) VALUES($1,'Môn học tổng hợp',$2,'none')`, [subject, `s1-${subject}`]);
@@ -255,12 +255,13 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     [postId, accounts.learner, subject]);
     const reportPath = `/api/classes/${postId}/reports`;
     const report = async (actor, expected) => {
-      await seedVerifiedRole(db, actor.tutor, randomBytes(32));
       const reporter = await (await desktop(browser, contexts)).newPage();
       const principal = await signIn(reporter, actor.username, 'tutor');
+      expect(principal.accessScope).toBe('business');
       const response = await post(reporter, reportPath, { expectedRevision: '1', operationId: randomUUID() }, principal.context);
-      expect(response.status(), `Tutor report produces ${expected}`).toBe(200);
-      expect((await response.json()).state).toBe(expected);
+      const result = await response.json();
+      expect(response.status(), `Tutor report produces ${expected} (${result.code ?? 'report receipt'})`).toBe(200);
+      expect(result.state).toBe(expected);
       trace.push({ path: '/api/classes/:id/reports', role: 'tutor', status: response.status(), state: expected });
     };
     await report(reporters[0], 'queued');
