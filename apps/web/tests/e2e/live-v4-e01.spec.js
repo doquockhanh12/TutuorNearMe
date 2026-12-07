@@ -8,11 +8,12 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const endpoint = '/api/auth/onboarding/activate';
 
 async function verifySignup(page, role, phone, otp, password) {
-  await page.goto('/register');
-  await page.getByLabel('Bạn là').selectOption(role);
+  await page.goto(`/register/start?role=${role}`);
+  await page.getByTestId('register-entry-new').click();
+  await page.getByTestId('register-entry-continue').click();
   await page.getByLabel('Phương thức đăng ký').selectOption('phone_password');
   await page.getByLabel('Số điện thoại chính', { exact: true }).fill(phone);
-  await page.getByLabel('Mật khẩu của vai trò này', { exact: true }).fill(password);
+  await page.getByLabel('Mật khẩu TutorNearMe', { exact: true }).fill(password);
   await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(password);
   const [signup] = await Promise.all([
     page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/signup' && response.request().method() === 'POST'),
@@ -30,16 +31,17 @@ async function verifySignup(page, role, phone, otp, password) {
 }
 
 async function provision(page, role, origin) {
-  const flowId = new URL(page.url()).searchParams.get('flow');
-  const csrf = await page.request.get('/api/auth/csrf');
-  expect(csrf.status()).toBe(200);
-  const response = await page.request.post('/api/auth/signup/complete', {
-    headers: { Origin: origin, 'X-CSRF-Token': (await csrf.json()).csrfToken },
-    data: { flowId, role },
-  });
+  await page.reload();
+  const [response] = await Promise.all([
+    page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/auth/signup/complete' && reply.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Tiếp tục thiết lập hồ sơ' }).click(),
+  ]);
   expect(response.status()).toBe(200);
   const provisioned = await response.json();
   expect(provisioned.accessScope).toBe('onboarding');
+  expect(provisioned.user.role).toBe(role);
+  await expect(page).toHaveURL(url => url.origin === origin && url.pathname === '/auth/onboarding');
+  await expect(page.getByRole('heading', { name: /Hoàn tất hồ sơ/ })).toBeVisible();
   return provisioned.context;
 }
 
@@ -90,9 +92,10 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
     const requests = [];
     try {
       const { origin, profile } = live;
-      context = await browser.newContext({ baseURL: origin });
+      context = await browser.newContext({ baseURL: origin, viewport: { width: 1440, height: 900 } });
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const page = await context.newPage();
+      page.setDefaultTimeout(12_000);
       page.on('response', response => {
         const path = new URL(response.url()).pathname;
         if (!path.startsWith('/api/')) return;
@@ -106,7 +109,7 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       const old = (await context.cookies()).find(cookie => cookie.name === 'tnm_access_dev');
       expect(Boolean(old), 'Provisioning establishes a browser session').toBe(true);
       await page.reload();
-      const activate = page.getByRole('button', { name: /hoàn tất kích hoạt/i });
+      const activate = page.getByRole('button', { name: 'Kích hoạt vai trò' });
       await expect(activate, 'Eligible onboarding session can activate from the Website').toBeEnabled({ timeout: 5000 });
       const [activation] = await Promise.all([
         page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.request().method() === 'POST'),
@@ -119,10 +122,17 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
 
       const expired = await page.request.get('/api/auth/me', { headers: { Cookie: `${old.name}=${old.value}` } });
       expect(expired.status()).toBe(401);
-      await page.getByLabel('Email hoặc số điện thoại chính *').fill(profile.phone);
+      await page.getByLabel('Tên đăng nhập, email hoặc số điện thoại chính *').fill(profile.phone);
       await page.getByLabel('Mật khẩu *', { exact: true }).fill(password);
       await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+      await expect(page).toHaveURL(url => url.pathname === '/auth/select-role');
+      expect((await page.request.get('/api/auth/me')).status()).toBe(401);
+      await page.getByTestId(`role-card-${role}`).click();
+      await page.getByTestId('role-select-submit').click();
       await expect(page).toHaveURL(url => url.pathname === home);
+      const active = await page.request.get('/api/auth/me');
+      expect(active.status()).toBe(200);
+      expect(await active.json()).toMatchObject({ accessScope: 'business', user: { id: account.accountId, role } });
       expect(requests.some(({ path }) => path === '/api/identity/verification/start')).toBe(false);
     } finally {
       await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });

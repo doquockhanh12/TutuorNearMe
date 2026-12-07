@@ -53,6 +53,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   let sessions: AccountSessionService;
   let record: string;
   let fixtureSequence = 100;
+  let requestSequence = 0;
   const facebook = {
     startFacebook: vi.fn().mockResolvedValue({
       authorizationUrl: 'https://facebook.example.invalid/fixture',
@@ -114,6 +115,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       .overrideProvider(IdentitySessionGateway).useValue(identity)
       .compile();
     app = module.createNestApplication();
+    app.getHttpAdapter().getInstance().set('trust proxy', 'loopback');
     app.setGlobalPrefix('api');
     app.use(cookieParser());
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
@@ -166,13 +168,135 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     return { Cookie: cookie + '; ' + browser(csrf), Origin: origin, 'X-CSRF-Token': String(csrf.body.csrfToken), ...accountHeaders(session) };
   }
 
+  function forwardTestClient() {
+    return { 'X-Forwarded-For': '192.0.2.' + ++requestSequence };
+  }
+
   async function publicPost(path: string, body: object, flowCookie?: string) {
-    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf').expect(200);
+    const client = forwardTestClient();
+    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf').set(client).expect(200);
     return request(app.getHttpServer()).post(path).set({
       Cookie: flowCookie ? browser(csrf) + '; ' + flowCookie : browser(csrf),
       Origin: origin, 'X-CSRF-Token': String(csrf.body.csrfToken),
+      ...client,
     }).send(body);
   }
+
+  const expectInvalidDto = (response: Response) => {
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      statusCode: 400, code: 'INVALID_INPUT', message: expect.anything(), requestId: expect.any(String),
+    });
+  };
+
+  it('T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner);
+    const foreign = await actor('tutor', other);
+    const loginPath = '/api/auth/login', selectPath = '/api/auth/account/select';
+    const login = { email: owner.email, password };
+    const post = (path: string, data: object) => request(app.getHttpServer()).post(path)
+      .set({ Origin: origin, ...forwardTestClient() }).send(data);
+    const { rows: [{ count: original }] } = await db.query('SELECT count(*) FROM tnm_private.account_session_contexts');
+    expect((await post(loginPath, login)).status).toBe(403);
+    for (const dto of [{ password }, { email: owner.email, password: 1234 }, { email: owner.email, password: 'x'.repeat(1025) }, { ...login, accountId: foreign.user.id }])
+      expectInvalidDto(await publicPost(loginPath, dto));
+
+    const authenticated = await publicPost(loginPath, { username: await db.query('SELECT username FROM public.users WHERE id=$1', [learner.user.id]).then(({ rows }) => rows[0].username), password });
+    expect(authenticated.status).toBe(200);
+    expect(authenticated.body.state).toBe('account_selection_required');
+    expect(authenticated.body.accounts).toEqual([expect.objectContaining({ id: learner.user.id, selectable: true })]);
+    const flowCookie = browser(authenticated);
+    expect(flowCookie).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+    const selection = { flowId: authenticated.body.flowId, accountId: learner.user.id, operationId: randomUUID() };
+    expect((await post(selectPath, selection)).status).toBe(403);
+    for (const dto of [{ ...selection, accountId: undefined }, { ...selection, operationId: 1 }, { ...selection, flowId: 'x'.repeat(100) }, { ...selection, role: 'learner' }])
+      expectInvalidDto(await publicPost(selectPath, dto, flowCookie));
+    expect((await publicPost(selectPath, selection)).status).toBe(401);
+    expect((await publicPost(selectPath, { ...selection, accountId: foreign.user.id }, flowCookie)).status).toBe(401);
+    expect((await db.query('SELECT count(*) FROM tnm_private.account_session_contexts')).rows[0].count).toBe(original);
+
+    const [first, second] = await Promise.all([publicPost(selectPath, selection, flowCookie), publicPost(selectPath, selection, flowCookie)]);
+    expect([first.status, second.status].filter(status => status === 200)).not.toHaveLength(0);
+    expect([200, 409]).toContain(first.status);
+    expect([200, 409]).toContain(second.status);
+    const replay = await publicPost(selectPath, selection, flowCookie);
+    expect(replay.status).toBe(200);
+    expect(replay.body.user).toEqual(learner.user);
+    expect(Number((await db.query('SELECT count(*) FROM tnm_private.account_session_contexts')).rows[0].count)).toBe(Number(original) + 1);
+    expect((await publicPost(selectPath, { ...selection, operationId: randomUUID() }, flowCookie)).status).toBe(409);
+  }, 25_000);
+
+  it('T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner);
+    const stranger = await actor('tutor', other);
+    const session = await cookieSession(learner);
+    const path = '/api/auth/accounts';
+    const data = { role: 'tutor', initialLoginMethod: 'email_password', currentPassword: password, operationId: randomUUID() };
+    const http = (body: object, headers: Record<string, string> = session) =>
+      request(app.getHttpServer()).post(path).set({ ...headers, ...forwardTestClient() }).send(body);
+    const { 'X-CSRF-Token': token, ...noCsrf } = session;
+    expect(token).toBeDefined();
+    expect((await http(data, {})).status).toBe(401);
+    expect((await http(data, noCsrf)).status).toBe(403);
+    const foreignContext = await http(data, { ...session, ...accountHeaders(stranger) });
+    expect(foreignContext.status).toBe(409);
+    expect(foreignContext.body.code).toBe('AUTH_ACCOUNT_CONTEXT_CHANGED');
+    for (const dto of [{ ...data, role: undefined }, { ...data, role: 1 }, { ...data, currentPassword: 'x'.repeat(1025) }, { ...data, authUserId: other.uid }])
+      expectInvalidDto(await http(dto));
+    expect((await http({ ...data, currentPassword: 'wrong synthetic password' })).status).toBe(401);
+    expect((await http({ ...data, role: 'learner' })).status).toBe(400);
+    const created = await http(data);
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ accessScope: 'onboarding', user: { role: 'tutor' } });
+    expect((await db.query("SELECT role FROM public.users WHERE auth_user_id=$1 ORDER BY role", [owner.uid])).rows).toEqual([{ role: 'learner' }, { role: 'tutor' }]);
+    expect((await db.query("SELECT role FROM public.users WHERE auth_user_id=$1", [other.uid])).rows).toEqual([{ role: 'tutor' }]);
+    expect((await db.query("SELECT enabled FROM tnm_private.account_login_grants WHERE account_id=$1", [created.body.user.id])).rows).toEqual([{ enabled: false }]);
+    expect((await http({ ...data, operationId: randomUUID() })).status).toBe(409);
+  }, 25_000);
+
+  it('T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner);
+    await actor('tutor', other);
+    const forgotPath = '/api/auth/password/forgot', resetPath = '/api/auth/password/reset';
+    const recovery = { email: owner.email, role: 'learner' };
+    const invalidEmail = 'missing@example.invalid';
+    const post = (path: string, body: object) => request(app.getHttpServer()).post(path)
+      .set({ Origin: origin, ...forwardTestClient() }).send(body);
+    expect((await post(forgotPath, recovery)).status).toBe(403);
+    for (const dto of [{ role: 'learner' }, { email: 123, role: 'learner' }, { email: 'a'.repeat(254) + '@a.test', role: 'learner' }, { ...recovery, authUserId: other.uid }])
+      expectInvalidDto(await publicPost(forgotPath, dto));
+    const [registered, dummy] = await Promise.all([
+      publicPost(forgotPath, recovery),
+      publicPost(forgotPath, { ...recovery, email: invalidEmail }),
+    ]);
+    expect(registered.status).toBe(202);
+    expect(dummy.status).toBe(202);
+    expect({ ...dummy.body, flowId: registered.body.flowId }).toEqual(registered.body);
+    expect(browser(registered)).not.toMatch(/tnm_(access|refresh)_dev=/);
+    const input = { flowId: registered.body.flowId, operationId: randomUUID(), tokenHash: 'a'.repeat(64), newPassword: 'synthetic rotated fixture password' };
+    const cookie = browser(registered);
+    expect((await post(resetPath, input)).status).toBe(403);
+    for (const dto of [{ ...input, newPassword: undefined }, { ...input, newPassword: 1 }, { ...input, newPassword: 'x'.repeat(129) }, { ...input, password: 'unexpected fixture' }])
+      expectInvalidDto(await publicPost(resetPath, dto, cookie));
+    const verified = identity.verifyEmail.mock.calls.length;
+    expect((await publicPost(resetPath, input)).status).toBe(401);
+    expect((await publicPost(resetPath, { ...input, flowId: dummy.body.flowId }, browser(dummy))).status).toBe(401);
+    expect(identity.verifyEmail.mock.calls).toHaveLength(verified);
+    const before = await db.query('SELECT credential_revision FROM tnm_private.account_auth_state WHERE account_id=$1', [learner.user.id]);
+    identity.verifyEmail.mockResolvedValueOnce({ user: { id: other.uid, email: other.email, emailConfirmed: true } });
+    expect((await publicPost(resetPath, input, cookie)).status).toBe(401);
+    identity.verifyEmail.mockResolvedValueOnce({ user: { id: owner.uid, email: owner.email, emailConfirmed: true } });
+    const results = await Promise.all([publicPost(resetPath, input, cookie), publicPost(resetPath, input, cookie)]);
+    expect(results.some(result => result.status === 200)).toBe(true);
+    for (const result of results) expect([200, 409]).toContain(result.status);
+    expect((await publicPost(resetPath, input, cookie)).body).toEqual({ state: 'password_changed' });
+    const after = await db.query('SELECT credential_revision FROM tnm_private.account_auth_state WHERE account_id=$1', [learner.user.id]);
+    expect(Number(after.rows[0].credential_revision)).toBe(Number(before.rows[0].credential_revision) + 1);
+    expect(identity.verifyEmail.mock.calls).toHaveLength(verified + 2);
+  }, 25_000);
 
   it('T-API-068-AUTH-RBAC requires a session before listing methods and contact details', async () => {
     await request(app.getHttpServer()).get(methodsPath).expect(401);
@@ -230,6 +354,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   });
 
   it('T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role', async () => {
+    const priorCleanup = identity.cleanup.mock.calls.length;
     const owner = await uidFixture();
     const learner = await actor('learner', owner);
     const tutor = await actor('tutor', owner);
@@ -277,7 +402,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(selected.status).toBe(200);
     expect(selected.body.user).toEqual({ id: learner.user.id, role: 'learner' });
     expect(selected.body).not.toHaveProperty('tokens');
-    expect(identity.cleanup).toHaveBeenCalledOnce();
+    expect(identity.cleanup).toHaveBeenCalledTimes(priorCleanup + 1);
   }, 20_000);
 
   it('T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants', async () => {

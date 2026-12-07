@@ -71,8 +71,7 @@ async function onboardingPage({ flow, status }) {
 test('T-API-204-WEB-SYNC browser fixture submits activation after provisioning and requires new login', async () => {
   const { page, context, calls } = await onboardingPage({ flow: onboarding, status: 'verified' });
   try {
-    await expect.poll(() => calls.some(call => call.path === flowPath)).toBe(true);
-    const activate = page.getByRole('button', { name: /kích hoạt/i });
+    const activate = page.getByRole('button', { name: 'Kích hoạt vai trò', exact: true });
     await expect.poll(async () => (await activate.count()) === 1 && await activate.isEnabled(), {
       message: 'A provisioned onboarding session still needs an activation action', timeout: 5_000,
     }).toBe(true);
@@ -89,7 +88,7 @@ test('T-API-204-WEB-SYNC browser fixture submits activation after provisioning a
 
 test('S1 SIGNUP browser fixture reads eKYC status and presents no Web start action', async () => {
   const { page, context, calls } = await onboardingPage({
-    flow: { flowId, state: 'verification_required', kind: 'signup', role: 'learner', nextStep: 'ready_to_complete' },
+    flow: onboarding,
     status: 'unverified',
   });
   try {

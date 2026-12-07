@@ -98,8 +98,8 @@ test('TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read up
   }
 });
 
-test('TF-NOTICE-04 browser fixture: initial badge is consistent across routes and responsive layouts', async () => {
-  for (const width of [1440, 390]) {
+for (const [layout, width] of [['desktop', 1440], ['mobile', 390]]) {
+  test(`TF-NOTICE-04 browser fixture: initial badge is consistent across ${layout} routes`, async () => {
     const rows = { learner: [{ ...learnerNotice }, { ...legacyNotice }], tutor: [{ ...tutorNotice }] };
     const { page, context, traffic } = await notificationFixture(rows, { width });
     try {
@@ -116,8 +116,8 @@ test('TF-NOTICE-04 browser fixture: initial badge is consistent across routes an
     } finally {
       await context.close();
     }
-  }
-});
+  });
+}
 
 test('TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls', async () => {
   const rows = { learner: [{ ...legacyNotice }], tutor: [] };
