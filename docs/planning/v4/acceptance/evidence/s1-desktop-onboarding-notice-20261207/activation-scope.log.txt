@@ -1,0 +1,2 @@
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another learner account during activation 6952ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another tutor account during activation 10516ms

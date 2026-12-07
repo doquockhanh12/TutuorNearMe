@@ -248,6 +248,22 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     await expect(activationState(pending.id)).resolves.toEqual({ active: false, grants: [], receipts: 2, audit: 0 });
   });
 
+  it.each(['learner', 'tutor'] as const)('T-API-204-SCOPE-OWN protects another %s account during activation', async role => {
+    const target = await seedPending({ role, method: 'email_password' });
+    const source = await seedPending({ role, method: 'email_password' });
+    await activate(source, await csrfFor(source)).expect(200);
+    const business = {
+      ...source,
+      session: await openSession(source.id, source.grant.id, (BigInt(source.grant.revision) + 1n).toString()),
+    };
+    const csrf = await csrfFor(business);
+    expect((await activate(business, csrf).expect(403)).body.code).toBe('AUTH_ONBOARDING_SCOPE');
+    const mismatched = await activate(business, csrf).set(target.session.headers).expect(409);
+    expect(mismatched.body.code).toBe('AUTH_ACCOUNT_CONTEXT_CHANGED');
+    await expect(activationState(target.id)).resolves.toEqual({ active: false, grants: [], receipts: 2, audit: 0 });
+    await expect(activationState(source.id)).resolves.toEqual({ active: true, grants: ['email_password'], receipts: 2, audit: 1 });
+  }, 20_000);
+
   it.each([
     ['T-API-214-UNMOUNTED', 'post', '/api/auth/register/learner'],
     ['T-API-215-UNMOUNTED', 'post', '/api/auth/register/tutor'],
