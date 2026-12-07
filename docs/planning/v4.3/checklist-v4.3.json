@@ -3697,8 +3697,15 @@
           "tests": [
             "AUTH-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-02",
@@ -3708,8 +3715,15 @@
           "tests": [
             "AUTH-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-signup-legacy-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-03",
