@@ -1,0 +1,30 @@
+{
+  "runId": "s1-v43-grants-http-after",
+  "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+  "status": "PASS",
+  "tests": {
+    "T-API-003-MUTATION": "PASS",
+    "T-API-003-AUTH-CSRF": "PASS",
+    "T-API-003-DTO-400": "PASS",
+    "T-API-003-SCOPE-OWN": "PASS",
+    "T-API-003-RACE-STATE": "PASS",
+    "T-API-203-MUTATION": "PASS",
+    "T-API-203-AUTH-CSRF": "PASS",
+    "T-API-203-DTO-400": "PASS",
+    "T-API-203-SCOPE-OWN": "PASS",
+    "T-API-203-RACE-STATE": "PASS",
+    "T-API-211-MUTATION": "PASS",
+    "T-API-211-AUTH-CSRF": "PASS",
+    "T-API-211-DTO-400": "PASS",
+    "T-API-211-RACE-STATE": "PASS",
+    "T-API-212-MUTATION": "PASS",
+    "T-API-212-AUTH-CSRF": "PASS",
+    "T-API-212-DTO-400": "PASS",
+    "T-API-212-RACE-STATE": "PASS",
+    "AV-20": "PASS",
+    "AV-23": "PASS",
+    "AV-25": "PASS",
+    "AV-34": "PASS",
+    "AV-35": "PASS"
+  }
+}

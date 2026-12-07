@@ -1863,8 +1863,16 @@
             "T-API-003-RACE-STATE",
             "T-API-003-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "API-063",
@@ -2452,8 +2460,16 @@
             "T-API-203-RACE-STATE",
             "T-API-203-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "API-204",
@@ -2617,8 +2633,16 @@
             "T-API-211-RACE-STATE",
             "T-API-211-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "API-212",
@@ -2632,8 +2656,16 @@
             "T-API-212-RACE-STATE",
             "T-API-212-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "API-213",
@@ -4099,8 +4131,16 @@
           "tests": [
             "AV-20"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "AV-21",
@@ -4132,8 +4172,16 @@
           "tests": [
             "AV-23"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "AV-24",
@@ -4154,8 +4202,16 @@
           "tests": [
             "AV-25"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "AV-26",
@@ -4267,8 +4323,16 @@
           "tests": [
             "AV-34"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "AV-35",
@@ -4278,8 +4342,16 @@
           "tests": [
             "AV-35"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-role-grants-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/http-regression-report.json",
+              "docs/planning/v4.3/evidence/s1-role-grants-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "AV-36",
