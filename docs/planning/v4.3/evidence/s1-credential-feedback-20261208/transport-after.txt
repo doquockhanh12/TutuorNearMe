@@ -1,0 +1,10 @@
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (66.8679ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role (66.8459ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role (1.7692ms)
+✔ TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context (15.1079ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (3.7024ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (56.7568ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (2.7113ms)
+ℹ tests 27
+ℹ pass 27
+ℹ fail 0

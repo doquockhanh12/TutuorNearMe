@@ -1,0 +1,8 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-201 requires a valid scope, rejects an unexpected body and revokes only one session 2184ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-205 rotates the UID password once and revokes both roles without touching another UID 6547ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 8792ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-217/218/219/220 keeps new signup browser-bound and provisions one pending role after email and phone proof 7213ms
+   → Test timed out in 5000ms.
+Error: Hook timed out in 20000ms.
+Error: Test timed out in 5000ms.
+      Tests  1 failed | 163 passed (164)

@@ -1,0 +1,13 @@
+{
+  "runId": "s1-v43-credential-e01-e02-after",
+  "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+  "status": "PASS",
+  "tests": {
+    "T-API-217-WEB-SYNC": "PASS",
+    "T-API-218-WEB-SYNC": "PASS",
+    "T-API-219-WEB-SYNC": "PASS",
+    "T-API-220-WEB-SYNC": "PASS",
+    "DV-01": "PASS",
+    "DV-02": "PASS"
+  }
+}

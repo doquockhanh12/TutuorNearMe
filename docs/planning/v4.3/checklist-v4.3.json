@@ -1836,8 +1836,19 @@
             "T-API-002-RACE-STATE",
             "T-API-002-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-003",
@@ -2288,8 +2299,19 @@
             "T-API-197-RACE-STATE",
             "T-API-197-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-198",
@@ -2379,8 +2401,19 @@
             "T-API-201-RACE-STATE",
             "T-API-201-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-202",
@@ -2461,8 +2494,19 @@
             "T-API-205-RACE-STATE",
             "T-API-205-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-206",
@@ -2687,8 +2731,19 @@
             "T-API-217-RACE-STATE",
             "T-API-217-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-218",
@@ -2702,8 +2757,19 @@
             "T-API-218-RACE-STATE",
             "T-API-218-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-219",
@@ -2717,8 +2783,19 @@
             "T-API-219-RACE-STATE",
             "T-API-219-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-220",
@@ -2732,8 +2809,19 @@
             "T-API-220-RACE-STATE",
             "T-API-220-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "API-234",
@@ -3130,8 +3218,19 @@
           "tests": [
             "TE-E01-03"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E01-04",
@@ -3769,8 +3868,19 @@
           "tests": [
             "AV-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "AV-05",
@@ -3780,8 +3890,19 @@
           "tests": [
             "AV-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "AV-06",
@@ -3927,8 +4048,19 @@
           "tests": [
             "AV-17"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "AV-18",
@@ -4428,8 +4560,19 @@
           "tests": [
             "DV-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "DV-02",
@@ -4439,8 +4582,19 @@
           "tests": [
             "DV-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "5cb5479-web-4e5a471cd40d5333-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/actions-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/uid-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/onboarding-report.json",
+              "docs/planning/v4.3/evidence/s1-credential-feedback-20261208/role-flow-report.json"
+            ]
+          }
         },
         {
           "id": "DV-03",

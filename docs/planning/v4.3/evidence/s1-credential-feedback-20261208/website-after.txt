@@ -1,0 +1,6 @@
+✔ T-API-201-WEB-SYNC signs out the selected role with its session nonce (28612.5311ms)
+✔ T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contact across reloads (9171.7749ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (2421.9529ms)
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
