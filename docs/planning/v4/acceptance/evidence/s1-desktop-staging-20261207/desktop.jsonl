@@ -1,0 +1,11 @@
+{"runId":"s1-desktop-2026-12-07T111501590Z","build":"desktop-staging-a53dda39913faac62957","step":"BOOTSTRAP_RECOVERY","status":"PASS","forgot":202,"reset":200,"replay":409}
+{"runId":"s1-desktop-2026-12-07T111501590Z","build":"desktop-staging-a53dda39913faac62957","step":"PASSWORD_LOGIN","status":"PASS","identification":"username/password","meBeforeSelection":401,"survivesReload":true}
+{"runId":"s1-desktop-2026-12-07T111501590Z","build":"desktop-staging-a53dda39913faac62957","step":"CHOOSE_TUTOR","status":"PASS","scope":"business"}
+{"runId":"s1-desktop-2026-12-07T111501590Z","build":"desktop-staging-a53dda39913faac62957","step":"CREATE_SECOND_ROLE","status":"PASS","wrongPasswordRejected":true,"initialScope":"onboarding","policyTerms":2}
+{"runId":"s1-desktop-2026-12-07T111501590Z","build":"desktop-staging-a53dda39913faac62957","step":"CHOOSE_LEARNER","status":"PASS","scope":"business","availableRoles":2}
+{"runId":"s1-desktop-2026-12-07T111501590Z","build":"desktop-staging-a53dda39913faac62957","step":"RESET_SHARED_PASSWORD","status":"FAIL","lastHttp":429,"error":"Error","code":"HTTP_429_UNSPECIFIED","line":":62:11)"}
+{"runId":"s1-desktop-2026-12-07T111639219Z","build":"desktop-staging-a53dda39913faac62957","step":"BOOTSTRAP_RECOVERY","status":"PASS","forgot":202,"reset":200,"replay":409}
+{"runId":"s1-desktop-2026-12-07T111639219Z","build":"desktop-staging-a53dda39913faac62957","step":"PASSWORD_LOGIN","status":"PASS","identification":"username/password","meBeforeSelection":401,"survivesReload":true}
+{"runId":"s1-desktop-2026-12-07T111639219Z","build":"desktop-staging-a53dda39913faac62957","step":"CHOOSE_TUTOR","status":"PASS","scope":"business"}
+{"runId":"s1-desktop-2026-12-07T111639219Z","build":"desktop-staging-a53dda39913faac62957","step":"CHOOSE_LEARNER","status":"PASS","scope":"business","availableRoles":2}
+{"runId":"s1-desktop-2026-12-07T111639219Z","build":"desktop-staging-a53dda39913faac62957","step":"RESET_SHARED_PASSWORD","status":"PASS","forgot":202,"reset":200,"replay":409,"oldPassword":401,"oldSessions":[401,401],"newPasswordRoles":2}

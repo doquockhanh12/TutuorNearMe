@@ -1,0 +1,10 @@
+{
+  "runId": "s1-desktop-2026-12-07T111421Z-unmounted",
+  "build": "desktop-staging-a53dda39913faac62957",
+  "status": "PASS",
+  "tests": {
+    "T-API-214-UNMOUNTED": "PASS",
+    "T-API-215-UNMOUNTED": "PASS",
+    "T-API-303-UNMOUNTED": "PASS"
+  }
+}

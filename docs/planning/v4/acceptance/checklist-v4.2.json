@@ -2334,8 +2334,15 @@
           "tests": [
             "T-API-214-UNMOUNTED"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "desktop-staging-a53dda39913faac62957",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+            ]
+          }
         },
         {
           "id": "API-215",
@@ -2345,8 +2352,15 @@
           "tests": [
             "T-API-215-UNMOUNTED"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "desktop-staging-a53dda39913faac62957",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+            ]
+          }
         },
         {
           "id": "API-216",
@@ -2552,8 +2566,15 @@
           "tests": [
             "T-API-303-UNMOUNTED"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "desktop-staging-a53dda39913faac62957",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+            ]
+          }
         },
         {
           "id": "API-304",

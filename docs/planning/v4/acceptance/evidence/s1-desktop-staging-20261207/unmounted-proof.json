@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "desktop-staging-a53dda39913faac62957",
+  "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted.md",
+  "reports": [
+    "docs/planning/v4/acceptance/evidence/s1-desktop-staging-20261207/unmounted-report.json"
+  ]
+}
