@@ -63,6 +63,10 @@ test('TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read up
   const reconnect = Promise.withResolvers();
   let connections = 0;
   await page.route('**/api/auth/realtime', async route => {
+    const headers = route.request().headers();
+    if (!headers['x-account-id'] || !headers['x-account-context']) {
+      return route.fulfill({ status: 401, json: { code: 'AUTH_SESSION_INVALID' } });
+    }
     connections++;
     if (connections === 2) await reconnect.promise;
     const events = connections >= 2 ? ['ready', 'notifications.changed', 'notifications.changed'] : ['ready'];
