@@ -1,0 +1,12 @@
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (28.2229ms)
+✔ TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload (2906.0863ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes (2082.5619ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across mobile routes (2044.2437ms)
+✔ TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls (1201.9346ms)
+✔ TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list (3130.5068ms)
+✔ T-API-066-WEB-LIVE restores the role chooser and displays a correlated service error on reload (2899.6927ms)
+✔ T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context (3332.2957ms)
+ℹ tests 37
+ℹ pass 37
+ℹ fail 0
+ℹ skipped 0

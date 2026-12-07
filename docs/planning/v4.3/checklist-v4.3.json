@@ -1915,8 +1915,18 @@
             "T-API-065-AUTH-RBAC",
             "T-API-065-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+            ]
+          }
         },
         {
           "id": "API-066",
@@ -1929,8 +1939,18 @@
             "T-API-066-SCOPE-ID",
             "T-API-066-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+            ]
+          }
         },
         {
           "id": "API-067",
@@ -3020,15 +3040,13 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
             ]
           }
         },
@@ -3043,15 +3061,13 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
             ]
           }
         },
@@ -3085,8 +3101,18 @@
           "tests": [
             "TE-E02-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E02-02",
@@ -3099,15 +3125,13 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
             ]
           }
         },
@@ -3133,15 +3157,13 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
-            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
             "reports": [
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
-              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
             ]
           }
         },
@@ -3195,8 +3217,18 @@
           "tests": [
             "CC-SEC-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-003",
@@ -4290,8 +4322,18 @@
           "tests": [
             "DV-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+            ]
+          }
         },
         {
           "id": "API-307",

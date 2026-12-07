@@ -1,0 +1,8 @@
+  ok 1 tests\e2e\live-v4-e01.spec.js:207:3 › TE-E01-01 learner with ready policy and identity fixtures activates and logs in again (1.6m)
+  ok 2 tests\e2e\live-v4-e01.spec.js:207:3 › TE-E01-01 tutor with ready policy and identity fixtures activates and logs in again (25.8s)
+  ok 3 tests\e2e\live-v4-e02.spec.js:139:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (5.2s)
+  ok 4 tests\e2e\live-v4-e02.spec.js:181:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (2.5s)
+  ok 5 tests\e2e\live-v4-e02.spec.js:225:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (3.0s)
+  ok 6 tests\e2e\live-v4-e02.spec.js:284:1 › T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL (1.1m)
+  ok 7 tests\e2e\live-v4-e02.spec.js:324:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (53.7s)
+  7 passed (4.5m)

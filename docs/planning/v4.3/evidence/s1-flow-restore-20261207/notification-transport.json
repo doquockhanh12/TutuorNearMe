@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/api/auth/realtime",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/auth/realtime",
+    "status": "net::ERR_ABORTED"
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/auth/realtime",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "path": "/api/notifications",
+    "status": 200
+  }
+]

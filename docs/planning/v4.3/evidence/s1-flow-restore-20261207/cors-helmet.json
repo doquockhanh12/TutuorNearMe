@@ -1,0 +1,12 @@
+[
+  {
+    "title": "CC-SEC-04 allows frontend CORS and applies Helmet on the isolated API",
+    "durationMs": 81,
+    "status": "PASS"
+  },
+  {
+    "title": "CC-SEC-04 allows frontend CORS and applies Helmet on the isolated API",
+    "durationMs": 31,
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,7 @@
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 4523ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-063/065/067 CONTRACT and AUTH-RBAC enforce pinned session reads and revoke one SID 2504ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow 3215ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > rejects incomplete, foreign and expired session bindings before changing state 26ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > T-API-070-AUTH-RBAC keeps Admin and SuperAdmin out of customer role policy endpoints 17ms
+ Test Files  4 passed (4)
+      Tests  45 passed (45)

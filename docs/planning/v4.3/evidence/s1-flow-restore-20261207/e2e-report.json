@@ -1,0 +1,13 @@
+{
+  "runId": "s1-v43-full-e01-e02-1208",
+  "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+  "status": "PASS",
+  "log": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e01-e02-candidate.txt",
+  "tests": {
+    "TE-E01-01": "PASS",
+    "TE-E01-02": "PASS",
+    "TE-E02-01": "PASS",
+    "TE-E02-02": "PASS",
+    "TE-E02-04": "PASS"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "build": "0a3e495-web-78fcc1d97e1232f2-api-8f9e3924d3a10efe",
+  "criteria": "docs/planning/v4.3/evidence/s1-flow-restore-20261207/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-flow-restore-20261207/http-report.json",
+    "docs/planning/v4.3/evidence/s1-flow-restore-20261207/web-report.json",
+    "docs/planning/v4.3/evidence/s1-flow-restore-20261207/e2e-report.json",
+    "docs/planning/v4.3/evidence/s1-flow-restore-20261207/transport-report.json"
+  ]
+}
