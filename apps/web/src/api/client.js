@@ -145,6 +145,7 @@ export async function refreshSession(expected = contextSnapshot()) {
     }
     setSessionCsrf(result.ok ? result.data?.csrfToken : null);
     if (result.ok || result.status >= 400 && result.status < 500) refreshOperation = null;
+    if (result.ok && expected.context && typeof window !== 'undefined') window.dispatchEvent(new Event('tnm:session-refreshed'));
     return result;
   });
   try { return await refreshInFlight; } finally { refreshInFlight = null; }

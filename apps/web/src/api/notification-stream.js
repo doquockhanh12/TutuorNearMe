@@ -12,15 +12,15 @@ export function subscribeToNotifications(snapshot, onUpdate, onStreamStatus = ()
     const controller = new AbortController();
     connection = controller;
     const eligible = () => subscribed() && connection === controller;
-    let terminalResponse = false;
+    let terminalStatus = 0;
     try {
       const response = await fetch('/api/auth/realtime', {
         credentials: 'same-origin',
         headers: { Accept: 'text/event-stream', ...contextHeaders(snapshot) },
         signal: controller.signal,
       });
-      terminalResponse = [204, 401, 403, 409].includes(response.status);
-      if (!eligible() || terminalResponse) {
+      if ([204, 401, 403, 409].includes(response.status)) terminalStatus = response.status;
+      if (!eligible() || terminalStatus) {
         await response.body?.cancel();
         return;
       }
@@ -46,8 +46,8 @@ export function subscribeToNotifications(snapshot, onUpdate, onStreamStatus = ()
     } finally {
       if (eligible()) {
         connection = undefined;
-        if (terminalResponse) stop();
-        else if (navigator.onLine) reconnect = setTimeout(connect, retry);
+        if (terminalStatus && terminalStatus !== 401) stop();
+        else if (!terminalStatus && navigator.onLine) reconnect = setTimeout(connect, retry);
       }
     }
   }
@@ -69,10 +69,12 @@ export function subscribeToNotifications(snapshot, onUpdate, onStreamStatus = ()
     disconnect();
     window.removeEventListener('offline', disconnect);
     window.removeEventListener('online', resume);
+    window.removeEventListener('tnm:session-refreshed', resume);
   }
 
   window.addEventListener('offline', disconnect);
   window.addEventListener('online', resume);
+  window.addEventListener('tnm:session-refreshed', resume);
   void connect();
   return stop;
 }

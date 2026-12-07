@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { NoQueryDto } from '../common/read-api.js';
 import { AccountSessionService } from './account-session.service.js';
 import { AuthCookieService } from './auth-cookie.service.js';
 import { AuthFlowService } from './auth-flow.service.js';
@@ -167,6 +168,7 @@ export class AuthController {
   async logout(
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: Response,
+    @Body() _body: NoQueryDto = {},
   ) {
     await this.sessions.revoke(this.transport.claims(request));
     this.cookies.clearSession(response);
