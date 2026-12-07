@@ -1,0 +1,84 @@
+{
+  "runId": "tnm-s0-D6CEl9",
+  "postgres": "postgres (PostgreSQL) 17.12",
+  "migrationCount": 213,
+  "recoveryMigration": {
+    "name": "20261208090000_auth_uid_primary_recovery.sql",
+    "sha256": "1c6034ea312b06735ef0fc4f53d4a63bda8683fb6afeb124a845569601a87a5d"
+  },
+  "fixture": {
+    "timestamp": "2030-01-05T00:00:00Z",
+    "seedSha256": "e51cc9306f19ceb4d011e75669d9ea041abfa34eafe1db8abecb2fae1ec01a42",
+    "hostedDependenciesSha256": "8eb36af2a18dce46b3257251f3274ce1fbe6f256e3093fc5de3cb04e80ec296d"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "database": "tnm_s0_round_1",
+      "elapsedMs": 2471,
+      "before": {
+        "sha256": "b75e6b6fc7a95bc33c418cdd8cf01752e3edf1248069822932f5adadec8e7042",
+        "tableCount": 231,
+        "rowCount": 177
+      },
+      "after": {
+        "sha256": "a240bb5c4980abd1e388a1e92a41d2f61f3f1077bfed198703426233a27edc7f",
+        "tableCount": 231,
+        "rowCount": 191
+      },
+      "alternateSuperAdminRolledBack": true,
+      "accountsByRole": [
+        {
+          "role": "admin",
+          "accounts": 2
+        },
+        {
+          "role": "learner",
+          "accounts": 2
+        },
+        {
+          "role": "super_admin",
+          "accounts": 1
+        },
+        {
+          "role": "tutor",
+          "accounts": 2
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "database": "tnm_s0_round_2",
+      "elapsedMs": 2063,
+      "before": {
+        "sha256": "b75e6b6fc7a95bc33c418cdd8cf01752e3edf1248069822932f5adadec8e7042",
+        "tableCount": 231,
+        "rowCount": 177
+      },
+      "after": {
+        "sha256": "a240bb5c4980abd1e388a1e92a41d2f61f3f1077bfed198703426233a27edc7f",
+        "tableCount": 231,
+        "rowCount": 191
+      },
+      "alternateSuperAdminRolledBack": true,
+      "accountsByRole": [
+        {
+          "role": "admin",
+          "accounts": 2
+        },
+        {
+          "role": "learner",
+          "accounts": 2
+        },
+        {
+          "role": "super_admin",
+          "accounts": 1
+        },
+        {
+          "role": "tutor",
+          "accounts": 2
+        }
+      ]
+    }
+  ]
+}

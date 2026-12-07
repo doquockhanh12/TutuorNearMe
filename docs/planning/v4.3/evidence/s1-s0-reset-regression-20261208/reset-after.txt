@@ -1,0 +1,68 @@
+{
+  "test": "BASE-02 / TF-OPS-05 reset portion",
+  "status": "PASS",
+  "runId": "tnm-s0-D6CEl9",
+  "postgres": "postgres (PostgreSQL) 17.12",
+  "appliedMigrations": 213,
+  "excludedMigrations": [
+    "20261026120635_ekyc_tester_30_attempts_10_hour_allowance_20261026.sql",
+    "20261027020241_ekyc_tester_30_attempts_5_hour_allowance_20261027.sql"
+  ],
+  "rounds": [
+    {
+      "database": "tnm_s0_round_1",
+      "elapsedMs": 2471,
+      "after": {
+        "sha256": "a240bb5c4980abd1e388a1e92a41d2f61f3f1077bfed198703426233a27edc7f",
+        "tableCount": 231,
+        "rowCount": 191
+      },
+      "accountsByRole": [
+        {
+          "role": "admin",
+          "accounts": 2
+        },
+        {
+          "role": "learner",
+          "accounts": 2
+        },
+        {
+          "role": "super_admin",
+          "accounts": 1
+        },
+        {
+          "role": "tutor",
+          "accounts": 2
+        }
+      ]
+    },
+    {
+      "database": "tnm_s0_round_2",
+      "elapsedMs": 2063,
+      "after": {
+        "sha256": "a240bb5c4980abd1e388a1e92a41d2f61f3f1077bfed198703426233a27edc7f",
+        "tableCount": 231,
+        "rowCount": 191
+      },
+      "accountsByRole": [
+        {
+          "role": "admin",
+          "accounts": 2
+        },
+        {
+          "role": "learner",
+          "accounts": 2
+        },
+        {
+          "role": "super_admin",
+          "accounts": 1
+        },
+        {
+          "role": "tutor",
+          "accounts": 2
+        }
+      ]
+    }
+  ],
+  "seedTimestamp": "2030-01-05T00:00:00.000Z"
+}

@@ -15,14 +15,18 @@ async function fingerprint(db) {
     "SELECT schemaname, tablename FROM pg_tables WHERE schemaname = ANY($1) ORDER BY schemaname, tablename",
     [['auth', 'public', 'storage', 'tnm_private']],
   );
+  const qualifiedNames = tables.map(({ schemaname, tablename }) =>
+    identifier(schemaname) + '.' + identifier(tablename));
+  const statements = qualifiedNames.map(name =>
+    'SELECT to_jsonb(t)::text AS data FROM ' + name + ' t ORDER BY (to_jsonb(t)::text) COLLATE "C"');
+  // The result sets retain statement order while using one database round trip.
+  const response = await db.query(statements.join(';\n'));
+  const results = Array.isArray(response) ? response : [response];
+  assert.equal(results.length, qualifiedNames.length, 'Every snapshot table must have one result set');
   const digest = createHash('sha256');
   let rowCount = 0;
-  for (const { schemaname, tablename } of tables) {
-    const table = identifier(schemaname) + '.' + identifier(tablename);
-    const { rows } = await db.query(
-      'SELECT to_jsonb(t)::text AS data FROM ' + table + ' t ORDER BY (to_jsonb(t)::text) COLLATE "C"',
-    );
-    digest.update(table + '\0');
+  for (const [index, { rows }] of results.entries()) {
+    digest.update(qualifiedNames[index] + '\0');
     for (const { data } of rows) digest.update(data + '\0');
     rowCount += rows.length;
   }
