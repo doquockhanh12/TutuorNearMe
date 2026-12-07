@@ -1,0 +1,21 @@
+✖ T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list (12228.9731ms)
+✖ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (9067.7645ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26969.8332
+✖ failing tests:
+✖ T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list (12228.9731ms)
+  Locator: getByRole('region', { name: 'Thông báo của bạn' }).visible().getByText(/Không thể cập nhật thông báo theo thời gian thực/)
+  Expected substring: "s1-learner-stream-500"
+  Timeout: 5000ms
+  Error: element(s) not found
+✖ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (9067.7645ms)
+  Locator: getByText(/Không tải được trạng thái xác minh danh tính/).first()
+  Expected substring: "s1-identity-status-500"
+  Timeout: 5000ms
+  Error: element(s) not found

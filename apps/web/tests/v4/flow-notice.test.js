@@ -179,3 +179,22 @@ test('T-API-100-WEB-LIVE browser fixture variant: a list error includes its requ
     await context.close();
   }
 });
+
+test('T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list', async () => {
+  for (const role of ['learner', 'tutor', 'admin']) {
+    const requestId = `s1-${role}-stream-500`;
+    const row = { ...learnerNotice, title: `Thông báo kiểm thử ${role}` };
+    const { page, context } = await notificationFixture({ [role]: [row] }, { role });
+    await page.route('**/api/auth/realtime', route => route.fulfill({
+      status: 500, headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId },
+    }));
+    try {
+      await page.goto(`/${role}/dashboard`);
+      const { trigger, panel, badge } = bell(page);
+      await expect(badge).toHaveText('1');
+      await trigger.click();
+      await expect(panel.getByText(/Không thể cập nhật thông báo theo thời gian thực/)).toContainText(requestId);
+      await expect(panel.getByText(row.title, { exact: true })).toBeVisible();
+    } finally { await context.close(); }
+  }
+});

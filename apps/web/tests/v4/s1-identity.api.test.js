@@ -84,6 +84,8 @@ test('TE-E01-04 preserves the API signup form and reports a 503 from the applica
   });
   try {
     await page.goto('/register?role=tutor');
+    await page.getByTestId('register-entry-new').click();
+    await page.getByTestId('register-entry-continue').click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await page.getByLabel('Email chính', { exact: true }).fill('fixture@example.test');
     await page.getByLabel('Mật khẩu TutorNearMe', { exact: true }).fill('Synthetic-signup-password!');
@@ -94,4 +96,22 @@ test('TE-E01-04 preserves the API signup form and reports a 503 from the applica
     assert.deepEqual(writes, ['POST']);
     assert.deepEqual(pageErrors, []);
   } finally { await context.close(); }
+});
+
+test('T-API-083-WEB-LIVE renders an identity source error without removing the selected role', async () => {
+  const requestId = 's1-identity-status-500';
+  for (const [role, path] of [['learner', '/learner/profile'], ['learner', '/learner/wallet'], ['tutor', '/tutor/profile']]) {
+    const { page, context } = await scenario(browser, { role });
+    await context.route('**/api/catalog/**', route => route.fulfill({ json: [] }));
+    await context.route(`**${statusPath}`, route => route.fulfill({
+      status: 500, headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId },
+    }));
+    try {
+      await page.goto(path);
+      await expect(page.getByText(/Không tải được trạng thái xác minh danh tính/).first()).toContainText(requestId);
+      await expect(page.getByRole('main')).toBeVisible();
+      await expect(page).toHaveURL(url => url.pathname === path);
+      await expect(page.getByText('Đã xác minh eKYC', { exact: true })).toHaveCount(0);
+    } finally { await context.close(); }
+  }
 });
