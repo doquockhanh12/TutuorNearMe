@@ -1,0 +1,12 @@
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change 27ms
+   → expected 200 "OK", got 429 "Too Many Requests"
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 73ms
+   → expected 200 "OK", got 429 "Too Many Requests"
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 29ms
+   → expected 200 "OK", got 429 "Too Many Requests"
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 16ms
+   → expected 200 "OK", got 429 "Too Many Requests"
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-43 resets a Google-only UID via verified primary email without enabling password login 20ms
+   → expected 200 "OK", got 429 "Too Many Requests"
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels 19ms
+   → expected 200 "OK", got 429 "Too Many Requests"

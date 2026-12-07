@@ -181,20 +181,22 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
 
   async function cookieSession(session: AccountSessionResult) {
     const cookie = 'tnm_access_dev=' + session.tokens.accessToken;
-    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf/session').set(accountHeaders(session))
+    const client = forwardTestClient();
+    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf/session').set({ ...accountHeaders(session), ...client })
       .set('Cookie', cookie).expect(200);
-    return { Cookie: cookie + '; ' + browser(csrf), Origin: origin, 'X-CSRF-Token': String(csrf.body.csrfToken), ...accountHeaders(session) };
+    return { Cookie: cookie + '; ' + browser(csrf), Origin: origin, 'X-CSRF-Token': String(csrf.body.csrfToken), ...accountHeaders(session), ...client };
   }
 
   async function replySession(response: Response) {
     const context = { 'X-Account-Id': response.body.context.accountId, 'X-Account-Context': response.body.context.context };
     const Cookie = browser(response);
-    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf/session').set({ ...context, Cookie }).expect(200);
-    return { ...context, Cookie, 'X-CSRF-Token': String(csrf.body.csrfToken), Origin: origin };
+    const client = forwardTestClient();
+    const csrf = await request(app.getHttpServer()).get('/api/auth/csrf/session').set({ ...context, ...client, Cookie }).expect(200);
+    return { ...context, ...client, Cookie, 'X-CSRF-Token': String(csrf.body.csrfToken), Origin: origin };
   }
 
   function forwardTestClient() {
-    return { 'X-Forwarded-For': '192.0.2.' + ++requestSequence };
+    return { 'X-Forwarded-For': `2001:db8::${(++requestSequence).toString(16)}` };
   }
 
   async function publicPost(path: string, body: object, flowCookie?: string) {
