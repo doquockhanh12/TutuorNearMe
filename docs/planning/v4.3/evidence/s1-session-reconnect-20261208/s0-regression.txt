@@ -1,0 +1,20 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (22609.0979ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (8613.2656ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (5958.568ms)
+✔ WEB-038 and BASE-04 browser: five roles, cold link and reload at 1440/390, light/dark (63877.9752ms)
+✔ TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network (56193.2414ms)
+✔ DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action (2820.9113ms)
+✔ TF-DEFER-03 browser: two tabs reopen legacy path after three account switches (11924.7444ms)
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (132.1997ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (226.655ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (138.3843ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (69.5453ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (764.8171ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (10.3711ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (26.9924ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (48.3138ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (305.6511ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (22.2059ms)
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
