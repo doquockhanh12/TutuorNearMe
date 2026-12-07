@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
+import { contextSnapshot, snapshotCurrent } from '../../api/session-context.js';
+import { subscribeToNotifications } from '../../api/notification-stream.js';
 import { useLocation, useMatch } from 'react-router-dom';
 import { apiPage, financeView } from '../../api/page.js';
 import { loadLearnerDomain, createLearnerActions } from '../../api/learner.js';
@@ -44,12 +46,17 @@ export function LiveDomainProvider({ children }) {
   // confirmed-login transition; every protected destination still waits below.
   const isLogin = Boolean(useMatch('/login'));
   const isLegacyMessages = Boolean(useMatch('/messages'));
+  const onboarding = user?.accessScope === 'onboarding';
   const [state, setState] = useState(empty), [loading, setLoading] = useState(false), [error, setError] = useState('');
+  const [notice, setNotice] = useState(null);
+  const noticeRequest = useRef(0);
+  const noticeKey = user && ['learner', 'tutor', 'admin'].includes(user.role) &&
+    !user.appealOnly && !['onboarding', 'limited'].includes(user.accessScope) ? user.context : null;
   const stateRef = useRef(state), version = useRef(0), pending = useRef(null);
   const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0);
   stateRef.current = state;
   const refresh = useCallback(async (options = {}) => {
-    if (!user) return;
+    if (!user || onboarding) return;
     const revision = ++version.current; setLoading(true);
     try {
       const plan = { path: location.pathname, search: location.search, queries: queries.current, ...options };
@@ -69,11 +76,46 @@ export function LiveDomainProvider({ children }) {
       return { ok: !data.loadErrors?.length };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
-  }, [user?.id, user?.context, route]);
+  }, [user?.id, user?.context, route, onboarding]);
   refreshRef.current = refresh;
   useEffect(() => { version.current++; queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; pending.current = null; setState(empty()); stateRef.current = empty(); }, [user?.id, user?.context]);
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; }, [location.pathname]);
   useEffect(() => { if (user && !isLegacyMessages) refresh(); return () => { version.current++; chatVersion.current++; }; }, [user?.id, user?.context, refresh, isLegacyMessages]);
+  const loadNotifications = useCallback(async () => {
+    const snapshot = contextSnapshot();
+    if (!noticeKey || snapshot.context?.context !== noticeKey || !snapshotCurrent(snapshot)) return;
+    const revision = ++noticeRequest.current;
+    const result = await apiPage('/api/notifications', queries.current.notifications);
+    if (revision !== noticeRequest.current || !snapshotCurrent(snapshot)) return result;
+    if (!result.ok || !Array.isArray(result.data)) {
+      setNotice({ key: noticeKey, rows: [], error: result.error || 'Không tải được thông báo.', requestId: result.requestId });
+      return result;
+    }
+    setNotice({ key: noticeKey, rows: result.data.map(row => ({
+      ...row, recipientId: user.id, message: row.body, isRead: Boolean(row.read_at),
+      createdAt: row.created_at, link: row.action_url,
+    })), meta: result.meta });
+    return result;
+  }, [noticeKey, user?.id]);
+
+  useEffect(() => {
+    const snapshot = contextSnapshot();
+    if (!noticeKey || snapshot.context?.context !== noticeKey || !snapshotCurrent(snapshot)) return;
+    void loadNotifications();
+    const disconnect = subscribeToNotifications(snapshot, loadNotifications);
+    const close = () => {
+      if (snapshotCurrent(snapshot)) return;
+      disconnect();
+      setNotice(current => current?.key === noticeKey ? null : current);
+    };
+    window.addEventListener('tnm:account-context', close);
+    window.addEventListener('tnm:context-stale', close);
+    return () => {
+      disconnect();
+      window.removeEventListener('tnm:account-context', close);
+      window.removeEventListener('tnm:context-stale', close);
+    };
+  }, [noticeKey, loadNotifications]);
   const setListQuery = useCallback((resource, params) => {
     const previous = queries.current[resource] || {};
     const next = typeof params === 'function' ? params(previous) : Object.keys(params).every(key => key === 'page') ? { ...previous, ...params } : params;
@@ -89,7 +131,7 @@ export function LiveDomainProvider({ children }) {
     const getState = () => stateRef.current;
     const blocked = () => { const result = { ok: false, status: 501, error: 'Chức năng này chưa được API hỗ trợ hoặc đang BLOCKED theo chính sách.' }; setError(result.error); return result; };
     const roleActions = user && ['learner','tutor'].includes(user.role) ? (user.role === 'learner' ? createLearnerActions : createTutorActions)({ user, refresh, getState }) : {};
-    const mutateEndpoint = async (endpoint, body, method = 'POST') => { const result = await apiClient(endpoint, { method, body }); if (result.ok) { await refresh({ availabilityWindow: getState().availabilityMeta }); if (endpoint.startsWith('/api/notifications/')) await notificationsRef.current?.(); } else setError(`${result.status}: ${result.error}`); return result; };
+    const markRead = id => apiClient(`/api/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH', body: {} });
     const deferredMessaging = () => ({ ok: false, status: 501, error: 'Tính năng nhắn tin trực tiếp đang ở lộ trình phiên bản tiếp theo.' });
     return { ...Object.fromEntries(unavailable.map(name => [name, blocked])), ...roleActions,
       setListQuery,
@@ -103,22 +145,40 @@ export function LiveDomainProvider({ children }) {
       closeChat: () => { chatOpen.current = false; activeChat.current = null; chatVersion.current++; setState(previous=>({ ...previous, loadedChat:null, messages:[] })); },
       openChat: async () => ({ ok: true, deferred: true }),
       prepareInvitation: async () => deferredMessaging(),
-      loadNotifications: async () => {
-        const revision = version.current;
-        const result = await apiPage('/api/notifications', queries.current.notifications);
-        if (revision !== version.current) return result;
-        if (!result.ok) { setError(result.error); return result; }
-        setState(previous=>({ ...previous, notifications: result.data.map(row=>({ ...row, recipientId:user.id, isRead:Boolean(row.read_at),createdAt:row.created_at,link:row.action_url })), listMeta:{ ...previous.listMeta,notifications:result.meta } })); return result;
+      loadNotifications,
+      refresh, sendOffer: async () => deferredMessaging(),
+      markNotificationAsRead: async id => {
+        const result = await markRead(id);
+        if (result.ok) await loadNotifications();
+        else setError(result.error);
+        return result;
       },
-      refresh, sendOffer: async () => deferredMessaging(), markNotificationAsRead: id => mutateEndpoint(`/api/notifications/${encodeURIComponent(id)}/read`, {}, 'PATCH'),
-      markAllNotificationsAsRead: async () => { for (const row of getState().notifications.filter(item => !item.isRead)) { const result = await apiClient(`/api/notifications/${row.id}/read`, { method: 'PATCH', body: {} }); if (!result.ok) { setError(result.error); await notificationsRef.current?.(); return result; } } await notificationsRef.current?.(); return { ok: true }; },
+      markAllNotificationsAsRead: async () => {
+        const snapshot = contextSnapshot();
+        for (const row of (notice?.key === noticeKey ? notice.rows : []).filter(item => !item.isRead)) {
+          if (!snapshotCurrent(snapshot)) return;
+          const result = await markRead(row.id);
+          if (!result.ok) {
+            setError(result.error);
+            await loadNotifications();
+            return result;
+          }
+        }
+        await loadNotifications();
+        return { ok: true };
+      },
       openConversation: async () => deferredMessaging(),
       sendMessage: async () => deferredMessaging(),
       respondOffer: async () => deferredMessaging(),
     };
-  }, [user?.id, refresh, setListQuery]);
+  }, [user?.id, refresh, setListQuery, loadNotifications, notice, noticeKey]);
   openChatRef.current = actions.openChat;
   notificationsRef.current = actions.loadNotifications;
-  return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError }}>{!isLegacyMessages && (error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && !isLegacyMessages && user && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
+  const currentNotice = notice?.key === noticeKey ? notice : null;
+  return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError,
+    notifications: currentNotice?.rows ?? [], notificationError: currentNotice?.error,
+    notificationRequestId: currentNotice?.requestId,
+    listMeta: { ...state.listMeta, notifications: currentNotice?.meta },
+  }}>{!isLegacyMessages && (error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && !isLegacyMessages && user && !onboarding && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
 }
 export function useLiveDomain() { const value = useContext(Context); if (!value) throw new Error('LiveDomainProvider missing'); return value; }

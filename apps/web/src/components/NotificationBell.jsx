@@ -8,7 +8,8 @@ import { isApiMode } from '../api/mode.js';
 import ApiPagination from './ApiPagination.jsx';
 
 export default function NotificationBell() {
-  const { notifications = [], markNotificationAsRead, markAllNotificationsAsRead, loadNotifications } = useDemoDomain();
+  const { notifications = [], notificationError, notificationRequestId,
+    markNotificationAsRead, markAllNotificationsAsRead, loadNotifications } = useDemoDomain();
   const { user } = useDemoAuth();
   const navigate = useNavigate();
 
@@ -137,7 +138,12 @@ export default function NotificationBell() {
         </div>
 
         <div className="u408-notif-list">
-          {userNotifications.length === 0 ? (
+          {notificationError ? (
+            <p className="u408-notif-empty" role={open ? 'alert' : undefined}>
+              {notificationError}
+              {notificationRequestId && <> · Mã yêu cầu {notificationRequestId}</>}
+            </p>
+          ) : userNotifications.length === 0 ? (
             <div className="u408-notif-empty">
               <Bell size={28} style={{ display: 'block', margin: '0 auto 0.5rem auto', opacity: 0.4 }} aria-hidden="true" />
               <p>Bạn chưa có thông báo mới.</p>

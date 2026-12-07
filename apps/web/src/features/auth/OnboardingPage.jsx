@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeCheck, FileCheck2, ShieldCheck } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
+import ApiOnboardingEntry from './ApiOnboardingEntry.jsx';
+import { isApiMode } from '../../api/mode.js';
 import useAuth from './DemoAuthContext.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { defaultDestination } from './authUtils.js';
@@ -91,6 +93,10 @@ function ekycStatusLabel(status) {
 }
 
 export default function OnboardingPage() {
+  return isApiMode() ? <ApiOnboardingEntry /> : <DemoOnboardingPage />;
+}
+
+function DemoOnboardingPage() {
   const {
     readFlow,
     verifySignup,
