@@ -1,0 +1,19 @@
+✔ transport preserves support request ID from headers even on invalid JSON (359.8435ms)
+✔ transport rejects external and normalized non-API paths before network access (3.4296ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (33.5303ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (15.7973ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (70.649ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (10.2677ms)
+✔ network, invalid JSON and server failures fail closed without demo data (7.6485ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (8.8255ms)
+✔ loads participant appeals and eligible issues from the API with no demo fallback (388.7679ms)
+✔ reports API failures rather than substituting local appeals (8.6577ms)
+✔ submits only link metadata and uses the authenticated API mutation path (20.5992ms)
+✔ Appeals history resolves account/profile IDs and lists both sent reports and warnings without inventing data (108.4144ms)
+✔ Appeals require target ownership, substantive content, evidence and truth declaration at the domain boundary (50.6542ms)
+✔ Appeals share one persisted entity across user/admin, preserve state, reject duplicate pending submissions and require review reasons (113.1505ms)
+✔ Appeals also accept a real local image evidence payload, reject oversized/unsupported data and retain warning history (47.9001ms)
+✔ UI-COMP-A12 confirmed appeal hides linked review consistently in moderation projections (41.2875ms)
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0

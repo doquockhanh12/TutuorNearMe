@@ -2012,8 +2012,16 @@
             "T-API-069-AUTH-RBAC",
             "T-API-069-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "API-070",
@@ -3465,8 +3473,16 @@
           "tests": [
             "DV-30"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-01",
@@ -4394,8 +4410,16 @@
           "tests": [
             "WEB-070"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-071",

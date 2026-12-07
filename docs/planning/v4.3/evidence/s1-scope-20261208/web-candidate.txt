@@ -1,0 +1,10 @@
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (115.7016ms)
+✔ DV-30 discards a learner response released after the tutor notification list is visible (8062.2623ms)
+✖ WEB-019 API Website loads and reloads at desktop browser widths 1440 and 390 (24815.0653ms)
+✔ WEB-070 API Website loads and reloads at desktop browser widths 1440 and 390 (15878.6128ms)
+✔ WEB-070 requires a role choice and orders, locks and offers roles using the current flow (34866.5988ms)
+✔ T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals (20156.606ms)
+ℹ tests 31
+ℹ pass 30
+ℹ fail 1
+✖ WEB-019 API Website loads and reloads at desktop browser widths 1440 and 390 (24815.0653ms)

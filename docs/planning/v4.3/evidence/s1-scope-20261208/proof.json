@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+  "criteria": "docs/planning/v4.3/evidence/s1-scope-20261208/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-scope-20261208/http-report.json",
+    "docs/planning/v4.3/evidence/s1-scope-20261208/web-report.json"
+  ]
+}

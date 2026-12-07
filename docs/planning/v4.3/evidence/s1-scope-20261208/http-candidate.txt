@@ -1,0 +1,4 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-069-CONTRACT returns warning and restriction history for only the selected account 2232ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > T-API-070-AUTH-RBAC and T-API-069-AUTH-RBAC keep staff out of participant policy and discipline history 661ms
+ Test Files  2 passed (2)
+      Tests  2 passed | 16 skipped (18)
