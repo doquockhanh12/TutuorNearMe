@@ -6,6 +6,7 @@ export const API_REGISTRY = [
   { feature: 'Đăng nhập theo tài khoản', endpoint: '/api/auth/login', method: 'POST', status: 'LIVE_API', screen: '/login', notes: 'HttpOnly cookies + CSRF + context accountId.' },
   { feature: 'Phiên & tài khoản hiện tại', endpoint: '/api/auth/me', method: 'GET', status: 'LIVE_API', screen: '/login, /account/security', notes: 'Trả về thông tin tài khoản và phiên đang khóa context.' },
   { feature: 'Danh sách vai trò trong UID', endpoint: '/api/auth/accounts', method: 'GET', status: 'LIVE_API', screen: '/account/security', notes: 'Liệt kê các vai trò đã gắn với UID chung.' },
+  { feature: 'Lịch sử cảnh cáo và hạn chế', endpoint: '/api/auth/restrictions', method: 'GET', status: 'LIVE_API', screen: '/appeals', notes: 'Chỉ đọc lịch sử của vai trò đang mở, kể cả với phiên giới hạn.' },
   { feature: 'Tạo vai trò thứ hai cùng UID', endpoint: '/api/auth/account/select/create-role', method: 'POST', status: 'LIVE_API', screen: '/auth/create-role', notes: 'Ràng buộc vào luồng chọn vai trò và yêu cầu xác thực lại. Dữ liệu nghiệp vụ quản lý theo từng vai trò.' },
   { feature: 'Chuyển đổi vai trò', endpoint: '/api/auth/account/switch', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Yêu cầu xác thực lại; giữ cách ly session theo account.' },
   { feature: 'Đăng ký Onboarding Auth V5', endpoint: '/api/auth/signup', method: 'POST', status: 'LIVE_API', screen: '/register, /auth/onboarding', notes: 'Khởi tạo flow đăng ký email/SĐT.' },

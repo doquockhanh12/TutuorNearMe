@@ -27,6 +27,7 @@ import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import AppealForm from './AppealForm.jsx';
 import AppealEvidence from './AppealEvidence.jsx';
+import AccountDisciplineHistory from './AccountDisciplineHistory.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 import { ScrollReveal, StaggerGroup, StaggerItem } from '../../design-system/motion/MotionSystem.jsx';
@@ -304,9 +305,12 @@ export default function UserAppealsPage() {
     <>
       {user?.appealOnly && (
         <p className="appeal-notice">
-          <ShieldAlert size={18} /> Phiên này chỉ cho phép gửi và theo dõi kháng cáo.
+          <ShieldAlert size={18} /> Bạn có thể xem lịch sử vi phạm, gửi và theo dõi kháng cáo tại đây.
         </p>
       )}
+
+      {apiMode && ['learner', 'tutor'].includes(user?.role) && user.accessScope !== 'onboarding' &&
+        <AccountDisciplineHistory key={user.context} />}
 
       {!user ? (
         apiMode ? (
