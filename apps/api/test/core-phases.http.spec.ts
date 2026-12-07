@@ -52,7 +52,7 @@ describe('core phase identity HTTP gates', () => {
     ({ name, method, path, role, body, status });
 
   beforeAll(async () => {
-    h = await createReadTestApp();
+    h = await createReadTestApp({ chatV2: true });
     app = h.app;
     identity = h.identity as typeof identity;
 

@@ -14,6 +14,7 @@ import { IdentitySessionGateway } from '../src/auth/identity-session.gateway.js'
 import { Roles } from '../src/auth/roles.decorator.js';
 import type { AuthenticatedRequest, AuthPrincipal } from '../src/auth/supabase-auth.guard.js';
 import { SupabaseJwtVerifier } from '../src/auth/supabase-jwt.verifier.js';
+import { ApiErrorFilter } from '../src/common/api-error.filter.js';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { UsersService } from '../src/users/users.service.js';
@@ -53,7 +54,7 @@ class AuthTestController {
 }
 
 /** HTTP contracts and real guards/account binding checks; provider and DB adapters are isolated mocks, not Cloud E2E. */
-export async function createAuthTestApp(_legacyRegistryMode = true) {
+export async function createAuthTestApp(_legacyRegistryMode = true, { apiErrorFilter = false } = {}) {
   const values = { NODE_ENV: 'development', AUTH_SESSION_REGISTRY_MODE: 'enforced', AUTH_SESSION_ADMISSION_READY: 'true',
     FRONTEND_URL: FRONTEND_ORIGIN, SUPABASE_URL: 'https://gxplhjprdiomwdrmjwge.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'test-only-publishable',
     CSRF_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url') };
@@ -111,6 +112,7 @@ export async function createAuthTestApp(_legacyRegistryMode = true) {
   const app: INestApplication = moduleRef.createNestApplication();
   app.use(cookieParser()); app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  if (apiErrorFilter) app.useGlobalFilters(new ApiErrorFilter());
   await app.init();
   return { app, accounts, flows, sessions, verifier: { verifyAccessToken }, users, sessionRecords, prisma, validSession,
     validAccountRow, mutations: moduleRef.get(AuthTestMutationProbe).execute };

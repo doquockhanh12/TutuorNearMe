@@ -68,17 +68,24 @@ export function financialError(result) {
   )}${result.requestId ? ` Mã yêu cầu: ${result.requestId}` : ''}`;
 }
 
-export const paymentMutation = (path, input) => apiClient(`/api/${path}`, { method: 'POST', body: input });
-
-export const createPaymentIntent = input => paymentMutation('payments/intents', input);
-export const fetchPaymentIntents = (params = {}) => apiClient(`/api/payments/intents?${new URLSearchParams(params)}`);
-export const fetchPaymentIntent = id => apiClient(`/api/payments/${encodeURIComponent(id)}`);
-export const reconcilePayosTopup = (id, operationId) => paymentMutation(`payments/${encodeURIComponent(id)}/reconcile`, { operationId });
-export const processSandboxPayment = (id, operationId) => paymentMutation(`payments/${encodeURIComponent(id)}/process`, { operationId });
-export const requestSandboxRefund = (id, input) => paymentMutation(`payments/${encodeURIComponent(id)}/refund-request`, input);
-export const createPayoutRequest = input => paymentMutation('payout-requests', input);
-export const fetchPayoutRequests = (params = {}) => apiClient(`/api/payout-requests?${new URLSearchParams(params)}`);
-export const cancelPayoutRequest = (id, operationId) => paymentMutation(`payout-requests/${encodeURIComponent(id)}/cancel`, { operationId });
+export const createPaymentIntent = input =>
+  apiClient('/api/payments/intents', { method: 'POST', body: input });
+export const fetchPaymentIntents = (params = {}) =>
+  apiClient(`/api/payments/intents?${new URLSearchParams(params)}`);
+export const fetchPaymentIntent = id =>
+  apiClient(`/api/payments/${encodeURIComponent(id)}`);
+export const reconcilePayosTopup = (id, operationId) =>
+  apiClient(`/api/payments/${encodeURIComponent(id)}/process`, { method: 'POST', body: { operationId } });
+export const processSandboxPayment = (id, operationId) =>
+  apiClient(`/api/payments/${encodeURIComponent(id)}/process`, { method: 'POST', body: { operationId } });
+export const requestSandboxRefund = (id, input) =>
+  apiClient(`/api/payments/${encodeURIComponent(id)}/refund-request`, { method: 'POST', body: input });
+export const createPayoutRequest = input =>
+  apiClient('/api/payout-requests', { method: 'POST', body: input });
+export const fetchPayoutRequests = (params = {}) =>
+  apiClient(`/api/payout-requests?${new URLSearchParams(params)}`);
+export const cancelPayoutRequest = (id, operationId) =>
+  apiClient(`/api/payout-requests/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: { operationId } });
 export const isValidPayosCheckoutUrl = url => typeof url === 'string' && /^https:\/\/pay\.payos\.vn\/web\/[A-Za-z0-9_-]+$/i.test(url);
 
 export const fundingLabel = funding => ({

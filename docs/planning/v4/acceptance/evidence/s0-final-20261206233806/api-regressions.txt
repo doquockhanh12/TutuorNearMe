@@ -1,0 +1,33 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/classes/renewal-proposal.http.spec.ts (2 tests) 1060ms
+     ✓ admits participant roles and rejects unrelated roles  331ms
+ ✓ src/classes/funding-http.spec.ts (7 tests) 1624ms
+     ✓ enforces the funding route limit even when forwarding headers change  383ms
+ ✓ test/openapi.spec.ts (32 tests) 11968ms
+     ✓ matches mounted AppModule operations and keeps response schemas resolvable  11852ms
+[Nest] 6200  - 12/07/2026, 6:45:09 AM   ERROR [ApiError] {"requestId":"4c0e193e-6702-4ab9-b863-a3831a3a9038","statusCode":503,"code":"SERVICE_UNAVAILABLE","diagnostics":[{},{}]}
+ ✓ test/v4/s0-ops.v4.spec.ts (6 tests) 894ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts (3 tests) 1058ms
+ ✓ test/pre-match-contract-regression.spec.ts (18 tests) 1183ms
+ ✓ test/v4/s0-defer.v4.spec.ts (10 tests) 1221ms
+ ✓ test/class-tuition.http.spec.ts (17 tests) 1381ms
+ ✓ test/shared-lifecycle.http.spec.ts (26 tests) 1498ms
+ ✓ test/appeals-contract.http.spec.ts (4 tests) 1656ms
+     ✓ serves private cache headers on every appeal response  897ms
+     ✓ rejects client role, owner and outcome fields before appeal creation  339ms
+ ✓ test/phase12-lifecycle.http.spec.ts (24 tests) 1681ms
+ ✓ test/classes-phase2.http.spec.ts (18 tests) 1942ms
+ ✓ test/core-phases.http.spec.ts (23 tests) 2058ms
+     ✓ keeps listing, own setup, wallet, and identity status available in every account identity state  368ms
+ ✓ test/backend-driven-lists.http.spec.ts (26 tests) 3866ms
+     ✓ keeps Tutor ownership outside keyword OR and completion predicates before pagination  726ms
+
+ Test Files  14 passed (14)
+      Tests  216 passed (216)
+   Start at  06:44:54
+   Duration  18.28s (transform 29.49s, setup 0ms, import 161.60s, tests 33.09s, environment 6ms)
+
+JSON report written to D:/TutuorNearMe/docs/planning/v4/acceptance/evidence/s0-final-20261206233806/api-regressions.json

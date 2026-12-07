@@ -1,0 +1,31 @@
+{
+  "version": "SDD-LOCK-V2",
+  "lockedAt": "2026-12-07T00:26:35.449Z",
+  "baseHeadSha": "9447aa9d68f2b3dd675ab1afe2f8237a3461ab47",
+  "approvedScopes": [
+    "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
+    "apps/api/test/v4/*.{spec,test}.ts",
+    "apps/web/tests/v4/*.{test,spec}.{js,mjs}",
+    "apps/web/tests/e2e/live-v4-*.spec.js"
+  ],
+  "files": {
+    "apps/api/test/v4/cc-rate-limit.v4.spec.ts": "1a3de373a3e2c6ee00851b0b7e8a90e23dfe31adad4d197be0bc53e4a6ca55a0",
+    "apps/api/test/v4/cc-security-boundaries.v4.spec.ts": "8e1223ed91054049c65de648ebd97b4f83c5eb2318a75b3758673f3a9ef89495",
+    "apps/api/test/v4/s0-defer.v4.spec.ts": "c9eabc7d69be158d91c51b4202ea20c79ca9cf723ad910c808a0de28edff1dfc",
+    "apps/api/test/v4/s0-ops.v4.spec.ts": "6fb7641ce84574daa4cf2645b4a21ef92ef83ba259728c2c206fa3e14dd13f8b",
+    "apps/api/test/v4/s1-method.v4.spec.ts": "bfa0657f61a6e32d02ef4999724caa66682fb2c9ae4071c94c5312b7ba4a57bf",
+    "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
+    "apps/api/test/v4/s1-signup.v4.spec.ts": "0443a26b7a458e5697cd8a6b2ac6c8b71b5759d20f9909ea6ee6f2dea087ef66",
+    "apps/web/tests/e2e/live-v4-e01.spec.js": "f1396856857e61d7eef7e2395b896d1c22ea2874a76aebdcb7eed5940d70d389",
+    "apps/web/tests/e2e/live-v4-security-a11y.spec.js": "abefac113728b62a88e6628ebeeabb41d6a50e53861be8a41fc3f35d30cd4938",
+    "apps/web/tests/v4/cc-web-resilience.test.js": "84e1d67e13d96f3d5b33d6045b49e76934743177029010732c4cc28b692049f1",
+    "apps/web/tests/v4/flow-defer.test.js": "5df5eef2765a87145ec633a02e566cd9da8aea697d8c4665593335f94eb5b81b",
+    "apps/web/tests/v4/flow-notice.test.js": "e842d1294b56475e221a8d0ed63d64e66cf0dabf0e70780fca75f7a34536fd08",
+    "apps/web/tests/v4/flow-session.test.js": "c34b38afa4e676ef51fb579d1ca2cd37334097c930ca4a18a15a12f98c737986",
+    "apps/web/tests/v4/s1-signup.api.test.js": "bfc9581575b7e30e0f85ea9570bee1bc90aec2cf872ad072b95c86e066bb906a",
+    "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "8e0fa263ecce0435445c629349f83d40e04132c4a650458f5475241127b73ec1",
+    "docs/planning/v4/sdd-gates/s0-contract-gate.test.mjs": "dc2e9865c30535742614cb6130cf672e5aed9e066b958a5367b6178656ab12ce",
+    "docs/planning/v4/sdd-gates/s0-readiness-proxy.test.mjs": "edee564d23f665232a6cb398dd4327c7fc3b2987562beee2046c46b58b55979c",
+    "docs/planning/v4/sdd-gates/s0-worker-clock.test.mjs": "b27e0346e03174cc9e308dea13b045361274904a0ee87dfc3b0dcd43e3333678"
+  }
+}

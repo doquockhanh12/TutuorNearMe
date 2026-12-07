@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: BASE-01 — current Website routes and V4.2 requirements have owners and testcase references
+ok 1 - BASE-01 — current Website routes and V4.2 requirements have owners and testcase references
+  ---
+  duration_ms: 4.8344
+  type: 'test'
+  ...
+# Subtest: BASE-03 — every Web Core operation has a contract case and a boundary case
+ok 2 - BASE-03 — every Web Core operation has a contract case and a boundary case
+  ---
+  duration_ms: 2.3388
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation
+ok 3 - [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation
+  ---
+  duration_ms: 29.8076
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266)
+ok 4 - [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266)
+  ---
+  duration_ms: 49.2189
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303)
+ok 5 - [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303)
+  ---
+  duration_ms: 46.1007
+  type: 'test'
+  ...
+# Subtest: [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body
+ok 6 - [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body
+  ---
+  duration_ms: 17.491
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports)
+ok 7 - [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports)
+  ---
+  duration_ms: 167.4416
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk
+ok 8 - [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk
+  ---
+  duration_ms: 1.0065
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row)
+ok 9 - [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row)
+  ---
+  duration_ms: 1.4669
+  type: 'test'
+  ...
+# Subtest: [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files
+ok 10 - [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files
+  ---
+  duration_ms: 3.6652
+  type: 'test'
+  ...
+# Subtest: [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id
+ok 11 - [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id
+  ---
+  duration_ms: 67.1367
+  type: 'test'
+  ...
+# Subtest: [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback)
+ok 12 - [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback)
+  ---
+  duration_ms: 2.1839
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 942.1152

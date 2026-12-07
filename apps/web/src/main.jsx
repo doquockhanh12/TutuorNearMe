@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { DemoAuthProvider } from './features/auth/DemoAuthContext.jsx';
 import { ThemeProvider } from './features/theme/ThemeContext.jsx';
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
 import '@fontsource/nunito/latin-400.css';
 import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';

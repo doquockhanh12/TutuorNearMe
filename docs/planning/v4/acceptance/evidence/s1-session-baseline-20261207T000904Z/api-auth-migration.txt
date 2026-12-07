@@ -1,0 +1,30 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ❯ src/auth/auth-v5-runtime.migration.spec.ts (30 tests | 1 failed) 9528ms
+     × activates a second role with the same UID proof and invalidates the projection if the proof is superseded 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > activates a second role with the same UID proof and invalidates the projection if the proof is superseded
+error: Unexpected verified profile identity contract
+ ❯ pe.Oe node_modules/@electric-sql/pg-protocol/src/parser.ts:432:10
+ ❯ pe.Xe node_modules/@electric-sql/pg-protocol/src/parser.ts:210:15
+ ❯ pe.parse node_modules/@electric-sql/pg-protocol/src/parser.ts:102:24
+ ❯ node_modules/@electric-sql/pglite/src/pglite.ts:610:8
+ ❯ null.<anonymous> wasm:/wasm/0215749e:1:5647331
+ ❯ null.<anonymous> wasm:/wasm/0215749e:1:2448890
+ ❯ null.<anonymous> wasm:/wasm/0215749e:1:2478877
+ ❯ null.<anonymous> wasm:/wasm/0215749e:1:2479481
+ ❯ null.<anonymous> wasm:/wasm/0215749e:1:5305185
+ ❯ null.<anonymous> wasm:/wasm/0215749e:1:3894128
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  07:14:17
+   Duration  10.87s (transform 355ms, setup 0ms, import 1.02s, tests 9.53s, environment 0ms)
+

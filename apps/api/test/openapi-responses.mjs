@@ -121,15 +121,43 @@ const subjectIncome=object({subject:nullable(string),total:decimal,lessonCount:i
 const incomeMonth=object({key:string,month:integer,year:integer,total:decimal,lessonCount:integer,bySubject:array(subjectIncome),topSubject:nullable(subjectIncome)});
 const incomeSummary=object({currentMonth:incomeMonth,months:array(incomeMonth)});
 incomeSummary.properties.stats=object({activeLessons:integer,completedLessons:integer,eligibleLessons:integer,pendingCount:integer,completionRate:nullable(integer)});
+const credentialMime={...string,enum:['application/pdf','image/png','image/jpeg']};
+const deliveryVideoMime={...string,enum:['video/mp4','video/webm']};
+const mediaValidation={...string,enum:['pending','passed']};
+const mediaModeration={...string,enum:['awaiting_checks','pending_review','approved','rejected','removed']};
+const credentialAuthenticity={...string,enum:['unverified','authenticated']};
+const mediaDecision={...string,enum:['approved','rejected']};
+const videoFields={id:uuid,mimeType:{...string,enum:[...deliveryVideoMime.enum,'video/quicktime']},
+  sizeBytes:{...integer,minimum:1,maximum:50000000},durationSeconds:nullable({type:'number',minimum:0,exclusiveMinimum:true,maximum:300}),
+  status:{...string,enum:['pending_upload','processing','pending_review','approved','rejected','deletion_requested','deleted']},createdAt:date,
+  replacesVideoId:nullable(uuid),technicalValidationStatus:mediaValidation,contentModerationStatus:mediaModeration,published:boolean};
+const tutorVideo=object({...videoFields,fileName:string,title:nullable(string),canPublish:boolean,canRemove:boolean});
+const reviewTaskFields={taskId:uuid,leaseToken:uuid,expiresAt:date,contentModerationStatus:{...string,enum:['pending_review']},evidenceViewed:boolean};
+const mediaChecks={sha256:{...string,pattern:'^[a-f0-9]{64}$'},formatValid:boolean,sizeValid:boolean};
 const schemas={
   TutorCredential:object({id:uuid,documentType:{type:'string',enum:['certificate'],description:'Chứng chỉ tutor; legacy upload categories are normalized'},fileName:string,
     issuer:nullable(string),status:{type:'string',enum:['pending_upload','pending_review','verified','rejected','removed','deletion_requested','purging']},
     reviewStatus:nullable({type:'string',enum:['pending','verified','rejected']}),sizeBytes:nullable(integer),mimeType:nullable(string),createdAt:date,canRemove:boolean,
+    technicalValidationStatus:mediaValidation,contentModerationStatus:mediaModeration,authenticityStatus:credentialAuthenticity,published:boolean,canPublish:boolean,
     retryAfter:{type:'integer',minimum:0},retryRequired:boolean},['id','documentType','fileName','issuer','status','reviewStatus','sizeBytes','mimeType','createdAt','canRemove']),
   TutorCredentialIntent:object({id:uuid,status:{type:'string',enum:['pending_upload']},upload:object({url:string,token:string,expiresAt:date})}),
   TutorCredentialAccess:object({id:uuid,url:string,expiresIn:{type:'integer',enum:[60]}}),
   TutorCredentialDeletion:object({id:uuid,status:{type:'string',enum:['deletion_requested','purging','deleted']},canRemove:{type:'boolean',enum:[false]},retryAfter:{type:'integer',minimum:0},retryRequired:boolean},['id','status','canRemove']),
   TutorCredentials:object({data:array({$ref:'#/components/schemas/TutorCredential'}),meta:object({page:integer,limit:integer,hasMore:boolean})}),
+  PublishedTutorCredentials:page(object({id:uuid,documentType:{...string,enum:['certificate']},mimeType:credentialMime,sizeBytes:integer,
+    issuer:nullable(string),contentModerationStatus:{...string,enum:['approved']},authenticityStatus:credentialAuthenticity})),
+  CredentialReviewTask:object({...reviewTaskFields,kind:{...string,enum:['credential']},checks:object(mediaChecks,[]),
+    document:object({id:uuid,mimeType:nullable(credentialMime),sizeBytes:nullable(integer),documentType:{...string,enum:['certificate']}})}),
+  CredentialReviewDecision:object({taskId:uuid,status:mediaDecision,cleanupPending:boolean},['taskId','status']),
+  TutorVideo:tutorVideo,
+  TutorVideos:page({$ref:'#/components/schemas/TutorVideo'}),
+  TutorVideoIntent:object({id:uuid,status:{...string,enum:['pending_upload']},upload:object({url:string,token:string,expiresAt:date})}),
+  TutorVideoRemoval:object({...tutorVideo.properties,status:{...string,enum:['deletion_requested','deleted']},cleanupPending:boolean},tutorVideo.required),
+  PublishedTutorVideos:page(object({...videoFields,title:nullable(string),mimeType:deliveryVideoMime,status:{...string,enum:['approved']},
+    technicalValidationStatus:{...string,enum:['passed']},contentModerationStatus:{...string,enum:['approved']},published:{type:'boolean',enum:[true]}})),
+  TutorVideoReviewTask:object({...reviewTaskFields,kind:{...string,enum:['video']},checks:object({...mediaChecks,durationValid:boolean},[]),
+    video:object({...videoFields,mimeType:deliveryVideoMime,canPublish:boolean,canRemove:boolean})}),
+  TutorVideoReviewDecision:object({taskId:uuid,assetId:uuid,videoId:uuid,status:mediaDecision,cleanupPending:boolean},['taskId','assetId','videoId','status']),
   Avatar:object({id:uuid,status:{type:'string',enum:['active']},mimeType:{type:'string',enum:['image/png','image/jpeg']},sizeBytes:{type:'integer',minimum:1,maximum:10485760},createdAt:date}),
   AvatarAccess:object({userId:uuid,avatar:nullable(object({id:uuid,status:{type:'string',enum:['active']},mimeType:{type:'string',enum:['image/png','image/jpeg']},sizeBytes:integer,createdAt:date,url:string,expiresIn:{type:'integer',enum:[60]}}))}),
   AvatarIntent:object({id:uuid,status:{type:'string',enum:['pending_upload']},upload:object({url:string,token:string,expiresAt:date})}),
@@ -311,6 +339,8 @@ Object.assign(schemas,{
      rewardCapVnd:decimal,donationReferenceBps:integer,timezone:string,reviewSchedule:array(string),distribution:rewardDistribution})}),
  TutorRewardsQueue:array(object({cycleId:uuid,tutorAccountId:uuid,status:rewardStatus,statusReason:nullable(string),qualifiedAt:date,nextReviewAt:date})),
  TutorRewardsDecision:object({decisionId:uuid,state:rewardDecisionState,decidedAt:date}),
+ CharityFundBalance:object({currency:{type:'string',enum:['VND']},
+   balanceExact:{...string,pattern:'^-?[0-9]+\\.[0-9]{2}$',example:'1250000.50'}}),
  EligibleAppealIssues:page(row('issues','id,code,category,created_at')),
  Appeals:page(appeal),Appeal:appeal,
  CreatedAppeal:object({id:uuid,issueId:uuid,accountId:uuid,reason:string,content:string,status:string,createdAt:date,evidence:array(createdAppealEvidence)}),
@@ -565,11 +595,19 @@ const multipartOperations=new Set(['LessonMaterialsController_upload','LessonMat
 const groups={
   TutorCredentials:['TutorDocumentsController_list'],
   TutorCredentialIntent:['TutorDocumentsController_createUploadIntent'],
-  TutorCredential:['TutorDocumentsController_confirm'],
+  TutorCredential:['TutorDocumentsController_confirm','CredentialPublicationController_publish'],
   TutorCredentialDeletion:['TutorDocumentsController_remove'],
   TutorCredentialAccess:['TutorDocumentsController_access'],
   AvatarAccess:['AvatarsController_own','AvatarsController_read'],
   AvatarIntent:['AvatarsController_intent'],Avatar:['AvatarsController_confirm'],AvatarDeletion:['AvatarsController_remove'],
+  CredentialReviewTask:['CredentialReviewController_claim','CredentialReviewController_current'],
+  CredentialReviewDecision:['CredentialReviewController_decide'],
+  PublishedTutorCredentials:['PublishedCredentialsController_list'],
+  TutorVideos:['TutorVideosController_list'],TutorVideoIntent:['TutorVideosController_createUploadIntent'],
+  TutorVideo:['TutorVideosController_confirm','TutorVideosController_publish'],TutorVideoRemoval:['TutorVideosController_remove'],
+  PublishedTutorVideos:['TutorPublishedVideosController_list'],
+  TutorVideoReviewTask:['TutorVideoReviewsController_claim','TutorVideoReviewsController_current'],
+  TutorVideoReviewDecision:['TutorVideoReviewsController_decide'],
   LessonWorkflow:['LessonsController_complete','CompletionController_intent','CompletionController_submit','CompletionController_review','CompletionController_dispute','CompletionController_response','FinanceDisputesController_resolve'],
   LessonAttendance:['CompletionController_attendance'],
   AttendanceCapture:['CompletionController_attendanceIntent','CompletionController_gps','CompletionController_capture'],LessonEvidenceUpload:['CompletionController_upload'],
@@ -582,6 +620,7 @@ const groups={
   TutorClassEvaluation:['TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate'],
   TutorRewardsStatus:['TutorRewardsController_status','AdminTutorRewardsController_status'],TutorRewardsCycle:['TutorRewardsController_cycle'],
   TutorRewardsQueue:['AdminTutorRewardsController_queue'],TutorRewardsDecision:['AdminTutorRewardsController_decide'],
+  CharityFundBalance:['CharityFundController_balance'],
   EligibleAppealIssues:['AppealsController_eligibleIssues'],Appeals:['AppealsController_list'],Appeal:['AppealsController_detail'],
   CreatedAppeal:['AppealsController_create'],CreatedAppealResponse:['AppealsController_respond'],
   AcceptedAppealDecision:['AppealsController_acceptDecision'],
@@ -658,6 +697,47 @@ const groups={
   Health:['HealthController_check'],DatabaseHealth:['HealthController_checkDatabase'],Disciplines:['CatalogController_getDisciplines'],EducationLevels:['CatalogController_getEducationLevels'],SkillLevels:['CatalogController_getSkillLevels'],
 };
 const responseNames=new Map(Object.entries(groups).flatMap(([schema,operations])=>operations.map(operation=>[operation,schema])));
+const avatarContentOperations=new Set(['AvatarsController_ownContent','AvatarsController_content']);
+const credentialContentOperations=new Set(['TutorDocumentsController_content','CredentialReviewController_evidence','PublishedCredentialsController_content']);
+const videoContentOperations=new Set(['TutorVideosController_access','TutorPublishedVideosController_access','TutorVideoReviewsController_access']);
+const reviewAssignmentOperations=new Set(['CredentialReviewController_claim','CredentialReviewController_current',
+  'TutorVideoReviewsController_claim','TutorVideoReviewsController_current']);
+const privateMediaSchemas=new Set(['TutorCredential','PublishedTutorCredentials','CredentialReviewTask','CredentialReviewDecision',
+  'TutorVideo','TutorVideos','TutorVideoIntent','TutorVideoRemoval','PublishedTutorVideos','TutorVideoReviewTask','TutorVideoReviewDecision']);
+const noStoreHeader={schema:{...string,enum:['private, no-store']}};
+const apiErrorContent={'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}};
+
+function mediaBytes(mimeTypes,description,headers) {
+  return {description,headers,content:Object.fromEntries(mimeTypes.map(mime=>[mime,{schema:binaryFile}]))};
+}
+
+function addMediaContentContract(operation, operationId) {
+  const inlineHeaders={'Cache-Control':noStoreHeader,'Content-Disposition':{schema:{...string,enum:['inline']}},
+    'X-Content-Type-Options':{schema:{...string,enum:['nosniff']}},'Content-Length':{schema:{...integer,minimum:1}}};
+  if(avatarContentOperations.has(operationId)){
+    operation.responses['200']=mediaBytes(['image/png','image/jpeg'],'Verified avatar bytes for an authenticated caller',inlineHeaders);
+    return;
+  }
+  if(operationId==='CredentialReviewController_evidence'||operationId==='TutorVideoReviewsController_access'){
+    operation.parameters=(operation.parameters??[]).filter(p=>p.in!=='query'||p.name!=='leaseToken');
+    operation.parameters.push({name:'leaseToken',in:'query',required:true,schema:uuid,description:'Active lease belonging to the assigned Admin'});
+  }
+  if(credentialContentOperations.has(operationId)){
+    operation.responses['200']=mediaBytes(credentialMime.enum,'Verified certificate bytes under owner, publication or active review authorization',
+      {...inlineHeaders,'Content-Security-Policy':{schema:{...string,enum:["default-src 'none'; sandbox"]}}});
+    return;
+  }
+  operation.parameters=(operation.parameters??[]).filter(p=>p.in!=='header'||p.name.toLowerCase()!=='range');
+  operation.parameters.push({name:'Range',in:'header',required:false,schema:{...string,example:'bytes=0-1023'},
+    description:'Single byte range. Closed, open-ended and suffix ranges are supported.'});
+  const headers={...inlineHeaders,'Accept-Ranges':{schema:{...string,enum:['bytes']}},ETag:{schema:string}};
+  operation.responses['200']=mediaBytes(deliveryVideoMime.enum,'Complete authorized video',headers);
+  operation.responses['206']=mediaBytes(deliveryVideoMime.enum,'Partial authorized video',
+    {...headers,'Content-Range':{schema:{...string,example:'bytes 0-1023/4096'}}});
+  operation.responses['416']={description:'VIDEO_RANGE_INVALID',
+    headers:{'Content-Range':{schema:{...string,example:'bytes */4096'}}},content:apiErrorContent};
+}
+
 for(const item of [review,schemas.CreatedReview,schemas.AdminReviews.properties.data.items])item.properties.rating={...rating,type:'integer'};
 export function addResponseContracts(document) {
   Object.assign(document.components.schemas,schemas);
@@ -735,6 +815,15 @@ export function addResponseContracts(document) {
         content:{'image/png':{schema:{type:'string',format:'binary'}},'image/jpeg':{schema:{type:'string',format:'binary'}}}};
       continue;
     }
+    if(avatarContentOperations.has(operationId)||credentialContentOperations.has(operationId)||videoContentOperations.has(operationId)){
+      addMediaContentContract(operation,operationId);
+      continue;
+    }
+    if(operationId==='TutorVideosController_confirm'){
+      operation.responses['422']={description:'VIDEO_CONTENT_INVALID: the uploaded video did not pass content validation',content:apiErrorContent};
+      operation.responses['503']={description:'Video processing is pending or unavailable. Retry a pending confirmation with the same operationId.',
+        headers:{'Retry-After':{schema:{...integer,minimum:1},description:'Present when processing is pending'}},content:apiErrorContent};
+    }
     if(['LessonMaterialsController_download','LessonMaterialsController_downloadHomework'].includes(operationId)){
       operation.responses['200']={description:'Private file attachment for an authorized class participant',
         content:{'application/octet-stream':{schema:binaryFile}}};
@@ -753,7 +842,10 @@ export function addResponseContracts(document) {
         missingContracts.add(operation.operationId);
         continue;
       }
-      response.description='Successful source-contract response';
+      response.description=reviewAssignmentOperations.has(operationId)
+        ? 'Assigned review task. If no task is available for this Admin, the response body is empty.'
+        : 'Successful source-contract response';
+      if(privateMediaSchemas.has(schema))response.headers={...response.headers,'Cache-Control':noStoreHeader};
       const base={$ref:`#/components/schemas/${schema}`};
       const realTopup=operationId==='PaymentsController_list'?'PaymentTopups':
         /^PaymentsController_(create|detail|process)$/.test(operationId)?'PaymentTopup':undefined;

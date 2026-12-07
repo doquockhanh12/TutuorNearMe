@@ -9,7 +9,9 @@ const project = 'x'.repeat(20);
 const checksumKey = 'fixture-checksum-key';
 const linkId = 'a'.repeat(32);
 const orderCode = 1_000_000_000_000;
-const configuration = (projectRef = project) => new ConfigService({
+const learnerReturnUrl = 'https://test.invalid/learner/wallet';
+const tutorReturnUrl = 'https://test.invalid/tutor/wallet';
+const configuration = (projectRef = project, tutorUrl = '') => new ConfigService({
   PAYOS_DEPOSITS_ENABLED: 'true',
   PAYOS_PROJECT_REF: projectRef,
   NODE_ENV: 'production',
@@ -18,7 +20,8 @@ const configuration = (projectRef = project) => new ConfigService({
   PAYOS_CLIENT_ID: 'fixture-client-ident',
   PAYOS_API_KEY: 'fixture-api-key-unused',
   PAYOS_CHECKSUM_KEY: checksumKey,
-  PAYOS_RETURN_URL: 'https://test.invalid/payments/return',
+  PAYOS_RETURN_URL: learnerReturnUrl,
+  PAYOS_TUTOR_RETURN_URL: tutorUrl,
 });
 const sdk = new PayOS({ clientId: 'unused', apiKey: 'unused', checksumKey, logLevel: 'off' });
 
@@ -53,13 +56,17 @@ describe('payOS boundary with isolated provider responses', () => {
     const net = vi.fn(async () => Response.json({ code: '00', data, signature }));
     vi.stubGlobal('fetch', net);
     const provider = new PayosProvider(configuration());
-    await expect(provider.checkout(orderCode, 10000, Math.floor(Date.now() / 1000) + 900))
+    await expect(provider.checkout(orderCode, 10000, Math.floor(Date.now() / 1000) + 900, 'learner'))
       .resolves.toEqual({ linkId, url: `https://pay.payos.vn/web/${linkId}`, status: 'PENDING' });
     expect(net).toHaveBeenCalledOnce();
     expect(net.mock.calls).toHaveLength(1);
   });
 
-  it('sends the fixed deadline and never replaces an expired order or cancelled link', async () => {
+  it.each([
+    { role: 'learner', tutorUrl: tutorReturnUrl, expectedUrl: learnerReturnUrl },
+    { role: 'tutor', tutorUrl: tutorReturnUrl, expectedUrl: tutorReturnUrl },
+    { role: 'tutor', tutorUrl: '', expectedUrl: learnerReturnUrl },
+  ] as const)('uses $expectedUrl for $role and preserves the fixed deadline and link identity', async ({ role, tutorUrl, expectedUrl }) => {
     const expiry = Math.floor(Date.now() / 1000) + 900;
     const checkoutUrl = `https://pay.payos.vn/web/${linkId}`;
     const data = { paymentLinkId: linkId, orderCode, amount: 10000, status: 'PENDING', currency: 'VND', checkoutUrl };
@@ -73,13 +80,21 @@ describe('payOS boundary with isolated provider responses', () => {
       .mockImplementationOnce(async () => notFound())
       .mockImplementationOnce(async () => Response.json({ code: '00', data: cancelled, signature: cancelledSignature }));
     vi.stubGlobal('fetch', net);
-    const provider = new PayosProvider(configuration());
-    await expect(provider.checkout(orderCode, 10000, expiry)).resolves.toMatchObject({ status: 'PENDING' });
+    const provider = new PayosProvider(configuration(project, tutorUrl));
+    await expect(provider.checkout(orderCode, 10000, expiry, role)).resolves.toMatchObject({ status: 'PENDING' });
     expect(net.mock.calls[1][1]?.method).toBe('POST');
-    expect(JSON.parse(String(net.mock.calls[1][1]?.body))).toMatchObject({ orderCode, expiredAt: expiry });
-    await expect(provider.checkout(orderCode, 10000, expiry - 901)).resolves.toBeUndefined();
-    await expect(provider.checkout(orderCode, 10000, expiry)).resolves.toMatchObject({ status: 'CANCELLED' });
+    expect(JSON.parse(String(net.mock.calls[1][1]?.body))).toMatchObject({
+      orderCode, expiredAt: expiry, returnUrl: expectedUrl, cancelUrl: expectedUrl,
+    });
+    await expect(provider.checkout(orderCode, 10000, expiry - 901, role)).resolves.toBeUndefined();
+    await expect(provider.checkout(orderCode, 10000, expiry, role)).resolves.toMatchObject({ status: 'CANCELLED' });
     expect(net.mock.calls.map(call => call[1]?.method)).toEqual(['GET', 'POST', 'GET', 'GET']);
+  });
+
+  it('validates the Tutor return URL when preparing a Tutor checkout', () => {
+    const provider = new PayosProvider(configuration(project, 'http://test.invalid/tutor/wallet'));
+    expect(() => provider.assertReady('tutor')).toThrow('Payment return URL must use HTTPS');
+    expect(() => provider.assertReady('learner')).not.toThrow();
   });
 
   it('authenticates callbacks and rejects altered evidence', async () => {

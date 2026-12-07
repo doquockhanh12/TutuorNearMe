@@ -26,7 +26,7 @@ const architectureRoutes=new Set([
   '/api/admin/post-settlement-support/{id}/legal-instructions',
   '/api/admin/post-settlement-support/{id}/legal-instructions/{instructionId}/review',
   '/api/tutor/classes/{requestId}/evaluation','/api/admin/tutor-evaluations/classes/{requestId}/evaluate',
-  '/api/tutor/rewards','/api/tutor/rewards/cycles/{cycleId}','/api/admin/tutor-rewards',
+  '/api/tutor/rewards','/api/tutor/rewards/cycles/{cycleId}','/api/admin/tutor-rewards','/api/charity-fund/balance',
   '/api/admin/tutor-rewards/tutors/{tutorId}','/api/admin/tutor-rewards/tutors/{tutorId}/courses/{courseId}/decisions',
   '/api/super-admin/settings','/api/super-admin/audit','/api/admin/finance','/api/admin/finance/class-reconciliation',
 ]);
@@ -54,6 +54,7 @@ const classLifecycleOperations=new Set([
   'TutorClassEvaluationController_read','AdminClassEvaluationController_evaluate',
   'TutorRewardsController_status','TutorRewardsController_cycle','AdminTutorRewardsController_status',
   'AdminTutorRewardsController_queue','AdminTutorRewardsController_decide',
+  'CharityFundController_balance',
   'SuperAdminController_settings','SuperAdminController_updateSettings','SuperAdminController_audit','AdminFinanceController_summary',
   'AppealsController_create','AppealsController_eligibleIssues','AppealsController_acceptDecision','CompletionController_attendanceIntent',
   'PostSettlementSupportController_create','PostSettlementSupportController_list','PostSettlementSupportController_detail',
@@ -115,6 +116,11 @@ try {
     const controller=controllers.get(controllerName),handler=controller?.prototype[handlerName.replace(/\[\d+\]$/,'')];
     const roles=handler&&(Reflect.getMetadata(ROLES_KEY,handler)??Reflect.getMetadata(ROLES_KEY,controller));
     if(roles)operation['x-roles']=roles;
+    for(const [,name] of path.matchAll(/\{([^}]+)\}/g)) {
+      operation.parameters??=[];
+      if(!operation.parameters.some(parameter=>parameter.in==='path'&&parameter.name===name))
+        operation.parameters.push({name,in:'path',required:true,schema:{type:'string'}});
+    }
     const unsafe=method!=='get';
     operation.security=publicPaths.has(path)?[]:[{bearer:[]},{cookieAuth:[],...(unsafe?{csrfToken:[]}: {})}];
     if(path==='/api/auth/refresh')operation.security=[{refreshCookie:[],csrfToken:[]}];
@@ -135,8 +141,8 @@ try {
       path.includes('offerings')?'Owner draft setup before KYC; publication and commerce require verified identity and approved Tutor. Canonical fixed tuition is immutable. Offering education/format filters match one offering.':'',
       path.includes('/invitations')?'Atomic fixed invitation: server custom_offer message and existing commercial-offer transaction; no caller fee or free-form schedule negotiation.':'',
       path.endsWith('/notes')?'Tutor-private plain text only; no Learner/Admin disclosure. Expected revision and operation ID protect writes; receipt excludes note content.':'',
-      path.endsWith('/complete')?'Compatibility alias for evidence-backed completion submission. Report and 1–5 uploaded evidence IDs are mandatory; never self-confirms or releases funds.':'',
-      path.includes('review')?'Completed owned lesson only for creation; pending moderation. Listing exposes approved reviews only.':'',
+      path==='/api/lessons/{lessonId}/complete'?'Compatibility alias for evidence-backed completion submission. Report and 1–5 uploaded evidence IDs are mandatory; never self-confirms or releases funds.':'',
+      /^ReviewsController_/.test(operation.operationId)?'Completed owned lesson only for creation; pending moderation. Listing exposes approved reviews only.':'',
       path.includes('applications')&&method==='post'&&!/accept|reject|withdraw/.test(path)?'Creation requires UUIDv4 operationId; actor/key/path/payload replay atomically.':''
     ].filter(Boolean).join('\n\n');
     if(operation.operationId==='CompletionController_attendanceIntent'){
@@ -153,7 +159,7 @@ try {
     if(path==='/api/requests/{requestId}/fund')operation.description+='\nLearner-owned pending direct request only. Explicit action with UUIDv4 operationId reserves 100% of every session in one transaction. Amount comes from canonical tuition and all request slots. No partial hold; expiry is the first session start. Retry the same operation ID after an uncertain result.';
     if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.description+='\nHERE road estimates travel from Tutor base to the session-owned Learner default address (Offering search) or the Class Post address (Tutor marketplace only). maxDistanceKm=0.1..200 and sort=distance_asc filter/sort before pagination. Online listings are exempt from radius. Missing coordinates remain null; provider failures never become zero distances. At most200 candidates after SQL prefilter; broader requests return422 DISTANCE_SEARCH_TOO_BROAD. No residential address or private coordinates in search responses. No provider request before user search submission.';
     if(operation.operationId==='ClassesController_acceptApplication'||operation.operationId==='ClassesController_acceptOffer')operation.description+='\nRequires operationId UUIDv4 and paymentConsent=true. Reserves the full four-week tuition and returns a scheduling receipt. The worker confirms all lessons and binds escrow atomically after batch optimization and locked revalidation. Queued is not accepted.';
-    if(!path.includes('/post-settlement-support')&&(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes')))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
+    if(!path.includes('/post-settlement-support')&&operation.operationId!=='CredentialReviewController_evidence'&&(path.includes('/completion')||path.includes('/evidence')||path.includes('/finance/disputes')))operation.description+='\nPrivate evidence, immutable assessment, DB-clock eligibility and participant/Admin authorization. No automatic approval on silence. Ratings are quality feedback, not forfeiture rules. Signed image access expires in 60 seconds.';
     operation.responses??={};
     if(operation.operationId==='TutorsController_patchOwnSubject') {
       delete operation.responses['200'];
@@ -166,7 +172,12 @@ try {
     }
     if(path==='/api/requests' || path.includes('/applications') || path.includes('/offerings') || path==='/api/classes')operation.description+='\nWeekly proposals are independent of official lessons. The server expands exactly four consecutive weekly occurrences. Acceptance requires all tuition funded and a durable per-Tutor 1000 ms batch; every Tutor/Learner commitment is revalidated before atomic confirmation. Missing trusted routing fails closed.';
     if(path.includes('/attendance'))operation.description+='\nIn-person Tutor attendance only: private validated PNG, location/accuracy, server timestamp and full held escrow. Capture may remain review_required; it is not automatic verification or settlement. Summaries omit private coordinates.';
-    for(const status of [400,401,403,404,409,410,413,429,500,502,503])operation.responses[status]={description:`Safe API error ${status}`,
+    const fundBalance=operation.operationId==='CharityFundController_balance';
+    if(fundBalance){
+      operation.description='Reads the current posted VND balance of the segregated Staging charity ledger account. Requires an authenticated App Session with business access. An unavailable source returns 503.';
+      operation.responses['200'].headers={'Cache-Control':{schema:{type:'string',enum:['private, no-store']}}};
+    }
+    for(const status of fundBalance?[400,401,403,429,500,503]:[400,401,403,404,409,410,413,429,500,502,503])operation.responses[status]={description:`Safe API error ${status}`,
       content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if((path==='/api/tutors'||path==='/api/classes')&&method==='get')operation.responses[422]={description:'Distance candidate set exceeds the safe search bound; refine filters',content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}};
     if(path==='/api/classes'&&method==='post')operation.requestBody={required:true,content:{'application/json':{
@@ -185,7 +196,7 @@ try {
   if(checkClassLifecycle){
     if(operations!==classLifecycleOperations.size)throw new Error('Class lifecycle contract selection is incomplete');
     if(updateArchitecture){
-      const output=new URL('../../../docs/api/openapi.json',import.meta.url);
+    const output=outputArgument?pathToFileURL(outputArgument):new URL('../../../docs/api/openapi.json',import.meta.url);
       const existing=JSON.parse(readFileSync(output,'utf8'));
       delete existing.paths['/api/admin/audit'];
       const copyRefs=value=>{
@@ -226,7 +237,7 @@ try {
     const operation=item[method];if(!operation)continue;
     rows.push(`| \`${method.toUpperCase()} ${path}\` | \`${operation.operationId}\` | ${(operation['x-roles']||[]).join(', ')||'See controller/guards'} | Source contract only; runtime evidence recorded separately |`);
   }
-  if(!attendanceOnly&&!authOnly)writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
+  if(!attendanceOnly&&!authOnly&&!outputArgument)writeFileSync(new URL('../../../docs/api/PRODUCTION_ENDPOINT_INVENTORY.md',import.meta.url),
     `# Current source endpoint inventory\n\nGenerated from NestJS/OpenAPI metadata: ${operations} operations. Generation does not connect to the database or start the API. Source presence does not imply a deployed production flow. Business authority: [canonical API specification](https://docs.google.com/document/d/1h9N2kzxgzcoaf5Svmetw2VimmRqVKmqkC1hMeK1zu74/edit). Current implementation evidence and pending integration gates: [spec conformance audit](SPEC_CONFORMANCE_AUDIT.md).\n\n| Method and route | NestJS operation ID | Role | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`);
   console.log(`OpenAPI exported: ${operations} operations, ${Object.keys(document.components.schemas).length} schemas; ${fileURLToPath(output)}`);
   }

@@ -8,7 +8,6 @@ import {
   financialError,
   financialMoney,
   isValidPayosCheckoutUrl,
-  paymentMutation,
   processSandboxPayment,
   reconcilePayosTopup,
   requestSandboxRefund,
@@ -368,13 +367,14 @@ function SandboxWalletView({ action, onClose, transactionId, onCloseTransaction 
     const key = JSON.stringify([endpoint, payload]);
     if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
     try {
+      const processMatch = /^payments\/([^/]+)\/process$/.exec(endpoint);
       let result = await (endpoint === 'payments/intents'
         ? createPaymentIntent({ ...payload, operationId: operation.current.id })
         : endpoint === 'payout-requests'
           ? createPayoutRequest({ ...payload, operationId: operation.current.id })
           : endpoint.endsWith('/refund-request')
             ? requestSandboxRefund(refund.id, { ...payload, operationId: operation.current.id })
-            : paymentMutation(endpoint, { ...payload, operationId: operation.current.id }));
+            : processSandboxPayment(processMatch?.[1] || '', operation.current.id));
       if (!result.ok) {
         setError(financialError(result));
         return;

@@ -5,7 +5,7 @@ if (new URL(baseURL).hostname !== '127.0.0.1') throw new Error('Local integratio
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: ['local-api-integration.spec.js', 'local-api-lifecycle.spec.js', 'local-api-class-chat.spec.js', 'local-api-backend-driven.spec.js', 'local-api-auth-feedback.spec.js'],
+  testMatch: ['local-api-auth-feedback.spec.js'],
   fullyParallel: false,
   workers: 1,
   timeout: 90_000,

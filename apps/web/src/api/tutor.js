@@ -39,10 +39,6 @@ export function offeringView(row) {
     published: row.status === 'active' };
 }
 
-export async function tutorMutation(path, body = {}, method = 'POST') {
-  return apiClient(`/api/${path}`, { method, body });
-}
-
 export function retryOperation() {
   const ids = new Map();
   return async (kind, payload, execute) => {

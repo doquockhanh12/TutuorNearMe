@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "checkpoints": {
+    "profile": {
+      "version": "v2.197.0",
+      "migrationCount": 210,
+      "runtimeRole": "tnm_backend"
+    },
+    "goTrueOtp": {
+      "otpStatus": "verified",
+      "authSessions": 1
+    },
+    "signup": {
+      "status": 201
+    },
+    "verify": {
+      "status": 200
+    },
+    "browserNetwork": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/signup",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/flows/:id",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/signup/verify",
+        "status": 200
+      }
+    ]
+  }
+}

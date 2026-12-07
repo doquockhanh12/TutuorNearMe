@@ -1,0 +1,27 @@
+{
+  "runId": "s1-live-e01-20261207T002518Z",
+  "build": "rebuildallsrouce@9447aa9d68f2b3dd675ab1afe2f8237a3461ab47+srcsha256=3e3270bde62b9438d0c52ccf869524f6f865679c87408a9ce315748f83560fae",
+  "websiteAssetManifestSha256": "70caef1756134b0f1abded855bf6ad2034607603d39d3e295983c6c4761ea2cc",
+  "profile": {
+    "dataMode": "API",
+    "auth": "GoTrue v2.197.0 Windows listener adaptation",
+    "postgres": "17.12",
+    "providers": "OTP and identity evidence fixtures"
+  },
+  "status": "FAIL",
+  "tests": {
+    "TE-E01-01/learner": "FAIL",
+    "TE-E01-01/tutor": "FAIL"
+  },
+  "evidence": "live-e01-activation-playwright.txt",
+  "failure": "Two eligible onboarding accounts lack an activation action after reload.",
+  "sourceAndRunnerSha256": {
+    "apps/web/tests/e2e/live-v4-e01.spec.js": "f1396856857e61d7eef7e2395b896d1c22ea2874a76aebdcb7eed5940d70d389",
+    "apps/web/tests/v4/s1-live/harness.mjs": "05e22531ad50c1c4a67d298be77b94a6359515a0fbaeed2e99d03a18bc61dda5",
+    "apps/web/tests/v4/s1-live/gotrue-profile.mjs": "02f708617921bec5611eff8fb1b0b37d00bb4125ee5a5e5f836de2ba756381ca",
+    "apps/web/tests/v4/s1-live/playwright.config.mjs": "345f5df4d04dca482adffaa879523a82f02380601e38ee322738eb71e08e578e",
+    "apps/api/dist/app.module.js": "bfed1f3eed6af927dd6d82b748f76ae62bf9e705c8964b3b483662f6dda755c0",
+    "tmp/s1-auth-portable/auth-v2.197.0.exe": "8c6a56c4b714e6b50b2d66c320c8c0093398debcf1716dfdc1bb1ba5a7dbb57a"
+  },
+  "sddLockSha256": "ebefe1a66f8d3fd6f3a10c8ac94f35dc57b5ec40bb04e6cb978314d39d003fec"
+}

@@ -10,6 +10,7 @@ import { ClassesService } from './classes.service.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
 import { LearnerFundingConsentDto } from './class-management.dto.js';
 import { AcceptRenewalProposalDto, CreateRenewalProposalDto } from './renewal-proposal.dto.js';
+import { ChatV2Guard } from '../messaging/chat-v2.guard.js';
 
 export class FundPendingRequestDto {
   @IsUUID('4') operationId!: string;
@@ -99,13 +100,13 @@ export class ClassesController {
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('commercial-offers') @Roles('tutor')
-  @UseGuards(IdentityVerificationGuard)
+  @UseGuards(ChatV2Guard, IdentityVerificationGuard)
   createOffer(@CurrentUser() user: AuthPrincipal, @Body() body: CreateClassOfferDto) {
     return this.classes.createOffer(user.userId, body);
   }
 
   @Header('Cache-Control', 'private, no-store') @Post('commercial-offers/:offerId/accept') @Roles('learner') @HttpCode(200)
-  @UseGuards(IdentityVerificationGuard)
+  @UseGuards(ChatV2Guard, IdentityVerificationGuard)
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   acceptOffer(@CurrentUser() user: AuthPrincipal, @Param('offerId', new ParseUUIDPipe({ version: 'all' })) id: string,
     @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })) body: LearnerFundingConsentDto) {

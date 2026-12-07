@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "D:\\TutuorNearMe\\apps\\api\\dist\\s0-readiness-20261206231627575\\nest.tsbuildinfo",
+    "outDir": "D:\\TutuorNearMe\\apps\\api\\dist\\s0-readiness-20261206231627575"
+  },
+  "extends": "./tsconfig.build.json"
+}

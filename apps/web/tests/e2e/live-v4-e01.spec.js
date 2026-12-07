@@ -1,0 +1,133 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+
+import { startPortableAuthProfile } from '../v4/s1-live/gotrue-profile.mjs';
+import { startLiveBackend } from '../v4/s1-live/harness.mjs';
+
+const hash = value => createHash('sha256').update(value).digest('hex');
+const endpoint = '/api/auth/onboarding/activate';
+
+async function verifySignup(page, role, phone, otp, password) {
+  await page.goto('/register');
+  await page.getByLabel('Bạn là').selectOption(role);
+  await page.getByLabel('Phương thức đăng ký').selectOption('phone_password');
+  await page.getByLabel('Số điện thoại chính', { exact: true }).fill(phone);
+  await page.getByLabel('Mật khẩu của vai trò này', { exact: true }).fill(password);
+  await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(password);
+  const [signup] = await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/signup' && response.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Tiếp tục xác minh' }).click(),
+  ]);
+  expect(signup.status()).toBe(201);
+  await page.waitForURL(url => url.pathname === '/auth/onboarding');
+  await page.getByRole('textbox', { name: 'Mã xác minh số điện thoại' }).fill(otp);
+  const [verified] = await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/signup/verify' && response.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Xác nhận và tiếp tục' }).click(),
+  ]);
+  expect(verified.status()).toBe(200);
+  expect((await verified.json()).nextStep).toBe('ready_to_complete');
+}
+
+async function provision(page, role, origin) {
+  const flowId = new URL(page.url()).searchParams.get('flow');
+  const csrf = await page.request.get('/api/auth/csrf');
+  expect(csrf.status()).toBe(200);
+  const response = await page.request.post('/api/auth/signup/complete', {
+    headers: { Origin: origin, 'X-CSRF-Token': (await csrf.json()).csrfToken },
+    data: { flowId, role },
+  });
+  expect(response.status()).toBe(200);
+  const provisioned = await response.json();
+  expect(provisioned.accessScope).toBe('onboarding');
+  return provisioned.context;
+}
+
+async function qualifyForActivation(page, db, role, account, origin) {
+  const accountHeaders = { 'X-Account-Id': account.accountId, 'X-Account-Context': account.context };
+  const denied = await page.request.get('/api/auth/methods', { headers: accountHeaders });
+  expect(denied.status()).toBe(403);
+  expect((await denied.json()).code).toBe('AUTH_ONBOARDING_SCOPE');
+
+  await db.query(`INSERT INTO public.user_identity_documents
+      (user_id,document_type,storage_key,document_number_ciphertext,document_number_hash,encryption_key_version,
+       extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
+    VALUES ($1,'identity_card','synthetic/s1-live',$2,$3,1,'S1 Fixture Adult','1990-01-01','image/png',1,$4,'verified','provider',now())`,
+  [account.accountId, Buffer.from('synthetic-fixture'), randomBytes(32), hash('s1-live')]);
+  if (role === 'learner') {
+    await db.query(`INSERT INTO tnm_private.learner_student_profiles
+      (account_id,full_name,age_category,school_attendance,authorized_to_enroll,voluntary_participation)
+      VALUES($1,'S1 Fixture Adult','adult','not_enrolled',true,true)`, [account.accountId]);
+  } else {
+    await db.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
+      SELECT id,'other','Synthetic occupation','Synthetic workplace' FROM public.tutor_profiles WHERE user_id=$1`, [account.accountId]);
+  }
+
+  const csrf = await page.request.get('/api/auth/csrf/session', { headers: accountHeaders });
+  expect(csrf.status()).toBe(200);
+  const token = (await csrf.json()).csrfToken;
+  for (const kind of ['terms_and_policy', 'role_commitment']) {
+    const content = 'Synthetic V4.2 document ' + kind;
+    const contentHash = hash(content);
+    await db.query(`INSERT INTO tnm_private.role_policy_documents
+      (role,kind,version,effective_at,content,content_hash,official_source_refs)
+      VALUES ($1,$2,'s1-live-fixture',now(),$3,$4,ARRAY['test-fixture'])`, [role, kind, content, contentHash]);
+    const accepted = await page.request.post('/api/auth/role-policies/acceptances', {
+      headers: { ...accountHeaders, Origin: origin, 'X-CSRF-Token': token },
+      data: { kind, version: 's1-live-fixture', contentHash, operationId: randomUUID(), accepted: true },
+    });
+    expect(accepted.status()).toBe(200);
+  }
+  const identity = await page.request.get('/api/identity/verification/status', { headers: accountHeaders });
+  expect(identity.status()).toBe(200);
+  expect((await identity.json()).status).toBe('verified');
+}
+
+for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/dashboard']]) {
+  test(`TE-E01-01 ${role} with ready policy and identity fixtures activates and logs in again`, async ({ browser }, testInfo) => {
+    const live = await startLiveBackend(startPortableAuthProfile);
+    let context;
+    const requests = [];
+    try {
+      const { origin, profile } = live;
+      context = await browser.newContext({ baseURL: origin });
+      await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      page.on('response', response => {
+        const path = new URL(response.url()).pathname;
+        if (!path.startsWith('/api/')) return;
+        requests.push({ path: path.replace(/\/flows\/[a-f0-9-]{36}$/i, '/flows/:id'), method: response.request().method(), status: response.status() });
+      });
+      const password = 'TnmV4-' + randomBytes(12).toString('hex');
+      await verifySignup(page, role, profile.phone, profile.otp, password);
+      const account = await provision(page, role, origin);
+      await qualifyForActivation(page, profile.operator, role, account, origin);
+
+      const old = (await context.cookies()).find(cookie => cookie.name === 'tnm_access_dev');
+      expect(Boolean(old), 'Provisioning establishes a browser session').toBe(true);
+      await page.reload();
+      const activate = page.getByRole('button', { name: /hoàn tất kích hoạt/i });
+      await expect(activate, 'Eligible onboarding session can activate from the Website').toBeEnabled({ timeout: 5000 });
+      const [activation] = await Promise.all([
+        page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.request().method() === 'POST'),
+        activate.click(),
+      ]);
+      expect(activation.request().postDataJSON()).toEqual({});
+      expect(activation.status()).toBe(200);
+      expect(await activation.json()).toEqual({ status: 'active', reloginRequired: true });
+      await expect(page).toHaveURL(url => url.pathname === '/login');
+
+      const expired = await page.request.get('/api/auth/me', { headers: { Cookie: `${old.name}=${old.value}` } });
+      expect(expired.status()).toBe(401);
+      await page.getByLabel('Email hoặc số điện thoại chính *').fill(profile.phone);
+      await page.getByLabel('Mật khẩu *', { exact: true }).fill(password);
+      await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+      await expect(page).toHaveURL(url => url.pathname === home);
+      expect(requests.some(({ path }) => path === '/api/identity/verification/start')).toBe(false);
+    } finally {
+      await testInfo.attach('api-requests', { contentType: 'application/json', body: JSON.stringify(requests) });
+      await context?.close();
+      await live.stop();
+    }
+  });
+}

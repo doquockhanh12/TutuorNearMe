@@ -31,7 +31,7 @@ export function project(row: Record<string, any>, select: Record<string, any>): 
   }));
 }
 
-export async function createReadTestApp() {
+export async function createReadTestApp({ chatV2 = false } = {}) {
   const identity = { role: 'learner', status: 'active', identity_verification_status: 'verified' };
   const profile = { id: USER_ID, role: 'learner', full_name: 'Self', display_name: 'Self',
     email: 'self@test.invalid', phone_e164: null, user_addresses: [], learner_profiles: null,
@@ -50,6 +50,7 @@ export async function createReadTestApp() {
   };
   const values: Record<string, string> = {
     NODE_ENV: 'development', FRONTEND_URL: 'http://localhost:5173',
+    ...(chatV2 ? { CHAT_V2_ENABLED: 'true' } : {}),
     SUPABASE_URL: 'https://gxplhjprdiomwdrmjwge.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'test-only-publishable',
     VIDEO_PROCESSING_WORKER_ENABLED: 'false', ATTENDANCE_CLEANUP_ENABLED: 'false',
     CSRF_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url'),

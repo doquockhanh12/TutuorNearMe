@@ -1,0 +1,116 @@
+{
+  "runtimeBuild": "file:///D:/TutuorNearMe/apps/api/dist/s0-readiness-20261206231627575",
+  "buildEntrySha256": "46619412c91682e039a2792ced0cbc427d7f2734d9c2b9beca65809478f8bc32",
+  "runId": "s0-health-2026-12-06T23:17:58.189Z",
+  "mode": "Nest AppModule and production guard/filter code on loopback; synthetic account session; synthetic healthy SQL; Prisma adapter with closed loopback transport for failure",
+  "expectedReadinessStatusOnDatabaseFailure": 503,
+  "readinessMatchesV42": false,
+  "observations": {
+    "unauthenticated": [
+      {
+        "route": "/api",
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "eed2b4b4-34b1-4930-ab9a-b0fc5c151f99",
+        "body": {
+          "statusCode": 401,
+          "error": "Unauthorized",
+          "message": "Authentication required",
+          "code": "AUTH_SESSION_INVALID",
+          "requestId": "eed2b4b4-34b1-4930-ab9a-b0fc5c151f99"
+        }
+      },
+      {
+        "route": "/api/health",
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "cd743377-cf84-4648-aeab-1e3bc95bd2a3",
+        "body": {
+          "statusCode": 401,
+          "error": "Unauthorized",
+          "message": "Authentication required",
+          "code": "AUTH_SESSION_INVALID",
+          "requestId": "cd743377-cf84-4648-aeab-1e3bc95bd2a3"
+        }
+      },
+      {
+        "route": "/api/health/db",
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "0993d063-b33c-4b79-a88f-a6a81871f299",
+        "body": {
+          "statusCode": 401,
+          "error": "Unauthorized",
+          "message": "Authentication required",
+          "code": "AUTH_SESSION_INVALID",
+          "requestId": "0993d063-b33c-4b79-a88f-a6a81871f299"
+        }
+      }
+    ],
+    "healthyFixture": [
+      {
+        "route": "/api",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "requestId": "0736ce1c-1727-4107-b999-87ecc82150c8",
+        "body": "Hello World!"
+      },
+      {
+        "route": "/api/health",
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "8055bb07-b72c-4eb6-9d59-e4844cd37dcf",
+        "body": {
+          "status": "ok",
+          "service": "tutornearme-api",
+          "timestamp": "2026-12-06T23:17:57.958Z"
+        }
+      },
+      {
+        "route": "/api/health/db",
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "6b5b796b-e75d-4a3f-b1eb-dfd0d083f9e4",
+        "body": {
+          "status": "ok",
+          "database": "connected",
+          "timestamp": "2026-12-06T23:17:57.960Z"
+        }
+      }
+    ],
+    "databaseConnectionFailure": [
+      {
+        "route": "/api",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "requestId": "2f0676ff-5480-4537-886b-480038869dfe",
+        "body": "Hello World!"
+      },
+      {
+        "route": "/api/health",
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "7c37f38b-da9c-4b57-9174-2fbefb998d7a",
+        "body": {
+          "status": "ok",
+          "service": "tutornearme-api",
+          "timestamp": "2026-12-06T23:17:58.033Z"
+        }
+      },
+      {
+        "route": "/api/health/db",
+        "status": 500,
+        "contentType": "application/json; charset=utf-8",
+        "requestId": "dbd17d93-d251-4fdc-b984-e9d517b24131",
+        "body": {
+          "statusCode": 500,
+          "error": "Internal Server Error",
+          "message": "Service temporarily unavailable",
+          "code": "INTERNAL_ERROR",
+          "requestId": "dbd17d93-d251-4fdc-b984-e9d517b24131"
+        }
+      }
+    ],
+    "fixtureParallelRequests": 20
+  }
+}

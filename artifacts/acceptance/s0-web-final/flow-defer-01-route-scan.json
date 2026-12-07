@@ -1,0 +1,1773 @@
+[
+  {
+    "role": "guest",
+    "route": "*",
+    "pathname": "/route-khong-ton-tai",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/",
+    "pathname": "/",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/charity",
+    "pathname": "/charity",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/error/403",
+    "pathname": "/error/403",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/error/500",
+    "pathname": "/error/500",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/error/505",
+    "pathname": "/error/505",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/help",
+    "pathname": "/help",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/learner",
+    "pathname": "/learner",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/policies",
+    "pathname": "/policies",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "guest",
+    "route": "/tutor",
+    "pathname": "/tutor",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/csrf",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh",
+        "status": 401
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/account/security",
+    "pathname": "/account/security",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/appeals",
+    "pathname": "/appeals",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/appeals",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/appeals/issues",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/auth/callback",
+    "pathname": "/auth/callback",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/auth/onboarding",
+    "pathname": "/auth/onboarding",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/charity",
+    "pathname": "/learner/charity",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/classes/:id",
+    "pathname": "/learner/classes/10000000-0000-4000-8000-000000000010",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/classes/10000000-0000-4000-8000-000000000010",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/dashboard",
+    "pathname": "/learner/dashboard",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/learners/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/map",
+    "pathname": "/learner/map",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/my-classes",
+    "pathname": "/learner/my-classes",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/classes",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/post-class",
+    "pathname": "/learner/post-class",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/skill-levels",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/learners/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/profile",
+    "pathname": "/learner/profile",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/schedule",
+    "pathname": "/learner/schedule",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/search",
+    "pathname": "/learner/search",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/learner/wallet",
+    "pathname": "/learner/wallet",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me/transactions",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/login",
+    "pathname": "/login",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/messages",
+    "pathname": "/learner/dashboard",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/learners/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/register",
+    "pathname": "/register",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/requests",
+    "pathname": "/requests",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/requests/:id",
+    "pathname": "/requests/10000000-0000-4000-8000-000000000010",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests/10000000-0000-4000-8000-000000000010",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/requests/new",
+    "pathname": "/requests/new",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/reset-password",
+    "pathname": "/reset-password",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/safety/trip",
+    "pathname": "/safety/trip",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/tutor/register",
+    "pathname": "/register",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "learner",
+    "route": "/tutors/:id",
+    "pathname": "/tutors/10000000-0000-4000-8000-000000000010",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/learners/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/saved-offerings",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/availability",
+    "pathname": "/tutor/timetable",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/charity",
+    "pathname": "/tutor/charity",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/classes",
+    "pathname": "/tutor/classes",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/applications",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/classes/:id",
+    "pathname": "/tutor/classes/10000000-0000-4000-8000-000000000010",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/applications",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/dashboard",
+    "pathname": "/tutor/dashboard",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/find-students",
+    "pathname": "/tutor/find-students",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/income",
+    "pathname": "/tutor/income",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/lessons",
+    "pathname": "/tutor/timetable",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/map",
+    "pathname": "/tutor/find-students",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/post-class",
+    "pathname": "/tutor/post-class",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/skill-levels",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/profile",
+    "pathname": "/tutor/profile",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/disciplines",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/education-levels",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/catalog/skill-levels",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/requests",
+    "pathname": "/tutor/requests",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/requests/:id",
+    "pathname": "/tutor/requests/10000000-0000-4000-8000-000000000010",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests/10000000-0000-4000-8000-000000000010",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/rewards",
+    "pathname": "/tutor/rewards",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/schedule",
+    "pathname": "/tutor/timetable",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/timetable",
+    "pathname": "/tutor/timetable",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "tutor",
+    "route": "/tutor/wallet",
+    "pathname": "/tutor/wallet",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/identity/verification/status",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/tutors/me/profile",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/wallet/me/transactions",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/appeals",
+    "pathname": "/admin/appeals",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/classes",
+    "pathname": "/admin/classes",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/dashboard",
+    "pathname": "/admin/dashboard",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/finance",
+    "pathname": "/admin/finance",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/identity",
+    "pathname": "/admin/identity",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/issues",
+    "pathname": "/admin/issues",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/locations",
+    "pathname": "/admin/dashboard",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/logs",
+    "pathname": "/admin/logs",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/policies",
+    "pathname": "/admin/policies",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/reviews",
+    "pathname": "/admin/reviews",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/settings",
+    "pathname": "/admin/settings",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/subjects",
+    "pathname": "/admin/subjects",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/tutors",
+    "pathname": "/admin/tutors",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "admin",
+    "route": "/admin/users",
+    "pathname": "/admin/users",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "super_admin",
+    "route": "/super-admin",
+    "pathname": "/super-admin",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "super_admin",
+    "route": "/super-admin/logs",
+    "pathname": "/super-admin/logs",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "role": "super_admin",
+    "route": "/super-admin/settings",
+    "pathname": "/super-admin/settings",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/me/profile",
+        "status": 200
+      }
+    ]
+  }
+]

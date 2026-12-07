@@ -53,6 +53,7 @@ async function request(endpoint, options = {}) {
       headers: { Accept: 'application/json', ...normalizeHeaders(options.headers) },
     });
     const requestId = response.headers.get('X-Request-Id') || undefined;
+    const rateLimited = response.status === 429;
     if (response.ok && options.responseType === 'blob') {
       const attachment = options.attachmentDisposition ? { attachmentDisposition: response.headers.get('Content-Disposition') } : {};
       const maximum = options.maxResponseBytes;
@@ -84,16 +85,16 @@ async function request(endpoint, options = {}) {
     let data = null;
     if (text) {
       try { data = JSON.parse(text); }
-      catch { return { ok: false, status: response.status, requestId, error: 'Phản hồi API không đúng JSON.', code: 'INVALID_RESPONSE' }; }
+      catch { if (!rateLimited) return { ok: false, status: response.status, requestId, error: 'Phản hồi API không đúng JSON.', code: 'INVALID_RESPONSE' }; }
     }
     return response.ok ? { ok: true, data, status: response.status, source: 'API' }
       : {
         ok: false,
         data,
         status: response.status,
-        code: data?.code,
+        code: data?.code || (rateLimited ? 'RATE_LIMITED' : undefined),
         requestId: data?.requestId || requestId,
-        error: Array.isArray(data?.message) ? data.message.join(' · ') : data?.message || `HTTP ${response.status}`,
+        error: rateLimited ? 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi rồi thử lại.' : Array.isArray(data?.message) ? data.message.join(' · ') : data?.message || `HTTP ${response.status}`,
       };
   } catch {
     return { ok: false, status: 0, code: 'NETWORK_ERROR', error: 'Không kết nối được API. Vui lòng thử lại.' };

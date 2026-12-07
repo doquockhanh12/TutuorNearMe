@@ -1,6 +1,43 @@
+import 'reflect-metadata';
 import { readFileSync } from 'node:fs';
+import { RequestMethod, type DynamicModule, type Type } from '@nestjs/common';
+import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { describe,expect,it } from 'vitest';
 import { addResponseContracts } from './openapi-responses.mjs';
+
+const httpMethods = new Set(['GET','POST','PUT','PATCH','DELETE']);
+const pathParts = (value: string | string[] = '') => Array.isArray(value) ? value : [value];
+
+async function mountedOperations() {
+  const { AppModule } = await import('../src/app.module.js');
+  const pending: unknown[] = [AppModule];
+  const visited = new Set<unknown>();
+  const keys: string[] = [];
+  for (const entry of pending) {
+    const resolved = await entry as Type | DynamicModule;
+    if (visited.has(resolved)) continue;
+    visited.add(resolved);
+    const dynamic = typeof resolved === 'object' ? resolved : undefined;
+    const module = dynamic?.module ?? resolved;
+    pending.push(...(Reflect.getMetadata(MODULE_METADATA.IMPORTS,module) ?? []),...(dynamic?.imports ?? []));
+    const controllers: Type[] = [...(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS,module) ?? []),...(dynamic?.controllers ?? [])];
+    for (const controller of controllers) {
+      if (Reflect.getMetadata('swagger/apiExcludeController',controller)?.[0] === true) continue;
+      const prefixes = pathParts(Reflect.getMetadata(PATH_METADATA,controller));
+      for (const name of Object.getOwnPropertyNames(controller.prototype)) {
+        const handler = controller.prototype[name];
+        if (typeof handler !== 'function'||Reflect.getMetadata('swagger/apiExcludeEndpoint',handler)?.disable) continue;
+        const method = RequestMethod[Reflect.getMetadata(METHOD_METADATA,handler)];
+        if (!httpMethods.has(method)) continue;
+        for (const prefix of prefixes) for (const suffix of pathParts(Reflect.getMetadata(PATH_METADATA,handler))) {
+          const route = `/api/${prefix}/${suffix}`.replace(/\/{2,}/g,'/').replace(/\/$/,'').replace(/:([\w]+)/g,'{$1}');
+          keys.push(`${method} ${route}`);
+        }
+      }
+    }
+  }
+  return keys;
+}
 
 const addedContracts=[
   ['TutorDocumentsController_remove','TutorCredentialDeletion'],
@@ -87,29 +124,78 @@ describe('Generated OpenAPI source contract',()=>{
     expect(api.components.schemas.AdminClassReconciliation.properties.data.items.properties.platform_fee_bps_snapshot)
       .toMatchObject({type:'integer',nullable:true});
   });
-  it('documents every success/error schema and keeps references resolvable',()=>{
+  it('matches mounted AppModule operations and keeps response schemas resolvable',async()=>{
     const rebuilt = structuredClone(api);
     addResponseContracts(rebuilt);
     expect(api.components.schemas.TutorClassEvaluation).toEqual(rebuilt.components.schemas.TutorClassEvaluation);
     const operations:string[]=[];
     for(const [path,item] of Object.entries(api.paths))for(const method of ['get','post','put','patch','delete']) {
-      // The separate eKYC contract suite covers both application and native SDK routes.
-      if(/^\/api\/(?:identity(?:\/|$)|admin\/identity(?:\/|$)|v2\/(?:transaction|liveness)(?:\/|$))/.test(path))continue;
       if(!item||typeof item!=='object'||!(method in item))continue;
       const operation=Reflect.get(item,method);operations.push(`${method.toUpperCase()} ${path}`);
+      const pathParameters=(operation.parameters??[]).filter(p=>p.in==='path'&&p.required).map(p=>p.name).sort();
+      expect(pathParameters,`${method.toUpperCase()} ${path} path parameters`).toEqual([...path.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]).sort());
       for(const [status,response] of Object.entries(operation.responses)) {
         if(!response||typeof response!=='object')throw new Error('Response metadata missing');
         if(status==='204'){expect(Reflect.get(response,'content')).toBeUndefined();continue;}
         expect(Reflect.get(response,'content')).toBeTruthy();
       }
     }
-    const inventory=JSON.parse(readFileSync(new URL('../../../docs/api/full-api-conformance.json',import.meta.url),'utf8'));
-    const controllerRoutes=inventory.endpoints.filter((endpoint:{status:string})=>endpoint.status!=='EXCLUDED_KYC').map((endpoint:{method:string;route:string})=>`${endpoint.method} ${endpoint.route}`);
+    const controllerRoutes=await mountedOperations();
     expect(new Set(controllerRoutes).size).toBe(controllerRoutes.length);
     expect(operations.sort()).toEqual(controllerRoutes.sort());
-    expect(operations).toHaveLength(inventory.counts.endpoints-inventory.counts.excludedKyc);
     const refs=[...JSON.stringify(api).matchAll(/"\$ref":"#\/components\/schemas\/([^"/]+)"/g)].map(match=>match[1]);
     for(const ref of refs)expect(api.components.schemas).toHaveProperty(ref);
+  }, 30_000);
+  it('exports all scoped media JSON contracts, without advertising the retired registration endpoints',()=>{
+    const operations = Object.fromEntries(Object.values(api.paths).flatMap(item=>Object.values(item as Record<string,any>))
+      .map(operation=>[operation.operationId,operation]));
+    const expected = {
+      CredentialReviewController_claim:'CredentialReviewTask', CredentialReviewController_current:'CredentialReviewTask',
+      CredentialReviewController_decide:'CredentialReviewDecision', CredentialPublicationController_publish:'TutorCredential',
+      PublishedCredentialsController_list:'PublishedTutorCredentials', TutorVideosController_list:'TutorVideos',
+      TutorVideosController_createUploadIntent:'TutorVideoIntent', TutorVideosController_confirm:'TutorVideo',
+      TutorVideosController_publish:'TutorVideo', TutorVideosController_remove:'TutorVideoRemoval',
+      TutorPublishedVideosController_list:'PublishedTutorVideos', TutorVideoReviewsController_claim:'TutorVideoReviewTask',
+      TutorVideoReviewsController_current:'TutorVideoReviewTask', TutorVideoReviewsController_decide:'TutorVideoReviewDecision',
+    };
+    for (const [id,schema] of Object.entries(expected)) {
+      const status=id==='TutorVideosController_createUploadIntent'?'201':'200';
+      expect(operations[id].responses[status].content['application/json'].schema.$ref).toBe(`#/components/schemas/${schema}`);
+      expect(operations[id].security).toContainEqual({bearer:[]});
+    }
+    expect(operations.CredentialReviewController_current.responses['200'].description).toContain('body is empty');
+    expect(operations.TutorVideoReviewsController_current.responses['200'].description).toContain('body is empty');
+    expect(operations.TutorVideosController_confirm.responses['422'].description).toContain('VIDEO_CONTENT_INVALID');
+    expect(api.components.schemas.PublishedTutorCredentials.properties.data.items.properties).not.toHaveProperty('fileName');
+    expect(api.components.schemas.PublishedTutorVideos.properties.data.items.properties).not.toHaveProperty('fileName');
+    expect(api.components.schemas.PublishedTutorVideos.properties.data.items.properties).not.toHaveProperty('canRemove');
+    expect(api.components.schemas.TutorVideoReviewTask.properties.video.properties).not.toHaveProperty('title');
+    for (const role of ['learner','tutor','csrf']) expect(api.paths[`/api/auth/register/${role}`]).toBeUndefined();
+  });
+  it('documents private binary media and separates complete, partial and unsatisfiable video ranges',()=>{
+    const avatar=['/api/users/me/avatar/content','/api/users/{userId}/avatar/content'];
+    const certificate=['/api/tutors/me/documents/{id}/content','/api/admin/tutor-credentials/reviews/{taskId}/evidence',
+      '/api/tutors/{tutorId}/documents/{id}/content'];
+    const video=['/api/tutors/me/videos/{id}/access','/api/tutors/{tutorId}/videos/{id}/access',
+      '/api/admin/tutor-videos/reviews/{taskId}/access'];
+    for(const [paths,types] of [[avatar,['image/jpeg','image/png']],[certificate,['application/pdf','image/jpeg','image/png']],
+      [video,['video/mp4','video/webm']]])for(const path of paths){
+      const operation=api.paths[path].get;
+      const response=operation.responses['200'];
+      expect(operation.security).toContainEqual({bearer:[]});
+      expect(Object.keys(response.content).sort()).toEqual(types);
+      for (const type of types) expect(response.content[type].schema).toEqual({type:'string',format:'binary'});
+      expect(response.headers['Cache-Control'].schema.enum).toEqual(['private, no-store']);
+      if(certificate.includes(path))expect(response.headers['Content-Security-Policy'].schema.enum).toEqual(["default-src 'none'; sandbox"]);
+      if(video.includes(path)){
+        expect(operation.parameters).toContainEqual(expect.objectContaining({in:'header',name:'Range',required:false}));
+        expect(operation.responses['206'].headers).toHaveProperty('Content-Range');
+        expect(operation.responses['206'].content).toEqual(response.content);
+        expect(operation.responses['416']).toMatchObject({headers:{'Content-Range':expect.anything()},
+          content:{'application/json':{schema:{$ref:'#/components/schemas/ApiError'}}}});
+      }
+      if(path.startsWith('/api/admin/'))expect(operation.parameters).toContainEqual(expect.objectContaining({in:'query',name:'leaseToken',required:true}));
+    }
   });
   it('documents whole-course pre-match funding and explicit Learner payment consent',()=>{
     const fund=api.paths['/api/requests/{requestId}/fund'].post;

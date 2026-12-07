@@ -1,0 +1,57 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > uses a unique server PKCE verifier, pinned provider and fixed callback 42ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > keeps an unconfigured Google provider closed in both browser and native channels 4ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > uses the configured app callback for native OAuth without exposing server PKCE 3ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > links through the authenticated identities endpoint with PKCE instead of starting another signin 4ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > rejects a linking redirect outside the exact provider callback: https://attacker.example/authorize 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > rejects a linking redirect outside the exact provider callback: https://accounts.google.com/authorize?redirect_uri=https://attacker.example/callback 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > rejects a linking redirect outside the exact provider callback: https://accounts.google.com/authorize?redirect_uri=https://fixture.supabase.co/auth/v1/callback&redirect_uri=https://attacker.test 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > verifies the actual Google subject and retires the upstream session before returning proof 3ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse google-subject with valid current method proof 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse linked-provider with valid current method proof 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse unverified-email with valid current method proof 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse missing-provider-token with valid current method proof 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse wrong-uid with valid current method proof 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse wrong-identity-owner with valid current method proof 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > denies ambiguous provider identities 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > requires expected UID when linking to an existing account 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not issue a proof if local revocation fails, even when upstream logout might succeed 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > preserves failed verification as the cause while reporting uncertain cleanup accurately 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > bounds provider responses without returning bodies or upstream URLs 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > preserves provider throttling instead of treating it as invalid credentials 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not contact a provider for malformed flow credentials 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > email signup sends a random identity-only password and server-held PKCE 50ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > never dispatches to or redirects to https://attacker.example/auth/callback 3ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > never dispatches to or redirects to http://127.0.0.1:5173/auth/callback?next=https://attacker.test 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > never dispatches to or redirects to tutornearme://other/callback?flow=00000000-0000-4000-8000-000000000001 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > never dispatches to or redirects to tutornearme://auth/callback?flow=00000000-0000-4000-8000-000000000001&flow=00000000-0000-4000-8000-000000000002 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > never dispatches to or redirects to http://127.0.0.1:5173/auth/callback#token=anything 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > checks OTP delivery policy before any signup/recovery/phone-change request 3ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > starts phone registration with provider-owned OTP and no UID password, including onboarding retries 2ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > recovery uses the longer email deadline without globally lengthening identity operations 3ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > does not retry an ambiguous TimeoutError sending outcome 2ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > does not retry an ambiguous TypeError sending outcome 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > conceals recovery cooldown without concealing verification rejection 2ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > validates exact provider-signed identity and registry before returning a temporary proof 3ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > requires recovery AMR for an access-token recovery proof 2ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > does not exchange ambiguous PKCE/token-hash proof or malformed OTP 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > keeps an email-change first confirmation pending when Supabase has not returned a session 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > rejects bridge creation before making provider calls without server credentials 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > requires a live exact UID/email/lease bridge permit before generate_link 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > bridges only the existing trusted UID and never treats a returned different user as proof 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > accepts an existing-only bridge only after the verified response still matches the requested UID and primary 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > cleans a newly issued session when the provider user does not match signed claims 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > does not mask failed verification as success when temporary cleanup is unconfirmed 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > never interprets a lone upstream 401 as confirmed revocation 5ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > allows durable local/upstream reconciliation after an ambiguous logout response 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > does not retain a session returned by signup auto-confirm 1ms
+ ✓ src/auth/identity-session.gateway.spec.ts > temporary identity transport (provider doubles, not live OTP/OAuth) > limits provider response bodies and never surfaces their private text 2ms
+
+ Test Files  2 passed (2)
+      Tests  47 passed (47)
+   Start at  07:11:24
+   Duration  1.69s (transform 592ms, setup 0ms, import 2.45s, tests 170ms, environment 0ms)
+

@@ -18,7 +18,7 @@ describe('Pre-match financial command payload regression', () => {
   let h: Awaited<ReturnType<typeof createReadTestApp>>;
   const mutations = { fundPendingRequest: vi.fn(), acceptApplication: vi.fn(), acceptOffer: vi.fn() };
   beforeAll(async () => {
-    h = await createReadTestApp();
+    h = await createReadTestApp({ chatV2: true });
     const classes = h.app.get(ClassesService);
     for (const route of routes) vi.spyOn(classes, route.method).mockImplementation(mutations[route.method]);
   });

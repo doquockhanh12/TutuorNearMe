@@ -1,0 +1,42 @@
+{
+  "runId": "s1-method-20261207T000915575Z",
+  "build": "worktree-9447aa9-s1-method-20261207T000915575Z",
+  "gitHead": "9447aa9d68f2b3dd675ab1afe2f8237a3461ab47",
+  "buildScope": "Baseline S1 METHOD từ working tree bàn giao. Git HEAD xác định commit nền. Bản chạy có thay đổi S0 sẵn trong working tree.",
+  "slice": "S1",
+  "phase": "SDD-1",
+  "profile": "Nest AuthModule và HTTP trên loopback. PostgreSQL 17.12 riêng cho lần chạy với migration snapshot V4.2 và dữ liệu tổng hợp. OAuth và xác minh email dùng fixture. Thời hạn phiên dùng đồng hồ local của lần chạy.",
+  "spec": {
+    "path": "apps/api/test/v4/s1-method.v4.spec.ts",
+    "sha256": "bfa0657f61a6e32d02ef4999724caa66682fb2c9ae4071c94c5312b7ba4a57bf"
+  },
+  "workingDirectory": "apps/api",
+  "command": "node node_modules/vitest/vitest.mjs run test/v4/s1-method.v4.spec.ts --reporter=verbose --reporter=json --outputFile.json=<run-dir>/vitest.json",
+  "exitCode": 1,
+  "status": "FAIL",
+  "totals": { "pass": 4, "fail": 1, "skip": 0 },
+  "tests": {
+    "T-API-068-AUTH-RBAC": "PASS",
+    "T-API-068-CONTRACT": "PASS",
+    "T-API-197-MUTATION": "PASS",
+    "T-API-197-RACE-STATE": "PASS",
+    "T-API-002-MUTATION": "PASS",
+    "T-API-002-RACE-STATE": "PASS",
+    "T-API-003-RACE-STATE": "PASS",
+    "T-API-211-MUTATION": "PASS",
+    "T-API-212-MUTATION": "PASS",
+    "T-API-207-MUTATION": "FAIL"
+  },
+  "coverage": "API-211 và API-212 ghi kết quả biến thể Facebook. Artifacts thuộc baseline Pha 1, chưa dùng để hoàn tất checklist.",
+  "expectedRed": {
+    "id": "T-API-207-MUTATION",
+    "source": "Đặc tả API §4.15, Đặc tả Auth V5 §2.1 và §8",
+    "expected": "Sau reset bằng email chính đã xác minh, cả hai role có grant mật khẩu của UID đều đăng nhập bằng mật khẩu mới. Mật khẩu cũ bị từ chối và grant từng role giữ nguyên.",
+    "actual": "Learner dùng mật khẩu mới nhận 200. Tutor dùng mật khẩu mới nhận 401 và dùng mật khẩu cũ nhận 200. Hai grant giữ nguyên.",
+    "cause": "auth_v5_password_reset ghi password_record theo account_id của flow thay vì áp dụng mật khẩu trên toàn UID."
+  },
+  "raw": {
+    "vitest.txt": "ba08de6be89a201201645e4a5de9739666d57f5c431980d009fe63eacd24fe64",
+    "vitest.json": "6182ee2c6a871d4896966c4f473ac3027643c5cdf050296836d5de206489538e"
+  }
+}

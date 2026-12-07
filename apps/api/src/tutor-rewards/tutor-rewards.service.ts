@@ -2,10 +2,12 @@ import {
   BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, Logger,
   NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { assertScopedSession, lockScopedSession } from '../auth/auth-scope.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { databaseErrorCode } from '../common/database-error.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { sandboxEnvironment } from '../payments/sandbox-provider.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 type RewardData = Record<string, unknown>;
@@ -20,7 +22,27 @@ type CourseDecision = {
 export class TutorRewardsService {
   private readonly logger = new Logger(TutorRewardsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService) {}
+
+  async fundBalance() {
+    const unavailable = () => new ServiceUnavailableException({
+      code: 'CHARITY_FUND_BALANCE_UNAVAILABLE', message: 'Charity fund balance is unavailable',
+    });
+    if (!sandboxEnvironment(this.config.get('NODE_ENV'), this.config.get('SUPABASE_URL'), this.config.get('DATABASE_URL'))) {
+      throw unavailable();
+    }
+
+    try {
+      const [row] = await this.prisma.$queryRaw<Array<{ balanceExact: string }>>`
+        SELECT round(coalesce(sum(balance_exact), 0), 2)::text AS "balanceExact"
+        FROM public.financial_account_balances
+        WHERE account_type = 'tutor_reward_sandbox_donation' AND owner_user_id IS NULL AND currency = 'VND'`;
+      return { currency: 'VND', balanceExact: row.balanceExact };
+    } catch (error) {
+      this.logger.warn(`Charity fund balance query failed (${databaseErrorCode(error) ?? 'database error'})`);
+      throw unavailable();
+    }
+  }
 
   status(actor: AuthPrincipal) {
     return this.asActor(actor, 'tutor', null, tx => this.readStatus(tx, actor, actor.userId));

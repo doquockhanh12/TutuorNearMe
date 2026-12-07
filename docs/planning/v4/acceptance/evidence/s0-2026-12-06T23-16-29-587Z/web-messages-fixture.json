@@ -1,0 +1,105 @@
+{
+  "profile": "production API mode + isolated route mocks, external requests blocked, simulated 120ms /auth/me",
+  "rows": [
+    {
+      "role": "guest",
+      "width": 1440,
+      "expected": "/",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "learner",
+      "width": 1440,
+      "expected": "/learner/dashboard",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "tutor",
+      "width": 1440,
+      "expected": "/tutor/dashboard",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "expected": "/admin/dashboard",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "super_admin",
+      "width": 1440,
+      "expected": "/super-admin",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "guest",
+      "width": 390,
+      "expected": "/",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "learner",
+      "width": 390,
+      "expected": "/learner/dashboard",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "tutor",
+      "width": 390,
+      "expected": "/tutor/dashboard",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "expected": "/admin/dashboard",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    },
+    {
+      "role": "super_admin",
+      "width": 390,
+      "expected": "/super-admin",
+      "landed": "/",
+      "afterReload": "/",
+      "authMe": true,
+      "chatApi": [],
+      "pageErrors": []
+    }
+  ]
+}

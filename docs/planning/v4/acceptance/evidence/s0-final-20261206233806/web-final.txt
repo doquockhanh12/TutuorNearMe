@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+ok 1 - LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+  ---
+  duration_ms: 6.6461
+  type: 'test'
+  ...
+# Subtest: LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+ok 2 - LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+  ---
+  duration_ms: 0.5524
+  type: 'test'
+  ...
+# Subtest: LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+ok 3 - LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+  ---
+  duration_ms: 0.1993
+  type: 'test'
+  ...
+# Subtest: LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+ok 4 - LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+  ---
+  duration_ms: 2.0357
+  type: 'test'
+  ...
+# Subtest: LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+ok 5 - LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+  ---
+  duration_ms: 0.9902
+  type: 'test'
+  ...
+# Subtest: LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+ok 6 - LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+  ---
+  duration_ms: 18.9343
+  type: 'test'
+  ...
+# Subtest: CC-429-05: throttled structured browser mutation displays localized feedback and never retries
+ok 7 - CC-429-05: throttled structured browser mutation displays localized feedback and never retries
+  ---
+  duration_ms: 6874.7184
+  type: 'test'
+  ...
+# Subtest: TF-OPS-02 Web: server unavailable is localized and no demo session appears
+ok 8 - TF-OPS-02 Web: server unavailable is localized and no demo session appears
+  ---
+  duration_ms: 1085.6595
+  type: 'test'
+  ...
+# Subtest: TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals
+ok 9 - TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals
+  ---
+  duration_ms: 792.5528
+  type: 'test'
+  ...
+# Subtest: WEB-038 and BASE-04 browser: five roles, cold link and reload at 1440/390, light/dark
+ok 10 - WEB-038 and BASE-04 browser: five roles, cold link and reload at 1440/390, light/dark
+  ---
+  duration_ms: 8625.8027
+  type: 'test'
+  ...
+# Subtest: TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network
+ok 11 - TF-DEFER-01 browser: frozen route inventory challenged in API mode with no chat network
+  ---
+  duration_ms: 22823.0027
+  type: 'test'
+  ...
+# Subtest: DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action
+ok 12 - DV-31, CORE-06 and TF-DEFER-04 browser: old notification fallback, profile link and structured request action
+  ---
+  duration_ms: 2230.0574
+  type: 'test'
+  ...
+# Subtest: TF-DEFER-03 browser: two tabs reopen legacy path after three account switches
+ok 13 - TF-DEFER-03 browser: two tabs reopen legacy path after three account switches
+  ---
+  duration_ms: 10050.3975
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44627.7748

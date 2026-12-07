@@ -7,7 +7,8 @@ import { hashAccountPassword } from './account-password.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const sql = (file: string) => readFileSync(new URL(`../../../../supabase/migrations/${file}`, import.meta.url), 'utf8');
+const sql = (file: string) =>
+  readFileSync(new URL(`../../../../supabase/migrations/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const registry = sql('20261011055444_auth01_session_revocation.sql');
 const foundation = sql('20261111105513_auth_v5_account_identity_credentials_sessions.sql');
 const runtime = sql('20261112055342_auth_v5_runtime_identity_flows.sql');

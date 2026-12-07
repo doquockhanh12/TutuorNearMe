@@ -111,7 +111,7 @@ describe.runIf(enabled)('production lifecycle through GoTrue JWT and real tnm_ba
     admin = new Pool({ connectionString: operator.href }); backend = new Pool({ connectionString: runtime.href });
     expect((await admin.query('SELECT run_id FROM public.auth02_test_environment')).rows)
       .toEqual([{ run_id: process.env.AUTH02_TEST_RUN_ID }]);
-    const config = new ConfigService({ DATABASE_URL: runtime.href, NODE_ENV: 'production', SUPABASE_URL: base,
+    const config = new ConfigService({ DATABASE_URL: runtime.href, NODE_ENV: 'production', SUPABASE_URL: base, CHAT_V2_ENABLED: 'true',
       SUPABASE_PUBLISHABLE_KEY: 'local-test-public-key', AUTH_SESSION_REGISTRY_MODE: 'enforced',
       AUTH_SESSION_ADMISSION_READY: 'true', APP_ORIGIN: 'https://127.0.0.1:3000', FRONTEND_URL: 'https://127.0.0.1:3000',
       CSRF_HMAC_KEY: randomBytes(32).toString('base64url') });

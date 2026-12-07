@@ -329,6 +329,7 @@ test('TRW-09: Charity Fund is separated into public/learner/tutor screens with g
   assert.match(charitySrc, /summarizeCharityFundPool/);
   assert.match(charitySrc, /REWARDS_V2_ARTICLES/);
   assert.match(charitySrc, /GiantToyGiftBox/);
+  assert.match(charitySrc, /role === 'guest' \? \([\s\S]*?<AuthLink to="\/charity"[^>]*>[\s\S]*?Đăng nhập để xem số dư quỹ[\s\S]*?\) : <div[\s\S]*?charity-total-allocated/);
   assert.match(charitySrc, /charity-total-allocated/);
   assert.match(charitySrc, /charity-gratitude-message/);
   assert.match(charitySrc, /charity-policy-section/);

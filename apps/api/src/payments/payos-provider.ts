@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APIError, PayOS, type Payout, type Webhook, type WebhookData } from '@payos/node';
+import type { AppRole } from '../auth/roles.decorator.js';
 import { STAGING_PROJECT } from './sandbox-provider.js';
 
 export function payosProject(config: ConfigService): string | undefined {
@@ -57,10 +58,11 @@ export class PayosProvider {
       partnerCode: null, logLevel: 'off', maxRetries: 0, timeout: 10000,
       fetchOptions: { redirect: 'error' } });
   }
-  assertReady() { this.client(); this.returnUrl(); }
-  private returnUrl() {
+  assertReady(role?: AppRole) { this.client(); this.returnUrl(role); }
+  private returnUrl(role?: AppRole) {
+    const tutorUrl = role === 'tutor' ? this.config.get<string>('PAYOS_TUTOR_RETURN_URL') : undefined;
     let url: URL;
-    try { url = new URL(this.config.get<string>('PAYOS_RETURN_URL') ?? ''); }
+    try { url = new URL(tutorUrl || this.config.get<string>('PAYOS_RETURN_URL') || ''); }
     catch { throw new ServiceUnavailableException({ code: 'PAYOS_NOT_CONFIGURED', message: 'Payment return URL is not configured' }); }
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
       throw new ServiceUnavailableException({ code: 'PAYOS_NOT_CONFIGURED', message: 'Payment return URL must use HTTPS' });
@@ -70,7 +72,7 @@ export class PayosProvider {
   private failure(): never {
     throw new ServiceUnavailableException({ code: 'PAYOS_RESULT_UNCONFIRMED', message: 'Payment result is unconfirmed; reuse the existing operation before retrying' });
   }
-  async checkout(orderCode: number, amount: number, expiredAt: number) {
+  async checkout(orderCode: number, amount: number, expiredAt: number, role: AppRole) {
     const client = this.client();
     try {
       // Always reconcile before creating: the previous POST may have succeeded before a disconnect.
@@ -84,8 +86,9 @@ export class PayosProvider {
       }
       if (!Number.isInteger(expiredAt) || expiredAt > 2_147_483_647) return this.failure();
       if (expiredAt <= Math.floor(Date.now() / 1000)) return;
+      const returnUrl = this.returnUrl(role);
       const result = await client.paymentRequests.create({ orderCode, amount, description: 'NAPVI TNM',
-        returnUrl: this.returnUrl(), cancelUrl: this.returnUrl(), expiredAt });
+        returnUrl, cancelUrl: returnUrl, expiredAt });
       if (result.orderCode !== orderCode || result.amount !== amount || result.currency !== 'VND') return this.failure();
       return { linkId: result.paymentLinkId, url: payosCheckout(result.checkoutUrl, result.paymentLinkId), status: result.status };
     } catch { return this.failure(); }

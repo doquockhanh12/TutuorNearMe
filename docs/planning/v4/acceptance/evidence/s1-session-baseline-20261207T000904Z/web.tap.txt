@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: auth errors never render internal exception text and include a valid support request ID
+ok 1 - auth errors never render internal exception text and include a valid support request ID
+  ---
+  duration_ms: 3.6787
+  type: 'test'
+  ...
+# Subtest: login infrastructure failures identify the failing stage without leaking backend details
+ok 2 - login infrastructure failures identify the failing stage without leaking backend details
+  ---
+  duration_ms: 3.7668
+  type: 'test'
+  ...
+# Subtest: password outcomes distinguish no update, confirmed change and uncertainty without unsafe success
+ok 3 - password outcomes distinguish no update, confirmed change and uncertainty without unsafe success
+  ---
+  duration_ms: 0.5694
+  type: 'test'
+  ...
+# Subtest: recovery send timeout asks the user to check mail without asserting delivery failed
+ok 4 - recovery send timeout asks the user to check mail without asserting delivery failed
+  ---
+  duration_ms: 0.4551
+  type: 'test'
+  ...
+# Subtest: OTP-026: sanitizeOtpDigits strips non-digits and clamps to 6 characters
+ok 5 - OTP-026: sanitizeOtpDigits strips non-digits and clamps to 6 characters
+  ---
+  duration_ms: 2.9165
+  type: 'test'
+  ...
+# Subtest: PWD-036: evaluatePasswordStrength scores rules for 8-char and 12-char minimums
+ok 6 - PWD-036: evaluatePasswordStrength scores rules for 8-char and 12-char minimums
+  ---
+  duration_ms: 0.9836
+  type: 'test'
+  ...
+# Subtest: AUTH-UX-HYGIENE: \#026 and \#036 keep MIT license headers, dark-mode, reduced-motion, and scoped CSS
+ok 7 - AUTH-UX-HYGIENE: \#026 and \#036 keep MIT license headers, dark-mode, reduced-motion, and scoped CSS
+  ---
+  duration_ms: 22.7098
+  type: 'test'
+  ...
+# Subtest: AUTH-UNIFIED-COVERAGE: all OTP, registration, forgot/reset, and password-change screens reuse \#026, \#036, and PasswordEyeToggle
+ok 8 - AUTH-UNIFIED-COVERAGE: all OTP, registration, forgot/reset, and password-change screens reuse \#026, \#036, and PasswordEyeToggle
+  ---
+  duration_ms: 11.6518
+  type: 'test'
+  ...
+# Subtest: OAuth redirects reject insecure or credential-bearing provider URLs
+ok 9 - OAuth redirects reject insecure or credential-bearing provider URLs
+  ---
+  duration_ms: 4.344
+  type: 'test'
+  ...
+# Subtest: independent tabs share an exclusive browser lock until each cookie-changing response is processed
+ok 10 - independent tabs share an exclusive browser lock until each cookie-changing response is processed
+  ---
+  duration_ms: 8.2901
+  type: 'test'
+  ...
+# Subtest: shared cookie revision fences another tab before its BroadcastChannel event is delivered
+ok 11 - shared cookie revision fences another tab before its BroadcastChannel event is delivered
+  ---
+  duration_ms: 20.1913
+  type: 'test'
+  ...
+# Subtest: V5 transport pins both context headers and callers cannot replace them
+ok 12 - V5 transport pins both context headers and callers cannot replace them
+  ---
+  duration_ms: 72.4081
+  type: 'test'
+  ...
+# Subtest: V5 transport merges custom headers such as X-Capture-Nonce for multipart POST and GET retries
+ok 13 - V5 transport merges custom headers such as X-Capture-Nonce for multipart POST and GET retries
+  ---
+  duration_ms: 11.0099
+  type: 'test'
+  ...
+# Subtest: a late old-account response is discarded without clearing the new account
+ok 14 - a late old-account response is discarded without clearing the new account
+  ---
+  duration_ms: 1.3373
+  type: 'test'
+  ...
+# Subtest: a context switch during CSRF preparation prevents the mutation from being sent
+ok 15 - a context switch during CSRF preparation prevents the mutation from being sent
+  ---
+  duration_ms: 1.4819
+  type: 'test'
+  ...
+# Subtest: queued account switches never execute under the preceding switch result
+ok 16 - queued account switches never execute under the preceding switch result
+  ---
+  duration_ms: 2.8017
+  type: 'test'
+  ...
+# Subtest: refresh cannot adopt another account or context
+ok 17 - refresh cannot adopt another account or context
+  ---
+  duration_ms: 1.6555
+  type: 'test'
+  ...
+# Subtest: a refresh with no account binding is never accepted as a session
+ok 18 - a refresh with no account binding is never accepted as a session
+  ---
+  duration_ms: 1.3942
+  type: 'test'
+  ...
+# Subtest: refresh timeout retains operation ID and account context for an explicit retry
+ok 19 - refresh timeout retains operation ID and account context for an explicit retry
+  ---
+  duration_ms: 2.6384
+  type: 'test'
+  ...
+# Subtest: a transient refresh failure does not turn into a false logout or replay a mutation
+ok 20 - a transient refresh failure does not turn into a false logout or replay a mutation
+  ---
+  duration_ms: 1.3242
+  type: 'test'
+  ...
+# Subtest: a stale tab cannot silently bootstrap or send business mutations
+ok 21 - a stale tab cannot silently bootstrap or send business mutations
+  ---
+  duration_ms: 0.5445
+  type: 'test'
+  ...
+# Subtest: identifier normalization distinguishes primary email/password and phone/password without OTP login
+ok 22 - identifier normalization distinguishes primary email/password and phone/password without OTP login
+  ---
+  duration_ms: 0.8183
+  type: 'test'
+  ...
+# Subtest: callback parser never treats an ordinary access token as recovery proof
+ok 23 - callback parser never treats an ordinary access token as recovery proof
+  ---
+  duration_ms: 1.8758
+  type: 'test'
+  ...
+# Subtest: callback parser rejects duplicated or ambiguous proof parameters before consuming a flow
+ok 24 - callback parser rejects duplicated or ambiguous proof parameters before consuming a flow
+  ---
+  duration_ms: 0.522
+  type: 'test'
+  ...
+# Subtest: primary verification uses anonymous flow CSRF, not the old role session binding
+ok 25 - primary verification uses anonymous flow CSRF, not the old role session binding
+  ---
+  duration_ms: 2.5307
+  type: 'test'
+  ...
+# Subtest: new account and method-link session results adopt the exact confirmed server context
+ok 26 - new account and method-link session results adopt the exact confirmed server context
+  ---
+  duration_ms: 1.8086
+  type: 'test'
+  ...
+# Subtest: unlinking the active method ends the local account context without selecting a sibling method
+ok 27 - unlinking the active method ends the local account context without selecting a sibling method
+  ---
+  duration_ms: 0.6758
+  type: 'test'
+  ...
+# Subtest: LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+ok 28 - LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents
+  ---
+  duration_ms: 11.2559
+  type: 'test'
+  ...
+# Subtest: LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+ok 29 - LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId
+  ---
+  duration_ms: 1.1318
+  type: 'test'
+  ...
+# Subtest: LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+ok 30 - LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch
+  ---
+  duration_ms: 1.562
+  type: 'test'
+  ...
+# Subtest: LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+ok 31 - LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills
+  ---
+  duration_ms: 2.2015
+  type: 'test'
+  ...
+# Subtest: LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+ok 32 - LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check
+  ---
+  duration_ms: 2.7297
+  type: 'test'
+  ...
+# Subtest: LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+ok 33 - LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts
+  ---
+  duration_ms: 35.8196
+  type: 'test'
+  ...
+# Subtest: TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context
+ok 34 - TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context
+  ---
+  duration_ms: 98.4246
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 493.3327

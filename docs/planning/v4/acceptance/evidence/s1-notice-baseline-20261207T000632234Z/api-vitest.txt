@@ -1,0 +1,47 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/auth/auth-realtime.controller.spec.ts > account notification stream > denies onboarding and discipline-limited sessions before opening a DB transaction 7ms
+ ✓ src/auth/auth-realtime.controller.spec.ts > account notification stream > emits only own notification invalidation and closes when the pinned session is revoked 13ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/wallet/me requires authentication 299ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for learner 296ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/wallet/me/transactions requires authentication 117ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for tutor 129ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/notifications requires authentication 101ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for admin 117ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-100-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 110ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/wallet/me rejects admin wallet access 113ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/wallet/me/transactions rejects admin wallet access 80ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-151-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 106ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > uses the verified view with bound principal and exact decimal string balance 85ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-QUERY-EDGE applies limit, order, date and unread/read filters 139ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > does not invent a wallet when no financial account exists 89ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > returns only self account legs of posted transactions without private metadata/counterparty legs 77ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > notifications allows learner but scopes recipient before reading 76ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > notifications allows tutor but scopes recipient before reading 79ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > notifications allows admin but scopes recipient before reading 63ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > returns notification data without updating read state 62ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/notifications supports empty lists and bounded pagination 76ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > /api/wallet/me/transactions supports empty lists and bounded pagination 68ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > uses lookahead pagination and read/date filtering without marking notifications read 69ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects other-account/query manipulation on /api/notifications 125ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects other-account/query manipulation on /api/wallet/me/transactions 102ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects unsupported transaction query status=pending 65ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects unsupported transaction query status=voided 70ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects unsupported transaction query currency=vnd 61ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects unsupported transaction query currency=VND&currency=USD 65ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > rejects unsupported notification status and wallet identity injection 78ms
+ ✓ test/wallet-notifications-read.spec.ts > Batch C wallet/notifications HTTP (real guards/services; DB mocked) > never mutates business data for wallet or notification GETs; wallet binds its transaction actor 75ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-151-CONTRACT opens a private SSE stream and emits empty ready/change frames 5133ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-MUTATION persists a read timestamp and removes the row from the unread page 281ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-AUTH-CSRF rejects unauthenticated, missing CSRF and ineligible roles before updating 170ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-DTO-400 rejects invalid IDs, query keys and unknown body keys before updating 183ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-SCOPE-OWN keeps a different recipient row unread 135ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-RACE-STATE keeps the first timestamp across repeat requests 103ms
+
+ Test Files  3 passed (3)
+      Tests  37 passed (37)
+   Start at  07:06:52
+   Duration  15.24s (transform 6.67s, setup 0ms, import 17.67s, tests 9.03s, environment 1ms)
+

@@ -1,0 +1,69 @@
+
+Running 2 tests using 1 worker
+
+(node:28212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\live-v4-e01.spec.js:87:3 › TE-E01-01 learner with ready policy and identity fixtures activates and logs in again (30.9s)
+(node:14544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14544) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  x  2 tests\e2e\live-v4-e01.spec.js:87:3 › TE-E01-01 tutor with ready policy and identity fixtures activates and logs in again (29.8s)
+
+
+  1) tests\e2e\live-v4-e01.spec.js:87:3 › TE-E01-01 learner with ready policy and identity fixtures activates and logs in again 
+
+    Error: Eligible onboarding session can activate from the Website
+
+    expect(locator).toBeEnabled() failed
+
+    Locator: getByRole('button', { name: /hoàn tất kích hoạt/i })
+    Expected: enabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Eligible onboarding session can activate from the Website getByRole('button', { name: /hoàn tất kích hoạt/i }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /hoàn tất kích hoạt/i })
+
+
+      108 |       await page.reload();
+      109 |       const activate = page.getByRole('button', { name: /hoàn tất kích hoạt/i });
+    > 110 |       await expect(activate, 'Eligible onboarding session can activate from the Website').toBeEnabled({ timeout: 5000 });
+          |                                                                                           ^
+      111 |       const [activation] = await Promise.all([
+      112 |         page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.request().method() === 'POST'),
+      113 |         activate.click(),
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e01.spec.js:110:91
+
+    Error Context: ..\..\tmp\s1-live-backend\playwright\live-v4-e01-TE-E01-01-lear-33526-activates-and-logs-in-again\error-context.md
+
+  2) tests\e2e\live-v4-e01.spec.js:87:3 › TE-E01-01 tutor with ready policy and identity fixtures activates and logs in again 
+
+    Error: Eligible onboarding session can activate from the Website
+
+    expect(locator).toBeEnabled() failed
+
+    Locator: getByRole('button', { name: /hoàn tất kích hoạt/i })
+    Expected: enabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Eligible onboarding session can activate from the Website getByRole('button', { name: /hoàn tất kích hoạt/i }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /hoàn tất kích hoạt/i })
+
+
+      108 |       await page.reload();
+      109 |       const activate = page.getByRole('button', { name: /hoàn tất kích hoạt/i });
+    > 110 |       await expect(activate, 'Eligible onboarding session can activate from the Website').toBeEnabled({ timeout: 5000 });
+          |                                                                                           ^
+      111 |       const [activation] = await Promise.all([
+      112 |         page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.request().method() === 'POST'),
+      113 |         activate.click(),
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e01.spec.js:110:91
+
+    Error Context: ..\..\tmp\s1-live-backend\playwright\live-v4-e01-TE-E01-01-tuto-8200c-activates-and-logs-in-again\error-context.md
+
+  2 failed
+    tests\e2e\live-v4-e01.spec.js:87:3 › TE-E01-01 learner with ready policy and identity fixtures activates and logs in again 
+    tests\e2e\live-v4-e01.spec.js:87:3 › TE-E01-01 tutor with ready policy and identity fixtures activates and logs in again 

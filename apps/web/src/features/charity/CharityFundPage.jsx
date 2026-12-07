@@ -7,6 +7,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { isApiMode } from '../../api/mode.js';
+import { AuthLink } from '../auth/AuthNavigation.jsx';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { PublicFooter, PublicHeader } from '../public/PublicChrome.jsx';
@@ -88,10 +89,16 @@ function CharityFundContent({ role = 'guest' }) {
       {/* CENTERPIECE: System Cumulative Contribution directly above Giant Toy-Filled Gift Box */}
       <section
         className="chf-gift-stage"
-        aria-label="Hộp quà quyên góp khổng lồ và tổng số tiền hệ thống đã đóng góp"
+        aria-label="Hộp quà quyên góp"
         data-testid="charity-gift-hero"
       >
-        <div className="chf-total-crown">
+        {role === 'guest' ? (
+          <div className="chf-total-crown">
+            <AuthLink to="/charity" className="chf-btn chf-btn--primary">
+              Đăng nhập để xem số dư quỹ
+            </AuthLink>
+          </div>
+        ) : <div className="chf-total-crown">
           <span className="chf-total-kicker">TỔNG SỐ TIỀN HỆ THỐNG ĐÃ ĐÓNG GÓP VÀO QUỸ TRẺ EM</span>
           <strong className="chf-total-amount" data-testid="charity-total-allocated">
             {moneyFmt(charitySummary.totalAllocatedMinor)}
@@ -154,7 +161,7 @@ function CharityFundContent({ role = 'guest' }) {
               </span>
             </div>
           )}
-        </div>
+        </div>}
 
         <GiantToyGiftBox fundName={charitySummary.fundName} />
       </section>

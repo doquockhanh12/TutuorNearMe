@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "rebuildallsrouce@9447aa9d68f2b3dd675ab1afe2f8237a3461ab47+sha256=7dd242efebf9befcc2c68f3d0a83f6672509e02daa544090005389935e1e43cf",
+  "criteria": "docs/planning/v4/acceptance/evidence/s0-final-20261206233806/s0-criteria.md",
+  "reports": [
+    "docs/planning/v4/acceptance/evidence/s0-final-20261206233806/s0-validated-tests.json"
+  ]
+}

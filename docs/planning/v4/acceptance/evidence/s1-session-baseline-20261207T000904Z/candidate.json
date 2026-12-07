@@ -1,0 +1,24 @@
+{
+  "runId": "s1-session-baseline-20261207T000904Z",
+  "build": "rebuildallsrouce@9447aa9d68f2b3dd675ab1afe2f8237a3461ab47+srcsha256=3e3270bde62b9438d0c52ccf869524f6f865679c87408a9ce315748f83560fae",
+  "head": "9447aa9d68f2b3dd675ab1afe2f8237a3461ab47",
+  "branch": "rebuildallsrouce",
+  "sourceSha256": "3e3270bde62b9438d0c52ccf869524f6f865679c87408a9ce315748f83560fae",
+  "sourceIncludesUncommittedS0": true,
+  "websiteAssetSha256": "70caef1756134b0f1abded855bf6ad2034607603d39d3e295983c6c4761ea2cc",
+  "profiles": [
+    "Nest HTTP with fixture provider and DB adapters",
+    "Web adapter",
+    "Playwright on built API mode with loopback HTTP fixtures"
+  ],
+  "nodeVersion": "v24.22.3",
+  "specSha256": {
+    "apps/api/test/v4/cc-rate-limit.v4.spec.ts": "1a3de373a3e2c6ee00851b0b7e8a90e23dfe31adad4d197be0bc53e4a6ca55a0",
+    "apps/api/test/auth-test-app.ts": "b1a2d313a22fa50bc671b36bb1909fac5350cbd74dd856e0cb3fe4fa7c1c4643",
+    "apps/api/test/auth-http.security.spec.ts": "c46ef6fa1bc1a8a961f9b6bd9da28d365d98cf9cf8228c878293c675e61c4b5a",
+    "apps/web/tests/v4/flow-session.test.js": "c34b38afa4e676ef51fb579d1ca2cd37334097c930ca4a18a15a12f98c737986",
+    "apps/web/tests/e2e/live-v4-security-a11y.spec.js": "abefac113728b62a88e6628ebeeabb41d6a50e53861be8a41fc3f35d30cd4938"
+  },
+  "lockedSddCases": 17,
+  "sddLockSha256": "12152784771a6f51f61777594c03c4a62320f26fa7987d7997e25480a3a2101e"
+}

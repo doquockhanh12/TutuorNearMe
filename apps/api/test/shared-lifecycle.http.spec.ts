@@ -23,7 +23,7 @@ describe('shared lifecycle HTTP validation, RBAC and KYC contracts (unit)', () =
   };
 
   beforeAll(async () => {
-    h = await createReadTestApp();
+    h = await createReadTestApp({ chatV2: true });
     send = vi.spyOn(h.app.get(MessagingService), 'send').mockRejectedValue(new NotFoundException('Conversation not found'));
     review = vi.spyOn(h.app.get(ReviewsService), 'create').mockRejectedValue(new NotFoundException('Lesson not found'));
     save = vi.spyOn(h.app.get(SavedTutorsService), 'save').mockRejectedValue(new NotFoundException('Tutor not found'));

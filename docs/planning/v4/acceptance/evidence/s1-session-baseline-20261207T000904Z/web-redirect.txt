@@ -1,0 +1,9 @@
+
+Running 2 tests using 1 worker
+
+(node:9476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\live-v4-security-a11y.spec.js:14:3 › CC-SEC-02 browser checkpoint: login resolves /help to /help (4.2s)
+  ok 2 tests\e2e\live-v4-security-a11y.spec.js:14:3 › CC-SEC-02 browser checkpoint: login resolves https://unrelated.example.test/help to /learner/search (3.7s)
+
+  2 passed (9.0s)

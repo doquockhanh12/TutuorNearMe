@@ -1,0 +1,22 @@
+{
+  "apiBuild": "PASS",
+  "runId": "s0-readiness-20261206231627575",
+  "head": "9447aa9d68f2b3dd675ab1afe2f8237a3461ab47",
+  "webViteCompile": "PASS",
+  "node": "v24.22.3",
+  "files": [
+    {
+      "path": "apps/api/dist/s0-readiness-20261206231627575/main.js",
+      "sha256": "46619412c91682e039a2792ced0cbc427d7f2734d9c2b9beca65809478f8bc32"
+    },
+    {
+      "path": "apps/web/dist/s0-readiness-20261206231627575/index.html",
+      "sha256": "09cdfac96ad2063db5e7a8dc9e3da6eb1385675bb6a28909f9ce6a59eed11e17"
+    },
+    {
+      "path": "apps/web/dist/s0-readiness-20261206231627575/assets/index-C0YCuZB4.js",
+      "sha256": "dba6337d2198c6c0f4522c0646585c7508b4ab9cff5e2820714aa3cff54577fa"
+    }
+  ],
+  "webAstryxDoctor": "FAIL"
+}

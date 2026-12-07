@@ -5,8 +5,9 @@ import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { CurrentUser, NoQueryDto } from '../common/read-api.js';
 import { MessagingService } from './messaging.service.js';
+import { ChatV2Guard } from './chat-v2.guard.js';
 
-@Controller('commercial-offers') @UseGuards(IdentityVerificationGuard)
+@Controller('commercial-offers') @UseGuards(ChatV2Guard, IdentityVerificationGuard)
 export class InvitationLifecycleController {
   constructor(private readonly messaging:MessagingService) {}
 

@@ -1,0 +1,4 @@
+Local environment file missing or invalid; run test:local:up
+Repo runner exit code: 1
+{"WslListExit":-1,"WslDistributionPresent":false,"DockerAvailable":false,"PodmanAvailable":false,"SupabaseCliAvailable":false,"GoAvailable":false}
+{"WslListExit":0,"WslOutputLines":0,"DockerAvailable":false,"PodmanAvailable":false}

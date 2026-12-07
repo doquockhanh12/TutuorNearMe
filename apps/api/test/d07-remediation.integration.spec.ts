@@ -134,7 +134,7 @@ describe.runIf(process.env.AUTH02_LOCAL_INTEGRATION === '1')('D-07 remediation o
       .toEqual([{ run_id: process.env.AUTH02_TEST_RUN_ID }]);
     expect((await backend.query('SELECT current_user AS name,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows)
       .toEqual([{ name: 'tnm_backend', rolsuper: false, rolbypassrls: false }]);
-    const config = new ConfigService({ DATABASE_URL: runtime.href, NODE_ENV: 'production', SUPABASE_URL: base,
+    const config = new ConfigService({ DATABASE_URL: runtime.href, NODE_ENV: 'production', SUPABASE_URL: base, CHAT_V2_ENABLED: 'true',
       SUPABASE_PUBLISHABLE_KEY: 'local-test-public-key', AUTH_SESSION_REGISTRY_MODE: 'enforced',
       AUTH_SESSION_ADMISSION_READY: 'true', APP_ORIGIN: 'https://127.0.0.1:3000', FRONTEND_URL: 'https://127.0.0.1:3000',
       CSRF_HMAC_KEY: randomBytes(32).toString('base64url') });

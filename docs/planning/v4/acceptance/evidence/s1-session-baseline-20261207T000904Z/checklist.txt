@@ -1,0 +1,8 @@
+PASS SHA-256: 10 file baseline V4.2.
+S0 done=true | 37/37 mục đạt
+S1 done=false | 0/174 mục đạt
+S2 done=false | 0/204 mục đạt
+S3 done=false | 0/109 mục đạt
+S4 done=false | 0/86 mục đạt
+S5 done=false | 0/73 mục đạt
+S6 done=false | 0/168 mục đạt

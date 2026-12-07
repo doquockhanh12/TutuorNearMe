@@ -31,7 +31,8 @@ describe('tuition funding HTTP authorization and payload', () => {
 
   beforeAll(async () => {
     const prisma = { public_users: { findUnique: vi.fn(async () => ({ role: 'learner', status: 'active', identity_verification_status: identityStatus })) } };
-    const config = new ConfigService({ FRONTEND_URL: 'http://localhost:5173', CSRF_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url') });
+    const config = new ConfigService({ FRONTEND_URL: 'http://localhost:5173', CSRF_HMAC_KEY: Buffer.alloc(32, 7).toString('base64url'),
+      CHAT_V2_ENABLED: 'true' });
     const csrf = new CsrfService(config);
     const admission = new AuthAdmissionGuard([{ ttl: 60000, limit: 120 }], { increment: async (key, _ttl, limit) => {
       const totalHits = (hits.get(key) ?? 0) + 1;
@@ -41,7 +42,7 @@ describe('tuition funding HTTP authorization and payload', () => {
     await admission.onModuleInit();
     pair = csrf.issue({ kind: 'authenticated', sessionId });
     const module = await Test.createTestingModule({ controllers: [ClassesController], providers: [
-      { provide: ClassesService, useValue: service }, { provide: PrismaService, useValue: prisma },
+      { provide: ClassesService, useValue: service }, { provide: PrismaService, useValue: prisma }, { provide: ConfigService, useValue: config },
       { provide: IdentityVerificationGuard, useValue: new IdentityVerificationGuard(prisma as unknown as PrismaService) },
     ] }).overrideGuard(IdentityVerificationGuard).useValue(new IdentityVerificationGuard(prisma as unknown as PrismaService)).compile();
     app = module.createNestApplication();

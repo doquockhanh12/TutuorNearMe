@@ -1,0 +1,96 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/auth/role-policies.migration.spec.ts > reads only the current documents for the scoped role and records individual acceptance receipts 6693ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > denies unauthenticated requests 643ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > accepts verified cookie application sessions and returns pinned context 88ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > accepts verified bearer application sessions and returns pinned context 79ms
+ ✓ test/auth-rate-limit.spec.ts > Auth rate limiting over HTTP > limits repeated failed password attempts to 5/minute per IP 382ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > returns the same forgot contract without exposing account existence, tokens, or the Auth UID 817ms
+ ✓ test/v4/cc-rate-limit.v4.spec.ts > S1 Auth V5 admission > CC-429-01 keeps the login window distinct from the default and lets the user retry after cooldown 981ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects invalid/raw/malformed credentials (Bearer invalid-access) 105ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects invalid/raw/malformed credentials (Bearer raw-supabase-access) 96ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > bootstraps an existing nonce without invalidating the token held by another tab 194ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > requires browser origin/CSRF on password/forgot despite an unverified bearer header 114ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects invalid/raw/malformed credentials (Basic abc) 83ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects invalid/raw/malformed credentials (Bearer one two) 94ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > requires browser origin/CSRF on password/reset despite an unverified bearer header 105ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects mixed Bearer and Cookie before JWT decoding 100ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects unknown or suspended accounts removed by the authoritative account lookup 63ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > requires browser origin/CSRF on email/verify despite an unverified bearer header 82ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > requires browser origin/CSRF on signup despite an unverified bearer header 61ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > rejects unauthorized application roles 59ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Authentication for reads > does not return JWT from /me 53ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > requires browser origin/CSRF on providers/google/start despite an unverified bearer header 56ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > rejects malformed/mass-assigned recovery input 0 87ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > allows a verified Bearer POST without CSRF 149ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > rejects malformed/mass-assigned recovery input 1 80ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects POST without credentials 61ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > rejects malformed/mass-assigned recovery input 2 87ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > rejects malformed/mass-assigned recovery input 3 74ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects an invalid Bearer POST 91ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects mixed Cookie and Bearer on POST 53ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects foreign browser metadata (0) 48ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects foreign browser metadata (1) 50ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects suspended users before mutation 42ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > accepts only flow-bound recovery credentials with a strong new password and operation ID 152ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > does not accept two recovery proofs or a null/missing proof 98ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects missing account context on business routes 47ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects stale or forged account context (0) 51ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > reset responses never clear unrelated role cookies 65ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Bearer protected mutations and account context > rejects stale or forged account context (1) 50ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > allows an active V5 account session without admitting an upstream session 64ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > requires the authenticated account before password change and never forwards a client owner/role 113ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > rejects unknown lifecycle query fields before invoking recovery 55ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects a revoked session with a valid JWT 50ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative account_id 43ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > native recovery receives nonce proof in the body but browsers only get an HttpOnly flow cookie 88ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative auth_user_id 67ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative grant_id 64ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > a UUID without nonce proof cannot authorize a flow mutation 64ms
+ ✓ test/auth-lifecycle.http.spec.ts > Auth V5 lifecycle HTTP contract, real guards with isolated provider/DB adapters > the old raw-Supabase provisioning route is not mounted 53ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative method 55ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative context_id 67ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative credential_revision 51ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects changed authoritative grant_revision 43ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects expired application claims 47ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > fails closed when account session database lookup fails 67ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects the next request after session revocation 64ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Session revocation and validity > rejects revoked Cookie sessions as well as Bearer 57ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Cookie CSRF protected mutations > requires CSRF even with a valid access cookie 52ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Cookie CSRF protected mutations > accepts a session-bound CSRF pair 67ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Cookie CSRF protected mutations > rejects anonymous CSRF on an authenticated mutation 49ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Cookie CSRF protected mutations > rejects missing Origin with valid CSRF 43ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Cookie CSRF protected mutations > rejects an incorrect CSRF token 59ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Role-based access control > rejects learner access to admin mutation 74ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Role-based access control > allows an active admin from the account database 69ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Role-based access control > rejects admin access to learner-only mutation 43ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Role-based access control > does not expose business APIs to Super Admin 37ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > issues an HttpOnly CSRF cookie without caching 34ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > rejects invalid browser login missing-origin 53ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > rejects invalid browser login foreign-origin 61ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > rejects invalid browser login missing-csrf 49ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > rejects invalid browser login cross-site 66ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > does not bypass public login CSRF using Bearer 64ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > logs in without returning raw tokens in the browser 76ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > returns only application tokens to explicitly native login 42ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > native login cannot mix browser Cookie 38ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > native login cannot mix browser Origin 39ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > native login cannot mix browser Sec-Fetch-Site 48ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > native login cannot mix browser Sec-Fetch-Mode 50ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > native login cannot mix browser Sec-Fetch-Dest 48ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > rejects extra ownership/status fields in login DTO 60ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > requires a refresh cookie 60ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > refreshes with anonymous CSRF and the current refresh cookie 60ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > logs out and clears cookies 54ms
+ ✓ test/auth-http.security.spec.ts > Auth V5 HTTP security > Website and native authentication lifecycle > does not revoke sessions without authentication or CSRF 36ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects unknown DTO fields before calls to the booking service 181ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects malformed resource IDs before lookup 16ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-06 API envelopes and server logs redact internal detail across supported failure statuses 108ms
+
+ Test Files  6 passed (6)
+      Tests  86 passed (86)
+   Start at  07:09:25
+   Duration  15.21s (transform 13.89s, setup 0ms, import 43.65s, tests 15.99s, environment 4ms)
+

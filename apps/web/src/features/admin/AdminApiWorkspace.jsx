@@ -181,6 +181,80 @@ const managedUser = row => row?.role === 'learner' || row?.role === 'tutor';
 
 const errorText = r => `${r.status === 403 ? 'Tài khoản không có quyền thực hiện thao tác này.' : r.status === 409 ? 'Hồ sơ đã thay đổi. Hãy tải lại trước khi tiếp tục.' : r.status === 400 || r.status === 422 ? 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.' : r.status === 401 ? 'Phiên đăng nhập không còn hiệu lực.' : r.code === 'KYC_PROVIDER_EVIDENCE_REQUIRED' ? 'Chưa đủ cơ sở xác minh danh tính từ nhà cung cấp.' : 'Dịch vụ quản trị chưa sẵn sàng. Vui lòng thử lại hoặc liên hệ hỗ trợ.'}${r.requestId ? ` Mã yêu cầu: ${r.requestId}` : ''}`;
 
+const ADMIN_LIST_BASES = {
+  dashboard: '/api/admin/dashboard',
+  users: '/api/admin/users',
+  tutors: '/api/admin/tutors',
+  reports: '/api/admin/reports',
+  classes: '/api/admin/classes',
+  reviews: '/api/admin/reviews',
+  appeals: '/api/admin/appeals',
+};
+
+const FINANCE_LIST_BASES = {
+  summary: '/api/admin/finance',
+  transactions: '/api/admin/finance/transactions',
+  escrows: '/api/admin/finance/escrows',
+  payouts: '/api/admin/finance/payouts',
+  rewards: '/api/admin/finance/rewards',
+};
+
+function adminListUrl(kind, finance, tab, params) {
+  const base = finance ? (FINANCE_LIST_BASES[tab] || '/api/admin/finance') : ADMIN_LIST_BASES[kind];
+  return `${base}${params}`;
+}
+
+function adminDetailUrl(kind, finance, tab, id) {
+  const encoded = encodeURIComponent(id);
+  if (finance && tab === 'transactions') return `/api/admin/finance/transactions/${encoded}`;
+  switch (kind) {
+    case 'users': return `/api/admin/users/${encoded}`;
+    case 'tutors': return `/api/admin/tutors/${encoded}`;
+    case 'reports': return `/api/admin/reports/${encoded}`;
+    case 'classes': return `/api/admin/classes/${encoded}/moderation`;
+    case 'reviews': return `/api/admin/reviews/${encoded}`;
+    case 'appeals': return `/api/admin/appeals/${encoded}`;
+    default: return null;
+  }
+}
+
+function adminHistoryUrl(kind, finance, tab, id, nextPage) {
+  const encoded = encodeURIComponent(id);
+  const query = `?page=${nextPage}&limit=20`;
+  if (finance && tab === 'transactions') return `/api/admin/finance/transactions/${encoded}/entries${query}`;
+  switch (kind) {
+    case 'users': return `/api/admin/users/${encoded}/history${query}`;
+    case 'tutors': return `/api/admin/tutors/${encoded}/history${query}`;
+    case 'reports': return `/api/admin/reports/${encoded}/history${query}`;
+    case 'classes': return `/api/admin/classes/${encoded}/history${query}`;
+    case 'reviews': return `/api/admin/reviews/${encoded}/history${query}`;
+    case 'appeals': return `/api/admin/appeals/${encoded}/history${query}`;
+    default: return null;
+  }
+}
+
+const ADMIN_DECISION_ACTIONS = {
+  users: 'status',
+  tutors: 'moderation',
+  classes: 'moderation',
+  reviews: 'moderation',
+  appeals: 'decision',
+  reports: 'status',
+};
+
+function adminDecisionUrl(scope, id) {
+  const encoded = encodeURIComponent(id);
+  switch (scope) {
+    case 'users': return `/api/admin/users/${encoded}/${ADMIN_DECISION_ACTIONS.users}`;
+    case 'tutors': return `/api/admin/tutors/${encoded}/${ADMIN_DECISION_ACTIONS.tutors}`;
+    case 'classes': return `/api/admin/classes/${encoded}/${ADMIN_DECISION_ACTIONS.classes}`;
+    case 'reviews': return `/api/admin/reviews/${encoded}/${ADMIN_DECISION_ACTIONS.reviews}`;
+    case 'appeals': return `/api/admin/appeals/${encoded}/${ADMIN_DECISION_ACTIONS.appeals}`;
+    case 'reports': return `/api/admin/reports/${encoded}/${ADMIN_DECISION_ACTIONS.reports}`;
+    default: return null;
+  }
+}
+
 export default function AdminApiWorkspace({ kind, embedded = false, hidePendingTutorActions = false }) {
   return kind === 'identity'
     ? <AdminIdentityReviewPage />
@@ -278,7 +352,8 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
     const params = kind === 'dashboard' || (finance && (tab === 'summary' || tab === 'rewards'))
       ? ''
       : `?${new URLSearchParams({ page, limit: 20, ...(query ? { search: query } : {}), ...(filter ? { status: filter } : {}), ...(kind === 'users' && role ? { role } : {}) })}`;
-    apiClient(`/api/admin/${path}${params}`).then(r => {
+    const url = adminListUrl(kind, finance, tab, params);
+    apiClient(url).then(r => {
       if (!active) return;
       if (r.ok && (kind !== 'users' || (Array.isArray(r.data?.data) && r.data.data.every(managedUser)))) {
         setResult(r.data);
@@ -297,21 +372,19 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
     setError('');
     setDetail(null);
     setHistory(null);
-    const detailSuffix = kind === 'classes' ? '/moderation' : '';
-    const r = await apiClient(`/api/admin/${path}/${encodeURIComponent(row.id)}${detailSuffix}`);
+    const url = adminDetailUrl(kind, finance, tab, row.id);
+    if (!url) return;
+    const r = await apiClient(url);
     if (request !== detailRequest.current) return;
     if (r.ok && (kind !== 'users' || managedUser(r.data))) setDetail(r.data);
-    else if (['classes', 'reviews', 'appeals'].includes(kind) && [404, 501].includes(r.status)) {
-      setDetail(row);
-    } else {
-      setError(errorText(r));
-    }
+    else setError(errorText(r));
   };
 
   const showHistory = async (nextPage = 1) => {
     const request = detailRequest.current;
-    const suffix = finance ? 'entries' : 'history';
-    const r = await apiClient(`/api/admin/${path}/${detail.id}/${suffix}?page=${nextPage}&limit=20`);
+    const url = adminHistoryUrl(kind, finance, tab, detail.id, nextPage);
+    if (!url) return;
+    const r = await apiClient(url);
     if (request !== detailRequest.current) return;
     if (r.ok) setHistory(r.data);
     else setError(errorText(r));
@@ -437,12 +510,8 @@ function AdminApiWorkspaceContent({ kind, embedded = false, hidePendingTutorActi
     };
     const key = JSON.stringify([scope, decision.row.id, payload]);
     if (operation.current?.key !== key) operation.current = { key, id: crypto.randomUUID() };
-    const suffix = ['tutors', 'classes', 'reviews'].includes(scope)
-      ? 'moderation'
-      : scope === 'appeals'
-        ? 'decision'
-        : 'status';
-    const r = await apiClient(`/api/admin/${scope}/${encodeURIComponent(decision.row.id)}/${suffix}`, {
+    const url = adminDecisionUrl(scope, decision.row.id);
+    const r = await apiClient(url, {
       method: scope === 'classes' ? 'POST' : 'PATCH',
       body: { ...payload, operationId: operation.current.id },
     });

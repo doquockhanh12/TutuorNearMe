@@ -7,8 +7,9 @@ import { CreateInvitationDto, CreateMessageDto, StartConversationDto } from './m
 import { MessagingService } from './messaging.service.js';
 import { IdentityVerificationGuard } from '../authorization/identity-verification.guard.js';
 import { ConversationQueryDto } from './conversation-query.dto.js';
+import { ChatV2Guard } from './chat-v2.guard.js';
 
-@Controller('conversations') @Roles('learner','tutor')
+@Controller('conversations') @Roles('learner','tutor') @UseGuards(ChatV2Guard)
 export class MessagingController {
   constructor(private readonly messaging: MessagingService) {}
   @Post() @UseGuards(IdentityVerificationGuard) @Header('Cache-Control','private, no-store')

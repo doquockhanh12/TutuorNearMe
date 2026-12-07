@@ -30,7 +30,7 @@ describe('Auth V5 HTTP security',()=>{
   it('denies unauthenticated requests',async()=>expect((await request(server()).get('/api/auth/me')).status).toBe(401));
   it.each(['cookie','bearer'] as const)('accepts verified %s application sessions and returns pinned context',async transport=>{
    const response=await request(server()).get('/api/auth/me').set(transport==='cookie'?{Cookie:ACCESS_COOKIE}:{Authorization:'Bearer valid-access'});
-   expect(response.status).toBe(200);expect(response.body).toEqual({user:{id:ACCOUNT_ID,role:'learner'},context:{accountId:ACCOUNT_ID,context:CONTEXT_ID}});
+   expect(response.status).toBe(200);expect(response.body).toEqual({user:{id:ACCOUNT_ID,role:'learner'},context:{accountId:ACCOUNT_ID,context:CONTEXT_ID},accessScope:'business'});
    expect(harness.users.findAccountByAuthUserId).not.toHaveBeenCalled();
    expect(harness.prisma.$queryRaw.mock.calls[0][0].join('?')).toContain('auth_v5_session_lookup');
   });

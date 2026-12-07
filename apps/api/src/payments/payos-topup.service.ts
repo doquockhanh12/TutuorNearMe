@@ -80,7 +80,7 @@ export class PayosTopupService implements OnModuleInit, OnModuleDestroy {
     return database.$queryRaw`SELECT tnm_private.payos_assert_deposit_runtime(${project})::text AS capability`;
   }
   async create(actor: AuthPrincipal, input: CreatePaymentDto) {
-    const amount = payosAmount(input.amountMinor); this.provider.assertReady();
+    const amount = payosAmount(input.amountMinor); this.provider.assertReady(actor.role);
     const { current, dispatch } = await this.own(actor, async tx => {
       await tx.$queryRaw`SELECT tnm_private.payos_assert_deposit_admission(${this.provider.project})::text AS capability`;
       const [r] = await tx.$queryRaw<Array<{ data: PayosTopup }>>`SELECT tnm_private.payos_topup_prepare(${actor.userId}::uuid,${input.operationId}::uuid,${input.amountMinor},${input.currency}) AS data`;
@@ -91,7 +91,7 @@ export class PayosTopupService implements OnModuleInit, OnModuleDestroy {
     });
     if (!dispatch) return current;
     // No database transaction is held while calling payOS.
-    const link = await this.provider.checkout(Number(current.orderCode), amount, Date.parse(current.expiresAt) / 1000);
+    const link = await this.provider.checkout(Number(current.orderCode), amount, Date.parse(current.expiresAt) / 1000, actor.role);
     if (!link) return this.detail(actor, current.id);
     return this.own(actor, async tx => {
       await tx.$queryRaw`SELECT tnm_private.payos_topup_link(${actor.userId}::uuid,${current.id}::uuid,${current.orderCode}::bigint,${link.linkId},${link.url}) AS data`;

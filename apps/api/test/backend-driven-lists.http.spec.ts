@@ -5,7 +5,7 @@ import { createReadTestApp, OTHER_ID, USER_ID, TUTOR_ID, project , READ_CONTEXT_
 let h: Awaited<ReturnType<typeof createReadTestApp>>;
 const conversations = { findMany: vi.fn().mockResolvedValue([]) };
 beforeEach(async () => {
-  h = await createReadTestApp(); Object.assign(h.db, { conversations }); conversations.findMany.mockReset().mockResolvedValue([]);
+  h = await createReadTestApp({ chatV2: true }); Object.assign(h.db, { conversations }); conversations.findMany.mockReset().mockResolvedValue([]);
 });
 afterEach(async () => { await h.app.close(); });
 const get = (path: string) => request(h.app.getHttpServer()).get(path).set('Cookie', 'tnm_access_dev=valid').set(READ_CONTEXT_HEADERS);
@@ -87,13 +87,17 @@ describe('Backend driven wallet categories and complete ledger summary', () => {
     expect(values.slice(-2)).toEqual([2,1]);
   });
   it('aggregates exact posted income/deposits by server calendar over all owned history rather than the current page', async () => {
-    const monthly = [{ key: '2026-10', label: 'T10', amount: '9007199254740993', deposit: '30000000', total: '18014398509481986' }];
+    const monthly = [{
+      key: '2026-10', label: 'T10', amount: '9007199254740993', deposit: '30000000', total: '18014398509481986',
+      amount_exact: '9007199254740993.25', deposit_exact: '30000000.10', total_exact: '18014398509481986.50',
+    }];
     h.db.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce(monthly);
     const result = await get('/api/wallet/me/transactions?category=refunds&summary=income&page=9&limit=1');
     expect(result.status).toBe(200); expect(result.body.data).toEqual([]);
-    expect(result.body.summary).toEqual({ currency: 'VND', timezone: 'Asia/Ho_Chi_Minh', total: '18014398509481986',
-      months: [{ key: '2026-10', label: 'T10', amount: '9007199254740993' }],
-      depositMonths: [{ key: '2026-10', label: 'T10', amount: '30000000' }],
+    expect(result.body.summary).toEqual({ currency: 'VND', timezone: 'Asia/Ho_Chi_Minh',
+      total: '18014398509481986', total_exact: '18014398509481986.50',
+      months: [{ key: '2026-10', label: 'T10', amount: '9007199254740993', amount_exact: '9007199254740993.25' }],
+      depositMonths: [{ key: '2026-10', label: 'T10', amount: '30000000', amount_exact: '30000000.10' }],
     });
     const [parts, ...values] = h.db.$queryRaw.mock.calls[1];
     const sql = parts.join('');

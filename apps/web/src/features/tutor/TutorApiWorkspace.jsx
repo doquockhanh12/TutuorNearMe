@@ -1,5 +1,5 @@
 import { apiClient } from '../../api/client.js';
-import { tutorPages, calendarSlot, offeringView, tutorMutation, retryOperation } from '../../api/tutor.js';
+import { tutorPages, calendarSlot, offeringView, retryOperation } from '../../api/tutor.js';
 import { currentWeek, financeView } from '../../api/page.js';
 import { hasRequestFunding } from '../../api/payments.js';
 
@@ -86,12 +86,16 @@ export async function loadTutorDomain(user, options = {}) {
 
 export function createTutorActions({ user, refresh, getState }) {
   const operation = retryOperation();
-  const mutate = async (path, payload = {}, method) => { const result = await tutorMutation(path, payload, method); if (result.ok) await refresh({ availabilityWindow: getState().availabilityMeta }); return result; };
+  const mutateEndpoint = async (endpoint, payload = {}, method = 'POST') => {
+    const result = await apiClient(endpoint, { method, body: payload });
+    if (result.ok) await refresh({ availabilityWindow: getState().availabilityMeta });
+    return result;
+  };
   return {
     changeAvailabilityWindow: (from, to) => refresh({ availabilityWindow: { from, to } }),
     consentRequest: async id => {
       const result = await operation('consent-request', { id }, operationId =>
-        tutorMutation(`requests/${encodeURIComponent(id)}/consent`, { operationId })
+        apiClient(`/api/requests/${encodeURIComponent(id)}/consent`, { method: 'POST', body: { operationId } })
       );
       if (result.ok) {
         await refresh({ availabilityWindow: getState().availabilityMeta });
@@ -128,23 +132,25 @@ export function createTutorActions({ user, refresh, getState }) {
     decide: async (id, status) => {
       const request = getState().requests.find(item => item.id === id);
       if (status === 'accepted' && !hasRequestFunding(request)) return 'Người học chưa giữ đủ học phí cho toàn bộ yêu cầu. Chưa thể nhận yêu cầu.';
-      const result = status === 'accepted' ? await operation('accept-request', { id }, operationId => mutate(`requests/${id}/accept`, { operationId })) : await mutate(`requests/${id}/reject`);
+      const result = status === 'accepted'
+        ? await operation('accept-request', { id }, operationId => mutateEndpoint(`/api/requests/${encodeURIComponent(id)}/accept`, { operationId }))
+        : await mutateEndpoint(`/api/requests/${encodeURIComponent(id)}/reject`);
       return result.ok ? status === 'accepted' ? result.data : '' : result.error;
     },
     saveAvailability: async () => 'Thiết lập lịch đề xuất riêng trong từng gói môn dạy.',
-    saveTutorProfile: async draft => mutate('tutors/me/profile', { displayName: draft.name, bio: draft.bio,
+    saveTutorProfile: async draft => mutateEndpoint('/api/tutors/me/profile', { displayName: draft.name, bio: draft.bio,
       educationLevelIds: getState().educationLevels.filter(level => draft.levels.includes(level.name)).map(level => level.id) }, 'PATCH'),
     setSessionMinutes: async () => ({ error: 'Thời lượng thuộc từng gói môn dạy.' }),
-    submitProposal: async values => operation('apply', values, operationId => mutate(`classes/${values.classPostId}/applications`, { operationId, coverNote: values.coverNote })),
+    submitProposal: async values => operation('apply', values, operationId => mutateEndpoint(`/api/classes/${encodeURIComponent(values.classPostId)}/applications`, { operationId, coverNote: values.coverNote })),
     withdrawProposal: async id => {
       const proposal = getState().proposals.find(item => item.id === id);
-      return proposal ? mutate(`classes/${proposal.classPostId}/applications/${id}/withdraw`) : { error: 'Không tìm thấy ứng tuyển.' };
+      return proposal ? mutateEndpoint(`/api/classes/${encodeURIComponent(proposal.classPostId)}/applications/${encodeURIComponent(id)}/withdraw`) : { error: 'Không tìm thấy ứng tuyển.' };
     },
     loadLessonNotes: async id => apiClient(`/api/lessons/${id}/notes`),
     saveLessonNotes: async (id, privateNote, expectedRevision) => {
       if (expectedRevision === undefined || expectedRevision === null) return { error: 'Chưa tải phiên bản ghi chú. Đóng và mở lại buổi học.' };
-      return operation(`notes:${id}`, { privateNote, expectedRevision }, operationId => mutate(`lessons/${id}/notes`, { operationId, privateNote, expectedRevision }, 'PATCH'));
+      return operation(`notes:${id}`, { privateNote, expectedRevision }, operationId => mutateEndpoint(`/api/lessons/${encodeURIComponent(id)}/notes`, { operationId, privateNote, expectedRevision }, 'PATCH'));
     },
-    completeLesson: async (id,input) => operation(`complete:${id}`, input, operationId => mutate(`lessons/${id}/completion-submit`, { ...input,operationId })),
+    completeLesson: async (id,input) => operation(`complete:${id}`, input, operationId => mutateEndpoint(`/api/lessons/${encodeURIComponent(id)}/completion-submit`, { ...input,operationId })),
   };
 }

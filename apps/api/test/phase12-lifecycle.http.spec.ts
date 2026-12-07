@@ -25,7 +25,7 @@ describe('Phase 1–2 conversation, invitation and private-note HTTP contracts',
     return input===undefined ? req : req.send(input);
   };
   beforeAll(async()=>{
-    h=await createReadTestApp();
+    h=await createReadTestApp({ chatV2: true });
     const messaging=h.app.get(MessagingService),lessons=h.app.get(LessonsService);
     start=vi.spyOn(messaging,'start').mockRejectedValue(new NotFoundException());
     invite=vi.spyOn(messaging,'invite').mockRejectedValue(new NotFoundException());

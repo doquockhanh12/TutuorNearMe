@@ -64,7 +64,7 @@ describe.runIf(enabled)('AUTH-02 tnm_backend on complete migrated disposable Pos
   }
 
   async function createApplication(databaseUrl: string) {
-    const config = new ConfigService({ DATABASE_URL: databaseUrl, NODE_ENV: 'production', SUPABASE_URL: base,
+    const config = new ConfigService({ DATABASE_URL: databaseUrl, NODE_ENV: 'production', SUPABASE_URL: base, CHAT_V2_ENABLED: 'true',
       SUPABASE_PUBLISHABLE_KEY: 'local-test-public-key', AUTH_SESSION_REGISTRY_MODE: 'enforced',
       AUTH_SESSION_ADMISSION_READY: 'true', APP_ORIGIN: 'https://127.0.0.1:3000', FRONTEND_URL: 'https://127.0.0.1:3000',
       CSRF_HMAC_KEY: randomBytes(32).toString('base64url') });

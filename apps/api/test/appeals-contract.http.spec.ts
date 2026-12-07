@@ -11,7 +11,7 @@ describe('Appeals private HTTP contract and mutation query validation (mocked bu
   const body = () => ({ operationId: randomUUID(), issueId: OTHER_ID, reason: 'other',
     content: 'A sufficiently detailed account of what happened.', truthful: true,
     evidence: [{ url: 'https://evidence.example.invalid/source', description: 'Supporting source.' }] });
-  beforeEach(async () => { h = await createReadTestApp(); });
+  beforeEach(async () => { h = await createReadTestApp({ chatV2: true }); });
   afterEach(async () => { vi.restoreAllMocks(); await h?.app.close(); });
 
   it('serves private cache headers on every appeal response', async () => {

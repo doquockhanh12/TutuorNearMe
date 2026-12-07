@@ -1,0 +1,12 @@
+=== 1. Verifying SSOT integration-manifest.json ===
+  PASS: 306 APIs verified (300 mounted, 266 WEB_CORE_V1, 1372 API test cases).
+  PASS: 33 flows + 142 unique base/supplemental flow cases.
+  PASS: 12 E2E suites + 48 non-duplicate E2E test cases verified.
+  PASS: 68 UI routes, 173 UI calls (48 refactor), 16 Cross-Cutting, 291 Legacy Web (distributed S0..S6), 162 Reqs, 13 Sources, 15 Gates, 7 Slices verified.
+=== 2. Verifying Markdown Plan ===
+  PASS: Markdown verified (38812 bytes, all Slices/Gates/Flows present).
+=== 3. Verifying XLSX & DOCX OOXML/ZIP integrity via .NET ===
+XLSX_XML_OK=21
+DOCX_XML_OK=5
+SHEETS(16): Tổng quan V4=15; Quyết định V4=6; Cổng nghiệm thu (C01-C15)=18; Lộ trình Slice (S0-S6)=10; Đối chiếu Codebase=11; Danh mục & Việc API=309; Test API V4=1375; Luồng nghiệp vụ (33)=36; Test Luồng V4=145; Bộ E2E (12)=15; Test E2E V4=51; Tuyến UI Web (68)=71; Lời gọi UI & Refactor=176; Legacy Web (291)=294; Nguồn & Yêu cầu=178; Cross-Cutting & SDD=19
+V4 planning artifacts passed structural validation.

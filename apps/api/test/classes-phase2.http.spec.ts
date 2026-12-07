@@ -18,7 +18,7 @@ describe('Classes Phase 2 trusted creator HTTP contract', () => {
   const post = (body: object) => request(app.getHttpServer()).post(h.identity.role === 'tutor' ? '/api/tutors/me/offerings' : '/api/classes').set('Authorization', 'Bearer valid').set(READ_CONTEXT_HEADERS).send(body);
 
   beforeAll(async () => {
-    h = await createReadTestApp(); app = h.app;
+    h = await createReadTestApp({ chatV2: true }); app = h.app;
     vi.spyOn(app.get(ClassesService), 'createClass').mockImplementation(learnerCreate);
     vi.spyOn(app.get(ClassesService), 'createOffering').mockImplementation(tutorCreate);
   });

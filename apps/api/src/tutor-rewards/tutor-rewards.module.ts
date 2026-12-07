@@ -1,6 +1,6 @@
 import { Injectable, Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AdminTutorRewardsController, TutorRewardsController } from './tutor-rewards.controller.js';
+import { AdminTutorRewardsController, CharityFundController, TutorRewardsController } from './tutor-rewards.controller.js';
 import { TutorRewardsService } from './tutor-rewards.service.js';
 
 @Injectable()
@@ -32,7 +32,7 @@ class TutorRewardsWorker implements OnModuleInit, OnModuleDestroy {
 }
 
 @Module({
-  controllers: [TutorRewardsController, AdminTutorRewardsController],
+  controllers: [TutorRewardsController, AdminTutorRewardsController, CharityFundController],
   providers: [TutorRewardsService, TutorRewardsWorker],
 })
 export class TutorRewardsModule {}

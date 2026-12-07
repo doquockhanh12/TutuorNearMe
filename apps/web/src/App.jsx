@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { Spinner } from '@astryxdesign/core';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { isApiMode } from './api/mode.js';
 import { ProtectedRoute } from './features/auth/AuthNavigation.jsx';
@@ -78,7 +79,8 @@ const SuperAdminDashboard = React.lazy(() => import('./features/super-admin/Supe
 
 // 7. Error Subtree & Safe Redirects
 function MessagesDisabledRedirect() {
-  const { user } = useDemoAuth();
+  const { user, loading } = useDemoAuth();
+  if (loading) return <Spinner label="Đang khôi phục phiên đăng nhập…" />;
   const target =
     user?.role === 'tutor'
       ? '/tutor/dashboard'

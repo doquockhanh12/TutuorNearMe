@@ -1,0 +1,14 @@
+{
+  "runId": "s1-notice-baseline-20261207T000632234Z",
+  "revision": "9447aa9d68f2b3dd675ab1afe2f8237a3461ab47",
+  "apiTrackedDiffSha256": "224c3bd3f0bd5c071d310aa28cb359a5f6ac185a96b9b0472ea2d4366ceadd31",
+  "webAssetManifestSha256": "70caef1756134b0f1abded855bf6ad2034607603d39d3e295983c6c4761ea2cc",
+  "specifications": {
+    "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
+    "apps/web/tests/v4/flow-notice.test.js": "e842d1294b56475e221a8d0ed63d64e66cf0dabf0e70780fca75f7a34536fd08"
+  },
+  "builtFrom": "dirty checkout, S0 working changes included",
+  "scope": "S1 NOTICE Phase 1 baseline",
+  "apiProfile": "real Nest guards/routes on loopback, deterministic test-only in-memory row adapter",
+  "webProfile": "built Website API mode with Playwright loopback origin and synthetic HTTP/SSE fixtures"
+}

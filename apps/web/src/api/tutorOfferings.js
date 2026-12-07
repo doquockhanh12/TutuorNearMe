@@ -164,8 +164,9 @@ export async function deleteTutorOffering(offeringId) {
   if (isApiMode()) {
     return apiClient(`/api/tutors/me/offerings/${encodeURIComponent(offeringId)}/archive`, { method: 'POST', body: {} });
   }
-  const result = await apiClient(`/api/tutors/me/offerings/${encodeURIComponent(offeringId)}`, {
-    method: 'DELETE',
+  const result = await apiClient(`/api/tutors/me/offerings/${encodeURIComponent(offeringId)}/archive`, {
+    method: 'POST',
+    body: {},
   });
   if (result.ok) {
     return { ok: true, source: 'API' };

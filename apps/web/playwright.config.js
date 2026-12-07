@@ -4,7 +4,7 @@ const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:5174';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testIgnore: '**/local-api-*.spec.js',
+  testIgnore: ['**/local-api-*.spec.js', '**/live-v4-*.spec.js'],
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,

@@ -1,0 +1,940 @@
+{
+  "id": "BASE-02 / TF-OPS-05 reset portion",
+  "run": "tnm-s0-ZZD6xD",
+  "postgres": "postgres (PostgreSQL) 17.12",
+  "mode": "Loopback only. Two local database clones of one LF migration snapshot. Managed Auth/Storage schemas are local stand-ins.",
+  "migrations": {
+    "applied": 210,
+    "byFile": [
+      {
+        "name": "20261006043000_tutornearme_schema.sql",
+        "sha256": "d7f0044555cccc24666c2896b41cd3f763f86a967afdb6e60c8cf08133ee7129"
+      },
+      {
+        "name": "20261006043100_tutornearme_seed.sql",
+        "sha256": "793f379fea651faffcbed12f9c914882e933f0c59b142420b536a772ee9deb22"
+      },
+      {
+        "name": "20261007085702_database_v1_hardening.sql",
+        "sha256": "008e1dbf728a1f260342b95aae08f571fb8a8eaf54123f358a194b2d0591b3d2"
+      },
+      {
+        "name": "20261007141000_database_v2_learning_marketplace.sql",
+        "sha256": "ca11d35d927134890eaba2ff9b33f03111c564e4ea06d0a49e845d6d36c67066"
+      },
+      {
+        "name": "20261007180000_database_v3_identity_privacy.sql",
+        "sha256": "dacaf13e1e68a9734b3b63ed8725d97ba02d169ca866aefeced7abaa256d33b6"
+      },
+      {
+        "name": "20261007181000_database_v3_scheduling.sql",
+        "sha256": "974639e6469cc212897fdbfc38781f6ad63c90b911f67e6d2dd32d951ec5edde"
+      },
+      {
+        "name": "20261007182000_database_v3_finance_hardening.sql",
+        "sha256": "ee7827da6c6fed0171aab02237cc81509325af3ae0f83a27154bb5d9f2933393"
+      },
+      {
+        "name": "20261007183000_database_v3_security_hardening.sql",
+        "sha256": "6787f581c51afb8d34e2e2a55086de42b6606f13c67bda94fed234e9e84f5f84"
+      },
+      {
+        "name": "20261010101636_tutor_subject_fee_canonical_no_generic_prices.sql",
+        "sha256": "06ef2a9e0ad36b0591c35050a7179508a5aea1256b3ce8be318f71c7a82ece47"
+      },
+      {
+        "name": "20261010102543_tutor_availability_revision_tracking.sql",
+        "sha256": "78c3160cdfd8e3a34c79c390f353152726d0466af09d53644586326b295566fa"
+      },
+      {
+        "name": "20261010163223_user_identity_correction_requests.sql",
+        "sha256": "b072e95cc6cab4739c658d2502880dea292edfa4b1ecd4f0fd46aa45299fbc29"
+      },
+      {
+        "name": "20261011055444_auth01_session_revocation.sql",
+        "sha256": "ad8a4ae150ab55fece67b3e271e530d331166b6a5e049214a8888189bd695765"
+      },
+      {
+        "name": "20261011061344_class_listing_single_canonical_tuition_phase1.sql",
+        "sha256": "59d03213e4252889e358e9df167a22e2718480638890d37071857c48ea06d2e2"
+      },
+      {
+        "name": "20261011062123_creator_decides_immutable_class_tuition_v2.sql",
+        "sha256": "e75e6e05143ef6902e6e3cb72d9ce4888118b28765f0c39a0737a7f0c450fead"
+      },
+      {
+        "name": "20261011062143_class_creator_fee_source_precedence_fix.sql",
+        "sha256": "0d390e1007648ca11b5a2c65624d9792960b3b850826f81c2f1f80e2a39c9e7c"
+      },
+      {
+        "name": "20261011063202_creator_owned_class_tuition_hardening.sql",
+        "sha256": "e47b3f2e3775204dabf579acbe9f51005f17f6baf143cea11203cfd62d257dd2"
+      },
+      {
+        "name": "20261011115607_auth02_trusted_session_admission.sql",
+        "sha256": "c2ea1658cd33c5dbdd08e21de368721a0c34393ddfebe1722730496313615668"
+      },
+      {
+        "name": "20261011150647_auth02_backend_role_hardening.sql",
+        "sha256": "bc68e00490f3f15f5acc8bf8f547ac75b714682d9b379261d6c4a3a863d74e0b"
+      },
+      {
+        "name": "20261011150938_idv01_identity_sessions.sql",
+        "sha256": "97ba8b1ec9dac8e01a71fd6629312501551dcf917f0b9e6b4df8e80afc04f731"
+      },
+      {
+        "name": "20261011154226_idv01_backend_integration.sql",
+        "sha256": "56e3fbbbbb487caad76635554f0c7621cbc60d2afd2142857eea7fc2f08f7425"
+      },
+      {
+        "name": "20261011164730_auth02_session_lookup.sql",
+        "sha256": "25a68127fa8009bebaa0741139f1f00b61443473639c4de1b30278bbb6548b5a"
+      },
+      {
+        "name": "20261011220316_core_api_v1_provisioning_profiles.sql",
+        "sha256": "4cf02934f0b7731cd5d0dcd36575a84904f3ddfb86a61fab2335cfde112cf135"
+      },
+      {
+        "name": "20261012161615_production_auth_learner_tutor_lifecycle.sql",
+        "sha256": "3beb36c81931178386452e7f6e9845352293efdb0babee5ff70b557f6cbfd09e"
+      },
+      {
+        "name": "20261012222944_phase12_offerings_conversations_lessons.sql",
+        "sha256": "c30d1c637a5d21aadc410bed10c6625e0533f62c018e413c9e43856a5bb1e164"
+      },
+      {
+        "name": "20261013170223_production_api_d07_remediation.sql",
+        "sha256": "4a7a93e02b85f3ec3a48835bf1ee586e7449feb69c767d7e61966b9823a946ac"
+      },
+      {
+        "name": "20261015104911_persistent_fixture_guard_short_circuit.sql",
+        "sha256": "77f08ed473d6dc1bcdf11bdc6542f6764f9d5a5831bbdd303a626072d42750cc"
+      },
+      {
+        "name": "20261016184951_super_admin_management_v1.sql",
+        "sha256": "358e9399e044166d0831a2396026422391893ebb8f5c941c623a7f829d448931"
+      },
+      {
+        "name": "20261016204438_super_admin_direct_registration_v1.sql",
+        "sha256": "60d83ccf29e1ac956fe8ddd68d7d3c5ad7e9dad0237231a0eacbae3ad055cc4f"
+      },
+      {
+        "name": "20261016205759_admin_user_status_audited_v1.sql",
+        "sha256": "c447667bce431b6242f963ad05cb6fac0ebd3323e736ebd01a03b249311875ff"
+      },
+      {
+        "name": "20261017125303_wallet_staging_sandbox_v1.sql",
+        "sha256": "396be1d17c306f488b9ac274295e2ac2a0e7d92fe29f4dcd50f69efbf7ba541b"
+      },
+      {
+        "name": "20261017130000_admin_operations_review.sql",
+        "sha256": "94fb438cd66b3be37b1beab7bdfd8bbd03470b5edec99113fbd2547764e3ca86"
+      },
+      {
+        "name": "20261017130410_wallet_sandbox_receipts_and_audit.sql",
+        "sha256": "b11b14d6d1e42331ff4beff9ff2e13ec405f35509f9a2053ee1038509e700ae0"
+      },
+      {
+        "name": "20261017152422_lesson_confirmation_security_lock.sql",
+        "sha256": "d0478aa7225cd1b87f8ed23ae6bd931ac3b276e311fec624ffd4958dbdf410af"
+      },
+      {
+        "name": "20261017153417_lesson_evidence_earnings_workflow.sql",
+        "sha256": "529813a57e3f9b93d8dd65eb2560067357eb64daa01a5da6c9ecfad1cd1ea9f7"
+      },
+      {
+        "name": "20261017154209_lesson_evidence_audited_access.sql",
+        "sha256": "db98de935d11e9c0a9545d8e0fa2dc84548900c452dd5f595b0b886197578491"
+      },
+      {
+        "name": "20261017154926_confirmed_earnings_history.sql",
+        "sha256": "991a332f754b4ba6442488f3f5745bc7e6a69f16a313ccc7320577819bb4ed6a"
+      },
+      {
+        "name": "20261017155319_lesson_completion_escrow_visibility.sql",
+        "sha256": "e0df086d88cea75343cf97b2531ff8c48f7037159664e108a52bc6a00a2da423"
+      },
+      {
+        "name": "20261017162146_lesson_workflow_locked_revalidation.sql",
+        "sha256": "19ccd336dcccc416774ed3154232b7909710067b35481887dc5fee6430a76deb"
+      },
+      {
+        "name": "20261018081009_pre_match_tuition_reservations.sql",
+        "sha256": "4ac71a32cb48308bc68b9e4988a49fa6a95c7d3589c4f3d43c70abdcc59b0faf"
+      },
+      {
+        "name": "20261018144152_fix_tuition_allocation_record_shadowing.sql",
+        "sha256": "d0c0c4412d718c65b46d24dc1e10dd013ae413f9b6feedb54901bfb3d1542b38"
+      },
+      {
+        "name": "20261018222651_staging_closeout_transaction_fault_guards.sql",
+        "sha256": "9bce914b3e54d95c320eb54c68928c4d822b64bcf09ccc12f7a2fec417fc4d6c"
+      },
+      {
+        "name": "20261018222959_remove_staging_closeout_fault_guards.sql",
+        "sha256": "7aa6b2223b08beac180b101c9cc358218ac9f7bc9fcded24fdf78ebd4f03f356"
+      },
+      {
+        "name": "20261020174739_v3_completion_dispute_window.sql",
+        "sha256": "04cf8f1f439729eee8ff2b81ae198b16cb8288e2b6e87cc1a671c7415cc06dc6"
+      },
+      {
+        "name": "20261020174741_v3_offering_schedule_proposals.sql",
+        "sha256": "314b7e1ec8f2876b6304ba5ec6c1ca6a72e9adff23e39f433685efde49afa126"
+      },
+      {
+        "name": "20261020174744_saved_offerings_v3.sql",
+        "sha256": "aae79c7d09f7712390b343e5620d96d33f6ef40d133587ed92e44fafcd8f64d3"
+      },
+      {
+        "name": "20261020175141_scheduling_v3_microbatches.sql",
+        "sha256": "4cfcba7590b2ee07b64e57d29f4800bf1415bc3b91830e9ebf9e6a993dfdbb6c"
+      },
+      {
+        "name": "20261020213228_learner_tutor_schedule_attendance_and_class_metrics.sql",
+        "sha256": "adc5ceb199375ada4d7aa6379aeca0473159c46b58c90850a346b3c07ac11540"
+      },
+      {
+        "name": "20261020214738_api_spec_contract_alignment.sql",
+        "sha256": "7af73ab95628fa671e5d4519f9250e5c34cd0c19ac954fd47c3b221f8cd04e62"
+      },
+      {
+        "name": "20261020224447_scheduling_authoritative_batch_contract.sql",
+        "sha256": "9cb18be3dd86dc406eade9edd8fb6fde936a6151f37cef3eb671764b3828f008"
+      },
+      {
+        "name": "20261021120000_authenticated_appeals_api.sql",
+        "sha256": "149fff2b938be13eee30f5288b70f8b83c2c985b7f8ab7cf353950aa78ffd33b"
+      },
+      {
+        "name": "20261021163415_lesson_adjudication_and_class_evaluation.sql",
+        "sha256": "ae2989f3761cd70a562ff660f081348203e2bb45b868a68c2b1e0d9e1e137d7c"
+      },
+      {
+        "name": "20261021213648_tutor_new_class_restrictions.sql",
+        "sha256": "55a7ea174fb66c78fc9194141633124b98da5fd597a88afbf18aa125a99224a8"
+      },
+      {
+        "name": "20261022032146_tutor_rank_four_week_projection.sql",
+        "sha256": "02b3fa7b06916b6b1be834e1ae0ae2ab0b8b8c1fa6700718e6258f0d3aa57bc6"
+      },
+      {
+        "name": "20261023170000_regula_ekyc_provider_finalization.sql",
+        "sha256": "313713012b03b39ab01f2f37ec15f533c183d80e6ef99caa200564666bb18783"
+      },
+      {
+        "name": "20261024233712_ekyc_scoped_device_retry_allowance.sql",
+        "sha256": "2a3dc76a591ff161770602128a83fc3f76543b0d1bb7b8752442cb19a264fe52"
+      },
+      {
+        "name": "20261024234557_ekyc_restore_device_retry_policy.sql",
+        "sha256": "45fc675e368ace166b3708b579c3e5fa0bb6142941ef1f942e5e163d4590fc35"
+      },
+      {
+        "name": "20261025120451_hybrid_ekyc_independent_nfc.sql",
+        "sha256": "88e642c05fa82b52c0e17866cc3603797f05dccdeccfbdf28e806c189d3a3b18"
+      },
+      {
+        "name": "20261025191821_ekyc_scoped_hybrid_device_retry.sql",
+        "sha256": "792c66d90a17aab01a596dfd2de8b06938ef2a66ad9ccc01d2cb9de957c3c185"
+      },
+      {
+        "name": "20261025193359_restore_hybrid_device_retry_policy.sql",
+        "sha256": "23949d796ca8b85e42d8e5ebd8bba03254c41c1f079506b48ecde40956e0d8b3"
+      },
+      {
+        "name": "20261026044048_temporary_ekyc_test_account_20_attempts_1h_20261026.sql",
+        "sha256": "e78f0f08b5b8df6c6f74de4b0b37d3dfb62870ad497ea1f730f4175eb2920c48"
+      },
+      {
+        "name": "20261026054619_temporary_ekyc_test_account_20_attempts_1h_refresh_20261026.sql",
+        "sha256": "9a79aa973d8f3aea0d9f098d8217c59c6a245675b08cbc327953fe18210688d3"
+      },
+      {
+        "name": "20261026120635_ekyc_tester_30_attempts_10_hour_allowance_20261026.sql",
+        "sha256": "0ef5690156c1c717826245ba5df73717642b0502bef2578d16bd6c920e11270d",
+        "excluded": "Hosted Staging one-off for a specific eKYC test account and a historic allowance window."
+      },
+      {
+        "name": "20261026161339_payos_wallet_topups.sql",
+        "sha256": "6e86f7e63cd57c1bc1fe888c333262d2cb353f535f5654ae7dc41d36a6374eb0"
+      },
+      {
+        "name": "20261026161848_payos_receipt_retry_fairness.sql",
+        "sha256": "e58cf00878bea356e818279f091ac43fcf1d6537a018151fc78185d23274b9fd"
+      },
+      {
+        "name": "20261026162735_payos_close_credited_receipts.sql",
+        "sha256": "ce48232a6f2f4b6de43fa7c7683e1441272ec055ed6f5506a3afdb8efc1ec636"
+      },
+      {
+        "name": "20261026171104_payos_late_payment_reconciliation.sql",
+        "sha256": "ccc6106e07b1b1ab58d140aed795c43a41ef6af92688ad6da322659e99bb28e3"
+      },
+      {
+        "name": "20261027020241_ekyc_tester_30_attempts_5_hour_allowance_20261027.sql",
+        "sha256": "54e1134fcdd1f84f53c5d7af028f9f958c77563129eef6f591fe8be349708598",
+        "excluded": "Hosted follow-up adjusting the expiration of the same historic single-account allowance."
+      },
+      {
+        "name": "20261030174418_tutor_credential_uploads.sql",
+        "sha256": "8ae4667293b02a9bd237d0443a9cba6702a858df86e7ecf2c073149c81471c13"
+      },
+      {
+        "name": "20261030222159_tutor_credential_controlled_hard_delete.sql",
+        "sha256": "68d61eb7aa5ffb5d315831bb7edb5ea76bdd5cbf44759434baf83256e9d6ae9a"
+      },
+      {
+        "name": "20261030222627_tutor_credential_finalizer_execute_acl.sql",
+        "sha256": "73fcafe6fb38c5d9eb29fb285634dfd3ee91bd66e7a98fc3679e54b0ac8e83a7"
+      },
+      {
+        "name": "20261101155738_user_avatars_private_uploads.sql",
+        "sha256": "7fe1a01581e546859f006a6f82af7f34080dfddfaad95ba6868754e87723c73c"
+      },
+      {
+        "name": "20261101155740_tutor_certificates_single_category.sql",
+        "sha256": "726a4ae4dadcd77aa746aae2362fc5c10ed65fb3664b0ff1eb121518ca21eec6"
+      },
+      {
+        "name": "20261102041328_tutor_media_blind_review.sql",
+        "sha256": "8153f55814342cc961585b0194781c22db49a2536bd04cc644739cb374e2369a"
+      },
+      {
+        "name": "20261102124724_tutor_video_processing_jobs.sql",
+        "sha256": "d3abda83d62c9464a817d205ec0ff82c4a37aee898ada15fe9c0f706374d73dc"
+      },
+      {
+        "name": "20261104035943_file_security_canonical_media.sql",
+        "sha256": "0714e90fbc1d8521370f535e2dfb591accbc3750694a4e862a502173f3013eb8"
+      },
+      {
+        "name": "20261107121539_attendance_capture_geofence_watermarks.sql",
+        "sha256": "5f238499d43e866b0ee8f767d2f1f683a6ae6b52f1dda58959a64d6e83dde8b8"
+      },
+      {
+        "name": "20261107121812_attendance_address_owner_trigger_fix.sql",
+        "sha256": "bb0797b6759c8fb178447db6b52fb7cd0b4d3fc926f4841233f192ff2957b979"
+      },
+      {
+        "name": "20261107122755_attendance_authorized_watermark_access.sql",
+        "sha256": "0c8b9706fa69e9bccb8bfc99a5d3f9ce49b5c598eaee5dd473bb9c4771343dde"
+      },
+      {
+        "name": "20261107123500_attendance_adjudication_receipts.sql",
+        "sha256": "7ccfc4b750000ee6684ed0ebe510f06044b18314a8a90e911f59c62ccdbf546d"
+      },
+      {
+        "name": "20261107123805_attendance_required_lesson_location.sql",
+        "sha256": "428534e03eae6652bb987175d0eb3374cf2d35213159e41a230241709a663e50"
+      },
+      {
+        "name": "20261111105513_auth_v5_account_identity_credentials_sessions.sql",
+        "sha256": "65c4dc64e1a6870884953e6a198526ed10bbabbb16c6240623c83598d5a4158a"
+      },
+      {
+        "name": "20261112055342_auth_v5_runtime_identity_flows.sql",
+        "sha256": "1c87a3c2bb6041626da5fbecf72a60d73cbb832f6f5dc2b127c45b117c8bdebc"
+      },
+      {
+        "name": "20261127044121_school_catalog.sql",
+        "sha256": "76f8a7e526209ce5037e261242fb3c993f82a7b98f33b569787d2fb5905ad63a"
+      },
+      {
+        "name": "20261127092254_scheduling_feasible_incumbent.sql",
+        "sha256": "62a1ec9ab66e3bb4939c6a0524bfa4cc5228514577d05ce10b691a769357f657"
+      },
+      {
+        "name": "20261127092623_exact_vnd_ledger.sql",
+        "sha256": "debf3dc5e71eff7c3bf9c1c5ba5b3d635fdc2337774d73e489aabbfa6451f7ad"
+      },
+      {
+        "name": "20261127094129_tutor_occupation.sql",
+        "sha256": "94e22bcb8631025d207522c34df7816dc78a1c7167b3ae6675fcb09a907625bc"
+      },
+      {
+        "name": "20261127095713_tutor_occupation_offering_readiness.sql",
+        "sha256": "f2423434e219e59dfe4e452d8284a9f6c776490be0ca749fbd60efda6459850f"
+      },
+      {
+        "name": "20261127095943_scheduling_application_terminal_guard.sql",
+        "sha256": "30346e3ece688277aaf1f3cacf1305774aaf698351b856047148e5a3815fdb06"
+      },
+      {
+        "name": "20261127100500_absence_withdrawal_windows.sql",
+        "sha256": "7db9d5f96cbbfda14c588f9e7a9c90da484335b579ad2d9ad851a16dd51f9b09"
+      },
+      {
+        "name": "20261127102105_tutor_school_workplace_declarations.sql",
+        "sha256": "da0d95f0e5c3da6c3db70cf23ec83099b2d08ab72db1b0b78d794e0e9f09194f"
+      },
+      {
+        "name": "20261127103328_offering_skill_link_read_access.sql",
+        "sha256": "186c78b09357a322826d13c7183906ce49dff7296a6f1c3ab852b15f7c83159c"
+      },
+      {
+        "name": "20261127104500_scheduling_learner_neighbors.sql",
+        "sha256": "36dbe34240368c2504a76d243dac119b826385e91b5533a6b93171848f7b2578"
+      },
+      {
+        "name": "20261127111035_role_policy_acceptance_storage.sql",
+        "sha256": "77972cd9478c20d1f2d4215dd689dc05f561955131315d236a589f77fa546f66"
+      },
+      {
+        "name": "20261127112606_scheduling_batch_snapshot_v2.sql",
+        "sha256": "9573d6ae3d95f093c277c9e55538083ad418a663ce940539e1d6836966dd99eb"
+      },
+      {
+        "name": "20261127122727_lesson_absence_notice_commands.sql",
+        "sha256": "fdad682ff0d0fd7496b377adf497f09be4c22e5e2715bbbc61c471b52133c3e4"
+      },
+      {
+        "name": "20261127134131_lesson_cancelled_operational_guard.sql",
+        "sha256": "0ba6c7df5b4fb3a4e4a672133fb02eef641cee1c52b7193cb693f08fff08a80f"
+      },
+      {
+        "name": "20261127150000_absence_cancellation_lifecycle.sql",
+        "sha256": "e93914e404d371d3d27c0e6851b838df3fc27fedcfe0730f2bf7399c10c400bd"
+      },
+      {
+        "name": "20261127152001_lesson_completion_windows.sql",
+        "sha256": "f1ab6ccd35b9166750bf6e8cf78155a9c55c4265e51ee94e99a6f6f7cabead8b"
+      },
+      {
+        "name": "20261127152002_completion_windows_on_schedule_split.sql",
+        "sha256": "79d88648f2414df696d7f886f4fd5d08b2ab2ca7ba117c22ee2ddd6d2aa5ad0b"
+      },
+      {
+        "name": "20261127152003_canonical_lesson_appeal_holds.sql",
+        "sha256": "d5f60d807cd89fa45829f9e50dd972e882949e9ae80b9ffd6460860eabd000af"
+      },
+      {
+        "name": "20261127152004_learner_teaching_confirmation.sql",
+        "sha256": "a6ed93aabd5c7c84baf179200315d545c18c1469388afe15c6fd8310e5274d26"
+      },
+      {
+        "name": "20261127152005_canonical_completion_route_guard.sql",
+        "sha256": "5479ac8a5c6c4dae4813f7681e2c121ae914aa7dad01909d4b0f601bb9277c5b"
+      },
+      {
+        "name": "20261127152006_early_teaching_appeal_intake.sql",
+        "sha256": "7f6e5b9f35d904b37dc6099b9b50caa7077f559315e2829af535316e1b46979a"
+      },
+      {
+        "name": "20261127152007_teaching_completion_timeout.sql",
+        "sha256": "4945309e27e9e7fbe5c3b3921863d9e0a2bcc28307e952874f5c92c40e38ad6f"
+      },
+      {
+        "name": "20261127161208_request_consent_funding.sql",
+        "sha256": "f3d86ccd90cb263f4a4ed1599f5b92b29e9a69f52dc04163051bb6aefaa4814d"
+      },
+      {
+        "name": "20261127161826_online_attendance_camera_evidence.sql",
+        "sha256": "302850a2bab0c47273cb8bb1002edd464bee5ca37860837897d974b1b982f648"
+      },
+      {
+        "name": "20261127161907_pending_request_deadlines.sql",
+        "sha256": "de45bd793d04e41163094a1fb42682b01b40c2498ed6008515e393eb6b49a103"
+      },
+      {
+        "name": "20261127162145_online_lesson_meeting_url.sql",
+        "sha256": "e6ae95e48f49c7f7af71d9aae4ab84291c6f00ca57f9dc396791e3d1ae07cbda"
+      },
+      {
+        "name": "20261127162749_guard_canonical_class_settlement.sql",
+        "sha256": "63c61a8698838920e78c41ee096399add17a3edf6ebbbb1b5572b05d70e272e6"
+      },
+      {
+        "name": "20261127162826_voluntary_class_termination.sql",
+        "sha256": "5b9ca82d0f4f0f1ba3cd8330a8fbc39c66a407b9055c093c91b1a64b6d26d269"
+      },
+      {
+        "name": "20261127164311_attendance_group_boundaries.sql",
+        "sha256": "c1340e9aed81b29c21695acc988ffc0660efff187660612d219519a93c5d8fa5"
+      },
+      {
+        "name": "20261127191056_class_material_obligation_status.sql",
+        "sha256": "188e281484477c6ae9b77eaba7faaf17da135e2d09922665f3f2b06dad876ae2"
+      },
+      {
+        "name": "20261127191207_canonical_appeal_admin_lifecycle.sql",
+        "sha256": "9f2038edcbdd7d1f3da4f0408d25bbc406300e001fcf4b7133a9e1477fe32571"
+      },
+      {
+        "name": "20261127191315_prospective_class_fee_snapshot.sql",
+        "sha256": "2aaabbb70ba1646536a7f039851da5f241f33f61748650962de058ba49ee2028"
+      },
+      {
+        "name": "20261127191414_canonical_appeal_admin_projection.sql",
+        "sha256": "c38145e969dbd292f94f7791200f775a80ebc921df52c83a9303ed8eaedcf846"
+      },
+      {
+        "name": "20261127191603_class_absence_liability_source.sql",
+        "sha256": "b655ad08ac68f9b12cf2a177a73f16cb564a77439c12ce1e96aafb49dac60964"
+      },
+      {
+        "name": "20261127191633_class_financial_closeout_marker.sql",
+        "sha256": "5ebad76ed26bead9294e313f17e03c3a363736d6b7cd042e711a6fdf68a38a6c"
+      },
+      {
+        "name": "20261127191843_scheduling_frozen_class_fee.sql",
+        "sha256": "a698f733f04524b6c68dd6d6e56ea03e1fb81ce90b983e9f58ae8482a82bd418"
+      },
+      {
+        "name": "20261127192143_class_settlement_atomic_base.sql",
+        "sha256": "56db18488e4cae8339ef37f82de948cc34790ff250d00d0f900548d18d1dbb62"
+      },
+      {
+        "name": "20261127192421_canonical_teaching_appeal_closeout_window.sql",
+        "sha256": "bed6776245c20cd9f49c836d74deb8384dc8ce32fd28ed58c4d84fb3be3580aa"
+      },
+      {
+        "name": "20261127192931_class_closeout_marker_worker.sql",
+        "sha256": "7317a25a3a4fd8258d4f2dbee8e218e6550417cdda61823aaaf108bbf780150e"
+      },
+      {
+        "name": "20261127194358_lesson_materials_ready_storage.sql",
+        "sha256": "d5ba68e45cf87c757b66a6ffbe8f8bcf2709545356f93319425f3ca592b7be82"
+      },
+      {
+        "name": "20261127194744_canonical_bound_funding_evidence.sql",
+        "sha256": "006c99f8f63a46ee79301a569018b4441393572c3e42f820982a7a5285e8f866"
+      },
+      {
+        "name": "20261128003048_lock_lesson_rating_at_class_settlement.sql",
+        "sha256": "e278130c216995847345a2277c33bc5a3d5e479f0d714e7c569bf007ed6fb010"
+      },
+      {
+        "name": "20261128003116_canonical_absence_appeals.sql",
+        "sha256": "aebd255064f53f616a9d3afbc2965d5a2e7c8535dd08426da6a44ce49a3fdf51"
+      },
+      {
+        "name": "20261128003215_prior_checkout_obligation.sql",
+        "sha256": "2ba92730f259a143f527a01d55702435e26ccaf2df78ad963151804ef3b06ee8"
+      },
+      {
+        "name": "20261128003603_class_settlement_earnings_readback.sql",
+        "sha256": "8f356c16e42aab44da00e3ba9224d39a3528f12bcfd334cce2cbd3a5aff65bd6"
+      },
+      {
+        "name": "20261128004211_read_current_role_policies.sql",
+        "sha256": "8a436dc7f5b17409a44c7dbd55fc00c533604ef6f724e3badb55cccb41239bfe"
+      },
+      {
+        "name": "20261128004213_bilateral_new_class_restrictions.sql",
+        "sha256": "dc4b5eb6f0dd5ef8851e643b4fbd9212efb66b4afc17f8c1ff5b5d9f1ca600c2"
+      },
+      {
+        "name": "20261128004421_absence_discipline_counts_and_warnings.sql",
+        "sha256": "317f12efe915a5b0f7f0504585ec0758fb82fcb8dc14f294eda6bb2c4055c2e4"
+      },
+      {
+        "name": "20261128004543_class_renewal_reminders.sql",
+        "sha256": "969b7c993dce70d2daf1118ddc924d3d4b2e5a224c49878ca7fcf26600cf83ea"
+      },
+      {
+        "name": "20261128005200_class_payout_source_attribution.sql",
+        "sha256": "99b0634fd509eebf3c5fc2c340347d4a4144de0a04aee31c2b54134b9fd29ecd"
+      },
+      {
+        "name": "20261128005405_learner_student_profile.sql",
+        "sha256": "c4ced603564bc2630f3b424eca756699d65b0329142a425c99d0a35b93e618ff"
+      },
+      {
+        "name": "20261128005454_renewal_proposal_source.sql",
+        "sha256": "e6de861c624f1221024059682af1395252a2766b9bbfb46cc98a068c38a05caf"
+      },
+      {
+        "name": "20261128005736_handle_due_class_settlement_sandbox.sql",
+        "sha256": "1b54488c25f2c30a6392b5bd7aff412b09c723dcbe05c878d79855b82ab72575"
+      },
+      {
+        "name": "20261128010047_class_school_conflict_admission.sql",
+        "sha256": "8d8badd7eefcaa52a5bcbd2265a9b426c2e2ea15b7344ffb6741fff5c35f9557"
+      },
+      {
+        "name": "20261128010742_restricted_pending_class_cleanup.sql",
+        "sha256": "afd0d69b2fc9951f66e9091575eb08e930f3030f4cf42131544cbe6293cd04a2"
+      },
+      {
+        "name": "20261128025415_audited_unilateral_class_termination.sql",
+        "sha256": "5359bc265799e09de8f0a0740469f7ce7380f0a7bdd1c7f0cf4f972c29756f1b"
+      },
+      {
+        "name": "20261128025420_renewal_request_funding_and_bind.sql",
+        "sha256": "e2f04b790cca11b48a0294da2f4222552e14a71a6fa0b0cd3439ba1325939ffc"
+      },
+      {
+        "name": "20261128025459_class_absence_admission_restriction.sql",
+        "sha256": "c9fa91e88d0673fa18cb9b2c2d67ce998e572820e20f857aa1a85172dace525c"
+      },
+      {
+        "name": "20261128031900_class_termination_request_evidence.sql",
+        "sha256": "6a99ada3a1b85054f6573d5100bd1c6e268968877933669f885e56f71e21bb32"
+      },
+      {
+        "name": "20261128031934_class_post_moderation_queue.sql",
+        "sha256": "b619cab624d825934d3d20904563116e195a8df72f85336ed6b138aba8166e69"
+      },
+      {
+        "name": "20261128032617_class_post_owner_revision_requeue.sql",
+        "sha256": "8a72b7ade6a5ce8b12d9bb9e8542bd5763e90c28e4d1677da4f7a6ef9ba17f53"
+      },
+      {
+        "name": "20261128033240_class_application_consent_cutoff.sql",
+        "sha256": "5bc429f91c247fb9db20a957d95c649f46264cc693aac7a5a0492b885efbae94"
+      },
+      {
+        "name": "20261128033300_exclude_terminated_classes_from_rank.sql",
+        "sha256": "1a9249029c94e1f664056361b491ffa6ea79be9e8a4e2160ffaa431ef2cd7bd2"
+      },
+      {
+        "name": "20261128033400_class_post_skill_level_access.sql",
+        "sha256": "c13ccb99a0cd81dbac455c28d4d41ff585d236ea2c0d6d654127097a796ddbaf"
+      },
+      {
+        "name": "20261128033900_require_final_class_settlement_for_evaluation.sql",
+        "sha256": "51d41bc28f7e1a3a1be843fc023bd6d3e45709315d8ddf812183561a3db977aa"
+      },
+      {
+        "name": "20261128034000_class_application_canonical_schedule_acceptance.sql",
+        "sha256": "13518a2c08155c6dcac5ffb8861f06f9d23bcf566e4525b9b77c63a2c3d1e140"
+      },
+      {
+        "name": "20261128035000_marketplace_skill_link_writes.sql",
+        "sha256": "a217565d411c9ee3b14b3ea0f86baae1959d04a452eec53cb376efac7dbb26ef"
+      },
+      {
+        "name": "20261128035100_offering_topic_link_read_access.sql",
+        "sha256": "a848d5d7a789085cd8d37cf1c7e7e580d701c1405416fa0d0f83abc7ebaa8973"
+      },
+      {
+        "name": "20261128035200_class_preparation_and_neutral_rank.sql",
+        "sha256": "aa32dc882772fa06a2db5ef680dd00915668568c1ef2c0214b9adbcd37d72065"
+      },
+      {
+        "name": "20261128035300_bilateral_appeal_decision_acceptance.sql",
+        "sha256": "51e11608cafac9f809ba037b6828cf006fca89368ac5370655728f54f869b677"
+      },
+      {
+        "name": "20261128101000_class_school_conflict_independent_workplaces.sql",
+        "sha256": "88d4c1ee80a83292c40fd83b70338a0e48bc2c680dcb1cfeeda660866b6e907d"
+      },
+      {
+        "name": "20261128101100_scheduling_outcome_notification.sql",
+        "sha256": "c5289ad9f83285fcefb88730bcedd14797991fc107d8ee98c4b7fe375f62315f"
+      },
+      {
+        "name": "20261128102000_keep_published_appeal_open_for_responses.sql",
+        "sha256": "c36af6b988af9f46d3f52a6f1288ada9e14a22850ae25380abb22d5e123f45e6"
+      },
+      {
+        "name": "20261128102100_route_class_absence_conflicts_to_reconciliation.sql",
+        "sha256": "5b395ee55cad9277e0b6912c93dff48d02f90fff0c735f7a0542e9bcd0df3eca"
+      },
+      {
+        "name": "20261128103000_attendance_intent_group_revision.sql",
+        "sha256": "efb1a85d32c3e41b8aceabb3f595821ef70433c99f6f5cf9bbc46eb8b873da6c"
+      },
+      {
+        "name": "20261128104000_canonical_material_and_ledger_appeals.sql",
+        "sha256": "0d631ae4c77ec4248375526dfc528c5de15bc8d1a8dc906aba774cfa5281f8e2"
+      },
+      {
+        "name": "20261128105000_class_termination_discipline.sql",
+        "sha256": "5a27e7a7870851fe4c9d3bb184ef69fa23842b4d57c7c4e79ab557130a1ecba6"
+      },
+      {
+        "name": "20261128105500_legacy_completion_windows.sql",
+        "sha256": "d1be9d9f432dbaedb6a2cbe62d4121ddb47fef947013fc29a246c35d8be72d99"
+      },
+      {
+        "name": "20261128106000_verified_legal_class_termination.sql",
+        "sha256": "0283593ec3a2342b5c043d511cde24dd2527651b86209ca235bf860fade85419"
+      },
+      {
+        "name": "20261128107000_project_lesson_terminal_outcomes.sql",
+        "sha256": "0df7ee1876d2409c324aa250addb07db57fb70c8c4d1e6d6a4de4b0cb1a7d227"
+      },
+      {
+        "name": "20261128107100_stop_legal_class_teaching_actions.sql",
+        "sha256": "5fd9a97789167a1575f5ca8c5f39703f61090301dd2203f9251d0b1bbddc4058"
+      },
+      {
+        "name": "20261128107200_hide_online_link_after_legal_termination.sql",
+        "sha256": "6c8f3a448cb2e599169051b741c40a27c7bff7c9eff4a4060c6d7d1c4643aaee"
+      },
+      {
+        "name": "20261129100000_class_appeal_sla_notifications.sql",
+        "sha256": "8167fccfa0c0f4f2f358b20c5cbb001c61fcd359be7a581e050c7ff37c45720d"
+      },
+      {
+        "name": "20261129110000_preserve_restricted_class_cleanup_targets.sql",
+        "sha256": "8bca5d4d0dc4e95923b2f2b2b7440115657d930caae525b3a70c03fd311efbc7"
+      },
+      {
+        "name": "20261129111000_class_participant_legal_snapshots.sql",
+        "sha256": "31b3970192a9750bb1e209472ea7947165dcab21fee032020d53a4124c155ffb"
+      },
+      {
+        "name": "20261129112000_fair_sandbox_provider_dispatch.sql",
+        "sha256": "c3c76c4c446416259913973f76627b9add91d6e711819a0b6159ad8486ec3c75"
+      },
+      {
+        "name": "20261129113000_education_content_classification.sql",
+        "sha256": "7212325d8b02defe0ae5619a71e90863269186ee8b000f66f51f51071bb3ca26"
+      },
+      {
+        "name": "20261129115000_auth_v5_discipline_limited_sessions.sql",
+        "sha256": "ee33f5972a3eef916c6ed127e856265ba4301d4d557c42a959562c965a97d642"
+      },
+      {
+        "name": "20261129116000_class_post_automatic_moderation.sql",
+        "sha256": "25013f5b2e074230b470ac67963f2866fc8c55ccc22cee00ed99ccf1f69a7cfb"
+      },
+      {
+        "name": "20261129117000_enforce_class_party_onboarding.sql",
+        "sha256": "29310176bc994a16897e17e890f10cd49b5b9bfdaf85f7029602570dd3c34ffe"
+      },
+      {
+        "name": "20261129118000_match_pending_class_post_duplicates.sql",
+        "sha256": "21e4f2e1279030a9d736645b909a6699fb14a2e2d2cd08edfbb222af7437e8db"
+      },
+      {
+        "name": "20261129119000_offering_publication_moderation.sql",
+        "sha256": "4cb6c3582d272771284c33c7d12ee9e2d7ae52b4dcf9580d66513628d1b0b42e"
+      },
+      {
+        "name": "20261129120000_class_post_revision_reports.sql",
+        "sha256": "204e088579cb9149568abe10fa15c326e5ea246f703332800fec9e673ee8391f"
+      },
+      {
+        "name": "20261129121000_offering_revision_reports.sql",
+        "sha256": "cbcb66bc28d22da794e93e9e65ad2d69a270e3c4f4f9b2efee43cbee6058cebf"
+      },
+      {
+        "name": "20261129122000_paused_offering_public_content_revision.sql",
+        "sha256": "72eb93a5da27ccbd217c1ea5a133a19a320aec653e275f82fc12be5d0e39c4bd"
+      },
+      {
+        "name": "20261129123000_hide_unlisted_report_targets.sql",
+        "sha256": "dfae05577d61aa5baf99aa62799a0a2cd8bad238c6126707a505a0c7ef74a200"
+      },
+      {
+        "name": "20261129124000_prove_legacy_class_finality_for_auth.sql",
+        "sha256": "239776907323694d56f39cbef0894df471b9de72d6de1e796bcb72dac216a2f2"
+      },
+      {
+        "name": "20261129125000_provision_sandbox_platform_revenue.sql",
+        "sha256": "ce9b4278d0bd19848e65cae381f23e97d5832ef69f1e135123e4665856fd8d84"
+      },
+      {
+        "name": "20261129126000_post_settlement_support.sql",
+        "sha256": "389309fbd98129339a8ee814e6249c0c297d4b356784dab7aba7b585af5d1789"
+      },
+      {
+        "name": "20261129131000_class_termination_ongoing_obligation.sql",
+        "sha256": "6e1ac9895fc70176fb0fb22866055d4a4d51a028787cb664a8fd417c88e4ff86"
+      },
+      {
+        "name": "20261129132000_lock_completion_after_canonical_decision.sql",
+        "sha256": "e1b66b077b9ba23b08253ccd20e969fc6bcc6611dace7d64e8c078f3f0b4922b"
+      },
+      {
+        "name": "20261129133000_auth_v5_role_activation.sql",
+        "sha256": "8c46a8ce482ced463a19e8013fe4c9bed6693404b88aac5f9a5ed553b2a1c158"
+      },
+      {
+        "name": "20261129134000_post_settlement_legal_instructions.sql",
+        "sha256": "be4af0e1498da9f7d704ff6402bf8d990ca9ad1aef36a8d03364da2d26f8fbe1"
+      },
+      {
+        "name": "20261129135000_payos_deposit_runtime.sql",
+        "sha256": "236b38ca1e299cf457022d87e60438a8aab7f0e96c57e8b84ecb8dd315867385"
+      },
+      {
+        "name": "20261129136000_auth_v5_same_uid_identity_reuse.sql",
+        "sha256": "7d8107b6cc9bc4661c0180ba21fb1d33260aec71f95d8d9f10bcf51ea4ce2607"
+      },
+      {
+        "name": "20261130090000_learner_homework_submissions.sql",
+        "sha256": "1934f4a31339262a2029abe70c6a5d71fae3302fe36faa113b8bd6429d0b9d62"
+      },
+      {
+        "name": "20261130091000_homework_assignment_deadline.sql",
+        "sha256": "3d1d255c9a6a4f757960e93b4263ea3c04d09d64f5e6f12acc29ef29b251ed54"
+      },
+      {
+        "name": "20261130092000_homework_submission_grades.sql",
+        "sha256": "0a5e856b262eddf184f01e3c16c8d028758ad9a339f64f36afc6581b893a2e71"
+      },
+      {
+        "name": "20261130093000_homework_storage_deadline_cleanup.sql",
+        "sha256": "8dbbde43d46f5f964c0eb0395972b9b897cb80d1f88cead5bfc5d8d00d1a761c"
+      },
+      {
+        "name": "20261130100000_official_tutor_rank_periods.sql",
+        "sha256": "90354a949792560b99fe1650a18e61e3fcffe79f691d7702d4adf05da1736399"
+      },
+      {
+        "name": "20261130101000_tutor_rewards_qualified_weeks_pool.sql",
+        "sha256": "28b71e9a8e5898d7d794d139cb51943190bcbb3cea70fb3b758443e4e7e66e30"
+      },
+      {
+        "name": "20261130102000_tutor_rewards_v2_policy_math.sql",
+        "sha256": "17ca509bd051e5f9c974747212577ca3a525d8715a428f9f7d46448ddfa631bf"
+      },
+      {
+        "name": "20261130102400_tutor_rewards_v2_storage.sql",
+        "sha256": "9d1d53a20f387199c1aae3f450ae013d8c420222b55e1f83a7c99604620be9ad"
+      },
+      {
+        "name": "20261130102500_tutor_rewards_v2_sandbox_ledger.sql",
+        "sha256": "b52b7bad7f40a1c6466a33384d82e64cb2d3e18c86dd8109705f381d37a570b2"
+      },
+      {
+        "name": "20261130102600_tutor_rewards_v2_runtime.sql",
+        "sha256": "7d5b67eb3dfc5530d4bc67688f7370ce27b0b70157b85b543a37ac51fbfbdbe2"
+      },
+      {
+        "name": "20261130102700_tutor_rewards_v2_api.sql",
+        "sha256": "540ec196073090542818bb4053de5a7be095573fc2b9d77cf2c9d23e69514ba3"
+      },
+      {
+        "name": "20261130102800_tutor_rewards_worker_failure_backoff.sql",
+        "sha256": "df4056586c0b7bc4e80b132f2eea4f3f9fa7e6a97bd6a69bce0ff6ed1e97f4bb"
+      },
+      {
+        "name": "20261201090000_admin_super_admin_boundaries.sql",
+        "sha256": "c0a502ed76b79af4fd5a0713163504440cca92fb6942268f71e5c1cb68043fad"
+      },
+      {
+        "name": "20261201090100_admin_finance_fee_snapshot_read.sql",
+        "sha256": "948c37762febbdead380a7a6f89c22d15b9694fc580e4e2d891f4b1df526e7a1"
+      },
+      {
+        "name": "20261201100000_homework_submission_lifecycle.sql",
+        "sha256": "2180c6beaafffe92caddda8d9e3d93cf89ee6fd95dc9445ad227cce0785b576b"
+      },
+      {
+        "name": "20261201101500_homework_unknown_storage_receipt.sql",
+        "sha256": "faf00214d330679fce69a1b08df19ca5d957b3e9cda1d0135260b4b50744c19d"
+      },
+      {
+        "name": "20261201102000_homework_cleanup_overdue_signal.sql",
+        "sha256": "ca089cf0fbd598713803c5d4d25556c5c3c9a9d8d745614511eef8fa68125895"
+      },
+      {
+        "name": "20261202090000_learning_file_security_boundaries.sql",
+        "sha256": "5735359b9a1bab4b905e4db5ed8799e133e71a8cb5d0591e2a56f5c1520703a0"
+      },
+      {
+        "name": "20261202090100_learning_file_infection_fence.sql",
+        "sha256": "cbf70e6c5b6512f9fe8e751493fc46b1d695052ffec13cbd41b1f3d9ab76e244"
+      },
+      {
+        "name": "20261202090200_learning_file_fixture_rpc_fence.sql",
+        "sha256": "ca4855cf29a46686ab301158b81c762fecc817e12e526ef617b5beaf2af10151"
+      },
+      {
+        "name": "20261202090300_learning_material_cleanup_claim.sql",
+        "sha256": "7b0697d2e02bf16201cedae2569ee0becf18d201434d6a715ef62e31ddc926c1"
+      },
+      {
+        "name": "20261202090400_learning_material_cleanup_sweep_guard.sql",
+        "sha256": "e6eeafe727d30633403cc8ea7a340c2f05b35de954c02ce925c1d20088abf153"
+      },
+      {
+        "name": "20261202090500_learning_file_workflow_approval.sql",
+        "sha256": "db5034c0bc6fad60ddb3c6657334e44e209621c1c1cf3b18e534dab3f3266a3d"
+      },
+      {
+        "name": "20261202090600_learning_file_block_cleanup.sql",
+        "sha256": "be478b1c06935554e6f01fa24e62424259ed930ed7a30edda090994b746090a2"
+      },
+      {
+        "name": "20261202090700_homework_historical_storage_readback.sql",
+        "sha256": "d6b428942f8c17b10910544d3089e29c3565c5e155f270bbd8dd821f97772190"
+      }
+    ]
+  },
+  "fixture": {
+    "timestamp": "2030-01-05T00:00:00.000Z",
+    "seedSha256": "e51cc9306f19ceb4d011e75669d9ea041abfa34eafe1db8abecb2fae1ec01a42",
+    "hostedDependenciesSha256": "8eb36af2a18dce46b3257251f3274ce1fbe6f256e3093fc5de3cb04e80ec296d"
+  },
+  "lockfiles": {
+    "apps/api/package-lock.json": "7012182f7478ef65891494e3a7d6b5fb8d9c7e7a89ce3896b3f2cfb8000aeacf",
+    "apps/web/package-lock.json": "2fc08a592f590f2e9e6b56c5fe29196858a62c2bf700aa6752136e114bcf88a1"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "database": "tnm_s0_round_1",
+      "elapsedMs": 3296,
+      "before": {
+        "sha256": "77fa9926555a2b639cae23fe6a5c849092167dc64708356127b1aad51f800f78",
+        "tableCount": 230,
+        "rowCount": 177
+      },
+      "after": {
+        "sha256": "aa71b58f8965308bbd1cb2a0e44aa34d2fbcb634563fa5a008becda881a8ec19",
+        "tableCount": 230,
+        "rowCount": 191
+      },
+      "alternateSuperAdminRolledBack": true,
+      "accountsByRole": [
+        {
+          "role": "admin",
+          "accounts": 2
+        },
+        {
+          "role": "learner",
+          "accounts": 2
+        },
+        {
+          "role": "super_admin",
+          "accounts": 1
+        },
+        {
+          "role": "tutor",
+          "accounts": 2
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "database": "tnm_s0_round_2",
+      "elapsedMs": 3086,
+      "before": {
+        "sha256": "77fa9926555a2b639cae23fe6a5c849092167dc64708356127b1aad51f800f78",
+        "tableCount": 230,
+        "rowCount": 177
+      },
+      "after": {
+        "sha256": "aa71b58f8965308bbd1cb2a0e44aa34d2fbcb634563fa5a008becda881a8ec19",
+        "tableCount": 230,
+        "rowCount": 191
+      },
+      "alternateSuperAdminRolledBack": true,
+      "accountsByRole": [
+        {
+          "role": "admin",
+          "accounts": 2
+        },
+        {
+          "role": "learner",
+          "accounts": 2
+        },
+        {
+          "role": "super_admin",
+          "accounts": 1
+        },
+        {
+          "role": "tutor",
+          "accounts": 2
+        }
+      ]
+    }
+  ]
+}

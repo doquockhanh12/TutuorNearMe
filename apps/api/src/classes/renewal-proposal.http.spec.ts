@@ -11,6 +11,7 @@ import type { AuthenticatedRequest } from '../auth/supabase-auth.guard.js';
 import { ClassesController } from './classes.controller.js';
 import { ClassesService } from './classes.service.js';
 import { ClassCreationGuard } from './class-creation.guard.js';
+import { ChatV2Guard } from '../messaging/chat-v2.guard.js';
 
 // HTTP admission only; the service double does not establish database effects.
 describe('renewal proposal HTTP admission',()=>{
@@ -20,7 +21,8 @@ describe('renewal proposal HTTP admission',()=>{
  beforeAll(async()=>{
   const module=await Test.createTestingModule({controllers:[ClassesController],providers:[{provide:ClassesService,useValue:service}]})
    .overrideGuard(IdentityVerificationGuard).useValue({canActivate:()=>true})
-   .overrideGuard(ClassCreationGuard).useValue({canActivate:()=>true}).compile();
+   .overrideGuard(ClassCreationGuard).useValue({canActivate:()=>true})
+   .overrideGuard(ChatV2Guard).useValue({canActivate:()=>false}).compile();
   app=module.createNestApplication();app.useGlobalGuards({canActivate(context){
    const req=context.switchToHttp().getRequest<AuthenticatedRequest>();
    if(!req.headers['x-role'])throw new UnauthorizedException();

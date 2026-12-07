@@ -1,0 +1,127 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/identity/verification/status",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/learners/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/wallet/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/csrf/session",
+    "status": 200
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/notifications/legacy-notification/read",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/learners/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/wallet/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/learners/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/wallet/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/notifications/profile-notification/read",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/learners/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/wallet/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/notifications",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me/profile",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/identity/verification/status",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/requests/10000000-0000-4000-8000-000000000010",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/csrf/session",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/api/requests/10000000-0000-4000-8000-000000000010/cancel",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/api/requests/10000000-0000-4000-8000-000000000010",
+    "status": 200
+  }
+]

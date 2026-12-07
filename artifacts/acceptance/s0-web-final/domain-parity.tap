@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses
+ok 1 - DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses
+  ---
+  duration_ms: 24.9887
+  type: 'test'
+  ...
+# Subtest: DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity
+ok 2 - DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity
+  ---
+  duration_ms: 10.0375
+  type: 'test'
+  ...
+# Subtest: DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles
+ok 3 - DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles
+  ---
+  duration_ms: 20.6879
+  type: 'test'
+  ...
+# Subtest: DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync
+ok 4 - DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync
+  ---
+  duration_ms: 13.002
+  type: 'test'
+  ...
+# Subtest: DF-05 shared statusMetadata helpers return consistent labels and clean titles
+ok 5 - DF-05 shared statusMetadata helpers return consistent labels and clean titles
+  ---
+  duration_ms: 1.1245
+  type: 'test'
+  ...
+# Subtest: Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent
+ok 6 - Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent
+  ---
+  duration_ms: 34.0996
+  type: 'test'
+  ...
+# Subtest: Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105
+ok 7 - Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105
+  ---
+  duration_ms: 15.0987
+  type: 'test'
+  ...
+# Subtest: LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp
+ok 8 - LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp
+  ---
+  duration_ms: 1.8017
+  type: 'test'
+  ...
+# Subtest: DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed
+ok 9 - DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed
+  ---
+  duration_ms: 30.1201
+  type: 'test'
+  ...
+# Subtest: LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions
+ok 10 - LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions
+  ---
+  duration_ms: 21.2981
+  type: 'test'
+  ...
+# Subtest: Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly
+ok 11 - Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly
+  ---
+  duration_ms: 17.2323
+  type: 'test'
+  ...
+# Subtest: PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs
+ok 12 - PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs
+  ---
+  duration_ms: 1.0702
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 479.1255

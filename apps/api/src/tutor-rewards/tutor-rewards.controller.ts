@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
-import { ApiQuery, PickType } from '@nestjs/swagger';
+import { ApiQuery, ApiServiceUnavailableResponse, PickType } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { Roles } from '../auth/roles.decorator.js';
 import type { AuthPrincipal } from '../auth/supabase-auth.guard.js';
@@ -19,6 +19,17 @@ class TutorRewardsCourseDecisionDto extends FinanceOperationDto {
 }
 
 class TutorRewardsPageDto extends PickType(PageQueryDto, ['page', 'limit'] as const) {}
+
+@Controller('charity-fund')
+export class CharityFundController {
+  constructor(private readonly service: TutorRewardsService) {}
+
+  @Get('balance') @Header('Cache-Control', 'private, no-store')
+  @ApiServiceUnavailableResponse({ description: 'The charity-fund ledger is unavailable in this environment.' })
+  balance(@Query() _query: NoQueryDto) {
+    return this.service.fundBalance();
+  }
+}
 
 @Controller('tutor/rewards') @Roles('tutor')
 export class TutorRewardsController {

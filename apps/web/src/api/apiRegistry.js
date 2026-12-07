@@ -55,7 +55,7 @@ export const API_REGISTRY = [
   { feature: 'Từ chối yêu cầu học', endpoint: '/api/requests/{requestId}/reject', method: 'POST', status: 'LIVE_API', screen: '/tutor/requests/:id', notes: 'Gia sư từ chối yêu cầu học.' },
   { feature: 'Hủy yêu cầu học', endpoint: '/api/requests/{requestId}/cancel', method: 'POST', status: 'LIVE_API', screen: '/requests/:id', notes: 'Learner hủy yêu cầu direct đang chờ.' },
   { feature: 'Trạng thái xếp lịch micro-batch', endpoint: '/api/requests/{requestId}/scheduling', method: 'GET', status: 'LIVE_API', screen: '/requests/:id, /learner/my-classes', notes: 'Kiểm tra kết quả batch xếp lịch và kiểm tra trùng.' },
-  { feature: 'Lời mời thương mại trong chat', endpoint: '/api/commercial-offers', method: 'POST', status: 'LIVE_API', screen: '/messages', notes: 'Giá bất biến; chấp nhận/từ chối/hủy qua /api/commercial-offers/{id}/{action}.' },
+  { feature: 'Lời mời thương mại trong chat', endpoint: '/api/commercial-offers', method: 'POST', status: 'DEFERRED_V2', screen: '/messages', notes: 'Website V1 chuyển hướng sang trang theo vai trò; không gọi API lời mời.' },
 
   // 4. Attendance Capture (4-step), Lesson Completion, Disputes & Evaluation
   { feature: 'Danh sách buổi học', endpoint: '/api/lessons', method: 'GET', status: 'LIVE_API', screen: '/learner/schedule, /tutor/timetable', notes: 'Lấy danh sách buổi học theo tuần hoặc relationshipId.' },
@@ -77,6 +77,7 @@ export const API_REGISTRY = [
   { feature: 'Thu nhập gia sư', endpoint: '/api/wallet/me/earnings', method: 'GET', status: 'LIVE_API', screen: '/tutor/income', notes: 'Tổng hợp thu nhập đã ghi sổ của gia sư.' },
   { feature: 'Tạo giao dịch nạp ví PayOS / sandbox', endpoint: '/api/payments/intents', method: 'POST', status: 'LIVE_API', screen: '/learner/wallet', notes: 'Hỗ trợ nạp tiền PayOS / sandbox và theo dõi trạng thái.' },
   { feature: 'Yêu cầu rút tiền gia sư', endpoint: '/api/payout-requests', method: 'POST', status: 'LIVE_API', screen: '/tutor/wallet', notes: 'Tạo và hủy yêu cầu rút từ số dư khả dụng.' },
+  { feature: 'Số dư Quỹ Vì Trẻ Em', endpoint: '/api/charity-fund/balance', method: 'GET', status: 'LIVE_API', screen: '/charity-fund', notes: 'Số dư quỹ minh bạch và thống kê đóng góp từ phí nền tảng đủ điều kiện.' },
 
   // 6. Appeals (Account & Issue Appeals)
   { feature: 'Danh sách sự cố đủ điều kiện kháng cáo', endpoint: '/api/appeals/issues', method: 'GET', status: 'LIVE_API', screen: '/appeals', notes: 'Sự cố nhắm vào người dùng chưa có kháng cáo đang mở.' },
@@ -95,7 +96,7 @@ export const API_REGISTRY = [
 
   // 8. Unconnected Features / Explicit Boundaries
   { feature: 'Cảnh báo khẩn cấp SOS 113', endpoint: null, method: 'CLIENT_SIMULATION', status: 'BLOCKED', screen: '/safety/trip', notes: 'API mode khóa thao tác: chưa có endpoint SOS. Mô phỏng chỉ trong DEMO mode tường minh.' },
-  { feature: 'Báo cáo vi phạm bài đăng lớp', endpoint: null, method: 'CLIENT_SIMULATION', status: 'BLOCKED', screen: '/tutor/find-students', notes: 'Chưa có contract báo cáo lớp; API mode không giả tạo báo cáo thành công.' },
+  { feature: 'Báo cáo vi phạm bài đăng lớp', endpoint: '/api/classes/{classId}/reports', method: 'POST', status: 'LIVE_API', screen: '/tutor/find-students, /learner/classes/:id', notes: 'Gửi báo cáo vi phạm bài đăng lớp lên hàng chờ kiểm duyệt Admin.' },
 ];
 
 export function getConnectedCount() {

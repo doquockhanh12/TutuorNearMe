@@ -25,7 +25,7 @@ describe('creator-owned tuition HTTP boundary', () => {
   const classBody = { disciplineId: OTHER_ID, title: 'Class', learningGoal: 'Learn', sessionMinutes: 45,
     feePerSessionMinor: '220000', format: 'online', schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '10:00' }] } };
   beforeAll(async () => {
-    h = await createReadTestApp(); app = h.app;
+    h = await createReadTestApp({ chatV2: true }); app = h.app;
     const service = app.get(ClassesService);
     vi.spyOn(service, 'createClass').mockImplementation(createClass);
     vi.spyOn(service, 'apply').mockImplementation(apply);

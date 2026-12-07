@@ -1,0 +1,201 @@
+{
+  "runId": "s0-final-20261206233806",
+  "build": "rebuildallsrouce@9447aa9d68f2b3dd675ab1afe2f8237a3461ab47+sha256=7dd242efebf9befcc2c68f3d0a83f6672509e02daa544090005389935e1e43cf",
+  "status": "PASS",
+  "tests": {
+    "S0-CONTRACT": "PASS",
+    "BASE-01": "PASS",
+    "BASE-03": "PASS",
+    "V4-ARTIFACTS": "PASS",
+    "SDD-LOCK": "PASS",
+    "T-API-078-BOUNDARY": "PASS",
+    "T-API-079-BOUNDARY": "PASS",
+    "T-API-227-BOUNDARY": "PASS",
+    "T-API-228-BOUNDARY": "PASS",
+    "T-API-229-BOUNDARY": "PASS",
+    "T-API-230-BOUNDARY": "PASS",
+    "T-API-231-BOUNDARY": "PASS",
+    "T-API-232-BOUNDARY": "PASS",
+    "T-API-233-BOUNDARY": "PASS",
+    "TF-DEFER-02": "PASS",
+    "CC-SEC-03": "PASS",
+    "T-API-012-OK": "PASS",
+    "T-API-012-DB-FAIL": "PASS",
+    "T-API-080-OK": "PASS",
+    "T-API-080-DB-FAIL": "PASS",
+    "T-API-081-OK": "PASS",
+    "T-API-081-DB-FAIL": "PASS",
+    "TF-OPS-03": "PASS",
+    "TF-OPS-01": "PASS",
+    "WEB-038": "PASS",
+    "BASE-04": "PASS",
+    "TF-DEFER-01": "PASS",
+    "TF-DEFER-03": "PASS",
+    "TF-DEFER-04": "PASS",
+    "CORE-06": "PASS",
+    "DV-31": "PASS",
+    "CC-429-05": "PASS",
+    "T-API-078-WEB-0CALL": "PASS",
+    "T-API-079-WEB-0CALL": "PASS",
+    "T-API-227-WEB-0CALL": "PASS",
+    "T-API-228-WEB-0CALL": "PASS",
+    "T-API-229-WEB-0CALL": "PASS",
+    "T-API-230-WEB-0CALL": "PASS",
+    "T-API-231-WEB-0CALL": "PASS",
+    "T-API-232-WEB-0CALL": "PASS",
+    "T-API-233-WEB-0CALL": "PASS",
+    "TF-OPS-02": "PASS",
+    "TF-OPS-04": "PASS",
+    "CC-SEC-06": "PASS",
+    "BASE-02": "PASS",
+    "TF-OPS-05": "PASS"
+  },
+  "testEvidence": {
+    "S0-CONTRACT": [
+      "contract-baseline.tap.txt"
+    ],
+    "BASE-01": [
+      "contract-baseline.tap.txt"
+    ],
+    "BASE-03": [
+      "contract-baseline.tap.txt",
+      "api-regressions.json"
+    ],
+    "V4-ARTIFACTS": [
+      "artifacts.txt"
+    ],
+    "SDD-LOCK": [
+      "sdd-lock.txt"
+    ],
+    "T-API-078-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-079-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-227-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-228-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-229-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-230-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-231-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-232-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "T-API-233-BOUNDARY": [
+      "api-regressions.json"
+    ],
+    "TF-DEFER-02": [
+      "api-regressions.json"
+    ],
+    "CC-SEC-03": [
+      "api-regressions.json"
+    ],
+    "T-API-012-OK": [
+      "readiness-proxy.log"
+    ],
+    "T-API-012-DB-FAIL": [
+      "readiness-proxy.log"
+    ],
+    "T-API-080-OK": [
+      "readiness-proxy.log"
+    ],
+    "T-API-080-DB-FAIL": [
+      "readiness-proxy.log"
+    ],
+    "T-API-081-OK": [
+      "readiness-proxy.log"
+    ],
+    "T-API-081-DB-FAIL": [
+      "readiness-proxy.log"
+    ],
+    "TF-OPS-03": [
+      "readiness-proxy.log"
+    ],
+    "TF-OPS-01": [
+      "readiness-proxy.log",
+      "api-regressions.json"
+    ],
+    "WEB-038": [
+      "web-final.txt",
+      "web-regression.txt"
+    ],
+    "BASE-04": [
+      "web-final.txt"
+    ],
+    "TF-DEFER-01": [
+      "web-final.txt"
+    ],
+    "TF-DEFER-03": [
+      "web-final.txt"
+    ],
+    "TF-DEFER-04": [
+      "web-final.txt"
+    ],
+    "CORE-06": [
+      "web-final.txt"
+    ],
+    "DV-31": [
+      "web-final.txt"
+    ],
+    "CC-429-05": [
+      "web-final.txt"
+    ],
+    "T-API-078-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-079-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-227-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-228-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-229-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-230-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-231-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-232-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "T-API-233-WEB-0CALL": [
+      "web-final.txt"
+    ],
+    "TF-OPS-02": [
+      "web-final.txt",
+      "readiness-proxy.log"
+    ],
+    "TF-OPS-04": [
+      "web-final.txt",
+      "readiness-proxy.log"
+    ],
+    "CC-SEC-06": [
+      "web-final.txt",
+      "api-regressions.json"
+    ],
+    "BASE-02": [
+      "reset-seed-proof.json"
+    ],
+    "TF-OPS-05": [
+      "reset-seed-proof.json",
+      "worker-clock.log",
+      "readiness-proxy.log"
+    ]
+  }
+}

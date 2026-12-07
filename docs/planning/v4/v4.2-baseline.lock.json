@@ -1,0 +1,16 @@
+{
+  "baseline": "V4.2",
+  "algorithm": "SHA-256",
+  "files": {
+    "TutorNearMe_vNext_Ke_hoach_Tich_hop_Web_V4.md": "150266adac9d48cf0adb54ab5bcb9762c5cba4b98ab65be2801cedeba08a1f62",
+    "TutorNearMe_vNext_Ke_hoach_Tich_hop_Web_V4.docx": "40bb1abf3ffee6dd9fdb4b42f185a4e2ee558f1f735b0e9c0e97cd25472498f1",
+    "TutorNearMe_vNext_Testcase_Web_V4.xlsx": "4f1337154dbd9e694a0b2ab55c93b9230cc5b67c350666c27939975a2c290b13",
+    "integration-manifest.json": "6d4275f679f52c69a818cc3ac1a047527de3c53920c0446466b8a5b98049d622",
+    "build-v4-plan.mjs": "42c49f3db3c271e6c2c2ba8bd22f546d90cefcb273298680f58259152847df44",
+    "v4-domain-knowledge.mjs": "3abee626daad83fae1f072ff8db67ba3c2720c3238ab4b949114e384400aaec4",
+    "v4-ooxml.mjs": "7788dcdb340495014a3a191fe4b62fe55127a345dc9de77f97035ef6da28d4ce",
+    "verify-v4-plan.mjs": "b0a52edd68bcefce7589df7754af8ffff702138aa3961b64026e6c3b98b5d5d8",
+    "sdd-gates/s0-contract-gate.test.mjs": "dc2e9865c30535742614cb6130cf672e5aed9e066b958a5367b6178656ab12ce",
+    "sdd-gates/verify-sdd-lock.mjs": "b2aec647cad4dffa2299c69356ad5c9b7d74952262ced42bbce8f94f6c6403cb"
+  }
+}

@@ -1,0 +1,51 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-AUTH-RBAC requires a session before listing methods and contact details 49ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 4390ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003-RACE-STATE retains the only enabled login method for each active role 1394ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role 5282ms
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants 7107ms
+   → expected { …(3) } to deeply equal { …(3) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+@@ -2,10 +2,10 @@
+    "learnerWithNew": [
+      200,
+      "learner",
+    ],
+    "tutorWithNew": [
+-     200,
+-     "tutor",
++     401,
++     undefined,
+    ],
+-   "tutorWithOld": 401,
++   "tutorWithOld": 200,
+  }
+
+ ❯ test/v4/s1-method.v4.spec.ts:300:8
+    298|       tutorWithNew: [tutorWithNew.status, tutorWithNew.body.user?.role…
+    299|       tutorWithOld: tutorWithOld.status,
+    300|     }).toEqual({ learnerWithNew: [200, 'learner'], tutorWithNew: [200,…
+       |        ^
+    301|   }, 20_000);
+    302| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  07:09:16
+   Duration  56.28s (transform 1.25s, setup 0ms, import 3.90s, tests 52.05s, environment 0ms)
+
+JSON report written to D:/TutuorNearMe/tmp/v4-s1-method/s1-method-20261207T000915575Z/vitest.json
