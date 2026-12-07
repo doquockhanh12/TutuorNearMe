@@ -1934,8 +1934,16 @@
             "T-API-082-WEB-0CALL",
             "T-API-082-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-083",
@@ -1959,8 +1967,16 @@
             "T-API-084-WEB-0CALL",
             "T-API-084-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-085",
@@ -1971,8 +1987,16 @@
             "T-API-085-WEB-0CALL",
             "T-API-085-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-100",
@@ -2497,8 +2521,16 @@
             "T-API-234-WEB-0CALL",
             "T-API-234-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-235",
@@ -2509,8 +2541,16 @@
             "T-API-235-WEB-0CALL",
             "T-API-235-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-236",
@@ -2521,8 +2561,16 @@
             "T-API-236-WEB-0CALL",
             "T-API-236-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-237",
@@ -2533,8 +2581,16 @@
             "T-API-237-WEB-0CALL",
             "T-API-237-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-238",
@@ -2545,8 +2601,16 @@
             "T-API-238-WEB-0CALL",
             "T-API-238-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-239",
@@ -2557,8 +2621,16 @@
             "T-API-239-WEB-0CALL",
             "T-API-239-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-240",
@@ -2569,8 +2641,16 @@
             "T-API-240-WEB-0CALL",
             "T-API-240-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-241",
@@ -2581,8 +2661,16 @@
             "T-API-241-WEB-0CALL",
             "T-API-241-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-242",
@@ -2593,8 +2681,16 @@
             "T-API-242-WEB-0CALL",
             "T-API-242-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-243",
@@ -2605,8 +2701,16 @@
             "T-API-243-WEB-0CALL",
             "T-API-243-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-303",
@@ -2635,8 +2739,16 @@
             "T-API-304-WEB-0CALL",
             "T-API-304-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "API-305",
@@ -2647,8 +2759,16 @@
             "T-API-305-WEB-0CALL",
             "T-API-305-SCOPE-DOC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s1-desktop-8134f8e72c56adf81204",
+            "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+            "reports": [
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+              "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-SESSION",

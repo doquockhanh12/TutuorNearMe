@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "s1-desktop-8134f8e72c56adf81204",
+  "criteria": "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/result.md",
+  "reports": [
+    "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/web-report.json",
+    "docs/planning/v4/acceptance/evidence/s1-full-identity-20261207/api-report.json"
+  ]
+}

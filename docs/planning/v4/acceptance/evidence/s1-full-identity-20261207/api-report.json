@@ -1,0 +1,22 @@
+{
+  "runId": "s1-full-identity-api",
+  "build": "s1-desktop-8134f8e72c56adf81204",
+  "status": "PASS",
+  "tests": {
+    "T-API-082-SCOPE-DOC": "PASS",
+    "T-API-084-SCOPE-DOC": "PASS",
+    "T-API-085-SCOPE-DOC": "PASS",
+    "T-API-234-SCOPE-DOC": "PASS",
+    "T-API-235-SCOPE-DOC": "PASS",
+    "T-API-236-SCOPE-DOC": "PASS",
+    "T-API-237-SCOPE-DOC": "PASS",
+    "T-API-238-SCOPE-DOC": "PASS",
+    "T-API-239-SCOPE-DOC": "PASS",
+    "T-API-240-SCOPE-DOC": "PASS",
+    "T-API-241-SCOPE-DOC": "PASS",
+    "T-API-242-SCOPE-DOC": "PASS",
+    "T-API-243-SCOPE-DOC": "PASS",
+    "T-API-304-SCOPE-DOC": "PASS",
+    "T-API-305-SCOPE-DOC": "PASS"
+  }
+}

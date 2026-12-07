@@ -1,0 +1,22 @@
+{
+  "runId": "s1-full-identity-web",
+  "build": "s1-desktop-8134f8e72c56adf81204",
+  "status": "PASS",
+  "tests": {
+    "T-API-082-WEB-0CALL": "PASS",
+    "T-API-084-WEB-0CALL": "PASS",
+    "T-API-085-WEB-0CALL": "PASS",
+    "T-API-234-WEB-0CALL": "PASS",
+    "T-API-235-WEB-0CALL": "PASS",
+    "T-API-236-WEB-0CALL": "PASS",
+    "T-API-237-WEB-0CALL": "PASS",
+    "T-API-238-WEB-0CALL": "PASS",
+    "T-API-239-WEB-0CALL": "PASS",
+    "T-API-240-WEB-0CALL": "PASS",
+    "T-API-241-WEB-0CALL": "PASS",
+    "T-API-242-WEB-0CALL": "PASS",
+    "T-API-243-WEB-0CALL": "PASS",
+    "T-API-304-WEB-0CALL": "PASS",
+    "T-API-305-WEB-0CALL": "PASS"
+  }
+}

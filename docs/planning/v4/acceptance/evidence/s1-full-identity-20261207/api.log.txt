@@ -1,0 +1,17 @@
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-082-SCOPE-DOC preserves role and session checks on get challenge 51ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-234-SCOPE-DOC preserves role and session checks on post document/complete 10ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-235-SCOPE-DOC preserves role and session checks on post document/start 11ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-236-SCOPE-DOC preserves role and session checks on post document/transport-grant 9ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-237-SCOPE-DOC preserves role and session checks on post face/complete 12ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-238-SCOPE-DOC preserves role and session checks on post face/start 9ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-239-SCOPE-DOC preserves role and session checks on post nfc/complete 8ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-240-SCOPE-DOC preserves role and session checks on post nfc/start 8ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-241-SCOPE-DOC preserves role and session checks on post start 7ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-242-SCOPE-DOC preserves role and session checks on post submit 8ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-243-SCOPE-DOC preserves role and session checks on post submit-provider 8ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-084-SCOPE-DOC requires proxy authorization independently of the browser session 6ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-085-SCOPE-DOC requires proxy authorization independently of the browser session 6ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-304-SCOPE-DOC is outside the Website API transport 6ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-305-SCOPE-DOC is outside the Website API transport 5ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-083-CONTRACT T-API-083-AUTH-RBAC reads only the selected account identity status 12ms
+      Tests  16 passed (16)
