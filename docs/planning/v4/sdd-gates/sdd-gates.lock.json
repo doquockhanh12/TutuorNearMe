@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-07T11:47:01.912Z",
-  "baseHeadSha": "34f3d2e93437c0385a3eb89794e28637f25e9dfc",
+  "lockedAt": "2026-12-07T11:57:41.336Z",
+  "baseHeadSha": "6e2bb985a1c105a784644044ac0b9d7b8b5240e2",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -10,10 +10,12 @@
   ],
   "files": {
     "apps/api/src/auth/identity-session.gateway.spec.ts": "7f88fea82ffff655e42c443d97d0a7b1e8c10f475a0dd0297cde1f09a49445ee",
+    "apps/api/test/read-test-app.ts": "93f2a6d6e42e87c68a7065e6cc1d5dc6427ce74ed1b4b1137e457cf15d411446",
     "apps/api/test/v4/cc-rate-limit.v4.spec.ts": "1a3de373a3e2c6ee00851b0b7e8a90e23dfe31adad4d197be0bc53e4a6ca55a0",
     "apps/api/test/v4/cc-security-boundaries.v4.spec.ts": "8e1223ed91054049c65de648ebd97b4f83c5eb2318a75b3758673f3a9ef89495",
     "apps/api/test/v4/s0-defer.v4.spec.ts": "c9eabc7d69be158d91c51b4202ea20c79ca9cf723ad910c808a0de28edff1dfc",
     "apps/api/test/v4/s0-ops.v4.spec.ts": "6fb7641ce84574daa4cf2645b4a21ef92ef83ba259728c2c206fa3e14dd13f8b",
+    "apps/api/test/v4/s1-identity.v4.spec.ts": "11257f0df9987dea0ad2df2cbdc4a22c11422c296859a6672daac4b9809d81ca",
     "apps/api/test/v4/s1-method.v4.spec.ts": "fd0ba4f05f004cbfe87489d4b1697452c3c1ca715d8c6ebe4c265a994b8480af",
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "021ff63e0025e1f3bd28bc9d7a68a0a52aa991f5bb0b8d4e0e4a82593de42d1e",
@@ -24,6 +26,7 @@
     "apps/web/tests/v4/flow-notice.test.js": "b8de7862061ed21a7f995e1362115a0a30febf04c9208c68929848966592a449",
     "apps/web/tests/v4/flow-session.test.js": "c34b38afa4e676ef51fb579d1ca2cd37334097c930ca4a18a15a12f98c737986",
     "apps/web/tests/v4/s0-browser-fixture.js": "4e2a906ddda0094ec117a9627b76fa2b01e5aff074a4a3ac8b1be78ab01fc2c1",
+    "apps/web/tests/v4/s1-identity.api.test.js": "2b300f9c662be9d5dd1062ab35cf4565063c8d026a9ac1b46303ced4e4dacf3e",
     "apps/web/tests/v4/s1-method.api.test.js": "f46f38731001bab89f5a60ceeebf1070607cbd791075fd8c22e011ac58ba8304",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "8e0fa263ecce0435445c629349f83d40e04132c4a650458f5475241127b73ec1",
