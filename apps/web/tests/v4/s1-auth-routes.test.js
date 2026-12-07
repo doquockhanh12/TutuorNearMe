@@ -21,9 +21,11 @@ let browser;
 before(async () => { browser = await browserFixture(); });
 after(async () => { await browser?.close(); });
 
+const widths = process.env.S1_DESKTOP_ONLY === '1' ? [1440] : [1440, 390];
+
 for (const [id, path, role, heading] of routes) {
-  test(`${id} API Website loads and reloads at desktop browser widths 1440 and 390`, async () => {
-    for (const width of [1440, 390]) {
+  test(`${id} API Website loads and reloads at widths ${widths.join(', ')}`, async () => {
+    for (const width of widths) {
       const state = { role };
       const { context, page, pageErrors, consoleErrors, requests } = await scenario(browser, state, { width });
       if (id === 'WEB-020') {

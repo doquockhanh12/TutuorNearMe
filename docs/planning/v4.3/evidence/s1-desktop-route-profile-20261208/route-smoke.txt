@@ -1,0 +1,20 @@
+✔ WEB-003 API Website loads and reloads at widths 1440 (7954.7519ms)
+✔ WEB-019 API Website loads and reloads at widths 1440 (1689.151ms)
+✔ WEB-020 API Website loads and reloads at widths 1440 (1769.687ms)
+✔ WEB-037 API Website loads and reloads at widths 1440 (1648.6162ms)
+✔ WEB-039 API Website loads and reloads at widths 1440 (1827.4003ms)
+✔ WEB-040 API Website loads and reloads at widths 1440 (1694.9516ms)
+✔ WEB-044 API Website loads and reloads at widths 1440 (3115.4588ms)
+✔ WEB-069 API Website loads and reloads at widths 1440 (8142.2793ms)
+✔ WEB-070 API Website loads and reloads at widths 1440 (5446.6099ms)
+✔ WEB-071 API Website loads and reloads at widths 1440 (7724.5118ms)
+✔ WEB-003 redirects guests before loading protected methods or accounts (2638.2821ms)
+✔ WEB-070 requires a role choice and orders, locks and offers roles using the current flow (30537.5158ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76212.3756

@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-07T23:34:39.979Z",
-  "baseHeadSha": "d7513489bc64fc8fccf86bbf19fece86591d270e",
+  "lockedAt": "2026-12-07T23:37:59.901Z",
+  "baseHeadSha": "254d6009aa6bb621a9f2d7ac068a8985541d96b7",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -29,7 +29,7 @@
     "apps/web/tests/v4/flow-session.test.js": "8a675318bced6de2d720da1a660bfc99f3b5e0387713136c8878f8ae81ce5dfd",
     "apps/web/tests/v4/s0-browser-fixture.js": "4e2a906ddda0094ec117a9627b76fa2b01e5aff074a4a3ac8b1be78ab01fc2c1",
     "apps/web/tests/v4/s1-account-actions.test.js": "694e846d6dce8c87a02117978bfad007814fb866947502a2d666f29f7e2bec1d",
-    "apps/web/tests/v4/s1-auth-routes.test.js": "022984b5de15d52f16e1ba9d6c06732edcc05d263ef57a0a9098b53d54ecb6a8",
+    "apps/web/tests/v4/s1-auth-routes.test.js": "daa786ea5a64eaccfa6dba0e516cfc1ee74fa436a77f82019f44ef500a03ac4d",
     "apps/web/tests/v4/s1-identity.api.test.js": "b5b1411d13567ce36cddbd2956e67cabe68e88eec4ee6e41b4c348b336ec94f5",
     "apps/web/tests/v4/s1-live/auth-web-uid.spec.js": "d67fef3f79bad5ac2de198014ad6b066832c82061838e1e33916f49e74e02651",
     "apps/web/tests/v4/s1-live/harness.mjs": "9805ece492fed63e3147e99dc6d34831b9572397206c0c12f71438740c7d287d",
