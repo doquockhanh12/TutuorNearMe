@@ -101,7 +101,7 @@ function LiveAccountSecurity() {
     let active = true;
     auth.readFlow(flowId).then(result => {
       if (active) {
-        if (result.ok) setPrimaryFlow(result.data);
+        if (result.ok) setPrimaryFlow(result.data?.nextStep ? result.data : null);
         else setError(authErrorMessage(result, 'session'));
       }
     });
@@ -210,13 +210,20 @@ function LiveAccountSecurity() {
       }, 900);
     }
     if (result?.ok) {
+      if (result.data?.state === 'primary_updated') {
+        setPrimaryFlow(null);
+        setPrimaryValue('');
+        setOtp('');
+        setOtpStatus('idle');
+        await load();
+        setNotice('Máy chủ đã xác nhận thay đổi thông tin chính. Hãy đăng nhập lại nếu phiên yêu cầu.');
+        return;
+      }
       const status = await auth.readFlow(primaryFlow.flowId);
       if (status.ok) setPrimaryFlow({ ...status.data, flowId: primaryFlow.flowId });
       if (verify) {
         setOtpStatus('ok');
-        setNotice(result.data?.state === 'primary_updated'
-          ? 'Máy chủ đã xác nhận thay đổi thông tin chính. Hãy đăng nhập lại nếu phiên yêu cầu.'
-          : 'Đã xác minh bước hiện tại. Hãy tiếp tục xác minh thông tin chính mới.');
+        setNotice('Đã xác minh bước hiện tại. Hãy tiếp tục xác minh thông tin chính mới.');
         setOtp('');
       }
     }
@@ -472,7 +479,6 @@ function LiveAccountSecurity() {
             {primaryFlow && (
               <section className="auth-security-panel auth-security-panel--highlight auth-form">
                 <h3>Xác nhận thay đổi đang chờ</h3>
-                <p className="auth-security-summary">Trạng thái: <strong>{primaryFlow.state}</strong></p>
                 {(primaryFlow.requiredAccounts || []).map(account => (
                   <p className="auth-security-summary" key={account.id}>Cần xác nhận tại {roleLabel(account.role)}.</p>
                 ))}
