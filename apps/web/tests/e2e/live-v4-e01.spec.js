@@ -113,6 +113,52 @@ async function verifyNoticePersistence(page, db, role, accountId) {
   await expect(badge).toHaveCount(0);
 }
 
+async function verifyOnboardingDenials(page, account, origin) {
+  const headers = { 'X-Account-Id': account.accountId, 'X-Account-Context': account.context, Origin: origin };
+  const csrf = await page.request.get('/api/auth/csrf/session', { headers });
+  expect(csrf.status()).toBe(200);
+  headers['X-CSRF-Token'] = (await csrf.json()).csrfToken;
+  const invalid = await page.request.post(endpoint, { headers, data: { status: 'active' } });
+  expect(invalid.status()).toBe(400);
+  const incomplete = await page.request.post(endpoint, { headers, data: {} });
+  expect(incomplete.status()).toBe(409);
+  expect((await incomplete.json()).code).toBe('AUTH_ONBOARDING_INCOMPLETE');
+  const current = await page.request.get('/api/auth/me', { headers });
+  expect((await current.json()).accessScope).toBe('onboarding');
+}
+
+async function verifyReadOnlyIdentity(context, page, role) {
+  const secondTab = await context.newPage();
+  try {
+    const statusEndpoint = '/api/identity/verification/status';
+    for (const tab of [page, secondTab]) {
+      const response = tab.waitForResponse(reply => new URL(reply.url()).pathname === statusEndpoint);
+      await tab.goto(`/${role}/profile`);
+      const reply = await response;
+      expect(reply.request().method()).toBe('GET');
+      expect(reply.status()).toBe(200);
+      expect((await reply.json()).status).toBe('verified');
+      await expect(tab.getByText('Đã xác minh eKYC', { exact: true }).first()).toBeVisible();
+    }
+  } finally { await secondTab.close(); }
+}
+
+async function verifyTransportHeaders(page, origin) {
+  const requestHeaders = { 'Access-Control-Request-Method': 'POST',
+    'Access-Control-Request-Headers': 'Content-Type,X-CSRF-Token,X-Account-Id,X-Account-Context' };
+  const allowed = await page.request.fetch('/api/auth/onboarding/activate', { method: 'OPTIONS',
+    headers: { ...requestHeaders, Origin: origin } });
+  expect(allowed.status()).toBe(204);
+  expect(allowed.headers()['access-control-allow-origin']).toBe(origin);
+  expect(allowed.headers()['access-control-allow-credentials']).toBe('true');
+  expect(allowed.headers()['access-control-allow-headers'].toLowerCase()).toContain('x-account-context');
+  const denied = await page.request.fetch('/api/auth/onboarding/activate', { method: 'OPTIONS',
+    headers: { ...requestHeaders, Origin: 'https://unrelated.example.test' } });
+  expect(denied.headers()['access-control-allow-origin']).toBe(origin);
+  const endpoint = await page.request.get('/api/auth/me');
+  expect(endpoint.headers()['x-content-type-options']).toBe('nosniff');
+}
+
 for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/dashboard']]) {
   test(`TE-E01-01 ${role} with ready policy and identity fixtures activates and logs in again`, async ({ browser }, testInfo) => {
     const live = await startLiveBackend(startPortableAuthProfile);
@@ -130,8 +176,10 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
         requests.push({ path: path.replace(/\/flows\/[a-f0-9-]{36}$/i, '/flows/:id'), method: response.request().method(), status: response.status() });
       });
       const password = 'TnmV4-' + randomBytes(12).toString('hex');
+      await test.step('CC-SEC-04 allows frontend CORS and applies Helmet on the isolated API', () => verifyTransportHeaders(page, origin));
       await verifySignup(page, role, profile.phone, profile.otp, password);
       const account = await provision(page, role, origin);
+      await test.step('TE-E01-02 rejects invalid DTO and incomplete activation', () => verifyOnboardingDenials(page, account, origin));
       await qualifyForActivation(page, profile.operator, role, account, origin);
 
       const old = (await context.cookies()).find(cookie => cookie.name === 'tnm_access_dev');
@@ -161,7 +209,10 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       const active = await page.request.get('/api/auth/me');
       expect(active.status()).toBe(200);
       expect(await active.json()).toMatchObject({ accessScope: 'business', user: { id: account.accountId, role } });
-      expect(requests.some(({ path }) => path === '/api/identity/verification/start')).toBe(false);
+      await test.step('TE-E01-04 T-API-083-WEB-LIVE TF-IDENTITY-03 reads the same stored identity status in two tabs', () =>
+        verifyReadOnlyIdentity(context, page, role));
+      expect(requests.filter(({ path }) => path.startsWith('/api/identity/verification/')).every(({ path, method }) =>
+        path === '/api/identity/verification/status' && method === 'GET')).toBe(true);
       await test.step('T-API-162-WEB-SYNC reads a database notification received over desktop SSE', () =>
         verifyNoticePersistence(page, profile.operator, role, account.accountId));
     } finally {

@@ -13,7 +13,8 @@ describe('S1 Auth V5 admission', () => {
     try {
       const client = request.agent(harness.app.getHttpServer());
       const csrf = await client.get('/api/auth/csrf').expect(200);
-      const login = vi.mocked(harness.accounts.login);
+      const login = harness.flows.webPasswordLogin;
+      login.mockResolvedValue({ body: { state: 'account_selection_required', accounts: [] } });
       for (let attempt = 0; attempt < 5; attempt += 1) {
         login.mockRejectedValueOnce(new UnauthorizedException('Authentication failed'));
       }
@@ -38,8 +39,9 @@ describe('S1 Auth V5 admission', () => {
 
       elapsed = 60_001;
       const accepted = await submit('valid-fixture-password').expect(200);
-      expect(accepted.body.state).toBe('authenticated');
+      expect(accepted.body.state).toBe('account_selection_required');
       expect(login).toHaveBeenCalledTimes(6);
+      expect(harness.accounts.login).not.toHaveBeenCalled();
     } finally {
       await harness.app.close();
       clock.mockRestore();

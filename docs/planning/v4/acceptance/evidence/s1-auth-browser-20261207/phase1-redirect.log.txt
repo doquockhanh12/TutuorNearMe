@@ -1,0 +1,35 @@
+Running 4 tests using 1 worker
+
+(node:21708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "/help" to /help (4.2s)
+  ok 2 tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "https://unrelated.example.test/help" to /learner/search (4.1s)
+  x  3 tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "/he\tlp" to /learner/search (8.6s)
+(node:34004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 tests\e2e\live-v4-security-a11y.spec.js:45:1 › CC-SEC-02 OAuth callback ignores a foreign return location stored for the flow (3.7s)
+
+
+  1) tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "/he\tlp" to /learner/search
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: predicate to succeed
+    Received: "http://127.0.0.1:47550/help"
+    Timeout:  5000ms
+
+
+      35 |       await page.getByTestId('role-card-learner').click();
+      36 |       await page.getByTestId('role-select-submit').click();
+    > 37 |       await expect(page).toHaveURL(url => url.origin === origin && url.pathname === expected);
+         |                          ^
+      38 |       expect(safeRedirect(redirect)).toBe(expected === '/help' ? '/help' : null);
+      39 |     } finally {
+      40 |       await browser.close();
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-security-a11y.spec.js:37:26
+
+    Error Context: ..\..\tmp\s1-full-security-output\live-v4-security-a11y-CC-S-99a25-es-he-tlp-to-learner-search\error-context.md
+
+  1 failed
+    tests\e2e\live-v4-security-a11y.spec.js:18:3 › CC-SEC-02 browser checkpoint: login resolves "/he\tlp" to /learner/search
+  3 passed (22.5s)

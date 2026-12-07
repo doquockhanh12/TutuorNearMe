@@ -92,6 +92,7 @@ export async function createAuthTestApp(_legacyRegistryMode = true, { apiErrorFi
   const flows = Object.fromEntries(['signup','verify','setPhone','complete','getFlow','providerStart','providerCallback','selectAccount',
     'forgotPassword','resetPassword','createAccount','methods','accounts','linkMethod','unlinkMethod','contactsAdd','contactsRemove',
     'primaryStart','primaryConsent','primaryVerify'].map(name => [name, vi.fn().mockResolvedValue({ body: {} })]));
+  flows.webPasswordLogin = vi.fn().mockResolvedValue(undefined);
   flows.forgotPassword.mockResolvedValue({ body: { state: 'verification_required', kind: 'recovery', flowId: ACCOUNT_ID, nextStep: 'email_verification', message: 'If eligible, verification instructions will be sent' } });
   flows.resetPassword.mockResolvedValue({ body: { state: 'password_changed' } });
   const sessions = { signInWithPassword: vi.fn(), refreshSession: vi.fn(), revokeSession: vi.fn(), revokeSessionWithOutcome: vi.fn() };

@@ -1,0 +1,35 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > uses a unique server PKCE verifier, pinned provider and fixed callback 77ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > keeps an unconfigured Google provider closed in both browser and native channels 7ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > uses the configured app callback for native OAuth without exposing server PKCE 3ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > links through the authenticated identities endpoint with PKCE instead of starting another signin 7ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > rejects a linking redirect outside the exact provider callback: https://attacker.example/authorize 4ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > rejects a linking redirect outside the exact provider callback: https://accounts.google.com/authorize?redirect_uri=https://attacker.example/callback 3ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > rejects a linking redirect outside the exact provider callback: https://accounts.google.com/authorize?redirect_uri=https://fixture.supabase.co/auth/v1/callback&redirect_uri=https://attacker.test 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > verifies the actual Google subject and retires the upstream session before returning proof 8ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse google-subject with valid current method proof 3ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse linked-provider with valid current method proof 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse unverified-email with valid current method proof 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse missing-provider-token with valid current method proof 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse wrong-uid with valid current method proof 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not confuse wrong-identity-owner with valid current method proof 4ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > denies ambiguous provider identities 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > requires expected UID when linking to an existing account 1ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not issue a proof if local revocation fails, even when upstream logout might succeed 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > preserves failed verification as the cause while reporting uncertain cleanup accurately 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > bounds provider responses without returning bodies or upstream URLs 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > preserves provider throttling instead of treating it as invalid credentials 2ms
+ ✓ src/auth/identity-provider.gateway.spec.ts > Google identity gateway (provider doubles; not live OAuth) > does not contact a provider for malformed flow credentials 1ms
+ ✓ test/v4/cc-rate-limit.v4.spec.ts > S1 Auth V5 admission > CC-429-01 keeps the login window distinct from the default and lets the user retry after cooldown 622ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects unknown DTO fields before calls to the booking service 107ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects malformed resource IDs before lookup 11ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-06 API envelopes and server logs redact internal detail across supported failure statuses 52ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > rejects incomplete, foreign and expired session bindings before changing state 64ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  19:03:22
+   Duration  10.18s (transform 4.21s, setup 0ms, import 17.72s, tests 1.18s, environment 1ms)

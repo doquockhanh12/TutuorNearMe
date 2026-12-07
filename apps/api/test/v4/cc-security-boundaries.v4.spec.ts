@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { ClassesService } from '../../src/classes/classes.service.js';
 import { RequestsService } from '../../src/requests/requests.service.js';
 import { createReadTestApp, OTHER_ID, READ_CONTEXT_HEADERS } from '../read-test-app.js';
+import { ACCOUNT_HEADERS, FRONTEND_ORIGIN, createAuthTestApp, validAccountRow } from '../auth-test-app.js';
 
 describe('S0 strict validation and error hygiene over HTTP', () => {
   let harness: Awaited<ReturnType<typeof createReadTestApp>>;
@@ -69,5 +70,37 @@ describe('S0 strict validation and error hygiene over HTTP', () => {
       expect(diagnostics).toContain(unavailable.body.requestId);
       expect(diagnostics).not.toContain(marker);
     } finally { listing.mockRestore(); log.mockRestore(); }
+  });
+});
+
+describe('CC-SEC-04 V5 session context on protected mutations', () => {
+  it('rejects incomplete, foreign and expired session bindings before changing state', async () => {
+    const auth = await createAuthTestApp(true, { apiErrorFilter: true });
+    const agent = request.agent(auth.app.getHttpServer());
+    try {
+      const csrf = await agent.get('/api/auth/csrf/session').set(ACCOUNT_HEADERS)
+        .set('Cookie', 'tnm_access_dev=valid-access').expect(200);
+      expect(csrf.headers['set-cookie'][0]).toMatch(/HttpOnly/i);
+      expect(csrf.headers['set-cookie'][0]).toMatch(/SameSite=Lax|SameSite=Strict/i);
+      const csrfCookie = csrf.headers['set-cookie'][0].split(';')[0];
+      const mutate = (headers: Record<string, string>, endpoint = 'mutation') =>
+        request(auth.app.getHttpServer()).post('/api/test-auth/' + endpoint).set({
+          ...headers, Origin: FRONTEND_ORIGIN,
+          Cookie: `tnm_access_dev=valid-access; ${csrfCookie}`, 'X-CSRF-Token': csrf.body.csrfToken,
+        });
+
+      await mutate({ 'X-Account-Id': ACCOUNT_HEADERS['X-Account-Id'] }).expect(401);
+      await mutate({ ...ACCOUNT_HEADERS, 'X-Account-Context': 'not-a-uuid' }).expect(401);
+      const foreign = await mutate({ ...ACCOUNT_HEADERS, 'X-Account-Id': OTHER_ID }).expect(409);
+      expect(foreign.body.code).toBe('AUTH_ACCOUNT_CONTEXT_CHANGED');
+      await mutate(ACCOUNT_HEADERS, 'admin-mutation').expect(403);
+      auth.prisma.$queryRaw.mockResolvedValueOnce([{ ...validAccountRow, credential_revision: '2' }]);
+      await mutate(ACCOUNT_HEADERS).expect(401);
+      expect(auth.mutations).not.toHaveBeenCalled();
+      await mutate(ACCOUNT_HEADERS).expect(200);
+      expect(auth.mutations).toHaveBeenCalledOnce();
+    } finally {
+      await auth.app.close();
+    }
   });
 });

@@ -1,0 +1,44 @@
+✖ TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation (8284.8679ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8998.7791
+
+✖ failing tests:
+
+test at tests\v4\s1-policy.api.test.js:13:1
+✖ TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation (8284.8679ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('button', { name: 'Đọc và chấp thuận văn bản' })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByRole('button', { name: 'Đọc và chấp thuận văn bản' }) with timeout 5000ms
+    - waiting for getByRole('button', { name: 'Đọc và chấp thuận văn bản' })
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+✔ WEB-003 API Website loads and reloads at desktop browser widths 1440 and 390 (5449.2992ms)
+✔ WEB-019 API Website loads and reloads at desktop browser widths 1440 and 390 (3111.5088ms)
+✔ WEB-020 API Website loads and reloads at desktop browser widths 1440 and 390 (2914.5683ms)
+✔ WEB-037 API Website loads and reloads at desktop browser widths 1440 and 390 (3058.5137ms)
+✔ WEB-039 API Website loads and reloads at desktop browser widths 1440 and 390 (3234.3486ms)
+✖ WEB-040 API Website loads and reloads at desktop browser widths 1440 and 390 (5713.2342ms)
+✔ WEB-044 API Website loads and reloads at desktop browser widths 1440 and 390 (3027.8339ms)
+✔ WEB-003 redirects guests before loading protected methods or accounts (800.9112ms)
+✖ TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation (32190.6515ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 25
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32884.7426
