@@ -27,6 +27,9 @@ const UserAppealsPage = React.lazy(() => import('./features/appeals/UserAppealsP
 import LoginPage from './features/auth/LoginPage.jsx';
 const ResetPasswordPage = React.lazy(() => import('./features/auth/ResetPasswordPage.jsx'));
 const RegistrationPage = React.lazy(() => import('./features/auth/RegistrationPage.jsx'));
+const RegisterEntryPage = React.lazy(() => import('./features/auth/RegisterEntryPage.jsx'));
+const AuthRoleSelectPage = React.lazy(() => import('./features/auth/AuthRoleSelectPage.jsx'));
+const CreateSecondRolePage = React.lazy(() => import('./features/auth/CreateSecondRolePage.jsx'));
 const AuthCallbackPage = React.lazy(() => import('./features/auth/AuthCallbackPage.jsx'));
 const OnboardingPage = React.lazy(() => import('./features/auth/OnboardingPage.jsx'));
 const AccountSecurityPage = React.lazy(() => import('./features/auth/AccountSecurityPage.jsx'));
@@ -101,7 +104,7 @@ function TutorRegisterRedirect() {
   if (location.pathname.startsWith('/register')) return null;
   const searchParams = new URLSearchParams(location.search);
   searchParams.set('role', 'tutor');
-  return <Navigate to={`/register?${searchParams.toString()}`} replace />;
+  return <Navigate to={`/register/start?${searchParams.toString()}`} replace />;
 }
 
 export default function App() {
@@ -120,6 +123,8 @@ export default function App() {
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/auth/callback" element={<AuthCallbackPage />} />
               <Route path="/auth/onboarding" element={<OnboardingPage />} />
+              <Route path="/auth/select-role" element={<AuthRoleSelectPage />} />
+              <Route path="/auth/create-role" element={<CreateSecondRolePage />} />
               <Route path="/account/security" element={<Protected><AccountSecurityPage /></Protected>} />
               <Route path="/messages" element={<MessagesDisabledRedirect />} />
               <Route path="/error/403" element={<ForbiddenPage />} />
@@ -144,8 +149,8 @@ export default function App() {
             <Route path="/policies" element={<LegalPoliciesPage />} />
             <Route path="/charity" element={<CharityFundPage shellMode="auto" />} />
             <Route path="/safety/trip" element={<TutorTripPage />} />
-            <Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/register" element={<RegistrationPage />} /><Route path="/tutor/register" element={<TutorRegisterRedirect />} />
-            <Route path="/auth/callback" element={<AuthCallbackPage />} /><Route path="/auth/onboarding" element={<OnboardingPage />} /><Route path="/account/security" element={<Protected><AccountSecurityPage /></Protected>} />
+            <Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/register" element={<RegistrationPage />} /><Route path="/register/start" element={<RegisterEntryPage />} /><Route path="/tutor/register" element={<TutorRegisterRedirect />} />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} /><Route path="/auth/onboarding" element={<OnboardingPage />} /><Route path="/auth/select-role" element={<AuthRoleSelectPage />} /><Route path="/auth/create-role" element={<CreateSecondRolePage />} /><Route path="/account/security" element={<Protected><AccountSecurityPage /></Protected>} />
             <Route path="/learner/search" element={<Protected role="learner"><LearnerSearch /></Protected>} />
 
             <Route path="/learner/map" element={<Protected role="learner"><LearnerMapPage /></Protected>} />

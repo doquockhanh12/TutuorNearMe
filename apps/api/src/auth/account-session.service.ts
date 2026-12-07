@@ -92,12 +92,17 @@ export class AccountSessionService {
     );
   }
 
+  async verifyWebPassword(password: string, record?: string | null) {
+    const checked = await this.password(() => verifyAccountPassword(password, record ?? dummyRecord));
+    return Boolean(record && checked.valid);
+  }
+
   async login(input: {
     email?: string;
     phone?: string;
     password: string;
     role?: string;
-  }) {
+  }, staffOnly = false) {
     if (
       Boolean(input.email) === Boolean(input.phone) ||
       (input.role !== undefined && !roles.includes(input.role))
@@ -128,6 +133,7 @@ export class AccountSessionService {
       if (
         candidate &&
         checked.valid &&
+        (!staffOnly || ['admin', 'super_admin'].includes(candidate.role)) &&
         (!input.role || candidate.role === input.role)
       ) {
         matches.push({ candidate, replacement: checked.replacementHash });
@@ -149,7 +155,7 @@ export class AccountSessionService {
       };
     }
     const { candidate, replacement } = matches[0];
-    return this.open(candidate, replacement);
+    return this.open(candidate, ['admin', 'super_admin'].includes(candidate.role) ? replacement : undefined);
   }
 
   async authenticate(
@@ -257,7 +263,6 @@ export class AccountSessionService {
     const candidate = rows[0];
     if (!candidate || candidate.auth_user_id !== source.authUserId)
       throw denied();
-    let replacement: string | undefined;
     if (['email_password', 'phone_password'].includes(source.loginMethod)) {
       const checked = await this.password(() =>
         verifyAccountPassword(password ?? '', candidate.password_record),
@@ -267,7 +272,6 @@ export class AccountSessionService {
           code: 'AUTH_INVALID_CREDENTIALS',
           message: 'Invalid login credentials',
         });
-      replacement = checked.replacementHash;
     }
     const sid = randomUUID(),
       context = randomUUID(),
@@ -288,7 +292,7 @@ export class AccountSessionService {
         >`
       SELECT tnm_private.auth_v5_session_switch(${source.sessionId}::uuid,${target}::uuid,${candidate.grant_id}::uuid,
         ${candidate.credential_revision}::bigint,${candidate.grant_revision}::bigint,${sid}::uuid,${context}::uuid,
-        ${digest(refresh)}::text,${replacement ?? null}::text) AS result`;
+        ${digest(refresh)}::text,NULL::text) AS result`;
         const confirmed = rowsOpened[0]?.result;
         if (!confirmed) throw this.unavailable();
         const result = await this.result(confirmed, confirmed.role, refresh, confirmed.accessScope, new Date(confirmed.expiresAt));
@@ -397,14 +401,15 @@ export class AccountSessionService {
       SELECT * FROM tnm_private.auth_v5_session_password(${session.sessionId}::uuid)`,
     );
     const state = rows[0];
+    const record = state?.password_record;
     if (
       !state ||
       state.account_id !== session.accountId ||
-      !state.password_record
+      !record
     )
       throw denied();
     const checked = await this.password(() =>
-      verifyAccountPassword(currentPassword, state.password_record!),
+      verifyAccountPassword(currentPassword, record),
     );
     if (!checked.valid)
       throw new UnauthorizedException({

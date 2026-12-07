@@ -68,8 +68,6 @@ function LiveAccountSecurity() {
   const [showTargetPwd, setShowTargetPwd] = useState(false);
   const pwdFieldPrefix = useId();
   const [targetAccount, setTargetAccount] = useState('');
-  const [newRole, setNewRole] = useState('learner');
-  const [initialMethod, setInitialMethod] = useState('email_password');
   const [contactKind, setContactKind] = useState('email');
   const [contactValue, setContactValue] = useState('');
   const [primaryKind, setPrimaryKind] = useState('email');
@@ -331,8 +329,8 @@ function LiveAccountSecurity() {
             </section>
 
             <form className="auth-security-panel auth-form" onSubmit={passwordChange} noValidate>
-              <h3>Đổi mật khẩu vai trò hiện tại</h3>
-              <p className="auth-security-summary">Thao tác sẽ thu hồi các phiên của tài khoản này; không đổi mật khẩu vai trò còn lại.</p>
+              <h3>Đổi mật khẩu TutorNearMe</h3>
+              <p className="auth-security-summary">Mật khẩu mới dùng chung cho các vai trò thuộc tài khoản này. Các phiên hiện tại sẽ được thu hồi.</p>
               <RegistrationErrorSummary feedback={pwdFeedback} />
               <div className="auth-field" data-244-state={pwdFeedback.state('confirmation')}>
                 <label htmlFor={pwdFeedback.id('confirmation')}>
@@ -385,7 +383,7 @@ function LiveAccountSecurity() {
                     </select>
                   </label>
                   <label className="auth-field">
-                    <span>Mật khẩu của tài khoản đích (nếu đăng nhập bằng mật khẩu)</span>
+                    <span>Mật khẩu TutorNearMe (nếu đăng nhập bằng mật khẩu)</span>
                     <div className="auth-password">
                       <input
                         type={showTargetPwd ? 'text' : 'password'}
@@ -404,39 +402,10 @@ function LiveAccountSecurity() {
                   </button>
                 </form>
 
-                <form
-                  className="auth-security-panel auth-form"
-                  onSubmit={event => {
-                    event.preventDefault();
-                    run(() => auth.createAccount({
-                      role: newRole,
-                      initialLoginMethod: initialMethod,
-                      ...(currentPassword ? { currentPassword } : {}),
-                      ...(newPassword ? { password: newPassword } : {}),
-                    }));
-                  }}
-                >
+                {accounts.length === 1 && <section className="auth-security-panel auth-form">
                   <h3>Tạo vai trò thứ hai</h3>
-                  <p className="auth-security-summary">Cần số điện thoại chính đã xác minh; dữ liệu và phương thức đăng nhập không tự sao chép.</p>
-                  <label className="auth-field">
-                    <span>Vai trò</span>
-                    <select value={newRole} onChange={event => setNewRole(event.target.value)}>
-                      <option value="learner">Người học</option>
-                      <option value="tutor">Gia sư</option>
-                    </select>
-                  </label>
-                  <label className="auth-field">
-                    <span>Phương thức đầu tiên</span>
-                    <select value={initialMethod} onChange={event => setInitialMethod(event.target.value)}>
-                      {Object.entries(methodLabel).filter(([method]) => method !== 'facebook').map(([method, label]) => (
-                        <option key={method} value={method}>{label}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <button className="auth-button auth-button--secondary" disabled={busy || newRole === auth.user.role}>
-                    Xác nhận tạo tài khoản riêng
-                  </button>
-                </form>
+                  <Link className="auth-button auth-button--secondary" to="/login?from=register">Xác thực để tạo vai trò</Link>
+                </section>}
               </>
             )}
 

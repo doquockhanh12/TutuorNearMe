@@ -41,9 +41,10 @@ const result = {
     expiresIn: 300,
   },
 };
+const staffResult = { ...result, user: { id, role: 'admin' } };
 function setup() {
   const sessions = {
-    login: vi.fn().mockResolvedValue(result),
+    login: vi.fn().mockImplementation(async (_input, staffOnly) => staffOnly ? staffResult : result),
     authenticate: vi.fn().mockResolvedValue({ accountId: id }),
     refresh: vi.fn().mockResolvedValue(result),
     revoke: vi.fn().mockResolvedValue(undefined),
@@ -58,6 +59,7 @@ function setup() {
     clearSession: vi.fn(),
   };
   const flows = {
+    webPasswordLogin: vi.fn().mockResolvedValue(undefined),
     resetPassword: vi
       .fn()
       .mockResolvedValue({ body: { state: 'password_changed' } }),
@@ -93,6 +95,7 @@ function setup() {
     authenticated = false,
   ) =>
     ({
+      method: 'POST',
       cookies: {},
       get: (name: string) => headers[name.toLowerCase()],
       ...(authenticated ? { auth: principal } : {}),
@@ -105,13 +108,13 @@ describe('AuthController canonical Account V5 transport', () => {
     h.sessions.authenticate.mockRejectedValue(new UnauthorizedException());
     await expect(
       h.controller.login(
-        { email: 'a@example.test', password: 'legacy' },
+        { email: 'a@example.test', password: 'legacy', role: 'admin' },
         h.request(),
         h.response,
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(h.cookies.establishSession).not.toHaveBeenCalled();
-    expect(h.sessions.revokeIssued).toHaveBeenCalledWith(result);
+    expect(h.sessions.revokeIssued).toHaveBeenCalledWith(staffResult);
   });
   it('revokes a newly created application session if cookie establishment fails', async () => {
     const h = setup();
@@ -120,12 +123,12 @@ describe('AuthController canonical Account V5 transport', () => {
     });
     await expect(
       h.controller.login(
-        { email: 'a@example.test', password: 'legacy' },
+        { email: 'a@example.test', password: 'legacy', role: 'admin' },
         h.request(),
         h.response,
       ),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
-    expect(h.sessions.revokeIssued).toHaveBeenCalledWith(result);
+    expect(h.sessions.revokeIssued).toHaveBeenCalledWith(staffResult);
     expect(h.cookies.clearSession).toHaveBeenCalledOnce();
   });
   it('does not hide incomplete security cleanup behind the original login error', async () => {
@@ -134,7 +137,7 @@ describe('AuthController canonical Account V5 transport', () => {
     h.sessions.revokeIssued.mockRejectedValue(new Error('private diagnostic'));
     await expect(
       h.controller.login(
-        { email: 'a@example.test', password: 'legacy' },
+        { email: 'a@example.test', password: 'legacy', role: 'admin' },
         h.request(),
         h.response,
       ),
@@ -142,24 +145,24 @@ describe('AuthController canonical Account V5 transport', () => {
       response: { code: 'AUTH_LOGIN_CLEANUP_UNCONFIRMED' },
     });
   });
-  it('logs in browser users without returning any raw credentials', async () => {
+  it('logs in staff from the browser without returning any raw credentials', async () => {
     const h = setup();
     const response = await h.controller.login(
-      { email: 'a@example.test', password: 'legacy', role: 'learner' },
+      { email: 'a@example.test', password: 'legacy', role: 'admin' },
       h.request(),
       h.response,
     );
     expect(response).toEqual({
       state: 'authenticated',
-      user: result.user,
+      user: staffResult.user,
       context: result.context,
       csrfToken: 'csrf',
     });
     expect(h.sessions.login).toHaveBeenCalledWith({
       email: 'a@example.test',
       password: 'legacy',
-      role: 'learner',
-    });
+      role: 'admin',
+    }, true);
     expect(JSON.stringify(response)).not.toContain('application-access');
   });
   it('returns application tokens to an explicit native transport without cookie establishment', async () => {
@@ -173,19 +176,27 @@ describe('AuthController canonical Account V5 transport', () => {
     ).toEqual(result);
     expect(h.cookies.establishSession).not.toHaveBeenCalled();
   });
-  it('never silently chooses the first role when password login requires selection', async () => {
+  it('opens a browser role-selection flow before creating any single-role session', async () => {
     const h = setup();
-    h.sessions.login.mockResolvedValue({
+    const body = {
       state: 'account_selection_required',
-      accounts: [{ id, role: 'learner' }],
-    } as never);
+      flowId: id,
+      accounts: [{ id, role: 'learner', selectable: true }],
+    };
+    h.flows.webPasswordLogin.mockResolvedValue({ body, flow: { id, nonce: 'a'.repeat(43) } });
     expect(
       await h.controller.login(
-        { email: 'a@example.test', password: 'legacy' },
+        { username: 'learner_alias', password: 'legacy', role: 'learner' },
         h.request(),
         h.response,
       ),
-    ).toMatchObject({ state: 'account_selection_required' });
+    ).toEqual(body);
+    expect(h.response.cookie).toHaveBeenCalledWith(
+      `tnm_auth_flow_${id.replaceAll('-', '')}`,
+      'a'.repeat(43),
+      expect.objectContaining({ httpOnly: true, path: '/api/auth' }),
+    );
+    expect(h.sessions.login).not.toHaveBeenCalled();
     expect(h.cookies.establishSession).not.toHaveBeenCalled();
   });
   it('rejects mixed bearer/login credentials before any authentication mutation', async () => {
@@ -201,7 +212,7 @@ describe('AuthController canonical Account V5 transport', () => {
   });
   it('does not issue cookies when the authoritative account is inactive', async () => {
     const h = setup();
-    h.sessions.login.mockRejectedValue(new UnauthorizedException());
+    h.flows.webPasswordLogin.mockRejectedValue(new UnauthorizedException());
     await expect(
       h.controller.login(
         { email: 'a@example.test', password: 'legacy' },

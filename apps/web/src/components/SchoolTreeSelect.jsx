@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import {
   SCHOOL_CATALOG_NODES,
@@ -34,6 +34,15 @@ export default function SchoolTreeSelect({
     if (first) initial[first.id] = true;
     return initial;
   });
+
+  useEffect(() => {
+    const first = groups[0];
+    if (!first) return;
+    setExpanded((prev) => {
+      const anyVisibleOpen = groups.some((g) => prev[g.id]);
+      return anyVisibleOpen ? prev : { ...prev, [first.id]: true };
+    });
+  }, [groups]);
 
   const selectedIds = useMemo(() => {
     if (multiple) return Array.isArray(values) ? values.filter(Boolean) : [];

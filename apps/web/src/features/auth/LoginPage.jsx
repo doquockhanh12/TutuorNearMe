@@ -8,7 +8,7 @@ import useDemoAuth, { INVALID_CREDENTIALS_ERROR } from './DemoAuthContext.jsx';
 import { authPath, registrationPathFor } from './authUtils.js';
 import { authSuccessTarget } from './AuthNavigation.jsx';
 import { authErrorMessage } from './authErrors.js';
-import { identityPayload, roleLabel } from './authV5.js';
+import { identityPayload, loginIdentityPayload, roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
 
@@ -106,6 +106,11 @@ export default function LoginPage() {
   };
 
   const redirect = new URLSearchParams(location.search).get('redirect');
+  const fromRegister = new URLSearchParams(location.search).get('from') === 'register' || location.state?.fromEntry === 'register';
+  const postLoginTarget = (role) => {
+    if (role === 'super_admin' || role === 'admin') return authSuccessTarget(location.search, role);
+    return authPath(fromRegister ? '/auth/select-role?from=register' : '/auth/select-role', redirect);
+  };
 
   const submit = async (e, role = selectedRole) => {
     e.preventDefault();
@@ -115,12 +120,12 @@ export default function LoginPage() {
     setMotionPhase('idle');
     setRetryPassword(false);
     if (!identity.trim() || !password) {
-      setError(isApiMode() ? 'Nhập email hoặc số điện thoại chính và mật khẩu.' : 'Nhập username/email/số điện thoại và mật khẩu.');
+      setError('Nhập tên đăng nhập, email hoặc số điện thoại chính và mật khẩu.');
       return;
     }
     if (isApiMode()) {
-      try { identityPayload(identity); }
-      catch { setError('Vui lòng nhập email hoặc số điện thoại chính hợp lệ.'); return; }
+      try { loginIdentityPayload(identity); }
+      catch { setError('Vui lòng kiểm tra tên đăng nhập, email hoặc số điện thoại chính.'); return; }
     }
     setSigningIn(true);
     try {
@@ -134,12 +139,15 @@ export default function LoginPage() {
         return;
       }
       if (result.data?.state === 'account_selection_required') {
-        setAvailableAccounts(result.data.accounts || []);
+        setPassword('');
+        const query = new URLSearchParams({ flow: result.data.flowId });
+        if (fromRegister) query.set('from', 'register');
+        navigate(authPath(`/auth/select-role?${query}`, redirect), { replace: true });
         return;
       }
       setPassword('');
       if (result.user) {
-        const target = authSuccessTarget(location.search, result.user.role);
+        const target = postLoginTarget(result.user.role);
         // The isolated Super Admin router deliberately does not mount LoginPage.
         if (result.user.role === 'super_admin' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
           navigate(target, { replace: true });
@@ -160,13 +168,13 @@ export default function LoginPage() {
     setSigningIn(true);
     setError('');
     try {
-      const result = await loginProvider(name, undefined, remember);
+      const result = await loginProvider(name, { redirect, fromRegister }, remember);
       if (result.error || result.ok === false) {
         setError(isApiMode() ? authErrorMessage(result, 'login') : result.error);
         return;
       }
       if (isApiMode()) return;
-      if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+      if (result.user) navigate(postLoginTarget(result.user.role), { replace: true });
       else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.');
       else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: name, prefill: result.payload } });
     } finally {
@@ -181,7 +189,7 @@ export default function LoginPage() {
       setError(result.error);
       return;
     }
-    if (result.user) navigate(authSuccessTarget(location.search, result.user.role), { replace: true });
+    if (result.user) navigate(postLoginTarget(result.user.role), { replace: true });
     else if (redirect?.startsWith('/admin/')) setError('Admin không có đăng ký công khai. Hãy dùng tài khoản demo admin.');
     else navigate(authPath(registrationPathFor(redirect), redirect), { state: { provider: 'phone', prefill: { phone, phoneVerified } } });
   };
@@ -200,14 +208,14 @@ export default function LoginPage() {
 
         <form className="auth-form" onSubmit={submit} noValidate>
           <label className="auth-field login-confirm-field login-confirm-field--identity">
-            <span>{isApiMode() ? 'Email hoặc số điện thoại chính *' : 'Username / Email / Số điện thoại *'}</span>
+            <span>{isApiMode() ? 'Tên đăng nhập, email hoặc số điện thoại chính *' : 'Username / Email / Số điện thoại *'}</span>
             <input
               id="auth-login-identity"
               readOnly={Boolean(destination)}
               autoComplete="username"
               value={identity}
               onChange={(e) => { setIdentity(e.target.value); setAvailableAccounts([]); }}
-              placeholder={isApiMode() ? 'Email hoặc +84…' : 'Nhập thông tin tài khoản'}
+              placeholder="Nhập thông tin tài khoản"
             />
             {motionPhase === 'accepted' && <LoginFieldTick />}
           </label>
@@ -315,13 +323,13 @@ export default function LoginPage() {
             onProvider={provider}
             disabled={signingIn || recovering || Boolean(destination)}
             onPhone={() => isApiMode()
-              ? (setRecoveryMessage('Dùng số điện thoại chính và mật khẩu của đúng vai trò. OTP không dùng để đăng nhập.'), document.getElementById('auth-login-identity')?.focus())
+              ? (setRecoveryMessage('Dùng số điện thoại chính và mật khẩu TutorNearMe của bạn.'), document.getElementById('auth-login-identity')?.focus())
               : setPhoneOpen(true)}
             compact
           />
 
           <p className="auth-form__foot">
-            Chưa có tài khoản? <Link to={authPath('/register', redirect)}>Đăng ký người học</Link> · <Link to={authPath('/register?role=tutor', redirect)}>Đăng ký gia sư</Link>
+            Chưa có tài khoản? <Link to={authPath('/register/start', redirect)}>Đăng ký người học</Link> · <Link to={authPath('/register/start?role=tutor', redirect)}>Đăng ký gia sư</Link>
           </p>
 
           {!isApiMode() && (

@@ -21,8 +21,8 @@ const methods = ['email_password', 'phone_password', 'google', 'facebook'];
 @ValidatorConstraint({ name: 'oneLoginIdentifier', async: false })
 class OneLoginIdentifier implements ValidatorConstraintInterface {
   validate(_value: unknown, args: ValidationArguments) {
-    const input = args.object as { email?: unknown; phone?: unknown };
-    return (input.email !== undefined) !== (input.phone !== undefined);
+    const input = args.object as Record<string, unknown>;
+    return ['email', 'phone', 'username'].filter(key => input[key] !== undefined).length === 1;
   }
   defaultMessage() {
     return 'Exactly one login identifier is required';
@@ -76,6 +76,7 @@ class IdentifierDto {
 }
 export class AuthLoginDto extends IdentifierDto {
   @IsString() @Length(1, 1024) @Validate(OneLoginIdentifier) password!: string;
+  @Optional() @IsString() @Matches(/^[^\s@]{1,50}$/u) username?: string;
   @Optional() @IsIn([...customerRoles, 'admin', 'super_admin']) role?: string;
 }
 export class AuthOperationDto {
@@ -127,7 +128,8 @@ export class AuthCompleteDto extends AuthFlowDto {
   @Optional() @IsIn(customerRoles) role?: 'learner' | 'tutor';
 }
 export class AuthProviderStartDto extends AuthOperationDto {
-  @IsIn(['login', 'signup', 'link']) intent!: 'login' | 'signup' | 'link';
+  @IsIn(['login', 'signup', 'link', 'role_reauth']) intent!: 'login' | 'signup' | 'link' | 'role_reauth';
+  @Optional() @IsUUID('4') flowId?: string;
   @Optional() @IsIn(['web', 'native']) channel?: 'web' | 'native';
   @Optional() @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) flowNonce?: string;
   @Optional() @IsString() @Length(1, 1024) currentPassword?: string;
@@ -139,6 +141,11 @@ export class AuthSelectAccountDto extends AuthOperationDto {
   @IsUUID('4') flowId!: string;
   @IsUUID('4') accountId!: string;
   @Optional() @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) flowNonce?: string;
+}
+export class AuthCreateRoleFromSelectionDto extends AuthFlowDto {
+  @IsIn(customerRoles) role!: 'learner' | 'tutor';
+  @IsIn(methods) initialLoginMethod!: string;
+  @Optional() @IsString() @Length(1, 1024) currentPassword?: string;
 }
 export class AuthForgotDto extends IdentifierDto {
   @IsIn([...customerRoles, 'admin', 'super_admin'])

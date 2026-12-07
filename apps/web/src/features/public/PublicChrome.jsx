@@ -124,8 +124,8 @@ export function PublicHeader({
   ) : tutor ? (
     <>
       <Link to="/login">Đăng nhập</Link>
-      <Link to="/tutor/register" className="public-btn public-btn--yellow">
-        Đăng ký làm Gia sư
+      <Link to="/register/start?role=tutor" className="public-btn public-btn--yellow">
+        Đăng ký
       </Link>
     </>
   ) : isLearner ? (
@@ -144,7 +144,7 @@ export function PublicHeader({
           Đăng ký tài khoản
         </button>
       ) : (
-        <Link to="/register" className="public-btn public-btn--blue">
+        <Link to="/register/start" className="public-btn public-btn--blue">
           Đăng ký tài khoản
         </Link>
       )}
@@ -164,7 +164,7 @@ export function PublicHeader({
           Đăng ký tài khoản
         </button>
       ) : (
-        <Link to="/register" className="public-btn public-btn--blue">
+        <Link to="/register/start" className="public-btn public-btn--blue">
           Đăng ký tài khoản
         </Link>
       )}
@@ -185,8 +185,8 @@ export function PublicHeader({
       <Link className="public-header__plain" to="/login">
         Đăng nhập
       </Link>
-      <Link className="public-header__blue" to="/tutor/register">
-        Đăng ký làm Gia sư
+      <Link className="public-header__blue" to="/register/start?role=tutor">
+        Đăng ký
       </Link>
     </>
   ) : isLearner ? (
@@ -200,7 +200,7 @@ export function PublicHeader({
           Đăng ký
         </button>
       ) : (
-        <Link className="public-header__blue" to="/register">
+        <Link className="public-header__blue" to="/register/start">
           Đăng ký
         </Link>
       )}
@@ -216,7 +216,7 @@ export function PublicHeader({
           Đăng ký
         </button>
       ) : (
-        <Link className="public-header__blue" to="/register">
+        <Link className="public-header__blue" to="/register/start">
           Đăng ký
         </Link>
       )}
@@ -365,7 +365,7 @@ export function PublicFooter({ onReplayIntro } = {}) {
           <Link to="/tutor#opportunities">Cơ hội dạy mới</Link>
           <Link to="/tutor#income">Công cụ ước tính thu nhập</Link>
           <Link to="/tutor/find-students">Tìm lớp đang tuyển</Link>
-          <Link to="/tutor/register">Đăng ký làm Gia sư</Link>
+          <Link to="/register/start?role=tutor">Đăng ký làm Gia sư</Link>
         </div>
 
         <div>

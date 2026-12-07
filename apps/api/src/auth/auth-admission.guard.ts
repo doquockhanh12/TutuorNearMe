@@ -18,16 +18,18 @@ import { isEmail } from 'class-validator';
 import type { Request } from 'express';
 
 export function accountAdmissionKey(
-  email: unknown,
+  value: unknown,
   operation: string,
   secret: Buffer,
+  kind: 'primary' | 'username' = 'primary',
 ): string | undefined {
-  if (typeof email !== 'string' || email.length > 254) return undefined;
-  const identifier = email.trim().toLowerCase();
-  if (!isEmail(identifier) && !/^\+[1-9][0-9]{7,14}$/.test(identifier))
-    return undefined;
+  if (typeof value !== 'string' || value.length > 254) return undefined;
+  const identifier = value.trim().toLowerCase();
+  const valid = kind === 'username' ? operation === 'login' && /^[^\s@]{1,50}$/u.test(identifier)
+    : isEmail(identifier) || /^\+[1-9][0-9]{7,14}$/.test(identifier);
+  if (!valid) return undefined;
   return `auth-account:${operation}:${createHmac('sha256', secret)
-    .update(`tutornearme.auth-admission.v1\n${identifier}`)
+    .update(`tutornearme.auth-admission.v1\n${kind === 'username' ? 'username\n' : ''}${identifier}`)
     .digest('hex')}`;
 }
 
@@ -66,15 +68,10 @@ export class AuthAdmissionGuard extends ThrottlerGuard {
     if (!operation) return true;
     const request = context.switchToHttp().getRequest<Request>();
     const body: unknown = request.body;
-    const email =
-      body !== null && typeof body === 'object'
-        ? 'email' in body
-          ? body.email
-          : 'phone' in body
-            ? body.phone
-            : undefined
-        : undefined;
-    const key = accountAdmissionKey(email, operation, this.accountSecret);
+    if (!body || typeof body !== 'object') return true;
+    const data = body as Record<string, unknown>;
+    const key = accountAdmissionKey(data.email ?? data.phone, operation, this.accountSecret) ??
+      accountAdmissionKey(data.username, operation, this.accountSecret, 'username');
     if (!key) return true;
     const admission = await this.storageService.increment(
       key,

@@ -64,7 +64,7 @@ function permitsOnboardingSession(method: string, path: string, controller: stri
     return (method === 'GET' && path === '/api/auth/role-policies') ||
       (method === 'POST' && path === '/api/auth/role-policies/acceptances');
   }
-  if (controller === 'CatalogController') return method === 'GET' && path === '/api/catalog/schools';
+  if (controller === 'CatalogController') return method === 'GET' && ['/api/catalog/schools', '/api/catalog/education-levels'].includes(path);
   if (controller === 'AuthOnboardingController') return method === 'POST' && path === '/api/auth/onboarding/activate';
   if (controller === 'IdentityController' && path.startsWith('/api/identity/verification/')) {
     const operation = path.slice('/api/identity/verification/'.length);

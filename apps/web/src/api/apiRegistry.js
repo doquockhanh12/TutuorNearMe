@@ -6,7 +6,7 @@ export const API_REGISTRY = [
   { feature: 'Đăng nhập theo tài khoản', endpoint: '/api/auth/login', method: 'POST', status: 'LIVE_API', screen: '/login', notes: 'HttpOnly cookies + CSRF + context accountId.' },
   { feature: 'Phiên & tài khoản hiện tại', endpoint: '/api/auth/me', method: 'GET', status: 'LIVE_API', screen: '/login, /account/security', notes: 'Trả về thông tin tài khoản và phiên đang khóa context.' },
   { feature: 'Danh sách vai trò trong UID', endpoint: '/api/auth/accounts', method: 'GET', status: 'LIVE_API', screen: '/account/security', notes: 'Liệt kê các vai trò đã gắn với UID chung.' },
-  { feature: 'Tạo vai trò thứ hai cùng UID', endpoint: '/api/auth/accounts', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Yêu cầu SĐT chính đã xác minh; dữ liệu học/dạy độc lập theo role.' },
+  { feature: 'Tạo vai trò thứ hai cùng UID', endpoint: '/api/auth/account/select/create-role', method: 'POST', status: 'LIVE_API', screen: '/auth/create-role', notes: 'Ràng buộc vào luồng chọn vai trò và yêu cầu xác thực lại. Dữ liệu nghiệp vụ quản lý theo từng vai trò.' },
   { feature: 'Chuyển đổi vai trò', endpoint: '/api/auth/account/switch', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Yêu cầu xác thực lại; giữ cách ly session theo account.' },
   { feature: 'Đăng ký Onboarding Auth V5', endpoint: '/api/auth/signup', method: 'POST', status: 'LIVE_API', screen: '/register, /auth/onboarding', notes: 'Khởi tạo flow đăng ký email/SĐT.' },
   { feature: 'Xác minh flow đăng ký', endpoint: '/api/auth/signup/verify', method: 'POST', status: 'LIVE_API', screen: '/auth/callback, /auth/onboarding', notes: 'Xác minh tokenHash hoặc code gắn nonce flow.' },
@@ -16,7 +16,7 @@ export const API_REGISTRY = [
   { feature: 'Callback OAuth', endpoint: '/api/auth/providers/callback', method: 'POST', status: 'LIVE_API', screen: '/auth/callback', notes: 'Ràng buộc đúng provider identity và account.' },
   { feature: 'Đồng thuận đổi liên hệ chính', endpoint: '/api/auth/primary/consent', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Yêu cầu đồng thuận theo từng vai trò phụ thuộc.' },
   { feature: 'Xác minh đổi liên hệ chính', endpoint: '/api/auth/primary/verify', method: 'POST', status: 'LIVE_API', screen: '/account/security, /auth/callback', notes: 'Xác minh OTP/email cho liên hệ chính mới.' },
-  { feature: 'Đổi mật khẩu theo tài khoản', endpoint: '/api/auth/password/change', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Chỉ thu hồi SID của vai trò đang thao tác.' },
+  { feature: 'Đổi mật khẩu theo UID', endpoint: '/api/auth/password/change', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Đổi mật khẩu chung và thu hồi các phiên thuộc UID.' },
   { feature: 'Đăng xuất mọi phiên của vai trò', endpoint: '/api/auth/logout-all', method: 'POST', status: 'LIVE_API', screen: '/account/security', notes: 'Thu hồi mọi session của account hiện tại.' },
 
   // 2. Tutor Profile, Offerings, Credentials & Videos

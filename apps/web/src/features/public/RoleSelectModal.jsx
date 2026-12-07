@@ -39,7 +39,7 @@ export default function RoleSelectModal({ onClose }) {
 
         <div className="role-modal__options">
           <Link
-            to="/register"
+            to="/register/start"
             className="role-modal__card role-modal__card--learner"
             onClick={onClose}
           >
@@ -59,7 +59,7 @@ export default function RoleSelectModal({ onClose }) {
           </Link>
 
           <Link
-            to="/tutor/register"
+            to="/register/start?role=tutor"
             className="role-modal__card role-modal__card--tutor"
             onClick={onClose}
           >

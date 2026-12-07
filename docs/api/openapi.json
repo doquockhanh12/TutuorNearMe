@@ -2650,6 +2650,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5AccountSelection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthV5WebSelection"
                     }
                   ]
                 }
@@ -2776,7 +2779,7 @@
           },
           {}
         ],
-        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend."
+        "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract.\n\nAuth V5: business JWTs are TutorNearMe account sessions, never raw Supabase JWTs. Browser tokens are HttpOnly cookies; native token responses require X-TNM-Client: native with no Cookie, Origin or Fetch Metadata. Empty security alternatives on public writes describe that explicit native transport only, not an anonymous browser CSRF exemption. Flow operations require the matching HttpOnly flow cookie or native flowNonce. Provider start intent=link additionally requires a current account session and reauthentication. Roles, grants and account context are revalidated by the backend.\n\nWebsite Learner and Tutor login verifies the UID password through one identifier and opens a role-selection flow, even for a single role. The selected role and its available grant determine the session."
       }
     },
     "/api/auth/refresh": {
@@ -4755,10 +4758,9 @@
         "parameters": [
           {
             "name": "id",
-            "required": true,
             "in": "path",
+            "required": true,
             "schema": {
-              "format": "uuid",
               "type": "string"
             }
           }
@@ -4781,6 +4783,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5AccountSelection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthV5WebSelection"
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5State"
@@ -4914,14 +4919,10 @@
         "parameters": [
           {
             "name": "provider",
-            "required": true,
             "in": "path",
+            "required": true,
             "schema": {
-              "type": "string",
-              "enum": [
-                "google",
-                "facebook"
-              ]
+              "type": "string"
             }
           }
         ],
@@ -4953,6 +4954,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5AccountSelection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthV5WebSelection"
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5State"
@@ -5119,6 +5123,9 @@
                       "$ref": "#/components/schemas/AuthV5AccountSelection"
                     },
                     {
+                      "$ref": "#/components/schemas/AuthV5WebSelection"
+                    },
+                    {
                       "$ref": "#/components/schemas/AuthV5State"
                     }
                   ]
@@ -5281,6 +5288,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5AccountSelection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthV5WebSelection"
                     },
                     {
                       "$ref": "#/components/schemas/AuthV5State"
@@ -56922,6 +56932,153 @@
         ],
         "description": "Ownership and role for protected routes are derived from verified authentication. Requests with DTOs reject unknown fields. Cookie-auth writes require an allowed Origin and X-CSRF-Token; native Bearer transport follows the Auth contract."
       }
+    },
+    "/api/auth/account/select/create-role": {
+      "post": {
+        "operationId": "AuthController_createRoleFromSelection",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthCreateRoleFromSelectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Auth V5 source-contract response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthV5BrowserSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API error 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe API error 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API error 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API error 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API error 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Safe API error 410",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API error 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API error 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API error 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Safe API error 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe API error 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": [
+          {
+            "csrfToken": []
+          }
+        ],
+        "description": "Website only. Requires the role-selection flow cookie plus the UID password or a fresh proof from the linked provider for a passwordless UID. Provisions the missing role and returns an onboarding session. Activation checks the role declaration, policies and identity, then requires sign-in again."
+      }
     }
   },
   "info": {
@@ -57227,12 +57384,77 @@
           "phone": {
             "type": "string",
             "pattern": "^\\+[1-9][0-9]{7,14}$"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 50,
+            "pattern": "^[^\\s@]{1,50}$",
+            "description": "Website alias for an Auth UID."
           }
         },
         "required": [
           "password"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "email"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "phone"
+                  ]
+                },
+                {
+                  "required": [
+                    "username"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "phone"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "email"
+                  ]
+                },
+                {
+                  "required": [
+                    "username"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "username"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "email"
+                  ]
+                },
+                {
+                  "required": [
+                    "phone"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       },
       "AuthRefreshDto": {
         "type": "object",
@@ -57459,19 +57681,20 @@
             "format": "uuid"
           },
           "intent": {
+            "type": "string",
             "enum": [
               "login",
               "signup",
-              "link"
-            ],
-            "type": "string"
+              "link",
+              "role_reauth"
+            ]
           },
           "channel": {
+            "type": "string",
             "enum": [
               "web",
               "native"
-            ],
-            "type": "string"
+            ]
           },
           "flowNonce": {
             "type": "string",
@@ -57481,6 +57704,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024
+          },
+          "flowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Current role-selection flow, required for role_reauth."
           }
         },
         "required": [
@@ -80504,6 +80732,139 @@
           "success",
           "signature",
           "data"
+        ],
+        "additionalProperties": false
+      },
+      "AuthCreateRoleFromSelectionDto": {
+        "type": "object",
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "tutor"
+            ]
+          },
+          "initialLoginMethod": {
+            "type": "string",
+            "enum": [
+              "email_password",
+              "phone_password",
+              "google",
+              "facebook"
+            ]
+          },
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "flowId",
+          "role",
+          "initialLoginMethod"
+        ],
+        "additionalProperties": false
+      },
+      "AuthV5WebSelection": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "account_selection_required"
+            ]
+          },
+          "flowId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "learner",
+                    "tutor"
+                  ]
+                },
+                "selectable": {
+                  "type": "boolean"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "business",
+                    "limited",
+                    "onboarding",
+                    "unavailable"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "selectable",
+                "scope"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "missingRole": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "tutor"
+            ],
+            "nullable": true
+          },
+          "creatableRole": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "tutor"
+            ],
+            "nullable": true
+          },
+          "availableMethods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "email_password",
+                "phone_password",
+                "google",
+                "facebook"
+              ]
+            }
+          },
+          "requiresPassword": {
+            "type": "boolean"
+          },
+          "reauthenticated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "state",
+          "flowId",
+          "accounts",
+          "missingRole",
+          "creatableRole",
+          "availableMethods",
+          "requiresPassword",
+          "reauthenticated"
         ],
         "additionalProperties": false
       }

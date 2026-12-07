@@ -1,5 +1,5 @@
 import { demoReferenceData } from '../../data/demoReferenceData.js';
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { identityKey, normalizePhone } from './authUtils.js';
 import { normalizeSessionMinutes } from '../../data/tutorSchedule.js';
 import { isApiMode } from '../../api/mode.js';
@@ -24,6 +24,7 @@ export function DemoAuthProvider({ children }) {
 }
 function PrototypeAuthProvider({ children }) {
   const [state, setState] = useState(restore);
+  const checkWindowRef = useRef([]);
   const persist = (next, remember = true) => { setState(next); try { const target = remember ? localStorage : sessionStorage; const other = remember ? sessionStorage : localStorage; target.setItem(STORAGE_KEY, JSON.stringify(next)); other.removeItem(STORAGE_KEY); } catch { /* storage may be unavailable */ } };
   const allAccounts = () => {
     const baseAccounts = [
@@ -123,7 +124,7 @@ function PrototypeAuthProvider({ children }) {
   const register = (role, values, provider) => {
     const key = identityKey(values.username);
     if (allAccounts().some((account) => identityKey(account.username) === key || identityKey(account.email) === identityKey(values.email) || (values.phone && normalizePhone(account.phone) === normalizePhone(values.phone)))) return { error: 'Username, email hoặc số điện thoại này đã có trong dữ liệu demo.' };
-    const user = { id: `demo-${Date.now()}`, role, ...values, ...(role === 'tutor' ? { duration: String(normalizeSessionMinutes(values.duration)) } : {}), password: values.password, linkedProviders: provider ? [provider] : [], verified: { email: Boolean(values.emailVerified), phone: Boolean(values.phoneVerified) } };
+    const user = { id: `demo-${Date.now()}`, role, ...values, ...(role === 'tutor' ? { duration: String(normalizeSessionMinutes(values.duration)) } : {}), password: values.password, linkedProviders: provider ? [provider] : [], identityVerificationStatus: 'unverified', verified: { email: Boolean(values.emailVerified), phone: Boolean(values.phoneVerified), identity: false } };
     const accounts = [...(state.accounts || []), user]; persist({ accounts, user }); return { user };
   };
   const resetPassword = (identity, newPassword) => {
@@ -143,8 +144,113 @@ function PrototypeAuthProvider({ children }) {
     persist({ ...state, user: nextUser, accounts: nextAccounts }, remember);
     return { ok: true, account: updated };
   };
+  const isSameUid = (a, b) => {
+    if (!a || !b) return false;
+    if (a.uid && b.uid) return a.uid === b.uid;
+    if (a.id === b.id) return true;
+    const emailMatch = a.email && b.email && identityKey(a.email) === identityKey(b.email);
+    const phoneA = normalizePhone(a.phone);
+    const phoneB = normalizePhone(b.phone);
+    const phoneMatch = phoneA.length >= 10 && phoneA === phoneB;
+    return Boolean(emailMatch && phoneMatch);
+  };
+  const getUidRoles = (account = state.user) => {
+    if (!account) return [];
+    const byRole = new Map();
+    for (const candidate of allAccounts()) {
+      if (!['learner', 'tutor'].includes(candidate.role)) continue;
+      if (isSameUid(candidate, account)) {
+        byRole.set(candidate.role, candidate);
+      }
+    }
+    if (!byRole.has(account.role) && ['learner', 'tutor'].includes(account.role)) {
+      byRole.set(account.role, account);
+    }
+    return [...byRole.values()];
+  };
+  const selectDemoRole = (role) => {
+    const target = getUidRoles(state.user).find((acc) => acc.role === role);
+    if (!target) return { error: 'Không tìm thấy hồ sơ cho vai trò đã chọn.' };
+    let remember = true;
+    try { remember = Boolean(localStorage.getItem(STORAGE_KEY)); } catch { /* storage unavailable */ }
+    persist({ ...state, user: target }, remember);
+    return { user: target };
+  };
+  const createSecondaryRole = (targetRole, details = {}) => {
+    if (!state.user) return { error: 'Bạn cần xác thực tài khoản trước.' };
+    const existing = getUidRoles(state.user).find((acc) => acc.role === targetRole);
+    if (existing) return selectDemoRole(targetRole);
+    const uid = state.user.uid || state.user.id;
+    const sourceWithUid = { ...state.user, uid };
+    const newAccount = {
+      id: `demo-${targetRole}-${Date.now()}`,
+      uid,
+      role: targetRole,
+      accountType: targetRole === 'tutor' ? 'tutor' : details.learnerVariant === 'guardian' ? 'parent' : 'learner',
+      fullName: state.user.fullName,
+      birthDate: state.user.birthDate || '1998-05-15',
+      username: state.user.username,
+      email: state.user.email,
+      phone: state.user.phone,
+      address: state.user.address || '',
+      password: state.user.password,
+      linkedProviders: [...(state.user.linkedProviders || [])],
+      verified: {
+        ...(state.user.verified || {}),
+        identity: state.user.identityVerificationStatus === 'verified' || Boolean(state.user.verified?.identity),
+      },
+      identityVerificationStatus: state.user.identityVerificationStatus || 'unverified',
+      identityStatus: state.user.identityStatus || 'verified',
+      kycStatus: state.user.kycStatus || 'verified',
+      ...(targetRole === 'tutor'
+        ? {
+            duration: '60',
+            occupationProfile: details.occupationProfile || null,
+            university: details.university || '',
+          }
+        : {}),
+      legalConsents: details.legalConsents || null,
+    };
+    let remember = true;
+    try { remember = Boolean(localStorage.getItem(STORAGE_KEY)); } catch { /* storage unavailable */ }
+    const nextAccounts = [
+      ...(state.accounts || []).filter((acc) => acc.id !== sourceWithUid.id && acc.id !== newAccount.id),
+      sourceWithUid,
+      newAccount,
+    ];
+    persist({ ...state, user: newAccount, accounts: nextAccounts }, remember);
+    return { user: newAccount };
+  };
+  const checkDuplicateIdentity = (field, value) => {
+    const now = Date.now();
+    checkWindowRef.current = checkWindowRef.current.filter((ts) => now - ts < 60_000);
+    if (checkWindowRef.current.length >= 5) {
+      const oldestTs = checkWindowRef.current[0];
+      const retryAfterSeconds = Math.max(1, Math.ceil((oldestTs + 60_000 - now) / 1000));
+      return { duplicate: false, rateLimited: true, retryAfterSeconds };
+    }
+    checkWindowRef.current.push(now);
+    const accountsList = allAccounts();
+    if (field === 'email') {
+      const emailKey = identityKey(value);
+      return {
+        duplicate: Boolean(emailKey && accountsList.some((acc) => identityKey(acc.email) === emailKey)),
+        rateLimited: false,
+        retryAfterSeconds: 0,
+      };
+    }
+    if (field === 'phone') {
+      const phoneKey = normalizePhone(value);
+      return {
+        duplicate: Boolean(phoneKey.length >= 10 && accountsList.some((acc) => normalizePhone(acc.phone) === phoneKey)),
+        rateLimited: false,
+        retryAfterSeconds: 0,
+      };
+    }
+    return { duplicate: false, rateLimited: false, retryAfterSeconds: 0 };
+  };
   const logout = () => persist({ ...state, user: null });
-  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, resetPassword, logout, updateProfile }), [state, state.user]);
+  const value = useMemo(() => ({ user: state.user, authenticated: Boolean(state.user), login, loginProvider, loginForAppeal, register, resetPassword, logout, updateProfile, checkDuplicateIdentity, getUidRoles, selectDemoRole, createSecondaryRole }), [state, state.user]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export default function useDemoAuth() {

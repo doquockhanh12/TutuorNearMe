@@ -1,0 +1,201 @@
+/* Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444 */
+.u444 {
+  --ux-surface: var(--nl-surface, var(--surface-card, #ffffff));
+  --ux-surface-2: var(--nl-bg2, var(--surface-warm, #faf8f6));
+  --ux-ink: var(--nl-text, var(--text-primary, #18213b));
+  --ux-ink-2: var(--text-secondary, #4b5874);
+  --ux-ink-3: var(--nl-muted, var(--text-muted, #5e6d8a));
+  --ux-line-2: var(--border-strong, rgba(24, 33, 59, 0.2));
+  --ux-accent: var(--auth-coral, #d83d2e);
+  --ux-accent-soft: var(--auth-coral-soft, rgba(216, 61, 46, 0.14));
+  --ux-accent-ink: #ffffff;
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  width: 100%;
+  margin-bottom: 20px;
+  color: var(--ux-ink);
+  font-family: var(--font-ui, inherit);
+}
+
+:root[data-theme="dark"] .u444 {
+  --ux-surface: var(--nl-surface, #131c2e);
+  --ux-surface-2: var(--nl-bg2, #1b253b);
+  --ux-ink: var(--nl-text, #f8fafc);
+  --ux-ink-2: #cbd5e1;
+  --ux-ink-3: var(--nl-muted, #94a3b8);
+  --ux-line-2: rgba(255, 255, 255, 0.22);
+  --ux-accent: var(--auth-coral, #ff7a6e);
+  --ux-accent-soft: rgba(242, 100, 87, 0.2);
+  --ux-accent-ink: #0b0c12;
+}
+
+.u444,
+.u444 *,
+.u444 *::before,
+.u444 *::after {
+  box-sizing: border-box;
+}
+
+.u444-st {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u444-s {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.u444-ln {
+  position: absolute;
+  top: 17px;
+  left: calc(-50% + 22px);
+  width: calc(100% - 44px);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ux-line-2);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.u444-ln i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ux-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 0.32s cubic-bezier(0.5, 0, 0.4, 1);
+}
+
+.u444-s.is-done-prev .u444-ln i,
+.u444-ln.is-on i {
+  transform: scaleX(1);
+}
+
+.u444-dot {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ux-surface);
+  box-shadow: inset 0 0 0 2px var(--ux-line-2);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ux-ink-3);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transform: scale(var(--k, 1));
+  transition: background-color 0.25s var(--ux-ease), box-shadow 0.25s var(--ux-ease), color 0.25s, transform 0.35s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+
+.u444-dot:hover:not(:disabled) {
+  --k: 1.06;
+}
+
+.u444-dot:active:not(:disabled) {
+  --k: 0.92;
+}
+
+.u444-dot:disabled {
+  cursor: default;
+}
+
+.u444-dot b,
+.u444-dot svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s, transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.u444-dot svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.2) rotate(-30deg);
+}
+
+.u444-s.is-done .u444-dot {
+  background: var(--ux-accent);
+  box-shadow: inset 0 0 0 2px var(--ux-accent);
+  color: var(--ux-accent-ink);
+}
+
+.u444-s.is-done .u444-dot b {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.u444-s.is-done .u444-dot svg {
+  opacity: 1;
+  transform: none;
+}
+
+.u444-s.is-cur .u444-dot {
+  box-shadow: inset 0 0 0 2px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft);
+  color: var(--ux-accent);
+}
+
+.u444 .u444-dot:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 4px;
+}
+
+.u444-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ux-ink-3);
+  transition: color 0.2s var(--ux-ease);
+}
+
+.u444-s.is-done .u444-label {
+  color: var(--ux-ink-2);
+}
+
+.u444-s.is-cur .u444-label {
+  color: var(--ux-ink);
+  font-weight: 700;
+}
+
+.u444-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u444-ln i,
+  .u444-dot,
+  .u444-dot b,
+  .u444-dot svg,
+  .u444-label {
+    transition: none;
+  }
+}

@@ -21,14 +21,14 @@ export function ProtectedRoute({ children, role }) {
     if (location.pathname.startsWith('/appeals')) return null;
     return <Navigate to="/appeals" replace />;
   }
+  if (user.accessScope === 'onboarding') {
+    return <Navigate to={`/auth/create-role?target=${user.role}&resume=1`} replace />;
+  }
   if (role && user.role !== role) {
     const dest = defaultDestination(user.role);
     if (location.pathname.startsWith(dest)) return null;
     return <Navigate to={dest} replace />;
   }
-  return children;
-}
-
   if (user.identityStatus === 'unavailable' && /^\/(learner|tutor)\/(profile|wallet)$/.test(location.pathname)) {
     return <>
       <p role="status" className="auth-message">Không tải được trạng thái xác minh danh tính.
@@ -37,6 +37,9 @@ export function ProtectedRoute({ children, role }) {
       {children}
     </>;
   }
+  return children;
+}
+
 export function authSuccessTarget(search, role) {
   const redirect = new URLSearchParams(search).get('redirect');
   return safeRedirect(redirect) || defaultDestination(role);

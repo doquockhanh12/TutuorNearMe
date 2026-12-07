@@ -93,7 +93,8 @@ export class AuthTransportService {
     const body = outcome.session
       ? this.session(outcome.session, request, response)
       : outcome.body;
-    if (!native && body.state === 'reauthentication_required')
+    if (!native && (body.state === 'reauthentication_required' ||
+        body.state === 'account_selection_required' && request.method === 'POST'))
       this.cookies.clearSession(response);
     return {
       ...body,

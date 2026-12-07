@@ -27,6 +27,7 @@ import {
   AuthContactAddDto,
   AuthContactRemoveDto,
   AuthCreateAccountDto,
+  AuthCreateRoleFromSelectionDto,
   AuthFlowParamDto,
   AuthLoginDto,
   AuthMethodLinkDto,
@@ -97,13 +98,18 @@ export class AuthController {
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
-    this.transport.native(request);
+    const native = this.transport.native(request);
     if (request.get('authorization') !== undefined)
       throw new UnauthorizedException({
         code: 'AUTH_MIXED_CREDENTIALS',
         message: 'Use explicit login credentials',
       });
-    const result = await this.sessions.login(input);
+    const staff = input.role === 'admin' || input.role === 'super_admin';
+    if (!native && !staff) {
+      const selection = await this.flows.webPasswordLogin(input, this.transport.client(request));
+      if (selection) return this.transport.flow(selection, request, response);
+    }
+    const result = await this.sessions.login(input, !native);
     if (result.state !== 'authenticated') {
       response.setHeader('Cache-Control', 'no-store');
       return result;
@@ -383,6 +389,22 @@ export class AuthController {
   ) {
     return this.transport.flow(
       this.flows.selectAccount(input, this.transport.client(request, input)),
+      request,
+      response,
+    );
+  }
+
+  @Public()
+  @Post('account/select/create-role')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  createRoleFromSelection(
+    @Body() input: AuthCreateRoleFromSelectionDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    return this.transport.flow(
+      this.flows.createRoleFromSelection(input, this.transport.client(request, input)),
       request,
       response,
     );

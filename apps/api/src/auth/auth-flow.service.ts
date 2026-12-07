@@ -54,6 +54,7 @@ interface Input {
   channel?: string;
   email?: string;
   phone?: string;
+  username?: string;
   password?: string;
   currentPassword?: string;
   newPassword?: string;
@@ -91,7 +92,13 @@ interface Payload {
   value?: string;
   requiredAccounts?: Array<{ id: string; role: string }>;
   verificationTarget?: 'current_phone' | 'new_primary';
+  loginIdentifier?: { kind: 'email' | 'phone' | 'username'; value: string };
+  passwordProof?: string;
+  reauthIdentityId?: string;
 }
+type UidPassword = { record: string | null; conflicted: boolean };
+type WebIdentity = { uid: string; password: UidPassword };
+type WebRole = { id: string; role: string; scope: string };
 interface FlowRow {
   id: string;
   kind: string;
@@ -148,6 +155,9 @@ const signatures: Record<string, string[]> = {
   grant_unlink: ['uuid', 'text', 'uuid', 'text'],
   contact_mutate: ['uuid', 'text', 'text', 'uuid', 'uuid', 'text'],
   account_candidate: ['uuid', 'uuid'],
+  uid_password: ['uuid'],
+  web_identity: ['text', 'text'],
+  web_roles: ['uuid'],
   recovery_enqueue: ['uuid', 'text'],
   recovery_dispatch_claim: [],
   recovery_dispatch_finish: ['uuid', 'uuid', 'boolean'],
@@ -227,14 +237,11 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
     if (payload.method === 'phone_password' && !payload.phone)
       throw this.invalid();
     return this.start(input, 'signup', payload, client, async (f, p) => {
+      const kind = p.method === 'email_password' ? 'email' : 'phone';
+      const [existing] = await this.rows<IdentityFacts>('identity_facts', [null, kind, p[kind]]);
+      if (p.channel === 'web' && existing && Number(existing.account_count) > 0)
+        throw conflict(kind === 'email' ? 'AUTH_PRIMARY_EMAIL_EXISTS' : 'AUTH_PRIMARY_PHONE_EXISTS');
       if (p.method === 'email_password') {
-        const existing = (
-          await this.rows<IdentityFacts>('identity_facts', [
-            null,
-            'email',
-            p.email,
-          ])
-        )[0];
         if (
           existing &&
           Number(existing.account_count) === 0 &&
@@ -462,7 +469,65 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
   ): Promise<FlowOutcome> {
     const f = await this.read(flowId, client);
     const p = this.unpack(f);
+    if (f.state === 'open' && p.channel === 'web' && p.nextStep === 'account_selection')
+      return this.webSelection(f, p);
     return f.state === 'complete' ? this.result(f) : this.pending(f, p);
+  }
+
+  async webPasswordLogin(input: Input, client: FlowClientContext): Promise<FlowOutcome | undefined> {
+    const kind = input.username ? 'username' : input.email ? 'email' : 'phone';
+    const value = (input.username ?? input.email ?? input.phone)!.trim().toLowerCase();
+    const identity = await this.rpc<WebIdentity | null>('web_identity', [kind, value]);
+    // Staff retains its explicit portal and legacy email/phone authentication.
+    if (!identity && kind !== 'username' && !input.role) return undefined;
+    const record = identity?.password.record;
+    if (!(await this.accountsService.verifyWebPassword(input.password!, record)) || !identity || !record)
+      throw new UnauthorizedException({ code: 'AUTH_INVALID_CREDENTIALS', message: 'Invalid login credentials' });
+    return this.start({ operationId: randomUUID() }, 'selection', {
+      nextStep: 'account_selection', channel: 'web', uid: identity.uid,
+      loginIdentifier: { kind, value }, passwordProof: digest(record),
+    }, client, (f, p) => this.webSelection(f, p));
+  }
+
+  private async webCandidates(p: Payload, db: DB = this.prisma) {
+    if (!p.loginIdentifier) return this.oauthCandidates(p, db);
+    const { kind, value } = p.loginIdentifier;
+    const identity = await this.rpc<WebIdentity | null>('web_identity', [kind, value], db);
+    if (identity?.uid !== p.uid || !identity?.password.record || digest(identity.password.record) !== p.passwordProof)
+      throw denied();
+    if (kind !== 'username') {
+      const candidates = await this.rows<PasswordCandidate>('password_candidates', [`${kind}_password`, value], db);
+      return candidates.filter(candidate => candidate.auth_user_id === p.uid);
+    }
+    const [facts] = await this.rows<IdentityFacts>('identity_facts', [p.uid, null, null], db);
+    const email = facts.email_confirmed ? await this.rows<PasswordCandidate>('password_candidates', ['email_password', facts.email], db) : [];
+    const phone = facts.phone_confirmed ? await this.rows<PasswordCandidate>('password_candidates', ['phone_password', facts.phone], db) : [];
+    return [...email, ...phone].filter(candidate => candidate.auth_user_id === p.uid);
+  }
+
+  private async webSelection(f: FlowRow, p: Payload): Promise<FlowOutcome> {
+    const candidates = await this.webCandidates(p);
+    const roles = await this.rows<WebRole>('web_roles', [p.uid]);
+    const password = await this.rpc<UidPassword>('uid_password', [p.uid]);
+    const canCreate = roles.length === 1 && !password.conflicted &&
+      roles.some(role => role.scope === 'business' && candidates.some(c => c.account_id === role.id));
+    const missingRole = roles.length === 1 ? (roles[0].role === 'tutor' ? 'learner' : 'tutor') : null;
+    const availableMethods: string[] = [];
+    if (canCreate) {
+      const facts = await this.facts(p.uid!);
+      if (facts?.phone_confirmed) {
+        if (password.record && facts.email_confirmed) availableMethods.push('email_password');
+        if (password.record) availableMethods.push('phone_password');
+        if (p.method) availableMethods.push(p.method);
+      }
+    }
+    return { body: {
+      state: 'account_selection_required', flowId: f.id,
+      accounts: roles.map(role => ({ ...role, selectable: candidates.some(c => c.account_id === role.id) })),
+      missingRole, creatableRole: availableMethods.length ? missingRole : null,
+      availableMethods, requiresPassword: Boolean(password.record),
+      reauthenticated: p.intent === 'role_reauth',
+    } };
   }
 
   async providerStart(
@@ -472,7 +537,7 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
   ): Promise<FlowOutcome> {
     if (
       !['google', 'facebook'].includes(provider) ||
-      !['login', 'signup', 'link'].includes(input.intent ?? '')
+      !['login', 'signup', 'link', 'role_reauth'].includes(input.intent ?? '')
     )
       throw this.invalid();
     if (provider === 'facebook' && input.intent === 'signup')
@@ -480,6 +545,18 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
         code: 'AUTH_FACEBOOK_SIGNUP_DISABLED',
         message: 'Facebook is available only as a linked login method',
       });
+    if (input.intent === 'role_reauth') {
+      if (client.native || !input.flowId) throw denied();
+      const source = await this.read(input.flowId, client);
+      const original = this.unpack(source);
+      if (source.state !== 'open' || original.nextStep !== 'account_selection' || original.method !== provider ||
+          !original.identityId || !original.uid || !(await this.oauthCandidates(original)).length)
+        throw denied();
+      return this.start(input, 'oauth', {
+        channel: 'web', nextStep: 'provider', intent: 'role_reauth', uid: original.uid,
+        method: original.method, reauthIdentityId: original.identityId,
+      }, { native: false }, (f, p) => this.startProviderAuthorization(f, p));
+    }
     const actor = input.intent === 'link' ? this.actor(client) : undefined;
     if (actor) await this.reauthenticate(actor, input.currentPassword);
     const payload: Payload = {
@@ -592,6 +669,8 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
             );
       if (p.bridge) await this.identity.cleanup(p.bridge);
       p.bridge = undefined;
+      if (p.intent === 'role_reauth' && (p.uid !== proof.authUserId || p.reauthIdentityId !== proof.providerIdentityId))
+        throw denied();
       p.uid = proof.authUserId;
       p.identityId = proof.providerIdentityId;
       p.codeVerifier = undefined;
@@ -634,7 +713,14 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
           }),
         );
       }
+      if (p.channel === 'web' && p.intent === 'signup' && Number((await this.facts(p.uid))?.account_count) > 0)
+        throw conflict('AUTH_PRIMARY_EMAIL_EXISTS');
       const candidates = await this.oauthCandidates(p);
+      if (p.channel === 'web' && candidates.some(candidate => ['learner', 'tutor'].includes(candidate.role)) &&
+          ['login', 'role_reauth'].includes(p.intent ?? '')) {
+        p.nextStep = 'account_selection';
+        return this.webSelection(f, p);
+      }
       if (candidates.length === 1)
         return this.loginFromFlow(f, p, candidates[0], client);
       if (candidates.length > 1) {
@@ -666,12 +752,47 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
     client: FlowClientContext,
   ): Promise<FlowOutcome> {
     return this.step(input, client, async (f, p) => {
-      if (f.kind !== 'oauth' || p.nextStep !== 'account_selection')
+      if (!['selection', 'oauth'].includes(f.kind) || p.nextStep !== 'account_selection')
         throw denied();
-      const candidates = await this.oauthCandidates(p);
+      const candidates = p.channel === 'web' ? await this.webCandidates(p) : await this.oauthCandidates(p);
       const selected = candidates.find((c) => c.account_id === input.accountId);
       if (!selected) throw denied();
       return this.loginFromFlow(f, p, selected, client);
+    });
+  }
+
+  async createRoleFromSelection(input: Input, client: FlowClientContext): Promise<FlowOutcome> {
+    if (client.native) throw denied();
+    return this.step(input, client, async (f, p) => {
+      if (p.nextStep !== 'account_selection' || !p.uid) throw denied();
+      const uid = p.uid;
+      const selection = (await this.webSelection(f, p)).body;
+      const method = input.initialLoginMethod!;
+      if (selection.creatableRole !== input.role || !(selection.availableMethods as string[]).includes(method))
+        throw denied();
+      const password = await this.rpc<UidPassword>('uid_password', [uid]);
+      if (password.conflicted || (password.record
+        ? !(await this.accountsService.verifyWebPassword(input.currentPassword ?? '', password.record))
+        : p.intent !== 'role_reauth'))
+        throw new UnauthorizedException({ code: 'AUTH_REAUTHENTICATION_REQUIRED', message: 'Confirm your existing sign-in method' });
+
+      return this.database(() => this.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${uid}::text,5))`;
+        const latest = await this.rpc<UidPassword>('uid_password', [uid], tx);
+        if (latest.conflicted || latest.record !== password.record) throw denied();
+        const candidates = await this.webCandidates(p, tx);
+        const roles = await this.rows<WebRole>('web_roles', [uid], tx);
+        if (roles.length !== 1 || roles[0].scope !== 'business' || !candidates.some(c => c.account_id === roles[0].id))
+          throw denied();
+        const roleProof: Payload = { ...p, method: method as AccountLoginMethod };
+        const created = await this.rpc<{ id: string }>('provision', [uid, input.role, method,
+          method === p.method ? p.identityId : null, password.record, f.id, f.id], tx);
+        const candidate = await this.candidate(created.id, roleProof, tx);
+        const session = await this.accountsService.open(candidate, undefined, tx);
+        const outcome: FlowOutcome = { body: { state: 'authenticated', user: session.user, context: session.context }, session };
+        await this.store(f, p, outcome, true, client, tx);
+        return outcome;
+      }));
     });
   }
 
@@ -813,7 +934,9 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
     )
       throw this.invalid();
     await this.reauthenticate(actor, input.currentPassword);
-    if (method !== 'google') this.passwordPolicy(input.password);
+    const password = await this.rpc<UidPassword>('uid_password', [actor.authUserId]);
+    if (password.conflicted || (method !== 'google' && !password.record))
+      throw conflict('AUTH_UID_PASSWORD_REQUIRED');
     if (method === 'google' && actor.loginMethod !== 'google')
       throw new ForbiddenException({
         code: 'AUTH_PROVIDER_REAUTH_REQUIRED',
@@ -835,10 +958,7 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
       sourceSession: actor.sessionId,
       method: method as AccountLoginMethod,
       identityId: identity?.provider_identity_id,
-      passwordRecord:
-        method !== 'google'
-          ? await hashAccountPassword(input.password!)
-          : undefined,
+      passwordRecord: password.record ?? undefined,
     };
     const outcome = await this.start(
       input,
@@ -1131,8 +1251,8 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
       'session_password',
       [actor.sessionId],
     );
-    const record = rows[0]?.password_record;
     if (!rows[0]) throw denied();
+    const record = rows[0].password_record;
     if (!record) return false;
     if (
       allowNoPassword &&
@@ -1238,7 +1358,7 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
     db: DB,
   ): Promise<PasswordCandidate> {
     const candidates =
-      p.method === 'google'
+      p.method === 'google' || p.method === 'facebook'
         ? await this.oauthCandidates(p, db)
         : await this.rows<PasswordCandidate>(
             'password_candidates',

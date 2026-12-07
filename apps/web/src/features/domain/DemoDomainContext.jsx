@@ -94,7 +94,7 @@ function PrototypeDomainProvider({ children }) {
   useEffect(() => { setAnonymousSaved([]); }, [user?.id]);
   useEffect(() => {
     if (!user?.id) return;
-    setState(current => current.users.some(u => u.id === user.id) ? current : { ...current, users: [...current.users, { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role, username: user.username, status: 'active' }] });
+    setState(current => current.users.some(u => u.id === user.id) ? current : { ...current, users: [...current.users, { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role, username: user.username, status: 'active', identityVerificationStatus: user.identityVerificationStatus || 'unverified' }] });
   }, [user?.id]);
   useEffect(() => {
     if (user?.role !== 'tutor') return;
@@ -106,7 +106,7 @@ function PrototypeDomainProvider({ children }) {
         subjects: user.subjects || [], levels: [], location: user.area || '', areas: user.area ? [user.area] : [],
         price: Number(user.fee), university: user.university || '', intro: '', approach: '',
         schedule: [], availability: [], formats: [], sessionMinutes: normalizeSessionMinutes(user.duration),
-        rating: null, reviews: 0, verified: false };
+        rating: null, reviews: 0, verified: user.identityVerificationStatus === 'verified', identityVerificationStatus: user.identityVerificationStatus || 'unverified' };
       return { ...current, profiles: [...current.profiles, profile],
         settings: { ...current.settings, [profile.id]: { sessionMinutes: profile.sessionMinutes } } };
     });

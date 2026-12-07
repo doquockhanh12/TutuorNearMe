@@ -8,14 +8,16 @@ import { roleLabel } from './authV5.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
 import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
+import './auth-flow-pages.css';
 
 export default function ApiRegistrationPage({ role }) {
   const { register, loginProvider } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [selectedRole, setRole] = useState(
-    role === 'tutor' || new URLSearchParams(location.search).get('role') === 'tutor' ? 'tutor' : 'learner'
-  );
+  const isTutorFlow =
+    role === 'tutor' || new URLSearchParams(location.search).get('role') === 'tutor';
+  const selectedRole = isTutorFlow ? 'tutor' : 'learner';
+  const [learnerType, setLearnerType] = useState('learner');
   const [method, setMethod] = useState('email_password');
   const [identity, setIdentity] = useState('');
   const [identityTypeMismatch, setIdentityTypeMismatch] = useState(false);
@@ -25,11 +27,12 @@ export default function ApiRegistrationPage({ role }) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [duplicateIdentity, setDuplicateIdentity] = useState(false);
 
   const isEmail = method === 'email_password';
   const labels = {
     identity: isEmail ? 'Email chính' : 'Số điện thoại chính',
-    password: 'Mật khẩu của vai trò này',
+    password: 'Mật khẩu TutorNearMe',
     confirmation: 'Xác nhận mật khẩu',
   };
   const issues = {};
@@ -54,7 +57,11 @@ export default function ApiRegistrationPage({ role }) {
         password,
       });
       if (!result.ok) {
-        setError(authErrorMessage(result, 'signup'));
+        if (['AUTH_PRIMARY_EMAIL_EXISTS', 'AUTH_PRIMARY_PHONE_EXISTS'].includes(result.code)) {
+          setDuplicateIdentity(true);
+        } else {
+          setError(authErrorMessage(result, 'signup'));
+        }
         return;
       }
       setPassword('');
@@ -110,21 +117,41 @@ export default function ApiRegistrationPage({ role }) {
 
         <form className="auth-form" onSubmit={submit} noValidate>
           <RegistrationErrorSummary feedback={feedback} />
-          <label className="auth-field">
-            <span>Bạn là</span>
-            <select value={selectedRole} onChange={event => setRole(event.target.value)}>
-              <option value="learner">Người học</option>
-              <option value="tutor">Gia sư</option>
-            </select>
-          </label>
+          {isTutorFlow ? (
+            <label className="auth-field" data-testid="api-register-role-locked">
+              <span>Vai trò đăng ký</span>
+              <input
+                type="text"
+                value="Gia sư"
+                readOnly
+                aria-readonly="true"
+              />
+              <small>
+                Vai trò cố định theo luồng Gia sư.{' '}
+                <Link to="/" state={{ skipPortalIntro: true }}>Quay lại trang chủ</Link>
+              </small>
+            </label>
+          ) : (
+            <label className="auth-field">
+              <span>Bạn là</span>
+              <select value={learnerType} onChange={event => setLearnerType(event.target.value)}>
+                <option value="learner">Người học</option>
+                <option value="parent">Phụ huynh</option>
+              </select>
+              <small>
+                Muốn đăng ký làm Gia sư?{' '}
+                <Link to="/" state={{ skipPortalIntro: true }}>Quay lại trang chủ</Link>
+              </small>
+            </label>
+          )}
           <label className="auth-field">
             <span>Phương thức đăng ký</span>
-            <select value={method} onChange={event => { setMethod(event.target.value); setIdentity(''); setIdentityTypeMismatch(false); }}>
+            <select value={method} onChange={event => { setMethod(event.target.value); setIdentity(''); setIdentityTypeMismatch(false); setDuplicateIdentity(false); }}>
               <option value="email_password">Email và mật khẩu</option>
               <option value="phone_password">Số điện thoại và mật khẩu</option>
             </select>
           </label>
-          <label className="auth-field" data-244-state={feedback.state('identity')}>
+          <label className="auth-field" data-244-state={duplicateIdentity ? 'bad' : feedback.state('identity')}>
             <span id={`${feedback.id('identity')}-label`}>{labels.identity}</span>
             <span className="register244-box"><input
               {...feedback.inputProps('identity')}
@@ -136,10 +163,16 @@ export default function ApiRegistrationPage({ role }) {
               onChange={event => {
                 setIdentity(event.target.value);
                 setIdentityTypeMismatch(event.target.validity.typeMismatch);
+                if (duplicateIdentity) setDuplicateIdentity(false);
               }}
               required
             /><RegistrationFieldTick /></span>
             {message('identity')}
+            {duplicateIdentity && (
+              <span className="afp-inline-dup" role="alert" data-testid="api-register-duplicate-identity">
+                <span>{isEmail ? 'Email này đã tồn tại. Vui lòng chọn email khác.' : 'Số điện thoại này đã tồn tại. Vui lòng chọn số điện thoại khác.'}</span>
+              </span>
+            )}
           </label>
           <div className="auth-field" data-244-state={feedback.state('password')}>
             <span id={`${feedback.id('password')}-label`}>{labels.password}</span>

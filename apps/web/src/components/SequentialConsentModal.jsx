@@ -46,6 +46,10 @@ export default function SequentialConsentModal({
   occupationDisplay = '',
   workplaceDisplay = '',
   specialtyDisplay = '',
+  relationshipDisplay = '',
+  studentFullName = '',
+  gradeDisplay = '',
+  schoolDisplay = '',
   onDecline,
   onComplete,
 }) {
@@ -107,6 +111,10 @@ export default function SequentialConsentModal({
       legalFullName: legalFullName || '..................................................',
       verifiedDob: verifiedDob || '……/……/………',
       accountId,
+      relationshipDisplay: relationshipDisplay || '..................................................',
+      studentFullName: studentFullName || '..................................................',
+      gradeDisplay: gradeDisplay || '……………',
+      schoolDisplay: schoolDisplay || '……………………………',
       timestampLabel: nowDisplay,
     });
   }, [
@@ -120,6 +128,10 @@ export default function SequentialConsentModal({
     occupationDisplay,
     workplaceDisplay,
     specialtyDisplay,
+    relationshipDisplay,
+    studentFullName,
+    gradeDisplay,
+    schoolDisplay,
     nowDisplay,
   ]);
 

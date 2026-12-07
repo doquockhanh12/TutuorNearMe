@@ -29,7 +29,7 @@ export default function AuthFrame({ kind, security = false, role, children }) {
 
   return (
     <div className={`public-page auth-page nl-v4${tutor ? ' auth-page--tutor' : isLearner ? ' auth-page--learner' : ''}`}>
-      <PublicHeader kind={sceneKind} />
+      <PublicHeader kind="home" />
 
       <main className="auth-main">
         <CinematicScene kind={sceneKind} />
@@ -45,9 +45,9 @@ export default function AuthFrame({ kind, security = false, role, children }) {
 
             <p>
               {security
-                ? 'Mỗi vai trò sở hữu mật khẩu, phương thức đăng nhập và phiên làm việc độc lập.'
+                ? 'Dùng một mật khẩu TutorNearMe để xác thực, rồi chọn vai trò bạn muốn mở.'
                 : kind === 'login'
-                  ? 'Không cần chọn vai trò. Tài khoản của bạn sẽ đưa tới đúng không gian phù hợp.'
+                  ? 'Xác thực một lần bằng tài khoản TutorNearMe, sau đó chọn hồ sơ hoặc mở thêm vai trò mới phù hợp.'
                   : tutor
                     ? 'Khai báo thông tin chuyên môn, khu vực và lịch dạy. Bạn có thể cập nhật hồ sơ sau.'
                     : 'Tạo tài khoản để lưu lựa chọn gia sư và theo dõi yêu cầu học của bạn.'}
@@ -68,7 +68,7 @@ export default function AuthFrame({ kind, security = false, role, children }) {
                   </strong>
                   <small>
                     {security
-                      ? 'Đổi mật khẩu hay thu hồi phiên không ảnh hưởng vai trò còn lại.'
+                      ? 'Quyền đăng nhập và phiên làm việc được quản lý riêng cho từng vai trò.'
                       : kind === 'login'
                         ? 'Email hoặc số điện thoại chính được định tuyến theo đúng vai trò.'
                         : 'Các trường provider gửi về vẫn có thể chỉnh sửa.'}
@@ -85,14 +85,14 @@ export default function AuthFrame({ kind, security = false, role, children }) {
                     {security
                       ? 'Xác minh khi đổi thông tin chính'
                       : kind === 'login'
-                        ? 'Tự chuyển đúng không gian'
+                        ? 'Chọn vai trò sau xác thực'
                         : 'Mật khẩu TutorNearMe vẫn cần thiết'}
                   </strong>
                   <small>
                     {security
                       ? 'Liên hệ chính mới cần xác nhận từ các vai trò phụ thuộc.'
                       : kind === 'login'
-                        ? 'Người học, gia sư và admin vào đúng khu vực.'
+                        ? 'Luôn thấy rõ hồ sơ đang mở và quyền truy cập theo phương thức.'
                         : 'Provider chỉ hỗ trợ xác minh và điền thông tin có sẵn.'}
                   </small>
                 </p>
@@ -111,7 +111,7 @@ export default function AuthFrame({ kind, security = false, role, children }) {
               </div>
             ) : (
               <div className="auth-story__switch">
-                Chưa có tài khoản? <Link to={authPath('/register', redirect)}>Đăng ký tài khoản</Link>
+                Chưa có tài khoản? <Link to={authPath('/register/start', redirect)}>Đăng ký tài khoản</Link>
               </div>
             )}
           </section>

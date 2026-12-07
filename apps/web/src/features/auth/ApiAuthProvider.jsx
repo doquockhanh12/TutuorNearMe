@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient, clearApiSession, contextSnapshot } from '../../api/client.js';
 import { snapshotCurrent } from '../../api/session-context.js';
 import { authErrorMessage } from './authErrors.js';
-import { identityPayload, providerRedirectUrl } from './authV5.js';
+import { identityPayload, loginIdentityPayload, providerRedirectUrl } from './authV5.js';
 
 const ONBOARDING_CONSENT_STORAGE_KEY = 'tnm.onboarding.consents.v1';
 
@@ -26,6 +26,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
   const [accounts, setAccounts] = useState([]);
   const pendingUser = useRef(null);
   const hadSession = useRef(false);
+  const bootstrapped = useRef(false);
 
   const loadUser = useCallback(async () => {
     const snapshot = contextSnapshot();
@@ -39,6 +40,13 @@ export default function ApiAuthProvider({ context: Context, children }) {
       }
       const current = contextSnapshot();
       if (!me.data?.context || !me.data?.user) return { ok: false, status: 502, code: 'AUTH_SESSION_CONTRACT_INVALID' };
+      if (me.data.accessScope === 'onboarding' || me.data.accessScope === 'limited') {
+        const next = { ...me.data.user, context: me.data.context.context, accessScope: me.data.accessScope,
+          ...(me.data.accessScope === 'limited' ? { appealOnly: true } : {}) };
+        hadSession.current = true;
+        setUser(next);
+        return { ok: true, user: next, data: me.data };
+      }
       const [profile, identity, tutor] = await Promise.all([
         apiClient('/api/users/me/profile', { _snapshot: current }),
         ['learner', 'tutor'].includes(me.data.user.role) ? apiClient('/api/identity/verification/status', { _snapshot: current }) : null,
@@ -48,6 +56,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       const identityUnavailable = identity && !identity.ok && (identity.status === 0 || identity.status >= 500);
       const failed = [profile, tutor, identityUnavailable ? null : identity].find(result => result && !result.ok);
       if (failed) { setUser(null); return failed; }
+      const identityStatus = identityUnavailable ? 'unavailable' : identity?.data?.status ?? 'not_applicable';
       const p = profile.data;
       if (p.id !== me.data.user.id || p.role !== me.data.user.role) return { ok: false, status: 502, code: 'AUTH_SESSION_CONTRACT_INVALID' };
       const next = {
@@ -56,7 +65,6 @@ export default function ApiAuthProvider({ context: Context, children }) {
         status: p.status,
         email: p.email,
         username: p.username,
-      const identityStatus = identityUnavailable ? 'unavailable' : identity?.data?.status ?? 'not_applicable';
         fullName: p.display_name || p.full_name,
         legalName: p.legal_name,
         phone: p.phone_e164 || '',
@@ -87,6 +95,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
   useEffect(() => {
     let active = true;
     loadUser().then(result => {
+      bootstrapped.current = true;
       if (active) {
         if (!result.ok && result.status !== 401) setError(authErrorMessage(result, 'session'));
         setLoading(false);
@@ -113,6 +122,15 @@ export default function ApiAuthProvider({ context: Context, children }) {
     };
   }, [loadUser]);
 
+  const readFlow = useCallback(async flowId => {
+    // Initial cookie reconciliation can clear a missing business session on reload.
+    // Wait for it before restoring the independent anonymous flow.
+    if (!bootstrapped.current) await loadUser();
+    const result = await apiClient(`/api/auth/flows/${encodeURIComponent(flowId)}`, { refresh: false });
+    if (result.ok) setPendingFlow(result.data);
+    return result;
+  }, [loadUser]);
+
   const completeResult = async result => {
     if (!result.ok) return result;
     if (result.data?.authorizationUrl) {
@@ -130,6 +148,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
       return !loaded.ok && loaded.status >= 500 ? { ...loaded, code: 'AUTH_PROFILE_LOAD_UNAVAILABLE' } : loaded;
     }
     if (result.data?.state === 'account_selection_required') {
+      clearApiSession(true);
       setUser(null);
       setAccounts(result.data.accounts || []);
     }
@@ -150,7 +169,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
 
   const login = (identity, password, _remember, role) => {
     let credential;
-    try { credential = identityPayload(identity); }
+    try { credential = loginIdentityPayload(identity); }
     catch { return Promise.resolve({ ok: false, status: 400, code: 'INVALID_INPUT' }); }
     return authMutation('/api/auth/login', { ...credential, password, ...(role ? { role } : {}) });
   };
@@ -179,9 +198,17 @@ export default function ApiAuthProvider({ context: Context, children }) {
       body: {
         intent,
         operationId: crypto.randomUUID(),
+        ...(intent === 'role_reauth' ? { flowId: payload.flowId } : {}),
         ...(intent === 'link' && payload?.currentPassword ? { currentPassword: payload.currentPassword } : {}),
       },
     });
+    if (result.ok && result.data?.flowId && payload && (payload.fromRegister || payload.redirect)) {
+      try {
+        sessionStorage.setItem(`tnm.auth.return.${result.data.flowId}`, JSON.stringify({
+          fromRegister: payload.fromRegister, redirect: payload.redirect,
+        }));
+      } catch { /* Continue with the default destination. */ }
+    }
     return completeResult(result);
   };
 
@@ -262,7 +289,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
           }
         : res;
 
-      if (!metadata) return result;
+      if (!metadata || result.user?.accessScope === 'onboarding') return result;
 
       if (metadata.legalConsents) {
         await submitConsents(flowId, metadata.legalConsents, result.user?.id || null);
@@ -339,17 +366,14 @@ export default function ApiAuthProvider({ context: Context, children }) {
     submitConsents,
     oauthCallback: (flowId, code) => authMutation('/api/auth/providers/callback', { flowId, code }),
     selectAccount: (flowId, accountId) => authMutation('/api/auth/account/select', { flowId, accountId, operationId: crypto.randomUUID() }),
+    createRoleFromSelection: input => authMutation('/api/auth/account/select/create-role', input),
     switchAccount: (accountId, password) => authMutation('/api/auth/account/switch', {
       accountId,
       ...(password ? { password } : {}),
       operationId: crypto.randomUUID(),
     }),
     createAccount: input => authMutation('/api/auth/accounts', { ...input, operationId: crypto.randomUUID() }),
-    readFlow: async flowId => {
-      const result = await apiClient(`/api/auth/flows/${encodeURIComponent(flowId)}`, { refresh: false });
-      if (result.ok) setPendingFlow(result.data);
-      return result;
-    },
+    readFlow,
     changePassword: async (currentPassword, newPassword) => {
       const result = await apiClient('/api/auth/password/change', {
         method: 'POST',

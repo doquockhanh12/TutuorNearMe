@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import AuthFrame from './AuthFrame.jsx';
 import useAuth from './DemoAuthContext.jsx';
 import { apiClient } from '../../api/client.js';
-import { callbackInput, roleLabel } from './authV5.js';
+import { callbackInput } from './authV5.js';
 import { authErrorMessage } from './authErrors.js';
-import { defaultDestination } from './authUtils.js';
+import { authPath } from './authUtils.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 
 const inFlight = new Map();
@@ -15,7 +15,6 @@ export default function AuthCallbackPage() {
   const navigate = useNavigate();
   const [input] = useState(() => callbackInput(window.location));
   const [error, setError] = useState('');
-  const [choices, setChoices] = useState([]);
   const [busy, setBusy] = useState(true);
 
   const finish = result => {
@@ -33,8 +32,21 @@ export default function AuthCallbackPage() {
       navigate(`/reset-password?${query}${fragment}`, { replace: true });
       return;
     }
-    if (result.user) navigate(defaultDestination(result.user.role), { replace: true });
-    else if (result.data?.state === 'account_selection_required') setChoices(result.data.accounts || []);
+    if (result.data?.state === 'account_selection_required') {
+      const flow = result.data.flowId || input.flowId;
+      let destination;
+      try {
+        destination = JSON.parse(sessionStorage.getItem(`tnm.auth.return.${flow}`));
+        sessionStorage.removeItem(`tnm.auth.return.${flow}`);
+      } catch { /* Continue with the default destination. */ }
+      const query = new URLSearchParams({ flow });
+      if (destination?.fromRegister) query.set('from', 'register');
+      if (result.data.reauthenticated && result.data.creatableRole) {
+        query.set('target', result.data.creatableRole);
+        navigate(authPath(`/auth/create-role?${query}`, destination?.redirect), { replace: true });
+      } else navigate(authPath(`/auth/select-role?${query}`, destination?.redirect), { replace: true });
+    }
+    else if (result.user?.accessScope === 'onboarding') navigate(`/auth/create-role?target=${result.user.role}&resume=1`, { replace: true });
     else if (['onboarding_required', 'verification_required'].includes(result.data?.state)) {
       navigate(`/auth/onboarding?flow=${encodeURIComponent(result.data.flowId || input.flowId)}`, { replace: true });
     } else navigate('/account/security', { replace: true });
@@ -82,14 +94,6 @@ export default function AuthCallbackPage() {
     };
   }, []);
 
-  const select = async account => {
-    if (busy) return;
-    setBusy(true);
-    setError('');
-    try { finish(await auth.selectAccount(input.flowId, account.id)); }
-    finally { setBusy(false); }
-  };
-
   return (
     <AuthFrame kind="login">
       <section className="auth-card" aria-labelledby="auth-callback-title">
@@ -98,27 +102,12 @@ export default function AuthCallbackPage() {
             <TNMIcon name="login_security" size={44} animated />
             <span>XÁC THỰC TÀI KHOẢN</span>
           </div>
-          <h2 id="auth-callback-title">{choices.length ? 'Chọn vai trò đã liên kết' : 'Đang hoàn tất xác thực'}</h2>
-          <p>{choices.length ? 'Chọn vai trò bạn muốn mở trong phiên làm việc này.' : 'Hệ thống đang kiểm tra bằng chứng xác thực từ nhà cung cấp.'}</p>
+          <h2 id="auth-callback-title">Đang hoàn tất xác thực</h2>
+          <p>Hệ thống đang xác minh tài khoản với nhà cung cấp.</p>
         </header>
 
         <div className="auth-form">
           {busy && <p className="auth-message auth-message--info" role="status">Vui lòng chờ máy chủ xác minh phiên…</p>}
-          {choices.length > 0 && (
-            <div className="auth-account-choices__grid">
-              {choices.map(account => (
-                <button
-                  key={account.id}
-                  className="auth-button auth-button--primary"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => select(account)}
-                >
-                  {roleLabel(account.role)}
-                </button>
-              ))}
-            </div>
-          )}
           {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
           {!busy && <p className="auth-form__foot"><Link to="/login">Quay lại đăng nhập</Link></p>}
         </div>

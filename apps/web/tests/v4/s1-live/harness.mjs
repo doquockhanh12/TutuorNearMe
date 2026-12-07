@@ -52,7 +52,7 @@ function proxy(req, res, upstream, path) {
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
-export async function startLiveBackend(startProfile, binaryPath) {
+export async function startLiveBackend(startProfile, binaryPath, providerFixture) {
   assert.ok(fs.existsSync(join(web, 'index.html')), 'Build the Website in API mode before running the live spec');
   const scratchRoot = join(root, 'tmp', 's1-live-backend');
   fs.mkdirSync(scratchRoot, { recursive: true });
@@ -124,10 +124,14 @@ export async function startLiveBackend(startProfile, binaryPath) {
       AUTH_SESSION_REGISTRY_MODE: 'enforced', AUTH_SESSION_ADMISSION_READY: 'true',
       OTP_DELIVERY_MODE: 'disabled', PAYOS_DEPOSITS_ENABLED: 'false',
     });
-    const module = await Test.createTestingModule({ imports: [AppModule] })
+    const builder = Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ConfigService).useValue(config)
-      .overrideProvider(OtpDeliveryService).useValue({ assertPhoneOperation(phone) { assert.equal(phone, profile.phone); } })
-      .compile();
+      .overrideProvider(OtpDeliveryService).useValue({ assertPhoneOperation(phone) { assert.equal(phone, profile.phone); } });
+    if (providerFixture) {
+      const { IdentityProviderGateway } = await load('auth/identity-provider.gateway');
+      builder.overrideProvider(IdentityProviderGateway).useValue(providerFixture);
+    }
+    const module = await builder.compile();
     app = module.createNestApplication({ rawBody: true, logger: false });
     app.getHttpAdapter().getInstance().set('trust proxy', trustedProxyConfig(config));
     app.setGlobalPrefix('api');

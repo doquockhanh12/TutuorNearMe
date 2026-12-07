@@ -349,6 +349,10 @@ function DemoOnboardingPage() {
       if (result.user || result.completed) {
         clearOnboardingDraft(flowId);
         const resolvedRole = result.user?.role || result.data?.role || activeRole;
+        if (result.user?.accessScope === 'onboarding') {
+          navigate(`/auth/create-role?target=${resolvedRole}&resume=1`, { replace: true });
+          return;
+        }
         navigate(
           startEkycAfterComplete
             ? resolvedRole === 'tutor'

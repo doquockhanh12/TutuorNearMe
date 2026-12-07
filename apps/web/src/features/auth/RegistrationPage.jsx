@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeCheck, FileCheck2 } from 'lucide-react';
 import AuthFrame from './AuthFrame.jsx';
 import { isApiMode } from '../../api/mode.js';
@@ -11,6 +11,9 @@ import { authSuccessTarget } from './AuthNavigation.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import ApiRegistrationPage from './ApiRegistrationPage.jsx';
 import TutorOccupationFieldset from '../../components/TutorOccupationFieldset.jsx';
+import LearnerProfileFieldset, {
+  resolveLearnerCommitmentFields,
+} from '../../components/LearnerProfileFieldset.jsx';
 import SequentialConsentModal from '../../components/SequentialConsentModal.jsx';
 import {
   isAdultAtVietnamDate,
@@ -19,20 +22,24 @@ import {
 import '../../components/legal-compliance.css';
 import { RegistrationErrorSummary, RegistrationFieldMessage, RegistrationFieldTick, useRegistrationFeedback } from './RegistrationFeedback.jsx';
 import PasswordStrengthInput, { PasswordEyeToggle } from '../../components/PasswordStrengthInput.jsx';
+import './auth-flow-pages.css';
 
 const fieldLabels244 = {
   fullName: 'Họ và tên đầy đủ', birthDate: 'Ngày sinh', accountType: 'Vai trò', username: 'Username',
   phone: 'Số điện thoại', email: 'Email', address: 'Địa chỉ đang sinh sống', password: 'Mật khẩu', confirmPassword: 'Xác nhận mật khẩu',
 };
 
-function registrationIssues244(values) {
+function registrationIssues244(values, isTutorFlow = false) {
   const errors = {};
   for (const key of Object.keys(fieldLabels244)) {
+    if (isTutorFlow && key === 'accountType') continue;
     if (!String(values[key]).trim()) errors[key] = key === 'accountType' ? 'Vui lòng chọn vai trò.' : `Vui lòng nhập ${fieldLabels244[key].toLocaleLowerCase('vi')}.`;
   }
   const add = (key, when, text) => { if (when && !errors[key]) errors[key] = text; };
   add('birthDate', !isAdultAtVietnamDate(values.birthDate), 'Chủ tài khoản giao kết bắt buộc từ đủ 18 tuổi theo ngày sinh xác minh (Điều 1 Điều khoản sử dụng & Điều 20 Bộ luật Dân sự 91/2015/QH13).');
-  add('accountType', !['learner','parent','tutor'].includes(values.accountType), 'Vui lòng chọn vai trò: Người học, Phụ huynh hoặc Gia sư.');
+  if (!isTutorFlow) {
+    add('accountType', !['learner', 'parent'].includes(values.accountType), 'Vui lòng chọn vai trò: Người học hoặc Phụ huynh.');
+  }
   add('username', !/^[A-Za-z0-9._-]{4,30}$/.test(values.username), 'Username cần 4–30 ký tự; dùng chữ, số, dấu chấm, gạch dưới hoặc gạch ngang, không có khoảng trắng.');
   const phone = normalizePhone(values.phone);
   add('phone', phone.length < 10 || phone.length > 11, 'Số điện thoại chưa hợp lệ.');
@@ -44,16 +51,20 @@ function registrationIssues244(values) {
 
 
 export default function RegistrationPage({ role }) {
-  return isApiMode() ? <ApiRegistrationPage role={role} /> : <PrototypeRegistrationPage role={role} />;
+  const location = useLocation();
+  if (!isApiMode()) return <PrototypeRegistrationPage role={role} />;
+  if (location.state?.newAccount === true) return <ApiRegistrationPage role={role} />;
+  return <Navigate to={`/register/start${location.search}`} replace />;
 }
 
 function PrototypeRegistrationPage({ role }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { register, loginProvider } = useDemoAuth();
+  const { register, loginProvider, checkDuplicateIdentity } = useDemoAuth();
 
   const queryRole = new URLSearchParams(location.search).get('role');
-  const initialRole = queryRole === 'tutor' || role === 'tutor' ? 'tutor' : '';
+  const isTutorFlow = queryRole === 'tutor' || role === 'tutor';
+  const initialRole = isTutorFlow ? 'tutor' : '';
 
   const [values, setValues] = useState({
     fullName: '',
@@ -78,6 +89,14 @@ function PrototypeRegistrationPage({ role }) {
     declaredGeneralSchoolIds: [],
   });
   const [showOccValidation, setShowOccValidation] = useState(false);
+  const [learnerProfile, setLearnerProfile] = useState({
+    relationship: '',
+    customRelationship: '',
+    studentFullName: '',
+    grade: '',
+    schoolId: '',
+  });
+  const [showLearnerValidation, setShowLearnerValidation] = useState(false);
   const [consentModalOpen, setConsentModalOpen] = useState(false);
   const [pendingPayload, setPendingPayload] = useState(null);
 
@@ -90,15 +109,30 @@ function PrototypeRegistrationPage({ role }) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [duplicateFields, setDuplicateFields] = useState({ email: false, phone: false });
+  const [rateLimitSeconds, setRateLimitSeconds] = useState({ email: 0, phone: 0 });
+
+  useEffect(() => {
+    if (rateLimitSeconds.email <= 0 && rateLimitSeconds.phone <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      setRateLimitSeconds((prev) => ({
+        email: prev.email > 1 ? prev.email - 1 : 0,
+        phone: prev.phone > 1 ? prev.phone - 1 : 0,
+      }));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [rateLimitSeconds.email > 0, rateLimitSeconds.phone > 0]);
 
   const redirect = new URLSearchParams(location.search).get('redirect');
   const setField = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
   useEffect(() => {
-    if (queryRole === 'tutor' && !values.accountType) {
+    if (isTutorFlow && values.accountType !== 'tutor') {
       setField('accountType', 'tutor');
+    } else if (!isTutorFlow && values.accountType === 'tutor') {
+      setField('accountType', '');
     }
-  }, [queryRole]);
+  }, [isTutorFlow]);
 
   useEffect(() => {
     const incoming = location.state?.prefill;
@@ -125,8 +159,30 @@ function PrototypeRegistrationPage({ role }) {
     navigate(location.pathname + location.search, { replace: true, state: null });
   }, []);
 
+  const checkFieldDuplicate = (key, rawValue) => {
+    if (!checkDuplicateIdentity || (key !== 'email' && key !== 'phone')) return { duplicate: false, rateLimited: false };
+    const trimmed = String(rawValue || '').trim();
+    if (key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return { duplicate: false, rateLimited: false };
+    if (key === 'phone') {
+      const normalized = normalizePhone(trimmed);
+      if (normalized.length < 10 || normalized.length > 11) return { duplicate: false, rateLimited: false };
+    }
+    const res = checkDuplicateIdentity(key, trimmed);
+    if (res.rateLimited) {
+      setRateLimitSeconds((prev) => ({ ...prev, [key]: res.retryAfterSeconds || 60 }));
+      return res;
+    }
+    setRateLimitSeconds((prev) => (prev[key] > 0 ? { ...prev, [key]: 0 } : prev));
+    setDuplicateFields((prev) => ({ ...prev, [key]: Boolean(res.duplicate) }));
+    return res;
+  };
+
   const markChanged = (key, value) => {
     setField(key, value);
+    if (key === 'email' || key === 'phone') {
+      setDuplicateFields((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
+      setRateLimitSeconds((prev) => (prev[key] > 0 ? { ...prev, [key]: 0 } : prev));
+    }
     if (
       (key === 'email' && verified.email && value.trim() !== values.email) ||
       (key === 'phone' && verified.phone && normalizePhone(value) !== normalizePhone(values.phone))
@@ -179,15 +235,23 @@ function PrototypeRegistrationPage({ role }) {
     setNotice('Số điện thoại đã xác minh bằng OTP. Bạn vẫn cần tạo mật khẩu TutorNearMe.');
   };
 
-  const feedback = useRegistrationFeedback(fieldLabels244, registrationIssues244(values), 'auth');
+  const feedback = useRegistrationFeedback(fieldLabels244, registrationIssues244(values, isTutorFlow), 'auth');
   const submit = (event) => {
     event.preventDefault();
     setError('');
     if (!feedback.validate()) return;
+    if (duplicateFields.email || duplicateFields.phone) return;
+    const emailRes = checkFieldDuplicate('email', values.email);
+    const phoneRes = checkFieldDuplicate('phone', values.phone);
+    if (emailRes.duplicate || phoneRes.duplicate || emailRes.rateLimited || phoneRes.rateLimited) {
+      return;
+    }
     const phone = normalizePhone(values.phone);
 
     const registeredRole = values.accountType === 'tutor' ? 'tutor' : 'learner';
+    const learnerVariant = values.accountType === 'parent' ? 'guardian' : 'self';
     let normalizedOccupation = null;
+    let resolvedLearnerMeta = null;
     if (registeredRole === 'tutor') {
       setShowOccValidation(true);
       const occCheck = validateTutorOccupationProfile(occupationDraft, occupationDraft);
@@ -196,6 +260,13 @@ function PrototypeRegistrationPage({ role }) {
         return;
       }
       normalizedOccupation = occCheck.normalized;
+    } else {
+      resolvedLearnerMeta = resolveLearnerCommitmentFields(learnerProfile, learnerVariant);
+      if (!resolvedLearnerMeta.ok) {
+        setShowLearnerValidation(true);
+        setError(resolvedLearnerMeta.error);
+        return;
+      }
     }
 
     const { confirmPassword, ...accountFields } = values;
@@ -214,8 +285,22 @@ function PrototypeRegistrationPage({ role }) {
               university: normalizedOccupation.workplaceDisplay,
             }
           : {}),
+        ...(resolvedLearnerMeta
+          ? {
+              learnerProfile: {
+                ...learnerProfile,
+                relationshipDisplay: resolvedLearnerMeta.relationshipDisplay,
+                studentFullName: resolvedLearnerMeta.studentFullName,
+                gradeDisplay: resolvedLearnerMeta.gradeDisplay,
+                schoolDisplay: resolvedLearnerMeta.schoolDisplay,
+                schoolId: resolvedLearnerMeta.schoolId,
+              },
+              ...(resolvedLearnerMeta.schoolId ? { schoolId: resolvedLearnerMeta.schoolId } : {}),
+            }
+          : {}),
       },
       normalizedOccupation,
+      resolvedLearnerMeta,
     });
     setConsentModalOpen(true);
   };
@@ -241,10 +326,14 @@ function PrototypeRegistrationPage({ role }) {
     navigate(authSuccessTarget(location.search, pendingPayload.registeredRole), { replace: true });
   };
 
-  const field = (key, label, options = {}) => (
+  const field = (key, label, options = {}) => {
+    const isDuplicate = (key === 'email' || key === 'phone') && duplicateFields[key];
+    const limitedSecs = key === 'email' || key === 'phone' ? rateLimitSeconds[key] : 0;
+    const isLimited = limitedSecs > 0;
+    return (
     <div
       className={`auth-field ${options.className || ''}`}
-      data-244-state={feedback.state(key)}
+      data-244-state={isDuplicate ? 'bad' : feedback.state(key)}
       key={key}
       style={options.className?.includes('auth-field--full') ? { gridColumn: '1 / -1' } : undefined}
     >
@@ -273,6 +362,7 @@ function PrototypeRegistrationPage({ role }) {
           autoComplete={options.autoComplete}
           value={values[key]}
           placeholder={options.placeholder || ''}
+          onBlur={key === 'email' || key === 'phone' ? () => checkFieldDuplicate(key, values[key]) : undefined}
           onChange={(e) =>
             key === 'email' || key === 'phone'
               ? markChanged(key, e.target.value)
@@ -282,11 +372,23 @@ function PrototypeRegistrationPage({ role }) {
       )}
       <RegistrationFieldTick /></div>
       <RegistrationFieldMessage message={feedback.issues[key]} id={feedback.errorId(key)} />
+      {isDuplicate && (
+        <span className="afp-inline-dup" role="alert" data-testid={`register-duplicate-${key}`}>
+          <span>Định danh đã tồn tại.</span>
+          <Link to={authPath('/login', redirect)}>Đăng nhập</Link>
+        </span>
+      )}
+      {!isDuplicate && isLimited && (
+        <span className="afp-inline-rate" data-testid={`register-ratelimit-${key}`}>
+          Bạn đã kiểm tra quá nhanh. Vui lòng thử lại sau {limitedSecs} giây.
+        </span>
+      )}
       {key === 'email' && <VerificationState active={verified.email} changed={needsVerification.email} />}
       {key === 'phone' && <VerificationState active={verified.phone} changed={needsVerification.phone} />}
       {options.hint && <small>{options.hint}</small>}
     </div>
-  );
+    );
+  };
 
   const passwordField = (key, label, visible, setVisible) => (
     <div className="auth-field auth-field--full" data-244-state={feedback.state(key)} key={key} style={{ gridColumn: '1 / -1' }}>
@@ -331,7 +433,7 @@ function PrototypeRegistrationPage({ role }) {
     </div>
   );
 
-  const isTutor = values.accountType === 'tutor';
+  const isTutor = isTutorFlow;
 
   return (
     <AuthFrame kind={isTutor ? 'tutor' : 'learner'}>
@@ -383,14 +485,40 @@ function PrototypeRegistrationPage({ role }) {
           <div className="auth-form__grid">
             {field('fullName', 'Họ và tên đầy đủ', { autoComplete: 'name', placeholder: 'Họ và tên trên CCCD' })}
             {field('birthDate', 'Ngày sinh (bắt buộc ≥ 18 tuổi)', { type: 'date' })}
-            {field('accountType', 'Bạn là', {
-              select: [
-                ['', 'Chọn vai trò'],
-                ['learner', 'Người học (≥ 18 tuổi)'],
-                ['parent', 'Phụ huynh / Người đại diện hợp pháp'],
-                ['tutor', 'Gia sư'],
-              ],
-            })}
+            {isTutorFlow ? (
+              <div className="auth-field" data-testid="register-role-locked">
+                <label htmlFor="auth-accountType-locked">
+                  <span>Vai trò đăng ký</span>
+                </label>
+                <div className="register244-box">
+                  <input
+                    id="auth-accountType-locked"
+                    type="text"
+                    value="Gia sư"
+                    readOnly
+                    aria-readonly="true"
+                  />
+                </div>
+                <small>
+                  Vai trò cố định theo luồng Gia sư. Muốn đổi vai trò khác?{' '}
+                  <Link to="/" state={{ skipPortalIntro: true }}>Quay lại trang chủ</Link>
+                </small>
+              </div>
+            ) : (
+              field('accountType', 'Bạn là', {
+                select: [
+                  ['', 'Chọn vai trò'],
+                  ['learner', 'Người học (≥ 18 tuổi)'],
+                  ['parent', 'Phụ huynh / Người đại diện hợp pháp'],
+                ],
+                hint: (
+                  <>
+                    Muốn đăng ký làm Gia sư?{' '}
+                    <Link to="/" state={{ skipPortalIntro: true }}>Quay lại trang chủ</Link>
+                  </>
+                ),
+              })
+            )}
             {field('username', 'Username', {
               autoComplete: 'username',
               placeholder: '4–30 ký tự',
@@ -417,6 +545,20 @@ function PrototypeRegistrationPage({ role }) {
                 }}
                 legalFullName={values.fullName.trim() || '[Họ tên bạn nhập ở trên]'}
                 showValidation={showOccValidation}
+              />
+            </div>
+          )}
+
+          {!isTutor && (values.accountType === 'learner' || values.accountType === 'parent') && (
+            <div style={{ marginTop: 14 }}>
+              <LearnerProfileFieldset
+                variant={values.accountType === 'parent' ? 'guardian' : 'self'}
+                value={learnerProfile}
+                onChange={(next) => {
+                  setLearnerProfile(next);
+                  if (error) setError('');
+                }}
+                showValidation={showLearnerValidation}
               />
             </div>
           )}
@@ -451,6 +593,10 @@ function PrototypeRegistrationPage({ role }) {
         occupationDisplay={pendingPayload?.normalizedOccupation?.occupationLabel || ''}
         workplaceDisplay={pendingPayload?.normalizedOccupation?.workplaceDisplay || ''}
         specialtyDisplay={pendingPayload?.normalizedOccupation?.specialty || ''}
+        relationshipDisplay={pendingPayload?.resolvedLearnerMeta?.relationshipDisplay || ''}
+        studentFullName={pendingPayload?.resolvedLearnerMeta?.studentFullName || ''}
+        gradeDisplay={pendingPayload?.resolvedLearnerMeta?.gradeDisplay || ''}
+        schoolDisplay={pendingPayload?.resolvedLearnerMeta?.schoolDisplay || ''}
         onDecline={() => setConsentModalOpen(false)}
         onComplete={handleConsentComplete}
       />

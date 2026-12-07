@@ -80,13 +80,14 @@ async function hostedInfrastructure(operator, authPassword) {
   `);
 }
 
-async function applyRepositoryMigrations(operator) {
+async function applyRepositoryMigrations(operator, beforeMigration) {
   await operator.query('GRANT SELECT ON auth.users, auth.sessions, auth.identities TO postgres');
   const path = new URL('supabase/migrations/', repository);
   const files = (await readdir(path)).filter(name => /^\d{14}_.+\.sql$/u.test(name)).sort();
   const pending = files.filter(name => !excluded.includes(name));
   for (const name of pending) {
     try {
+      await beforeMigration?.(name, operator);
       await operator.query(await readSql(new URL(name, path)));
     } catch (error) {
       throw new Error(`Repository migration ${name} failed [${error.code ?? 'unknown'}]: ${error.message}`);
@@ -115,6 +116,7 @@ export async function startPortableAuthProfile({
   frontendOrigin = 'http://127.0.0.1:5173',
   authGatewayOrigin,
   smtpPort,
+  beforeMigration,
 } = {}) {
   const binary = await portableBinary(binaryPath);
   const frontend = loopbackOrigin(frontendOrigin, ['http:', 'https:']);
@@ -207,7 +209,7 @@ export async function startPortableAuthProfile({
     } catch (error) {
       throw new Error(`GoTrue Auth migration failed: ${redactError(error.stderr || error.message, secrets)}`);
     }
-    const migrationCount = await applyRepositoryMigrations(operator);
+    const migrationCount = await applyRepositoryMigrations(operator, beforeMigration);
     await operator.query(`ALTER ROLE tnm_backend WITH PASSWORD '${runtimePassword}'`);
     const runtimeDatabaseUrl = dbUrl(runtimeUser, runtimePassword);
     const runtime = new Client({ connectionString: runtimeDatabaseUrl, connectionTimeoutMillis: 1500 });

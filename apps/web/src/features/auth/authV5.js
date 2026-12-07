@@ -7,6 +7,15 @@ export function identityPayload(input) {
   throw new TypeError('Invalid login identifier');
 }
 
+export function loginIdentityPayload(input) {
+  const value = String(input || '').trim();
+  try { return identityPayload(value); }
+  catch (error) {
+    if (/^[^\s@]{1,50}$/u.test(value)) return { username: value };
+    throw error;
+  }
+}
+
 export const roleLabel = role => ({
   learner: 'Người học',
   tutor: 'Gia sư',

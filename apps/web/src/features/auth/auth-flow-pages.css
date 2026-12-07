@@ -1,0 +1,235 @@
+/* Scoped styles for RegisterEntryPage, AuthRoleSelectPage, and CreateSecondRolePage.
+   Reuses existing TutorNearMe theme tokens (--nl-*, --auth-*, --font-ui) cleanly in light and dark modes. */
+
+.afp-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.afp-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--nl-bg2, #faf8f6);
+  border: 1px solid var(--nl-rule, rgba(24, 33, 59, 0.1));
+}
+
+.afp-panel--warn {
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.28);
+}
+
+.afp-panel--ok {
+  background: rgba(5, 150, 105, 0.08);
+  border-color: rgba(5, 150, 105, 0.28);
+}
+
+.afp-panel__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.afp-panel__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  color: var(--auth-coral, #d83d2e);
+}
+
+.afp-panel--warn .afp-panel__icon {
+  color: #b45309;
+}
+
+.afp-panel--ok .afp-panel__icon {
+  color: #059669;
+}
+
+.afp-panel__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--nl-text, #18213b);
+}
+
+.afp-panel__desc {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--nl-muted, #5e6d8a);
+}
+
+.afp-panel__desc a {
+  color: var(--auth-coral, #d83d2e);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.afp-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.afp-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--nl-surface, #ffffff);
+  border: 1px solid var(--nl-rule, rgba(24, 33, 59, 0.08));
+}
+
+.afp-list__ic {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--auth-coral-soft, #fff0ed);
+  color: var(--auth-coral-deep, #bd2e20);
+}
+
+.afp-list__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.afp-list__body strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--nl-text, #18213b);
+}
+
+.afp-list__body span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--nl-muted, #5e6d8a);
+}
+
+.afp-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.afp-nav-row .auth-button {
+  flex: 1 1 160px;
+}
+
+.afp-summary-grid {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.afp-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--nl-rule, rgba(24, 33, 59, 0.08));
+  font-size: 0.86rem;
+}
+
+.afp-summary-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.afp-summary-row dt {
+  color: var(--nl-muted, #5e6d8a);
+  font-weight: 600;
+}
+
+.afp-summary-row dd {
+  margin: 0;
+  color: var(--nl-text, #18213b);
+  font-weight: 700;
+  text-align: right;
+}
+
+:root[data-theme="dark"] .afp-panel--warn {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+:root[data-theme="dark"] .afp-panel--warn .afp-panel__icon {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .afp-panel--ok {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+:root[data-theme="dark"] .afp-panel--ok .afp-panel__icon {
+  color: #34d399;
+}
+
+:root[data-theme="dark"] .afp-list__ic {
+  background: rgba(242, 100, 87, 0.16);
+  color: #ff9c92;
+}
+
+.afp-inline-dup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #be123c;
+}
+
+.afp-inline-dup a {
+  color: #be123c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.afp-inline-rate {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #b45309;
+}
+
+:root[data-theme="dark"] .afp-inline-dup,
+:root[data-theme="dark"] .afp-inline-dup a {
+  color: #fda4af;
+}
+
+:root[data-theme="dark"] .afp-inline-rate {
+  color: #fbbf24;
+}
+
+@media (max-width: 540px) {
+  .afp-summary-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .afp-summary-row dd {
+    text-align: left;
+  }
+}
