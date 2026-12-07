@@ -95,7 +95,9 @@ export class IdentitySessionGateway {
     if (input.type === 'email_change' && object(payload) && !payload.access_token) {
       throw new ConflictException({ code: 'AUTH_PRIMARY_CONFIRMATION_PENDING', message: 'Further identity confirmation is required' });
     }
-    return this.captureSession(payload, undefined, input.type === 'recovery');
+    // Supabase can mark a successful recovery exchange as otp. The typed token
+    // exchange or flow-bound PKCE proves recovery before validating the session.
+    return this.captureSession(payload);
   }
   async verifyPhone(input: { phone: string; otp: string; type: 'sms' | 'phone_change' }): Promise<TemporaryIdentitySession> {
     if (!input || !['sms', 'phone_change'].includes(input.type) || typeof input.otp !== 'string' || !/^[0-9]{6,10}$/.test(input.otp)) throw inputInvalid();
@@ -175,7 +177,7 @@ export class IdentitySessionGateway {
     if (!local || !upstream) throw unavailable('AUTH_IDENTITY_CLEANUP_UNCONFIRMED');
   }
 
-  private async captureSession(payload: unknown, expectedAuthUserId?: string, recovery = false): Promise<TemporaryIdentitySession> {
+  private async captureSession(payload: unknown, expectedAuthUserId?: string): Promise<TemporaryIdentitySession> {
     if (!object(payload) || typeof payload.access_token !== 'string' || !payload.access_token || payload.access_token.length > 8192 ||
       typeof payload.refresh_token !== 'string' || !payload.refresh_token || payload.refresh_token.length > 8192) {
       throw new BadGatewayException({ code: 'AUTH_IDENTITY_RESPONSE_INVALID', message: 'Invalid identity provider response' });
@@ -183,7 +185,7 @@ export class IdentitySessionGateway {
     let identity: VerifiedSupabaseToken | undefined;
     let session: TemporaryIdentitySession | undefined;
     try {
-      identity = await this.verifier.verifyAccessToken(payload.access_token, recovery);
+      identity = await this.verifier.verifyAccessToken(payload.access_token, false);
       session = { accessToken: payload.access_token, refreshToken: payload.refresh_token, identity,
         user: { id: identity.authUserId, email: null, phone: null, emailConfirmed: false, phoneConfirmed: false } };
       await this.validity.assertRegisteredSession(identity);
