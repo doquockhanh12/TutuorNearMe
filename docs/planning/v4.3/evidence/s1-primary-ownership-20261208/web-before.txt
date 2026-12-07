@@ -1,0 +1,10 @@
+✔ T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value (4868.9156ms)
+✔ AV-22/26/40 retains the primary settings form when either contact belongs to a different UID (2402.4451ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7758.1501

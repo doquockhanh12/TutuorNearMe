@@ -84,3 +84,45 @@ test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phon
     } finally { await context.close(); }
   } finally { await browser.close(); }
 });
+
+test('AV-22/26/40 retains the primary settings form when either contact belongs to a different UID', async () => {
+  const browser = await browserFixture();
+  try {
+    const { page, context, requests } = await scenario(browser, { role: 'learner' });
+    const signedInEmail = 'current-primary@example.test';
+    const occupied = [
+      { kind: 'email', value: 'occupied-primary@example.test', code: 'AUTH_PRIMARY_EMAIL_EXISTS', message: /Email này đã tồn tại/ },
+      { kind: 'phone', value: '+12025550144', code: 'AUTH_PRIMARY_PHONE_EXISTS', message: /Số điện thoại này đã tồn tại/ },
+    ];
+    await context.route('**/api/auth/methods', route => route.fulfill({
+      json: { primary: { email: signedInEmail, emailVerified: true }, methods: [], secondary: [] },
+    }));
+    const starts = [];
+    await context.route('**/api/auth/primary/start', async route => {
+      const { kind, value } = route.request().postDataJSON();
+      starts.push({ kind, value });
+      const { code } = occupied.find(contact => contact.kind === kind);
+      await route.fulfill({ status: 409, json: { code, message: 'Private provider test detail' } });
+    });
+    try {
+      await page.goto('/account/security');
+      const form = page.locator('.auth-security-panel').filter({
+        has: page.getByRole('heading', { name: 'Thay đổi thông tin đăng nhập chính' }),
+      });
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      for (const { kind, value, message } of occupied) {
+        await page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác').fill('Synthetic alternate contact password');
+        await form.getByLabel('Loại').selectOption(kind);
+        await form.getByLabel('Thông tin chính mới').fill(value);
+        await form.getByRole('button', { name: 'Bắt đầu xác minh thay đổi' }).click();
+        await expect(page.getByRole('alert')).toContainText(message);
+        await expect(form.getByLabel('Thông tin chính mới')).toHaveValue(value);
+        await expect(page.getByText(signedInEmail, { exact: true })).toBeVisible();
+        await expect(page.getByText('Private provider test detail')).toHaveCount(0);
+      }
+      assert.deepEqual(starts, occupied.map(({ kind, value }) => ({ kind, value })));
+      assert.equal(requests.some(({ path }) => path === '/api/auth/primary/verify'), false);
+      assertNoChat(requests);
+    } finally { await context.close(); }
+  } finally { await browser.close(); }
+});

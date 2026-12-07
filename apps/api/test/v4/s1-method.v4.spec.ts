@@ -743,6 +743,100 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect((await http().get(methodsPath).set(learner).expect(200)).body).toEqual(empty);
   }, 35_000);
 
+  it('AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary', async () => {
+    const owner = await uidFixture(), foreign = await uidFixture();
+    await db.query('UPDATE tnm_private.auth_uid_passwords SET password_record=$1 WHERE auth_user_id=$2',
+      [await hashAccountPassword('Distinct password for the synthetic secondary contact'), foreign.uid]);
+    const learner = await cookieSession(await actor('learner', owner));
+    const tutor = await cookieSession(await actor('tutor', foreign));
+    const http = request(app.getHttpServer());
+    const add = (headers: Record<string, string>, kind: string, value: string) =>
+      http.post(contactsPath).set({ ...headers, ...forwardTestClient() })
+        .send({ kind, value, operationId: randomUUID() }).expect(200);
+    const shared = `shared-contact-${owner.uid}@example.invalid`;
+    await add(learner, 'email', shared);
+    await add(tutor, 'email', shared);
+    const phone = '+' + foreign.phone;
+    await add(learner, 'email', foreign.email);
+    await add(learner, 'phone', phone);
+    const contactRows = await db.query(`SELECT account_id,kind,value FROM tnm_private.account_secondary_contacts
+      WHERE account_id IN ($1,$2)`, [learner['X-Account-Id'], tutor['X-Account-Id']]);
+    expect(contactRows.rows).toEqual(expect.arrayContaining([
+      { account_id: learner['X-Account-Id'], kind: 'email', value: shared },
+      { account_id: tutor['X-Account-Id'], kind: 'email', value: shared },
+      { account_id: learner['X-Account-Id'], kind: 'email', value: foreign.email },
+      { account_id: learner['X-Account-Id'], kind: 'phone', value: phone },
+    ]));
+    const verifiedBefore = identity.requestPrimaryChange.mock.calls.length;
+    identity.bridgeEmail.mockResolvedValue({ accessToken: 'synthetic-contact-bridge',
+      user: { id: owner.uid, email: owner.email, emailConfirmed: true } });
+    try {
+      const promotions = [];
+      for (const [kind, value] of [['email', foreign.email], ['phone', phone]] as const) {
+        const login = await publicPost('/api/auth/login', { [kind]: value, password });
+        expect(login.status).toBe(401);
+        expect(login.headers['set-cookie'] ?? []).toEqual([]);
+        const promotion = await http.post('/api/auth/primary/start').set({ ...learner, ...forwardTestClient() })
+          .send({ kind, value, currentPassword: password, operationId: randomUUID() });
+        promotions.push({ kind, status: promotion.status, code: promotion.body.code });
+      }
+      expect(promotions).toEqual([
+        { kind: 'email', status: 409, code: 'AUTH_PRIMARY_EMAIL_EXISTS' },
+        { kind: 'phone', status: 409, code: 'AUTH_PRIMARY_PHONE_EXISTS' },
+      ]);
+      expect(identity.requestPrimaryChange.mock.calls).toHaveLength(verifiedBefore);
+    } finally {
+      identity.bridgeEmail.mockReset();
+    }
+    const primaries = await db.query('SELECT id,email,phone FROM auth.users WHERE id IN ($1,$2)', [owner.uid, foreign.uid]);
+    expect(primaries.rows).toEqual(expect.arrayContaining([
+      { id: owner.uid, email: owner.email, phone: owner.phone },
+      { id: foreign.uid, email: foreign.email, phone: foreign.phone },
+    ]));
+    await http.get('/api/auth/me').set(learner).expect(200);
+    await http.get('/api/auth/me').set(tutor).expect(200);
+  }, 45_000);
+
+  it('AV-41 changes the UID primary email while preserving an unconsenting sibling role through its alternate grant', async () => {
+    const owner = await uidFixture(), google = randomUUID();
+    await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'google')", [google, owner.uid]);
+    const learner = await actor('learner', owner), tutor = await actor('tutor', owner, 'google', google);
+    await db.query("INSERT INTO tnm_private.account_login_grants(account_id,method) VALUES ($1,'email_password')", [tutor.user.id]);
+    const learnerHeaders = await cookieSession(learner);
+    const http = request(app.getHttpServer());
+    const target = `replacement-${owner.uid}@example.invalid`;
+    const bridge = { accessToken: 'synthetic-primary-bridge', user: { id: owner.uid, email: owner.email } };
+    identity.bridgeEmail.mockResolvedValueOnce(bridge);
+    const start = await http.post('/api/auth/primary/start').set({ ...learnerHeaders, ...forwardTestClient() })
+      .send({ kind: 'email', value: target, currentPassword: password, operationId: randomUUID() }).expect(200);
+    expect(start.body).toMatchObject({ nextStep: 'email_verification' });
+    expect((await db.query('SELECT account_id FROM tnm_private.auth_primary_consents WHERE flow_id=$1', [start.body.flowId])).rows)
+      .toEqual([{ account_id: learner.user.id }]);
+    identity.verifyEmail.mockImplementationOnce(async () => {
+      await db.query('UPDATE auth.users SET email=$1,email_confirmed_at=now() WHERE id=$2', [target, owner.uid]);
+      return { ...bridge, user: { ...bridge.user, email: target, emailConfirmed: true } };
+    });
+    const verified = await publicPost('/api/auth/primary/verify',
+      { flowId: start.body.flowId, operationId: randomUUID(), tokenHash: randomUUID() }, browser(start));
+    expect(verified.status).toBe(200);
+    expect(verified.body).toEqual({ state: 'primary_updated' });
+    const grants = await db.query('SELECT account_id,method,enabled FROM tnm_private.account_login_grants WHERE account_id IN ($1,$2)',
+      [learner.user.id, tutor.user.id]);
+    expect(grants.rows).toEqual(expect.arrayContaining([
+      { account_id: learner.user.id, method: 'email_password', enabled: true },
+      { account_id: tutor.user.id, method: 'email_password', enabled: false },
+      { account_id: tutor.user.id, method: 'google', enabled: true },
+    ]));
+    const chooser = await publicPost('/api/auth/login', { email: target, password });
+    expect(chooser.body.accounts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: tutor.user.id, selectable: false }),
+      expect.objectContaining({ id: learner.user.id, selectable: true }),
+    ]));
+    const candidates = await withBackend(client => client.query(
+      "SELECT account_id FROM tnm_private.auth_v5_oauth_candidates($1,$2,'google')", [owner.uid, google]));
+    expect(candidates.rows).toEqual([{ account_id: tutor.user.id }]);
+  }, 45_000);
+
   it('T-API-003-RACE-STATE retains the only enabled login method for each active role', async () => {
     const owner = await uidFixture(), session = await actor('learner', owner);
     const headers = await cookieSession(session);
@@ -803,6 +897,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const renewedSession = await replySession(renewed);
     expect(await read(renewedSession)).toEqual(['email_password', 'google', 'phone_password']);
     expect(await read(await cookieSession(tutor))).toEqual(['email_password', 'phone_password']);
+    expect(await selection({ phone: '+' + owner.phone, password })).toEqual(new Map([['tutor', true], ['learner', true]]));
 
     const revoke = (headers: Record<string, string>, body: object, method = 'email_password') =>
       http.delete(methodsPath + '/' + method).set({ ...headers, ...forwardTestClient() }).send(body);

@@ -1,0 +1,17 @@
+ × test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary 1894ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-41 changes the UID primary email while preserving an unconsenting sibling role through its alternate grant 731ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003/203 lets each role manage its own grants without changing the UID credential 2953ms
+ FAIL  test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary
+-     "code": "AUTH_PRIMARY_EMAIL_EXISTS",
++     "code": undefined,
+      "kind": "email",
+-     "status": 409,
++     "status": 200,
+-     "code": "AUTH_PRIMARY_PHONE_EXISTS",
++     "code": undefined,
+      "kind": "phone",
+-     "status": 409,
++     "status": 200,
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 25 skipped (28)
+   Duration  21.59s (transform 574ms, setup 0ms, import 2.26s, tests 19.14s, environment 0ms)
