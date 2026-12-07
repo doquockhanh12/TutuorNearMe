@@ -1,0 +1,6 @@
+Run s1-v43-recovery-s0-reset
+AssertionError [ERR_ASSERTION]: One reset, seed and verification exceeded the 10-second S0 reset budget
+    at file:///D:/TutuorNearMe/docs/planning/v4/acceptance/s0-infra/reset-seed.mjs:92:7
+Run s1-v43-recovery-s0-reset-r2
+AssertionError [ERR_ASSERTION]: One reset, seed and verification exceeded the 10-second S0 reset budget
+    at file:///D:/TutuorNearMe/docs/planning/v4/acceptance/s0-infra/reset-seed.mjs:92:7
