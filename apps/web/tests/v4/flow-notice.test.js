@@ -185,6 +185,7 @@ test('T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notifi
     const requestId = `s1-${role}-stream-500`;
     const row = { ...learnerNotice, title: `Thông báo kiểm thử ${role}` };
     const { page, context } = await notificationFixture({ [role]: [row] }, { role });
+    if (role === 'admin') await page.route('**/api/admin/dashboard', route => route.fulfill({ json: { counts: {}, months: [] } }));
     await page.route('**/api/auth/realtime', route => route.fulfill({
       status: 500, headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId },
     }));
