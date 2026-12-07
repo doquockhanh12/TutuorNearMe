@@ -1,0 +1,11 @@
+✔ T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject an expired proof cleanly (32758.272ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection (16254.2564ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection (7326.8874ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61151.6432

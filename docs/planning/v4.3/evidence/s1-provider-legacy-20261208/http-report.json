@@ -1,0 +1,16 @@
+{
+  "runId": "s1-v43-provider-grants-before-r2-20261208",
+  "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+  "status": "PASS",
+  "tests": {
+    "AV-12": "PASS",
+    "AV-13": "PASS",
+    "AV-14": "PASS",
+    "AV-27": "PASS",
+    "AV-28": "PASS",
+    "AV-29": "PASS",
+    "AV-30": "PASS",
+    "AV-31": "PASS",
+    "AV-36": "PASS"
+  }
+}

@@ -4084,8 +4084,15 @@
           "tests": [
             "AV-12"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-13",
@@ -4095,8 +4102,15 @@
           "tests": [
             "AV-13"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-14",
@@ -4106,8 +4120,15 @@
           "tests": [
             "AV-14"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-15",
@@ -4280,8 +4301,15 @@
           "tests": [
             "AV-27"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-28",
@@ -4291,8 +4319,15 @@
           "tests": [
             "AV-28"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-29",
@@ -4302,8 +4337,15 @@
           "tests": [
             "AV-29"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-30",
@@ -4313,8 +4355,15 @@
           "tests": [
             "AV-30"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-31",
@@ -4324,8 +4373,15 @@
           "tests": [
             "AV-31"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-32",
@@ -4409,8 +4465,15 @@
           "tests": [
             "AV-36"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "35d2e64-web-3d47ce8ccd81da22-api-56e694f41970f0d0",
+            "criteria": "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-provider-legacy-20261208/http-report.json"
+            ]
+          }
         },
         {
           "id": "AV-37",

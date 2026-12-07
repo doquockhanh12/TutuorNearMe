@@ -1,0 +1,15 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211/212 allows Facebook only for explicitly linked roles and keeps unlinking scoped 14520ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 9157ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 3124ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > starts only a fixed Facebook PKCE flow without exposing app secrets 64ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > checks the token app, expiry, /me subject and immutable Supabase identity 9ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects wrong-app and cleans the identity-only session 6ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects expired and cleans the identity-only session 3ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects invalid and cleans the identity-only session 3ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects page-token and cleans the identity-only session 2ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects wrong-subject and cleans the identity-only session 2ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects wrong-provider and cleans the identity-only session 2ms
+ ✓ src/auth/facebook-provider.gateway.spec.ts > Facebook proof gateway (provider doubles, no live consent) > rejects expired-data-access and cleans the identity-only session 2ms
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 31 passed (33)
+   Duration  338.37s (transform 4.41s, setup 0ms, import 25.06s, tests 310.91s, environment 2ms)
