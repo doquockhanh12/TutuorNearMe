@@ -44,7 +44,7 @@ async function availablePort() {
   });
 }
 
-export async function startTestCluster() {
+export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) {
   await mkdir(scratch, { recursive: true });
   const scratchRoot = await realpath(scratch);
   const run = await mkdtemp(join(scratchRoot, 'tnm-s0-'));
@@ -65,7 +65,7 @@ export async function startTestCluster() {
   });
   const failure = new Promise((_, reject) => server.once('error', reject));
   const connect = async (database = 'postgres') => {
-    const client = new Client({ host, port, user, password, database, connectionTimeoutMillis: 1500 });
+    const client = new Client({ host, port, user, password, database, connectionTimeoutMillis });
     await client.connect();
     return client;
   };

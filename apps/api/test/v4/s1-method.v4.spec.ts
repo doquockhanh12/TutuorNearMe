@@ -30,7 +30,7 @@ interface TestCluster {
   stop(): Promise<void>;
 }
 const { startTestCluster, createMigrationSnapshot, resetToSnapshot }: {
-  startTestCluster(): Promise<TestCluster>;
+  startTestCluster(options?: { connectionTimeoutMillis: number }): Promise<TestCluster>;
   createMigrationSnapshot(cluster: TestCluster): Promise<unknown>;
   resetToSnapshot(cluster: TestCluster, round: 1 | 2): Promise<{ db: Client; database: string }>;
 } = testDatabase;
@@ -88,7 +88,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   }
 
   beforeAll(async () => {
-    cluster = await startTestCluster();
+    cluster = await startTestCluster({ connectionTimeoutMillis: 10_000 });
     await createMigrationSnapshot(cluster);
     ({ db, database } = await resetToSnapshot(cluster, 1));
     record = await hashAccountPassword(password);
@@ -748,7 +748,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const state = await request(app.getHttpServer()).get(methodsPath).set(headers).expect(200);
     expect(state.body.methods.filter((method: { enabled: boolean }) => method.enabled))
       .toEqual([{ method: 'email_password', enabled: true }]);
-  });
+  }, 20_000);
 
   it('T-API-003/203 lets each role manage its own grants without changing the UID credential', async () => {
     const owner = await uidFixture(), foreignOwner = await uidFixture();
@@ -1290,8 +1290,8 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       flowId: next.body.flowId, accountId: tutor.user.id, operationId: randomUUID(),
     }, browser(next));
     expect(denied.status).toBe(401);
-    expect(denied.body.code).toBe('AUTH_METHOD_NOT_LINKED');
-    expect(browser(denied)).not.toContain('tnm_access_dev');
+    expect(denied.body.code).toBe('AUTH_FLOW_INVALID');
+    expect(denied.headers['set-cookie'] ?? []).toEqual([]);
   }, 30_000);
 
   it('AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels', async () => {

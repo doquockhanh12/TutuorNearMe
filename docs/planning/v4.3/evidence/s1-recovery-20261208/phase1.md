@@ -6,3 +6,5 @@ Run `s1-v43-recovery-before-20261208` trên source `b9fcc26`, PostgreSQL 17 loop
 - `AV-44/45/46` xanh. SĐT chính xác minh được qua OTP tổng hợp, mật khẩu dùng được trên quyền có sẵn, SID cũ mất hiệu lực. Flow hết hạn và email phụ nhận 401; không gọi xác minh tương ứng.
 
 Ca Google kiểm tra mật khẩu mới lưu ở cấp UID, các quyền vẫn chỉ có Google, đăng nhập bằng email sau đó chỉ hiển thị vai trò đang khóa cho phương thức này và yêu cầu chọn vai trò không cấp app session. [Kết quả bản nền](http-before.txt)
+
+Sau lần chạy đầu có sửa migration, ca Google qua được bước reset và xác nhận chức năng chọn vai trò trả mã `AUTH_FLOW_INVALID` khi phương thức chưa cho phép chọn vai trò. Mã này khớp hợp đồng 401 của API chọn vai trò. Khóa đề sửa mã kỳ vọng và kiểm tra trực tiếp không có `Set-Cookie`. Lượt chạy cùng lúc với Chromium cũng có 503 không ổn định khi lặp flow, nên fixture S1 cấp tối đa 10 giây để kết nối PostgreSQL loopback và 20 giây cho ca gỡ quyền đồng thời. Mặc định kết nối của những bộ test khác giữ 1,5 giây.
