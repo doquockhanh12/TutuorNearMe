@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-07T22:47:05.304Z",
-  "baseHeadSha": "141c7f9fa02e585429c5b998ffca9e6ffa4a500d",
+  "lockedAt": "2026-12-07T22:58:59.270Z",
+  "baseHeadSha": "74f8038154e9050b30c64c3eab2ab15c0636311e",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -17,7 +17,7 @@
     "apps/api/test/v4/s0-defer.v4.spec.ts": "c9eabc7d69be158d91c51b4202ea20c79ca9cf723ad910c808a0de28edff1dfc",
     "apps/api/test/v4/s0-ops.v4.spec.ts": "6fb7641ce84574daa4cf2645b4a21ef92ef83ba259728c2c206fa3e14dd13f8b",
     "apps/api/test/v4/s1-identity.v4.spec.ts": "11257f0df9987dea0ad2df2cbdc4a22c11422c296859a6672daac4b9809d81ca",
-    "apps/api/test/v4/s1-method.v4.spec.ts": "d140a9d73277ec11736152e0ea99918fda238b20a94060dcb7c9d163c6f53b48",
+    "apps/api/test/v4/s1-method.v4.spec.ts": "3ef3b9a4da7b8ec7eae403cc147773727cfc17e9c0e4c24212239bb44b2680dd",
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "a471cafbe69ba3fef014c42ae8bf93cbbc901c56d2ec95ceace28d86dbd07593",
     "apps/web/tests/e2e/live-v4-e01.spec.js": "2a4433ff6caa4882412ea3ba9d31f1003ec30aec58980e94b8b97b21540f8f0a",
@@ -36,6 +36,7 @@
     "apps/web/tests/v4/s1-live/playwright.config.mjs": "eddb946a9a41051820ef7de948122dd749f36c204466cd95e644cfa1d79267b6",
     "apps/web/tests/v4/s1-method.api.test.js": "2e175ee004ce91cddfa921f2376dc069680eae2a7d6a38a9dfdd528adaaa6de6",
     "apps/web/tests/v4/s1-policy.api.test.js": "7ea11e00444c7da1fbbfe344c7fecbb51a9f1ed1c9350c121207a4a1647ac942",
+    "apps/web/tests/v4/s1-primary.api.test.js": "07e1e9cd14b7f6f5982d3854f64888644ee48d703e336729e6980419b1c47c94",
     "apps/web/tests/v4/s1-session.api.test.js": "4d29c81efb672a716bbaf583784c9dfb4452ec3a29e892cf4b17bd65b7044ee1",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "8e0fa263ecce0435445c629349f83d40e04132c4a650458f5475241127b73ec1",

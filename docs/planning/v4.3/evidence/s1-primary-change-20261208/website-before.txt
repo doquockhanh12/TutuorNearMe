@@ -1,0 +1,12 @@
+✖ T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value (23572.9994ms)
+ℹ pass 0
+ℹ fail 1
+✖ T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value (23572.9994ms)
+  Error: Localized consent and updated primary contact without reload
+  Localized consent and updated primary contact without reload
+  -   "confirmedPrimary": 1,
+  -   "internalStateLabels": 0,
+  -   "oldPrimary": 0,
+  +   "confirmedPrimary": 0,
+  +   "internalStateLabels": 1,
+  +   "oldPrimary": 1,

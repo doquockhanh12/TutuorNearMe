@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { assertNoChat, browserFixture, scenario } from './s0-browser-fixture.js';
+
+const operationId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+test('T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value', async () => {
+  const browser = await browserFixture();
+  try {
+    const { context, page, requests } = await scenario(browser, { role: 'learner' });
+    const flowId = 'a45a4632-d90f-4300-817d-beace21b3fc2';
+    const currentPassword = 'Only a synthetic test password';
+    const before = '+12025550121', after = '+12025550122';
+    const primary = { phone: before, phoneVerified: true };
+    const model = { primary, methods: [], secondary: [] };
+    const waiting = { flowId, kind: 'primary', state: 'waiting_role_consents', nextStep: 'role_consents',
+      requiredAccounts: [{ id: '10000000-0000-4000-8000-000000000002', role: 'tutor' }] };
+    const verification = { flowId, kind: 'primary', state: 'verification_required', nextStep: 'phone_verification', verificationTarget: 'new_primary' };
+    let flow = waiting;
+    const sent = [];
+    let methodsReads = 0;
+    await context.route('**/api/auth/methods', route => {
+      methodsReads++;
+      return route.fulfill({ json: model });
+    });
+    await context.route('**/api/auth/flows/' + flowId, route => route.fulfill({ json: flow }));
+    await context.route('**/api/auth/primary/*', route => {
+      const request = route.request();
+      const step = new URL(request.url()).pathname.split('/').at(-1);
+      assert.equal(request.method(), 'POST');
+      assert.equal(request.headers()['x-csrf-token'], 'fixture');
+      const { operationId: operation, ...payload } = request.postDataJSON();
+      assert.match(operation, operationId);
+      sent.push(step);
+      if (step === 'start') {
+        assert.deepEqual(payload, { kind: 'phone', value: after, currentPassword });
+        return route.fulfill({ json: flow });
+      }
+      if (step === 'consent') {
+        assert.deepEqual(payload, { flowId, currentPassword });
+        flow = verification;
+        return route.fulfill({ json: flow });
+      }
+      assert.equal(step, 'verify');
+      assert.deepEqual(payload, { flowId, otp: '654321' });
+      flow = { flowId, kind: 'primary', state: 'primary_updated' };
+      primary.phone = after;
+      return route.fulfill({ json: { state: 'primary_updated' } });
+    });
+    try {
+      await page.goto('/account/security');
+      const form = page.locator('.auth-security-panel').filter({
+        has: page.getByRole('heading', { name: 'Thay đổi thông tin đăng nhập chính' }),
+      });
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await expect(page.getByText(before, { exact: true })).toBeVisible();
+      await page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác').fill(currentPassword);
+      await form.getByLabel('Loại').selectOption('phone');
+      await form.getByLabel('Thông tin chính mới').fill(after);
+      await form.getByRole('button', { name: 'Bắt đầu xác minh thay đổi' }).click();
+      await expect(page.getByText('Cần xác nhận tại Gia sư.')).toBeVisible();
+      const pendingState = await page.getByText('waiting_role_consents', { exact: true }).count();
+      await page.getByRole('link', { name: 'Phiên thay đổi đang chờ' }).click();
+      await page.reload();
+      await expect(page.getByText('Cần xác nhận tại Gia sư.')).toBeVisible();
+      await page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác').fill(currentPassword);
+      await page.getByRole('button', { name: 'Tôi xác nhận cho vai trò hiện tại' }).click();
+      const digits = page.getByRole('textbox', { name: 'Mã xác minh SĐT chính mới' });
+      await digits.fill('654321');
+      await page.getByRole('button', { name: 'Xác minh mã' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Máy chủ đã xác nhận' })).toBeVisible();
+      await expect.poll(async () => ({
+        internalStateLabels: pendingState,
+        oldPrimary: await page.getByText(before, { exact: true }).count(),
+        confirmedPrimary: await page.getByText(after, { exact: true }).count(),
+      }), { message: 'Localized consent and updated primary contact without reload' })
+        .toEqual({ internalStateLabels: 0, oldPrimary: 0, confirmedPrimary: 1 });
+      await page.reload();
+      await expect(page.getByText(after, { exact: true })).toBeVisible();
+      assert.deepEqual(sent, ['start', 'consent', 'verify']);
+      assert.ok(methodsReads >= 3);
+      assertNoChat(requests);
+    } finally { await context.close(); }
+  } finally { await browser.close(); }
+});

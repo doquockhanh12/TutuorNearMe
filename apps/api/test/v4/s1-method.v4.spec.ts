@@ -783,6 +783,89 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(identity.verifyEmail.mock.calls).toHaveLength(previous);
   });
 
+  it('T-API-208/209/210 requires both password roles to consent before applying one primary email change', async () => {
+    const owner = await uidFixture(), unrelated = await uidFixture();
+    const learner = await actor('learner', owner), tutor = await actor('tutor', owner);
+    const outsider = await actor('learner', unrelated);
+    const source = await cookieSession(learner), sibling = await cookieSession(tutor), foreign = await cookieSession(outsider);
+    const http = request(app.getHttpServer());
+    const route = '/api/auth/primary/';
+    const target = `primary-${owner.uid}@example.invalid`;
+    const start = { operationId: randomUUID(), kind: 'email', value: target, currentPassword: password };
+    const consent = { flowId: start.operationId, operationId: randomUUID(), currentPassword: password };
+    const tokenHash = randomUUID();
+    const verify = { flowId: start.operationId, tokenHash, operationId: randomUUID() };
+    const identityCalls = identity.requestPrimaryChange.mock.calls.length;
+    const call = (step: string, payload: object, headers: Record<string, string>, flowCookie?: string) =>
+      http.post(route + step).set({ ...headers, ...forwardTestClient(),
+        ...(flowCookie ? { Cookie: headers.Cookie + '; ' + flowCookie } : {}) }).send(payload);
+    const { 'X-CSRF-Token': _sourceNonce, ...sourceWithoutNonce } = source;
+    await call('start', start, { Origin: origin }).expect(401);
+    await call('start', start, sourceWithoutNonce).expect(403);
+    await call('start', start, { ...source, ...accountHeaders(outsider) }).expect(409);
+    for (const malformed of [{ ...start, kind: undefined }, { ...start, value: 123 }, { ...start, value: 'x'.repeat(255) },
+      { ...start, authUserId: unrelated.uid }]) expectInvalidDto(await call('start', malformed, source));
+    const starts = await Promise.all([call('start', start, source), call('start', start, source)]);
+    expect(starts.map(response => response.status).sort()).toEqual([200, 409]);
+    const opened = starts.find(response => response.status === 200)!;
+    expect(opened.body).toMatchObject({ flowId: start.operationId, state: 'waiting_role_consents',
+      requiredAccounts: [{ id: tutor.user.id, role: 'tutor' }] });
+    const flowCookie = browser(opened);
+    expect((await call('start', start, source, flowCookie).expect(200)).body).toEqual(opened.body);
+    expect((await call('start', { ...start, value: unrelated.email }, source, flowCookie)).status).toBe(409);
+    expect(identity.requestPrimaryChange.mock.calls).toHaveLength(identityCalls);
+    expect((await publicPost(route + 'verify', verify, flowCookie)).status).toBe(401);
+
+    await call('consent', consent, { Origin: origin }).expect(401);
+    await call('consent', consent, sourceWithoutNonce, flowCookie).expect(403);
+    await call('consent', consent, { ...source, ...accountHeaders(outsider) }, flowCookie).expect(409);
+    await call('consent', consent, sibling).expect(401);
+    await call('consent', consent, foreign, flowCookie).expect(401);
+    for (const invalid of [{ ...consent, flowId: undefined }, { ...consent, operationId: 60 },
+      { ...consent, currentPassword: 'x'.repeat(1025) }, { ...consent, accountId: tutor.user.id }])
+      expectInvalidDto(await call('consent', invalid, sibling, flowCookie));
+    const sessionProof = { accessToken: 'synthetic-primary-access', user: { id: owner.uid, email: owner.email } };
+    identity.bridgeEmail.mockResolvedValueOnce(sessionProof);
+    identity.requestPrimaryChange.mockImplementationOnce(async (proof, kind, value) => {
+      expect(proof.user.id === owner.uid && kind === 'email' && value === target).toBe(true);
+    });
+    const confirm = () => call('consent', consent, sibling, flowCookie);
+    const approvals = await Promise.all([confirm(), confirm()]);
+    expect(approvals.find(response => response.status === 200)?.body.nextStep).toBe('email_verification');
+    expect(approvals.filter(response => [401, 409].includes(response.status))).toHaveLength(1);
+    expect(identity.requestPrimaryChange.mock.calls).toHaveLength(identityCalls + 1);
+    const approvalsInDb = await db.query('SELECT account_id FROM tnm_private.auth_primary_consents WHERE flow_id=$1 ORDER BY account_id', [start.operationId]);
+    expect(approvalsInDb.rows).toEqual([learner.user.id, tutor.user.id].sort().map(account_id => ({ account_id })));
+    const primary = () => db.query('SELECT email FROM auth.users WHERE id=$1', [owner.uid]).then(({ rows }) => rows[0].email);
+    expect(await primary() === owner.email).toBe(true);
+
+    await call('verify', verify, { Origin: origin }).expect(403);
+    expect((await publicPost(route + 'verify', verify)).status).toBe(401);
+    for (const invalid of [{ ...verify, flowId: undefined }, { ...verify, tokenHash: 6 }, { ...verify, tokenHash: 'x'.repeat(257) },
+      { ...verify, accountId: learner.user.id }]) expectInvalidDto(await publicPost(route + 'verify', invalid, flowCookie));
+    const verifications = identity.verifyEmail.mock.calls.length;
+    identity.verifyEmail.mockImplementationOnce(async (input: { tokenHash: string; type: string }) => {
+      expect(input.tokenHash === tokenHash && input.type === 'email_change').toBe(true);
+      await db.query('UPDATE auth.users SET email=$1,email_confirmed_at=now() WHERE id=$2', [target, owner.uid]);
+      return { ...sessionProof, user: { ...sessionProof.user, email: target, emailConfirmed: true } };
+    });
+    const finish = () => publicPost(route + 'verify', verify, flowCookie);
+    const submissions = await Promise.all([finish(), finish()]);
+    expect(submissions.find(response => response.status === 200)?.body).toEqual({ state: 'primary_updated' });
+    expect(submissions.every(response => [200, 409].includes(response.status))).toBe(true);
+    expect((await finish()).body).toEqual({ state: 'primary_updated' });
+    expect(identity.verifyEmail.mock.calls).toHaveLength(verifications + 1);
+    expect(await primary() === target).toBe(true);
+    await http.get('/api/auth/me').set(source).expect(401);
+    await http.get('/api/auth/me').set(sibling).expect(401);
+    await http.get('/api/auth/me').set(foreign).expect(200);
+    expect((await publicPost('/api/auth/login', { email: owner.email, password })).status).toBe(401);
+    expect((await publicPost('/api/auth/login', { email: target, password })).body.accounts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: learner.user.id, selectable: true }),
+      expect.objectContaining({ id: tutor.user.id, selectable: true }),
+    ]));
+  }, 55_000);
+
   it('T-API-217/218/219/220 keeps new signup browser-bound and provisions one pending role after email and phone proof', async () => {
     const uid = randomUUID();
     const email = `${uid}@example.invalid`;
