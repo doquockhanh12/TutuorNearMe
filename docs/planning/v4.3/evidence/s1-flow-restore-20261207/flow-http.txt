@@ -1,0 +1,3 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow 2436ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)

@@ -68,3 +68,66 @@ test('T-API-063/067/068-WEB-LIVE display server-backed account data or the corre
     }
   } finally { await browser.close(); }
 });
+
+test('T-API-066-WEB-LIVE restores the role chooser and displays a correlated service error on reload', async () => {
+  const browser = await browserFixture();
+  try {
+    const { context, page, requests } = await scenario(browser, { role: 'guest' });
+    const flowId = '539c4843-5e37-4f78-9255-ca59bda16440';
+    const requestId = '23a9c61e-55a8-4ed7-98f1-a2f266cb3220';
+    const endpoint = '/api/auth/flows/' + flowId;
+    const uiPath = '/auth/select-role?flow=' + flowId;
+    let outage = false;
+    await context.route('**' + endpoint, route => route.fulfill(outage ? {
+      status: 500, headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId },
+    } : { json: { state: 'account_selection_required', flowId, missingRole: 'learner', accounts: [
+      { id: '10000000-0000-4000-8000-000000000002', role: 'tutor', selectable: true },
+    ] } }));
+    try {
+      await page.goto(uiPath);
+      await expect(page.getByTestId('role-card-tutor')).toBeVisible();
+      await expect(page.getByTestId('role-card-learner')).toHaveCount(0);
+      outage = true;
+      await page.reload();
+      await expect(page.getByRole('alert')).toContainText(requestId);
+      await expect(page.getByTestId('role-card-tutor')).toHaveCount(0);
+      outage = false;
+      await page.reload();
+      await expect(page.getByTestId('role-card-tutor')).toBeVisible();
+      assertNoChat(requests);
+    } finally { await context.close(); }
+  } finally { await browser.close(); }
+});
+
+test('T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context', async () => {
+  const browser = await browserFixture();
+  try {
+    const { context, page, requests } = await scenario(browser, { role: 'learner' });
+    const requestId = '23a9c61e-55a8-4ed7-98f1-a2f266cb3220';
+    let outage = true;
+    let mutations = 0;
+    await context.route('**/api/auth/methods', route => route.fulfill({ json: { primary: {}, methods: [], secondary: [] } }));
+    await context.route('**/api/auth/csrf/session', route => route.fulfill(outage ? {
+      status: 500, headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId },
+    } : { json: { csrfToken: 's1-session-fixture' } }));
+    await context.route('**/api/auth/logout-all', route => {
+      mutations++;
+      assert.equal(route.request().headers()['x-csrf-token'], 's1-session-fixture');
+      assert.equal(route.request().headers()['x-account-id'], '10000000-0000-4000-8000-000000000001');
+      return route.fulfill({ json: { state: 'signed_out' } });
+    });
+    try {
+      await page.goto('/account/security');
+      const logout = page.getByRole('button', { name: 'Đăng xuất tất cả phiên của vai trò này' });
+      await logout.click();
+      await expect(page.getByRole('region', { name: /Bảo mật/ }).getByRole('alert')).toContainText(requestId);
+      await expect(logout).toBeEnabled();
+      assert.equal(mutations, 0);
+      outage = false;
+      await logout.click();
+      await expect(page).toHaveURL(url => url.pathname === '/login');
+      assert.equal(mutations, 1);
+      assertNoChat(requests);
+    } finally { await context.close(); }
+  } finally { await browser.close(); }
+});

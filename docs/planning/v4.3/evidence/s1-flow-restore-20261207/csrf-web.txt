@@ -1,0 +1,4 @@
+✔ T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context (2780.2178ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0

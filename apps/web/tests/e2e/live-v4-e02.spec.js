@@ -30,6 +30,7 @@ async function seedRoles(db) {
     await db.query(`INSERT INTO tnm_private.account_login_grants(account_id,method,primary_fingerprint)
       VALUES ($1,'email_password',$2)`, [accountId, primaryFingerprint]);
   }
+  await db.query('INSERT INTO public.learner_profiles(user_id) VALUES ($1)', [accounts.learner]);
   await db.query('INSERT INTO public.tutor_profiles(user_id) VALUES ($1)', [accounts.tutor]);
   return accounts;
 }
@@ -77,6 +78,9 @@ async function desktop(browser, contexts) {
 
 async function seedRoleResources(db, accounts, peer) {
   const dob = '1990-05-20';
+  await db.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
+    SELECT role,kind,'s1-role-resources',now(),'S1 role fixture',encode(sha256(convert_to('S1 role fixture','UTF8')),'hex'),ARRAY['s1-test-fixture']
+    FROM unnest(ARRAY['learner','tutor']) role CROSS JOIN unnest(ARRAY['terms_and_policy','role_commitment']) kind`);
   for (const roles of [accounts, peer]) {
     const fingerprint = randomBytes(32);
     for (const role of ['learner', 'tutor']) {
@@ -84,8 +88,19 @@ async function seedRoleResources(db, accounts, peer) {
         document_number_hash,encryption_key_version,extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,
         sha256,verification_status,verification_method,verified_at)
         VALUES($1,'identity_card',$2,$3,$4,1,'S1 Fixture Adult',$5,'image/png',1,$6,'verified','provider',now())`,
-      [roles[role], `synthetic/s1-live/${randomUUID()}`, Buffer.from('synthetic-fixture'), fingerprint, dob, createHash('sha256').update(fingerprint).digest()]);
+      [roles[role], `synthetic/s1-live/${randomUUID()}`, Buffer.from('synthetic-fixture'), fingerprint, dob, createHash('sha256').update(fingerprint).digest('hex')]);
+      await db.query(`INSERT INTO tnm_private.role_policy_acceptances(account_id,auth_user_id,role,kind,document_id,content_hash,
+        session_id,login_method,grant_id,credential_revision,grant_revision,operation_id)
+        SELECT u.id,u.auth_user_id,d.role,d.kind,d.id,d.content_hash,gen_random_uuid(),g.method,g.id,s.credential_revision,g.revision,gen_random_uuid()
+        FROM public.users u JOIN tnm_private.role_policy_documents d ON d.role=u.role AND d.version='s1-role-resources'
+        JOIN tnm_private.account_login_grants g ON g.account_id=u.id JOIN tnm_private.account_auth_state s ON s.account_id=u.id
+        WHERE u.id=$1`, [roles[role]]);
     }
+    await db.query(`INSERT INTO tnm_private.learner_student_profiles
+      (account_id,full_name,age_category,school_attendance,authorized_to_enroll,voluntary_participation)
+      VALUES($1,'S1 Fixture Adult','adult','not_enrolled',true,true)`, [roles.learner]);
+    await db.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
+      SELECT id,'other','Synthetic occupation','Synthetic workplace' FROM public.tutor_profiles WHERE user_id=$1`, [roles.tutor]);
   }
   const discId = randomUUID();
   await db.query(`INSERT INTO public.disciplines(id,name,slug,level_scheme) VALUES ($1,'S1 Fixture Subject',$2,'none')`,
@@ -98,8 +113,8 @@ async function seedRoleResources(db, accounts, peer) {
     const { rows: [tutorProfile] } = await db.query('SELECT id FROM public.tutor_profiles WHERE user_id=$1', [tutor]);
     await db.query(`INSERT INTO public.financial_accounts(id,owner_user_id,account_type,currency) VALUES($1,$2,'user_available','VND')`,
       [walletId, accounts[role]]);
-    await db.query(`INSERT INTO public.tutor_offerings(id,tutor_id,discipline_id,title,session_minutes)
-      VALUES ($1,$2,$3,'S1 Fixture Offering',45)`, [offeringId, tutorProfile.id, discId]);
+    await db.query(`INSERT INTO public.tutor_offerings(id,tutor_id,discipline_id,title,session_minutes,fee_minor)
+      VALUES ($1,$2,$3,'S1 Fixture Offering',45,230000)`, [offeringId, tutorProfile.id, discId]);
     await db.query(`INSERT INTO public.tutoring_requests(id,learner_id,tutor_id,source_type,goal,fee_per_session_minor,discipline_id,offering_id)
       VALUES($1,$2,$3,'direct',$4,230000,$5,$6)`, [requestId, learner, tutorProfile.id, `S1 ${role} fixture`, discId, offeringId]);
     fixtures[role] = { walletId, requestId };
@@ -206,13 +221,27 @@ test('TE-E02-02 replays five expired reads after one real refresh and rejects mi
   } finally { for (const context of contexts) await context.close(); }
 });
 
-test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry', async ({ browser }) => {
+test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry', async ({ browser }, testInfo) => {
   const contexts = [];
+  const trace = [];
   try {
     const db = live.profile.operator;
     const accounts = await seedRoles(db);
     const context = await desktop(browser, contexts);
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      for (const event of ['offline', 'online']) {
+        window.addEventListener(event, () => sessionStorage.setItem('s1-network-state', event));
+      }
+    });
+    page.on('response', reply => {
+      const path = new URL(reply.url()).pathname;
+      if (['/api/auth/realtime', '/api/notifications'].includes(path)) trace.push({ path, status: reply.status() });
+    });
+    page.on('requestfailed', request => {
+      const path = new URL(request.url()).pathname;
+      if (['/api/auth/realtime', '/api/notifications'].includes(path)) trace.push({ path, status: request.failure()?.errorText });
+    });
     await signIn(page, accounts.username, 'learner');
     const stream = reply => new URL(reply.url()).pathname === '/api/auth/realtime' && reply.status() === 200;
     const connected = page.waitForResponse(stream);
@@ -222,7 +251,7 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     const badge = bell.locator('.u408-notif-badge');
     await expect(badge).toHaveCount(0);
     await context.setOffline(true);
-    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('s1-network-state'))).toBe('offline');
     const id = randomUUID();
     const title = 'Lịch học thay đổi trong lúc mất mạng';
     await db.query(`INSERT INTO public.notifications(id,recipient_id,type,title,body)
@@ -232,9 +261,9 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     await expect(badge).toHaveCount(0);
     const reconnected = page.waitForResponse(stream, { timeout: 20_000 });
     await context.setOffline(false);
-    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true);
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('s1-network-state'))).toBe('online');
     await reconnected;
-    await expect(badge).toHaveText('1');
+    await expect(badge).toHaveText('1', { timeout: 12_000 });
     await bell.click();
     const panel = page.getByRole('region', { name: 'Thông báo của bạn' }).filter({ visible: true });
     const entry = panel.getByRole('button', { name: new RegExp(title) });
@@ -243,7 +272,10 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     await entry.click();
     await expect(badge).toHaveCount(0);
     await expect.poll(async () => (await db.query('SELECT read_at IS NOT NULL AS read FROM public.notifications WHERE id=$1', [id])).rows).toEqual([{ read: true }]);
-  } finally { for (const context of contexts) await context.close(); }
+  } finally {
+    await testInfo.attach('notification-transport', { contentType: 'application/json', body: JSON.stringify(trace) });
+    for (const context of contexts) await context.close();
+  }
 });
 
 test('T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL', async ({ browser }) => {

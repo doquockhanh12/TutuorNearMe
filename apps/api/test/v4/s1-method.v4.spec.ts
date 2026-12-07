@@ -304,6 +304,36 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect((await publicPost(selectPath, { ...selection, operationId: randomUUID() }, flowCookie)).status).toBe(409);
   }, 25_000);
 
+  it('T-API-066-CONTRACT T-API-066-AUTH-RBAC T-API-066-SCOPE-ID restores only the browser that started the current flow', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner);
+    const tutor = await actor('tutor', other);
+    const response = await publicPost('/api/auth/login', { email: owner.email, password });
+    const unrelated = await publicPost('/api/auth/login', { email: other.email, password });
+    expect(response.status).toBe(200);
+    expect(unrelated.status).toBe(200);
+    const http = request(app.getHttpServer());
+    const id = response.body.flowId;
+    const path = '/api/auth/flows/' + id;
+    const flowCookie = browser(response);
+    const restored = await http.get(path).set('Cookie', flowCookie).expect(200);
+    expect(restored.headers['content-type']).toContain('application/json');
+    expect(restored.body).toMatchObject({ state: 'account_selection_required', flowId: id,
+      accounts: [expect.objectContaining({ id: learner.user.id, role: 'learner', selectable: true })] });
+    expect(JSON.stringify(restored.body)).not.toContain(tutor.user.id);
+    expect((restored.headers['set-cookie'] ?? []).join('; ')).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+    await http.get('/api/auth/me').set('Cookie', flowCookie).expect(401);
+    for (const cookie of ['', browser(unrelated)]) {
+      const denied = await http.get(path).set('Cookie', cookie).expect(401);
+      expect(denied.body.code).toBe('AUTH_FLOW_INVALID');
+      expect(JSON.stringify(denied.body)).not.toContain(learner.user.id);
+      expect(JSON.stringify(denied.body)).not.toContain(id);
+    }
+    await db.query(`UPDATE tnm_private.auth_flows SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1`, [id]);
+    const expired = await http.get(path).set('Cookie', flowCookie).expect(401);
+    expect(expired.body.code).toBe('AUTH_FLOW_INVALID');
+  }, 25_000);
+
   it('T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow', async () => {
     const owner = await uidFixture(), other = await uidFixture();
     const learner = await actor('learner', owner);
