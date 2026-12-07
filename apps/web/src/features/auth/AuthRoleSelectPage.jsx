@@ -163,7 +163,10 @@ export default function AuthRoleSelectPage() {
     if (!apiMode || !flowId || selection) return;
     let active = true;
     auth.readFlow(flowId).then(result => {
-      if (active && (!result.ok || result.data?.state !== 'account_selection_required')) setUnavailableFlow(flowId);
+      if (active && (!result.ok || result.data?.state !== 'account_selection_required')) {
+        const sourceError = result.status === 0 || result.status >= 500 ? authErrorMessage(result, 'login') : null;
+        setUnavailableFlow({ id: flowId, sourceError });
+      }
     });
     return () => { active = false; };
   }, [apiMode, flowId, selection, auth.readFlow]);
@@ -252,7 +255,14 @@ export default function AuthRoleSelectPage() {
   if (!currentOption) return (
     <AuthFrame kind="login">
       <section className="auth-card">
-        {flowId && unavailableFlow !== flowId && !selection ? <p role="status">Đang tải vai trò…</p> : (
+        {flowId && unavailableFlow?.id !== flowId && !selection ? <p role="status">Đang tải vai trò…</p> :
+        flowId && unavailableFlow?.id === flowId && unavailableFlow.sourceError ? (
+          <>
+            <h2>Chưa tải được vai trò</h2>
+            <p role="alert" className="auth-message auth-message--error">{unavailableFlow.sourceError}</p>
+            <button type="button" className="auth-button auth-button--primary" onClick={() => navigate(0)}>Tải lại vai trò</button>
+          </>
+        ) : (
           <><h2>Hãy xác thực lại</h2><Link to={authPath('/login', redirect)}>Quay lại đăng nhập</Link></>
         )}
       </section>
