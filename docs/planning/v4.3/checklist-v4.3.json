@@ -3657,8 +3657,15 @@
           "tests": [
             "AV-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+            ]
+          }
         },
         {
           "id": "AV-02",
@@ -3668,8 +3675,15 @@
           "tests": [
             "AV-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+            ]
+          }
         },
         {
           "id": "AV-03",
@@ -3682,13 +3696,10 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-desktop-d8827f351a2fc629bd52",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/result.md",
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/api-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/desktop-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-desktop-onboarding-notice-20261207/activation-scope-report.json"
+              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
             ]
           }
         },
@@ -3722,8 +3733,15 @@
           "tests": [
             "AV-06"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+            "criteria": "docs/planning/v4.3/evidence/s1-onboarding-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-onboarding-20261208/registration-report.json"
+            ]
+          }
         },
         {
           "id": "AV-07",
