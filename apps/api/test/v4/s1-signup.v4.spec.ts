@@ -303,6 +303,15 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     const accept = (payload: object) => request(app.getHttpServer()).post(receiptPath)
       .set(actor.session.headers).set('Cookie', csrf.cookie).set('Origin', frontendOrigin)
       .set('X-CSRF-Token', csrf.token).send(payload);
+    const deniedContext = await request(app.getHttpServer()).post(receiptPath).set(another.session.headers)
+      .set('Origin', frontendOrigin).set('Cookie', csrf.cookie).set('X-CSRF-Token', csrf.token).send(body);
+    expect(deniedContext.status).toBe(409);
+    expect(deniedContext.body.code).toBe('AUTH_ACCOUNT_CONTEXT_CHANGED');
+    const otherCsrf = await csrfFor(another);
+    const deniedDocument = await request(app.getHttpServer()).post(receiptPath).set(another.session.headers)
+      .set('Origin', frontendOrigin).set('Cookie', otherCsrf.cookie).set('X-CSRF-Token', otherCsrf.token).send(body);
+    expect(deniedDocument.status).toBe(409);
+    expect(deniedDocument.body.code).toBe('ROLE_POLICY_VERSION_CHANGED');
     await request(app.getHttpServer()).post(receiptPath).set(actor.session.headers)
       .set('Origin', frontendOrigin).set('Cookie', actor.session.cookie).send(body).expect(403);
     const invalid = await accept({ ...body, accepted: false }).expect(400);

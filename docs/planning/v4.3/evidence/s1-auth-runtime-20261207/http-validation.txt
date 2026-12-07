@@ -1,0 +1,34 @@
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-064-CONTRACT T-API-064-AUTH-RBAC issues an anonymous nonce without opening an App Session 71ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-063/065/067 CONTRACT and AUTH-RBAC enforce pinned session reads and revoke one SID 2227ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account 4322ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow 3450ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account 2246ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay 1117ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-AUTH-RBAC requires a session before listing methods and contact details 3ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-068-CONTRACT T-API-197-MUTATION T-API-197-RACE-STATE T-API-002-MUTATION T-API-002-RACE-STATE preserve role contacts and grants through create, replay and removal 1639ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003-RACE-STATE retains the only enabled login method for each active role 728ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role 2781ms
+✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-207-MUTATION rotates the verified UID password across its granted roles without changing grants 4300ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-02' at Vietnam birthday: 'learner' 'email_password' 1263ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-03' at Vietnam birthday: 'tutor' 'phone_password' 935ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-01' at Vietnam birthday: 'tutor' 'google' 745ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-03 one day before 18 in Vietnam' 659ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-01 / DV-02 no verified eKYC record…' 775ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Tutor occupation absent' 771ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Current commitment absent' 607ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE accepts only one concurrent activation and one audit record 690ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-AUTH-CSRF and T-API-204-DTO-400 require session, CSRF and body without extra fields 515ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another learner account during activation 1240ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another tutor account during activation 1200ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-214-UNMOUNTED has no mounted legacy registration handler 280ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-215-UNMOUNTED has no mounted legacy registration handler 242ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-303-UNMOUNTED has no mounted legacy registration handler 240ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-070-CONTRACT returns effective policy documents and receipt state for the current role and account 996ms
+✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 2328ms
+✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects unknown DTO fields before calls to the booking service 71ms
+✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects malformed resource IDs before lookup 7ms
+✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-06 API envelopes and server logs redact internal detail across supported failure statuses 28ms
+✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > rejects incomplete, foreign and expired session bindings before changing state 28ms
+✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > T-API-070-AUTH-RBAC keeps Admin and SuperAdmin out of customer role policy endpoints 24ms
+Test Files  3 passed (3)
+Tests  32 passed (32)

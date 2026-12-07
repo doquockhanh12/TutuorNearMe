@@ -1,0 +1,5 @@
+  x  1 tests\e2e\live-v4-e02.spec.js:124:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (636ms)
+  x  2 tests\e2e\live-v4-e02.spec.js:210:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (22.3s)
+    error: Verified identity requires legal_name, date_of_birth, and identity_verified_at
+    TimeoutError: page.waitForResponse: Timeout 20000ms exceeded while waiting for event "response"
+  2 failed

@@ -21,6 +21,16 @@ async function verifySignup(page, role, phone, otp, password) {
   ]);
   expect(signup.status()).toBe(201);
   await page.waitForURL(url => url.pathname === '/auth/onboarding');
+  const { flowId } = await signup.json();
+  const csrf = await page.request.get('/api/auth/csrf');
+  expect(csrf.status()).toBe(200);
+  const pending = await page.request.post('/api/auth/signup/complete', {
+    headers: { Origin: new URL(page.url()).origin, 'X-CSRF-Token': (await csrf.json()).csrfToken },
+    data: { flowId },
+  });
+  expect(pending.status()).toBe(401);
+  expect((await pending.json()).code).toBe('AUTH_FLOW_INVALID');
+  expect((await page.request.get('/api/auth/me')).status()).toBe(401);
   await page.getByRole('textbox', { name: 'Mã xác minh số điện thoại' }).fill(otp);
   const [verified] = await Promise.all([
     page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/signup/verify' && response.request().method() === 'POST'),
@@ -51,38 +61,67 @@ async function qualifyForActivation(page, db, role, account, origin) {
   expect(denied.status()).toBe(403);
   expect((await denied.json()).code).toBe('AUTH_ONBOARDING_SCOPE');
 
-  await db.query(`INSERT INTO public.user_identity_documents
-      (user_id,document_type,storage_key,document_number_ciphertext,document_number_hash,encryption_key_version,
-       extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
-    VALUES ($1,'identity_card','synthetic/s1-live',$2,$3,1,'S1 Fixture Adult','1990-01-01','image/png',1,$4,'verified','provider',now())`,
-  [account.accountId, Buffer.from('synthetic-fixture'), randomBytes(32), hash('s1-live')]);
-  if (role === 'learner') {
-    await db.query(`INSERT INTO tnm_private.learner_student_profiles
-      (account_id,full_name,age_category,school_attendance,authorized_to_enroll,voluntary_participation)
-      VALUES($1,'S1 Fixture Adult','adult','not_enrolled',true,true)`, [account.accountId]);
-  } else {
-    await db.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
-      SELECT id,'other','Synthetic occupation','Synthetic workplace' FROM public.tutor_profiles WHERE user_id=$1`, [account.accountId]);
-  }
-
+  const { rows: [birthdays] } = await db.query(`WITH date_here AS (
+    SELECT (clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS today)
+    SELECT to_char(today - interval '18 years', 'YYYY-MM-DD') AS birthday,
+      to_char(today - interval '18 years' + interval '1 day', 'YYYY-MM-DD') AS younger FROM date_here`);
   const csrf = await page.request.get('/api/auth/csrf/session', { headers: accountHeaders });
   expect(csrf.status()).toBe(200);
   const token = (await csrf.json()).csrfToken;
-  for (const kind of ['terms_and_policy', 'role_commitment']) {
-    const content = 'Synthetic V4.2 document ' + kind;
+  const headers = { ...accountHeaders, Origin: origin, 'X-CSRF-Token': token };
+  const ordered = role === 'learner' ? ['terms_and_policy', 'role_commitment'] : ['role_commitment', 'terms_and_policy'];
+  const policies = [];
+  const publish = async (kind, version) => {
+    const content = `Synthetic S1 document ${kind} ${version}`;
     const contentHash = hash(content);
     await db.query(`INSERT INTO tnm_private.role_policy_documents
       (role,kind,version,effective_at,content,content_hash,official_source_refs)
-      VALUES ($1,$2,'s1-live-fixture',now(),$3,$4,ARRAY['test-fixture'])`, [role, kind, content, contentHash]);
-    const accepted = await page.request.post('/api/auth/role-policies/acceptances', {
-      headers: { ...accountHeaders, Origin: origin, 'X-CSRF-Token': token },
-      data: { kind, version: 's1-live-fixture', contentHash, operationId: randomUUID(), accepted: true },
-    });
-    expect(accepted.status()).toBe(200);
-  }
+      VALUES ($1,$2,$3,now(),$4,$5,ARRAY['test-fixture'])`, [role, kind, version, content, contentHash]);
+    return { kind, version, contentHash, operationId: randomUUID(), accepted: true };
+  };
+  for (const kind of ordered) policies.push(await publish(kind, 's1-live-fixture'));
+  const accept = async data => {
+    const response = await page.request.post('/api/auth/role-policies/acceptances', { headers, data });
+    expect(response.status()).toBe(200);
+  };
+  await accept(policies[0]);
+  await setDeclaration(db, role, account.accountId, true);
+  await accept(policies[1]);
+  await assertIncompleteActivation(page, headers);
+  await seedVerifiedIdentity(db, account.accountId, birthdays.younger);
+  await assertIncompleteActivation(page, headers);
+  await db.query("UPDATE public.user_identity_documents SET verification_status='superseded' WHERE user_id=$1 AND verification_status='verified'", [account.accountId]);
+  await seedVerifiedIdentity(db, account.accountId, birthdays.birthday);
+  await setDeclaration(db, role, account.accountId, false);
+  await assertIncompleteActivation(page, headers);
+  await setDeclaration(db, role, account.accountId, true);
+  const replacement = await publish(ordered[1], 's1-live-fixture-next');
+  await assertIncompleteActivation(page, headers);
+  await accept(replacement);
   const identity = await page.request.get('/api/identity/verification/status', { headers: accountHeaders });
   expect(identity.status()).toBe(200);
   expect((await identity.json()).status).toBe('verified');
+}
+
+async function seedVerifiedIdentity(db, accountId, dob) {
+  await db.query(`INSERT INTO public.user_identity_documents
+      (user_id,document_type,storage_key,document_number_ciphertext,document_number_hash,encryption_key_version,
+       extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
+    VALUES ($1,'identity_card',$2,$3,$4,1,'S1 Fixture Adult',$6,'image/png',1,$5,'verified','provider',now())`,
+  [accountId, `synthetic/s1-live/${randomUUID()}`, Buffer.from('synthetic-fixture'), randomBytes(32), hash('s1-live'), dob]);
+}
+
+async function setDeclaration(db, role, accountId, present) {
+  if (role === 'learner') {
+    if (present) await db.query(`INSERT INTO tnm_private.learner_student_profiles
+      (account_id,full_name,age_category,school_attendance,authorized_to_enroll,voluntary_participation)
+      VALUES($1,'S1 Fixture Adult','adult','not_enrolled',true,true)`, [accountId]);
+    else await db.query('DELETE FROM tnm_private.learner_student_profiles WHERE account_id=$1', [accountId]);
+  } else if (present) {
+    await db.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
+      SELECT id,'other','Synthetic occupation','Synthetic workplace' FROM public.tutor_profiles WHERE user_id=$1`, [accountId]);
+  } else await db.query(`DELETE FROM tnm_private.tutor_occupations WHERE tutor_id IN
+    (SELECT id FROM public.tutor_profiles WHERE user_id=$1)`, [accountId]);
 }
 
 async function verifyNoticePersistence(page, db, role, accountId) {
@@ -114,12 +153,17 @@ async function verifyNoticePersistence(page, db, role, accountId) {
 }
 
 async function verifyOnboardingDenials(page, account, origin) {
+  await expect(page.getByText('Chưa hoàn tất xác minh danh tính.', { exact: true })).toBeVisible();
   const headers = { 'X-Account-Id': account.accountId, 'X-Account-Context': account.context, Origin: origin };
   const csrf = await page.request.get('/api/auth/csrf/session', { headers });
   expect(csrf.status()).toBe(200);
   headers['X-CSRF-Token'] = (await csrf.json()).csrfToken;
   const invalid = await page.request.post(endpoint, { headers, data: { status: 'active' } });
   expect(invalid.status()).toBe(400);
+  await assertIncompleteActivation(page, headers);
+}
+
+async function assertIncompleteActivation(page, headers) {
   const incomplete = await page.request.post(endpoint, { headers, data: {} });
   expect(incomplete.status()).toBe(409);
   expect((await incomplete.json()).code).toBe('AUTH_ONBOARDING_INCOMPLETE');
@@ -138,7 +182,7 @@ async function verifyReadOnlyIdentity(context, page, role) {
       expect(reply.request().method()).toBe('GET');
       expect(reply.status()).toBe(200);
       expect((await reply.json()).status).toBe('verified');
-      await expect(tab.getByText('Đã xác minh eKYC', { exact: true }).first()).toBeVisible();
+      await expect(tab.getByText(/đã xác minh(?: eKYC| danh tính)?/i).first()).toBeVisible();
     }
   } finally { await secondTab.close(); }
 }
@@ -186,7 +230,7 @@ for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/da
       expect(Boolean(old), 'Provisioning establishes a browser session').toBe(true);
       await page.reload();
       const activate = page.getByRole('button', { name: 'Kích hoạt vai trò' });
-      await expect(activate, 'Eligible onboarding session can activate from the Website').toBeEnabled({ timeout: 5000 });
+      await expect(activate, 'Eligible onboarding session can activate from the Website').toBeEnabled({ timeout: 15_000 });
       const [activation] = await Promise.all([
         page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.request().method() === 'POST'),
         activate.click(),

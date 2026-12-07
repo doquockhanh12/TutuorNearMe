@@ -203,6 +203,8 @@ test('Web verifies one UID, requires a role choice and activates a second role w
     await expect(page.getByTestId('role-card-learner')).toBeVisible();
     await expect(page.getByTestId('role-card-tutor-locked')).toBeVisible();
     expect(responses.some(({ path }) => path === '/api/identity/verification/start')).toBe(false);
+    expect(responses.some(({ path, method }) => path === '/api/auth/accounts' && method === 'POST')).toBe(false);
+    expect(responses.some(({ path, method, status }) => path === '/api/auth/account/select/create-role' && method === 'POST' && status === 200)).toBe(true);
 
     const oauthUid = randomUUID();
     const oauthTutor = randomUUID();

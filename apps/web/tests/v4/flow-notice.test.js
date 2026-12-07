@@ -162,21 +162,22 @@ test('TF-NOTICE-04 browser fixture: changing role replaces the previous role not
 });
 
 test('T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications', async () => {
-  const { page, context, state, traffic } = await notificationFixture({ learner: [] });
-  try {
-    await page.goto('/learner/dashboard');
-    const { trigger, panel, badge } = bell(page);
-    await expect(trigger).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    state.notificationsError = true;
-    await trigger.click();
-    await expect.poll(() => traffic.some(item => item.method === 'GET' && item.pathname === '/api/notifications')).toBe(true);
-    await expect(page.getByRole('alert')).toContainText('Không tải được thông báo');
-    await expect(page.getByRole('alert')).toContainText('notice-fixture-500');
-    await expect(panel.locator('.u408-notif-item')).toHaveCount(0);
-    await expect(badge).toHaveCount(0);
-  } finally {
-    await context.close();
+  for (const role of ['learner', 'tutor', 'admin']) {
+    const { page, context, state, traffic } = await notificationFixture({ [role]: [] }, { role });
+    if (role === 'admin') await page.route('**/api/admin/dashboard', route => route.fulfill({ json: { counts: {}, months: [] } }));
+    try {
+      await page.goto(`/${role}/dashboard`);
+      const { trigger, panel, badge } = bell(page);
+      await expect(trigger).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      state.notificationsError = true;
+      await trigger.click();
+      await expect.poll(() => traffic.some(item => item.method === 'GET' && item.pathname === '/api/notifications')).toBe(true);
+      await expect(panel.getByRole('alert')).toContainText('Không tải được thông báo');
+      await expect(panel.getByRole('alert')).toContainText('notice-fixture-500');
+      await expect(panel.locator('.u408-notif-item')).toHaveCount(0);
+      await expect(badge).toHaveCount(0);
+    } finally { await context.close(); }
   }
 });
 

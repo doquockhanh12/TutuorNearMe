@@ -1,6 +1,6 @@
 export default {
   testDir: '../../e2e',
-  testMatch: 'live-v4-e01.spec.js',
+  testMatch: ['live-v4-e01.spec.js', 'live-v4-e02.spec.js'],
   outputDir: '../../../../../tmp/s1-live-backend/playwright',
   preserveOutput: 'never',
   reporter: 'list',

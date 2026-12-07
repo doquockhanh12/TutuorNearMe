@@ -103,4 +103,21 @@ describe('CC-SEC-04 V5 session context on protected mutations', () => {
       await auth.app.close();
     }
   });
+
+  it('T-API-070-AUTH-RBAC keeps Admin and SuperAdmin out of customer role policy endpoints', async () => {
+    const auth = await createAuthTestApp(true, { apiErrorFilter: true });
+    const route = '/api/auth/role-policies';
+    try {
+      await request(auth.app.getHttpServer()).get(route).expect(401);
+      for (const role of ['admin', 'super_admin']) {
+        auth.prisma.$queryRaw.mockResolvedValue([{ ...validAccountRow, role }]);
+        const headers = { ...ACCOUNT_HEADERS, Cookie: 'tnm_access_dev=valid-access' };
+        const me = await request(auth.app.getHttpServer()).get('/api/auth/me').set(headers).expect(200);
+        expect(me.body.user.role).toBe(role);
+        const denied = await request(auth.app.getHttpServer()).get(route).set(headers).expect(403);
+        expect(denied.body.documents).toBeUndefined();
+      }
+      expect(auth.prisma.$transaction).not.toHaveBeenCalled();
+    } finally { await auth.app.close(); }
+  });
 });

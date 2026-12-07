@@ -1,0 +1,2 @@
+ok 1 tests\v4\s1-live\auth-web-uid.spec.js:52:1 › Web verifies one UID, requires a role choice and activates a second role with the same password (32.8s)
+1 passed (33.9s)

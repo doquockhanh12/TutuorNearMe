@@ -10,7 +10,7 @@ const documents = ['terms_and_policy', 'role_commitment'].map((kind, position) =
   content: Array.from({ length: 60 }, (_, index) => `Văn bản ${position + 1}, điều ${index + 1}.`).join('\n'),
 }));
 
-test('TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation', async () => {
+test('T-API-216-WEB-SYNC TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two effective documents before activation', async () => {
   const browser = await browserFixture();
   try {
     const { page, context } = await scenario(browser, { role: 'learner' });
@@ -68,5 +68,33 @@ test('TF-POLICY-01 TF-POLICY-04 reads, declines and independently accepts two ef
     documents.map(({ kind, version, contentHash }) => ({ kind, version, contentHash, accepted: true, operation: true })));
     await activate.click();
     assert.equal(activated, true);
+  } finally { await browser.close(); }
+});
+
+test('T-API-070-WEB-LIVE displays the policy source failure and leaves activation disabled', async () => {
+  const browser = await browserFixture();
+  try {
+    const { page, context } = await scenario(browser, { role: 'learner' });
+    await context.route('**/api/auth/me', route => route.fulfill({ json: { user: { id: accountId, role: 'learner' },
+      accessScope: 'onboarding', context: { accountId, context: '20000000-0000-4000-8000-000000000001' } } }));
+    await context.route('**/api/learners/me/profile', route => route.fulfill({ json: { studentProfile: {
+      fullName: 'Học viên kiểm thử', ageCategory: 'adult', schoolAttendance: 'not_enrolled', authorizedToEnroll: true, voluntaryParticipation: true,
+    } } }));
+    await context.route('**/api/catalog/education-levels', route => route.fulfill({ json: [] }));
+    const requestId = 'c5396e7c-83d1-406f-83ed-821327349d6f';
+    await context.route('**/api/auth/role-policies', route => route.fulfill({ status: 500,
+      headers: { 'X-Request-Id': requestId }, json: { code: 'INTERNAL_ERROR', requestId } }));
+    const policyWrites = [];
+    context.on('request', request => {
+      if (request.method() === 'POST' && ['/api/auth/role-policies/acceptances', '/api/auth/onboarding/activate'].includes(new URL(request.url()).pathname)) policyWrites.push(request.method());
+    });
+    try {
+      await page.goto('/auth/create-role?target=learner&resume=1');
+      await page.getByRole('button', { name: 'Lưu hồ sơ và tiếp tục' }).click();
+      await expect(page.getByRole('alert')).toContainText(requestId);
+      await expect(page.getByRole('button', { name: 'Kích hoạt vai trò' })).toBeDisabled();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      assert.deepEqual(policyWrites, []);
+    } finally { await context.close(); }
   } finally { await browser.close(); }
 });

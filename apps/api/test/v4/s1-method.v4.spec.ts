@@ -189,6 +189,60 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     });
   };
 
+  it('T-API-064-CONTRACT T-API-064-AUTH-RBAC issues an anonymous nonce without opening an App Session', async () => {
+    const http = request(app.getHttpServer());
+    const { email } = await uidFixture();
+    const anonymous = await http.get('/api/auth/csrf').expect(200);
+    expect(anonymous.headers['content-type']).toContain('application/json');
+    expect(anonymous.headers['cache-control']).toContain('no-store');
+    expect(anonymous.body.csrfToken).toEqual(expect.any(String));
+    const cookies = anonymous.headers['set-cookie'] as unknown as string[];
+    expect(cookies).toHaveLength(1);
+    expect(cookies[0]).toMatch(/HttpOnly/i);
+    expect(cookies[0]).toMatch(/SameSite=/i);
+    const cookie = browser(anonymous);
+    expect(cookie).not.toMatch(/tnm_(access|refresh)_dev=/);
+    expect((await http.get('/api/auth/me').set('Cookie', cookie)).status).toBe(401);
+    const withCookie = () => http.post('/api/auth/login').set({ Cookie: cookie, Origin: origin, ...forwardTestClient() });
+    expect((await withCookie().send({ email, password })).status).toBe(403);
+    expect((await withCookie().set('X-CSRF-Token', 'synthetic-invalid-csrf').send({ email, password })).status).toBe(403);
+  });
+
+  it('T-API-063/065/067 CONTRACT and AUTH-RBAC enforce pinned session reads and revoke one SID', async () => {
+    const owner = await uidFixture(), stranger = await uidFixture();
+    const learner = await actor('learner', owner);
+    const tutor = await actor('tutor', owner);
+    const other = await actor('learner', stranger);
+    const header = await cookieSession(learner);
+    const separate = await cookieSession(tutor);
+    const http = request(app.getHttpServer());
+    for (const path of ['/api/auth/accounts', '/api/auth/csrf/session', '/api/auth/me']) {
+      expect((await http.get(path).set(forwardTestClient())).status).toBe(401);
+    }
+    const me = await http.get('/api/auth/me').set(header).expect(200);
+    expect(me.headers['cache-control']).toContain('no-store');
+    expect(me.body).toEqual({ user: learner.user, context: learner.context, accessScope: 'business' });
+    const linked = await http.get('/api/auth/accounts').set(header).expect(200);
+    expect(linked.body.accounts.map(({ id, role }: { id: string; role: string }) => ({ id, role }))).toEqual(expect.arrayContaining([
+      learner.user, tutor.user,
+    ]));
+    expect(linked.body.accounts).toHaveLength(2);
+    expect(linked.body.accounts).not.toContainEqual(expect.objectContaining({ id: other.user.id }));
+    const nonce = await http.get('/api/auth/csrf/session').set(header).expect(200);
+    expect(nonce.headers['cache-control']).toContain('no-store');
+    expect(nonce.body.csrfToken).toEqual(expect.any(String));
+    expect((await http.get('/api/auth/csrf/session').set({ ...header, ...accountHeaders(other) })).status).toBe(409);
+    const { 'X-CSRF-Token': _csrf, ...noCsrf } = header;
+    expect((await http.post('/api/auth/logout').set(noCsrf).send({})).status).toBe(403);
+    expect((await http.get('/api/auth/me').set(header)).status).toBe(200);
+    const logout = await http.post('/api/auth/logout').set(header).send({}).expect(204);
+    expect(String(logout.headers['set-cookie'])).toContain('HttpOnly');
+    for (const path of ['/api/auth/accounts', '/api/auth/csrf/session', '/api/auth/me']) {
+      expect((await http.get(path).set(header)).status).toBe(401);
+    }
+    expect((await http.get('/api/auth/me').set(separate)).body.user).toEqual(tutor.user);
+  }, 25_000);
+
   it('T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account', async () => {
     const owner = await uidFixture(), other = await uidFixture();
     const learner = await actor('learner', owner);
@@ -199,7 +253,16 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       .set({ Origin: origin, ...forwardTestClient() }).send(data);
     const { rows: [{ count: original }] } = await db.query('SELECT count(*) FROM tnm_private.account_session_contexts');
     expect((await post(loginPath, login)).status).toBe(403);
-    for (const dto of [{ password }, { email: owner.email, password: 1234 }, { email: owner.email, password: 'x'.repeat(1025) }, { ...login, accountId: foreign.user.id }])
+    const loginCsrf = await request(app.getHttpServer()).get('/api/auth/csrf').set(forwardTestClient()).expect(200);
+    const loginWithNonce = () => request(app.getHttpServer()).post(loginPath).set({
+      Cookie: browser(loginCsrf), Origin: origin, 'X-CSRF-Token': loginCsrf.body.csrfToken, ...forwardTestClient(),
+    });
+    expect((await loginWithNonce().set('X-CSRF-Token', 'synthetic-invalid-csrf').send(login)).status).toBe(403);
+    expect((await loginWithNonce().set('Origin', 'https://unrelated.example.test').send(login)).status).toBe(403);
+    const rejectedCredential = await publicPost(loginPath, { phone: '+' + other.phone, password: 'incorrect synthetic password' });
+    expect(rejectedCredential.status).toBe(401);
+    expect(rejectedCredential.body.code).toBe('AUTH_INVALID_CREDENTIALS');
+    for (const dto of [{ password }, { email: other.email, password: 1234 }, { email: other.email, password: 'x'.repeat(1025) }, { email: other.email, password, accountId: foreign.user.id }])
       expectInvalidDto(await publicPost(loginPath, dto));
 
     const authenticated = await publicPost(loginPath, { username: await db.query('SELECT username FROM public.users WHERE id=$1', [learner.user.id]).then(({ rows }) => rows[0].username), password });
@@ -208,6 +271,10 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(authenticated.body.accounts).toEqual([expect.objectContaining({ id: learner.user.id, selectable: true })]);
     const flowCookie = browser(authenticated);
     expect(flowCookie).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+    const unrelatedContext = await loginWithNonce().set(accountHeaders(foreign)).send(login).expect(200);
+    expect(unrelatedContext.body.accounts).toEqual([expect.objectContaining({ id: learner.user.id })]);
+    expect(browser(unrelatedContext)).not.toMatch(/tnm_(access|refresh)_dev=[^;\s]+/);
+    expect((await request(app.getHttpServer()).get('/api/auth/me').set('Cookie', flowCookie)).status).toBe(401);
     const selection = { flowId: authenticated.body.flowId, accountId: learner.user.id, operationId: randomUUID() };
     const concurrentLogins = await Promise.all([
       publicPost(loginPath, { phone: '+' + owner.phone, password }),
@@ -235,6 +302,45 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(replay.body.user).toEqual(learner.user);
     expect(Number((await db.query('SELECT count(*) FROM tnm_private.account_session_contexts')).rows[0].count)).toBe(Number(original) + 1);
     expect((await publicPost(selectPath, { ...selection, operationId: randomUUID() }, flowCookie)).status).toBe(409);
+  }, 25_000);
+
+  it('T-API-307-MUTATION AUTH-CSRF DTO-400 SCOPE-OWN RACE-STATE creates one onboarding role from verified Web flow', async () => {
+    const owner = await uidFixture(), other = await uidFixture();
+    const learner = await actor('learner', owner);
+    await actor('learner', other);
+    const path = '/api/auth/account/select/create-role';
+    const login = await publicPost('/api/auth/login', { email: owner.email, password });
+    const unrelated = await publicPost('/api/auth/login', { email: other.email, password });
+    expect(login.status).toBe(200);
+    expect(unrelated.status).toBe(200);
+    const flowCookie = browser(login);
+    const body = { flowId: login.body.flowId, role: 'tutor', currentPassword: password, initialLoginMethod: 'phone_password' };
+    expect((await request(app.getHttpServer()).post(path).set({ Cookie: flowCookie, Origin: origin, ...forwardTestClient() }).send(body)).status).toBe(403);
+    for (const bad of [{ ...body, flowId: undefined }, { ...body, role: 'admin' }, { ...body, initialLoginMethod: 0 }, { ...body, accountId: learner.user.id }]) {
+      expectInvalidDto(await publicPost(path, bad, flowCookie));
+    }
+    expect((await publicPost(path, body)).status).toBe(401);
+    expect((await publicPost(path, body, browser(unrelated))).status).toBe(401);
+    const reauth = await publicPost(path, { ...body, currentPassword: 'incorrect synthetic password' }, flowCookie);
+    expect(reauth.status).toBe(401);
+    expect(reauth.body.code).toBe('AUTH_REAUTHENTICATION_REQUIRED');
+
+    const outcomes = await Promise.all([publicPost(path, body, flowCookie), publicPost(path, body, flowCookie)]);
+    const success = outcomes.find(outcome => outcome.status === 200);
+    expect(success?.body).toMatchObject({ accessScope: 'onboarding', user: { role: 'tutor' } });
+    const id = success!.body.user.id;
+    for (const outcome of outcomes) {
+      expect([200, 401, 409]).toContain(outcome.status);
+      if (outcome.status === 200) expect(outcome.body.user.id).toBe(id);
+    }
+    const replay = await publicPost(path, body, flowCookie);
+    expect([200, 401, 409]).toContain(replay.status);
+    if (replay.status === 200) expect(replay.body.user.id).toBe(id);
+    const { rows } = await db.query(`SELECT u.id, u.auth_user_id, g.method, g.enabled,
+       (SELECT count(*)::int FROM tnm_private.role_policy_acceptances p WHERE p.account_id=u.id) AS receipts
+       FROM public.users u JOIN tnm_private.account_login_grants g ON g.account_id=u.id
+       WHERE u.auth_user_id=ANY($1::uuid[]) AND u.role='tutor'`, [[owner.uid, other.uid]]);
+    expect(rows).toEqual([{ id, auth_user_id: owner.uid, method: 'phone_password', enabled: false, receipts: 0 }]);
   }, 25_000);
 
   it('T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account', async () => {
