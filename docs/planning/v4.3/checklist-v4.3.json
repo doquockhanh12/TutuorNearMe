@@ -2603,8 +2603,16 @@
             "T-API-209-RACE-STATE",
             "T-API-209-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "649c138-web-3d47ce8ccd81da22-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-change-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-change-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-change-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "API-210",
@@ -2618,8 +2626,16 @@
             "T-API-210-RACE-STATE",
             "T-API-210-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "649c138-web-3d47ce8ccd81da22-api-63d0399b5cf4a5ed",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-change-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-change-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-change-20261208/website-report.json"
+            ]
+          }
         },
         {
           "id": "API-211",

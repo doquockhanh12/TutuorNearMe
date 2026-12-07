@@ -1,0 +1,8 @@
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (53.0089ms)
+✔ T-API-208/209/210-WEB-SYNC shows what is needed to change the primary phone and refreshes the confirmed value (7315.9935ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (2.5706ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (56.0196ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (1.8705ms)
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
