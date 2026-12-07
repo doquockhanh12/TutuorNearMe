@@ -104,6 +104,24 @@ describe('temporary identity transport (provider doubles, not live OTP/OAuth)', 
     expect(proof.user).toEqual(h.temporary.user);
     expect(JSON.parse(h.upstream.mock.calls[0][1]!.body as string)).toEqual({ auth_code: 'server-pkce-code', code_verifier: verifier });
   });
+  it.each([
+    [{ tokenHash: 'h'.repeat(64) }, '/auth/v1/verify', { token_hash: 'h'.repeat(64), type: 'recovery' }],
+    [{ code: 'server-pkce-code', codeVerifier: verifier }, '/auth/v1/token', { auth_code: 'server-pkce-code', code_verifier: verifier }],
+  ] as const)('accepts a provider-exchanged recovery proof with otp AMR (%o)', async (exchange, path, body) => {
+    const h = setup();
+    h.jwt.verifyAccessToken.mockImplementation(async (_token: string, requireRecovery: boolean) => {
+      if (requireRecovery) throw new Error('Provider session has otp AMR');
+      return h.temporary.identity;
+    });
+
+    await expect(h.gateway.verifyEmail({ ...exchange, type: 'recovery' })).resolves.toEqual(h.temporary);
+    const [url, init] = h.upstream.mock.calls[0];
+    expect(new URL(String(url)).pathname).toBe(path);
+    expect(JSON.parse(init!.body as string)).toEqual(body);
+    expect(h.validity.assertRegisteredSession).toHaveBeenCalledWith(h.temporary.identity);
+    await expect(h.gateway.verifyRecoverySession('identity-access-fixture')).rejects.toThrow('Provider session has otp AMR');
+    expect(h.upstream).toHaveBeenCalledTimes(1);
+  });
   it('requires recovery AMR for an access-token recovery proof', async () => {
     const h = setup(); await h.gateway.verifyRecoverySession('recovery-access-fixture');
     expect(h.jwt.verifyAccessToken).toHaveBeenCalledWith('recovery-access-fixture', true);

@@ -136,6 +136,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const phone = '1202555' + String(++fixtureSequence).padStart(4, '0');
     await db.query(`INSERT INTO auth.users (id,email,email_confirmed_at,phone,phone_confirmed_at)
       VALUES ($1,$2,now(),$3,now())`, [uid, email, phone]);
+    await db.query('INSERT INTO tnm_private.auth_uid_passwords(auth_user_id,password_record) VALUES ($1,$2)', [uid, record]);
     return { uid, email, phone };
   }
 
@@ -144,7 +145,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     await db.query(`INSERT INTO public.users(id, auth_user_id, role, status, username, full_name, display_name, email)
       VALUES ($1,$2,$3,'active',$4,'S1 synthetic account','S1 synthetic account',$5)`,
     [id, uid, role, 's1_' + id.replaceAll('-', '').slice(0, 16), email]);
-    await db.query('INSERT INTO tnm_private.account_auth_state(account_id,password_record) VALUES ($1,$2)', [id, record]);
+    await db.query('INSERT INTO tnm_private.account_auth_state(account_id) VALUES ($1)', [id]);
     const { rows: [{ grant }] } = await db.query<{ grant: string }>(`INSERT INTO tnm_private.account_login_grants(account_id,method)
       VALUES ($1,'email_password') RETURNING id AS grant`, [id]);
     const session = await sessions.open({
@@ -261,8 +262,21 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(start.status).toBe(200);
     const login = await publicPost(callbackPath, { flowId: loginId, code: 'synthetic-login-code' }, browser(start));
     expect(login.status).toBe(200);
-    expect(login.body.user).toEqual({ id: learner.user.id, role: 'learner' });
-    expect(login.body).not.toHaveProperty('tokens');
+    expect(login.body.state).toBe('account_selection_required');
+    expect(login.body.accounts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: learner.user.id, role: 'learner', selectable: true }),
+      expect.objectContaining({ id: tutor.user.id, role: 'tutor', selectable: false }),
+    ]));
+    expect(login.body.accounts).toHaveLength(2);
+    expect(login.body).not.toHaveProperty('user');
+    const select = (accountId: string) => publicPost('/api/auth/account/select', {
+      flowId: login.body.flowId, accountId, operationId: randomUUID(),
+    }, browser(start));
+    expect((await select(tutor.user.id)).status).toBe(401);
+    const selected = await select(learner.user.id);
+    expect(selected.status).toBe(200);
+    expect(selected.body.user).toEqual({ id: learner.user.id, role: 'learner' });
+    expect(selected.body).not.toHaveProperty('tokens');
     expect(identity.cleanup).toHaveBeenCalledOnce();
   }, 20_000);
 
@@ -288,15 +302,23 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(reset.body).toEqual({ state: 'password_changed' });
     expect(await readGrants()).toEqual(before);
 
-    const login = (role: 'learner' | 'tutor', credential: string) =>
-      publicPost('/api/auth/login', { email: owner.email, role, password: credential });
-    const learnerWithNew = await login('learner', replacement);
-    const tutorWithNew = await login('tutor', replacement);
-    const tutorWithOld = await login('tutor', password);
-    expect({
-      learnerWithNew: [learnerWithNew.status, learnerWithNew.body.user?.role],
-      tutorWithNew: [tutorWithNew.status, tutorWithNew.body.user?.role],
-      tutorWithOld: tutorWithOld.status,
-    }).toEqual({ learnerWithNew: [200, 'learner'], tutorWithNew: [200, 'tutor'], tutorWithOld: 401 });
+    const login = (credential: string) =>
+      publicPost('/api/auth/login', { email: owner.email, password: credential });
+    expect((await login(password)).status).toBe(401);
+    for (const account of [learner, tutor]) {
+      const pending = await login(replacement);
+      expect(pending.status).toBe(200);
+      expect(pending.body.state).toBe('account_selection_required');
+      expect(pending.body).not.toHaveProperty('user');
+      expect(pending.body.accounts).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: learner.user.id, selectable: true }),
+        expect.objectContaining({ id: tutor.user.id, selectable: true }),
+      ]));
+      const selected = await publicPost('/api/auth/account/select', {
+        flowId: pending.body.flowId, accountId: account.user.id, operationId: randomUUID(),
+      }, browser(pending));
+      expect(selected.status).toBe(200);
+      expect(selected.body.user).toEqual(account.user);
+    }
   }, 20_000);
 });

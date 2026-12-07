@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-07T00:26:35.449Z",
-  "baseHeadSha": "9447aa9d68f2b3dd675ab1afe2f8237a3461ab47",
+  "lockedAt": "2026-12-07T11:08:21.401Z",
+  "baseHeadSha": "cbf7f3631646ac88e7349d6bf3732b5aca48bab6",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -9,11 +9,12 @@
     "apps/web/tests/e2e/live-v4-*.spec.js"
   ],
   "files": {
+    "apps/api/src/auth/identity-session.gateway.spec.ts": "7f88fea82ffff655e42c443d97d0a7b1e8c10f475a0dd0297cde1f09a49445ee",
     "apps/api/test/v4/cc-rate-limit.v4.spec.ts": "1a3de373a3e2c6ee00851b0b7e8a90e23dfe31adad4d197be0bc53e4a6ca55a0",
     "apps/api/test/v4/cc-security-boundaries.v4.spec.ts": "8e1223ed91054049c65de648ebd97b4f83c5eb2318a75b3758673f3a9ef89495",
     "apps/api/test/v4/s0-defer.v4.spec.ts": "c9eabc7d69be158d91c51b4202ea20c79ca9cf723ad910c808a0de28edff1dfc",
     "apps/api/test/v4/s0-ops.v4.spec.ts": "6fb7641ce84574daa4cf2645b4a21ef92ef83ba259728c2c206fa3e14dd13f8b",
-    "apps/api/test/v4/s1-method.v4.spec.ts": "bfa0657f61a6e32d02ef4999724caa66682fb2c9ae4071c94c5312b7ba4a57bf",
+    "apps/api/test/v4/s1-method.v4.spec.ts": "002034d67488cf1fde876cd57598823f60c2da49dff11375a5ea79487cc32292",
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "0443a26b7a458e5697cd8a6b2ac6c8b71b5759d20f9909ea6ee6f2dea087ef66",
     "apps/web/tests/e2e/live-v4-e01.spec.js": "f1396856857e61d7eef7e2395b896d1c22ea2874a76aebdcb7eed5940d70d389",
