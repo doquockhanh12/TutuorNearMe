@@ -1633,8 +1633,16 @@
             "WEB-070",
             "WEB-071"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "C-06",
@@ -3784,8 +3792,16 @@
           "tests": [
             "AUTH-06"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-07",
@@ -3795,8 +3811,16 @@
           "tests": [
             "AUTH-07"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AUTH-08",
@@ -4235,8 +4259,16 @@
           "tests": [
             "AV-21"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AV-22",
@@ -4246,8 +4278,16 @@
           "tests": [
             "AV-22"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AV-23",
@@ -4306,8 +4346,16 @@
           "tests": [
             "AV-26"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AV-27",
@@ -4517,8 +4565,16 @@
           "tests": [
             "AV-38"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AV-39",
@@ -4547,8 +4603,16 @@
           "tests": [
             "AV-40"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AV-41",
@@ -4558,8 +4622,16 @@
           "tests": [
             "AV-41"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/http-report.json",
+              "docs/planning/v4.3/evidence/s1-primary-ownership-20261208/web-report.json"
+            ]
+          }
         },
         {
           "id": "AV-42",

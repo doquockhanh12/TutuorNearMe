@@ -1,0 +1,10 @@
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay 751ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-21/22/26/38/40 keeps secondary contacts outside UID authentication and refuses promotion to an occupied primary 2692ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-41 changes the UID primary email while preserving an unconsenting sibling role through its alternate grant 1205ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003-RACE-STATE retains the only enabled login method for each active role 132ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-003/203 lets each role manage its own grants without changing the UID credential 4740ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change 5144ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-44/45/46 resets a phone UID with a current proof and never uses secondary contacts as recovery channels 1456ms
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Duration  62.13s (transform 717ms, setup 0ms, import 3.26s, tests 58.50s, environment 0ms)

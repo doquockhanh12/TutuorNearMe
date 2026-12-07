@@ -1,0 +1,10 @@
+# S1 V4.3 · nghiệm thu quyền liên hệ và các tuyến Auth desktop
+
+Bản dựng `4c0e397-web-3d47ce8ccd81da22-api-2218cb9b7c0f00ba-db-1c6034ea312b0673` dùng PostgreSQL loopback và Chromium 1440 px. SHA-256 của API 1170 file là `2218cb9b7c0f00bafe97cd5404c57351b758c98f816c7ae50df17a979e90d029`. Website 397 file có SHA-256 `3d47ce8ccd81da22519c4d5e84c472fea0e547dd8daa956d6d2f2a002421ed00`. Migration khôi phục UID có SHA-256 `1c6034ea312b06735ef0fc4f53d4a63bda8683fb6afeb124a845569601a87a5d`.
+
+- `AV-21/38` lưu trùng liên hệ phụ giữa hai UID, kể cả email chính của UID khác. Mật khẩu của UID đang mở không vào được bằng email phụ. `AV-22/26/40` chặn cả hai yêu cầu nâng email hoặc SĐT đã thuộc UID khác trước khi gửi thử thách. Auth trả 409, giữ nguyên hai định danh và các phiên đang hợp lệ. Website giữ form, hiển thị hành động tiếp theo và không gọi xác minh. [HTTP](http-after.txt) · [Desktop](web-after.txt)
+- `AV-41` chỉ cấp quyền dùng email chính mới cho role đã chấp thuận. Vai trò cùng UID thiếu chấp thuận vẫn dùng được Google vốn đã liên kết. [HTTP](http-after.txt)
+- `AUTH-06` SĐT chính đã xác minh trước hết chỉ mở Tutor có grant. Learner xác thực lại và tự cấp quyền, sau đó đăng nhập bằng SĐT mới chọn được Learner. `AUTH-07` các liên hệ phụ không xác thực hoặc reset UID, đổi chính yêu cầu chấp thuận theo từng vai trò và việc gỡ phương thức cuối trả 409. [HTTP](http-after.txt)
+- `C-05` mười tuyến Auth chạy desktop trong chế độ API. Các kiểm tra theo dõi endpoint và thao tác qua route fixture, gồm mở phiên và lấy CSRF, đăng ký, chọn hay tạo vai trò, khôi phục, form bảo mật và đọc/chấp thuận điều khoản. Quét caller tĩnh đạt và LGC-06 đạt. [Desktop](web-after.txt) · [Quét caller](s0-contract.txt)
+
+Bộ METHOD đạt 28/28 ở lượt IPv4. Sáu suite còn lại của cùng source đạt 56/56 ở lượt trước và dùng các fixture riêng, không dùng helper METHOD được hiệu chỉnh. Desktop đạt 50/50, trong đó ca chuông chỉ chạy ở chiều rộng 1440 px. Kiểm hợp đồng S0 đạt 10/10 với 266/266 cặp method và path. [Bộ hồi quy](http-regression.txt)

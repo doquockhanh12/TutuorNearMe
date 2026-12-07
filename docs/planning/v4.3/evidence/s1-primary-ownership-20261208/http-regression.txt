@@ -1,0 +1,57 @@
+Six suites other than METHOD in s1-v43-contacts-after-r2, 56 passed. METHOD was rerun separately after correcting the fixture profile.
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-02' at Vietnam birthday: 'learner' 'email_password' 1472ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-03' at Vietnam birthday: 'tutor' 'phone_password' 1060ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-MUTATION / 'AV-01' at Vietnam birthday: 'tutor' 'google' 845ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-03 one day before 18 in Vietnam' 967ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'DV-01 / DV-02 no verified eKYC record…' 705ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Tutor occupation absent' 685ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE retains onboarding for 'Current commitment absent' 961ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-RACE-STATE accepts only one concurrent activation and one audit record 873ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-AUTH-CSRF and T-API-204-DTO-400 require session, CSRF and body without extra fields 691ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another learner account during activation 1458ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-204-SCOPE-OWN protects another tutor account during activation 1333ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-214-UNMOUNTED has no mounted legacy registration handler 260ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-215-UNMOUNTED has no mounted legacy registration handler 266ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-303-UNMOUNTED has no mounted legacy registration handler 305ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-070-CONTRACT returns effective policy documents and receipt state for the current role and account 1090ms
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > T-API-216-MUTATION/AUTH-CSRF/DTO-400/RACE-STATE stores a current immutable receipt and rejects stale documents 2618ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for learner 109ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for tutor 39ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for admin 36ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-100-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 43ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-151-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 33ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-QUERY-EDGE applies limit, order, date and unread/read filters 52ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-151-CONTRACT opens a private SSE stream and emits empty ready/change frames 5072ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-MUTATION persists a read timestamp and removes the row from the unread page 60ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-AUTH-CSRF rejects unauthenticated, missing CSRF and ineligible roles before updating 37ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-DTO-400 rejects invalid IDs, query keys and unknown body keys before updating 43ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-SCOPE-OWN keeps a different recipient row unread 30ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-162-RACE-STATE keeps the first timestamp across repeat requests 33ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects unknown DTO fields before calls to the booking service 64ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-03 rejects malformed resource IDs before lookup 8ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > S0 strict validation and error hygiene over HTTP > CC-SEC-06 API envelopes and server logs redact internal detail across supported failure statuses 66ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > rejects incomplete, foreign and expired session bindings before changing state 85ms
+ ✓ test/v4/cc-security-boundaries.v4.spec.ts > CC-SEC-04 V5 session context on protected mutations > T-API-070-AUTH-RBAC and T-API-069-AUTH-RBAC keep staff out of participant policy and discipline history 30ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-082-SCOPE-DOC preserves role and session checks on get challenge 41ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-234-SCOPE-DOC preserves role and session checks on post document/complete 8ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-235-SCOPE-DOC preserves role and session checks on post document/start 7ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-236-SCOPE-DOC preserves role and session checks on post document/transport-grant 7ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-237-SCOPE-DOC preserves role and session checks on post face/complete 20ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-238-SCOPE-DOC preserves role and session checks on post face/start 11ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-239-SCOPE-DOC preserves role and session checks on post nfc/complete 13ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-240-SCOPE-DOC preserves role and session checks on post nfc/start 14ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-241-SCOPE-DOC preserves role and session checks on post start 12ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-242-SCOPE-DOC preserves role and session checks on post submit 12ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-243-SCOPE-DOC preserves role and session checks on post submit-provider 8ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-084-SCOPE-DOC requires proxy authorization independently of the browser session 5ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-085-SCOPE-DOC requires proxy authorization independently of the browser session 4ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-304-SCOPE-DOC is outside the Website API transport 5ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-305-SCOPE-DOC is outside the Website API transport 4ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-083-CONTRACT T-API-083-AUTH-RBAC reads only the selected account identity status 10ms
+ ✓ test/v4/cc-rate-limit.v4.spec.ts > S1 Auth V5 admission > CC-429-01 keeps the login window distinct from the default and lets the user retry after cooldown 333ms
+ ✓ test/v4/s0-ops.v4.spec.ts > S0 HTTP liveness and readiness > preserves authentication on root, liveness and database readiness 54ms
+ ✓ test/v4/s0-ops.v4.spec.ts > S0 HTTP liveness and readiness > T-API-012-OK returns the root response 7ms
+ ✓ test/v4/s0-ops.v4.spec.ts > S0 HTTP liveness and readiness > T-API-080-OK returns liveness without a readiness query 8ms
+ ✓ test/v4/s0-ops.v4.spec.ts > S0 HTTP liveness and readiness > T-API-081-OK executes a database readiness query (mocked database) 4ms
+ ✓ test/v4/s0-ops.v4.spec.ts > S0 HTTP liveness and readiness > T-API-012-DB-FAIL and T-API-080-DB-FAIL keep liveness separate from readiness 9ms
+ ✓ test/v4/s0-ops.v4.spec.ts > S0 HTTP liveness and readiness > T-API-081-DB-FAIL reports sanitized 503 readiness and recovers after dependency restart 10ms
