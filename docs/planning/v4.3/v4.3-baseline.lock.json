@@ -1,0 +1,19 @@
+{
+  "baseline": "V4.3",
+  "algorithm": "SHA-256",
+  "predecessor": {
+    "baseline": "V4.2",
+    "lockSha256": "94fcc6cbd8ea7a94d4b8cbd37bfd15952c8ae8972ac5d42e68b48b0a6b6cec9f"
+  },
+  "files": {
+    "integration-manifest.json": "9332c196a72ab5b548c5b7facdd82f254f4e1c483f385c96de2473e8d9db69e8",
+    "checklist-template.json": "546feecd9f8eb51c8d2a0a4224f74ebf4c6372273b1feaa3ad2e9b6fd242fc4a",
+    "TutorNearMe_Web_V4.3.md": "1e7e4d8920651dedb7ccf09b9ce1fe8d11a945cb4d66a8ff8cbb2244154122c1",
+    "TutorNearMe_Web_V4.3.docx": "b52a4a38eab1a7743e77e6c6c8751db2b9ad114174858a78f84539ef48d55f5e",
+    "TutorNearMe_Web_V4.3.xlsx": "fc96498a63a3e414fddaddab32d5e9be3f33cbeca6f9086e8bbcd2df06f038fa",
+    "auth-contract.mjs": "c4ec4de50b7b772ff96f8b49876ec160b3bd23b2149a27f4ba9c9c3350aedd5b",
+    "build-v4.3.mjs": "bca3b5f9f44351b4a4e1ff9bd3bd07a53e70bfea2a1add09ba7ccf02e52d4120",
+    "track-v4.3.mjs": "19b2f2523c978ee0835adacecc1fa8a33498be9385079a246d10e07f435f7fd0",
+    "verify-v4.3.mjs": "291a3be9dc68672cb5bc932b0cd15e8a64a06a4b33acad7aec3502e1b8b89306"
+  }
+}

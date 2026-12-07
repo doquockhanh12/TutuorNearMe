@@ -1,0 +1,18 @@
+# Baseline nghiệm thu TutorNearMe Website V4.3
+
+V4.3 là bộ nghiệm thu hiện hành cho S0–S6. V4.2 vẫn đối chiếu được bằng tracker, tài liệu và khóa SHA-256 đã công bố. [V4.2](../v4/acceptance/README.md)
+
+- [Kế hoạch](TutorNearMe_Web_V4.3.md) và [bản Word](TutorNearMe_Web_V4.3.docx)
+- [Workbook ca kiểm](TutorNearMe_Web_V4.3.xlsx) và [manifest](integration-manifest.json)
+- [Checklist hiện hành](checklist-v4.3.json) và [khóa SHA-256](v4.3-baseline.lock.json)
+
+Các mục có tiêu chí hoặc ca bắt buộc thay đổi cần bằng chứng V4.3. Kết quả cũ còn hiệu lực nếu tiêu chí giữ nguyên. Khi đóng lát, tất cả mục của lát phải có bằng chứng đồng nhất trên một bản dựng.
+
+```powershell
+node docs/planning/v4.3/verify-v4.3.mjs
+node docs/planning/v4.3/track-v4.3.mjs
+node docs/planning/v4.3/track-v4.3.mjs --list S1/API-307
+node docs/planning/v4.3/track-v4.3.mjs --complete S1/API-307 <proof.json>
+```
+
+Mỗi proof dùng `accepted`, `build`, đường dẫn `criteria` và các `reports`. Mỗi báo cáo ghi `runId`, `build`, `status` và tình trạng từng ID trong `tests`. Cả báo cáo và các ca bắt buộc phải PASS. Xem quy trình ghi bằng chứng trong [hướng dẫn nghiệm thu](../v4/acceptance/README.md).
