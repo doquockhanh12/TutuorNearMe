@@ -45,7 +45,8 @@ export default function ApiAuthProvider({ context: Context, children }) {
         me.data.user.role === 'tutor' ? apiClient('/api/tutors/me/profile', { _snapshot: current }) : null,
       ]);
       if (!snapshotCurrent(current)) return { ok: false, status: 409, code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' };
-      const failed = [profile, identity, tutor].find(result => result && !result.ok);
+      const identityUnavailable = identity && !identity.ok && (identity.status === 0 || identity.status >= 500);
+      const failed = [profile, tutor, identityUnavailable ? null : identity].find(result => result && !result.ok);
       if (failed) { setUser(null); return failed; }
       const p = profile.data;
       if (p.id !== me.data.user.id || p.role !== me.data.user.role) return { ok: false, status: 502, code: 'AUTH_SESSION_CONTRACT_INVALID' };
@@ -55,21 +56,23 @@ export default function ApiAuthProvider({ context: Context, children }) {
         status: p.status,
         email: p.email,
         username: p.username,
+      const identityStatus = identityUnavailable ? 'unavailable' : identity?.data?.status ?? 'not_applicable';
         fullName: p.display_name || p.full_name,
         legalName: p.legal_name,
         phone: p.phone_e164 || '',
         accountType: p.learner_profiles?.account_type || 'learner',
         context: me.data.context.context,
         address: p.user_addresses?.find(row => row.id === p.default_address_id)?.address_line || '',
-        identityStatus: identity?.data?.status ?? 'not_applicable',
-        identityVerificationStatus: identity?.data?.status ?? 'not_applicable',
-        kycStatus: identity?.data?.status ?? 'not_applicable',
+        identityStatus,
+        identityVerificationStatus: identityStatus,
+        kycStatus: identityStatus,
+        identityRequestId: identityUnavailable ? identity.requestId : undefined,
         moderationStatus: tutor?.data?.moderation_status,
         tutorId: tutor?.data?.id,
         verified: {
           email: Boolean(p.email_verified_at),
           phone: Boolean(p.phone_verified_at),
-          identity: identity?.data?.status === 'verified',
+          identity: identityStatus === 'verified',
         },
       };
       hadSession.current = true;

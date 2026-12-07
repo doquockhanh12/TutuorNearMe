@@ -29,6 +29,14 @@ export function ProtectedRoute({ children, role }) {
   return children;
 }
 
+  if (user.identityStatus === 'unavailable' && /^\/(learner|tutor)\/(profile|wallet)$/.test(location.pathname)) {
+    return <>
+      <p role="status" className="auth-message">Không tải được trạng thái xác minh danh tính.
+        {user.identityRequestId && <> Mã yêu cầu {user.identityRequestId}.</>}
+      </p>
+      {children}
+    </>;
+  }
 export function authSuccessTarget(search, role) {
   const redirect = new URLSearchParams(search).get('redirect');
   return safeRedirect(redirect) || defaultDestination(role);

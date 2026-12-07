@@ -8,7 +8,7 @@ import { isApiMode } from '../api/mode.js';
 import ApiPagination from './ApiPagination.jsx';
 
 export default function NotificationBell() {
-  const { notifications = [], notificationError, notificationRequestId,
+  const { notifications = [], notificationError, notificationRequestId, notificationStreamError,
     markNotificationAsRead, markAllNotificationsAsRead, loadNotifications } = useDemoDomain();
   const { user } = useDemoAuth();
   const navigate = useNavigate();
@@ -138,6 +138,12 @@ export default function NotificationBell() {
         </div>
 
         <div className="u408-notif-list">
+          {notificationStreamError && (
+            <p className="u408-notif-empty" role={open ? 'status' : undefined}>
+              Không thể cập nhật thông báo theo thời gian thực.
+              {notificationStreamError.requestId && <> Mã yêu cầu {notificationStreamError.requestId}.</>}
+            </p>
+          )}
           {notificationError ? (
             <p className="u408-notif-empty" role={open ? 'alert' : undefined}>
               {notificationError}

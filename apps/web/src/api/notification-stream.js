@@ -1,6 +1,6 @@
 import { contextHeaders, snapshotCurrent } from './session-context.js';
 
-export function subscribeToNotifications(snapshot, onUpdate) {
+export function subscribeToNotifications(snapshot, onUpdate, onStreamStatus = () => {}) {
   const controller = new AbortController();
   const { signal } = controller;
   const eligible = () => !signal.aborted && snapshotCurrent(snapshot);
@@ -20,6 +20,7 @@ export function subscribeToNotifications(snapshot, onUpdate) {
         return;
       }
       if (response.ok && response.headers.get('content-type')?.startsWith('text/event-stream') && response.body) {
+        onStreamStatus(null);
         let buffer = '';
         for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
           if (!eligible()) return;
@@ -32,6 +33,7 @@ export function subscribeToNotifications(snapshot, onUpdate) {
           }
         }
       } else {
+        if (response.status >= 500) onStreamStatus({ requestId: response.headers.get('X-Request-Id') });
         await response.body?.cancel();
       }
     } catch {

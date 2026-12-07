@@ -49,6 +49,7 @@ export function LiveDomainProvider({ children }) {
   const onboarding = user?.accessScope === 'onboarding';
   const [state, setState] = useState(empty), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const [notice, setNotice] = useState(null);
+  const [noticeStreamError, setNoticeStreamError] = useState(null);
   const noticeRequest = useRef(0);
   const noticeKey = user && ['learner', 'tutor', 'admin'].includes(user.role) &&
     !user.appealOnly && !['onboarding', 'limited'].includes(user.accessScope) ? user.context : null;
@@ -102,11 +103,14 @@ export function LiveDomainProvider({ children }) {
     const snapshot = contextSnapshot();
     if (!noticeKey || snapshot.context?.context !== noticeKey || !snapshotCurrent(snapshot)) return;
     void loadNotifications();
-    const disconnect = subscribeToNotifications(snapshot, loadNotifications);
+    const disconnect = subscribeToNotifications(snapshot, loadNotifications, failure => {
+      setNoticeStreamError(failure ? { ...failure, key: noticeKey } : null);
+    });
     const close = () => {
       if (snapshotCurrent(snapshot)) return;
       disconnect();
       setNotice(current => current?.key === noticeKey ? null : current);
+      setNoticeStreamError(current => current?.key === noticeKey ? null : current);
     };
     window.addEventListener('tnm:account-context', close);
     window.addEventListener('tnm:context-stale', close);
@@ -178,6 +182,7 @@ export function LiveDomainProvider({ children }) {
   return <Context.Provider value={{ ...state, ...actions, loading, error: error || authError,
     notifications: currentNotice?.rows ?? [], notificationError: currentNotice?.error,
     notificationRequestId: currentNotice?.requestId,
+    notificationStreamError: noticeStreamError?.key === noticeKey ? noticeStreamError : null,
     listMeta: { ...state.listMeta, notifications: currentNotice?.meta },
   }}>{!isLegacyMessages && (error || authError) && <p className="auth-message auth-message--error" role="alert">{error || authError}</p>}{!isLogin && !isLegacyMessages && user && !onboarding && (state.loadedFor !== user.id || state.loadedRoute !== route) ? <p role="status">{error ? 'Không tải được dữ liệu API. ' : 'Đang tải dữ liệu API…'}{error && <button type="button" onClick={() => refresh()}>Thử lại</button>}</p> : children}</Context.Provider>;
 }

@@ -74,6 +74,11 @@ function getKycMeta(status) {
         guidance:
           'Ảnh giấy tờ có thể bị mờ hoặc thiếu góc. Vui lòng kiểm tra hướng dẫn và gửi lại bản chụp rõ nét.',
       };
+    case 'unavailable':
+      return {
+        tone: 'neutral', badge: 'Chưa tải được trạng thái', icon: 'learner_profile', confirmed: false,
+        headline: 'Trạng thái xác minh tạm thời chưa có', guidance: 'Tải lại trang để kiểm tra trạng thái.',
+      };
     default:
       return {
         tone: 'neutral',
