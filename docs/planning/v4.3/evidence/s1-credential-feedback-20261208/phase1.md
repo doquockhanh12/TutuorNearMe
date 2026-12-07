@@ -1,0 +1,8 @@
+# S1 V4.3 · khóa đề lỗi xác nhận mật khẩu và trạng thái onboarding
+
+Bản nền `d933c80-web-cf529afb07448918-api-63d0399b5cf4a5ed` chạy trên Chromium desktop và PostgreSQL loopback với dữ liệu tổng hợp.
+
+- `T-API-205-WEB-SYNC` nhập sai mật khẩu hiện tại trong Cài đặt bảo mật. API trả 401 `AUTH_INVALID_CREDENTIALS`. Website báo phiên bị thu hồi, dù yêu cầu đổi mật khẩu chỉ bị từ chối. Ca khóa đề đợi phản hồi mật khẩu tại form, kiểm phiên vẫn đúng Tutor và gửi lại bằng mật khẩu đúng. [Bản nền trình duyệt](uid-before.txt)
+- `TF-SESSION-02` phân biệt 401 từ bước xác nhận thông tin với 401 do hết phiên. Hai ca adapter nhận `AUTH_INVALID_CREDENTIALS` hoặc `AUTH_REAUTHENTICATION_REQUIRED` thấy context bị xóa. Ca refresh năm lượt đọc đồng thời vẫn đạt. [Bản nền transport](transport-before.txt)
+- Hai ca hành động Website đạt, gồm lỗi nguồn 503 và lần gửi lại thành công cho nút đăng xuất và thao tác thêm/xóa liên hệ phụ. `DV-01` xác nhận ràng buộc PostgreSQL từ chối danh tính verified thiếu ngày sinh. `DV-02` xác nhận phiên chưa hoàn thành khai báo bị từ chối ở ví và trình duyệt quay về hoàn tất vai trò. Cả Learner và Tutor đạt hai điều kiện này. [Thao tác Website](actions-before.txt) · [Onboarding](e01-before.txt)
+- Trong ca hợp đồng đăng ký, fixture ban đầu dùng một email cho quá nhiều request và nhận 429 từ giới hạn đăng ký. Tách định danh tổng hợp dành riêng cho từng ca DTO, CSRF và luồng đăng ký chính. Các điểm kiểm race vẫn dùng cùng một định danh và operation ID của luồng đang kiểm. Lượt chạy lại đạt 1/1 ca tổng hợp cho bốn endpoint. [Lượt fixture đầu](signup-throttle-fixture-before.txt) · [Lượt chạy lại](signup-before.txt)

@@ -12,6 +12,7 @@ test('T-API-201-WEB-SYNC signs out the selected role with its session nonce', as
   try {
     const { context, page, requests } = await scenario(browser, state);
     let calls = 0;
+    const requestId = '63fb83f0-6d98-463e-9278-bcc26ebbb04b';
     await context.route('**/api/auth/logout', route => {
       const call = route.request();
       assert.equal(call.method(), 'POST');
@@ -19,14 +20,21 @@ test('T-API-201-WEB-SYNC signs out the selected role with its session nonce', as
       assert.equal(call.headers()['x-account-id'], learnerAccount);
       assert.equal(call.headers()['x-csrf-token'], 'fixture');
       calls++;
+      if (calls === 1) return route.fulfill({ status: 503, headers: { 'X-Request-Id': requestId },
+        json: { code: 'SERVICE_UNAVAILABLE', requestId } });
       state.role = 'guest';
       return route.fulfill({ status: 204 });
     });
     try {
       await page.goto('/learner/dashboard');
-      await page.getByRole('button', { name: 'Đăng xuất', exact: true }).filter({ visible: true }).click();
+      const logout = page.getByRole('button', { name: 'Đăng xuất', exact: true }).filter({ visible: true });
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await logout.click();
+      await expect(page.getByRole('alert')).toContainText(requestId);
+      await expect(page).toHaveURL(url => url.pathname === '/learner/dashboard');
+      await logout.click();
       await expect(page).toHaveURL(url => url.pathname === '/login');
-      assert.equal(calls, 1);
+      assert.equal(calls, 2);
       await page.goto('/account/security');
       await expect(page).toHaveURL(url => url.pathname === '/login');
       assertNoChat(requests);
@@ -42,6 +50,8 @@ test('T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contac
     const contactId = '94812bf7-6aa4-4499-a07b-0a29f19b01ca';
     const model = { primary: {}, methods: [], secondary: [] };
     const traffic = [];
+    const requestId = '09b99094-b904-4e95-a85a-90bf14bd7f17';
+    const failures = new Set(['POST', 'DELETE']);
     await context.route('**/api/auth/methods', route => route.fulfill({ json: model }));
     await context.route('**/api/auth/contacts', route => {
       const call = route.request();
@@ -50,6 +60,8 @@ test('T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contac
       assert.equal(call.headers()['x-account-id'], learnerAccount);
       assert.equal(call.headers()['x-csrf-token'], 'fixture');
       traffic.push(call.method());
+      if (failures.delete(call.method())) return route.fulfill({ status: 503, headers: { 'X-Request-Id': requestId },
+        json: { code: 'SERVICE_UNAVAILABLE', requestId } });
       if (call.method() === 'POST') {
         assert.deepEqual(input, { kind: 'email', value: email });
         model.secondary = [{ ...input, id: contactId }];
@@ -68,16 +80,25 @@ test('T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contac
       await expect(page.getByRole('alert')).toHaveCount(0);
       await contacts.getByLabel('Loại liên hệ phụ').selectOption('email');
       await contacts.getByLabel('Giá trị', { exact: true }).fill(email);
-      await contacts.getByRole('button', { name: 'Thêm liên hệ phụ' }).click();
+      const add = contacts.getByRole('button', { name: 'Thêm liên hệ phụ' });
+      await add.click();
+      await expect(page.getByRole('alert')).toContainText(requestId);
+      await expect(contacts.getByText(email, { exact: true })).toHaveCount(0);
+      await expect(contacts.getByLabel('Giá trị', { exact: true })).toHaveValue(email);
+      await add.click();
       await expect(contacts.getByText(email, { exact: true })).toBeVisible();
       await page.reload();
       await expect(contacts.getByText(email, { exact: true })).toBeVisible();
-      await contacts.getByRole('button', { name: 'Xóa', exact: true }).click();
+      const remove = contacts.getByRole('button', { name: 'Xóa', exact: true });
+      await remove.click();
+      await expect(page.getByRole('alert')).toContainText(requestId);
+      await expect(contacts.getByText(email, { exact: true })).toBeVisible();
+      await remove.click();
       await expect(contacts.getByText(email, { exact: true })).toHaveCount(0);
       await page.reload();
       await expect(contacts.getByLabel('Giá trị', { exact: true })).toBeVisible();
       await expect(contacts.getByText(email, { exact: true })).toHaveCount(0);
-      assert.deepEqual(traffic, ['POST', 'DELETE']);
+      assert.deepEqual(traffic, ['POST', 'POST', 'DELETE', 'DELETE']);
       assertNoChat(requests);
     } finally { await context.close(); }
   } finally { await browser.close(); }

@@ -1,0 +1,10 @@
+✖ T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role (85.6163ms)
+✖ T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role (2.4943ms)
+✔ TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context (25.7583ms)
+ℹ tests 3
+ℹ pass 1
+ℹ fail 2
+✖ T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role (85.6163ms)
+  + null
+✖ T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role (2.4943ms)
+  + null

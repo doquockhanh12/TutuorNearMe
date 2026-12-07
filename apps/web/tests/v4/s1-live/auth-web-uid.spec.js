@@ -25,11 +25,20 @@ async function seedTutor(db, phone) {
        extracted_legal_name,extracted_date_of_birth,mime_type,size_bytes,sha256,verification_status,verification_method,verified_at)
     VALUES ($1,'identity_card','synthetic/auth-web-uid',$2,$3,1,'Fixture Tutor','1990-01-01','image/png',1,$4,'verified','provider',now())`,
   [tutor, Buffer.from('synthetic-document'), randomBytes(32), digest('auth-web-uid')]);
-  for (const kind of ['terms_and_policy', 'role_commitment']) {
-    const document = `Synthetic policy document ${kind}`;
-    await db.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
-      VALUES('learner',$1,'auth-web-uid-test',now(),$2,$3,ARRAY['test-fixture'])`, [kind, document, digest(document)]);
+  for (const role of ['learner', 'tutor']) {
+    for (const kind of ['terms_and_policy', 'role_commitment']) {
+      const document = `Synthetic ${role} policy document ${kind}`;
+      await db.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
+        VALUES($1,$2,'auth-web-uid-test',now(),$3,$4,ARRAY['test-fixture'])`, [role, kind, document, digest(document)]);
+    }
   }
+  await db.query(`INSERT INTO tnm_private.role_policy_acceptances(account_id,auth_user_id,role,kind,document_id,content_hash,
+    session_id,login_method,grant_id,credential_revision,grant_revision,operation_id)
+    SELECT u.id,u.auth_user_id,d.role,d.kind,d.id,d.content_hash,gen_random_uuid(),g.method,g.id,s.credential_revision,g.revision,gen_random_uuid()
+    FROM public.users u JOIN tnm_private.role_policy_documents d ON d.role=u.role AND d.version='auth-web-uid-test'
+    JOIN tnm_private.account_login_grants g ON g.account_id=u.id
+    JOIN tnm_private.account_auth_state s ON s.account_id=u.id
+    WHERE u.id=$1`, [tutor]);
   return { uid, tutor };
 }
 
@@ -136,6 +145,13 @@ test('Web verifies one UID, requires a role choice and activates a second role w
       FROM public.users u JOIN tnm_private.account_login_grants g ON g.account_id=u.id
       WHERE u.auth_user_id=$1 AND u.role='learner'`, [uid]);
     expect(newRole).toMatchObject({ id: pending.user.id, method: 'phone_password', enabled: false });
+    const receiptRoles = async () => (await profile.operator.query(`SELECT role, count(*)::int AS count
+      FROM tnm_private.role_policy_acceptances WHERE auth_user_id=$1 GROUP BY role ORDER BY role`, [uid])).rows;
+    expect(await receiptRoles()).toEqual([{ role: 'tutor', count: 2 }]);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Hoàn tất hồ sơ Học viên' })).toBeVisible();
+    expect((await (await page.request.get('/api/auth/me')).json()).accessScope).toBe('onboarding');
+    expect(await receiptRoles()).toEqual([{ role: 'tutor', count: 2 }]);
     await page.getByLabel('Họ và tên người học').fill('Fixture Tutor');
     await page.getByLabel('Tôi có quyền đăng ký cho người học này.').check();
     await page.getByLabel('Người học tự nguyện tham gia.').check();
@@ -157,6 +173,7 @@ test('Web verifies one UID, requires a role choice and activates a second role w
       (SELECT count(s.password_record)::int FROM tnm_private.account_auth_state s
         JOIN public.users u ON u.id=s.account_id WHERE u.auth_user_id=$2) AS role_passwords`, [newRole.id, uid]);
     expect(proof).toEqual({ reused: 1, receipts: 2, passwords: 1, role_passwords: 0 });
+    expect(await receiptRoles()).toEqual([{ role: 'learner', count: 2 }, { role: 'tutor', count: 2 }]);
 
     await loginThroughWeb(page, email);
     await expect(page.getByTestId('role-card-tutor')).toBeVisible();
@@ -186,12 +203,21 @@ test('Web verifies one UID, requires a role choice and activates a second role w
 
     const newPassword = 'Synthetic-Rotated-Password-456';
     await page.goto('/account/security');
-    await page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác').fill(password);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    const currentPassword = page.getByLabel('Mật khẩu hiện tại để xác nhận thao tác');
+    await currentPassword.fill('incorrect synthetic password');
     await page.getByLabel('Mật khẩu mới khi liên kết email/SĐT cho tài khoản chưa có mật khẩu').fill(newPassword);
     await page.getByLabel('Xác nhận mật khẩu mới').fill(newPassword);
+    const change = page.getByRole('button', { name: 'Đổi mật khẩu', exact: true });
+    const passwordReply = reply => new URL(reply.url()).pathname === '/api/auth/password/change' && reply.request().method() === 'POST';
+    const [rejected] = await Promise.all([page.waitForResponse(passwordReply), change.click()]);
+    expect(rejected.status()).toBe(401);
+    expect((await rejected.json()).code).toBe('AUTH_INVALID_CREDENTIALS');
+    await expect(page.getByRole('alert')).toContainText(/mật khẩu/i);
+    expect((await (await page.request.get('/api/auth/me')).json()).user).toEqual(me.user);
+    await currentPassword.fill(password);
     const [changed] = await Promise.all([
-      page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/password/change' && response.request().method() === 'POST'),
-      page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click(),
+      page.waitForResponse(passwordReply), change.click(),
     ]);
     expect(changed.status(), changed.status() === 204 ? undefined : (await changed.json()).code).toBe(204);
     const { rows: [rotated] } = await profile.operator.query(`SELECT count(s.password_record)::int AS role_passwords,

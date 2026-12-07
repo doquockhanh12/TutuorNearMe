@@ -1,0 +1,10 @@
+  x  1 tests\v4\s1-live\auth-web-uid.spec.js:61:1 › Web verifies one UID, requires a role choice and activates a second role with the same password (2.2m)
+    Error: expect(locator).toContainText(expected) failed
+    Received string:  "Phiên đăng nhập đã hết hạn hoặc bị thu hồi."
+      - Expect "toContainText" getByRole('alert') with timeout 5000ms
+        13 × locator resolved to <p role="alert" class="auth-message auth-message--error">Phiên đăng nhập đã hết hạn hoặc bị thu hồi.</p>
+           - unexpected value "Phiên đăng nhập đã hết hạn hoặc bị thu hồi."
+      214 |     expect(rejected.status()).toBe(401);
+      215 |     expect((await rejected.json()).code).toBe('AUTH_INVALID_CREDENTIALS');
+    > 216 |     await expect(page.getByRole('alert')).toContainText(/mật khẩu/i);
+  1 failed

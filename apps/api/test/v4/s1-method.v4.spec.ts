@@ -63,7 +63,10 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   };
   const identity = {
     bridgeEmail: vi.fn(),
+    signupEmail: vi.fn(),
     verifyEmail: vi.fn(),
+    requestPrimaryChange: vi.fn(),
+    verifyPhone: vi.fn(),
     cleanup: vi.fn().mockResolvedValue(undefined),
     sendRecoveryEmail: vi.fn().mockResolvedValue(undefined),
   };
@@ -699,6 +702,115 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expectInvalidDto(await publicPost(path + '?role=learner', proof));
     expect(identity.verifyEmail.mock.calls).toHaveLength(previous);
   });
+
+  it('T-API-217/218/219/220 keeps new signup browser-bound and provisions one pending role after email and phone proof', async () => {
+    const uid = randomUUID();
+    const email = `${uid}@example.invalid`;
+    const phone = '+1202555' + String(++fixtureSequence).padStart(4, '0');
+    const signup = { method: 'email_password', role: 'learner', email, password, operationId: randomUUID() };
+    const signupPath = '/api/auth/signup';
+    const stages = [
+      { path: signupPath + '/phone', input: { flowId: signup.operationId, phone } },
+      { path: signupPath + '/verify', input: { flowId: signup.operationId, otp: '654321' } },
+      { path: signupPath + '/complete', input: { flowId: signup.operationId, role: 'learner' } },
+    ];
+    const [phoneStep, verifyStep, complete] = stages;
+    const http = request(app.getHttpServer());
+    const noNonce = (path: string, body: object) => http.post(path).set({ Origin: origin, ...forwardTestClient() }).send(body);
+    const accounts = async () => (await db.query(`SELECT id, role FROM public.users WHERE auth_user_id=$1`, [uid])).rows;
+    await noNonce(signupPath, { ...signup, email: `csrf-fixture-${uid}@example.invalid` }).expect(403);
+    const invalidSignups = [
+      { email: undefined }, { password: 7 }, { password: 'x'.repeat(129) }, { phone }, { activated: true },
+    ];
+    for (const [index, invalid] of invalidSignups.entries()) {
+      const dto = { ...signup, email: `dto-fixture-${index}-${uid}@example.invalid`, ...invalid };
+      expectInvalidDto(await publicPost(signupPath, dto));
+    }
+    const existing = await uidFixture();
+    await actor('tutor', existing);
+    const reusedEmail = await publicPost(signupPath, { ...signup, email: existing.email, operationId: randomUUID() });
+    expect(reusedEmail.status).toBe(409);
+    expect(reusedEmail.body.code).toBe('AUTH_PRIMARY_EMAIL_EXISTS');
+    const reusedPhone = await publicPost(signupPath, { method: 'phone_password', role: signup.role, password,
+      phone: '+' + existing.phone, operationId: randomUUID() });
+    expect(reusedPhone.status).toBe(409);
+    expect(reusedPhone.body.code).toBe('AUTH_PRIMARY_PHONE_EXISTS');
+
+    const previousSignups = identity.signupEmail.mock.calls.length;
+    identity.signupEmail.mockImplementationOnce(async (address: string) => {
+      expect(address === email).toBe(true);
+      await db.query('INSERT INTO auth.users(id,email) VALUES($1,$2)', [uid, email]);
+      return { authUserId: uid };
+    });
+    const starts = await Promise.all([publicPost(signupPath, signup), publicPost(signupPath, signup)]);
+    expect(starts.map(result => result.status).sort()).toEqual([201, 409]);
+    const initial = starts.find(result => result.status === 201)!;
+    const flowCookie = browser(initial);
+    expect(initial.body).toMatchObject({ flowId: signup.operationId, nextStep: 'email_verification' });
+    expect((await publicPost(signupPath, signup, flowCookie)).body).toEqual(initial.body);
+    expect(identity.signupEmail.mock.calls).toHaveLength(previousSignups + 1);
+    expect(await accounts()).toEqual([]);
+
+    for (const { path, input } of stages) {
+      await noNonce(path, input).expect(403);
+      expect((await publicPost(path, input)).status).toBe(401);
+      for (const dto of [{ ...input, flowId: undefined }, { ...input, flowId: 23 },
+        { ...input, flowId: 'x'.repeat(80) }, { ...input, ownerId: uid }]) expectInvalidDto(await publicPost(path, dto, flowCookie));
+    }
+    expectInvalidDto(await publicPost(phoneStep.path, { ...phoneStep.input, phone: '123' }, flowCookie));
+    expectInvalidDto(await publicPost(verifyStep.path, { ...verifyStep.input, otp: 'wrong' }, flowCookie));
+    expectInvalidDto(await publicPost(complete.path, { ...complete.input, role: 'admin' }, flowCookie));
+    expect((await publicPost(phoneStep.path, phoneStep.input, flowCookie)).status).toBe(401);
+    expect((await publicPost(complete.path, complete.input, flowCookie)).status).toBe(401);
+    expect(await accounts()).toEqual([]);
+
+    const proof = randomUUID();
+    const temporary = { accessToken: 'synthetic-signup-access', user: { id: uid, email, emailConfirmed: true } };
+    identity.verifyEmail.mockImplementationOnce(async (input: { tokenHash: string }) => {
+      expect(input.tokenHash === proof).toBe(true);
+      await db.query('UPDATE auth.users SET email_confirmed_at=now() WHERE id=$1', [uid]);
+      return temporary;
+    });
+    const confirmed = await publicPost('/api/auth/email/verify', { flowId: signup.operationId, tokenHash: proof }, flowCookie);
+    expect(confirmed.status).toBe(200);
+    expect(confirmed.body.nextStep).toBe('phone_required');
+    const priorChallenges = identity.requestPrimaryChange.mock.calls.length;
+    identity.requestPrimaryChange.mockResolvedValueOnce(undefined);
+    const sendPhone = () => publicPost(phoneStep.path, phoneStep.input, flowCookie);
+    const challenges = await Promise.all([sendPhone(), sendPhone()]);
+    const issued = challenges.find(result => result.status === 200);
+    expect(issued?.body.nextStep).toBe('phone_verification');
+    expect(challenges.filter(result => [401, 409].includes(result.status))).toHaveLength(1);
+    expect(identity.requestPrimaryChange.mock.calls).toHaveLength(priorChallenges + 1);
+    expect((await sendPhone()).status).toBe(401);
+    expect((await publicPost(complete.path, complete.input, flowCookie)).status).toBe(401);
+
+    const priorProofs = identity.verifyPhone.mock.calls.length;
+    identity.verifyPhone.mockImplementationOnce(async (input: { phone: string; otp: string; type: string }) => {
+      expect(input.phone === phone && input.otp === verifyStep.input.otp && input.type === 'phone_change').toBe(true);
+      await db.query('UPDATE auth.users SET phone=$2,phone_confirmed_at=now() WHERE id=$1', [uid, phone.slice(1)]);
+      return { ...temporary, user: { ...temporary.user, phone, phoneConfirmed: true } };
+    });
+    const verifyPhone = () => publicPost(verifyStep.path, verifyStep.input, flowCookie);
+    const proofs = await Promise.all([verifyPhone(), verifyPhone()]);
+    expect(proofs.find(result => result.status === 200)?.body.nextStep).toBe('ready_to_complete');
+    expect(proofs.filter(result => [401, 409].includes(result.status))).toHaveLength(1);
+    expect(identity.verifyPhone.mock.calls).toHaveLength(priorProofs + 1);
+    expect((await verifyPhone()).status).toBe(401);
+    expect(await accounts()).toEqual([]);
+
+    const finish = () => publicPost(complete.path, complete.input, flowCookie);
+    const finished = await Promise.all([finish(), finish()]);
+    expect(finished.every(result => [200, 409].includes(result.status))).toBe(true);
+    const created = await finish();
+    expect(created.status).toBe(200);
+    expect(created.body).toMatchObject({ accessScope: 'onboarding', user: { id: expect.any(String), role: 'learner' } });
+    expect(await accounts()).toEqual([created.body.user]);
+    const grants = await db.query(`SELECT method,enabled FROM tnm_private.account_login_grants WHERE account_id=$1`, [created.body.user.id]);
+    expect(grants.rows).toEqual([{ method: 'email_password', enabled: false }]);
+    const refreshed = await http.get('/api/auth/me').set('Cookie', browser(created)).expect(200);
+    expect(refreshed.body).toMatchObject({ user: created.body.user, accessScope: 'onboarding' });
+  }, 50_000);
 
   it('T-API-211-MUTATION T-API-212-MUTATION uses a Facebook fixture only for an explicitly linked role', async () => {
     const priorCleanup = identity.cleanup.mock.calls.length;

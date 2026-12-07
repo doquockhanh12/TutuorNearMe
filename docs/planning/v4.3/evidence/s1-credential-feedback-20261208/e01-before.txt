@@ -1,0 +1,3 @@
+  ok 1 tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies (1.4m)
+  ok 2 tests\e2e\live-v4-e01.spec.js:217:3 › TE-E01-01 DV-01 DV-02 tutor activates and enters business only with valid identity, profile and policies (47.7s)
+  2 passed (2.2m)

@@ -1,0 +1,5 @@
+✔ T-API-201-WEB-SYNC signs out the selected role with its session nonce (3890.2222ms)
+✔ T-API-197-WEB-SYNC and T-API-002-WEB-SYNC add and remove an account contact across reloads (6241.0005ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

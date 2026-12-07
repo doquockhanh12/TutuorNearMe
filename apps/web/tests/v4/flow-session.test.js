@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { afterEach, test } from 'node:test';
 
-import { adoptAccountContext, apiClient, clearApiSession } from '../../src/api/client.js';
+import { adoptAccountContext, apiClient, clearApiSession, contextSnapshot, setSessionCsrf } from '../../src/api/client.js';
 
 const originalFetch = globalThis.fetch;
 const learner = {
@@ -14,6 +14,36 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
   clearApiSession();
 });
+
+for (const [endpoint, code] of [
+  ['/api/auth/password/change', 'AUTH_INVALID_CREDENTIALS'],
+  ['/api/auth/primary/start', 'AUTH_REAUTHENTICATION_REQUIRED'],
+]) {
+  test(`T-API-205 / TF-SESSION-02 returns ${code} to the form and retains the selected role`, async () => {
+    const originalWindow = globalThis.window;
+    const events = [];
+    const calls = [];
+    globalThis.window = { dispatchEvent: event => events.push(event.type) };
+    adoptAccountContext(learner);
+    setSessionCsrf('s1-fixture-session');
+    globalThis.fetch = async (path, init) => {
+      calls.push({ path, init });
+      return Response.json({ code }, { status: 401 });
+    };
+    try {
+      const result = await apiClient(endpoint, { method: 'POST', body: { operationId: crypto.randomUUID() } });
+      assert.equal(result.status, 401);
+      assert.equal(result.code, code);
+      assert.deepEqual(contextSnapshot().context, learner);
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].init.headers['X-CSRF-Token'], 's1-fixture-session');
+      assert.deepEqual(events, []);
+    } finally {
+      if (originalWindow === undefined) delete globalThis.window;
+      else globalThis.window = originalWindow;
+    }
+  });
+}
 
 test('TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context', async () => {
   adoptAccountContext(learner);

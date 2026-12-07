@@ -88,12 +88,22 @@ async function qualifyForActivation(page, db, role, account, origin) {
   await setDeclaration(db, role, account.accountId, true);
   await accept(policies[1]);
   await assertIncompleteActivation(page, headers);
+  await expect(seedVerifiedIdentity(db, account.accountId, null)).rejects.toThrow(/requires extracted_date_of_birth/);
+  await page.reload();
+  await assertIncompleteActivation(page, headers);
   await seedVerifiedIdentity(db, account.accountId, birthdays.younger);
   await assertIncompleteActivation(page, headers);
   await db.query("UPDATE public.user_identity_documents SET verification_status='superseded' WHERE user_id=$1 AND verification_status='verified'", [account.accountId]);
   await seedVerifiedIdentity(db, account.accountId, birthdays.birthday);
   await setDeclaration(db, role, account.accountId, false);
   await assertIncompleteActivation(page, headers);
+  const wallet = await page.request.get('/api/wallet/me', { headers: accountHeaders });
+  expect(wallet.status()).toBe(403);
+  expect((await wallet.json()).code).toBe('AUTH_ONBOARDING_SCOPE');
+  const originalOnboarding = page.url();
+  await page.goto(`/${role}/wallet`);
+  await expect(page).toHaveURL(url => url.pathname === '/auth/create-role' && url.searchParams.get('resume') === '1');
+  await page.goto(originalOnboarding);
   await setDeclaration(db, role, account.accountId, true);
   const replacement = await publish(ordered[1], 's1-live-fixture-next');
   await assertIncompleteActivation(page, headers);
@@ -204,7 +214,7 @@ async function verifyTransportHeaders(page, origin) {
 }
 
 for (const [role, home] of [['learner', '/learner/search'], ['tutor', '/tutor/dashboard']]) {
-  test(`TE-E01-01 ${role} with ready policy and identity fixtures activates and logs in again`, async ({ browser }, testInfo) => {
+  test(`TE-E01-01 DV-01 DV-02 ${role} activates and enters business only with valid identity, profile and policies`, async ({ browser }, testInfo) => {
     const live = await startLiveBackend(startPortableAuthProfile);
     let context;
     const requests = [];
