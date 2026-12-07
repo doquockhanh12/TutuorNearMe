@@ -250,8 +250,8 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     const postId = randomUUID();
     await db.query(`INSERT INTO public.disciplines(id,name,slug,level_scheme) VALUES($1,'Môn học tổng hợp',$2,'none')`, [subject, `s1-${subject}`]);
     await db.query(`INSERT INTO public.class_posts(id,learner_id,discipline_id,title,format,learning_goal,budget_mode,
-      budget_min_minor,budget_max_minor,moderation_status,expires_at)
-      VALUES($1,$2,$3,'Tin lớp tổng hợp','online','Mục tiêu kiểm thử','fixed',230000,230000,'approved',now()+interval '40 hours')`,
+      budget_min_minor,budget_max_minor,session_minutes,moderation_status,expires_at)
+      VALUES($1,$2,$3,'Tin lớp tổng hợp','online','Mục tiêu kiểm thử','fixed',230000,230000,45,'approved',now()+interval '40 hours')`,
     [postId, accounts.learner, subject]);
     const reportPath = `/api/classes/${postId}/reports`;
     const report = async (actor, expected) => {
