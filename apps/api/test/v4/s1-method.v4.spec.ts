@@ -555,6 +555,48 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       .toEqual([{ id: created.body.user.id }]);
   }, 25_000);
 
+  it('T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context', async () => {
+    const owner = await uidFixture(), unrelated = await uidFixture();
+    const learner = await actor('learner', owner), tutor = await actor('tutor', owner);
+    const stranger = await actor('tutor', unrelated);
+    const source = await cookieSession(learner);
+    const endpoint = '/api/auth/account/switch';
+    const data = { accountId: tutor.user.id, operationId: randomUUID(), password };
+    const http = request(app.getHttpServer());
+    const send = (headers: Record<string, string>, payload: object = data) =>
+      http.post(endpoint).set({ ...headers, ...forwardTestClient() }).send(payload);
+    const { 'X-CSRF-Token': _csrf, ...noCsrf } = source;
+    await send({ Origin: origin }).expect(401);
+    await send(noCsrf).expect(403);
+    const wrongHeaders = await send({ ...source, ...accountHeaders(tutor) }).expect(409);
+    expect(wrongHeaders.body.code).toBe('AUTH_ACCOUNT_CONTEXT_CHANGED');
+    for (const input of [{ ...data, accountId: undefined }, { ...data, accountId: 12 },
+      { ...data, password: 'x'.repeat(1025) }, { ...data, role: 'tutor' }]) expectInvalidDto(await send(source, input));
+    await send(source, { ...data, password: 'wrong synthetic password' }).expect(401);
+    await send(source, { ...data, accountId: randomUUID() }).expect(403);
+    const denied = await send(source, { ...data, accountId: stranger.user.id });
+    expect(denied.status).toBe(403);
+    await http.get('/api/auth/me').set(source).expect(200);
+    const count = async () => Number((await db.query('SELECT count(*) AS count FROM tnm_private.account_session_contexts WHERE account_id=$1', [tutor.user.id])).rows[0].count);
+    const previousCount = await count();
+    const switched = await Promise.all([send(source), send(source)]);
+    expect(switched.some(response => response.status === 200)).toBe(true);
+    expect(switched.every(response => [200, 401, 409].includes(response.status))).toBe(true);
+    const [accepted] = switched.filter(response => response.status === 200);
+    expect(accepted.body.user).toEqual(tutor.user);
+    expect(accepted.body.context).not.toEqual(learner.context);
+    expect(accepted.body).not.toHaveProperty('tokens');
+    const contexts = switched.filter(response => response.status === 200).map(response => response.body.context.context);
+    expect(new Set(contexts).size).toBe(1);
+    expect(await count()).toBe(previousCount + 1);
+    await http.get('/api/auth/me').set(source).expect(401);
+    const current = await replySession(accepted);
+    expect((await http.get('/api/auth/me').set(current).expect(200)).body.user).toEqual(tutor.user);
+    const rejectedRebind = await send(source, { ...data, operationId: randomUUID() });
+    expect(rejectedRebind.status).toBe(401);
+    expect(await count()).toBe(previousCount + 1);
+  }, 45_000);
+
   it('T-API-206/207 rejects malformed, unbound and cross-UID recovery, with one reset under concurrent replay', async () => {
     const owner = await uidFixture(), other = await uidFixture();
     const learner = await actor('learner', owner);
@@ -820,7 +862,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     await call('consent', consent, sourceWithoutNonce, flowCookie).expect(403);
     await call('consent', consent, { ...source, ...accountHeaders(outsider) }, flowCookie).expect(409);
     await call('consent', consent, sibling).expect(401);
-    await call('consent', consent, foreign, flowCookie).expect(401);
+    await call('consent', consent, foreign, flowCookie).expect(403);
     for (const invalid of [{ ...consent, flowId: undefined }, { ...consent, operationId: 60 },
       { ...consent, currentPassword: 'x'.repeat(1025) }, { ...consent, accountId: tutor.user.id }])
       expectInvalidDto(await call('consent', invalid, sibling, flowCookie));

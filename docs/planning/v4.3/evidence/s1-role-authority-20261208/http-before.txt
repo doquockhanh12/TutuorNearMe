@@ -1,0 +1,9 @@
+   → expected 403 "Forbidden", got 401 "Unauthorized"
+   → expected 403 "Forbidden", got 401 "Unauthorized"
+ FAIL  test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context
+Error: expected 403 "Forbidden", got 401 "Unauthorized"
+ FAIL  test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-208/209/210 requires both password roles to consent before applying one primary email change
+Error: expected 403 "Forbidden", got 401 "Unauthorized"
+    865|     await call('consent', consent, foreign, flowCookie).expect(403);
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 skipped (22)
