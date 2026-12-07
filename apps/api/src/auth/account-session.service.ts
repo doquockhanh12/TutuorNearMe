@@ -8,6 +8,7 @@ import {
 } from 'node:crypto';
 import {
   ConflictException,
+  ForbiddenException,
   HttpException,
   Injectable,
   ServiceUnavailableException,
@@ -261,8 +262,10 @@ export class AccountSessionService {
       SELECT * FROM tnm_private.auth_v5_switch_candidate(${source.sessionId}::uuid,${target}::uuid)`,
     );
     const candidate = rows[0];
-    if (!candidate || candidate.auth_user_id !== source.authUserId)
-      throw denied();
+    if (!candidate || candidate.auth_user_id !== source.authUserId) {
+      await this.lookup(source.sessionId);
+      throw new ForbiddenException('Account is not available for this operation');
+    }
     if (['email_password', 'phone_password'].includes(source.loginMethod)) {
       const checked = await this.password(() =>
         verifyAccountPassword(password ?? '', candidate.password_record),

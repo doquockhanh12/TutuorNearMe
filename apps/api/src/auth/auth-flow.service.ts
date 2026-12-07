@@ -1120,10 +1120,11 @@ export class AuthFlowService implements OnModuleInit, OnModuleDestroy {
     return this.step(input, client, async (f, p) => {
       if (
         f.kind !== 'primary' ||
-        p.uid !== actor.authUserId ||
         p.nextStep !== 'role_consents'
       )
         throw denied();
+      if (p.uid !== actor.authUserId)
+        throw new ForbiddenException('Account is not available for this operation');
       return this.continuePrimary(f, p, actor);
     });
   }
