@@ -1,0 +1,5 @@
+  ok 1 tests\e2e\live-v4-e02.spec.js:139:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (7.8s)
+  x  2 tests\e2e\live-v4-e02.spec.js:225:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (23.6s)
+    TimeoutError: page.waitForResponse: Timeout 20000ms exceeded while waiting for event "response"
+  1 failed
+  1 passed (1.9m)

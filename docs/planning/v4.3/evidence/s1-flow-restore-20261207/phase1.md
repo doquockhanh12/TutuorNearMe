@@ -7,3 +7,5 @@ HTTP dùng Nest và Postgres cô lập. Flow hợp lệ khôi phục đúng vai 
 Ca T-API-065-WEB-LIVE đọc nonce phiên khi bấm đăng xuất các phiên của vai trò. HTTP 500 giữ phiên và hiển thị mã yêu cầu. Thử lại dùng nonce mới và ghim đúng vai trò. [Lượt Chromium](csrf-web.txt)
 
 Fixture E02-01 bổ sung hồ sơ lớp đủ điều kiện, văn bản đã chấp thuận và học phí khớp dữ liệu lớp trước khi kiểm hai vai trò. E02-03 ghi sự kiện mạng và trạng thái HTTP của luồng thông báo để phân biệt kết nối lại với cập nhật dữ liệu. [Lượt chẩn đoán](notify-fixture-baseline.txt)
+
+Lượt `s1-v43-e02-baseline-1208` chạy đúng fixture cuối trên bản nguồn `bda0288`. E02-01 đạt với dữ liệu ví và lớp tách theo vai trò. E02-03 hết 20 giây khi chờ luồng SSE mới. Cùng hai ca trên bản sửa đạt 2/2. [Đối chiếu bản nền](e02-stable-before.txt) · [Đối chiếu bản sửa](e02-stable-candidate.txt)

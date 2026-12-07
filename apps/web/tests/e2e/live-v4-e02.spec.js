@@ -113,8 +113,9 @@ async function seedRoleResources(db, accounts, peer) {
     const { rows: [tutorProfile] } = await db.query('SELECT id FROM public.tutor_profiles WHERE user_id=$1', [tutor]);
     await db.query(`INSERT INTO public.financial_accounts(id,owner_user_id,account_type,currency) VALUES($1,$2,'user_available','VND')`,
       [walletId, accounts[role]]);
-    await db.query(`INSERT INTO public.tutor_offerings(id,tutor_id,discipline_id,title,session_minutes,fee_minor)
-      VALUES ($1,$2,$3,'S1 Fixture Offering',45,230000)`, [offeringId, tutorProfile.id, discId]);
+    await db.query(`INSERT INTO public.tutor_offerings(id,tutor_id,discipline_id,title,session_minutes)
+      VALUES ($1,$2,$3,'S1 Fixture Offering',45)`, [offeringId, tutorProfile.id, discId]);
+    await db.query('INSERT INTO public.class_listing_prices(tutor_offering_id,fee_per_session_minor) VALUES($1,230000)', [offeringId]);
     await db.query(`INSERT INTO public.tutoring_requests(id,learner_id,tutor_id,source_type,goal,fee_per_session_minor,discipline_id,offering_id)
       VALUES($1,$2,$3,'direct',$4,230000,$5,$6)`, [requestId, learner, tutorProfile.id, `S1 ${role} fixture`, discId, offeringId]);
     fixtures[role] = { walletId, requestId };
@@ -242,12 +243,14 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
       const path = new URL(request.url()).pathname;
       if (['/api/auth/realtime', '/api/notifications'].includes(path)) trace.push({ path, status: request.failure()?.errorText });
     });
-    await signIn(page, accounts.username, 'learner');
     const stream = reply => new URL(reply.url()).pathname === '/api/auth/realtime' && reply.status() === 200;
     const connected = page.waitForResponse(stream);
-    await page.goto('/learner/dashboard');
+    const initialList = page.waitForResponse(reply => new URL(reply.url()).pathname === '/api/notifications' && reply.status() === 200);
+    await signIn(page, accounts.username, 'learner');
     await connected;
+    expect((await (await initialList).json()).data).toEqual([]);
     const bell = page.getByRole('button', { name: 'Thông báo', exact: true }).filter({ visible: true });
+    await expect(bell).toBeVisible();
     const badge = bell.locator('.u408-notif-badge');
     await expect(badge).toHaveCount(0);
     await context.setOffline(true);
