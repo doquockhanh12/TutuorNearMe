@@ -1,0 +1,13 @@
+{
+  "runId": "s1-v43-clean-e01-e02/ca-da-dat",
+  "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+  "status": "PASS",
+  "log": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e01-e02-baseline.txt",
+  "tests": {
+    "TE-E01-01": "PASS",
+    "TE-E01-02": "PASS",
+    "TE-E02-02": "PASS",
+    "TE-E02-04": "PASS",
+    "AV-07": "PASS"
+  }
+}

@@ -1,0 +1,14 @@
+ ✓ src/auth/auth-v5-runtime.migration.spec.ts > Auth V5 runtime on embedded PostgreSQL (not Cloud or concurrency E2E) > SMS hook receipt is claimed once, replay-safe, terminal-outcome-safe and rate-limited without storing OTP 36ms
+ ✓ src/auth/otp/sms-hook.http.spec.ts > signed Supabase SMS hook HTTP boundary (no live SMS) > refuses an unsigned public hook without reaching delivery 140ms
+ ✓ src/auth/otp/sms-hook.http.spec.ts > signed Supabase SMS hook HTTP boundary (no live SMS) > acknowledges a signed hook with a secret-free response 19ms
+ ✓ src/auth/otp/sms-hook.http.spec.ts > signed Supabase SMS hook HTTP boundary (no live SMS) > rejects an altered body even when parsed JSON would be semantically identical 9ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for learner 336ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for tutor 146ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-CONTRACT lists only own rows for admin 115ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-100-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 115ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > 'T-API-151-AUTH-RBAC' returns 401 for guest/expired and 403 for super_admin 115ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-100-QUERY-EDGE applies limit, order, date and unread/read filters 155ms
+ ✓ test/v4/s1-notice.v4.spec.ts > S1 NOTICE HTTP against isolated fixture rows > T-API-151-CONTRACT opens a private SSE stream and emits empty ready/change frames 5147ms
+ ✓ test/v4/s1-identity.v4.spec.ts > S1 identity HTTP boundaries with synthetic provider and database dependencies > T-API-083-CONTRACT T-API-083-AUTH-RBAC reads only the selected account identity status 23ms
+ Test Files  39 passed (39)
+      Tests  659 passed (659)

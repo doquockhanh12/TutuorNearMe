@@ -1,0 +1,13 @@
+{
+  "accepted": true,
+  "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+  "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+    "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+    "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+    "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+    "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+    "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+  ]
+}

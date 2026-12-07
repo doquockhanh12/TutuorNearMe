@@ -1,0 +1,17 @@
+{
+  "runId": "s1-v43-api-regression",
+  "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+  "status": "PASS",
+  "log": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/api-regression.txt",
+  "tests": {
+    "T-API-083-CONTRACT": "PASS",
+    "T-API-083-AUTH-RBAC": "PASS",
+    "T-API-100-CONTRACT": "PASS",
+    "T-API-100-AUTH-RBAC": "PASS",
+    "T-API-151-CONTRACT": "PASS",
+    "T-API-151-AUTH-RBAC": "PASS",
+    "T-API-100-QUERY-EDGE": "PASS",
+    "T-API-199-PROFILE": "PASS",
+    "T-API-199-REPLAY": "PASS"
+  }
+}

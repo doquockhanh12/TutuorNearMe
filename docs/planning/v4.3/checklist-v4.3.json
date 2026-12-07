@@ -1770,8 +1770,20 @@
           "tests": [
             "V4-ARTIFACTS"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "C-09",
@@ -1853,8 +1865,20 @@
             "T-API-063-AUTH-RBAC",
             "T-API-063-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-064",
@@ -1866,8 +1890,20 @@
             "T-API-064-AUTH-RBAC",
             "T-API-064-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-065",
@@ -1906,8 +1942,20 @@
             "T-API-067-AUTH-RBAC",
             "T-API-067-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-068",
@@ -1919,8 +1967,20 @@
             "T-API-068-AUTH-RBAC",
             "T-API-068-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-069",
@@ -1945,8 +2005,20 @@
             "T-API-070-AUTH-RBAC",
             "T-API-070-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-082",
@@ -1978,8 +2050,20 @@
             "T-API-083-AUTH-RBAC",
             "T-API-083-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-084",
@@ -2032,8 +2116,20 @@
             "T-API-100-QUERY-EDGE",
             "T-API-100-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-151",
@@ -2045,8 +2141,20 @@
             "T-API-151-AUTH-RBAC",
             "T-API-151-WEB-LIVE"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-162",
@@ -2171,8 +2279,20 @@
             "T-API-199-PROFILE",
             "T-API-199-REPLAY"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-200",
@@ -2187,8 +2307,20 @@
             "T-API-200-RACE-STATE",
             "T-API-200-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "API-201",
@@ -2888,13 +3020,15 @@
           "done": true,
           "evidence": {
             "accepted": true,
-            "build": "s1-web-93ab9349be918e3a-api-4235eb2711ae63e7",
-            "criteria": "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/result.md",
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
             "reports": [
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/http-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/redirect-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/e01-report.json",
-              "docs/planning/v4/acceptance/evidence/s1-auth-browser-20261207/v4-artifacts-report.json"
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
             ]
           }
         },
@@ -2906,8 +3040,20 @@
           "tests": [
             "TE-E01-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E01-03",
@@ -2950,8 +3096,20 @@
           "tests": [
             "TE-E02-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E02-03",
@@ -2972,8 +3130,20 @@
           "tests": [
             "TE-E02-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "CC-429-01",
@@ -3036,8 +3206,20 @@
           "tests": [
             "WEB-003"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-019",
@@ -3047,8 +3229,20 @@
           "tests": [
             "WEB-019"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-020",
@@ -3058,8 +3252,20 @@
           "tests": [
             "WEB-020"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-037",
@@ -3069,8 +3275,20 @@
           "tests": [
             "WEB-037"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-039",
@@ -3080,8 +3298,20 @@
           "tests": [
             "WEB-039"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-040",
@@ -3091,8 +3321,20 @@
           "tests": [
             "WEB-040"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-044",
@@ -3102,8 +3344,20 @@
           "tests": [
             "WEB-044"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "CORE-01",
@@ -3431,8 +3685,20 @@
           "tests": [
             "AV-07"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "AV-08",
@@ -4040,8 +4306,20 @@
             "T-API-307-RACE-STATE",
             "T-API-307-WEB-SYNC"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-069",
@@ -4051,8 +4329,20 @@
           "tests": [
             "WEB-069"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         },
         {
           "id": "WEB-070",
@@ -4073,8 +4363,20 @@
           "tests": [
             "WEB-071"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/http-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/regression-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/roles-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/e2e-report.json",
+              "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/baseline-report.json"
+            ]
+          }
         }
       ],
       "done": false,

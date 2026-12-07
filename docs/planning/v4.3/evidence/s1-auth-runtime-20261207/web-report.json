@@ -1,0 +1,25 @@
+{
+  "runId": "s1-v43-clean-web-matrix",
+  "build": "bda0288-web-5a2b9f68d82dcf74-api-ed5ec8588eb2aa28",
+  "status": "PASS",
+  "log": "docs/planning/v4.3/evidence/s1-auth-runtime-20261207/web-validation.txt",
+  "tests": {
+    "T-API-063-WEB-LIVE": "PASS",
+    "T-API-064-WEB-LIVE": "PASS",
+    "T-API-067-WEB-LIVE": "PASS",
+    "T-API-068-WEB-LIVE": "PASS",
+    "T-API-070-WEB-LIVE": "PASS",
+    "T-API-083-WEB-LIVE": "PASS",
+    "T-API-100-WEB-LIVE": "PASS",
+    "T-API-151-WEB-LIVE": "PASS",
+    "WEB-003": "PASS",
+    "WEB-019": "PASS",
+    "WEB-020": "PASS",
+    "WEB-037": "PASS",
+    "WEB-039": "PASS",
+    "WEB-040": "PASS",
+    "WEB-044": "PASS",
+    "WEB-069": "PASS",
+    "WEB-071": "PASS"
+  }
+}
