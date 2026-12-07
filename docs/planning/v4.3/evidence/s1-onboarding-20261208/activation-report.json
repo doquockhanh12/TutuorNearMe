@@ -1,0 +1,10 @@
+{
+  "runId": "s1-v43-e01-learner-rerun+s1-v43-e01-methods-candidate/tutor",
+  "build": "2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe",
+  "status": "PASS",
+  "log": "docs/planning/v4.3/evidence/s1-onboarding-20261208/e01-activation-trace.json",
+  "tests": {
+    "TE-E01-01": "PASS",
+    "TE-E01-02": "PASS"
+  }
+}

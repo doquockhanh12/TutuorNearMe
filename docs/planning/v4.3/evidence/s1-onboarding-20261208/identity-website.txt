@@ -1,0 +1,6 @@
+✔ T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 T-API-082-WEB-0CALL T-API-084-WEB-0CALL T-API-085-WEB-0CALL T-API-234-WEB-0CALL T-API-235-WEB-0CALL T-API-236-WEB-0CALL T-API-237-WEB-0CALL T-API-238-WEB-0CALL T-API-239-WEB-0CALL T-API-240-WEB-0CALL T-API-241-WEB-0CALL T-API-242-WEB-0CALL T-API-243-WEB-0CALL T-API-304-WEB-0CALL T-API-305-WEB-0CALL use account status read-only after reload (13114.802ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (4483.6644ms)
+✔ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (8846.3637ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0

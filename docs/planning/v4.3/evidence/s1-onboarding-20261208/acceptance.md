@@ -7,4 +7,7 @@ Bản dựng `2ebdfae-web-1181e42afd548093-api-8f9e3924d3a10efe` sử dụng Web
 - `AV-03` đăng ký Tutor bằng SĐT và OTP. Sau activation và lần đăng nhập tiếp theo, DB có đúng một grant mật khẩu SĐT.
 - `AV-06` các ca đạt thử yêu cầu activate khi chưa có eKYC đã xác minh và ngày sinh, rồi thử trước sinh nhật 18 tuổi. Tài khoản giữ phiên onboarding đến khi đủ điều kiện theo lịch Việt Nam.
 
-Lượt chạy có ba ca đạt. Ca TE-E01-01 dành cho Learner vượt thời hạn thực thi của runner và không được dùng làm bằng chứng đạt trong báo cáo này. [Log đăng ký](registration.txt)
+Lượt đăng ký có ba ca đạt. Ca kích hoạt Learner vượt thời hạn thực thi ở lượt đầu và đạt trong lượt chạy riêng trên cùng bản dựng. [Log đăng ký](registration.txt) · [Lượt chạy lại Learner](learner-activation.txt)
+
+- `TE-E01-01` và `TE-E01-02` xác minh Learner và Tutor đi qua onboarding, lỗi DTO, OTP, thiếu eKYC, hồ sơ, chính sách và mốc tuổi. Sau activation, phiên onboarding bị thu hồi và phiên mới chỉ vào nghiệp vụ sau chọn vai trò. [Trace kích hoạt](e01-activation-trace.json)
+- `TE-E01-04` đọc trạng thái danh tính trên hồ sơ và ví của cả hai vai trò. Lượt mô phỏng HTTP 503 giữ form đăng ký ở chế độ API và hiển thị lỗi nguồn. [Lượt Website](identity-website.txt)
