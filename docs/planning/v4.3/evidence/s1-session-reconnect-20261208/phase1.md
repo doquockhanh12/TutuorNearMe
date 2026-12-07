@@ -5,3 +5,5 @@
 `TF-NOTICE-03` cho luồng SSE trả 401, sau đó tải thông báo để kích hoạt refresh bình thường. Bản nền chỉ refresh một lần với đúng context, nhưng không nhận được luồng SSE mới trong cửa sổ quan sát 12 giây. Ca khóa đề đợi kết nối mới và kiểm một mục chưa đọc sau khi làm mới phiên. [Bản nền Website](refresh-before.txt)
 
 Trường hợp E02-03 tạo sự kiện nghiệp vụ bằng hai vai trò Tutor tổng hợp báo cáo cùng bài đăng. Phản hồi báo cáo thứ hai, bản ghi thông báo từ API và badge sau khi Learner kết nối mạng lại là các điểm kiểm. Các phiên dùng PostgreSQL cô lập với dữ liệu tổng hợp. Thời hạn toàn ca Playwright dành cho khởi tạo và dọn DB được nâng lên năm phút, còn giới hạn chờ luồng SSE giữ nguyên.
+
+Lượt đầu dừng khi tạo bài đăng vì thiếu khai báo và chấp thuận của Learner. Fixture cuối dùng lại phần gieo dữ liệu đủ điều kiện từ ca hai vai trò. [Lỗi khởi tạo bài đăng](tutor-notice-fixture-before.txt)

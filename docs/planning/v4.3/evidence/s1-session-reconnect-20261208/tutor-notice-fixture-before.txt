@@ -1,0 +1,3 @@
+  x  1 tests\e2e\live-v4-e02.spec.js:236:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (50.8s)
+    error: Class party declarations and current role documents are required
+  1 failed

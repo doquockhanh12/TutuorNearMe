@@ -85,11 +85,11 @@ async function seedVerifiedRole(db, accountId, fingerprint) {
     createHash('sha256').update(fingerprint).digest('hex')]);
 }
 
-async function seedRoleResources(db, accounts, peer) {
+async function seedEligibleRoles(db, accountPairs) {
   await db.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
     SELECT role,kind,'s1-role-resources',now(),'S1 role fixture',encode(sha256(convert_to('S1 role fixture','UTF8')),'hex'),ARRAY['s1-test-fixture']
     FROM unnest(ARRAY['learner','tutor']) role CROSS JOIN unnest(ARRAY['terms_and_policy','role_commitment']) kind`);
-  for (const roles of [accounts, peer]) {
+  for (const roles of accountPairs) {
     const fingerprint = randomBytes(32);
     for (const role of ['learner', 'tutor']) {
       await seedVerifiedRole(db, roles[role], fingerprint);
@@ -106,6 +106,10 @@ async function seedRoleResources(db, accounts, peer) {
     await db.query(`INSERT INTO tnm_private.tutor_occupations(tutor_id,kind,occupation_name,workplace_name)
       SELECT id,'other','Synthetic occupation','Synthetic workplace' FROM public.tutor_profiles WHERE user_id=$1`, [roles.tutor]);
   }
+}
+
+async function seedRoleResources(db, accounts, peer) {
+  await seedEligibleRoles(db, [accounts, peer]);
   const discId = randomUUID();
   await db.query(`INSERT INTO public.disciplines(id,name,slug,level_scheme) VALUES ($1,'S1 Fixture Subject',$2,'none')`,
     [discId, `s1-${discId}`]);
@@ -241,6 +245,7 @@ test('TE-E02-03 reconnects SSE after offline delivery and keeps a single unread 
     const db = live.profile.operator;
     const accounts = await seedRoles(db);
     const reporters = [await seedRoles(db), await seedRoles(db)];
+    await seedEligibleRoles(db, [accounts]);
     const subject = randomUUID();
     const postId = randomUUID();
     await db.query(`INSERT INTO public.disciplines(id,name,slug,level_scheme) VALUES($1,'Môn học tổng hợp',$2,'none')`, [subject, `s1-${subject}`]);
