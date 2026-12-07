@@ -1,0 +1,1018 @@
+{
+  "runId": "s1-v43-recovery-e01-e02-20261208",
+  "cases": [
+    {
+      "title": "TE-E01-01 DV-01 DV-02 learner activates and enters business only with valid identity, profile and policies",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": [
+            {
+              "name": "api-requests",
+              "entries": [
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/refresh",
+                  "method": "POST",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/signup",
+                  "method": "POST",
+                  "status": 201
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/signup/verify",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/refresh",
+                  "method": "POST",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/signup/complete",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/learners/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/learners/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/learners/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf/session",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/onboarding/activate",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/logout",
+                  "method": "POST",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/login",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/account/select",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/catalog/disciplines",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/catalog/education-levels",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/learners/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/wallet/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf/session",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications/:id/read",
+                  "method": "PATCH",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/wallet/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/learners/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "TE-E01-01 DV-01 DV-02 tutor activates and enters business only with valid identity, profile and policies",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": [
+            {
+              "name": "api-requests",
+              "entries": [
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/refresh",
+                  "method": "POST",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/signup",
+                  "method": "POST",
+                  "status": 201
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/signup/verify",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/refresh",
+                  "method": "POST",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/signup/complete",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/role-policies",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf/session",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/onboarding/activate",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/logout",
+                  "method": "POST",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 401
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/login",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/account/select",
+                  "method": "POST",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/flows/:id",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/catalog/disciplines",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/catalog/skill-levels",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/catalog/education-levels",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/lessons",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/avatar",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/documents",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/videos",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/lessons",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/wallet/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/requests",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/offerings",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/documents",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/csrf/session",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications/:id/read",
+                  "method": "PATCH",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/users/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/lessons",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/wallet/me",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/requests",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/profile",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/offerings",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/tutors/me/documents",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/identity/verification/status",
+                  "method": "GET",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "method": "GET",
+                  "status": 200
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "TE-E01-03 AV-02 resumes email_password signup and activates only its first grant",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": [
+            {
+              "name": "email-verification-route",
+              "entries": [
+                {
+                  "path": "/api/auth/email/verify",
+                  "status": 200,
+                  "nextStep": "phone_required"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "TE-E01-03 AV-01 resumes google signup and activates only its first grant",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": []
+        }
+      ]
+    },
+    {
+      "title": "TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": []
+        }
+      ]
+    },
+    {
+      "title": "TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": []
+        }
+      ]
+    },
+    {
+      "title": "TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": [
+            {
+              "name": "notification-transport",
+              "entries": [
+                {
+                  "path": "/api/classes/:id/reports",
+                  "role": "tutor",
+                  "status": 200,
+                  "state": "queued"
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "status": 200
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "status": "net::ERR_ABORTED"
+                },
+                {
+                  "path": "/api/classes/:id/reports",
+                  "role": "tutor",
+                  "status": 200,
+                  "state": "hidden"
+                },
+                {
+                  "path": "/api/auth/realtime",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "status": 200
+                },
+                {
+                  "path": "/api/notifications",
+                  "status": 200
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": []
+        }
+      ]
+    },
+    {
+      "title": "TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role",
+      "results": [
+        {
+          "status": "passed",
+          "attachments": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "accepted": true,
+  "build": "b6ce904-web-3d47ce8ccd81da22-api-56e694f41970f0d0-db-1c6034ea312b0673",
+  "criteria": "docs/planning/v4.3/evidence/s1-recovery-20261208/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-recovery-20261208/http-report.json",
+    "docs/planning/v4.3/evidence/s1-recovery-20261208/e01-e02-report.json"
+  ]
+}

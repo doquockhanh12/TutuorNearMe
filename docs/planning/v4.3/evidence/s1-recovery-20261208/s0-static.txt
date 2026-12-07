@@ -1,0 +1,25 @@
+✔ [S0 / Static / C-01] SSOT manifest completeness, E07/E11 slice splits (S4 vs S5 vs S6), Cross-Cutting & Legacy allocation (200.829ms)
+✔ [S0 / Static / C-02 / C-13] OpenAPI spec docs/api/openapi.json must cover 100% mounted WEB_CORE_V1 APIs (266/266) (296.6813ms)
+✔ [S0 / Static / C-02] Zero stale unmounted routes in docs/api/openapi.json (API-214, API-215, API-303) (235.4468ms)
+✔ [S0 / C-13] HTTP method belongs to the current call and ignores methods in its body (119.5457ms)
+✔ [S0 / Static / C-13] Exact METHOD + PATH parity across apps/web/src/api/*.js vs OpenAPI & registry checks (API-306 + POST class reports) (994.3181ms)
+✔ [S0 / Static / C-14] apps/web/playwright.api.config.js must reference only existing e2e spec files on disk (11.2923ms)
+✔ [S0 / Static / DEFER / C-08] LiveDomainContext must not call /api/conversations & AdminApiWorkspace must not mask 404/501 via setDetail(row) (19.4516ms)
+✔ [S0 / Static / C-05] Zero opaque dynamic /api/${path} wrappers across the 4 flagged Web files (29.8108ms)
+✔ [S0 / Transport / C-14] Runtime DATA_MODE defaults to API, rejects traversal/external URLs, and preserves X-Request-Id (231.5959ms)
+✔ [S0 / Transport / C-14] Runtime Zero-Demo-Fallback in apiClient: HTTP 500 & network outage return ok:false error (never DEMO fallback) (10.134ms)
+✔ S0 real PostgreSQL protocol, Nest readiness and Vite proxy on the candidate (19459.0654ms)
+ℹ PASS T-API-012-OK T-API-080-OK T-API-081-OK — authenticated Nest + actual isolated PostgreSQL over the Vite proxy
+ℹ PASS TF-OPS-03 — 20 concurrent DB health requests, migration fixture, SPA reloads and pool drained
+ℹ TF-OPS-01 proxy, live DB and candidate login HTML verified; pair with OpenAPI parity test
+ℹ PASS T-API-012-DB-FAIL T-API-080-DB-FAIL T-API-081-DB-FAIL — liveness 200, readiness 503, valid request IDs and sanitized JSON
+ℹ TF-OPS-02 and TF-OPS-04 API portions verified; pair with browser error-state assertions
+✔ TF-OPS-05 clock — API, settlement worker SQL and browser advance together (18003.0078ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34449.7267
