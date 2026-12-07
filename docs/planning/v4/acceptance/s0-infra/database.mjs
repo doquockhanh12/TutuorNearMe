@@ -9,7 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const repository = new URL('../../../../../', import.meta.url);
 const require = createRequire(new URL('apps/api/package.json', repository));
-const { Client } = require('pg');
+const { Client, Pool } = require('pg');
 const migrations = new URL('supabase/migrations/', repository);
 const scratch = fileURLToPath(new URL('tmp/s0-postgres/', repository));
 const portable = join(scratch, 'pg-17.12', 'pgsql', 'bin');
@@ -64,8 +64,9 @@ export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) 
     stdio: 'ignore', windowsHide: true,
   });
   const failure = new Promise((_, reject) => server.once('error', reject));
+  const connection = database => ({ host, port, user, password, database, connectionTimeoutMillis });
   const connect = async (database = 'postgres') => {
-    const client = new Client({ host, port, user, password, database, connectionTimeoutMillis });
+    const client = new Client(connection(database));
     await client.connect();
     return client;
   };
@@ -106,7 +107,8 @@ export async function startTestCluster({ connectionTimeoutMillis = 1500 } = {}) 
     throw error;
   }
 
-  return { connect, host, port, version, run: basename(run), stop };
+  const createPool = database => new Pool({ ...connection(database), max: 4 });
+  return { connect, createPool, host, port, version, run: basename(run), stop };
 }
 
 export async function createMigrationSnapshot(cluster) {

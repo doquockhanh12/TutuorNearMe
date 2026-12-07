@@ -8,3 +8,5 @@ Run `s1-v43-recovery-before-20261208` trên source `b9fcc26`, PostgreSQL 17 loop
 Ca Google kiểm tra mật khẩu mới lưu ở cấp UID, các quyền vẫn chỉ có Google, đăng nhập bằng email sau đó chỉ hiển thị vai trò đang khóa cho phương thức này và yêu cầu chọn vai trò không cấp app session. [Kết quả bản nền](http-before.txt)
 
 Sau lần chạy đầu có sửa migration, ca Google qua được bước reset và xác nhận chức năng chọn vai trò trả mã `AUTH_FLOW_INVALID` khi phương thức chưa cho phép chọn vai trò. Mã này khớp hợp đồng 401 của API chọn vai trò. Khóa đề sửa mã kỳ vọng và kiểm tra trực tiếp không có `Set-Cookie`. Lượt chạy cùng lúc với Chromium cũng có 503 không ổn định khi lặp flow, nên fixture S1 cấp tối đa 10 giây để kết nối PostgreSQL loopback và 20 giây cho ca gỡ quyền đồng thời. Mặc định kết nối của những bộ test khác giữ 1,5 giây.
+
+Ở lượt chạy tiếp theo, `T-API-205` vượt 35 giây trong khi hai lần trước đạt với đúng assertion. Fixture HTTP đổi từ mở kết nối PostgreSQL mới ở từng RPC sang pool bốn kết nối. Mỗi lượt mượn vẫn đặt `tnm_backend`; các giao dịch song song được giữ trên kết nối riêng. [Lỗi thời hạn](fixture-deadline.txt)

@@ -4,7 +4,7 @@ import { ConflictException, ValidationPipe, type INestApplication } from '@nestj
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
-import type { Client } from 'pg';
+import type { Client, Pool } from 'pg';
 import request, { type Response } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error The existing acceptance harness is published as JavaScript without declarations.
@@ -27,6 +27,7 @@ const browser = (response: Response) => (response.headers['set-cookie'] as unkno
 
 interface TestCluster {
   connect(database: string): Promise<Client>;
+  createPool(database: string): Pool;
   stop(): Promise<void>;
 }
 const { startTestCluster, createMigrationSnapshot, resetToSnapshot }: {
@@ -49,6 +50,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   let cluster: Awaited<ReturnType<typeof startTestCluster>>;
   let db: Client;
   let database: string;
+  let backendPool: Pool;
   let app: INestApplication;
   let sessions: AccountSessionService;
   let record: string;
@@ -78,12 +80,12 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   };
 
   async function withBackend<T>(run: (client: Client) => Promise<T>) {
-    const client: Client = await cluster.connect(database);
+    const client = await backendPool.connect();
     try {
       await client.query('SET ROLE tnm_backend');
       return await run(client);
     } finally {
-      await client.end();
+      client.release();
     }
   }
 
@@ -91,6 +93,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     cluster = await startTestCluster({ connectionTimeoutMillis: 10_000 });
     await createMigrationSnapshot(cluster);
     ({ db, database } = await resetToSnapshot(cluster, 1));
+    backendPool = cluster.createPool(database);
     record = await hashAccountPassword(password);
     const config = new ConfigService({
       NODE_ENV: 'development', FRONTEND_URL: origin,
@@ -136,6 +139,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   afterAll(async () => {
     try {
       await app?.close();
+      await backendPool?.end();
       await db?.end();
     } finally {
       await cluster?.stop();
