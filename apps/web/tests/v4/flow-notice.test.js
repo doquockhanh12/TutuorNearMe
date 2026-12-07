@@ -102,7 +102,10 @@ test('TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read up
   }
 });
 
-for (const [layout, width] of [['desktop', 1440], ['mobile', 390]]) {
+const layouts = [['desktop', 1440]];
+if (process.env.S1_DESKTOP_ONLY !== '1') layouts.push(['mobile', 390]);
+
+for (const [layout, width] of layouts) {
   test(`TF-NOTICE-04 browser fixture: initial badge is consistent across ${layout} routes`, async () => {
     const rows = { learner: [{ ...learnerNotice }, { ...legacyNotice }], tutor: [{ ...tutorNotice }] };
     const { page, context, traffic } = await notificationFixture(rows, { width });

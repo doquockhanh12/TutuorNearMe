@@ -196,7 +196,9 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
   }
 
   function forwardTestClient() {
-    return { 'X-Forwarded-For': `2001:db8::${(++requestSequence).toString(16)}` };
+    const subnets = ['192.0.2', '198.51.100', '203.0.113'];
+    const index = requestSequence++;
+    return { 'X-Forwarded-For': `${subnets[Math.floor(index / 254) % subnets.length]}.${index % 254 + 1}` };
   }
 
   async function publicPost(path: string, body: object, flowCookie?: string) {

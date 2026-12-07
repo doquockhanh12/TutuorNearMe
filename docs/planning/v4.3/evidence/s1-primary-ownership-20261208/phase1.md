@@ -7,3 +7,5 @@ Bản nền `26be344`, chạy HTTP Auth với PostgreSQL 17 loopback và fixture
 - `T-API-003/203` đạt cả lần đăng nhập lại qua SĐT sau khi Học viên cấp quyền riêng, ngoài kiểm danh sách phương thức. Website desktop giữ form, hiển thị lỗi trùng riêng cho email/SĐT và không gọi xác minh sau 409. [Website bản nền](web-before.txt)
 
 Lượt hồi quy đầu sau sửa chạy nhanh hơn do fixture dùng pool, nên các phiên thử độc lập đã chạm chung giới hạn 30 yêu cầu CSRF trong 60 giây ở IP loopback. Fixture cấp mỗi trình duyệt tổng hợp một địa chỉ từ dải dành cho tài liệu. Ứng dụng vẫn áp dụng rate limit thực và bộ `cc-rate-limit` kiểm riêng hành vi 429. [Log 429 của fixture](fixture-rate-limit.txt)
+
+Profile IPv6 dạng `2001:db8::/64` vẫn tạo 429 khi các phiên dùng chung prefix. Fixture dùng các địa chỉ IPv4 hợp lệ từ TEST-NET-1, TEST-NET-2 và TEST-NET-3, với cùng thiết lập tin cậy proxy loopback.
