@@ -1,0 +1,69 @@
+(node:20304) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-086 and T-API-143 return the signed-in account and keep profile data scoped (42980.9581ms)
+✔ T-API-158 checks write scope and an exact address update through the desktop form (2255.0598ms)
+✔ TF-LEARNER-02 rejects an unresolved address, keeps the input in the form and preserves the stored address (1482.5955ms)
+✔ T-API-086-WEB-LIVE reports a 500 without substituting a local profile (1881.3132ms)
+✔ T-API-143-WEB-LIVE reports a 500 without substituting a local profile (2343.5558ms)
+✔ TF-LEARNER-02 accepts a school from the catalog and rejects missing, archived or wrong-level schools (661.2999ms)
+✖ TF-LEARNER-03 and TF-LEARNER-04 read the current learner and address after two desktop tabs save (9319.9016ms)
+✖ TF-LEARNER-01 uses the resolved default when posting an in-person class through the desktop Website (31454.6768ms)
+✖ TF-LEARNER-04 opens an exact direct request and sends the same server-owned address (5603.7634ms)
+✔ LRN-10 posts online without any address and shows the error when the source rejects the save (4232.5646ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107983.6641
+
+✖ failing tests:
+
+test at tests\v4\s2-learner-profile.live.test.mjs:283:1
+✖ TF-LEARNER-03 and TF-LEARNER-04 read the current learner and address after two desktop tabs save (9319.9016ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true })
+  Expected: visible
+  Timeout: 4000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true }) with timeout 4000ms
+    - waiting for getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true })
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-profile.live.test.mjs:311:82) {
+    matcherResult: { message: `expect(locator).toBeVisible() failed\n\nLocator: getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true })\nExpected: visible\nTimeout: 4000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toBeVisible" getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true }) with timeout 4000ms\n  - waiting for getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true })\n`, pass: false, actual: undefined, name: 'toBeVisible', expected: 'visible', log: [ `  - Expect "toBeVisible" getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true }) with timeout 4000ms`, "  - waiting for getByText('25 Đường dữ liệu tổng hợp, Quận kiểm thử', { exact: true })" ], timeout: 4000, ariaSnapshot: `- link "Chuyển đến nội dung chính":\n  - /url: "#main-content"\n- complementary "Điều hướng học viên":\n  - link "TutorNearMe — trang chủ":\n    - /url: /\n    - text: TutorNearMe\n  - navigation "Menu điều hướng học viên":\n    - link "Tổng quan":\n      - /url: /learner/dashboard\n    - link "Tìm lớp học":\n      - /url: /learner/search\n    - link "Lớp của tôi":\n      - /url: /learner/my-classes\n    - link "Thời khóa biểu":\n      - /url: /learner/schedule\n    - link "Ví của tôi":\n      - /url: /learner/wallet\n    - link "Quỹ từ thiện":\n      - /url: /learner/charity\n    - link "Hồ sơ cá nhân":\n      - /url: /learner/profile\n    - link "Bảo mật tài khoản":\n      - /url: /account/security\n    - link "Trợ giúp":\n      - /url: /help\n  - text: Cần gia sư nhanh?\n  - strong: Đăng tin tìm lớp phù hợp\n  - paragraph: Nhận đề xuất từ gia sư đã xác minh quanh khu vực của bạn.\n  - link "Đăng tin tìm lớp":\n    - /url: /learner/post-class\n  - button "Đăng xuất"\n  - button "Thu gọn thanh điều hướng" [expanded]\n- banner:\n  - strong: Người học tổng hợp hồ sơ\n  - text: "@s2_a47d00412a07478c9247 · Người học"\n  - link "Đăng tin tìm lớp":\n    - /url: /learner/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo"\n  - button "Tài khoản Người học tổng hợp hồ sơ":\n    - img "Ảnh đại diện của Người học tổng hợp hồ sơ"\n- main:\n  - link "Lớp học của tôi":\n    - /url: /learner/my-classes\n  - heading "Đăng tin tìm gia sư & Tạo lớp học mới" [level=1]\n  - paragraph: Chia sẻ nhu cầu học tập, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.\n  - heading "1 Thông tin lớp học" [level=2]\n  - text: Tên lớp học\n  - textbox "Tên lớp học":\n    - /placeholder: Toán học – Lớp 8\n  - paragraph: Đặt tên theo nội dung bạn muốn học.\n  - text: Môn học cần tìm gia sư *\n  - combobox "Môn học cần tìm gia sư *"\n  - text: Khối lớp học viên *\n  - combobox "Khối lớp học viên *":\n    - option "Bậc học tổng hợp địa chỉ S2"\n    - option "Mầm non"\n    - option "Lớp 1"\n    - option "Lớp 2"\n    - option "Lớp 3"\n    - option "Lớp 4"\n    - option "Lớp 5"\n    - option "Lớp 6"\n    - option "Lớp 7"\n    - option "Lớp 8" [selected]\n    - option "Lớp 9"\n    - option "Lớp 10"\n    - option "Lớp 11"\n    - option "Lớp 12"\n    - option "Năm 1"\n    - option "Năm 2"\n    - option "Năm 3"\n    - option "Năm 4"\n    - option "Người đi làm"\n  - button "Toán học" [pressed]\n  - button "Ngữ văn"\n  - button "Tiếng Anh"\n  - button "Vật lý"\n  - button "Hóa học"\n  - button "Âm nhạc (Piano, Guitar, Thanh nhạc)"\n  - button "Hội họa & Mỹ thuật"\n  - button "Cờ vua"\n  - text: Người đăng ký\n  - strong: Người học tổng hợp hồ sơ\n  - button "Điền từ hồ sơ học viên"\n  - text: Họ tên học viên thực tế*\n  - textbox "Họ tên học viên thực tế*":\n    - /placeholder: "VD: Nguyễn Minh An"\n    - text: Học viên mới giữa hai tab\n  - text: Trường học viên đang theo học*\n  - region "Chọn trường học viên đang theo học":\n    - searchbox "Tìm kiếm trong cây danh mục trường học"\n    - button "Trường Tiểu học (Lớp 1–5) (4) Nhóm phân loại · không chọn" [expanded]\n    - list:\n      - listitem:\n        - button "Trường Tiểu học Nguyễn Bỉnh Khiêm Công lập · Quận 1, TP. Hồ Chí Minh"\n      - listitem:\n        - button "Trường Tiểu học Lê Ngọc Hân Công lập · Quận 1, TP. Hồ Chí Minh"\n      - listitem:\n        - button "Trường Tiểu học Đoàn Thị Điểm Tư thục · Nam Từ Liêm, Hà Nội"\n      - listitem:\n        - button "Trường Tiểu học Phù Đổng Công lập · Hải Châu, Đà Nẵng"\n    - button "Trường THCS (Lớp 6–9) (4) Nhóm phân loại · không chọn"\n    - button "Trường THPT (Lớp 10–12) (5) Nhóm phân loại · không chọn"\n    - button "Trường Liên cấp (Tiểu học – THCS – THPT) (3) Nhóm phân loại · không chọn"\n    - text: Trường chưa có trong cây danh mục? Hệ thống không cho nhập tên trường tự do thay mã danh mục chuẩn — vui lòng gửi yêu cầu bổ sung trường tới Quản trị viên.\n  - checkbox "Tôi xác nhận đăng ký cho bản thân hoặc học viên mà tôi có quyền đại diện hợp pháp, bảo đảm sự tự nguyện học tập và quyền riêng tư của học viên."\n  - text: Tôi xác nhận đăng ký cho bản thân hoặc học viên mà tôi có quyền đại diện hợp pháp, bảo đảm sự tự nguyện học tập và quyền riêng tư của học viên.\n  - heading "2 Hình thức học tập mong muốn" [level=2]\n  - button "Tại nhà (Trực tiếp) Gia sư đến địa điểm bạn chọn" [pressed]:\n    - strong: Tại nhà (Trực tiếp)\n    - text: Gia sư đến địa điểm bạn chọn\n  - button "Trực tuyến (Online) Học qua phòng học trực tuyến":\n    - strong: Trực tuyến (Online)\n    - text: Học qua phòng học trực tuyến\n  - heading "3 Đặt lịch học" [level=2]\n  - paragraph: Lịch học lặp lại hàng tuần theo các thứ (T2 – CN). Gia sư sẽ theo dõi thời khóa biểu này để ứng tuyển.\n  - text: T2 (18:00 – 18:45) T5 (18:00 – 18:45)\n  - paragraph: 2 buổi / tuần · 45 phút / buổi\n  - button "Chỉnh sửa buổi học"\n  - checkbox "Yêu cầu học thử 45 phút (gia sư cần xác nhận)"\n  - text: Yêu cầu học thử 45 phút (gia sư cần xác nhận)\n  - heading "4 Học phí" [level=2]\n  - paragraph: Bạn quyết định học phí cho mỗi buổi. Gia sư ứng tuyển theo mức phí này.\n  - text: Học phí cố định (đ / buổi) *\n  - button "Giảm học phí 10.000 đồng"\n  - spinbutton "Học phí cố định (đ / buổi) *": "250000"\n  - text: đ / buổi\n  - button "Tăng học phí 10.000 đồng"\n  - button "150.000 đ"\n  - button "200.000 đ"\n  - button "250.000 đ"\n  - button "300.000 đ"\n  - heading "5 Ghi chú cho gia sư & Mục tiêu học tập" [level=2]\n  - text: Mục tiêu học tập cụ thể *\n  - textbox "Mục tiêu học tập cụ thể *":\n    - /placeholder: Kiến thức cần củng cố, mục tiêu và điều bạn mong muốn ở gia sư...\n  - link "Hủy bỏ":\n    - /url: /learner/my-classes\n  - 'button "Tiếp tục: Kiểm tra & Đăng tin"'\n  - complementary:\n    - heading "Bản xem trước tin đăng" [level=2]\n    - text: XEM TRƯỚC Toán học · Lớp 8\n    - heading "Toán học – Lớp 8" [level=3]\n    - list:\n      - listitem: Tại nhà (Trực tiếp)\n      - listitem: T2 (18:00 – 18:45) · T5 (18:00 – 18:45) (2 buổi/tuần · 45 phút/buổi)\n      - listitem: Không yêu cầu học thử\n    - text: Học Phí\n    - strong: 250.000 đ / buổi\n    - heading "Quy trình kết nối 3 bước" [level=2]\n    - list:\n      - listitem:\n        - strong: Đăng tin tìm gia sư\n        - text: Tin hợp lệ được hiển thị ngay, không cần Admin duyệt trước.\n      - listitem:\n        - strong: Xem hồ sơ ứng tuyển\n        - text: So sánh thông tin đã có và chọn gia sư phù hợp.\n      - listitem:\n        - strong: Xác nhận lịch học\n        - text: Theo dõi các buổi học được liên kết với lớp.\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /\n    - text: TN\n    - strong: TutorNearMe\n    - text: Nền tảng kết nối gia sư uy tín\n  - paragraph: Cầu nối tin cậy giữa gia sư giỏi và học viên. Chủ động kết nối theo môn học, khu vực địa lý, thời gian và mức học phí minh bạch.\n  - paragraph:\n    - strong: "Hỗ trợ trực tuyến:"\n    - text: Hỗ trợ trực tuyến qua Trung tâm Trợ giúp TutorNearMe\n  - paragraph:\n    - link "Trung tâm Trợ giúp":\n      - /url: /help\n    - text: ·\n    - link "Hỗ trợ & Kháng cáo":\n      - /url: /appeals\n    - text: ·\n    - link "Điều khoản & Chính sách":\n      - /url: /policies\n  - text: "Lối tắt nhanh:"\n  - link "Cổng dành cho Người học":\n    - /url: /learner\n  - link "Cổng dành cho Gia sư":\n    - /url: /tutor\n  - link "Trung tâm Trợ giúp & An toàn":\n    - /url: /help\n  - link "Quỹ Quyên Góp Trẻ Em":\n    - /url: /charity\n  - strong: Dành cho Người học\n  - link "Giới thiệu cho Người học":\n    - /url: /learner\n  - link "Tìm gia sư ngay":\n    - /url: /learner/search\n  - link "Yêu cầu học của tôi":\n    - /url: /requests\n  - link "Bảng học tập":\n    - /url: /learner/dashboard\n  - strong: Dành cho Gia sư\n  - link "Trở thành Gia sư":\n    - /url: /tutor\n  - link "Cơ hội dạy mới":\n    - /url: /tutor#opportunities\n  - link "Công cụ ước tính thu nhập":\n    - /url: /tutor#income\n  - link "Tìm lớp đang tuyển":\n    - /url: /tutor/find-students\n  - link "Đăng ký làm Gia sư":\n    - /url: /register/start?role=tutor\n  - strong: Hỗ trợ & Pháp lý\n  - link "Trang chủ":\n    - /url: /\n  - link "Trung tâm Trợ giúp & FAQ":\n    - /url: /help\n  - link "Điều khoản & Chính sách":\n    - /url: /policies\n  - link "Quỹ Quyên Góp Trẻ Em":\n    - /url: /charity\n  - link "Chính sách khen thưởng":\n    - /url: /policies?tab=rewards\n  - link "Kháng cáo & An toàn":\n    - /url: /appeals\n  - link "Đăng nhập tài khoản":\n    - /url: /login\n  - text: © 2026 TutorNearMe. Toàn bộ bản quyền được bảo lưu. Giải pháp kết nối gia sư minh bạch theo môn học, khu vực và lịch học.` }
+  }
+
+test at tests\v4\s2-learner-profile.live.test.mjs:316:1
+✖ TF-LEARNER-01 uses the resolved default when posting an in-person class through the desktop Website (31454.6768ms)
+  locator.fill: Timeout 30000ms exceeded.
+  Call log:
+    - waiting for getByLabel('Tên lớp học', { exact: true })
+
+      at submitClass (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-profile.live.test.mjs:257:57)
+      at async TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-profile.live.test.mjs:321:18) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByLabel('Tên lớp học', { exact: true })" ]
+  }
+
+test at tests\v4\s2-learner-profile.live.test.mjs:329:1
+✖ TF-LEARNER-04 opens an exact direct request and sends the same server-owned address (5603.7634ms)
+  Error: expect(page).toHaveURL(expected) failed
+
+  Expected: predicate to succeed
+  Received: "http://127.0.0.1:49879/learner/search"
+  Timeout:  5000ms
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toHaveURL (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-profile.live.test.mjs:334:22) {
+    matcherResult: { name: 'toHaveURL', pass: false, message: 'expect(page).toHaveURL(expected) failed\n\nExpected: predicate to succeed\nReceived: "http://127.0.0.1:49879/learner/search"\nTimeout:  5000ms\n', actual: 'http://127.0.0.1:49879/learner/search', timeout: 5000 }
+  }

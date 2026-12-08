@@ -14,11 +14,16 @@ const secondAddress = '26 Đường dữ liệu tổng hợp, Quận kiểm th�
 const missingAddress = 'Địa chỉ tổng hợp không tìm thấy';
 const addressError = 'Không xác định được địa chỉ. Vui lòng kiểm tra số nhà, tên đường và khu vực.';
 const providerKey = 's2-address-fixture-only';
+const subject = 'Đại số địa chỉ S2';
+const level = 'Bậc học tổng hợp địa chỉ S2';
+const offeringTitle = 'Luyện đại số tại nhà qua Website';
+const fee = '180000';
 const observed = [];
 const contexts = [];
 const nativeFetch = globalThis.fetch;
 const previousKey = process.env.HERE_API_KEY;
 let live, browser, owner, other, tutor;
+let offering;
 
 before(async () => {
   process.env.HERE_API_KEY = providerKey;
@@ -43,7 +48,29 @@ before(async () => {
   await seedPolicies(db);
   owner = await open(await seedAccount(db, 'learner', 'Người học tổng hợp hồ sơ', 481), 'learner');
   other = await open(await seedAccount(db, 'learner', 'Người học độc lập hồ sơ', 482), 'learner');
-  tutor = await open(await seedAccount(db, 'tutor', 'Gia sư độc lập hồ sơ', 483), 'tutor');
+  const teacher = await seedAccount(db, 'tutor', 'Gia sư độc lập hồ sơ', 483);
+  tutor = await open(teacher, 'tutor');
+  const { rows: [discipline] } = await db.query(
+    "INSERT INTO public.disciplines(name,slug,level_scheme) VALUES ($1,'s2-address-math','academic') RETURNING id", [subject],
+  );
+  const { rows: [education] } = await db.query(
+    "INSERT INTO public.education_levels(name,code) VALUES ($1,'S2_ADDRESS_LEVEL') RETURNING id", [level],
+  );
+  offering = { id: randomUUID(), slot: randomUUID(), tutorId: teacher.tutorId };
+  await db.query('BEGIN');
+  try {
+    await db.query(`INSERT INTO public.tutor_offerings(id,tutor_id,discipline_id,title,description,session_minutes,status)
+      VALUES ($1,$2,$3,$4,'Mô tả lớp tổng hợp địa chỉ S2',45,'active')`, [offering.id, offering.tutorId, discipline.id, offeringTitle]);
+    await db.query('INSERT INTO public.class_listing_prices(tutor_offering_id,fee_per_session_minor) VALUES ($1,$2)', [offering.id, fee]);
+    await db.query('INSERT INTO public.tutor_offering_education_levels(offering_id,education_level_id) VALUES ($1,$2)', [offering.id, education.id]);
+    await db.query("INSERT INTO public.tutor_offering_formats(offering_id,format) VALUES ($1,'in_person')", [offering.id]);
+    await db.query(`INSERT INTO tnm_private.offering_schedule_proposals(id,offering_id,weekday,starts_local,timezone,revision)
+      VALUES ($1,$2,1,'18:00','Asia/Ho_Chi_Minh',1)`, [offering.slot, offering.id]);
+    await db.query('COMMIT');
+  } catch (error) {
+    await db.query('ROLLBACK');
+    throw error;
+  }
 });
 
 after(async () => {
@@ -191,3 +218,163 @@ for (const [id, endpoint, route, title] of [
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
   });
 }
+
+const studentDeclaration = fullName => ({
+  fullName, ageCategory: 'adult', schoolAttendance: 'not_enrolled', authorizedToEnroll: true, voluntaryParticipation: true,
+});
+
+test('TF-LEARNER-02 accepts a school from the catalog and rejects missing, archived or wrong-level schools', { timeout: 45_000 }, async () => {
+  const db = live.profile.operator;
+  const { rows: [education] } = await db.query("SELECT id FROM public.education_levels WHERE code='GRADE_8'");
+  const schoolName = 'Trường THCS địa chỉ tổng hợp';
+  const school = async (name, group, status) => (await db.query(`INSERT INTO tnm_private.school_catalog
+    (school_name,school_levels,school_type,administrative_area,status,source_ref)
+    VALUES ($1,ARRAY[$2]::text[],'PUBLIC','Khu vực tổng hợp',$3,'https://schools.example.test/s2') RETURNING id`,
+  [name, group, status])).rows[0].id;
+  const schoolId = await school(schoolName, 'LOWER_SECONDARY', 'active');
+  const archived = await school('Trường THCS ngừng sử dụng', 'LOWER_SECONDARY', 'archived');
+  const differentLevel = await school('Trường THPT khác cấp', 'UPPER_SECONDARY', 'active');
+  const student = {
+    ...studentDeclaration('Học viên có trường tổng hợp'), schoolAttendance: 'enrolled', educationLevelId: education.id, schoolId,
+  };
+  const headers = await patchHeaders(other);
+  const save = studentProfile => other.page.request.patch(profile, { data: { studentProfile }, headers });
+  const accepted = await save(student);
+  expect(accepted.status()).toBe(200);
+  expect((await accepted.json()).studentProfile).toMatchObject({ schoolId, schoolName, educationLevelId: education.id });
+  for (const id of [undefined, randomUUID(), archived, differentLevel]) {
+    expect((await save({ ...student, schoolId: id })).status()).toBe(400);
+  }
+  const stored = await (await read(other)).json();
+  expect(stored.studentProfile).toMatchObject({ schoolId, schoolName, educationLevelId: education.id });
+  expect(await (await read(owner)).json()).not.toHaveProperty('studentProfile.schoolId', schoolId);
+  expect((await save(studentDeclaration('Học viên học trực tuyến'))).status()).toBe(200);
+});
+
+async function submitClass(page, title, { online = false, failed = false } = {}) {
+  await page.getByRole('link', { name: 'Đăng tin tìm lớp', exact: true }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(url => url.pathname === '/learner/post-class');
+  await page.getByLabel('Tên lớp học', { exact: true }).fill(title);
+  await page.getByRole('combobox', { name: /Môn học cần tìm gia sư/ }).selectOption({ label: subject });
+  await page.getByRole('combobox', { name: /Khối lớp học viên/ }).selectOption({ label: level });
+  await page.getByLabel(/Họ tên học viên thực tế/).fill('Học viên dữ liệu tổng hợp');
+  await page.getByRole('button', { name: online ? /Trực tuyến \(Online\)/ : /Tại nhà \(Trực tiếp\)/ }).click();
+  await page.getByRole('checkbox', { name: /Tôi xác nhận đăng ký cho bản thân/ }).check();
+  await page.getByLabel(/Học phí cố định/).fill(fee);
+  await page.getByLabel(/Mục tiêu học tập cụ thể/).fill('Luyện tập đại số với lịch học và địa chỉ tổng hợp.');
+  return confirmClass(page, title, failed);
+}
+
+async function confirmClass(page, title, failed = false) {
+  await page.getByRole('button', { name: 'Tiếp tục: Kiểm tra & Đăng tin', exact: true }).click();
+  const confirm = page.getByRole('dialog').filter({ hasText: title });
+  await confirm.getByRole('checkbox', { name: /Tôi đã kiểm tra thông tin/ }).check();
+  const reply = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/classes', { timeout: 12_000 });
+  await confirm.getByRole('button', { name: 'Xác nhận & Đăng tin ngay' }).click();
+  const result = await reply;
+  expect(result.status()).toBe(failed ? 500 : 201);
+  if (!failed) {
+    const { id } = await result.json();
+    await expect(page).toHaveURL(url => url.pathname === '/learner/classes/' + id);
+  }
+  return result;
+}
+
+test('TF-LEARNER-03 and TF-LEARNER-04 read the current learner and address after two desktop tabs save', { timeout: 70_000 }, async () => {
+  const second = await owner.context.newPage();
+  try {
+    await owner.page.goto('/learner/profile');
+    await second.goto('/learner/profile');
+    for (const page of [owner.page, second]) {
+      await expect(page.getByRole('region', { name: 'Địa chỉ sinh sống & học tại nhà' })).toBeVisible();
+    }
+    const studentName = 'Học viên mới giữa hai tab';
+    const update = await owner.page.request.patch(profile, {
+      headers: await patchHeaders(owner), data: { studentProfile: studentDeclaration(studentName) },
+    });
+    expect(update.status()).toBe(200);
+    const saved = await Promise.all([saveAddress(owner.page, firstAddress), saveAddress(second, secondAddress)]);
+    expect(saved.map(result => result.receipt.status())).toEqual([200, 200]);
+    const returned = await Promise.all(saved.map(result => result.receipt.json()));
+    const current = await (await read(owner)).json();
+    expect(returned.map(result => result.default_address_id)).toContain(current.default_address_id);
+    const currentAddress = current.user_addresses.find(row => row.id === current.default_address_id);
+    const { rows } = await live.profile.operator.query(
+      'SELECT user_id,latitude::float8 AS latitude FROM public.user_addresses WHERE id=$1', [currentAddress.id],
+    );
+    expect(rows).toEqual([{ user_id: owner.id, latitude: currentAddress.address_line === firstAddress ? 10.7721 : 10.7722 }]);
+    expect(await (await read(other)).json()).toMatchObject({ default_address_id: null, user_addresses: [] });
+    const documentBefore = await second.evaluate(() => performance.timeOrigin);
+    await second.getByRole('link', { name: 'Đăng tin tìm lớp', exact: true }).filter({ visible: true }).first().click();
+    await expect(second).toHaveURL(url => url.pathname === '/learner/post-class');
+    expect(await second.evaluate(() => performance.timeOrigin)).toBe(documentBefore);
+    await expect(second.getByText(currentAddress.address_line, { exact: true })).toBeVisible({ timeout: 4_000 });
+    await expect(second.getByLabel(/Họ tên học viên thực tế/)).toHaveValue(studentName, { timeout: 4_000 });
+  } finally { await second.close(); }
+});
+
+test('TF-LEARNER-01 uses the resolved default when posting an in-person class through the desktop Website', { timeout: 60_000 }, async () => {
+  await owner.page.goto('/learner/profile');
+  const saved = await saveAddress(owner.page, firstAddress);
+  expect(saved.receipt.status()).toBe(200);
+  const { default_address_id: addressId } = await saved.receipt.json();
+  const result = await submitClass(owner.page, 'Lớp tại địa chỉ mới của học viên');
+  expect(result.request().postDataJSON()).toMatchObject({ addressId, format: 'in_person', feePerSessionMinor: fee });
+  const { id } = await result.json();
+  const { rows } = await live.profile.operator.query(`SELECT p.learner_id,p.address_id,a.latitude::float8 AS latitude,a.longitude::float8 AS longitude
+    FROM public.class_posts p JOIN public.user_addresses a ON a.id=p.address_id WHERE p.id=$1`, [id]);
+  expect(rows).toEqual([{ learner_id: owner.id, address_id: addressId, latitude: 10.7721, longitude: 106.6884 }]);
+});
+
+test('TF-LEARNER-04 opens an exact direct request and sends the same server-owned address', { timeout: 55_000 }, async () => {
+  const { page } = owner;
+  const expected = await (await read(owner)).json();
+  const address = expected.user_addresses.find(row => row.id === expected.default_address_id);
+  await page.goto('/requests/new?' + new URLSearchParams({ tutor: offering.tutorId, offering: offering.id }));
+  await expect(page).toHaveURL(url => url.pathname === '/tutors/' + offering.tutorId && url.searchParams.get('offering') === offering.id, { timeout: 5_000 });
+  await expect(page.getByText(offeringTitle, { exact: true }).first()).toBeVisible();
+  await expect(page.locator('#profile-request').getByText(address.address_line, { exact: true })).toBeVisible({ timeout: 4_000 });
+  await page.locator('#profile-calendar').getByRole('checkbox', { name: /18:00/ }).check();
+  await page.getByLabel(/Mong muốn học tập/).fill('Luyện đại số tại địa chỉ vừa cập nhật trong hồ sơ.');
+  const sent = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/requests');
+  await page.getByRole('button', { name: 'Gửi yêu cầu học', exact: true }).click();
+  const reply = await sent;
+  expect(reply.status()).toBe(201);
+  expect(reply.request().postDataJSON()).toMatchObject({
+    addressId: address.id, offeringId: offering.id, scheduleSlotIds: [offering.slot], format: 'in_person',
+  });
+  const { id, status, feePerSessionMinor } = await reply.json();
+  expect({ status, feePerSessionMinor }).toEqual({ status: 'pending', feePerSessionMinor: fee });
+  await expect(page).toHaveURL(url => url.pathname === '/requests/' + id);
+  const { rows } = await live.profile.operator.query(
+    'SELECT learner_id,address_id,offering_id FROM public.tutoring_requests WHERE id=$1', [id],
+  );
+  expect(rows).toEqual([{ learner_id: owner.id, address_id: address.id, offering_id: offering.id }]);
+});
+
+test('LRN-10 posts online without any address and shows the error when the source rejects the save', { timeout: 65_000 }, async () => {
+  const { page } = other;
+  const title = 'Lớp trực tuyến không cần địa chỉ';
+  await page.goto('/learner/profile');
+  const classes = url => url.pathname === '/api/classes';
+  const unavailable = route => route.request().method() === 'POST'
+    ? route.fulfill({ status: 500, json: { statusCode: 500, message: 'Không lưu được lớp học.', requestId: randomUUID() } })
+    : route.continue();
+  await page.route(classes, unavailable);
+  try {
+    const failed = await submitClass(page, title, { online: true, failed: true });
+    expect(failed.request().postDataJSON()).not.toHaveProperty('addressId');
+    await expect(page.getByRole('alert').filter({ hasText: /Không lưu được lớp học/ })).toBeVisible();
+    await expect(page).toHaveURL(url => url.pathname === '/learner/post-class');
+    const row = await live.profile.operator.query('SELECT id FROM public.class_posts WHERE title=$1', [title]);
+    expect(row.rows).toEqual([]);
+  } finally { await page.unroute(classes, unavailable); }
+  const result = await confirmClass(page, title);
+  expect(result.request().postDataJSON()).toMatchObject({ format: 'online' });
+  expect(result.request().postDataJSON()).not.toHaveProperty('addressId');
+  expect(result.status()).toBe(201);
+  const { id } = await result.json();
+  await expect(page).toHaveURL(url => url.pathname === '/learner/classes/' + id);
+  const { rows } = await live.profile.operator.query('SELECT learner_id,address_id FROM public.class_posts WHERE id=$1', [id]);
+  expect(rows).toEqual([{ learner_id: other.id, address_id: null }]);
+});
