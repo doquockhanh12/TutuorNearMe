@@ -1,6 +1,10 @@
 /* BookPortalIntro — Scoped styles for the 3D antique book & knowledge portal intro.
  * Zero dependency on Tailwind; isolated from public.css & dark-mode.css overrides. */
 
+[data-portal-landing] {
+  overflow-x: clip;
+}
+
 .tnm-book-portal {
   position: fixed;
   inset: 0;

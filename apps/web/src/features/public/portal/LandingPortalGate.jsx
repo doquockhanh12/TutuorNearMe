@@ -129,6 +129,7 @@ export default function LandingPortalGate({ kind = 'home', children }) {
       <div
         ref={shellRef}
         className={introActive ? 'tnm-portal-shell-hidden' : undefined}
+        inert={introActive}
       >
         {typeof children === 'function'
           ? children({ introActive, replayIntro: handleReplayIntro })
