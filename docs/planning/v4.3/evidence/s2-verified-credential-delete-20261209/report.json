@@ -1,0 +1,12 @@
+{
+  "runId": "s2-verified-credential-delete-29bbdc7-20261209",
+  "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+  "status": "PASS",
+  "tests": {
+    "TUT-17": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-verified-credential-delete-20261209/desktop.txt",
+    "docs/planning/v4.3/evidence/s2-verified-credential-delete-20261209/staging.jsonl"
+  ]
+}

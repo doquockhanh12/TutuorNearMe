@@ -10038,8 +10038,15 @@
           "tests": [
             "TUT-17"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-cross-avatar-0bd7dc52d12b38bd3b17c65f877a9d56568f284f8ecdce0291c8749a908bf08e",
+            "criteria": "docs/planning/v4.3/evidence/s2-verified-credential-delete-20261209/phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-verified-credential-delete-20261209/report.json"
+            ]
+          }
         },
         {
           "id": "TUT-18",
