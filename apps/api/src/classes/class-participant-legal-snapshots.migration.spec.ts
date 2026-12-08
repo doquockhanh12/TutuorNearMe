@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
-const read = (name: string) => readFileSync(new URL(`../../../../supabase/migrations/${name}`, import.meta.url), 'utf8');
+const read = (name: string) => readFileSync(new URL(`../../../../supabase/migrations/${name}`, import.meta.url), 'utf8')
+  .replace(/\r\n/g, '\n');
 const deadlines = read('20261127161907_pending_request_deadlines.sql');
 const functionDefinition = (source: string, name: string) => {
   const definition = source.match(new RegExp(`CREATE (?:OR REPLACE )?FUNCTION tnm_private\\.${name}\\([^]*?END \\$\\$;`));
