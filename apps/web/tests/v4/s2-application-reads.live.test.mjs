@@ -42,11 +42,11 @@ async function open(account, role, target) {
   return { page, headers, id: account.id, tutorId: account.tutorId };
 }
 
-async function createClass(classTitle) {
+async function createClass(classTitle, slot = { weekday: 2, startsAt: '17:00' }) {
   const result = await mutate(owner, '/api/classes', {
     operationId: randomUUID(), title: classTitle, disciplineId, educationLevelIds: [levelId], format: 'online',
     learningGoal: 'Giải phương trình theo các bài tập tổng hợp để kiểm phạm vi hồ sơ ứng tuyển.',
-    feePerSessionMinor: fee, sessionMinutes: 45, schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 2, startsAt: '17:00' }] },
+    feePerSessionMinor: fee, sessionMinutes: 45, schedule: { timezone: 'Asia/Ho_Chi_Minh', slots: [slot] },
   });
   expect(result.status()).toBe(201);
   const post = await result.json();
@@ -457,6 +457,7 @@ test('TF-APP-01 and TF-APP-03 reserve each session once and allow one applicatio
 
   await live.scheduling.pause();
   let chosenRequest;
+  let unselectedApplication;
   try {
     const submissions = [first, second].map(id => ({
       id, path: classApplications(classId) + '/' + id + '/accept', data: { operationId: randomUUID(), paymentConsent: true },
@@ -464,6 +465,7 @@ test('TF-APP-01 and TF-APP-03 reserve each session once and allow one applicatio
     const responses = await Promise.all(submissions.map(item => mutate(owner, item.path, item.data)));
     expect(responses.map(response => response.status()).sort()).toEqual([200, 409]);
     const winner = responses.findIndex(response => response.status() === 200);
+    unselectedApplication = submissions[1 - winner].id;
     const receipt = await responses[winner].json();
     expect(receipt).toMatchObject({ requestId: expect.any(String), status: 'queued' });
     chosenRequest = receipt.requestId;
@@ -484,8 +486,101 @@ test('TF-APP-01 and TF-APP-03 reserve each session once and allow one applicatio
   } finally { await live.scheduling.resume(); }
   await expect.poll(async () => (await db.query('SELECT status FROM public.class_posts WHERE id=$1', [classId])).rows)
     .toEqual([{ status: 'matched' }]);
+  const afterMatch = await mutate(owner, classApplications(classId) + '/' + unselectedApplication + '/accept',
+    { operationId: randomUUID(), paymentConsent: true });
+  expect(afterMatch.status()).toBe(409);
+  expect((await db.query('SELECT id FROM public.tutoring_requests WHERE class_post_id=$1', [classId])).rows)
+    .toEqual([{ id: chosenRequest }]);
   const { rows: lessons } = await db.query('SELECT starts_at,ends_at FROM public.lessons WHERE request_id=$1 ORDER BY starts_at', [chosenRequest]);
   expect(lessons).toHaveLength(4);
   expect(lessons.slice(1).map((row, index) => row.starts_at.getTime() - lessons[index].starts_at.getTime())).toEqual(Array(3).fill(7 * 86400_000));
   expect(lessons.map(row => row.ends_at.getTime() - row.starts_at.getTime())).toEqual(Array(4).fill(45 * 60_000));
+});
+
+test('T-API-223-WEB-SYNC shows a pending desktop choice and the confirmed schedule after BIND', { timeout: 90_000 }, async () => {
+  const title = 'Lớp ôn tập phương trình qua các bài thực hành';
+  const classId = await createClass(title, { weekday: 4, startsAt: '17:00' });
+  const first = await apply(classId, tutor);
+  const declined = await apply(classId, otherTutor);
+  const base = classApplications(classId);
+  expect((await mutate(owner, base + '/' + declined + '/reject', {})).status()).toBe(200);
+  const db = live.profile.operator;
+  const deposit = randomUUID();
+  await db.query(`INSERT INTO public.financial_accounts(owner_user_id,account_type,currency)
+    VALUES($1,'user_available','VND') ON CONFLICT DO NOTHING`, [owner.id]);
+  await db.query(`SELECT tnm_private.wallet_sandbox_post('deposit',$2,
+    (SELECT id FROM public.financial_accounts WHERE owner_user_id IS NULL AND account_type='payment_clearing' AND currency='VND'),
+    (SELECT id FROM public.financial_accounts WHERE owner_user_id=$1 AND account_type='user_available' AND currency='VND'),
+    720000,$3)`, [owner.id, deposit, 's2-app-web-fixture-' + deposit]);
+  const { page } = owner;
+  await page.goto('/learner/my-classes');
+  const card = page.getByRole('article').filter({ has: page.locator(`a[href="/learner/classes/${classId}"]`) });
+  await card.getByRole('button', { name: 'Xem hồ sơ ứng tuyển' }).click();
+  const dialog = page.getByRole('dialog', { name: /Ứng viên gia sư/ });
+  await expect(dialog.getByRole('article')).toHaveCount(2);
+  const discarded = dialog.getByRole('article').filter({ hasText: 'Gia sư ngoài phạm vi ứng tuyển' });
+  await expect(discarded.getByText('Không chọn', { exact: true })).toBeVisible();
+  const candidate = dialog.getByRole('article').filter({ hasText: 'Gia sư nộp đơn tổng hợp' });
+  await dialog.getByRole('checkbox', { name: /Tôi đồng ý giữ toàn bộ học phí/ }).check();
+  const documentBefore = await page.evaluate(() => performance.timeOrigin);
+
+  let requestId;
+  await live.scheduling.pause();
+  try {
+    const accepting = page.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname === base + '/' + first + '/accept');
+    await candidate.getByRole('button', { name: 'Xác nhận giữ học phí & chọn gia sư' }).click();
+    const reply = await accepting;
+    expect(reply.status()).toBe(200);
+    ({ requestId } = await reply.json());
+    await expect(page.getByRole('status').filter({ hasText: 'Máy chủ đang tối ưu lịch' })).toBeVisible();
+    expect((await db.query('SELECT id FROM public.lessons WHERE request_id=$1', [requestId])).rows).toEqual([]);
+  } finally { await live.scheduling.resume(); }
+  await expect(page.getByRole('status').filter({ hasText: 'Máy chủ đã xác nhận ghép lớp và lịch học.' })).toBeVisible({ timeout: 25_000 });
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentBefore);
+  const apps = await (await get(owner, base)).json();
+  expect(apps.data.find(row => row.id === declined).status).toBe('rejected');
+  const { rows } = await db.query(`SELECT r.status, count(l.id)::int AS lessons
+    FROM public.tutoring_requests r JOIN public.lessons l ON l.request_id=r.id
+    WHERE r.id=$1 GROUP BY r.status`, [requestId]);
+  expect(rows).toEqual([{ status: 'accepted', lessons: 4 }]);
+});
+
+test('TF-APP-04 reads the same applications and pending count across Learner and Tutor desktop routes', { timeout: 90_000 }, async () => {
+  const title = 'Lớp đọc tình trạng hai hồ sơ ứng tuyển';
+  const classId = await createClass(title);
+  const kept = await apply(classId, tutor);
+  const toWithdraw = await apply(classId, otherTutor);
+  const base = classApplications(classId);
+  const learner = owner.page;
+  const applying = tutor.page;
+  const withdrawing = otherTutor.page;
+  await Promise.all([
+    learner.goto('/learner/my-classes'),
+    applying.goto('/tutor/classes?tab=applied'),
+    withdrawing.goto('/tutor/find-students?tab=applications'),
+  ]);
+  const applicants = learner.getByRole('dialog', { name: /Ứng viên gia sư/ });
+  const classCard = learner.getByRole('article').filter({ has: learner.locator(`a[href="/learner/classes/${classId}"]`) });
+  await classCard.getByRole('button', { name: 'Xem hồ sơ ứng tuyển' }).click();
+  await expect(applicants.getByRole('article')).toHaveCount(2);
+  const pending = applying.getByRole('region', { name: /Lớp đang ứng tuyển/ });
+  await expect(pending.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  const withdrawnCard = withdrawing.getByRole('article').filter({ hasText: toWithdraw });
+  const update = withdrawing.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).pathname === base + '/' + toWithdraw + '/withdraw');
+  await withdrawnCard.getByRole('button', { name: 'Rút đơn ứng tuyển' }).click();
+  expect((await update).status()).toBe(200);
+  await expect(withdrawnCard).toContainText('Đã rút đơn');
+  await applicants.getByRole('button', { name: 'Đóng bảng so sánh' }).click();
+  await classCard.getByRole('link', { name: 'Xem chi tiết lớp', exact: true }).click();
+  await expect(learner.getByText('2 hồ sơ ứng tuyển trong trang từ máy chủ.')).toBeVisible();
+  await expect(learner.getByText('Chờ lựa chọn', { exact: true })).toBeVisible();
+  await expect(learner.getByText('Đã rút đơn', { exact: true })).toBeVisible();
+  const DB = live.profile.operator;
+  const { rows } = await DB.query('SELECT id,status FROM public.class_applications WHERE class_post_id=$1 ORDER BY status DESC', [classId]);
+  expect(rows).toEqual([{ id: toWithdraw, status: 'withdrawn' }, { id: kept, status: 'submitted' }]);
+  expect((await DB.query('SELECT selected_application_id FROM public.class_posts WHERE id=$1', [classId])).rows)
+    .toEqual([{ selected_application_id: null }]);
+  expect((await DB.query('SELECT id FROM public.tutoring_requests WHERE class_post_id=$1', [classId])).rows).toEqual([]);
 });
