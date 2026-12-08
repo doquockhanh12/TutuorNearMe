@@ -14,6 +14,9 @@ const syntheticName = 'Gia sư hồ sơ tổng hợp';
 const universityName = 'Đại học Tổng Hợp Hồ Sơ S2';
 const schoolName = 'Trung học Tổng Hợp Hồ Sơ S2';
 const nativeFetch = globalThis.fetch;
+const previousHereKey = process.env.HERE_API_KEY;
+const updatedAddress = '123 Đường Tổng Hợp, Thành phố Hồ Chí Minh';
+const geocoded = [];
 const contexts = [];
 let live, browser, owner, otherTutor, learner, universityId, schoolId;
 
@@ -27,6 +30,19 @@ async function openSession(account, role) {
 }
 
 before(async () => {
+  process.env.HERE_API_KEY = 's2-tutor-profile-geocode-fixture';
+  globalThis.fetch = async (input, options) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.hostname === 'geocode.search.hereapi.com' && url.pathname === '/v1/geocode') {
+      const query = url.searchParams.get('q');
+      geocoded.push(query);
+      assert.equal(query, updatedAddress);
+      return Response.json({ items: [{ resultType: 'houseNumber', houseNumberType: 'PA', position: { lat: 10.7721, lng: 106.6884 },
+        scoring: { queryScore: 0.99, fieldScore: { houseNumber: 1, streets: [0.98] } } }] });
+    }
+    if (url.hostname !== '127.0.0.1') throw new Error('Tutor profile fixture denied outbound request');
+    return nativeFetch(input, options);
+  };
   live = await startLiveBackend(startPortableAuthProfile);
   const db = live.profile.operator;
   await seedPolicies(db);
@@ -49,7 +65,14 @@ after(async () => {
   try { await Promise.all(contexts.map(context => context.close())); }
   finally {
     try { await browser?.close(); }
-    finally { await live?.stop(); }
+    finally {
+      try { await live?.stop(); }
+      finally {
+        globalThis.fetch = nativeFetch;
+        if (previousHereKey === undefined) delete process.env.HERE_API_KEY;
+        else process.env.HERE_API_KEY = previousHereKey;
+      }
+    }
   }
 });
 
@@ -212,4 +235,80 @@ test('TUT-01 desktop fixed occupation branches send catalog UUIDs and an incompl
     await expect(card.getByRole('radio', { name: fixture.branch })).toHaveAttribute('aria-checked', 'true');
   }
   expect(changes).toHaveLength(fixed.length);
+});
+
+const radiusField = 'maxTravelDistanceMeters';
+
+test('TUT-02 radius API writes positive integer meters within the owner scope and preserves other fields', { timeout: 35000 }, async () => {
+  const old = await canRead(owner);
+  const independent = await canRead(otherTutor);
+  const write = await writer(owner);
+  const expectedRadius = 12500;
+  const invalid = [0, -1, 2.5, '12500', 2147483648];
+  for (const value of invalid) {
+    expect((await write({ [radiusField]: value })).status()).toBe(400);
+  }
+  expect((await canRead(owner)).max_travel_distance_meters).toBe(old.max_travel_distance_meters);
+  const wrongContext = await write({ [radiusField]: expectedRadius }, otherTutor.headers);
+  expect(wrongContext.status()).toBe(409);
+  expect(await wrongContext.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
+  const result = await write({ [radiusField]: expectedRadius });
+  expect(result.status()).toBe(200);
+  const updated = await canRead(owner);
+  expect(updated).toMatchObject({
+    max_travel_distance_meters: expectedRadius, occupation: old.occupation, user_addresses: old.user_addresses,
+    tutor_formats: old.tutor_formats, teaching_approach: old.teaching_approach, bio: old.bio,
+  });
+  expect((await canRead(otherTutor)).max_travel_distance_meters).toBe(independent.max_travel_distance_meters);
+  const db = live.profile.operator;
+  expect((await db.query('SELECT max_travel_distance_meters FROM public.tutor_profiles WHERE id=$1', [owner.account.tutorId])).rows)
+    .toEqual([{ max_travel_distance_meters: expectedRadius }]);
+  expect((await write({ [radiusField]: null })).status()).toBe(200);
+  expect((await canRead(owner)).max_travel_distance_meters).toBeNull();
+});
+
+test('TUT-02 radius desktop uses kilometers and saves only edited profile fields through the API', { timeout: 30000 }, async () => {
+  const { page } = owner;
+  const db = live.profile.operator;
+  await db.query('UPDATE public.tutor_profiles SET max_travel_distance_meters=$1 WHERE id=$2', [7000, owner.account.tutorId]);
+  await page.goto('/tutor/profile');
+  const radius = page.getByLabel('Bán kính di chuyển (km)', { exact: true });
+  const save = page.getByRole('button', { name: 'Lưu hồ sơ', exact: true });
+  await expect(radius).toHaveValue('7');
+  await expect(page.getByLabel('Họ và tên', { exact: true })).not.toBeEditable();
+  await radius.fill('12.5');
+  const updated = page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === profilePath);
+  await save.click();
+  const ack = await updated;
+  expect(ack.status()).toBe(200);
+  assert.deepEqual(ack.request().postDataJSON(), { [radiusField]: 12500 });
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu hồ sơ thành công' })).toBeVisible();
+  await page.reload();
+  await expect(radius).toHaveValue('12.5');
+  const beforeAddressChange = await canRead(owner);
+  expect(beforeAddressChange.max_travel_distance_meters).toBe(12500);
+
+  const form = radius.locator('xpath=ancestor::form');
+  const addressField = form.getByLabel('Địa chỉ giảng dạy cụ thể', { exact: true });
+  const inPerson = form.getByRole('checkbox', { name: 'Tại nhà', exact: true });
+  await expect(addressField).toHaveValue(address);
+  await addressField.fill(updatedAddress);
+  await inPerson.check();
+  const saved = page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === profilePath);
+  await save.click();
+  const profileAck = await saved;
+  expect(profileAck.status()).toBe(200);
+  const sent = profileAck.request().postDataJSON();
+  expect(Object.keys(sent).sort()).toEqual(['addressLine', 'formats']);
+  expect(sent).toMatchObject({ addressLine: updatedAddress, formats: expect.arrayContaining(['online', 'in_person']) });
+  expect(geocoded).toEqual([updatedAddress]);
+  await page.reload();
+  await expect(addressField).toHaveValue(updatedAddress);
+  await expect(inPerson).toBeChecked();
+  await expect(radius).toHaveValue('12.5');
+  expect(await canRead(owner)).toMatchObject({
+    occupation: beforeAddressChange.occupation, max_travel_distance_meters: 12500,
+    tutor_formats: expect.arrayContaining([{ format: 'online' }, { format: 'in_person' }]),
+    user_addresses: expect.objectContaining({ address_line: updatedAddress }),
+  });
 });

@@ -1,0 +1,18 @@
+✖ TUT-02 radius API writes positive integer meters within the owner scope and preserves other fields (21412.22ms)
+✖ TUT-02 radius desktop uses kilometers and saves only edited profile fields through the API (5262.638ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30477.4917
+✖ failing tests:
+✖ TUT-02 radius API writes positive integer meters within the owner scope and preserves other fields (21412.22ms)
+  Expected: 200
+  Received: 400
+✖ TUT-02 radius desktop uses kilometers and saves only edited profile fields through the API (5262.638ms)
+  Locator: getByLabel('Bán kính di chuyển (km)', { exact: true })
+  Expected: "7"
+  Timeout: 5000ms
