@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T16:36:04.219Z",
-  "baseHeadSha": "3353f3a24daddb6a29b8e22de9f0b892381bd1af",
+  "lockedAt": "2026-12-08T16:45:03.138Z",
+  "baseHeadSha": "3bb6e3f8ac1dedc775ed6c0e975a42b8fefe2e46",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -61,6 +61,7 @@
     "apps/web/tests/v4/s2-credential-upload.live.test.mjs": "cbeb710cedf35b32ce0d19dbbc5fb4b3bda7e3cd2f3aab0aab4deb21990f8b04",
     "apps/web/tests/v4/s2-desktop-classes.live.test.mjs": "93ccbe5dc1ecfd5735f27d787b7dacf623deb44eb9aa3ab3a301bfd534340614",
     "apps/web/tests/v4/s2-direct-requests.live.test.mjs": "dfb168ead640c2ddedfcd0dc0343cd693a0fcffde6cebcbdb5b66aa5e1a9495c",
+    "apps/web/tests/v4/s2-direct-routes.live.test.mjs": "08f4a1f02406b132c4357e2c9342146428f272df38b27b0b4f690315cd1c924d",
     "apps/web/tests/v4/s2-discovery-extra.test.mjs": "b458f5eb6d146e90c2b6d27b1bee37c955030cbfc7b50e9240510457d0831bbc",
     "apps/web/tests/v4/s2-discovery-routes.test.mjs": "9e7ad4b67770d21c620680219552699a9f623fe430e5bec37422fb8a0b8b10b1",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
