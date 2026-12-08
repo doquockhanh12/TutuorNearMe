@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T03:32:43.047Z",
-  "baseHeadSha": "72495cb3edfb1c03dd06b29df41cb8b0dfc4fe0b",
+  "lockedAt": "2026-12-08T03:46:39.656Z",
+  "baseHeadSha": "9c280364f364772d2f146df7d2d6afc26bacabcd",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -21,6 +21,7 @@
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "247afe172e36c26bfb8aebd44b6b6a71b8d235bad5bf733e83ca72f9a3ca4ff8",
     "apps/api/test/v4/s2-media.v4.spec.ts": "3693a8a157436b144c025a2590aca99af78d9f53e7d134b7d2d9388eb0064b10",
+    "apps/api/test/v4/s2-post.v4.spec.ts": "6c74d1827bfb7548c0b64112bdebe50cdc8e5608b8dd737f8fc024654278d743",
     "apps/api/test/v4/s2-public.v4.spec.ts": "1d7ffd62c94daf269c1eefd5d708d8298097b4e91fd5c0faa6541baea0eb1eb1",
     "apps/web/tests/e2e/live-v4-e01.spec.js": "ba6d5a234a2b9563d23801a960f4ff7ef418f71595a825ceaf1c65ef0b3d7449",
     "apps/web/tests/e2e/live-v4-e02.spec.js": "8afb879ccf99815120b08f6092e6f5bbc0b881e360181d2b972115fc4398d8ac",
@@ -50,6 +51,7 @@
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",
     "apps/web/tests/v4/s2-live/playwright.config.mjs": "0441c395c5eed7f6bd1f61a71cc0e2f06152a2acb06058d218861b3ac70bc209",
     "apps/web/tests/v4/s2-offer.live.test.mjs": "fb575f169ff95b49b7ec242c9066d0d66c691e3c5afae545b44653d7a40ab332",
+    "apps/web/tests/v4/s2-post.live.test.mjs": "53f184b9d1cab40d1d96651fed0370e09586e37f6bc0b3ab9aa25ad39e805c1c",
     "apps/web/tests/v4/s2-profile-media.api.test.js": "4131727018e6326a7d0ca6d03f9ad65944f79eeceb22b57cf3b8fb1f2fbe2208",
     "apps/web/tests/v4/s2-public-home.test.js": "dc0cb972b806e65e03299e060aa74c02ea8c928217775c2c35634709eec47047",
     "apps/web/tests/v4/s2-public-policy.test.js": "c7cd09f5d03af6e27b1e6b0ec6fe85da77cc2a69878cee6c4ba4566fab4acef7",
