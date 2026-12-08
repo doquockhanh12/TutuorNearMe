@@ -4,15 +4,21 @@ import { weeklyScheduleError } from '../features/scheduling/weeklySchedule.js';
 import { financialError } from './payments.js';
 import { catalogSearchIntent } from './search-query.js';
 
+function learnerReadError(result) {
+  const message = result.error || 'Không tải được dữ liệu máy chủ.';
+  const detail = result.requestId ? `${message} Mã yêu cầu: ${result.requestId}` : message;
+  return Object.assign(new Error(detail), { status: result.status, code: result.code ?? result.data?.code });
+}
+
 export async function learnerRead(path) {
   const result = await apiClient(`/api${path}`);
-  if (!result.ok) throw Object.assign(new Error(result.error || 'Không tải được dữ liệu máy chủ.'), { status: result.status, code: result.data?.code });
+  if (!result.ok) throw learnerReadError(result);
   return result.data;
 }
 
 export async function learnerPage(path, params = {}) {
   const result = await apiPage(`/api${path}`, params);
-  if (!result.ok) throw Object.assign(new Error(result.error), { status: result.status });
+  if (!result.ok) throw learnerReadError(result);
   return result;
 }
 export async function learnerPages(path, params = {}) { return (await learnerPage(path, params)).data; }
