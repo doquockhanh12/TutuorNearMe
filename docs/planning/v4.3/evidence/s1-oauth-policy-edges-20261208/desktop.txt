@@ -1,0 +1,16 @@
+Chromium desktop
+✔ T-API-206-WEB-SYNC and T-API-207-WEB-SYNC show generic recovery and reject an expired proof cleanly (9879.662ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Google from the common login and shows provider eligibility before role selection (9573.9097ms)
+✔ T-API-211-WEB-SYNC T-API-212-WEB-SYNC starts Facebook from the common login and shows provider eligibility before role selection (10899.3282ms)
+✔ AUTH-08 AUTH-15 keeps a cancelled Google sign-in out of the account chooser (2107.3977ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+✔ TF-SESSION-04 keeps Super Admin out of Learner and Tutor navigation and data (15102.6192ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+  ok 1 tests\e2e\live-v4-e01.spec.js:284:3 › TE-E01-03 AV-01 resumes google signup and activates only its first grant (2.1m)
+  1 passed (2.2m)
+  ok 1 tests\v4\s1-live\auth-web-uid.spec.js:61:1 › Web verifies one UID, requires a role choice and activates a second role with the same password (2.1m)
+  1 passed (2.2m)

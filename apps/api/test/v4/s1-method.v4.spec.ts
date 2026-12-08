@@ -329,6 +329,14 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     const replay = await publicPost(selectPath, selection, flowCookie);
     expect(replay.status).toBe(200);
     expect(replay.body.user).toEqual(learner.user);
+    const sessionCookies = (replay.headers['set-cookie'] as unknown as string[])
+      .filter(cookie => /^tnm_(access|refresh)_dev=/.test(cookie));
+    expect(sessionCookies).toHaveLength(2);
+    for (const cookie of sessionCookies) {
+      expect(cookie).toMatch(/; HttpOnly/i);
+      expect(cookie).toMatch(/; SameSite=/i);
+      expect(cookie).not.toMatch(/; Domain=/i);
+    }
     expect(Number((await db.query('SELECT count(*) FROM tnm_private.account_session_contexts')).rows[0].count)).toBe(Number(original) + 1);
     expect((await publicPost(selectPath, { ...selection, operationId: randomUUID() }, flowCookie)).status).toBe(409);
   }, 25_000);
@@ -1284,6 +1292,11 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       providers.verifyGoogleCode.mockResolvedValueOnce(proof);
       const callback = await confirm(start, 'synthetic-google-login');
       expect(callback.status).toBe(200);
+      const providerCalls = providers.verifyGoogleCode.mock.calls.length;
+      const replay = await confirm(start, 'synthetic-google-login');
+      expect(replay.status).toBe(401);
+      expect(replay.headers['set-cookie'] ?? []).toEqual([]);
+      expect(providers.verifyGoogleCode.mock.calls).toHaveLength(providerCalls);
       return new Map(callback.body.accounts.map((account: { role: string; selectable: boolean }) => [account.role, account.selectable]));
     };
     expect(await choice()).toEqual(new Map([['learner', false], ['tutor', true]]));
@@ -1316,6 +1329,25 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(await grants()).toHaveLength(3);
     expect(await choice()).toEqual(new Map([['learner', true], ['tutor', true]]));
   }, 40_000);
+
+  it('AUTH-08 refuses expired Google proofs and callbacks from a different browser before checking the provider', async () => {
+    const startPath = '/api/auth/providers/google/start';
+    const login = { intent: 'login' };
+    const source = await publicPost(startPath, { ...login, operationId: randomUUID() });
+    const unrelated = await publicPost(startPath, { ...login, operationId: randomUUID() });
+    expect(source.status).toBe(200);
+    expect(unrelated.status).toBe(200);
+    const proof = { flowId: source.body.flowId, code: 'synthetic-expired-google-proof' };
+    const providerCalls = providers.verifyGoogleCode.mock.calls.length;
+    const wrongBrowser = await publicPost(callbackPath, proof, browser(unrelated));
+    expect(wrongBrowser.status).toBe(401);
+    expect(wrongBrowser.headers['set-cookie'] ?? []).toEqual([]);
+    await db.query("UPDATE tnm_private.auth_flows SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1", [proof.flowId]);
+    const expired = await publicPost(callbackPath, proof, browser(source));
+    expect(expired.status).toBe(401);
+    expect(expired.headers['set-cookie'] ?? []).toEqual([]);
+    expect(providers.verifyGoogleCode.mock.calls).toHaveLength(providerCalls);
+  }, 20_000);
 
   it('AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity', async () => {
     const owner = await uidFixture(), googleUid = randomUUID();

@@ -134,3 +134,18 @@ for (const [provider, title] of [['google', 'Google'], ['facebook', 'Facebook']]
     } finally { await context.close(); }
   });
 }
+
+test('AUTH-08 AUTH-15 keeps a cancelled Google sign-in out of the account chooser', async () => {
+  const { page, context, requests } = await scenario(browser, { role: 'guest' });
+  try {
+    const returned = new URLSearchParams({ flow: flowId, error: 'access_denied', error_description: 'Synthetic provider detail' });
+    await page.goto(`/auth/callback?${returned}`);
+    await expect(page.getByRole('alert')).toContainText('Hãy bắt đầu lại từ trang đăng nhập');
+    await expect(page.getByText('Synthetic provider detail')).toHaveCount(0);
+    assert.equal(requests.some(({ path }) => path === '/api/auth/providers/callback'
+      || path === '/api/auth/account/select' || path.startsWith('/api/auth/flows/')), false);
+    await page.getByRole('link', { name: 'Quay lại đăng nhập' }).click();
+    await expect(page).toHaveURL(url => url.pathname === '/login');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  } finally { await context.close(); }
+});

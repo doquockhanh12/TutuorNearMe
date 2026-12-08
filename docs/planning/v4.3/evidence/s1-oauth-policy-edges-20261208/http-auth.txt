@@ -1,0 +1,11 @@
+Run s1-v43-oauth-policy-edges-http and dedicated cookie check
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-202 validates logout-all and leaves the other UID role signed in 703ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-213 refreshes a session once and pins every replay to its original role 847ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context 3416ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-12/13/14/27/28/31 keeps Google identity and permissions separate until the selected Learner role links Google 3703ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AUTH-08 refuses expired Google proofs and callbacks from a different browser before checking the provider 125ms
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > AV-29/30 distinguishes a Google email matching a secondary contact from an ungranted linked identity 495ms
+   → Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+ ✓ test/v4/s1-method.v4.spec.ts > S1 METHOD HTTP with the migrated loopback DB and OAuth fixture > T-API-194/200 DTO-400, AUTH-CSRF and scope enforce browser flow proof before selecting an account 3612ms
+      Tests  1 passed | 28 skipped (29)

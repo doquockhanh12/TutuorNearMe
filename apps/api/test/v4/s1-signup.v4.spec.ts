@@ -324,6 +324,9 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
       expect(invalid.body).toMatchObject({ statusCode: 400, code: 'INVALID_INPUT', requestId: expect.any(String) });
     }
     await expect(activationState(actor.id)).resolves.toEqual({ active: false, grants: [], receipts: 0, audit: 0 });
+    const wrongHash = await accept({ ...body, contentHash: 'f'.repeat(64), operationId: randomUUID() }).expect(409);
+    expect(wrongHash.body.code).toBe('ROLE_POLICY_VERSION_CHANGED');
+    expect((await activate(actor, csrf).expect(409)).body.code).toBe('AUTH_ONBOARDING_INCOMPLETE');
     const [first, concurrent] = await Promise.all([accept(body).expect(200), accept(body).expect(200)]);
     expect(first.body).toMatchObject({ ...terms, acceptanceId: expect.any(String), acceptedAt: expect.any(String) });
     expect(concurrent.body).toEqual(first.body);
@@ -335,6 +338,7 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     const stale = await accept({ ...body, operationId: randomUUID() }).expect(409);
     expect(stale.body.code).toBe('ROLE_POLICY_VERSION_CHANGED');
     await expect(activationState(actor.id)).resolves.toEqual({ active: false, grants: [], receipts: 1, audit: 0 });
+    expect((await activate(actor, csrf).expect(409)).body.code).toBe('AUTH_ONBOARDING_INCOMPLETE');
     const nextReceipt = await accept({ ...next, operationId: randomUUID(), accepted: true }).expect(200);
     expect(nextReceipt.body).toMatchObject(next);
     const { rows } = await admin.query(`SELECT a.id, a.account_id, a.role, a.content_hash,
@@ -345,5 +349,5 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
       { id: first.body.acceptanceId, account_id: actor.id, role: 'learner', content_hash: terms.contentHash, audit: 1 },
       { id: nextReceipt.body.acceptanceId, account_id: actor.id, role: 'learner', content_hash: next.contentHash, audit: 1 },
     ]);
-  });
+  }, 20_000);
 });

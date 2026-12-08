@@ -72,6 +72,47 @@ test(`T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 ${zeroCalls.join(' ')} us
   }
 });
 
+test('TF-IDENTITY-04 shows the same read-only review outcome after reloading the role profile, wallet and security pages', async () => {
+  const views = [];
+  const network = [];
+  const samples = [
+    { status: 'unverified', verificationStatus: 'pending_review', label: /chờ.*xét duyệt/i },
+    { status: 'verified', verificationStatus: 'verified', label: /đã xác minh/i },
+    { status: 'rejected', verificationStatus: 'rejected', label: /bị từ chối/i },
+    { unavailable: true, label: /không tải được trạng thái/i },
+  ];
+  let review = samples[0];
+  try {
+    for (const [role, path] of [['learner', '/account/security'], ['learner', '/learner/wallet'], ['tutor', '/tutor/profile']]) {
+      const view = await scenario(browser, { role });
+      views.push({ ...view, path });
+      await view.context.route('**/api/catalog/**', route => route.fulfill({ json: [] }));
+      await view.context.route('**/api/**', route => {
+        const request = route.request();
+        const pathname = new URL(request.url()).pathname;
+        if (!/^\/api\/(?:identity\/verification\/|internal\/ekyc\/|v2\/transaction)/.test(pathname)) return route.fallback();
+        network.push({ method: request.method(), path: pathname });
+        if (pathname !== statusPath || request.method() !== 'GET') return route.fulfill({ status: 403 });
+        return route.fulfill(review.unavailable
+          ? { status: 500, json: { code: 'INTERNAL_ERROR', message: 'Synthetic private review failure' } }
+          : { json: { status: review.status, verificationStatus: review.verificationStatus, session: null,
+            verifiedAt: review.status === 'verified' ? '2026-12-08T01:00:00.000Z' : null } });
+      });
+      await view.page.goto(path);
+    }
+    for (const sample of samples) {
+      review = sample;
+      for (const { page } of views) {
+        await page.reload();
+        await expect(page.getByTestId('account-identity-status')).toContainText(sample.label);
+        await expect(page.getByText('Synthetic private review failure')).toHaveCount(0);
+      }
+    }
+    assert.ok(network.length >= views.length * samples.length);
+    assert.deepEqual(network.filter(({ method, path }) => method !== 'GET' || path !== statusPath), []);
+  } finally { await Promise.all(views.map(view => view.context.close())); }
+});
+
 test('TE-E01-04 preserves the API signup form and reports a 503 from the application', async () => {
   const { page, context, pageErrors } = await scenario(browser, { role: 'guest' });
   const writes = [];

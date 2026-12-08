@@ -417,6 +417,23 @@ for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['
       await page.getByRole('button', { name: 'Kích hoạt vai trò' }).click();
       await expect(page).toHaveURL(url => url.pathname === '/login');
       expect(await grants()).toEqual([{ ...expectedGrant, enabled: true }]);
+      if (method === 'google') {
+        const { rows: [identity] } = await db.query(`SELECT a.phone_confirmed_at IS NOT NULL AS confirmed,
+          EXISTS(SELECT 1 FROM tnm_private.auth_uid_passwords p WHERE p.auth_user_id=a.id) AS has_password
+          FROM auth.users a WHERE a.id=$1`, [uid]);
+        expect(identity).toEqual({ confirmed: true, has_password: false });
+        const csrf = await page.request.get('/api/auth/csrf');
+        expect(csrf.status()).toBe(200);
+        const attempt = await page.request.post('/api/auth/login', {
+          headers: { Origin: origin, 'X-CSRF-Token': (await csrf.json()).csrfToken },
+          data: { phone: profile.phone, password: 'No password exists for this synthetic UID' },
+        });
+        expect(attempt.status()).toBe(401);
+        expect((await page.request.get('/api/auth/me')).status()).toBe(401);
+        expect(await grants()).toEqual([{ ...expectedGrant, enabled: true }]);
+        await testInfo.attach('AV-24', { contentType: 'application/json',
+          body: JSON.stringify({ primaryPhoneConfirmed: true, loginStatus: attempt.status(), method: 'google' }) });
+      }
     } finally {
       try { await context?.close(); }
       finally { await live?.stop(); }

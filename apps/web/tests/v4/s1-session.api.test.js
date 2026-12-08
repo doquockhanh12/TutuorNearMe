@@ -3,6 +3,24 @@ import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { assertNoChat, browserFixture, scenario } from './s0-browser-fixture.js';
 
+test('TF-SESSION-04 keeps Super Admin out of Learner and Tutor navigation and data', async () => {
+  const browser = await browserFixture();
+  try {
+    const { context, page, requests } = await scenario(browser, { role: 'super_admin' });
+    try {
+      await page.goto('/super-admin');
+      await expect(page.getByRole('navigation', { name: 'Các phân hệ Super Admin' })).toBeVisible();
+      for (const destination of ['/learner/search', '/tutor/dashboard']) {
+        await page.goto(destination);
+        await expect(page.getByRole('heading', { name: 'Có vẻ như bạn đã đi lạc' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Thông báo', exact: true })).toHaveCount(0);
+      }
+      assert.deepEqual(requests.filter(({ path }) => /\/api\/(?:wallet|requests|tutors\/me|auth\/realtime|notifications|identity\/verification)\b/.test(path)), []);
+      assertNoChat(requests);
+    } finally { await context.close(); }
+  } finally { await browser.close(); }
+});
+
 test('T-API-064-WEB-LIVE stops login on nonce outage, shows request ID and retries through the role selector', async () => {
   const browser = await browserFixture();
   try {

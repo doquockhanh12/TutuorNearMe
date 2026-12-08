@@ -1,0 +1,5 @@
+Run: s1-v43-identity-review-before-20261208
+TF-IDENTITY-04 desktop FAIL on /account/security after the read-only pending_review fixture responds.
+Expected: account-identity-status contains “chờ … xét duyệt”.
+Observed: account-identity-status was absent after reload.
+Tests: 1 failed, 0 passed

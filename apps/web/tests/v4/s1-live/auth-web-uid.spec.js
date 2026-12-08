@@ -75,6 +75,12 @@ test('Web verifies one UID, requires a role choice and activates a second role w
   try {
     const { origin, profile } = live;
     const { uid, tutor } = await seedTutor(profile.operator, profile.phone);
+    const walletId = randomUUID();
+    await profile.operator.query(`INSERT INTO public.financial_accounts(id,owner_user_id,account_type,currency)
+      VALUES($1,$2,'user_available','VND')`, [walletId, tutor]);
+    const historyTitle = 'Thông báo tổng hợp thuộc vai trò Gia sư nguồn';
+    await profile.operator.query(`INSERT INTO public.notifications(recipient_id,type,title,body)
+      VALUES($1,'lesson',$2,'Dữ liệu tổng hợp')`, [tutor, historyTitle]);
     const newPage = async () => {
       const context = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 860 } });
       contexts.push(context);
@@ -145,6 +151,13 @@ test('Web verifies one UID, requires a role choice and activates a second role w
       FROM public.users u JOIN tnm_private.account_login_grants g ON g.account_id=u.id
       WHERE u.auth_user_id=$1 AND u.role='learner'`, [uid]);
     expect(newRole).toMatchObject({ id: pending.user.id, method: 'phone_password', enabled: false });
+    const resources = await profile.operator.query(`SELECT
+      EXISTS(SELECT 1 FROM public.financial_accounts WHERE id=$1 AND owner_user_id=$2) AS tutor_wallet_preserved,
+      (SELECT count(*)::int FROM public.financial_accounts WHERE owner_user_id=$3) AS learner_wallets,
+      (SELECT count(*)::int FROM public.notifications WHERE recipient_id=$2 AND title=$4) AS tutor_history,
+      (SELECT count(*)::int FROM public.notifications WHERE recipient_id=$3 AND title=$4) AS copied_history`,
+    [walletId, tutor, newRole.id, historyTitle]);
+    expect(resources.rows).toEqual([{ tutor_wallet_preserved: true, learner_wallets: 0, tutor_history: 1, copied_history: 0 }]);
     const receiptRoles = async () => (await profile.operator.query(`SELECT role, count(*)::int AS count
       FROM tnm_private.role_policy_acceptances WHERE auth_user_id=$1 GROUP BY role ORDER BY role`, [uid])).rows;
     expect(await receiptRoles()).toEqual([{ role: 'tutor', count: 2 }]);
