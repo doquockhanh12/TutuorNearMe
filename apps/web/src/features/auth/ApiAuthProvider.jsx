@@ -74,6 +74,7 @@ export default function ApiAuthProvider({ context: Context, children }) {
         identityStatus,
         identityVerificationStatus: identityStatus,
         kycStatus: identityStatus,
+        identityReviewStatus: identity?.ok ? identity.data?.verificationStatus : undefined,
         identityRequestId: identityUnavailable ? identity.requestId : undefined,
         moderationStatus: tutor?.data?.moderation_status,
         tutorId: tutor?.data?.id,

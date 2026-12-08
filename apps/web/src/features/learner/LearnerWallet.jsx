@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import useDemoAuth from '../auth/DemoAuthContext.jsx';
+import { identityReviewLabel } from '../auth/identityStatusLabel.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import { isApiMode } from '../../api/mode.js';
 import { incomeChartRatio } from '../../api/income.js';
@@ -153,6 +154,11 @@ export default function LearnerWallet() {
             <div>
               <span className="wallet-kicker">Hệ thống ví điện tử & ký quỹ</span>
               <h1 className="wallet-title">Ví của tôi</h1>
+              {isApiMode() && (
+                <p className="wallet-subtitle" data-testid="account-identity-status">
+                  Xác minh danh tính · {identityReviewLabel(user?.identityStatus, user?.identityReviewStatus)}
+                </p>
+              )}
               <p className="wallet-subtitle">
                 {isApiMode()
                   ? payosEnabled

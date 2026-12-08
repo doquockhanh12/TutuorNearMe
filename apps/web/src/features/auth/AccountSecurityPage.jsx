@@ -8,6 +8,7 @@ import AuthFrame from './AuthFrame.jsx';
 import { authErrorMessage } from './authErrors.js';
 import { defaultDestination } from './authUtils.js';
 import { roleLabel } from './authV5.js';
+import { identityReviewLabel } from './identityStatusLabel.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import { ThemeSettingsCard } from '../theme/ThemeContext.jsx';
 import OtpCodeInput from '../../components/OtpCodeInput.jsx';
@@ -239,6 +240,11 @@ function LiveAccountSecurity() {
           </div>
           <h2 id="account-security-title">Bảo mật — {roleLabel(auth.user?.role)}</h2>
           <p>Mật khẩu, phương thức và phiên đăng nhập chỉ áp dụng cho đúng tài khoản đang mở.</p>
+          {['learner', 'tutor'].includes(auth.user?.role) && (
+            <p data-testid="account-identity-status">
+              Xác minh danh tính · {identityReviewLabel(auth.user.identityStatus, auth.user.identityReviewStatus)}
+            </p>
+          )}
         </header>
 
         <p className="auth-security-back">

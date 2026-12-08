@@ -1,20 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isApiMode } from '../../api/mode.js';
 import { fetchIdentityVerificationStatus } from '../../api/tutor.js';
+import { identityReviewLabel, identityStatusLabel } from '../auth/identityStatusLabel.js';
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
-
-const EKYC_STATUS_LABELS = {
-  not_started: 'Chưa bắt đầu',
-  unverified: 'Chưa xác minh',
-  in_progress: 'Đang thực hiện trên ứng dụng di động',
-  processing: 'Đang xử lý đối chiếu',
-  pending_review: 'Chờ Admin xét duyệt thủ công',
-  verified: 'Đã xác minh danh tính',
-  retry_required: 'Cần quét lại theo hướng dẫn',
-  rejected: 'Bị từ chối',
-  expired: 'Phiên xác minh đã hết hạn',
-};
 
 const MODERATION_LABELS = {
   draft: 'Bản nháp',
@@ -43,7 +32,7 @@ function ApiTutorVerification({ profile }) {
     setLoading(false);
     if (!result.ok) {
       setEkyc(null);
-      setError(result.error || 'Không tải được trạng thái eKYC.');
+      setError(identityStatusLabel('unavailable'));
       return;
     }
     setEkyc(result.data);
@@ -60,7 +49,7 @@ function ApiTutorVerification({ profile }) {
   const caseStatus = ekyc?.verificationStatus || 'not_started';
   const session = ekyc?.session || null;
   const isVerified = accountStatus === 'verified';
-  const accountStatusLabel = EKYC_STATUS_LABELS[accountStatus] || 'Chưa có thông tin';
+  const accountStatusLabel = identityReviewLabel(error ? 'unavailable' : accountStatus, caseStatus);
 
   return (
     <section className="tutor-stitch-card flow-form tutor-verification" aria-label="Xác minh danh tính">
@@ -79,11 +68,11 @@ function ApiTutorVerification({ profile }) {
 
       <div style={{ display: 'grid', gap: '0.4rem', fontSize: '0.84rem', marginBottom: '0.75rem' }}>
         <p style={{ margin: 0 }}>
-          Trạng thái danh tính: <strong>{accountStatusLabel}</strong>
+          Trạng thái danh tính: <strong data-testid="account-identity-status">{accountStatusLabel}</strong>
           {ekyc?.verifiedAt ? ` · Xác minh lúc ${new Date(ekyc.verifiedAt).toLocaleString('vi-VN')}` : ''}
         </p>
         <p style={{ margin: 0 }}>
-          Phiên eKYC: <strong>{EKYC_STATUS_LABELS[caseStatus] || caseStatus}</strong> · Hồ sơ Tutor:{' '}
+          Phiên eKYC: <strong>{identityStatusLabel(caseStatus)}</strong> · Hồ sơ Tutor:{' '}
           <strong>{MODERATION_LABELS[profile?.moderationStatus] || profile?.moderationStatus || 'Chưa có thông tin'}</strong>
         </p>
       </div>
