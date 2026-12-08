@@ -41666,7 +41666,7 @@
             }
           },
           "400": {
-            "description": "Safe API error 400",
+            "description": "Invalid profile input. LEARNER_ADDRESS_UNRESOLVED means the study address could not be verified and no profile fields were updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -64780,8 +64780,7 @@
           "geocodingStatus": {
             "type": "string",
             "enum": [
-              "resolved",
-              "unresolved"
+              "resolved"
             ]
           },
           "studentProfile": {

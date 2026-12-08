@@ -224,6 +224,9 @@ export default function ApiAuthProvider({ context: Context, children }) {
       return { ok: false, error: 'Đổi email/số điện thoại cần xác minh tại Cài đặt bảo mật.' };
     }
     const result = await apiClient(`/api/${user.role === 'tutor' ? 'tutors' : 'learners'}/me/profile`, { method: 'PATCH', body });
+    if (result.code === 'LEARNER_ADDRESS_UNRESOLVED') {
+      return { ...result, error: 'Không xác định được địa chỉ. Vui lòng kiểm tra số nhà, tên đường và khu vực.' };
+    }
     return result.ok ? loadUser() : result;
   };
 

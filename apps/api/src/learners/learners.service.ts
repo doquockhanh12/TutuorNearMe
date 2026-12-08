@@ -97,6 +97,12 @@ export class LearnersService {
       if (allowed.status !== 'active') throw new ForbiddenException('Account is restricted');
     }
     const geocode = addressLine !== undefined ? await this.here.geocode(addressLine) : null;
+    if (addressLine !== undefined && !geocode) {
+      throw new BadRequestException({
+        code: 'LEARNER_ADDRESS_UNRESOLVED',
+        message: 'The study address could not be resolved. Check the street number, street name and area.',
+      });
+    }
     await this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string; role: string; status: string }>>`
         SELECT id, role, status FROM public.users
@@ -136,7 +142,7 @@ export class LearnersService {
       }
 
       let defaultAddressId: string | undefined;
-      if (addressLine !== undefined) {
+      if (addressLine !== undefined && geocode) {
         const current = await tx.public_users.findUniqueOrThrow({
           where: { id: userId },
           select: { default_address_id: true },
@@ -147,9 +153,10 @@ export class LearnersService {
               select: { address_line: true, latitude: true, longitude: true, updated_at: true },
             })
           : null;
-        if (previous?.address_line !== addressLine || (geocode && (String(previous?.latitude) !== String(geocode.lat) || String(previous?.longitude) !== String(geocode.lng) || !previous.updated_at || previous.updated_at.getTime() < Date.now() - GEO_MAX_AGE_MS))) {
+        if (previous?.address_line !== addressLine || String(previous.latitude) !== String(geocode.lat) ||
+          String(previous.longitude) !== String(geocode.lng) || !previous.updated_at || previous.updated_at.getTime() < Date.now() - GEO_MAX_AGE_MS) {
           const created = await tx.user_addresses.create({
-            data: { user_id: userId, label: 'Home', address_line: addressLine, latitude: geocode?.lat ?? null, longitude: geocode?.lng ?? null },
+            data: { user_id: userId, label: 'Home', address_line: addressLine, latitude: geocode.lat, longitude: geocode.lng },
             select: { id: true },
           });
           defaultAddressId = created.id;
@@ -166,6 +173,6 @@ export class LearnersService {
       });
     }, { maxWait: 5000, timeout: 10000 });
 
-    return { ...await this.getOwnProfile(userId), ...(addressLine !== undefined ? { geocodingStatus: geocode ? 'resolved' : 'unresolved' } : {}) };
+    return { ...await this.getOwnProfile(userId), ...(geocode ? { geocodingStatus: 'resolved' as const } : {}) };
   }
 }
