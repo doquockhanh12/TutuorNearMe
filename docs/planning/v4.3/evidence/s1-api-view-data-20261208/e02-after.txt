@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ok 1 tests\e2e\live-v4-e02.spec.js:154:1 › TE-E02-01 pins two tabs to the selected role and rejects writes from the previous context (13.3s)
+  ok 2 tests\e2e\live-v4-e02.spec.js:196:1 › TE-E02-02 replays five expired reads after one real refresh and rejects missing CSRF (3.5s)
+  ok 3 tests\e2e\live-v4-e02.spec.js:240:1 › TE-E02-03 reconnects SSE after offline delivery and keeps a single unread entry (36.0s)
+  ok 4 tests\e2e\live-v4-e02.spec.js:331:1 › T-API-100-WEB-LIVE and T-API-151-WEB-LIVE deliver an Admin notification stored in PostgreSQL (8.1s)
+  ok 5 tests\e2e\live-v4-e02.spec.js:371:1 › TE-E02-04 revokes UID sessions after password change and keeps logout-all scoped to the role (1.2m)
+  5 passed (3.2m)

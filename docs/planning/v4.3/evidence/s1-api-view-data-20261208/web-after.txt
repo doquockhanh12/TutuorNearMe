@@ -1,0 +1,23 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (7014.0981ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (975.3636ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (724.7376ms)
+✔ TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload (2454.2633ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes (1654.5508ms)
+✔ TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls (1020.5548ms)
+✔ TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired (1347.0121ms)
+✔ TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list (2648.2265ms)
+✔ DV-30 discards a learner response released after the tutor notification list is visible (1960.018ms)
+✔ T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications (2879.5476ms)
+✔ T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list (2847.8806ms)
+✔ S1 Website has only the read-only identity API in its source (611.516ms)
+✔ T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 T-API-082-WEB-0CALL T-API-084-WEB-0CALL T-API-085-WEB-0CALL T-API-234-WEB-0CALL T-API-235-WEB-0CALL T-API-236-WEB-0CALL T-API-237-WEB-0CALL T-API-238-WEB-0CALL T-API-239-WEB-0CALL T-API-240-WEB-0CALL T-API-241-WEB-0CALL T-API-242-WEB-0CALL T-API-243-WEB-0CALL T-API-304-WEB-0CALL T-API-305-WEB-0CALL use account status read-only after reload (3821.0267ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (1319.8671ms)
+✔ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (2739.329ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36227.6495

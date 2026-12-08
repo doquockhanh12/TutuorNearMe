@@ -3638,8 +3638,15 @@
           "tests": [
             "CORE-01"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-api-view-data-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-api-view-data-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "CORE-02",
@@ -3682,8 +3689,15 @@
           "tests": [
             "CORE-05"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "c67c019-web-374db155f9c8adc9-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-api-view-data-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-api-view-data-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "CORE-07",
