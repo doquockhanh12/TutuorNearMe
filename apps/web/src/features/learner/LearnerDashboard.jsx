@@ -37,6 +37,7 @@ import {
   weekDates,
 } from '../../data/tutorSchedule.js';
 import { requestLabel, requestTone } from '../domain/statusMetadata.js';
+import ApiPagination from '../../components/ApiPagination.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import Badge from '../../components/Badge.jsx';
 import NotificationBell from '../../components/NotificationBell.jsx';
@@ -224,9 +225,12 @@ function buildMonthCalendar(viewDate, ownedLessons) {
 
 export default function LearnerDashboard() {
   const { user, logout } = useDemoAuth();
-  const { lessons = [], wallets, classPosts = [], tutorOfferings = [], profiles = [] } = useDemoDomain();
+  const { lessons = [], wallets, classPosts = [], tutorOfferings = [], profiles = [],
+    savedOfferings = [], savedOfferingSourceError, listMeta, loading } = useDemoDomain();
   const tutors = useScheduledTutors();
   const [saved, setSaved] = useSavedTutors();
+  const [savingBookmark, setSavingBookmark] = useState(false);
+  const [bookmarkError, setBookmarkError] = useState(null);
   const [requests] = useLearnerRequests();
   const location = useLocation();
   const navRef = useRef(null);
@@ -279,6 +283,18 @@ export default function LearnerDashboard() {
     : (wallet?.availableBalance || 0).toLocaleString('vi-VN');
 
   const savedTutors = tutors.filter((tutor) => saved.includes(tutor.id));
+  const liveBookmarks = isApiMode();
+  const bookmarkCount = liveBookmarks ? savedOfferings.length : savedTutors.length;
+  const bookmarkPage = listMeta?.saved;
+  const removeBookmark = async (offeringId) => {
+    if (savingBookmark) return;
+    setSavingBookmark(true);
+    setBookmarkError(null);
+    try {
+      const result = await setSaved(ids => ids.filter(id => id !== offeringId));
+      if (result?.ok === false) setBookmarkError(result);
+    } finally { setSavingBookmark(false); }
+  };
   const pendingRequestsCount = requests.filter((r) => r.status === 'pending').length;
   const confirmed = requests.filter(
     (request) => request.status === 'accepted' && !request.completed
@@ -600,7 +616,7 @@ export default function LearnerDashboard() {
                 <a href="#saved-tutors" className="bento-kpi-pill">
                   <TNMIcon name="favorite" size={32} decorative />
                   <div>
-                    <strong>{savedTutors.length}</strong>
+                    <strong>{bookmarkCount}</strong>
                     <span>Gia sư đã lưu</span>
                   </div>
                   <ArrowRight size={15} aria-hidden="true" />
@@ -851,7 +867,7 @@ export default function LearnerDashboard() {
                     <div>
                       <span className="bento-kicker">Danh sách quan tâm</span>
                       <h2 id="saved-tutors-title">
-                        Gia sư đã lưu <span className="bento-count-chip">{savedTutors.length}</span>
+                        {liveBookmarks ? 'Gói dạy đã lưu' : 'Gia sư đã lưu'} <span className="bento-count-chip">{bookmarkCount}</span>
                       </h2>
                     </div>
                     <Link to="/learner/search" className="bento-link-all">
@@ -859,7 +875,33 @@ export default function LearnerDashboard() {
                     </Link>
                   </div>
 
-                  {savedTutors.length > 0 ? (
+                  {liveBookmarks ? <>
+                    {loading && !savedOfferings.length && <p role="status">Đang tải gói dạy đã lưu…</p>}
+                    {savedOfferingSourceError && <p role="status">Không tải được gói dạy đã lưu.
+                      {savedOfferingSourceError.requestId && <> Mã yêu cầu {savedOfferingSourceError.requestId}.</>}
+                    </p>}
+                    {bookmarkError && <p role="status">Chưa bỏ lưu được gói dạy.
+                      {bookmarkError.requestId && <> Mã yêu cầu {bookmarkError.requestId}.</>}
+                    </p>}
+                    <div className="bento-saved-list">
+                      {savedOfferings.map(offering => <article key={offering.offeringId} className="bento-saved-item">
+                        <Avatar name={offering.displayName} size="sm" />
+                        <div className="bento-saved-item__body">
+                          <Link to={`/tutors/${encodeURIComponent(offering.tutorId)}?offering=${encodeURIComponent(offering.offeringId)}`}>
+                            <strong>{offering.title}</strong>
+                          </Link>
+                          <p>{offering.displayName} · {offering.discipline.name}</p>
+                          <small>{BigInt(offering.feePerSessionMinor).toLocaleString('vi-VN')} đ/buổi</small>
+                        </div>
+                        <button type="button" className="bento-unsave-btn" aria-label={`Bỏ lưu ${offering.title}`}
+                          disabled={savingBookmark} onClick={() => removeBookmark(offering.offeringId)}>
+                          <BookOpen size={16} aria-hidden="true" />
+                        </button>
+                      </article>)}
+                    </div>
+                    {!loading && !savedOfferingSourceError && !bookmarkCount && <p>Chưa có gói dạy đã lưu.</p>}
+                    {(bookmarkPage?.hasMore || bookmarkPage?.page > 1) && <ApiPagination resource="saved" label="Phân trang gói dạy đã lưu" />}
+                  </> : savedTutors.length > 0 ? (
                     <div className="bento-saved-list">
                       {savedTutors.map((tutor) => (
                         <article key={tutor.id} className="bento-saved-item">

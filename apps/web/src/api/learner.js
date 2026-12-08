@@ -96,6 +96,13 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     const saved = state.profiles.length ? await learnerPage('/users/me/saved-offerings', { offeringIds: state.profiles.flatMap(row => row.offerings.map(item => item.id)).join(','), ...queries.saved }) : { data: [], meta: { page: 1, limit: 20, hasMore: false } };
     state.savedByAccount = { [user.id]: saved.data.map(row => row.offeringId) }; state.listMeta.saved = saved.meta;
   }
+  if (path === '/learner/dashboard') {
+    const saved = await apiPage('/api/users/me/saved-offerings', queries.saved);
+    state.savedOfferings = saved.ok ? saved.data : [];
+    state.savedOfferingSourceError = saved.ok ? null : { requestId: saved.requestId };
+    state.savedByAccount = { [user.id]: state.savedOfferings.map(row => row.offeringId) };
+    state.listMeta.saved = saved.meta;
+  }
   if (/^\/tutors\//.test(path)) { const saved = await learnerPage('/users/me/saved-offerings', { offeringIds: new URLSearchParams(search).get('offering') || undefined }); state.savedByAccount = { [user.id]: saved.data.map(row=>row.offeringId) }; }
   if (path === '/learner/my-classes') await list('classPosts', '/classes', row => mapClass(row, user, state.subjects), queries.classes);
   if (path.startsWith('/learner/classes/')) {
