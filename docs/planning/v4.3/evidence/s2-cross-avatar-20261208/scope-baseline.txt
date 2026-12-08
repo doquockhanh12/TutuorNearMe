@@ -1,0 +1,11 @@
+(node:14508) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer (104952.0134ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123564.5248

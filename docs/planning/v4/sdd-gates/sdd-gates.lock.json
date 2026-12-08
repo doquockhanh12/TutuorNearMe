@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T17:27:57.027Z",
-  "baseHeadSha": "6af2047cec6975522da941358bdd092c8170b11f",
+  "lockedAt": "2026-12-08T18:14:33.191Z",
+  "baseHeadSha": "fa87f02e5be30323205f39db0c9ac7abfcc40f68",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -22,6 +22,7 @@
     "apps/api/test/v4/s1-method.v4.spec.ts": "e21eb868b7521a77e6954d9f778a29ba1fa8b5daa2c48bcd0add9766cceaeab0",
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "247afe172e36c26bfb8aebd44b6b6a71b8d235bad5bf733e83ca72f9a3ca4ff8",
+    "apps/api/test/v4/s2-cross-avatar-rbac.spec.ts": "3a7b305ce638a59eeae4dfee7533f1fd0972e3b19a183b9b00e0a81e359e13f7",
     "apps/api/test/v4/s2-media.v4.spec.ts": "3693a8a157436b144c025a2590aca99af78d9f53e7d134b7d2d9388eb0064b10",
     "apps/api/test/v4/s2-offer.v4.spec.ts": "315514b17e74b2fb1abdfe358c0fdb44b7daf509a4ef8ce6beb70398717a4aa5",
     "apps/api/test/v4/s2-post.v4.spec.ts": "6c74d1827bfb7548c0b64112bdebe50cdc8e5608b8dd737f8fc024654278d743",
@@ -55,7 +56,7 @@
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
     "apps/web/tests/v4/s2-application-reads.live.test.mjs": "5497b4217b4e4d35fbf56b34f70ea24cf13dd5f76443dbf759d13aea26eef87b",
-    "apps/web/tests/v4/s2-avatar.live.test.mjs": "d16721175699508152b27b882d8976989f88ac39d559d510cc00a7e8462fb362",
+    "apps/web/tests/v4/s2-avatar.live.test.mjs": "92dea4057e6b074a45f5ef9399a57bbbedfe9b0bc7697dd08afde094e1419611",
     "apps/web/tests/v4/s2-class-lesson-pagination.test.mjs": "f6b68976c797e881cd8dfa0c81c1471700388349dfca2b50170dc8f70b4a1f24",
     "apps/web/tests/v4/s2-class-page-deeplink.test.mjs": "d143d3a063d344491e66803678e44ca7868ba0c9a1ebb952b4ce18e4c5e7d030",
     "apps/web/tests/v4/s2-class-student-declaration.live.test.mjs": "c5097bd4891486c38a5e824038c434fe46e730b2a98b463742ab25ec26b42637",

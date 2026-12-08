@@ -173,3 +173,71 @@ test('T-API-141-WEB-LIVE keeps the metadata error distinct and retries within th
   expect((await retried).status()).toBe(200);
   await expect(main.getByRole('alert').filter({ hasText: 's2-avatar-metadata-fixture' })).toHaveCount(0);
 });
+
+test('T-API-139-SCOPE-ID T-API-140-SCOPE-ID distinguish absence, revoked access, and Storage outage for an authenticated viewer', { timeout: 120_000 }, async () => {
+  const target = `/api/users/${tutor.id}/avatar`;
+  const content = `${target}/content`;
+  const noAvatar = async () => {
+    const response = await read(learner, target);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('private, no-store');
+    expect(await response.json()).toEqual({ userId: tutor.id, avatar: null });
+    const missing = await read(learner, content);
+    expect(missing.status()).toBe(404);
+    expect(await missing.json()).toMatchObject({ code: 'AVATAR_NOT_FOUND' });
+  };
+  await noAvatar();
+
+  const id = randomUUID();
+  const key = `${tutor.id}/${id}`;
+  const storagePath = `/storage/v1/object/user-avatars-private/${key}`;
+  const db = live.profile.operator;
+  await db.query(`INSERT INTO tnm_private.user_avatar_uploads
+    (id,user_id,operation_id,expected_generation,file_name,mime_type,size_bytes,sha256,storage_key,state)
+    VALUES ($1,$2,$3,0,'anh-tong-hop.png','image/png',$4,$5,$6,'active')`,
+    [id, tutor.id, randomUUID(), pixels.length, hash(pixels), key]);
+  await db.query(`INSERT INTO tnm_private.user_avatar_slots(user_id,generation,current_avatar_id) VALUES ($1,1,$2)
+    ON CONFLICT (user_id) DO UPDATE SET generation=1,current_avatar_id=excluded.current_avatar_id`, [tutor.id, id]);
+  fixture.objects.set(key, { mimeType: 'image/png', bytes: pixels });
+
+  try {
+    const metadata = await read(learner, target);
+    expect(metadata.status()).toBe(200);
+    expect(metadata.headers()['cache-control']).toBe('private, no-store');
+    expect(await metadata.json()).toEqual({ userId: tutor.id, avatar: {
+      id, status: 'active', mimeType: 'image/png', sizeBytes: pixels.length,
+      createdAt: expect.any(String), url: content, expiresIn: 60,
+    } });
+    const present = await read(learner, content);
+    expect(present.status()).toBe(200);
+    expect(present.headers()).toMatchObject({ 'cache-control': 'private, no-store', 'content-type': 'image/png' });
+    expect(hash(await present.body())).toBe(hash(pixels));
+
+    // The exact resource that just succeeded is still private to a signed-out caller.
+    for (const path of [target, content]) {
+      const guest = await nativeFetch(new URL(path, live.origin));
+      expect(guest.status).toBe(401);
+      expect(guest.headers.get('content-type')).not.toContain('image/');
+      expect(await guest.text()).not.toContain(id);
+    }
+
+    const fixtureFetch = globalThis.fetch;
+    globalThis.fetch = (input, options) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      if (url.origin === storageOrigin && url.pathname === storagePath) return Promise.resolve(new Response(null, { status: 503 }));
+      return fixtureFetch(input, options);
+    };
+    try {
+      const outage = await read(learner, content);
+      expect(outage.status()).toBe(503);
+      expect(await outage.json()).toMatchObject({ code: 'SERVICE_UNAVAILABLE', requestId: expect.any(String) });
+      const active = await read(learner, target);
+      expect(active.status()).toBe(200);
+      expect(await active.json()).toMatchObject({ userId: tutor.id, avatar: { id, status: 'active' } });
+    } finally { globalThis.fetch = fixtureFetch; }
+  } finally {
+    const write = await mutation(tutor);
+    expect((await write('DELETE', own, { operationId: randomUUID() })).status()).toBe(200);
+  }
+  await noAvatar();
+});
