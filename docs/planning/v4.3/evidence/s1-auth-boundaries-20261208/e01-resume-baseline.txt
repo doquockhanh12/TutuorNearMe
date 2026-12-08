@@ -1,0 +1,5 @@
+    TimeoutError: locator.fill: Timeout 12000ms exceeded.
+      - waiting for getByLabel('Số điện thoại chính', { exact: true })
+    > 413 |       await page.getByLabel('Số điện thoại chính', { exact: true }).fill(profile.phone);
+  ok 1 tests\e2e\live-v4-e01.spec.js:295:3 › TE-E01-03 AV-02 resumes email_password signup and activates only its first grant (46.4s)
+  1 passed (48.5s)

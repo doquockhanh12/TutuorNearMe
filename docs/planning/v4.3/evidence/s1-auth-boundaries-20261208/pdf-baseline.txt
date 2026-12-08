@@ -1,0 +1,3 @@
+ ✓ test/v4/s1-signup.v4.spec.ts > S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synthetic identity evidence > CORE-07 requires an audited human review of a real PDF before the Tutor can publish it 5932ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)

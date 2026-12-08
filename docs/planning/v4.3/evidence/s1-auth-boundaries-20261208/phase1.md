@@ -1,0 +1,6 @@
+# S1 V4.3 · khóa đề quyền phiên và hồ sơ hỗ trợ
+
+- `AV-51` phiên Learner được cấp bằng email mất quyền khi gỡ riêng grant email. Phiên Google của Learner và phương thức Tutor cùng UID vẫn dùng được. `AV-55` route trực tiếp của account onboarding trả 403, và phiên business Learner không mở được phiên business Tutor chưa kích hoạt. Hai ca HTTP có kết quả baseline. [HTTP](grants-baseline.txt)
+- `AV-53` và `AV-56` kiểm phiên giới hạn thử lại refresh, switch, SSE và đọc tệp. Phiên giữ quyền vào danh sách khiếu nại và hỗ trợ. Công bố bản điều khoản mới trong fixture vẫn giữ scope của phiên. Lượt đầu dùng nonce theo SID cho refresh, route public yêu cầu nonce ẩn danh và trả 403. Dùng đúng nonce theo hợp đồng, ca desktop đạt. [Desktop](scope-baseline.txt)
+- `TE-E01-03` lượt gộp bản mới hết 12 giây tìm trường số điện thoại sau reload. Lượt email chạy riêng đạt. Test đợi chính phản hồi mà Website dùng để khôi phục bước, kiểm đúng `phone_required`, rồi thực hiện các bước cũ. [Lượt gộp và chạy riêng](e01-resume-baseline.txt)
+- `CORE-07` tạo PDF hợp lệ bằng fixture, kiểm digest thực và quy trình xác minh thủ công trên PostgreSQL. Học viên không được duyệt, Gia sư không xuất bản trước duyệt và Admin được giao chỉ duyệt sau khi xem chứng cứ. Sau xuất bản kiểm đúng nguồn và bốn mục audit. [Baseline](pdf-baseline.txt)

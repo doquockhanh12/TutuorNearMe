@@ -561,7 +561,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(rows).toEqual([{ id, auth_user_id: owner.uid, method: 'phone_password', enabled: false, receipts: 0 }]);
   }, 25_000);
 
-  it('T-API-196 validates DTO, CSRF and ownership before creating a single onboarding account', async () => {
+  it('T-API-196 AV-55 creates one onboarding account and prevents a business role switch into it', async () => {
     const owner = await uidFixture(), other = await uidFixture();
     const learner = await actor('learner', owner);
     const stranger = await actor('tutor', other);
@@ -594,7 +594,21 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(repeat.status).toBe(401);
     expect((await db.query('SELECT id FROM public.users WHERE auth_user_id=$1 AND role=$2', [owner.uid, 'tutor'])).rows)
       .toEqual([{ id: created.body.user.id }]);
-  }, 25_000);
+
+    const onboardingHeaders = await replySession(created);
+    const denied = await request(app.getHttpServer()).get(methodsPath).set(onboardingHeaders).expect(403);
+    expect(denied.body.code).toBe('AUTH_ONBOARDING_SCOPE');
+    const learnerFlow = await publicPost('/api/auth/login', { email: owner.email, password });
+    const learnerSession = await publicPost('/api/auth/account/select', {
+      flowId: learnerFlow.body.flowId, accountId: learner.user.id, operationId: randomUUID(),
+    }, browser(learnerFlow));
+    expect(learnerSession.status).toBe(200);
+    const learnerHeaders = await replySession(learnerSession);
+    await request(app.getHttpServer()).post('/api/auth/account/switch')
+      .set({ ...learnerHeaders, ...forwardTestClient() })
+      .send({ accountId: created.body.user.id, password, operationId: randomUUID() }).expect(403);
+    await request(app.getHttpServer()).get(methodsPath).set(learnerHeaders).expect(200);
+  }, 40_000);
 
   it('T-API-195 switches only to a role of the same UID with an allowed login method and one fresh context', async () => {
     const owner = await uidFixture(), unrelated = await uidFixture();
@@ -879,7 +893,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
       .toEqual([{ method: 'email_password', enabled: true }]);
   }, 20_000);
 
-  it('T-API-003/203 lets each role manage its own grants without changing the UID credential', async () => {
+  it('T-API-003/203 AV-51 revokes the selected grant session without changing the UID credential', async () => {
     const owner = await uidFixture(), foreignOwner = await uidFixture();
     const googleIdentity = randomUUID();
     await db.query("INSERT INTO auth.identities(id,user_id,provider) VALUES ($1,$2,'google')", [googleIdentity, owner.uid]);
@@ -930,6 +944,15 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expect(await read(await cookieSession(tutor))).toEqual(['email_password', 'phone_password']);
     expect(await selection({ phone: '+' + owner.phone, password })).toEqual(new Map([['tutor', true], ['learner', true]]));
 
+    const emailSignIn = await publicPost('/api/auth/login', credentials);
+    expect(emailSignIn.status).toBe(200);
+    const emailSession = await publicPost('/api/auth/account/select', {
+      flowId: emailSignIn.body.flowId, accountId: learner.user.id, operationId: randomUUID(),
+    }, browser(emailSignIn));
+    expect(emailSession.status).toBe(200);
+    const emailHeaders = await replySession(emailSession);
+    await http.get('/api/auth/me').set(emailHeaders).expect(200);
+
     const revoke = (headers: Record<string, string>, body: object, method = 'email_password') =>
       http.delete(methodsPath + '/' + method).set({ ...headers, ...forwardTestClient() }).send(body);
     const unlink = { operationId: randomUUID() };
@@ -942,6 +965,7 @@ describe('S1 METHOD HTTP with the migrated loopback DB and OAuth fixture', () =>
     expectInvalidDto(await revoke(renewedSession, unlink, 'unsupported'));
     const [removed, replay] = await Promise.all([revoke(renewedSession, unlink).expect(200), revoke(renewedSession, unlink).expect(200)]);
     expect(removed.body).toEqual(replay.body);
+    await http.get('/api/auth/me').set(emailHeaders).expect(401);
     expect(await read(renewedSession)).toEqual(['google', 'phone_password']);
     expect(await read(await cookieSession(tutor))).toEqual(['email_password', 'phone_password']);
     expect((await db.query('SELECT count(*)::integer AS count FROM tnm_private.auth_uid_passwords WHERE auth_user_id=$1', [owner.uid])).rows)

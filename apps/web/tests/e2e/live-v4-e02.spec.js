@@ -404,7 +404,7 @@ test('TE-E02-04 revokes UID sessions after password change and keeps logout-all 
   } finally { for (const context of contexts) await context.close(); }
 });
 
-test('AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and requires reauthentication after lifting', async ({ browser }, testInfo) => {
+test('AUTH-05 AV-15 AV-51 AV-53 AV-56 limits Tutor without removing support, then requires fresh sign-in after lifting', async ({ browser }, testInfo) => {
   await freshLoginWindow();
   const contexts = [];
   try {
@@ -448,7 +448,8 @@ test('AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and 
     const history = await restrictions.json();
     expect(history.restrictions.map(row => row.id)).toEqual(expect.arrayContaining([accepting, posting]));
     expect((await read('/api/wallet/me')).status()).toBe(200);
-    for (const path of ['/api/auth/realtime', '/api/notifications', '/api/tutors/me/profile', '/api/requests']) {
+    for (const path of ['/api/auth/realtime', '/api/notifications', '/api/tutors/me/profile', '/api/requests',
+      '/api/tutors/me/documents', `/api/tutors/me/documents/${randomUUID()}/access`]) {
       const denied = await read(path);
       expect(denied.status()).toBe(403);
       expect((await denied.json()).code).toBe('AUTH_LIMITED_SCOPE');
@@ -456,6 +457,26 @@ test('AUTH-05 AV-15 AV-51 keeps the other role active when Tutor is limited and 
     const switchAttempt = await post(limited, '/api/auth/account/switch',
       { accountId: owner.learner, operationId: randomUUID(), password }, scope.context);
     expect(switchAttempt.status()).toBe(403);
+    const refreshProof = await limited.request.get('/api/auth/csrf');
+    expect(refreshProof.status()).toBe(200);
+    const refresh = await limited.request.post('/api/auth/refresh', {
+      headers: { ...pinned(scope.context), Origin: live.origin, 'X-CSRF-Token': (await refreshProof.json()).csrfToken },
+      data: { operationId: randomUUID() },
+    });
+    expect(refresh.status()).toBe(200);
+    expect(await whoAmI(limited)).toMatchObject({ accessScope: 'limited', user: { id: owner.tutor }, context: scope.context });
+    for (const path of ['/api/appeals/issues', '/api/post-settlement-support']) {
+      expect((await read(path)).status()).toBe(200);
+    }
+    const version = `s1-limited-${randomUUID()}`;
+    const content = 'Điều khoản tổng hợp V2 cho phiên giới hạn';
+    await db.query(`INSERT INTO tnm_private.role_policy_documents(role,kind,version,effective_at,content,content_hash,official_source_refs)
+      VALUES('tutor','terms_and_policy',$1,clock_timestamp(),$2,$3,ARRAY['s1_test_fixture'])`,
+    [version, content, createHash('sha256').update(content).digest('hex')]);
+    expect(await whoAmI(limited)).toMatchObject({ accessScope: 'limited' });
+    expect((await read('/api/appeals/issues')).status()).toBe(200);
+    expect((await read('/api/post-settlement-support')).status()).toBe(200);
+    expect((await read('/api/tutors/me/profile')).status()).toBe(403);
     await db.query('UPDATE public.account_restrictions SET lifted_at=clock_timestamp() WHERE id=ANY($1::uuid[])', [[accepting, posting]]);
     expect((await read('/api/auth/me')).status()).toBe(401);
     expect((await tutorTab.request.get('/api/auth/me', { headers: pinned(former.context) })).status()).toBe(401);

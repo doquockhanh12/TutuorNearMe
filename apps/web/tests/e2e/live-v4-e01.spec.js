@@ -406,9 +406,14 @@ for (const [method, role, legacy] of [['email_password', 'learner', 'AV-02'], ['
       } else await page.getByRole('button', { name: 'Tiếp tục với Google' }).click();
 
       await expect(page.getByRole('button', { name: 'Gửi mã xác minh' })).toBeVisible();
-      await page.reload();
       const flow = new URL(page.url()).searchParams.get('flow');
-      expect((await page.request.get('/api/auth/flows/' + flow)).status()).toBe(200);
+      const flowPath = '/api/auth/flows/' + flow;
+      const [restored] = await Promise.all([
+        page.waitForResponse(reply => new URL(reply.url()).pathname === flowPath && reply.request().method() === 'GET'),
+        page.reload(),
+      ]);
+      expect(restored.status(), 'Browser restores the flow after reloading').toBe(200);
+      expect((await restored.json()).nextStep).toBe('phone_required');
       expect((await page.request.get('/api/auth/me')).status()).toBe(401);
       await page.getByLabel('Số điện thoại chính', { exact: true }).fill(profile.phone);
       await page.getByRole('button', { name: 'Gửi mã xác minh' }).click();

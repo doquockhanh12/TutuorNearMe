@@ -4,6 +4,7 @@ import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
+import { PDFDocument } from 'pdf-lib';
 import type { Client } from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,6 +14,7 @@ import { AuthScopeMiddleware } from '../../src/auth/auth-scope.js';
 import { getAuthCookieName } from '../../src/auth/session-cookie.config.js';
 import { ApiErrorFilter } from '../../src/common/api-error.filter.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
+import { credentialContent } from '../../src/tutors/credential-content.js';
 
 type TestCluster = { connect(database?: string): Promise<Client>; stop(): Promise<void> };
 const databaseHarnessUrl = new URL('../../../../docs/planning/v4/acceptance/s0-infra/database.mjs', import.meta.url);
@@ -314,6 +316,65 @@ describe('S1 SIGNUP · isolated PostgreSQL migrations, real API guards and synth
     await activate(conflict, await csrfFor(conflict)).expect(409);
     await expect(activationState(conflict.id)).resolves.toEqual({ active: false, grants: [], receipts: 2, audit: 0 });
     await expect(submit(conflict)).rejects.toThrow(/fingerprint is already registered/i);
+  }, 30_000);
+
+  it('CORE-07 requires an audited human review of a real PDF before the Tutor can publish it', async () => {
+    const tutor = await seedPending({ role: 'tutor', method: 'email_password' });
+    const learner = await seedPending({ role: 'learner', method: 'email_password' });
+    await activate(tutor, await csrfFor(tutor)).expect(200);
+    await activate(learner, await csrfFor(learner)).expect(200);
+    const reviewer = randomUUID();
+    const reviewerUid = randomUUID();
+    await admin.query("INSERT INTO auth.users(id,email) VALUES($1,$2)", [reviewerUid, `${reviewerUid}@example.invalid`]);
+    await admin.query(`INSERT INTO public.users(id,auth_user_id,role,full_name,display_name)
+      VALUES($1,$2,'admin','Synthetic reviewer','Synthetic reviewer')`, [reviewer, reviewerUid]);
+    const { rows: [{ id: profile }] } = await admin.query(`UPDATE public.tutor_profiles SET moderation_status='approved'
+      WHERE user_id=$1 RETURNING id`, [tutor.id]);
+
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    const bytes = Buffer.from(await pdf.save());
+    const checked = await credentialContent(bytes, 'application/pdf', bytes.length);
+    expect(checked).toEqual({ mimeType: 'application/pdf', sizeBytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+
+    const command = (id: string, statement: string, params: unknown[]) => backend(async client => {
+      await client.query(`SELECT set_config('tnm.actor_user_id',$1,true)`, [id]);
+      return (await client.query(statement, params)).rows[0].result;
+    });
+    const owner = (action: string, id: string | null, payload: object) => command(tutor.id,
+      'SELECT tnm_private.tutor_credential_command($1,$2,$3,$4) AS result', [action, id, randomUUID(), payload]);
+    const review = (actor: string, action: string, taskId: string | null, payload: object) => command(actor,
+      'SELECT tnm_private.tutor_credential_moderation_command($1,$2,$3,$4) AS result', [action, taskId, randomUUID(), payload]);
+    const intent = await owner('intent', null, { documentType: 'degree', fileName: 'synthetic.pdf',
+      mimeType: checked.mimeType, sizeBytes: checked.sizeBytes });
+    const document = intent.document.id;
+    const publish = (actor: string) => command(actor, 'SELECT tnm_private.tutor_credential_publication($1,$2,true) AS result',
+      [document, randomUUID()]);
+    const read = () => command(learner.id, "SELECT tnm_private.tutor_credential_published($1,NULL,'{}') AS result", [profile]);
+
+    expect(await owner('confirm', document, checked)).toMatchObject({ status: 'pending_review' });
+    await expect(publish(tutor.id)).rejects.toMatchObject({ code: 'TC004' });
+    await expect(review(learner.id, 'claim', null, {})).rejects.toMatchObject({ code: '42501' });
+    expect(await read()).toEqual([]);
+    const claim = await review(reviewer, 'claim', null, {});
+    expect(claim).toMatchObject({ document: { id: document, mimeType: 'application/pdf' }, evidenceViewed: false });
+    expect(claim).not.toHaveProperty('storageKey');
+    const lease = { leaseToken: claim.leaseToken };
+    const decision = { ...lease, decision: 'approved', reason: 'Synthetic document reviewed by an assigned person' };
+    await expect(review(reviewer, 'decide', claim.taskId, decision)).rejects.toMatchObject({ code: '22023' });
+    expect(await review(reviewer, 'access', claim.taskId, lease)).toMatchObject({ sha256: checked.sha256 });
+    await review(reviewer, 'viewed', claim.taskId, lease);
+    expect(await review(reviewer, 'decide', claim.taskId, decision)).toMatchObject({ status: 'approved' });
+    expect(await read()).toEqual([]);
+    expect(await publish(tutor.id)).toMatchObject({ published: true, authenticityStatus: 'unverified' });
+    expect(await read()).toEqual([expect.objectContaining({ id: document, authenticityStatus: 'unverified' })]);
+    const { rows: audit } = await admin.query(`SELECT action,actor_id FROM tnm_private.tutor_media_audit WHERE asset_id=$1
+      AND action IN ('claimed','evidence_viewed','approved','publication')`, [document]);
+    expect(audit).toHaveLength(4);
+    expect(audit).toEqual(expect.arrayContaining([
+      { action: 'claimed', actor_id: reviewer }, { action: 'evidence_viewed', actor_id: reviewer },
+      { action: 'approved', actor_id: reviewer }, { action: 'publication', actor_id: tutor.id },
+    ]));
   }, 30_000);
 
   it('T-API-204-AUTH-CSRF and T-API-204-DTO-400 require session, CSRF and body without extra fields', async () => {
