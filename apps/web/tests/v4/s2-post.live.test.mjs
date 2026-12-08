@@ -85,6 +85,78 @@ async function create(actor, input) {
 
 const get = (actor, path, params) => actor.page.request.get(path, { params, headers: actor.headers });
 
+test('LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab', { timeout: 90000 }, async () => {
+  const title = 'Luyện phương trình thử lại sau mất mạng';
+  const goal = 'Luyện tập cách trình bày lời giải từng bước với dữ liệu tổng hợp.';
+  async function review(page) {
+    await page.getByLabel('Tên lớp học', { exact: true }).fill(title);
+    await page.getByRole('combobox', { name: /Môn học cần tìm gia sư/ }).selectOption({ label: subject });
+    await page.getByRole('combobox', { name: /Khối lớp học viên/ }).selectOption({ label: level });
+    await page.getByLabel(/Họ tên học viên thực tế/).fill('Học viên tổng hợp thử lại');
+    await page.getByRole('checkbox', { name: /Tôi xác nhận đăng ký cho bản thân/ }).check();
+    await page.getByRole('button', { name: /Trực tuyến \(Online\)/ }).click();
+    await page.getByLabel(/Học phí cố định/).fill(fee);
+    await page.getByLabel(/Mục tiêu học tập cụ thể/).fill(goal);
+    await page.getByRole('button', { name: 'Tiếp tục: Kiểm tra & Đăng tin', exact: true }).click();
+    const modal = page.getByRole('dialog').filter({ hasText: title });
+    await modal.getByRole('checkbox', { name: /Tôi đã kiểm tra thông tin/ }).check();
+    return modal.getByRole('button', { name: 'Xác nhận & Đăng tin ngay' });
+  }
+  const isClassPost = request => request.method() === 'POST' && new URL(request.url()).pathname === classes;
+  const { page, context } = owner;
+  await page.goto('/learner/post-class');
+  const firstSubmit = await review(page);
+  let release;
+  let observe;
+  const held = new Promise(resolve => { release = resolve; });
+  const captured = new Promise(resolve => { observe = resolve; });
+  let pendingCalls = 0;
+  const count = request => { if (isClassPost(request)) pendingCalls++; };
+  page.on('request', count);
+  await page.route('**/api/classes', async route => {
+    if (!isClassPost(route.request())) return route.fallback();
+    try {
+      const response = await route.fetch();
+      observe({ payload: route.request().postDataJSON(), status: response.status(), receipt: await response.json() });
+      await held;
+    } finally { await route.abort('connectionreset'); }
+  }, { times: 1 });
+  let original;
+  try {
+    await firstSubmit.click();
+    original = await captured;
+    expect(original.status).toBe(201);
+    const saving = page.getByRole('button', { name: 'Đang lưu...', exact: true });
+    await expect(saving).toBeDisabled();
+    await saving.focus();
+    await page.keyboard.press('Enter');
+    expect(pendingCalls).toBe(1);
+  } finally {
+    release();
+    page.off('request', count);
+  }
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page).toHaveURL(url => url.pathname === '/learner/post-class');
+  await expect(page.getByLabel('Tên lớp học', { exact: true })).toHaveValue(title);
+  await expect(page.getByLabel(/Mục tiêu học tập cụ thể/)).toHaveValue(goal);
+  await page.reload();
+
+  const second = await context.newPage();
+  try {
+    await second.goto('/learner/post-class');
+    const retry = await review(second);
+    const response = second.waitForResponse(item => isClassPost(item.request()));
+    await retry.click();
+    const result = await response;
+    expect(result.status()).toBe(201);
+    expect(result.request().postDataJSON()).toEqual(original.payload);
+    expect(await result.json()).toEqual(original.receipt);
+    await expect(second).toHaveURL(url => url.pathname === '/learner/classes/' + original.receipt.id);
+    const { rows } = await live.profile.operator.query('SELECT id FROM public.class_posts WHERE learner_id=$1 AND title=$2', [owner.account.id, title]);
+    expect(rows).toEqual([{ id: original.receipt.id }]);
+  } finally { await second.close(); }
+});
+
 test('T-API-075 WEB-LIVE and T-API-076 WEB-LIVE keep owned posts and the tutor catalog scoped after a real desktop submission', { timeout: 180_000 }, async () => {
   const page = owner.page;
   const name = 'Luyện hệ phương trình qua Website';

@@ -1,0 +1,18 @@
+Live isolated API/Chromium
+✖ LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab (223016.777ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ LRN-15 a committed class survives a lost response, F5, and retry from a second desktop tab (223016.777ms)
+  -   "operationId": "3f39d83d-59b5-4f50-a016-f41f7e383068",
+  +   "operationId": "81d6eca4-2295-43f2-bbbc-0470acd35730",
+
+Chromium with stateful HTTP fixture
+✖ LRN-15 desktop preserves one operation after a lost acknowledgement, reload, and retry in another tab (6915.8144ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ LRN-15 desktop preserves one operation after a lost acknowledgement, reload, and retry in another tab (6915.8144ms)
+  AssertionError [ERR_ASSERTION]: same submission after F5 must send the original operationId
+  + '1fb4dde7-ce38-4ce8-94dc-6400073a65a1'
+  - '03137e0a-e330-4173-8065-9dc824643df4'
