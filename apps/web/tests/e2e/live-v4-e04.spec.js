@@ -65,10 +65,10 @@ async function authenticated(browser, role, actor) {
   return { page, headers };
 }
 
-async function post({ page, headers }, path, data) {
+async function sendMutation({ page, headers }, path, data, method = 'POST') {
   const csrf = await page.request.get('/api/auth/csrf/session', { headers });
   expect(csrf.status()).toBe(200);
-  return page.request.post(path, { data, headers: { ...headers, Origin: live.origin, 'X-CSRF-Token': (await csrf.json()).csrfToken } });
+  return page.request.fetch(path, { method, data, headers: { ...headers, Origin: live.origin, 'X-CSRF-Token': (await csrf.json()).csrfToken } });
 }
 
 async function ledgerSnapshot() {
@@ -77,7 +77,7 @@ async function ledgerSnapshot() {
 }
 
 async function createClass(actor, title) {
-  const result = await post(actor, '/api/classes', {
+  const result = await sendMutation(actor, '/api/classes', {
     operationId: randomUUID(), schedule, disciplineId: discipline, educationLevelIds: [level], title,
     learningGoal: 'Củng cố phương pháp giải phương trình và luyện bài tập đại số phù hợp với cấp học.',
     feePerSessionMinor: '180000', sessionMinutes: 45, format: 'online',
@@ -97,10 +97,80 @@ async function findClass(page, title, id) {
   return card;
 }
 
+test('TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed', async () => {
+  const originalText = 'Luyện căn thức bậc hai mỗi tuần';
+  const nextTitle = 'Tính toán căn thức bậc hai';
+  const example = await createClass(owner, originalText);
+  const classId = await createClass(owner, originalText);
+  const resource = '/api/classes/' + classId;
+  const uiPath = '/learner/classes/' + classId;
+  const db = live.profile.operator;
+  const page = owner.page;
+  const control = await db.query('SELECT id,moderation_status FROM public.class_posts WHERE id IN ($1,$2)', [example, classId]);
+  expect(control.rows).toEqual(expect.arrayContaining([
+    { id: example, moderation_status: 'approved' },
+    { id: classId, moderation_status: 'pending' },
+  ]));
+
+  for (const id of [example, classId]) {
+    const href = '/learner/classes/' + id;
+    await page.goto('/learner/my-classes');
+    const card = page.locator('.learner-owned-card').filter({ has: page.locator('a[href="' + href + '"]') });
+    await expect(card).toContainText('Chưa chốt gia sư');
+    await card.getByRole('link', { name: 'Xem chi tiết lớp' }).click();
+    await expect(page).toHaveURL(url => url.pathname === href);
+    await expect(page.getByRole('heading', { name: 'Lớp đang chờ chọn gia sư' })).toBeVisible();
+    await expect(page.locator('.learner-class-detail-identity')).toContainText('Chưa chốt gia sư');
+    await expect(page.locator('.session-milestone-node')).toHaveCount(0);
+  }
+
+  const title = page.getByLabel('Tiêu đề lớp', { exact: true });
+  await expect(title).toHaveValue(originalText);
+  await title.fill(nextTitle);
+  const revision = page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === resource);
+  await page.getByRole('button', { name: 'Lưu nội dung lớp' }).click();
+  const saved = await revision;
+  expect(saved.status()).toBe(200);
+  expect(saved.request().postDataJSON()).toMatchObject({ title: nextTitle });
+  expect(await saved.json()).toMatchObject({ title: nextTitle, status: 'open', moderation_status: 'approved' });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: nextTitle, exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Lớp học của tôi', exact: true }).click();
+  const updatedCard = page.locator('.learner-owned-card').filter({ has: page.locator('a[href="' + uiPath + '"]') });
+  await expect(updatedCard.getByRole('heading', { name: nextTitle, exact: true })).toBeVisible();
+  await updatedCard.getByRole('link', { name: 'Xem chi tiết lớp' }).click();
+
+  await page.getByRole('link', { name: 'Xem lịch học', exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/learner/schedule');
+  await expect(page.getByText('Trang hiện tại không có buổi học.', { exact: true })).toBeVisible();
+
+  await qualified.page.goto('/tutor/find-students');
+  const postCard = await findClass(qualified.page, nextTitle, classId);
+  await postCard.getByRole('button', { name: 'Ứng tuyển nhận lớp' }).click();
+  const application = qualified.page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === resource + '/applications');
+  await qualified.page.getByRole('button', { name: 'Gửi hồ sơ ứng tuyển' }).click();
+  expect((await application).status()).toBe(201);
+
+  await page.goto(uiPath);
+  await expect(page.getByRole('heading', { name: 'Lớp đang chờ chọn gia sư' })).toBeVisible();
+  await expect(page.locator('.learner-class-detail-identity')).toContainText('Chưa chốt gia sư');
+  await expect(page.getByRole('button', { name: 'Lưu nội dung lớp' })).toHaveCount(0);
+  const immutable = await sendMutation(owner, resource, { feePerSessionMinor: '190000' }, 'PATCH');
+  expect(immutable.status()).toBe(400);
+  expect((await sendMutation(owner, resource, { title: 'Tiêu đề không được lưu' }, 'PATCH')).status()).toBe(409);
+  expect((await db.query('SELECT fee_per_session_minor::text AS fee FROM public.class_listing_prices WHERE class_post_id=$1', [classId])).rows)
+    .toEqual([{ fee: '180000' }]);
+  expect((await db.query('SELECT title,selected_application_id FROM public.class_posts WHERE id=$1', [classId])).rows)
+    .toEqual([{ title: nextTitle, selected_application_id: null }]);
+  expect((await db.query('SELECT l.id FROM public.lessons l JOIN public.tutoring_requests r ON r.id=l.request_id WHERE r.class_post_id=$1', [classId])).rows)
+    .toEqual([]);
+});
+
 test('TE-E04-03 desktop rejects a restricted tutor and a withdrawn application without selecting or funding', async () => {
   const classId = await createClass(owner, name);
   const applicationPath = `/api/classes/${classId}/applications`;
 
+  await qualified.page.goto('/tutor/find-students');
   const cardA = await findClass(qualified.page, name, classId);
   await cardA.getByRole('button', { name: 'Ứng tuyển nhận lớp' }).click();
   const submission = qualified.page.waitForResponse(response => new URL(response.url()).pathname === applicationPath && response.request().method() === 'POST');
@@ -179,7 +249,7 @@ test('API-226 T-API-226-WEB-SYNC posts the shown revision of a class and persist
   expect(reply.request().postDataJSON()).toEqual({ operationId: expect.stringMatching(/^[a-f0-9-]{36}$/), expectedRevision: publicRevision });
   expect(await reply.json()).toMatchObject({ revision: publicRevision, state: 'queued' });
   await expect(card.getByRole('button', { name: 'Đã gửi báo cáo' })).toBeDisabled();
-  const hide = await post(restricted, path, { operationId: randomUUID(), expectedRevision: publicRevision });
+  const hide = await sendMutation(restricted, path, { operationId: randomUUID(), expectedRevision: publicRevision });
   expect(hide.status()).toBe(200);
   expect(await hide.json()).toMatchObject({ state: 'hidden' });
   await tutor.page.reload();
@@ -209,17 +279,17 @@ test('T-API-226-MUTATION T-API-226-AUTH-CSRF T-API-226-DTO-400 T-API-226-SCOPE-O
   expect(guest.status).toBe(401);
   const noCsrf = await first.page.request.post(path, { data: input, headers: { ...first.headers, Origin: live.origin } });
   expect(noCsrf.status()).toBe(403);
-  expect((await post(owner, path, input)).status()).toBe(403);
+  expect((await sendMutation(owner, path, input)).status()).toBe(403);
   for (const invalid of [{ operationId: input.operationId }, { ...input, expectedRevision: Number(publicRevision) },
     { ...input, expectedRevision: '9'.repeat(21) }, { ...input, reason: 'Trường ngoài hợp đồng' }]) {
-    const response = await post(first, path, invalid);
+    const response = await sendMutation(first, path, invalid);
     expect(response.status()).toBe(400);
     const rejected = await response.json();
     expect(rejected).toMatchObject({ statusCode: 400, code: expect.any(String), requestId: expect.stringMatching(/^[a-f0-9-]{36}$/) });
     const messages = [rejected.message].flat();
     expect(messages.length > 0 && messages.every(message => typeof message === 'string' && message.length)).toBe(true);
   }
-  expect((await post(first, path, { ...input, expectedRevision: (BigInt(publicRevision) + 1n).toString() })).status()).toBe(409);
+  expect((await sendMutation(first, path, { ...input, expectedRevision: (BigInt(publicRevision) + 1n).toString() })).status()).toBe(409);
   expect(await reportCount()).toBe(0);
   expect(await ledgerSnapshot()).toEqual(beforeLedger);
 
@@ -231,15 +301,15 @@ test('T-API-226-MUTATION T-API-226-AUTH-CSRF T-API-226-DTO-400 T-API-226-SCOPE-O
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({ classId: id, revision: publicRevision, state: 'queued' });
   }
-  expect((await post(first, path, { ...input, operationId: randomUUID() })).status()).toBe(200);
+  expect((await sendMutation(first, path, { ...input, operationId: randomUUID() })).status()).toBe(200);
   expect(await reportCount()).toBe(1);
 
-  const independent = await post(second, path, { ...input, operationId: randomUUID() });
+  const independent = await sendMutation(second, path, { ...input, operationId: randomUUID() });
   expect(independent.status()).toBe(200);
   expect(await independent.json()).toMatchObject({ classId: id, revision: publicRevision, state: 'hidden' });
   expect(await reportCount()).toBe(2);
   expect((await first.page.request.get(resource, { headers: first.headers })).status()).toBe(404);
-  const replay = await post(first, path, input);
+  const replay = await sendMutation(first, path, input);
   expect(replay.status()).toBe(200);
   expect(await replay.json()).toMatchObject({ state: 'queued' });
   expect(await reportCount()).toBe(2);

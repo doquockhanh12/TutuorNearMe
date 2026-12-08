@@ -1,0 +1,20 @@
+✔ DF-01 open posts (post-101, post-102, post-103) and pending request demo-01 have zero linked lessons or courses (13.1174ms)
+✔ DF-02 matched/closed classes have strictly monotonic timelines, valid homework dates, clean titles, and exact income parity (7.6639ms)
+✔ DF-03 two-way confirmSessionCompletion, confirmCourseCompletion, and session reviews sync across roles (9.7456ms)
+✔ DF-04 reportSessionAbsence and acknowledgeSessionAbsence enforce validation, ownership, and cross-role sync (3.579ms)
+✔ DF-05 shared statusMetadata helpers return consistent labels and clean titles (0.4252ms)
+✔ Gate 10 legacy storage migration cleans pre-patch collisions, upgrades v2 SSOT, preserves runtime edits, and is idempotent (24.9801ms)
+✔ Gate 10 v3 migration repairs unlinked demo-02/demo-03 and missing post-104/post-105 (11.1939ms)
+✔ LearnerMyClasses routes accepted/completed direct requests with lessons to Xem chi tiết lớp (2.2192ms)
+✔ DF-HW-RESUBMIT enforces graded-only resubmission chain, preserves attempt history, and hydrates v4 seed (12.959ms)
+✔ LRN-12 & TUT-02 clock-safe reconcileDemoLessonStatuses prevents stale ongoing on past-ended post-108 sessions (10.1834ms)
+✔ Gate 10 v5 Real Legacy Snapshot upgrades 7-session post-106, 3-session post-108, stale seed-0, and pending tutor docs cleanly (6.4541ms)
+✔ PUB-01 & ADM-07 helpArticles accurately explain escrow settlement without demo leaks and pending tutors have unverified docs (0.2964ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 297.3454

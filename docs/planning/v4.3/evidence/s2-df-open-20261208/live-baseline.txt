@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+(node:37600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37600) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+  x  1 tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed (9.8s)
+
+
+  1) tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Tính toán căn thức bậc hai', exact: true, level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Tính toán căn thức bậc hai', exact: true, level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Tính toán căn thức bậc hai', exact: true, level: 1 })
+
+
+      135 |   expect(await saved.json()).toMatchObject({ title: nextTitle, status: 'open', moderation_status: 'approved' });
+      136 |   await page.reload();
+    > 137 |   await expect(page.getByRole('heading', { level: 1, name: nextTitle, exact: true })).toBeVisible();
+          |                                                                                       ^
+      138 |   await page.getByRole('link', { name: 'Lớp học của tôi', exact: true }).click();
+      139 |   const updatedCard = page.locator('.learner-owned-card').filter({ has: page.locator('a[href="' + uiPath + '"]') });
+      140 |   await expect(updatedCard.getByRole('heading', { name: nextTitle, exact: true })).toBeVisible();
+        at D:\TutuorNearMe\apps\web\tests\e2e\live-v4-e04.spec.js:137:87
+
+    Error Context: ..\..\tmp\s2-live-backend\playwright\live-v4-e04-TE-E04-02-DF-0-4f704-ications-keep-tuition-fixed\error-context.md
+
+    Error Context: ..\..\tmp\s2-live-backend\playwright\live-v4-e04-TE-E04-02-DF-0-4f704-ications-keep-tuition-fixed\error-context.md
+
+  1 failed
+    tests\e2e\live-v4-e04.spec.js:100:1 › TE-E04-02 DF-01 open class details and timetable share zero sessions, and submitted applications keep tuition fixed
