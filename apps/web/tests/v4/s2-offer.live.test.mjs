@@ -225,3 +225,189 @@ test('TUT-05 desktop reports a duplicate Offering as awaiting moderation and lea
   expect(stored.rows).toEqual([{ status: 'draft' }]);
   assert.deepEqual(tutorSession.errors, []);
 });
+
+test('TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing', { timeout: 180_000 }, async () => {
+  const { page, headers, errors } = await openAccount(tutor, 'tutor');
+  const title = 'Gói luyện đại số từ hồ sơ tổng hợp';
+  await page.goto('/tutor/profile');
+  await page.getByRole('button', { name: 'Thêm gói môn dạy mới' }).click();
+  const create = page.getByRole('dialog', { name: 'Thêm gói môn dạy mới' });
+  await create.getByLabel('Tên gói môn dạy *').fill(title);
+  await create.getByRole('combobox', { name: 'Môn học *', exact: true }).selectOption(disciplineId);
+  await create.getByRole('checkbox', { name: levelName, exact: true }).check();
+  await create.getByLabel('Thời lượng mỗi buổi (phút) *').fill('45');
+  await create.getByLabel('Học phí mỗi buổi (VNĐ) *').fill('180000');
+  await expect(create.getByRole('alert')).toHaveCount(0);
+  const save = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === offerings);
+  await create.getByRole('button', { name: 'Tạo gói môn dạy', exact: true }).click();
+  const receipt = await save;
+  expect(receipt.status()).toBe(201);
+  expect(receipt.request().postDataJSON()).not.toHaveProperty('schedule');
+  const { id } = await receipt.json();
+  const path = offerings + '/' + id;
+  await page.reload();
+  const card = page.locator('.tutor-offering-card').filter({ hasText: title });
+  await expect(card).toContainText('Bản nháp');
+  const denied = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === path + '/publish');
+  await card.getByRole('button', { name: 'Công bố gói môn' }).click();
+  expect((await denied).status()).toBe(409);
+  await expect(page.getByRole('alert').filter({ hasText: 'Thêm lịch dạy hằng tuần trước khi công bố gói môn.' })).toBeVisible();
+  await expect(card).toContainText('Bản nháp');
+  expect(await (await page.request.get(path, { headers })).json()).toMatchObject({ id, status: 'draft', schedule: null, feePerSessionMinor: '180000' });
+
+  await card.getByRole('button', { name: 'Chỉnh sửa gói môn dạy' }).click();
+  const edit = page.getByRole('dialog', { name: 'Chỉnh sửa gói môn dạy' });
+  const weekly = edit.getByRole('group', { name: 'Lịch đề xuất hằng tuần' });
+  await weekly.getByRole('button', { name: 'Thêm buổi mỗi tuần' }).click();
+  await weekly.getByLabel('Ngày học buổi 1').selectOption('3');
+  await weekly.getByLabel('Giờ bắt đầu buổi 1').fill('17:20');
+  const updated = page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === path);
+  await edit.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  expect((await updated).status()).toBe(200);
+  await expect(edit).toHaveCount(0);
+  const published = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === path + '/publish');
+  await card.getByRole('button', { name: 'Công bố gói môn' }).click();
+  expect((await published).status()).toBe(200);
+  await expect(card).toContainText('Đang mở tuyển sinh');
+
+  await page.goto('/tutor/post-class');
+  await expect(card).toContainText('Đang mở tuyển sinh');
+  const archived = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === path + '/archive');
+  await card.getByRole('button', { name: 'Lưu trữ gói môn' }).click();
+  expect((await archived).status()).toBe(200);
+  await page.reload();
+  await expect(card).toContainText('Đã lưu trữ');
+  expect(await (await page.request.get(path, { headers })).json()).toMatchObject({
+    id, status: 'archived', feePerSessionMinor: '180000', schedule: { weeklySlots: [{ weekday: 3, startsAt: '17:20' }] },
+  });
+  assert.deepEqual(errors, []);
+});
+
+test('Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay', { timeout: 180_000 }, async () => {
+  const owner = await openAccount(tutor, 'tutor');
+  const outsider = await openAccount(await seedAccount(live.profile.operator, 'tutor', 'Gia sư độc lập kiểm gói môn', 463), 'tutor');
+  const viewer = await openAccount(learner, 'learner');
+  const operationId = randomUUID();
+  const input = { operationId, title: 'Gói tổng hợp kiểm hợp đồng', educationLevelIds: [levelId],
+    disciplineId, description: 'Luyện đại số theo nhóm.', sessionMinutes: 60, formats: ['online'],
+    feePerSessionMinor: '180000', status: 'draft' };
+  const headersFor = async actor => {
+    const response = await actor.page.request.get('/api/auth/csrf/session', { headers: actor.headers });
+    expect(response.status()).toBe(200);
+    return { ...actor.headers, Origin: live.origin, 'X-CSRF-Token': (await response.json()).csrfToken };
+  };
+  const [owned, foreign, wrongRole] = await Promise.all([owner, outsider, viewer].map(headersFor));
+  const get = (actor, path, params) => actor.page.request.get(path, { params, headers: actor.headers });
+  const write = (actor, headers, method, path, data) => actor.page.request.fetch(path, { method, data, headers });
+  const guest = (path, method = 'GET') => nativeFetch(new URL(path, live.origin), { method });
+  expect((await guest(offerings, 'POST')).status).toBe(401);
+  expect((await write(viewer, wrongRole, 'POST', offerings, input)).status()).toBe(403);
+  expect((await write(owner, owner.headers, 'POST', offerings, input)).status()).toBe(403);
+  const crossed = await write(outsider, { ...foreign, 'X-Account-Id': tutor.id }, 'POST', offerings, input);
+  expect(crossed.status()).toBe(409);
+  expect(await crossed.json()).toMatchObject({ code: 'AUTH_ACCOUNT_CONTEXT_CHANGED' });
+  for (const bad of [{ operationId: 'bad' }, { feePerSessionMinor: 1 }, { sessionMinutes: 14 }, { formats: ['unknown'] }, { ownerId: tutor.id }]) {
+    expect((await write(owner, owned, 'POST', offerings, { ...input, ...bad })).status()).toBe(400);
+  }
+  const create = () => write(owner, owned, 'POST', offerings, input);
+  const parallel = await Promise.all([create(), create()]);
+  expect(parallel.map(value => value.status())).toEqual([201, 201]);
+  const [first, second] = await Promise.all(parallel.map(value => value.json()));
+  expect(second).toEqual(first);
+  expect(first).toMatchObject({ status: 'draft', feePerSessionMinor: input.feePerSessionMinor, currency: 'VND' });
+  expect((await write(owner, owned, 'POST', offerings, { ...input, title: 'Không thay được replay' })).status()).toBe(409);
+  const path = offerings + '/' + first.id;
+  const publishPath = path + '/publish', archivePath = path + '/archive';
+  expect((await guest(offerings)).status).toBe(401);
+  expect((await guest(path)).status).toBe(401);
+  expect((await get(viewer, offerings)).status()).toBe(403);
+  expect((await get(viewer, path)).status()).toBe(403);
+  expect((await get(outsider, path)).status()).toBe(404);
+  expect((await get(owner, offerings + '/' + randomUUID())).status()).toBe(404);
+  expect((await get(owner, path, { unsupported: '1' })).status()).toBe(400);
+  const receipt = await get(owner, path);
+  expect(receipt.headers()['content-type']).toMatch(/^application\/json/);
+  const detail = await receipt.json();
+  expect(detail).toMatchObject({ id: first.id, title: input.title, status: 'draft', schedule: null });
+  expect(detail).not.toHaveProperty('tutor_profiles');
+  const when = Date.parse(detail.created_at);
+  const edge = 86_400_000;
+  const from = new Date(when - edge).toISOString(), to = new Date(when + edge).toISOString();
+  const filters = { status: 'draft', q: input.title, from, to, page: '1', limit: '1', order: 'asc' };
+  const list = await get(owner, offerings, filters);
+  expect(list.status()).toBe(200);
+  expect(list.headers()['content-type']).toMatch(/^application\/json/);
+  expect(await list.json()).toMatchObject({ data: [{ id: first.id, title: input.title }], meta: { page: 1, limit: 1, hasMore: false } });
+  for (const params of [{ ...filters, page: '2' }, { ...filters, status: 'active' }, { ...filters, q: 'Từ khóa không xuất hiện' }]) {
+    expect(await (await get(owner, offerings, params)).json()).toMatchObject({ data: [] });
+  }
+  expect(await (await get(outsider, offerings, filters)).json()).toMatchObject({ data: [] });
+  for (const params of [{ status: 'hidden' }, { q: 'a'.repeat(101) }, { page: '0' }, { limit: '51' }, { order: 'random' }, { from: to, to: from }, { to: '2026-11-21' }]) {
+    expect((await get(owner, offerings, params)).status()).toBe(400);
+  }
+
+  for (const [method, resource, valid] of [['PATCH', path, { title: 'Sửa mô tả gói tổng hợp' }], ['POST', publishPath, {}], ['POST', archivePath, {}]]) {
+    expect((await guest(resource, method)).status).toBe(401);
+    expect((await write(viewer, wrongRole, method, resource, valid)).status()).toBe(403);
+    expect((await write(owner, owner.headers, method, resource, valid)).status()).toBe(403);
+    expect((await write(outsider, foreign, method, resource, valid)).status()).toBe(404);
+    expect((await write(owner, owned, method, resource, { ...valid, unexpected: true })).status()).toBe(400);
+    expect((await write(owner, owned, method, resource + '?unexpected=true', valid)).status()).toBe(400);
+  }
+  expect((await write(owner, owned, 'PATCH', path, { feePerSessionMinor: '1' })).status()).toBe(400);
+  expect((await write(owner, owned, 'POST', publishPath, {})).status()).toBe(409);
+  expect(await (await get(owner, path)).json()).toMatchObject({ status: 'draft', title: input.title, feePerSessionMinor: input.feePerSessionMinor });
+  const schedule = { timezone: 'Asia/Ho_Chi_Minh', slots: [{ weekday: 3, startsAt: '10:00' }] };
+  const patch = () => write(owner, owned, 'PATCH', path, { title: 'Đại số tổng hợp sau khi sửa', schedule });
+  expect((await Promise.all([patch(), patch()])).map(value => value.status())).toEqual([200, 200]);
+  const publish = () => write(owner, owned, 'POST', publishPath, {});
+  expect((await Promise.all([publish(), publish()])).map(value => value.status())).toEqual([200, 200]);
+  expect(await (await get(owner, path)).json()).toMatchObject({ status: 'active', title: 'Đại số tổng hợp sau khi sửa', feePerSessionMinor: input.feePerSessionMinor });
+  expect((await patch()).status()).toBe(409);
+  const archive = () => write(owner, owned, 'POST', archivePath, {});
+  expect((await Promise.all([archive(), archive()])).map(value => value.status())).toEqual([200, 200]);
+  expect((await publish()).status()).toBe(409);
+  const { rows } = await live.profile.operator.query(
+    'SELECT o.status, p.fee_per_session_minor::text AS fee FROM public.tutor_offerings o JOIN public.class_listing_prices p ON p.tutor_offering_id=o.id WHERE o.id=$1', [first.id],
+  );
+  expect(rows).toEqual([{ status: 'archived', fee: input.feePerSessionMinor }]);
+});
+
+test('T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows', { timeout: 180_000 }, async () => {
+  const owner = await openAccount(tutor, 'tutor');
+  const title = 'Gói môn kiểm lỗi nguồn';
+  const receipt = await apiChange(owner, 'POST', offerings, {
+    operationId: randomUUID(), title, description: 'Ôn tập đại số', disciplineId, educationLevelIds: [levelId],
+    sessionMinutes: 45, formats: ['online'], feePerSessionMinor: '180000', status: 'draft',
+  });
+  expect(receipt.status()).toBe(201);
+  const { id } = await receipt.json();
+  const { page } = owner;
+  const card = page.locator('.tutor-offering-card').filter({ hasText: title });
+  const renderError = kind => route => route.fulfill({ status: 500, json: {
+    statusCode: 500, code: 'INTERNAL_SERVER_ERROR', message: 'Không tải được gói môn dạy.', requestId: 's2-offering-' + kind + '-500',
+  } });
+  const listPath = url => url.pathname === offerings;
+  const listError = renderError('list');
+  await page.route(listPath, listError);
+  await page.reload();
+  await expect(page.getByRole('alert').filter({ hasText: 's2-offering-list-500' })).toBeVisible();
+  await expect(page.locator('.tutor-offering-card')).toHaveCount(0);
+  await expect(page.getByText('Chưa có gói môn dạy nào', { exact: true })).toHaveCount(0);
+  await page.unroute(listPath, listError);
+  await page.reload();
+  await expect(card).toBeVisible();
+
+  const detailPath = url => url.pathname === offerings + '/' + id;
+  const detailError = renderError('detail');
+  await page.route(detailPath, detailError);
+  await card.getByRole('button', { name: 'Chỉnh sửa gói môn dạy' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 's2-offering-detail-500' })).toBeVisible();
+  const edit = page.getByRole('dialog', { name: 'Chỉnh sửa gói môn dạy' });
+  await expect(edit).toHaveCount(0);
+  await page.unroute(detailPath, detailError);
+  await card.getByRole('button', { name: 'Chỉnh sửa gói môn dạy' }).click();
+  await expect(edit.getByLabel('Tên gói môn dạy *')).toHaveValue(title);
+  await expect(page.getByRole('alert').filter({ hasText: 's2-offering-detail-500' })).toHaveCount(0);
+  assert.deepEqual(owner.errors, []);
+});

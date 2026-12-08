@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T04:03:11.151Z",
-  "baseHeadSha": "4a5684d601beb19eadd8b9a6c09fb987299c68cf",
+  "lockedAt": "2026-12-08T04:22:11.799Z",
+  "baseHeadSha": "4913b7f44f195266e250628ec9ce8c2e7a1a81e3",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -21,6 +21,7 @@
     "apps/api/test/v4/s1-notice.v4.spec.ts": "96040ad2e36d8ebc1af2d246455685460ab8fbc3cb05445c29222f6d10a57666",
     "apps/api/test/v4/s1-signup.v4.spec.ts": "247afe172e36c26bfb8aebd44b6b6a71b8d235bad5bf733e83ca72f9a3ca4ff8",
     "apps/api/test/v4/s2-media.v4.spec.ts": "3693a8a157436b144c025a2590aca99af78d9f53e7d134b7d2d9388eb0064b10",
+    "apps/api/test/v4/s2-offer.v4.spec.ts": "315514b17e74b2fb1abdfe358c0fdb44b7daf509a4ef8ce6beb70398717a4aa5",
     "apps/api/test/v4/s2-post.v4.spec.ts": "6c74d1827bfb7548c0b64112bdebe50cdc8e5608b8dd737f8fc024654278d743",
     "apps/api/test/v4/s2-public.v4.spec.ts": "1d7ffd62c94daf269c1eefd5d708d8298097b4e91fd5c0faa6541baea0eb1eb1",
     "apps/web/tests/e2e/live-v4-e01.spec.js": "ba6d5a234a2b9563d23801a960f4ff7ef418f71595a825ceaf1c65ef0b3d7449",
@@ -50,7 +51,7 @@
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",
     "apps/web/tests/v4/s2-live/playwright.config.mjs": "0441c395c5eed7f6bd1f61a71cc0e2f06152a2acb06058d218861b3ac70bc209",
-    "apps/web/tests/v4/s2-offer.live.test.mjs": "fb575f169ff95b49b7ec242c9066d0d66c691e3c5afae545b44653d7a40ab332",
+    "apps/web/tests/v4/s2-offer.live.test.mjs": "cc4e950191d94e3cf072795324101e8e48ff8a8ad432a5304a30882dca3de6b7",
     "apps/web/tests/v4/s2-output-encoding.api.test.js": "cecd28be5cc990fd15cac04cd3cf9421e45b23d164f75a0640ac06d9ef12c455",
     "apps/web/tests/v4/s2-post.live.test.mjs": "a5a4da8c11e8df8c53213704eb418d81aa9d2d4b329ce7fc937d99bf093bc607",
     "apps/web/tests/v4/s2-profile-media.api.test.js": "4131727018e6326a7d0ca6d03f9ad65944f79eeceb22b57cf3b8fb1f2fbe2208",

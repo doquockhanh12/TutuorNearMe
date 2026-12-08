@@ -1,0 +1,45 @@
+(node:2488) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing (61605.5628ms)
+✔ Offering contracts API-133/134/166/288/289/290 use owner scope, DTO, revision guards and idempotent replay (10075.7182ms)
+✖ T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows (7657.9256ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84048.6356
+
+✖ failing tests:
+
+test at tests\v4\s2-offer.live.test.mjs:229:1
+✖ TUT-05 creates a draft without a schedule from Profile and adds the schedule before publishing (61605.5628ms)
+  locator.click: Timeout 30000ms exceeded.
+  Call log:
+    - waiting for getByRole('button', { name: 'Thêm gói môn dạy mới' })
+
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-offer.live.test.mjs:233:68) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Thêm gói môn dạy mới' })" ]
+  }
+
+test at tests\v4\s2-offer.live.test.mjs:376:1
+✖ T-API-133-WEB-LIVE T-API-134-WEB-LIVE preserve request IDs when an Offering read fails and recover without demo rows (7657.9256ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByRole('alert').filter({ hasText: 's2-offering-list-500' })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByRole('alert').filter({ hasText: 's2-offering-list-500' }) with timeout 5000ms
+    - waiting for getByRole('alert').filter({ hasText: 's2-offering-list-500' })
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-offer.live.test.mjs:394:85) {
+  }
