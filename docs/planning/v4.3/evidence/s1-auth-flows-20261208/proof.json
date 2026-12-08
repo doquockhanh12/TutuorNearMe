@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+  ]
+}

@@ -3166,8 +3166,15 @@
             "TF-SESSION-03",
             "TF-SESSION-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-SIGNUP",
@@ -3180,8 +3187,15 @@
             "TF-SIGNUP-03",
             "TF-SIGNUP-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "FLOW-METHOD",
@@ -3670,8 +3684,15 @@
           "tests": [
             "CORE-02"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+            "criteria": "docs/planning/v4.3/evidence/s1-auth-flows-20261208/acceptance.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s1-auth-flows-20261208/report.json"
+            ]
+          }
         },
         {
           "id": "CORE-03",

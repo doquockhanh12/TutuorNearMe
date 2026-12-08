@@ -1,0 +1,17 @@
+✔ T-API-205 / TF-SESSION-02 returns AUTH_INVALID_CREDENTIALS to the form and retains the selected role (157.7655ms)
+✔ T-API-205 / TF-SESSION-02 returns AUTH_REAUTHENTICATION_REQUIRED to the form and retains the selected role (2.8564ms)
+✔ TF-SESSION-03 adapter checkpoint: five expired reads share one refresh and replay with the same context (25.2751ms)
+✔ TF-SESSION-04 keeps Super Admin out of Learner and Tutor navigation and data (8567.5442ms)
+✔ T-API-064-WEB-LIVE stops login on nonce outage, shows request ID and retries through the role selector (7393.4952ms)
+✔ T-API-063/067/068-WEB-LIVE display server-backed account data or the correlated source error (17704.7694ms)
+✔ T-API-066-WEB-LIVE restores the role chooser and displays a correlated service error on reload (7373.086ms)
+✔ T-API-065-WEB-LIVE stops a protected action when its nonce is unavailable and retries with the pinned context (5164.3276ms)
+✔ T-API-069-WEB-LIVE shows the current role history and its correlated source failure in appeals (4903.9377ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53313.3683

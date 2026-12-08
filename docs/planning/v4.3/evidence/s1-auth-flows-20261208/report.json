@@ -1,0 +1,16 @@
+{
+  "runId": "s1-v43-auth-flows-20261208",
+  "build": "17f12c7-web-9841dec2162f9d43-api-2218cb9b7c0f00ba-db-1c6034ea312b0673",
+  "status": "PASS",
+  "tests": {
+    "TF-SESSION-01": "PASS",
+    "TF-SESSION-02": "PASS",
+    "TF-SESSION-03": "PASS",
+    "TF-SESSION-04": "PASS",
+    "TF-SIGNUP-01": "PASS",
+    "TF-SIGNUP-02": "PASS",
+    "TF-SIGNUP-03": "PASS",
+    "TF-SIGNUP-04": "PASS",
+    "CORE-02": "PASS"
+  }
+}

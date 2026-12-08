@@ -1,0 +1,27 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (10070.4447ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (2087.1545ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (1705.8727ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (1637.5103ms)
+✔ TF-NOTICE-01 and TF-NOTICE-03 browser fixture: push, reconnect and read update the bell without reload (4660.6643ms)
+✔ TF-NOTICE-04 browser fixture: initial badge is consistent across desktop routes (3148.5115ms)
+✔ TF-NOTICE-02 browser fixture: an old message link lands on the role dashboard without Chat calls (1847.3611ms)
+✔ TF-NOTICE-03 reopens a stream after the browser refreshes a session that expired (1919.9257ms)
+✔ TF-NOTICE-04 browser fixture: changing role replaces the previous role notification list (5902.1433ms)
+✔ DV-30 discards a learner response released after the tutor notification list is visible (3164.7237ms)
+✔ T-API-100-WEB-LIVE browser fixture variant: a list error includes its request ID and no substituted notifications (5873.0312ms)
+✔ T-API-151-WEB-LIVE reports a stream 500 and keeps the authenticated notification list (5951.0628ms)
+✔ S1 Website has only the read-only identity API in its source (2664.1055ms)
+✔ T-API-083-WEB-LIVE TF-IDENTITY-01 TF-IDENTITY-03 T-API-082-WEB-0CALL T-API-084-WEB-0CALL T-API-085-WEB-0CALL T-API-234-WEB-0CALL T-API-235-WEB-0CALL T-API-236-WEB-0CALL T-API-237-WEB-0CALL T-API-238-WEB-0CALL T-API-239-WEB-0CALL T-API-240-WEB-0CALL T-API-241-WEB-0CALL T-API-242-WEB-0CALL T-API-243-WEB-0CALL T-API-304-WEB-0CALL T-API-305-WEB-0CALL use account status read-only after reload (8246.9572ms)
+✔ TF-IDENTITY-04 shows the same read-only review outcome after reloading the role profile, wallet and security pages (22578.9154ms)
+✔ TE-E01-04 preserves the API signup form and reports a 503 from the application (3779.7565ms)
+✔ T-API-083-WEB-LIVE renders an identity source error without removing the selected role (8967.1058ms)
+✔ T-API-204-WEB-SYNC browser fixture submits activation after provisioning and requires new login (7130.8056ms)
+✔ S1 SIGNUP browser fixture reads eKYC status and presents no Web start action (2833.0762ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112551.4997
