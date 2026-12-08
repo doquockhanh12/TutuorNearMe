@@ -23,7 +23,7 @@ import { apiClient } from '../../api/client.js';
 import { isApiMode } from '../../api/mode.js';
 import { catalogSearchIntent, classSearchQuery } from '../../api/search-query.js';
 import { distanceLabel } from '../../api/distance.js';
-import { tutorMoney } from '../../api/tutor.js';
+import { isTutorRestrictionError, tutorMoney } from '../../api/tutor.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import {
   ScrollReveal,
@@ -109,6 +109,7 @@ export default function TutorClassSearch() {
     subjects = [],
     educationLevels = [],
     setListQuery,
+    refresh,
     listMeta = {},
   } = useTutorWorkspace();
   const apiMode = isApiMode();
@@ -137,27 +138,50 @@ export default function TutorClassSearch() {
   const [selectedPost, setSelectedPost] = useState(null);
   const [coverNote, setCoverNote] = useState('');
   const [error, setError] = useState('');
+  const [restricted, setRestricted] = useState(false);
+  const [applying, setApplying] = useState(false);
   const [message, setMessage] = useState('');
   const [reportPost, setReportPost] = useState(null);
   const [reportReason, setReportReason] = useState('');
   const [reportError, setReportError] = useState('');
   const [reportUnavailable, setReportUnavailable] = useState(false);
+  const [reportDetail, setReportDetail] = useState(null);
+  const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportedApiIds, setReportedApiIds] = useState([]);
 
   const closeApplication = () => {
     setSelectedPost(null);
     setError('');
+    setRestricted(false);
   };
   const closeReport = () => {
     setReportPost(null);
     setReportError('');
     setReportUnavailable(false);
+    setReportDetail(null);
   };
   const applicationRef = useDialogFocus(
     closeApplication,
     Boolean(selectedPost),
   );
   const reportRef = useDialogFocus(closeReport, Boolean(reportPost));
+
+  const reportId = reportPost?.id;
+  useEffect(() => {
+    if (!apiMode || !reportId) return;
+    const controller = new AbortController();
+    apiClient(`/api/classes/${encodeURIComponent(reportId)}`, { cache: 'no-store', signal: controller.signal }).then(result => {
+      if (controller.signal.aborted) return;
+      const revision = result.data?.publicRevision;
+      if (!result.ok || result.data?.id !== reportId || typeof revision !== 'string' || !/^[1-9][0-9]{0,19}$/.test(revision)) {
+        setReportError('Không tải được nội dung tin lớp để báo cáo.');
+        setReportUnavailable(true);
+        return;
+      }
+      setReportDetail({ id: reportId, title: result.data.title, goal: result.data.learning_goal, expectedRevision: revision, operationId: crypto.randomUUID() });
+    });
+    return () => controller.abort();
+  }, [apiMode, reportId]);
 
   const openPosts = apiMode
     ? classPosts
@@ -311,8 +335,10 @@ export default function TutorClassSearch() {
   };
 
   const openApplication = (post) => {
+    if (applying) return;
     setSelectedPost(post);
     setError('');
+    setRestricted(false);
     setCoverNote(
       `Chào phụ huynh, tôi là ${user?.fullName || 'gia sư'}. Tôi mong được đồng hành cùng học viên môn ${post.subject}.`,
     );
@@ -320,73 +346,84 @@ export default function TutorClassSearch() {
 
   const apply = async (event) => {
     event.preventDefault();
+    if (applying || restricted) return;
     const fee = fixedFee(selectedPost);
     if (fee === null || !coverNote.trim()) {
       setError('Vui lòng kiểm tra học phí cố định và viết lời giới thiệu.');
       return;
     }
-    const result = await submitProposal({
-      classPostId: selectedPost.id,
-      ...(apiMode ? {} : { proposedFee: fee }),
-      coverNote: coverNote.trim(),
-    });
-    if (result?.error) {
-      setError(result.error);
-      return;
-    }
-    setMessage(
-      `Ứng tuyển thành công cho lớp ${selectedPost.subject} - ${selectedPost.grade}`,
-    );
-    closeApplication();
-    setActiveTab('my-proposals');
+    setApplying(true);
+    try {
+      const result = await submitProposal({
+        classPostId: selectedPost.id,
+        ...(apiMode ? {} : { proposedFee: fee }),
+        coverNote: coverNote.trim(),
+      });
+      if (isTutorRestrictionError(result)) {
+        setRestricted(true);
+        setError('Tài khoản gia sư đang bị hạn chế nhận lớp mới.');
+        return;
+      }
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+      setMessage(`Ứng tuyển thành công cho lớp ${selectedPost.subject} - ${selectedPost.grade}`);
+      closeApplication();
+      setActiveTab('my-proposals');
+    } finally { setApplying(false); }
   };
 
   const mapReportApiError = (status) => {
     if ([404, 405, 501, 503].includes(status)) {
-      return 'Kênh báo cáo nhanh trên máy chủ hiện chưa sẵn sàng. Bạn có thể chuyển toàn bộ nội dung vừa nhập sang Hỗ trợ & Kháng cáo để gửi ngay.';
+      return 'Chưa thể gửi báo cáo tin lớp. Bạn có thể mở Hỗ trợ & Kháng cáo để được trợ giúp.';
     }
     if ([401, 403].includes(status)) {
       return 'Phiên làm việc hoặc quyền gửi báo cáo chưa hợp lệ. Vui lòng đăng nhập lại.';
     }
     if ([400, 422].includes(status)) {
-      return 'Nội dung báo cáo chưa hợp lệ. Vui lòng kiểm tra lại lý do.';
+      return 'Báo cáo chưa hợp lệ. Hãy đóng và mở lại tin lớp trước khi gửi.';
     }
     return 'Không thể gửi báo cáo lúc này. Vui lòng thử lại hoặc chuyển sang Hỗ trợ & Kháng cáo.';
   };
 
   const report = async (event) => {
     event.preventDefault();
-    if (!reportReason.trim()) {
-      setReportUnavailable(false);
-      setReportError('Vui lòng mô tả lý do báo cáo tin lớp.');
-      return;
-    }
     if (apiMode) {
+      if (reportSubmitting || !reportDetail || reportDetail.id !== reportId) return;
+      setReportSubmitting(true);
       try {
-        const res = await apiClient('/api/reports', {
+        const { operationId, expectedRevision } = reportDetail;
+        const res = await apiClient(`/api/classes/${encodeURIComponent(reportId)}/reports`, {
           method: 'POST',
-          body: {
-            targetType: 'class_post',
-            targetId: reportPost.id,
-            classPostId: reportPost.id,
-            reason: reportReason.trim(),
-          },
+          body: { operationId, expectedRevision },
         });
         if (res?.ok !== true) {
           const status = Number(res?.status || 0);
+          if (status === 409) {
+            setReportDetail(null);
+            setReportError('Tin lớp đã thay đổi. Hãy đóng và mở lại để xem phiên bản mới.');
+            return;
+          }
           setReportUnavailable(![400, 401, 403, 422].includes(status));
           setReportError(mapReportApiError(status));
           return;
         }
-        setReportedApiIds((prev) => (prev.includes(reportPost.id) ? prev : [...prev, reportPost.id]));
+        setReportedApiIds((prev) => (prev.includes(reportId) ? prev : [...prev, reportId]));
         setMessage('Đã gửi báo cáo tin lớp đến bộ phận kiểm duyệt.');
         closeReport();
+        if (res.data?.state === 'hidden') await refresh();
         return;
       } catch {
         setReportUnavailable(true);
         setReportError(mapReportApiError(0));
         return;
-      }
+      } finally { setReportSubmitting(false); }
+    }
+    if (!reportReason.trim()) {
+      setReportUnavailable(false);
+      setReportError('Vui lòng mô tả lý do báo cáo tin lớp.');
+      return;
     }
     const result = reportSuspiciousClass({
       classPostId: reportPost.id,
@@ -847,10 +884,12 @@ export default function TutorClassSearch() {
                         type="button"
                         disabled={reported}
                         onClick={() => {
+                          if (reportSubmitting) return;
                           setReportPost(post);
                           setReportReason('');
                           setReportError('');
                           setReportUnavailable(false);
+                          setReportDetail(null);
                         }}
                       >
                         <ShieldAlert size={15} />
@@ -1126,13 +1165,13 @@ export default function TutorClassSearch() {
                 <X size={20} />
               </button>
             </div>
-            <p>
-              {reportPost.subject} – {reportPost.grade} · Mã #{reportPost.id}
-            </p>
-            <p>
-              Admin sẽ xem xét báo cáo; tin đăng chưa tự động bị ẩn.
-            </p>
+            {apiMode ? <>
+              {reportDetail && <div><strong>{reportDetail.title}</strong><p>{reportDetail.goal}</p></div>}
+              {!reportDetail && !reportError && <p role="status">Đang tải nội dung tin lớp…</p>}
+              <p>Báo cáo được gửi đến bộ phận kiểm duyệt cùng nội dung tin đang hiển thị.</p>
+            </> : <p>{reportPost.subject} – {reportPost.grade}</p>}
             <form onSubmit={report} noValidate>
+              {!apiMode && <>
               <label htmlFor="class-report-reason">Lý do báo cáo *</label>
               <textarea
                 id="class-report-reason"
@@ -1149,12 +1188,13 @@ export default function TutorClassSearch() {
                   reportError ? 'class-report-error' : undefined
                 }
               />
+              </>}
               {reportError && (
                 <div id="class-report-error" role="alert">
                   <p style={{ margin: 0 }}>{reportError}</p>
                   {reportUnavailable && (
                     <Link
-                      to={`/appeals?source=class_report&targetType=class_post&targetId=${encodeURIComponent(reportPost.id)}&title=${encodeURIComponent(reportPost.subject || reportPost.title || '')}&reason=${encodeURIComponent(reportReason.trim())}`}
+                      to={apiMode ? '/appeals' : `/appeals?source=class_report&targetType=class_post&targetId=${encodeURIComponent(reportPost.id)}&title=${encodeURIComponent(reportPost.subject || reportPost.title || '')}&reason=${encodeURIComponent(reportReason.trim())}`}
                       className="tutor-find__secondary"
                       style={{ marginTop: '8px', display: 'inline-flex' }}
                     >
@@ -1167,7 +1207,7 @@ export default function TutorClassSearch() {
                 <Button variant="secondary" onClick={closeReport}>
                   Hủy
                 </Button>
-                <Button type="submit">
+                <Button type="submit" disabled={apiMode && (!reportDetail || reportSubmitting)}>
                   <Send size={16} />
                   Gửi báo cáo
                 </Button>
@@ -1233,12 +1273,15 @@ export default function TutorClassSearch() {
                 required
                 onChange={(event) => setCoverNote(event.target.value)}
               />
-              {error && <p role="alert">{error}</p>}
+              {error && <div role="alert">
+                <p>{error}</p>
+                {restricted && <Link to="/appeals">Gửi kháng cáo</Link>}
+              </div>}
               <div className="tutor-find__report-actions">
                 <Button variant="secondary" onClick={closeApplication}>
                   Hủy
                 </Button>
-                <Button type="submit">
+                <Button type="submit" disabled={applying || restricted}>
                   <Send size={16} />
                   Gửi hồ sơ ứng tuyển
                 </Button>

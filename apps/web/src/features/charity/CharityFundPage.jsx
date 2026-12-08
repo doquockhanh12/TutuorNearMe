@@ -18,9 +18,6 @@ import {
   CHARITY_FUND_NAME,
   summarizeCharityFundPool,
 } from '../tutor/tutorRewardsModel.js';
-import {
-  REWARDS_V2_ARTICLES,
-} from '../../data/legalPolicyDocuments.js';
 import GiantToyGiftBox from './GiantToyGiftBox.jsx';
 import './charity-fund.css';
 
@@ -68,11 +65,6 @@ function CharityFundContent({ role = 'guest' }) {
   const charitySummary = useMemo(() => apiMode ? { fundName: CHARITY_FUND_NAME }
     : summarizeCharityFundPool(domain?.charityFundPool), [apiMode, domain?.charityFundPool]);
 
-  const officialArticles = useMemo(
-    () => REWARDS_V2_ARTICLES.filter((a) => a.number === 'Điều 8' || a.number === 'Điều 9'),
-    [],
-  );
-
   const transferredMinor = charitySummary.totalTransferredMinor ?? 0;
   const pendingMinor = charitySummary.pendingTransferMinor ?? 0;
 
@@ -92,10 +84,6 @@ function CharityFundContent({ role = 'guest' }) {
         </div>
 
         <div className="chf-header__actions">
-          <Link to="/policies?tab=rewards" className="chf-btn chf-btn--secondary">
-            <BookOpen size={16} aria-hidden="true" />
-            <span>Thể lệ chương trình</span>
-          </Link>
           {role === 'tutor' && (
             <Link to="/tutor/rewards" className="chf-btn chf-btn--primary">
               <Trophy size={16} aria-hidden="true" />
@@ -194,19 +182,8 @@ function CharityFundContent({ role = 'guest' }) {
             </p>
           </div>
           <Link to="/policies?tab=rewards" className="chf-inline-link">
-            Xem đầy đủ thể lệ
+            <BookOpen size={16} aria-hidden="true" /> Xem đầy đủ thể lệ
           </Link>
-        </div>
-
-        {/* Official Articles 8 & 9 from legalPolicyDocuments SSOT */}
-        <div className="chf-articles-grid">
-          {officialArticles.map((article) => (
-            <article key={article.number} className="chf-article-card">
-              <span className="chf-pill-code">{article.number}</span>
-              <h3>{article.title}</h3>
-              <p>{article.body}</p>
-            </article>
-          ))}
         </div>
       </section>
     </div>

@@ -622,8 +622,8 @@ export default function TutorLanding() {
           <div className="public-wrap">
             <SectionHead
               kicker="QUY TRÌNH & LỊCH LÀM VIỆC"
-              title="Thiết lập lịch rảnh và sẵn sàng nhận lớp trong 3 bước."
-              text="Chủ động đánh dấu các khung giờ bạn có thể nhận lớp để kết nối những học sinh phù hợp nhất."
+              title={apiMode ? 'Chuẩn bị hồ sơ và gói dạy để nhận lớp.' : 'Thiết lập lịch rảnh và sẵn sàng nhận lớp trong 3 bước.'}
+              text={apiMode ? 'Bạn có thể đặt lịch đề xuất riêng cho từng gói dạy.' : 'Chủ động đánh dấu các khung giờ bạn có thể nhận lớp để kết nối những học sinh phù hợp nhất.'}
             />
 
             <div className="public-tutor-profile__steps">
@@ -636,9 +636,9 @@ export default function TutorLanding() {
               </div>
               <div className="public-step-item">
                 <span>02</span>
-                <h3>Chọn lịch rảnh &amp; khu vực</h3>
+                <h3>{apiMode ? 'Tạo gói dạy' : 'Chọn lịch rảnh & khu vực'}</h3>
                 <p>
-                  Đánh dấu các buổi rảnh trong tuần và khu vực di chuyển bạn sẵn sàng nhận dạy.
+                  {apiMode ? 'Chọn hình thức dạy, học phí và các khung giờ đề xuất cho gói.' : 'Đánh dấu các buổi rảnh trong tuần và khu vực di chuyển bạn sẵn sàng nhận dạy.'}
                 </p>
               </div>
               <div className="public-step-item">
@@ -651,7 +651,12 @@ export default function TutorLanding() {
             </div>
 
             <div className="public-tutor-profile__lower">
-              <div className="public-availability public-availability--matrix-card">
+              {apiMode ? <div className="public-availability public-availability--matrix-card">
+                <h3>{isTutor ? 'Tiếp tục thiết lập hồ sơ gia sư' : 'Tạo hồ sơ gia sư'}</h3>
+                <Link to={profileOrRegisterPath} className="public-btn public-btn--blue">
+                  {isTutor ? 'Mở hồ sơ gia sư' : 'Đăng ký hồ sơ gia sư'} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div> : <div className="public-availability public-availability--matrix-card">
                 <div className="public-availability__head">
                   <div>
                     <span className="public-kicker">MA TRẬN LỊCH DẠY TRONG TUẦN</span>
@@ -748,7 +753,7 @@ export default function TutorLanding() {
                     <ArrowRight size={16} />
                   </Link>
                 </div>
-              </div>
+              </div>}
 
               <div className="public-privacy-card">
                 <ShieldCheck size={40} />

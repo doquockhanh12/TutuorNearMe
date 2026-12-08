@@ -278,7 +278,7 @@ export default function LearnerLanding() {
                 light
               />
               <a href="#tutors">
-                Xem hồ sơ mẫu <ArrowRight size={18} />
+                {apiMode ? 'Xem danh mục môn học' : 'Xem hồ sơ mẫu'} <ArrowRight size={18} />
               </a>
             </div>
             <div className="public-confidence__list">
@@ -442,7 +442,7 @@ export default function LearnerLanding() {
                     Một hồ sơ phù hợp còn nằm ở cách giao tiếp, lịch rảnh, mức phí và khả năng theo
                     sát mục tiêu.
                   </p>
-                  <a href="#tutors">Xem hồ sơ mẫu →</a>
+                  <a href="#tutors">{apiMode ? 'Xem danh mục môn học' : 'Xem hồ sơ mẫu'} →</a>
                 </div>
               </article>
               <article>
