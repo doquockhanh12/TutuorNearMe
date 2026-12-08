@@ -8443,8 +8443,15 @@
             "TF-REQUEST-03",
             "TF-REQUEST-04"
           ],
-          "done": false,
-          "evidence": null
+          "done": true,
+          "evidence": {
+            "accepted": true,
+            "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+            "criteria": "docs/planning/v4.3/evidence/s2-direct-requests-20261208/flow-phase3.md",
+            "reports": [
+              "docs/planning/v4.3/evidence/s2-direct-requests-20261208/flow-report.json"
+            ]
+          }
         },
         {
           "id": "TE-E03-02",

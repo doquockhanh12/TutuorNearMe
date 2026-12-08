@@ -1,0 +1,16 @@
+{
+  "runId": "s2-request-flow-1662a69-20261208",
+  "build": "s2-tutor-radius-62e83d530af2dbf61b7718e1ae70c95b26d325c325eca6668408d18680c5bb6e",
+  "status": "PASS",
+  "tests": {
+    "TF-REQUEST-01": "PASS",
+    "TF-REQUEST-02": "PASS",
+    "TF-REQUEST-03": "PASS",
+    "TF-REQUEST-04": "PASS"
+  },
+  "logs": [
+    "docs/planning/v4.3/evidence/s2-direct-requests-20261208/flow-desktop.txt",
+    "docs/planning/v4.3/evidence/s2-direct-requests-20261208/flow-renewal-regression.txt",
+    "docs/planning/v4.3/evidence/s2-tutor-radius-20261208/web-s0-s1.txt"
+  ]
+}

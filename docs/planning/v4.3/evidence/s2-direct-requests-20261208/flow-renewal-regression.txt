@@ -1,0 +1,23 @@
+✔ PDF.js renders one page on demand in an opaque, network-blocked sandbox without PDF scripting (3575.4484ms)
+11:32:44 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+✔ verified deletion confirms, retries the same operation and shows pending after refresh (3189.9984ms)
+(node:21168) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-287/285/006 enforces access, idempotency and validated credential bytes (15765.757ms)
+✔ API-287/285/006 Tutor desktop confirms real bytes, previews, and retains deletion across reload (1886.3896ms)
+(node:24296) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-107/108/273/279 real renewal list, projected terms, guards and replay retain one unfunded request (17560.4532ms)
+✔ API-107/108 desktop reads renewal terms with an explicit source error and retry (1169.3535ms)
+✔ API-279/273 Tutor proposes a four-week cycle and Learner consents without funding (3431.9083ms)
+✔ API-279/273 a Tutor in-person renewal inherits only the original address and requires Learner confirmation (2788.4546ms)
+✔ supplemental T-API-279/273 DTO-400 and WEB-SYNC display rejection and replay the same operation after source failure (2716.1327ms)
+✔ supplemental T-API-273/279-WEB-SYNC in-person desktop keeps the exact old address and waits for Learner confirmation (2538.1471ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61218.4776
