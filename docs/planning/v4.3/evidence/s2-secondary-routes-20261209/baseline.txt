@@ -1,0 +1,36 @@
+WEB-031 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-031 API-mode desktop renders exact role-scoped data and restores after F5 (24957.8498ms)
+WEB-033 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-033 API-mode desktop renders exact role-scoped data and restores after F5 (18567.7427ms)
+WEB-054 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-054 API-mode desktop renders exact role-scoped data and restores after F5 (18484.4822ms)
+WEB-055 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-055 API-mode desktop renders exact role-scoped data and restores after F5 (22652.5738ms)
+✖ WEB-056 API-mode desktop renders exact role-scoped data and restores after F5 (12271.5294ms)
+WEB-058 desktop fixture PASS with role, exact API reads, geometry and F5
+✔ WEB-058 API-mode desktop renders exact role-scoped data and restores after F5 (19523.2081ms)
+✖ WEB-059 API-mode desktop renders exact role-scoped data and restores after F5 (11881.0768ms)
+✖ WEB-060 API-mode desktop renders exact role-scoped data and restores after F5 (13050.3435ms)
+WEB-045 desktop fixture PASS: API mode deferred screen exposes no trip information
+✔ WEB-045 /safety/trip remains an API-mode deferred screen across desktop roles without lesson data (19935.7268ms)
+WEB-061 desktop fixture PASS: registration alias, F5 and Tutor signup continuation
+✔ WEB-061 Tutor registration alias keeps the role and desktop return target through direct visit and reload (7226.2819ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174710.6564
+✖ WEB-056 API-mode desktop renders exact role-scoped data and restores after F5 (12271.5294ms)
+  Locator: getByRole('main').getByText('Chưa có thu nhập đủ điều kiện trong khoảng này.')
+  Expected: visible
+✖ WEB-059 API-mode desktop renders exact role-scoped data and restores after F5 (11881.0768ms)
+  Locator:  getByRole('main').getByRole('region', { name: 'Thông tin gia sư phụ trách' }).getByTestId('offering-ekyc-name')
+  Expected: "Tên pháp lý gia sư desktop"
+  Received: "Tên hiển thị gia sư desktop"
+✖ WEB-060 API-mode desktop renders exact role-scoped data and restores after F5 (13050.3435ms)
+  Locator:  getByRole('main').locator('#tutor-name-input')
+  Expected: "Tên pháp lý gia sư desktop"
+  Received: "Tên hiển thị gia sư desktop"
