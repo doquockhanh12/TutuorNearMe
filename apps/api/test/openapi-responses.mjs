@@ -80,6 +80,7 @@ const offeringDetail=object({id:uuid,tutorId:uuid,title:string,description:nulla
 tutorDetail.properties.users_tutor_profiles_user_idTousers=object({id:uuid,display_name:display.properties.display_name});
 const ownTutor=row('tutor_profiles','id,user_id,public_slug,university,major,bio,teaching_approach,experience_months,currency,session_minutes,availability_revision,moderation_status,submitted_at,approved_at,rejected_at,rejection_reason,created_at,updated_at,base_address_id,max_travel_distance_meters',{
   user_addresses:nullable(address),users_tutor_profiles_user_idTousers:display,tutor_formats:formats,tutor_subjects:subjects,tutor_levels:levels});
+ownTutor.properties.tutorLegalName={...nullable(string),description:'Verified legal name visible only in the owning Tutor profile.'};
 const learner=row('public_users','id,display_name,email,phone_e164,role,status,timezone,default_address_id',{
   learner_profiles:nullable(object({account_type:string})),user_addresses:array(address)});
 const ownUser=object({...learner.properties,...row('public_users','username,full_name,email_verified_at,phone_verified_at,created_at,updated_at').properties});

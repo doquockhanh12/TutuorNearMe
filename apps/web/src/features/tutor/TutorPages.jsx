@@ -1181,7 +1181,7 @@ export function TutorProfile() {
                   readOnly
                   className="tutor-stitch-input"
                   required
-                  value={draft.name}
+                  value={apiMode && user?.identityStatus === 'verified' ? tutorProfileRaw?.tutorLegalName || '' : draft.name}
                   onChange={(event) => change('name', event.target.value)}
                 />
                 <small>Thay đổi họ tên cần gửi yêu cầu và được đối chiếu giấy tờ danh tính; không sửa trực tiếp trong hồ sơ.</small>

@@ -78,7 +78,7 @@ export class TutorsService {
         },
 
         users_tutor_profiles_user_idTousers: {
-          select: { display_name: true },
+          select: { display_name: true, legal_name: true, identity_verification_status: true },
         },
 
         tutor_formats: {
@@ -112,8 +112,11 @@ export class TutorsService {
       throw new NotFoundException('Tutor profile not found');
     }
 
+    const { users_tutor_profiles_user_idTousers: account, ...ownProfile } = profile;
     return {
-      ...profile,
+      ...ownProfile,
+      users_tutor_profiles_user_idTousers: account ? { display_name: account.display_name } : account,
+      tutorLegalName: account?.identity_verification_status === 'verified' ? account.legal_name : null,
       occupation: await readTutorOccupation(tx, userId, profile.id),
       currentSchoolWorkplaces: await readTutorSchoolWorkplaces(tx, userId, profile.id),
       availability_revision:

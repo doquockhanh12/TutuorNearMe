@@ -32,7 +32,7 @@ export async function loadTutorDomain(user, options = {}) {
     : timeline ? availabilityWindow : classes && path !== '/tutor/classes' ? { relationshipId: path.split('/').at(-1), order: 'asc' }
     : dashboard ? { from: new Date().toISOString(), order: 'asc', limit: 5, summary: 'income' } : {};
   const results = await Promise.all([
-    profilePage || dashboard ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
+    profilePage || dashboard || postClass ? apiClient('/api/tutors/me/profile') : { ok: true, data: null },
     /^\/tutor\/requests\//.test(path) ? single(`/api/requests/${path.split('/').at(-1)}`) : path === '/tutor/requests' || dashboard || classes && ['all','requests'].includes(classTab) ? tutorPages('/api/requests', { ...(dashboard || classes ? { status: 'pending', limit: 5 } : {}), ...queries.requests }) : blank,
     timeline || classes && !['requests','applied','created'].includes(classTab) || income || dashboard || profilePage ? tutorPages('/api/lessons', { ...lessonParams, ...queries.lessons }) : blank,
     marketplace && !applicationTab && classSearch ? tutorPages('/api/classes', classSearch) : blank,
@@ -89,7 +89,7 @@ export async function loadTutorDomain(user, options = {}) {
       moderationStatus: profile.moderation_status, identityVerificationStatus: (user.identityStatus || user.kycStatus || user.identityVerificationStatus), verified: (user.identityStatus || user.kycStatus || user.identityVerificationStatus) === 'verified',
       formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
     settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
-    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && (!profilePage || result !== profileResult) &&
+    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && (!(profilePage || postClass) || result !== profileResult) &&
       (!requestWorkspace || result !== requestResult) && !result.ok).map(result => ({ status: result.status, error: result.error })) };
 }
 

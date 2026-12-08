@@ -65088,6 +65088,11 @@
               ],
               "additionalProperties": false
             }
+          },
+          "tutorLegalName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Verified legal name visible only in the owning Tutor profile."
           }
         },
         "required": [

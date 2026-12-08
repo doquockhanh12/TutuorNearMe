@@ -41,12 +41,24 @@ test('tutor marketplace loads catalogs without classes until an explicit query i
   } finally { globalThis.fetch = previous; }
 });
 
-test('tutor create route loads actual discipline, education and skill catalogs', async () => {
+test('tutor create route loads actual catalogs and the signed-in Tutor profile', async () => {
   const previous = globalThis.fetch, paths = [];
-  globalThis.fetch = async path => { paths.push(path); return new Response('[]', { status: 200 }); };
+  const profile = {
+    id: 'tutor', tutorLegalName: 'Gia sư tổng hợp',
+    tutor_subjects: [], tutor_levels: [], tutor_formats: [],
+    occupation: { kind: 'other', occupationName: 'Soạn giáo trình', workplaceName: 'Cơ sở tổng hợp' },
+  };
+  globalThis.fetch = async path => {
+    paths.push(path);
+    return Response.json(path === '/api/tutors/me/profile' ? profile : []);
+  };
   try {
-    await loadTutorDomain({ id: 'actor', tutorId: 'tutor' }, { path: '/tutor/post-class' });
-    assert.deepEqual(paths.sort(), ['/api/catalog/disciplines', '/api/catalog/education-levels', '/api/catalog/skill-levels']);
+    const state = await loadTutorDomain({ id: 'actor', tutorId: 'tutor' }, { path: '/tutor/post-class' });
+    assert.deepEqual(paths.sort(), [
+      '/api/catalog/disciplines', '/api/catalog/education-levels', '/api/catalog/skill-levels', '/api/tutors/me/profile',
+    ]);
+    assert.deepEqual(state.tutorProfileRaw, profile);
+    assert.equal(state.tutorProfileLoadError, null);
   } finally { globalThis.fetch = previous; }
 });
 

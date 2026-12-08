@@ -209,16 +209,32 @@ export default function TutorPostClass() {
       ) || null,
     [domain.profiles, domain.tutorId, user?.id],
   );
-  const legalTutorFullName = user?.fullName || tutorProfile?.name || 'Trần Gia Bảo';
+  const apiMode = isApiMode();
+  const { tutorProfileRaw, tutorProfileLoadError, loading, refresh } = domain;
+  const legalTutorFullName = apiMode
+    ? tutorProfileRaw?.tutorLegalName
+    : user?.fullName || tutorProfile?.name || 'Trần Gia Bảo';
   const savedOcc = tutorProfile?.occupationProfile || user?.occupationProfile || null;
-  const tutorOccupationDisplay = savedOcc
+  const liveOccupation = tutorProfileRaw?.occupation;
+  const liveOccupationKind = liveOccupation?.kind === 'school_teacher' ? 'active_school_teacher' : liveOccupation?.kind;
+  const tutorOccupationDisplay = apiMode
+    ? liveOccupationKind === 'other'
+      ? liveOccupation.occupationName
+      : TUTOR_OCCUPATION_TYPES.find(item => item.id === liveOccupationKind)?.label
+    : savedOcc
     ? savedOcc.occupationType === 'other'
       ? savedOcc.customOccupation || 'Chưa khai báo nghề nghiệp'
       : TUTOR_OCCUPATION_TYPES.find((t) => t.id === savedOcc.occupationType)?.label || 'Gia sư'
     : 'Giảng viên đại học';
-  const tutorWorkplaceDisplay = savedOcc
+  const tutorWorkplaceDisplay = apiMode
+    ? liveOccupationKind === 'other' ? liveOccupation.workplaceName : liveOccupation?.schoolName
+    : savedOcc
     ? savedOcc.workplaceDisplay || savedOcc.customWorkplace || 'Chưa khai báo đơn vị'
     : tutorProfile?.university || 'Trường Đại học Sư phạm TP. Hồ Chí Minh';
+  const schoolWorkplaces = apiMode && Array.isArray(tutorProfileRaw?.currentSchoolWorkplaces)
+    ? tutorProfileRaw.currentSchoolWorkplaces.map(item => item.schoolName).filter(Boolean)
+    : [];
+  const occupationDetails = [tutorOccupationDisplay, ...new Set([tutorWorkplaceDisplay, ...schoolWorkplaces].filter(Boolean))].filter(Boolean);
   const chosenGradesSummary = isTalent
     ? chosenGrades.join(', ')
     : summarizeSelectedGrades(chosenGrades, gradeCategories);
@@ -557,12 +573,20 @@ export default function TutorPostClass() {
               <div className="lgc-occ__profile-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                   <span style={{ fontSize: 13, color: 'var(--muted, #64748b)', display: 'block' }}>Gia sư phụ trách</span>
-                  <strong data-testid="offering-ekyc-name" style={{ fontSize: 15 }}>
-                    {legalTutorFullName}
-                  </strong>
-                  <span style={{ fontSize: 13.5, color: 'var(--muted, #64748b)', marginLeft: 8 }}>
-                    · {tutorOccupationDisplay} — {tutorWorkplaceDisplay}
-                  </span>
+                  {tutorProfileLoadError ? (
+                    <p role="status">
+                      Không tải được hồ sơ gia sư.
+                      {tutorProfileLoadError.requestId && <> Mã yêu cầu: {tutorProfileLoadError.requestId}.</>}
+                      {' '}<button type="button" className="lgc-btn lgc-btn--secondary" onClick={refresh} disabled={loading}>Thử lại</button>
+                    </p>
+                  ) : apiMode && loading && !tutorProfileRaw ? <p role="status">Đang tải hồ sơ gia sư…</p> : <>
+                    <strong data-testid="offering-ekyc-name" style={{ fontSize: 15 }}>
+                      {legalTutorFullName || 'Chưa có tên đã xác minh'}
+                    </strong>
+                    <span style={{ fontSize: 13.5, color: 'var(--muted, #64748b)', marginLeft: 8 }}>
+                      · {occupationDetails.join(' — ') || 'Chưa khai báo nghề nghiệp và đơn vị'}
+                    </span>
+                  </>}
                 </div>
                 <Link to="/tutor/profile" className="lgc-btn lgc-btn--secondary">
                   Cập nhật hồ sơ
