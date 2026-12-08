@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T04:35:34.482Z",
-  "baseHeadSha": "d6a40d647221d95328734244e85094b819a7e43f",
+  "lockedAt": "2026-12-08T04:46:53.660Z",
+  "baseHeadSha": "7280cc58511da098228cf1ea96cfcb26d85a50a7",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -49,6 +49,7 @@
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
     "apps/web/tests/v4/s2-find.api.test.js": "f492c86f80760e05fa8b0163981cccfa1dd61a7dac698774b1e395bd9d833448",
+    "apps/web/tests/v4/s2-learner-profile.live.test.mjs": "94db7b328565b1caff6232d780be0b0425f6df9420d3cd7f180f4783762f02b2",
     "apps/web/tests/v4/s2-live/marketplace-fixture.mjs": "117ac8c4ad3d9418e772301e9a411cfbbc65dafdee491908f1469c9418416dd4",
     "apps/web/tests/v4/s2-live/playwright.config.mjs": "0441c395c5eed7f6bd1f61a71cc0e2f06152a2acb06058d218861b3ac70bc209",
     "apps/web/tests/v4/s2-offer.live.test.mjs": "a020166f5401d86b7cce5e53cd5ccbe1d923b3539b4fdf5f5039c7d0c837c738",

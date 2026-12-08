@@ -1,0 +1,39 @@
+(node:2328) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-086 and T-API-143 return the signed-in account and keep profile data scoped (34729.0959ms)
+✔ T-API-158 checks write scope and an exact address update through the desktop form (1636.6755ms)
+✖ TF-LEARNER-02 rejects an unresolved address, keeps the input in the form and preserves the stored address (945.3845ms)
+✔ T-API-086-WEB-LIVE reports a 500 without substituting a local profile (1643.8095ms)
+✔ T-API-143-WEB-LIVE reports a 500 without substituting a local profile (1645.9095ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45831.8383
+
+✖ failing tests:
+
+test at tests\v4\s2-learner-profile.live.test.mjs:151:1
+✖ TF-LEARNER-02 rejects an unresolved address, keeps the input in the form and preserves the stored address (945.3845ms)
+  Error: expect(received).toEqual(expected) // deep equality
+
+  - Expected  - 3
+  + Received  + 3
+
+    Object {
+  -   "code": "LEARNER_ADDRESS_UNRESOLVED",
+  -   "geocodingStatus": undefined,
+  -   "status": 400,
+  +   "code": undefined,
+  +   "geocodingStatus": "unresolved",
+  +   "status": 200,
+    }
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toEqual (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-learner-profile.live.test.mjs:162:6) {
+    matcherResult: { actual: { status: 200, code: undefined, geocodingStatus: 'unresolved' }, expected: { status: 400, code: 'LEARNER_ADDRESS_UNRESOLVED', geocodingStatus: undefined }, message: 'expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 3\n\n  Object {\n-   "code": "LEARNER_ADDRESS_UNRESOLVED",\n-   "geocodingStatus": undefined,\n-   "status": 400,\n+   "code": undefined,\n+   "geocodingStatus": "unresolved",\n+   "status": 200,\n  }', name: 'toEqual', pass: false }
+  }
