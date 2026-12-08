@@ -1,0 +1,27 @@
+(node:5332) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-284-AUTH-CSRF T-API-284-DTO-400 T-API-284-SCOPE-OWN requires a current authorized public Offering (21233.2198ms)
+✔ T-API-284-MUTATION T-API-284-RACE-STATE leaves one report per actor and removes the hidden revision from discovery (294.0291ms)
+✖ T-API-284-WEB-SYNC reports exactly the revision displayed, recovers after a source error and reacts to hiding (31169.6587ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56150.0514
+
+✖ failing tests:
+
+test at tests\v4\s2-offering-report.draft.mjs:149:1
+✖ T-API-284-WEB-SYNC reports exactly the revision displayed, recovers after a source error and reacts to hiding (31169.6587ms)
+  locator.click: Timeout 30000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Báo cáo lớp gia sư', exact: true })[22m
+
+      at openReport (D:\TutuorNearMe\apps\web\tests\v4\s2-offering-report.draft.mjs:161:100)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-offering-report.draft.mjs:167:9) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByRole('button', { name: 'Báo cáo lớp gia sư', exact: true })" ]
+  }
