@@ -10,7 +10,9 @@ import {
 } from 'react-router-dom';
 
 import useDemoDomain from '../domain/DemoDomainContext.jsx';
+import LearnerStudyAddress from './LearnerStudyAddress.jsx';
 import { classOperation } from './learnerClassForm.js';
+import { formatName } from '../../api/learner.js';
 import { isApiMode } from '../../api/mode.js';
 import { weeklySlotLabel } from '../scheduling/weeklySchedule.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
@@ -262,6 +264,7 @@ export default function TutorRequestForm({
           Gửi yêu cầu học
         </h2>
 
+        {isApiMode() && <p><strong>{tutor.selectedOffering.title}</strong></p>}
         <p>
           {isApiMode()
             ? 'Gửi yêu cầu chưa trừ tiền. Sau khi gửi, xác nhận giữ toàn bộ học phí trong chi tiết yêu cầu để gia sư có thể nhận.'
@@ -313,6 +316,7 @@ export default function TutorRequestForm({
           invalid={showError('formats')}
           onRemove={(key) => onToggle('formats', key)}
         />
+        {isApiMode() && selection.formats[0] === formatName('in_person') && <LearnerStudyAddress />}
       </div>
 
       <div className="profile-request__sticky-action">

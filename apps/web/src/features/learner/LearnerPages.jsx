@@ -57,11 +57,14 @@ export function NewRequest() {
 
   if (!offeringId) return <Navigate replace to="/learner/search" />;
 
-  const demoOfferings = !isApiMode()
-    ? (tutorOfferings.length ? tutorOfferings : canonicalTutorOfferings).filter(
-        (item) => item.published !== false && (item.moderationStatus || 'approved') === 'approved',
-      )
-    : [];
+  const detailLocation = tutorId => `/tutors/${encodeURIComponent(tutorId)}?${params.toString()}#profile-request`;
+  if (isApiMode()) {
+    return <Navigate replace to={requestedTutorId ? detailLocation(requestedTutorId) : '/learner/search'} />;
+  }
+
+  const demoOfferings = (tutorOfferings.length ? tutorOfferings : canonicalTutorOfferings).filter(
+    (item) => item.published !== false && (item.moderationStatus || 'approved') === 'approved',
+  );
 
   const tutorHasOffering = (tutorItem, targetOfferingId) => {
     const tid = tutorItem.tutorId || tutorItem.id;
@@ -89,7 +92,7 @@ export function NewRequest() {
   }
 
   if (!resolvedTutorId) return <Navigate replace to="/learner/search" />;
-  return <Navigate replace to={`/tutors/${encodeURIComponent(resolvedTutorId)}?${params.toString()}#profile-request`} />;
+  return <Navigate replace to={detailLocation(resolvedTutorId)} />;
 }
 
 export function MyRequests() {

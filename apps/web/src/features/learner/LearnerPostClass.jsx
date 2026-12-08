@@ -29,6 +29,7 @@ import {
 import { COMPLIANCE_BLOCK_MESSAGES } from '../../data/legalPolicyDocuments.js';
 import TNMIcon from '../../design-system/TNMIcon.jsx';
 import LearnerHeader from './LearnerHeader.jsx';
+import LearnerStudyAddress from './LearnerStudyAddress.jsx';
 import { PublicFooter } from '../public/PublicChrome.jsx';
 import Button from '../../components/Button.jsx';
 import useDialogFocus from '../../hooks/useDialogFocus.js';
@@ -633,6 +634,7 @@ export default function LearnerPostClass() {
                   );
                 })}
               </div>
+              {isApiMode() && format === 'offline' && <LearnerStudyAddress />}
             </section>
 
             {/* 3. Đặt lịch học */}

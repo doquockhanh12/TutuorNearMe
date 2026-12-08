@@ -42,6 +42,9 @@ async function commonData(user, { path, search, queries }) {
 export function LiveDomainProvider({ children }) {
   const { user, error: authError } = useDemoAuth();
   const location = useLocation(), route = location.pathname + location.search;
+  const scope = JSON.stringify([user?.id, user?.context, route]);
+  const activeScope = useRef(scope);
+  activeScope.current = scope;
   // /login is public and renders no domain data. Keep it mounted through the
   // confirmed-login transition; every protected destination still waits below.
   const isLogin = Boolean(useMatch('/login'));
@@ -57,7 +60,7 @@ export function LiveDomainProvider({ children }) {
   const queries = useRef({}), refreshRef = useRef(null), activeChat = useRef(null), chatOpen = useRef(false), chatVersion = useRef(0);
   stateRef.current = state;
   const refresh = useCallback(async (options = {}) => {
-    if (!user || onboarding) return;
+    if (!user || onboarding || scope !== activeScope.current) return;
     const revision = ++version.current; setLoading(true);
     try {
       const plan = { path: location.pathname, search: location.search, queries: queries.current, ...options };
@@ -69,7 +72,7 @@ export function LiveDomainProvider({ children }) {
       const current = pending.current;
       let data, common;
       try { [data, common] = await current.promise; } finally { if (pending.current === current) pending.current = null; }
-      if (revision !== version.current) return;
+      if (revision !== version.current || scope !== activeScope.current) return;
       const next = { ...(stateRef.current.loadedRoute === route ? stateRef.current : empty()), ...data, ...common,
         listMeta: { ...data.listMeta, ...common.listMeta }, listQueries: queries.current,
         users: [user], loadedFor: user.id, loadedRoute: route, loading: false };
@@ -77,7 +80,7 @@ export function LiveDomainProvider({ children }) {
       return { ok: !data.loadErrors?.length };
     } catch (failure) { if (revision === version.current) setError(`${failure.status || ''} ${failure.message}`); return { ok: false, error: failure.message }; }
     finally { if (revision === version.current) setLoading(false); }
-  }, [user?.id, user?.context, route, onboarding]);
+  }, [user?.id, user?.context, route, onboarding, scope]);
   refreshRef.current = refresh;
   useEffect(() => { version.current++; queries.current = {}; chatOpen.current = false; activeChat.current = null; chatVersion.current++; pending.current = null; setState(empty()); stateRef.current = empty(); }, [user?.id, user?.context]);
   useEffect(() => { queries.current = {}; chatOpen.current = false; activeChat.current = null; }, [location.pathname]);
