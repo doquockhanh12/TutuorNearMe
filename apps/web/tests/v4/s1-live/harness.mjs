@@ -52,7 +52,12 @@ function proxy(req, res, upstream, path) {
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
-export async function startLiveBackend(startProfile, binaryPath, providerFixture, identityFixture, { controlScheduling = false } = {}) {
+export async function startLiveBackend(startProfile, binaryPath, providerFixture, identityFixture, {
+  controlScheduling = false, storageFixtureOrigin,
+} = {}) {
+  if (storageFixtureOrigin && storageFixtureOrigin !== 'https://tnm-s2-storage-fixture.supabase.co') {
+    throw new Error('Only the intercepted S2 Storage fixture can replace the loopback origin');
+  }
   assert.ok(fs.existsSync(join(web, 'index.html')), 'Build the Website in API mode before running the live spec');
   const scratchRoot = join(root, 'tmp', 's1-live-backend');
   fs.mkdirSync(scratchRoot, { recursive: true });
@@ -118,7 +123,7 @@ export async function startLiveBackend(startProfile, binaryPath, providerFixture
     const cookieParser = require('cookie-parser');
     const helmet = require('helmet');
     const config = new ConfigService({ NODE_ENV: 'development', DATABASE_URL: profile.runtimeDatabaseUrl,
-      SUPABASE_URL: authGatewayOrigin, SUPABASE_PUBLISHABLE_KEY: profile.publishableKey,
+      SUPABASE_URL: storageFixtureOrigin || authGatewayOrigin, SUPABASE_PUBLISHABLE_KEY: profile.publishableKey,
       SUPABASE_SERVICE_ROLE_KEY: profile.serviceRoleKey,
       FRONTEND_URL: origin, APP_ORIGIN: origin, CSRF_HMAC_KEY: randomBytes(32).toString('base64url'),
       AUTH_SESSION_REGISTRY_MODE: 'enforced', AUTH_SESSION_ADMISSION_READY: 'true',
