@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Plus, ShieldCheck } from 'lucide-r
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
 import RequestFunding from '../wallet/RequestFunding.jsx';
+import RequestLoadFeedback from '../domain/RequestLoadFeedback.jsx';
 import {
   requestLabel,
   requestTone,
@@ -104,7 +105,7 @@ export function RequestDetail() {
   const { id } = useParams();
   const { user } = useDemoAuth();
   const [requests, setRequests] = useLearnerRequests();
-  const { cancelRequest, lessons = [], classPosts = [], tutorOfferings = [] } = useDemoDomain();
+  const { cancelRequest, lessons = [], classPosts = [], tutorOfferings = [], requestLoadError, loading, refresh } = useDemoDomain();
 
   const request = requests.find((item) => item.id === id);
   const tutor = publicTutors.find((t) => t.id === request?.tutorId || t.tutorId === request?.tutorId);
@@ -112,6 +113,13 @@ export function RequestDetail() {
   const [review, setReview] = useState('');
   const [actionError, setActionError] = useState('');
 
+  if (isApiMode() && (loading && !request || (requestLoadError && requestLoadError.status !== 404))) {
+    return (
+      <LearnerShell title="Chi tiết yêu cầu">
+        <RequestLoadFeedback loading={loading} error={requestLoadError} retry={refresh} />
+      </LearnerShell>
+    );
+  }
   if (!request) {
     return (
       <LearnerShell
@@ -378,9 +386,11 @@ export function RequestDetail() {
             <p>
               {request.status === 'pending'
                 ? isApiMode()
-                  ? request.funding?.fundingStatus === 'unfunded'
-                    ? 'Xác nhận giữ học phí để gia sư có thể nhận yêu cầu.'
-                    : 'Yêu cầu đang chờ gia sư phản hồi.'
+                  ? request.funding?.consentStatus === 'awaiting_tutor'
+                    ? 'Yêu cầu đang chờ gia sư phản hồi.'
+                    : request.funding?.fundingStatus === 'unfunded'
+                      ? 'Gia sư đã chấp thuận. Bạn có thể giữ học phí để hệ thống xếp lịch.'
+                      : 'Hệ thống đang xử lý lịch học.'
                   : 'Yêu cầu đang chờ gia sư phản hồi.'
                 : request.status === 'accepted' && !request.completed
                   ? 'Lịch học đã được xác nhận. Bạn có thể xem chi tiết buổi học trong lớp học hoặc thời khóa biểu.'

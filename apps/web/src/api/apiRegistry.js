@@ -55,7 +55,7 @@ export const API_REGISTRY = [
   { feature: 'Danh sách yêu cầu học', endpoint: '/api/requests', method: 'GET', status: 'LIVE_API', screen: '/requests, /tutor/requests', notes: 'Lọc theo trạng thái và tiến độ hoàn tất.' },
   { feature: 'Tạo yêu cầu học trực tiếp', endpoint: '/api/requests', method: 'POST', status: 'LIVE_API', screen: '/tutors/:id', notes: 'Chọn lịch từ Offering của gia sư.' },
   { feature: 'Giữ học phí cho yêu cầu học', endpoint: '/api/requests/{requestId}/fund', method: 'POST', status: 'LIVE_API', screen: '/requests/:id', notes: 'Pre-match tuition reservation từ số dư khả dụng.' },
-  { feature: 'Chấp nhận yêu cầu học', endpoint: '/api/requests/{requestId}/accept', method: 'POST', status: 'LIVE_API', screen: '/tutor/requests/:id', notes: 'Yêu cầu operationId UUID v4 và xếp lịch micro-batch.' },
+  { feature: 'Chấp thuận điều kiện yêu cầu học', endpoint: '/api/requests/{requestId}/accept', method: 'POST', status: 'LIVE_API', screen: '/tutor/requests/:id', notes: 'Ghi nhận chấp thuận của gia sư và trả hạn giữ học phí.' },
   { feature: 'Từ chối yêu cầu học', endpoint: '/api/requests/{requestId}/reject', method: 'POST', status: 'LIVE_API', screen: '/tutor/requests/:id', notes: 'Gia sư từ chối yêu cầu học.' },
   { feature: 'Hủy yêu cầu học', endpoint: '/api/requests/{requestId}/cancel', method: 'POST', status: 'LIVE_API', screen: '/requests/:id', notes: 'Learner hủy yêu cầu direct đang chờ.' },
   { feature: 'Trạng thái xếp lịch micro-batch', endpoint: '/api/requests/{requestId}/scheduling', method: 'GET', status: 'LIVE_API', screen: '/requests/:id, /learner/my-classes', notes: 'Kiểm tra kết quả batch xếp lịch và kiểm tra trùng.' },

@@ -1,4 +1,5 @@
 import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
+import RequestLoadFeedback from '../domain/RequestLoadFeedback.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -80,10 +81,14 @@ export default function LearnerMyClasses() {
     selectProposal,
     rejectProposal,
     setListQuery,
+    requestLoadError,
+    loading,
+    refresh,
   } = useDemoDomain();
   const [learnerRequests] = useLearnerRequests();
   const location = useLocation();
   const isRequestsRoute = location.pathname === '/requests';
+  const showRequestFeedback = isRequestsRoute && isApiMode() && (loading || requestLoadError);
 
   const [activeTab, setActiveTab] = useState('all');
   const [query, setQuery] = useState('');
@@ -447,7 +452,8 @@ export default function LearnerMyClasses() {
               </label>
             </div>
 
-            {!visible.length && (
+            {showRequestFeedback && <RequestLoadFeedback loading={loading} error={requestLoadError} retry={refresh} />}
+            {!showRequestFeedback && !visible.length && (
               <section className="learner-class-panel learner-class-empty">
                 <TNMIcon name="empty_classes" size={96} animated className="learner-empty-illustration" />
                 <h2>{query ? 'Không có lớp hoặc yêu cầu phù hợp' : 'Chưa có lớp hoặc yêu cầu trong nhóm này'}</h2>

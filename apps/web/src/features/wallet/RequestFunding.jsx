@@ -20,7 +20,9 @@ export default function RequestFunding({ request }) {
   const [error, setError] = useState('');
   const inFlight = useRef(false);
   const funding = request.funding;
-  const canFund = request.sourceType === 'direct' && request.status === 'pending' && funding?.fundingStatus === 'unfunded';
+  const pendingDirect = request.sourceType === 'direct' && request.status === 'pending';
+  const awaitingTutor = pendingDirect && funding?.consentStatus === 'awaiting_tutor';
+  const canFund = pendingDirect && funding?.consentStatus === 'approved' && funding.fundingStatus === 'unfunded';
 
   const confirm = async () => {
     if (!consent || !canFund || inFlight.current) return;
@@ -69,17 +71,19 @@ export default function RequestFunding({ request }) {
         </p>
       )}
 
-      {funding?.expiresAt && (
+      {awaitingTutor && <p>Đang chờ gia sư chấp thuận điều kiện. Bạn có thể giữ học phí sau khi gia sư đồng ý.</p>}
+
+      {funding?.fundingDeadline && (
         <p style={{ margin: '4px 0 12px', fontSize: '0.85rem', color: 'var(--text-muted, #5e6d8a)', display: 'flex', alignItems: 'center', gap: '5px' }}>
           <Clock size={13} aria-hidden="true" />
-          Hạn xác nhận: {new Date(funding.expiresAt).toLocaleString('vi-VN')}
+          Hạn giữ học phí: {new Date(funding.fundingDeadline).toLocaleString('vi-VN')}
         </p>
       )}
 
       {canFund && (
         <div style={{ padding: '14px', borderRadius: '14px', background: 'var(--surface-warm, #fff9f5)', border: '1px solid var(--coral-200, #fed7d7)', marginTop: '12px' }}>
           <p style={{ margin: '0 0 10px', fontSize: '0.875rem', color: 'var(--text-secondary, #4b5874)', lineHeight: 1.5 }}>
-            Gửi yêu cầu chưa trừ tiền. Xác nhận sẽ giữ toàn bộ học phí từ số dư khả dụng để gia sư có thể nhận yêu cầu.
+            Gia sư đã chấp thuận điều kiện. Hệ thống sẽ xếp lịch sau khi bạn xác nhận giữ học phí.
           </p>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary, #18213b)', marginBottom: '12px', cursor: 'pointer' }}>
             <input

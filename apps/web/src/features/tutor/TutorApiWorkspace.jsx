@@ -2,6 +2,7 @@ import { apiClient } from '../../api/client.js';
 import { tutorPages, calendarSlot, offeringView, retryOperation } from '../../api/tutor.js';
 import { currentWeek, financeView } from '../../api/page.js';
 import { hasRequestFunding } from '../../api/payments.js';
+import { acceptTutorRequest } from '../../api/requests.js';
 import { catalogSearchIntent } from '../../api/search-query.js';
 
 const feeNumber = value => {
@@ -16,6 +17,7 @@ export async function loadTutorDomain(user, options = {}) {
   const timeline = path === '/tutor/timetable', classes = path.startsWith('/tutor/classes');
   const classTab = queries.view?.tab || 'all';
   const marketplace = path === '/tutor/find-students';
+  const requestWorkspace = path === '/tutor/requests' || path.startsWith('/tutor/requests/');
   const postClass = path === '/tutor/post-class';
   const applicationTab = marketplace && new URLSearchParams(options.search).get('tab') === 'applications';
   const classSearch = queries.classes ?? catalogSearchIntent(options.search);
@@ -73,6 +75,7 @@ export async function loadTutorDomain(user, options = {}) {
     status: row.status === 'submitted' ? 'pending' : row.status }));
   const meta = { requests: requestResult.meta, lessons: lessonResult.meta, classes: classResult.meta, applications: applicationResult.meta };
   return { tutorId, skillLevels: skillLevelsResult.ok ? skillLevelsResult.data : [], tutorProfileRaw: profile, subjects, educationLevels, classPosts, proposals, requests, lessons, listMeta: meta, incomeSummary: lessonResult.summary,
+    requestLoadError: requestResult.ok ? null : { status: requestResult.status, requestId: requestResult.requestId },
     classListError: classResult.ok ? null : { message: classResult.error, requestId: classResult.requestId },
     applicationListError: applicationResult.ok ? null : { message: applicationResult.error, requestId: applicationResult.requestId },
     tutorOfferings: (offeringsResult.ok ? offeringsResult.data : []).map(offeringView),
@@ -85,7 +88,8 @@ export async function loadTutorDomain(user, options = {}) {
       moderationStatus: profile.moderation_status, identityVerificationStatus: (user.identityStatus || user.kycStatus || user.identityVerificationStatus), verified: (user.identityStatus || user.kycStatus || user.identityVerificationStatus) === 'verified',
       formats: profile.tutor_formats.map(item => formatLabel(item.format)), availability: [], sessionMinutes: profile.session_minutes }] : [],
     settings: profile ? { [tutorId]: { sessionMinutes: profile.session_minutes } } : {},
-    loadErrors: results.filter(result => result !== classResult && result !== applicationResult && !result.ok).map(result => ({ status: result.status, error: result.error })) };
+    loadErrors: results.filter(result => result !== classResult && result !== applicationResult &&
+      (!requestWorkspace || result !== requestResult) && !result.ok).map(result => ({ status: result.status, error: result.error })) };
 }
 
 export function createTutorActions({ user, refresh, getState }) {
@@ -97,42 +101,11 @@ export function createTutorActions({ user, refresh, getState }) {
   };
   return {
     changeAvailabilityWindow: (from, to) => refresh({ availabilityWindow: { from, to } }),
-    consentRequest: async id => {
-      const result = await operation('consent-request', { id }, operationId =>
-        apiClient(`/api/requests/${encodeURIComponent(id)}/consent`, { method: 'POST', body: { operationId } })
-      );
-      if (result.ok) {
-        await refresh({ availabilityWindow: getState().availabilityMeta });
-        const fundingStatus = result.data?.fundingStatus || result.data?.funding?.fundingStatus;
-        return {
-          ok: true,
-          status: result.data?.status || 'awaiting_funding',
-          fundingStatus,
-          pendingFunding: !['reserved', 'bound'].includes(fundingStatus),
-          data: result.data,
-          message:
-            result.data?.message ||
-            'Đã ghi nhận chấp thuận điều kiện; trạng thái tiếp theo tuân theo kết quả từ máy chủ.',
-        };
-      }
-      const code = result.code || '';
-      if (
-        result.status === 409 &&
-        (code === 'PRE_MATCH_FUNDING_REQUIRED' || String(result.error || '').includes('PRE_MATCH_FUNDING_REQUIRED'))
-      ) {
-        return {
-          ok: false,
-          awaitingFunding: true,
-          code: 'PRE_MATCH_FUNDING_REQUIRED',
-          error: 'Học viên chưa hoàn tất giữ học phí. Hệ thống chỉ chốt lịch sau khi học viên giữ học phí.',
-        };
-      }
-      return {
-        ok: false,
-        status: result.status,
-        error: 'Chưa thể ghi nhận chấp thuận điều kiện từ máy chủ. Yêu cầu vẫn giữ nguyên trạng thái hiện tại.',
-      };
-    },
+    consentRequest: id => operation('consent-request', { id }, async operationId => {
+      const result = await acceptTutorRequest(id, operationId);
+      if (result.ok) await refresh();
+      return result;
+    }),
     decide: async (id, status) => {
       const request = getState().requests.find(item => item.id === id);
       if (status === 'accepted' && !hasRequestFunding(request)) return 'Người học chưa giữ đủ học phí cho toàn bộ yêu cầu. Chưa thể nhận yêu cầu.';

@@ -267,7 +267,7 @@ export default function TutorRequestForm({
         {isApiMode() && <p><strong>{tutor.selectedOffering.title}</strong></p>}
         <p>
           {isApiMode()
-            ? 'Gửi yêu cầu chưa trừ tiền. Sau khi gửi, xác nhận giữ toàn bộ học phí trong chi tiết yêu cầu để gia sư có thể nhận.'
+            ? 'Gửi yêu cầu chưa trừ tiền. Bạn có thể giữ học phí trong chi tiết yêu cầu sau khi gia sư chấp thuận.'
             : 'Môn học, lịch và hình thức bạn chọn tự cập nhật ở đây.'}
         </p>
 

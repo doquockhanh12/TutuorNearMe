@@ -116,8 +116,16 @@ export async function loadLearnerDomain(user, { path = '/learner/dashboard', sea
     state.classPosts = [mapClass(row, user)];
     if (row.request_id) { state.requests = [mapRequest(await learnerRead(`/requests/${row.request_id}`))]; await list('lessons', '/lessons', mapLesson, { requestId: row.request_id }); }
   }
-  if (path === '/requests') await list('requests', '/requests', mapRequest);
-  else if (/^\/requests\/(?!new$)/.test(path)) state.requests = [mapRequest(await learnerRead(path))];
+  if (path === '/requests' || /^\/requests\/(?!new$)/.test(path)) {
+    const isList = path === '/requests';
+    const result = isList ? await apiPage('/api/requests', queries.requests)
+      : await apiClient(`/api/requests/${encodeURIComponent(path.split('/').at(-1))}`);
+    state.requestLoadError = result.ok ? null : { status: result.status, requestId: result.requestId };
+    if (result.ok) {
+      state.requests = (isList ? result.data : [result.data]).map(mapRequest);
+      if (isList) state.listMeta.requests = result.meta;
+    }
+  }
   if (path === '/learner/schedule') await list('lessons', '/lessons', mapLesson, currentWeek());
   if (state.listMeta.classPosts) state.listMeta.classes = state.listMeta.classPosts;
   return state;

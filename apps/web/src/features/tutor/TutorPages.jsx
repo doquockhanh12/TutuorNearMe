@@ -1,4 +1,5 @@
 import SchedulingStatus from '../scheduling/SchedulingStatus.jsx';
+import RequestLoadFeedback from '../domain/RequestLoadFeedback.jsx';
 import { schedulingPending } from '../scheduling/schedulingStatus.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -1392,7 +1393,8 @@ export function TutorProfile() {
 export function TutorRequests() {
   const [status, setStatus] = useState('all');
   const [query, setQuery] = useState('');
-  const { requests, lessons = [], setListQuery } = useTutorWorkspace();
+  const { requests, lessons = [], setListQuery, loading, requestLoadError, refresh } = useTutorWorkspace();
+  const showRequestFeedback = isApiMode() && (loading || requestLoadError);
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const evaluation = useTutorEvaluationSummary(isApiMode(), lessons);
   const restricted = evaluation?.newClassAllowed === false;
@@ -1487,6 +1489,7 @@ export function TutorRequests() {
         </ScrollReveal>
 
         {/* Requests List */}
+        {showRequestFeedback && <RequestLoadFeedback loading={loading} error={requestLoadError} retry={refresh} />}
         <StaggerGroup style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {filtered.map((item) => (
             <StaggerItem key={item.id}>
@@ -1536,7 +1539,7 @@ export function TutorRequests() {
             </StaggerItem>
           ))}
 
-          {!filtered.length && (
+          {!showRequestFeedback && !filtered.length && (
             <div className="tutor-stitch-card" style={{ textAlign: 'center', padding: '3rem 1.5rem', color: 'var(--outline)' }}>
               <TNMIcon name="review_request" size={68} animated motion="float" />
               <p style={{ margin: '0.75rem 0 0', fontSize: '0.95rem', color: 'var(--on-surface-variant)' }}>Không có yêu cầu học nào khớp với bộ lọc.</p>
@@ -1551,12 +1554,11 @@ export function TutorRequests() {
 
 export function TutorRequestDetail() {
   const { id } = useParams();
-  const { requests, lessons = [], decide, consentRequest } = useTutorWorkspace();
+  const { requests, lessons = [], decide, consentRequest, loading, requestLoadError, refresh } = useTutorWorkspace();
+  const apiMode = isApiMode();
   const [error, setError] = useState('');
   const [scheduling, setScheduling] = useState(null);
   const [consentedLocal, setConsentedLocal] = useState(false);
-  const [consentNotice, setConsentNotice] = useState('');
-  const [awaitingFundingNotice, setAwaitingFundingNotice] = useState('');
   const [consentBusy, setConsentBusy] = useState(false);
   const [restrictedFromAction, setRestrictedFromAction] = useState(false);
   const evaluation = useTutorEvaluationSummary(isApiMode(), lessons);
@@ -1566,13 +1568,18 @@ export function TutorRequestDetail() {
     setError('');
     setScheduling(null);
     setConsentedLocal(false);
-    setConsentNotice('');
-    setAwaitingFundingNotice('');
     setConsentBusy(false);
   }, [id]);
 
   const request = requests.find((item) => item.id === id);
 
+  if (apiMode && (loading && !request || (requestLoadError && requestLoadError.status !== 404))) {
+    return (
+      <TutorShell title="Chi tiết yêu cầu">
+        <RequestLoadFeedback loading={loading} error={requestLoadError} retry={refresh} />
+      </TutorShell>
+    );
+  }
   if (!request) {
     return (
       <TutorShell
@@ -1587,10 +1594,9 @@ export function TutorRequestDetail() {
   }
 
   const displayGoal = (request.note || request.notes || request.goal || '').trim();
-  const apiMode = isApiMode();
   const isFunded = ['reserved', 'bound'].includes(request.funding?.fundingStatus);
   const isConditionallyConsented =
-    consentedLocal || Boolean(request.tutorConsented || request.tutorConsentedAt || request.consentStatus === 'consented');
+    consentedLocal || request.funding?.consentStatus === 'approved';
   const isServerBound =
     Boolean(scheduling) &&
     !schedulingPending(scheduling) &&
@@ -1774,7 +1780,7 @@ export function TutorRequestDetail() {
                 </p>
               )}
               <p style={{ fontSize: '0.85rem', color: 'var(--on-surface-variant)', lineHeight: 1.5, margin: '0 0 1rem' }}>
-                {apiMode ? 'Chấp nhận sẽ đồng bộ lịch học khóa 4 tuần lên backend và tự động đóng khi học đủ số buổi; không tự tạo phần dư.' : 'Nhận yêu cầu sẽ đồng bộ các buổi dạy khóa 4 tuần vào thời khóa biểu trên thiết bị.'} Học phí cố định và lịch học gắn trực tiếp theo lớp.
+                {apiMode ? 'Hệ thống sẽ xếp lịch khóa 4 tuần sau khi học viên giữ học phí.' : 'Nhận yêu cầu sẽ đồng bộ các buổi dạy khóa 4 tuần vào thời khóa biểu trên thiết bị.'} Học phí cố định và lịch học gắn trực tiếp theo lớp.
               </p>
 
               {scheduling?.batchId && <SchedulingStatus key={scheduling.batchId} receipt={scheduling} />}
@@ -1786,16 +1792,6 @@ export function TutorRequestDetail() {
               {scheduling && !scheduling.batchId && scheduling.status === 'awaiting_schedule' && (
                 <p role="status" style={{ fontSize: '0.85rem', color: 'var(--tertiary)', fontWeight: 600, marginBottom: '0.75rem' }}>
                   Đã ghi nhận nhận yêu cầu; đang chờ học viên và hệ thống hoàn tất chốt lịch.
-                </p>
-              )}
-              {apiMode && !isFunded && awaitingFundingNotice && (
-                <p role="status" style={{ fontSize: '0.85rem', color: 'var(--warning, #b45309)', fontWeight: 600, marginBottom: '0.75rem' }}>
-                  {awaitingFundingNotice}
-                </p>
-              )}
-              {apiMode && !isFunded && !awaitingFundingNotice && (consentNotice || isConditionallyConsented) && (
-                <p role="status" style={{ fontSize: '0.85rem', color: 'var(--tertiary)', fontWeight: 600, marginBottom: '0.75rem' }}>
-                  {consentNotice || 'Đã ghi nhận chấp thuận điều kiện từ máy chủ; đang chờ học viên giữ học phí để chốt lịch.'}
                 </p>
               )}
               {newClassRestricted && (
@@ -1817,15 +1813,7 @@ export function TutorRequestDetail() {
               {request.status === 'pending' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   {apiMode && !isFunded ? (
-                    awaitingFundingNotice ? (
-                      <div
-                        className="tutor-stitch-badge tutor-stitch-badge--warning"
-                        role="status"
-                        style={{ width: '100%', justifyContent: 'center', padding: '0.55rem 0.75rem', textAlign: 'center' }}
-                      >
-                        Chờ học viên hoàn tất giữ học phí — chưa thể chốt lịch
-                      </div>
-                    ) : isConditionallyConsented ? (
+                    isConditionallyConsented ? (
                       <div
                         className="tutor-stitch-badge tutor-stitch-badge--info"
                         role="status"
@@ -1846,32 +1834,23 @@ export function TutorRequestDetail() {
                           setConsentBusy(false);
                           if (res?.ok) {
                             setError('');
-                            setAwaitingFundingNotice('');
                             setConsentedLocal(true);
-                            setConsentNotice(
-                              res.message ||
-                                'Đã ghi nhận chấp thuận điều kiện; trạng thái tiếp theo tuân theo kết quả từ máy chủ.',
-                            );
                             return;
                           }
                           setConsentedLocal(false);
-                          setConsentNotice('');
-                          if (res?.awaitingFunding) {
-                            setError('');
-                            setAwaitingFundingNotice('Chờ học viên hoàn tất giữ học phí — chưa thể chốt lịch');
-                            return;
-                          }
-                          setAwaitingFundingNotice('');
-                          if (isTutorRestrictionError(res?.error)) setRestrictedFromAction(true);
-                          setError(
-                            tutorRestrictionMessage(res?.error) ||
-                              'Chưa thể ghi nhận chấp thuận điều kiện từ máy chủ. Yêu cầu vẫn giữ nguyên trạng thái hiện tại.',
-                          );
+                          const restricted = isTutorRestrictionError(res);
+                          if (restricted) setRestrictedFromAction(true);
+                          const message = restricted ? 'Tài khoản đang bị hạn chế nhận lớp mới.'
+                            : res?.status === 409 ? 'Yêu cầu đã thay đổi hoặc đã hết hạn chấp thuận.'
+                            : 'Chưa thể ghi nhận chấp thuận điều kiện. Vui lòng thử lại.';
+                          setError(res?.requestId ? message + ' Mã yêu cầu: ' + res.requestId : message);
                         }}
                       >
                         {consentBusy ? 'Đang gửi…' : 'Chấp thuận điều kiện'}
                       </button>
                     )
+                  ) : apiMode ? (
+                    <p role="status">Học viên đã giữ học phí. Hệ thống đang xếp lịch.</p>
                   ) : isServerBound ? (
                     <div
                       className="tutor-stitch-badge tutor-stitch-badge--success flow-success"
