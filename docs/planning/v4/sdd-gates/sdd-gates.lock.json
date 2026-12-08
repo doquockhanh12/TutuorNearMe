@@ -1,7 +1,7 @@
 {
   "version": "SDD-LOCK-V2",
-  "lockedAt": "2026-12-08T00:51:49.636Z",
-  "baseHeadSha": "e584c2e86719366866027d066242d4d004bba4bb",
+  "lockedAt": "2026-12-08T00:56:07.802Z",
+  "baseHeadSha": "9a27a432fbc1ff21943339736fe59e824b044421",
   "approvedScopes": [
     "docs/planning/v4/sdd-gates/*.{test,spec}.{mjs,js}",
     "apps/api/test/v4/*.{spec,test}.ts",
@@ -40,7 +40,7 @@
     "apps/web/tests/v4/s1-session.api.test.js": "d86fc834bf589cba2be0d391f3e3c02c3b99b4857ed3ae98d7cf1a6477fc8068",
     "apps/web/tests/v4/s1-signup.api.test.js": "7ef802b653d4899c1c63a9669f9d39a4284ea3f0df87aa26b9ecfaabcb5603ea",
     "apps/web/tests/v4/s1-view-model.test.js": "a044598e1d97b138a8d15d69e03c082ccfa470d6ff19afa9ce7b571d80e792be",
-    "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "8e0fa263ecce0435445c629349f83d40e04132c4a650458f5475241127b73ec1",
+    "docs/planning/v4/sdd-gates/s0-baseline-trace.test.mjs": "cd737269240fbdf9d03d3479874c4fd4944f699d90646512bd1ca5eac862a8b1",
     "docs/planning/v4/sdd-gates/s0-contract-gate.test.mjs": "dc2e9865c30535742614cb6130cf672e5aed9e066b958a5367b6178656ab12ce",
     "docs/planning/v4/sdd-gates/s0-readiness-proxy.test.mjs": "edee564d23f665232a6cb398dd4327c7fc3b2987562beee2046c46b58b55979c",
     "docs/planning/v4/sdd-gates/s0-worker-clock.test.mjs": "b27e0346e03174cc9e308dea13b045361274904a0ee87dfc3b0dcd43e3333678"

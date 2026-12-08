@@ -1,0 +1,33 @@
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.11 D:/TutuorNearMe/apps/api
+
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > deduplicates an obligation appeal and routes an independent final Ledger finding without any new entry 1471ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > queues a class termination appeal with evidence from a different lesson in that class and holds the complete escrow 406ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > persists only the initiating participant’s ready evidence from that accepted class 142ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > records independent verified facts and derives weights from notice timing and consent 225ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > preserves explicit consent exemption and protects revision and ready evidence 154ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > rejects non-admin, final allocations and attempts to revise an appealed absence 159ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > treats termination as a separate issue and keeps unverified noncompletion pending 60ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > preserves the absence finding for an interrupted lesson while clearing the uninvolved party 161ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > never requires no-show verification for ordinary noncompletion without a filed report 89ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > flags contradictory completed teaching without charging it and clears the conflict when corrected 378ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > keeps the original absence facts until a conflicting teaching correction is final 230ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > queues both parties on one absence case and applies the exemption only after finality 330ms
+ ✓ src/lessons/class-absence-liability.migration.spec.ts > class absence evidence and liability > warns once at three counted violations, excludes timely notices from lock criteria and audits a revocation 852ms
+ ✓ src/lessons/class-termination-discipline.migration.spec.ts > Verified voluntary termination discipline migration > records only proved unilateral events once, warns at five and blocks new obligations at six 420ms
+ ✓ src/lessons/class-termination-discipline.migration.spec.ts > Verified voluntary termination discipline migration > preserves the original audit while appeal is open, then lifts only affected restrictions and reconciles the warning 290ms
+ ✓ src/lessons/class-termination-discipline.migration.spec.ts > Verified voluntary termination discipline migration > uses exclusive clamped month boundaries at the original local hour and resets by role 216ms
+ ✓ src/lessons/class-termination-discipline.migration.spec.ts > Verified voluntary termination discipline migration > keeps counter storage and all mutation paths away from runtime roles 16ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > queues once, attributes two submissions, and places an immediate hold without changing escrow 167ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > maintains both actors’ original reconsideration window and holds until a final decision 203ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > provides only scoped and linked ready case evidence 18ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > keeps one confirmation on HOLD and rejects an unbound decision or wrong actor 77ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > accepts the other party’s ordinary response after publication and keeps the original reconsideration window 65ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > rejects confirmation during reconsideration, then allows early closure and checks other case HOLD 55ms
+ ✓ src/lessons/completion-appeals.migration.spec.ts > early teaching appeals and class HOLD > bilateral closure before the appeal deadlines > still auto-finalizes silence after 24 hours and keeps the cutoff for classes without appeals 26ms
+
+ Test Files  3 passed (3)
+      Tests  24 passed (24)
+   Start at  07:54:46
+   Duration  29.55s (transform 275ms, setup 0ms, import 800ms, tests 26.25s, environment 1ms)

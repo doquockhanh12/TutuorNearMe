@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), 'utf8');
-const manifest = JSON.parse(read('../integration-manifest.json'));
+const manifest = JSON.parse(read('../../v4.3/integration-manifest.json'));
 const openapi = JSON.parse(read('../../../api/openapi.json'));
 const routeSource = read('../../../../apps/web/src/App.jsx');
 
-test('BASE-01 — current Website routes and V4.2 requirements have owners and testcase references', () => {
+test('BASE-01 — current Website routes and V4.3 requirements have owners and testcase references', () => {
   const liveRoutes = new Set(
     [...routeSource.matchAll(/<Route\s+path=(["'])(.*?)\1/g)].map((match) => match[2]),
   );
@@ -18,7 +18,8 @@ test('BASE-01 — current Website routes and V4.2 requirements have owners and t
   for (const route of manifest.uiRoutes) {
     assert(route.role && route.steps && route.acceptanceCriteria, `${route.id} is missing its role or acceptance`);
     assert(flowCodes.has(route.flow), `${route.id} has no owning flow`);
-    assert(route.e2eSuites.split(',').every((code) => suiteCodes.has(code.trim())), `${route.id} has an unknown E2E reference`);
+    const suites = Array.isArray(route.e2eSuites) ? route.e2eSuites : route.e2eSuites.split(',').map(code => code.trim());
+    assert(suites.length && suites.every(code => suiteCodes.has(code)), `${route.id} has an unknown E2E reference`);
   }
 
   const traceIds = new Set([
@@ -43,7 +44,7 @@ test('BASE-01 — current Website routes and V4.2 requirements have owners and t
 
 test('BASE-03 — every Web Core operation has a contract case and a boundary case', () => {
   const webCore = manifest.apis.filter((api) => api.scopeClass === 'WEB_CORE_V1');
-  assert.equal(webCore.length, 266);
+  assert.equal(webCore.length, 267);
   for (const api of webCore) {
     const route = api.path.replace(/:([\w]+)/g, '{$1}');
     const operation = openapi.paths[route]?.[api.normalizedMethod.toLowerCase()];
