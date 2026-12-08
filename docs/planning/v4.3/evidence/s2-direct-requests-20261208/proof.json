@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "build": "s2-direct-requests-5a2b393d3094d2937a7e0401d732850cdaae82adcbb3b8df03a71ca482189d21",
+  "criteria": "docs/planning/v4.3/evidence/s2-direct-requests-20261208/phase3.md",
+  "reports": [
+    "docs/planning/v4.3/evidence/s2-direct-requests-20261208/report.json"
+  ]
+}

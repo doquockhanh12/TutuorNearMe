@@ -1,0 +1,33 @@
+✔ transport preserves support request ID from headers even on invalid JSON (48.0758ms)
+✔ transport rejects external and normalized non-API paths before network access (0.5725ms)
+✔ login obtains anonymous CSRF and sends credentials only to same-origin API (4.4473ms)
+✔ an invalid public recovery credential never clears an existing session CSRF or replays the reset (1.7687ms)
+✔ concurrent expired reads refresh once using anonymous CSRF and then retry reads (11.6537ms)
+✔ failed mutations preserve HTTP error contracts and are never replayed or refreshed (1.4261ms)
+✔ network, invalid JSON and server failures fail closed without demo data (1.1822ms)
+✔ expired authenticated CSRF and failed refresh notify auth without sending a mutation (0.9211ms)
+✔ WCAG 2.2 AA contrast ratios (>= 4.5:1) hold for all 14 fixed UI/CSS pairs (9.399ms)
+✔ PUB-01..04 & AUTH-01..02 fixes remove unverified claims, external images, API charity fallback, and Facebook signup (9.8632ms)
+✔ LRN-01..13 & TUT-01..12 structural and data invariants hold across DEMO & API modes (13.5362ms)
+✔ LRN-03, LRN-12, TUT-02 & ADM-07 clock-safe 4-week courses & Gate 10 migration (24.4982ms)
+✔ ADM-01..16 RBAC separation, Admin API actions, catalog tree, policies & formatted enums/dates (7.0293ms)
+✔ LGC-01: SSOT contains all 15 Terms (V2.0), Parts B-G, 15 Rewards V2.0 articles, 26 official laws, and 7 real .docx admin documents (10.565ms)
+✔ LGC-02: Tutor 4-branch occupation model — 3 fixed branches enforce catalog tree, Khác accepts free-text without schoolId (1.2678ms)
+✔ LGC-03: Bidirectional branch switch preserves declaredGeneralSchoolIds & blocks missing fields on new branch (0.4816ms)
+✔ LGC-04: Primary curriculum guard blocks general subjects for Lớp 1-5 and allows arts/sports/life-skills (2.2834ms)
+✔ LGC-05: SCHOOL_CONFLICT handles multi-school + archived alias/successor, SAME_AUTH_UID, and >= 18 VN age check (1.3986ms)
+✔ LGC-06: UI components strip internal draft caveats, spec/API codes, and pre-triggered primary alerts (34.3242ms)
+✔ funding and lesson financial errors remain actionable and retain request IDs (1.6245ms)
+✔ whole request funding uses exact decimal money and authoritative statuses (1.2132ms)
+✔ funding requires ownership and explicit consent without making a request (0.8583ms)
+✔ creating a direct request never invokes a funding or wallet endpoint (44.021ms)
+✔ failed funding preserves operation id, reports insufficient balance, and refreshes only after success (3.288ms)
+✔ application acceptance sends explicit consent and one operation id across retries (1.1801ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.3488

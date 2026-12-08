@@ -1,0 +1,18 @@
+(node:24440) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ API-109 API-110 return the same pending request for both participants, validate queries and isolate the outsider (28615.6244ms)
+✔ API-274 writes one pending request and rejects caller-selected fees, invalid slots and repeat payload changes (307.5538ms)
+✔ API-275 returns preliminary consent and a deadline without reserving tuition or creating lessons (371.8134ms)
+✔ API-276 API-278 permit the related actors to end a pending request exactly once (351.6735ms)
+✔ T-API-275-WEB-SYNC sends preliminary consent to the mounted accept action (1252.7733ms)
+✔ TF-REQUEST-01 TF-REQUEST-04 keep payment unavailable until Tutor consent and preserve it after desktop reload (5741.5285ms)
+✔ T-API-276-WEB-SYNC and T-API-278-WEB-SYNC show the server’s terminal decisions to both participants (2639.7054ms)
+✔ T-API-109-WEB-LIVE and T-API-110-WEB-LIVE distinguish source errors from missing data and recover in place (4846.8614ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47750.3317
