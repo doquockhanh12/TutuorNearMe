@@ -14,10 +14,10 @@ test('offering money preserves decimal strings beyond Number precision', () => {
 test('ledger labels never misidentify test funding as a payout', () => {
   assert.equal(tutorTransactionLabel('deposit'), 'Nguồn tiền thử nghiệm');
   assert.equal(tutorTransactionLabel('payout'), 'Chi trả');
-  assert.equal(tutorTransactionLabel('future_type'), 'Giao dịch sổ cái (future_type)');
+  assert.equal(tutorTransactionLabel('future_type'), 'Giao dịch sổ cái');
 });
 
-test('offering mapper keeps own discipline, levels, duration and decimal fee', () => {
+test('TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings', () => {
   const row = { id: 'offering-a', discipline_id: 'math', status: 'active', session_minutes: 73,
     feePerSessionMinor: '9007199254740993', disciplines: { name: 'Toán' },
     tutor_offering_formats: [{ format: 'online' }],
@@ -29,6 +29,19 @@ test('offering mapper keeps own discipline, levels, duration and decimal fee', (
   assert.deepEqual(mapped.educationLevelIds, ['grade-9']);
   assert.deepEqual(mapped.teachingFormats, ['online']);
   assert.equal(mapped.published, true);
+  const sibling = offeringView({
+    id: 'offering-b', discipline_id: 'music', status: 'draft', session_minutes: 30,
+    feePerSessionMinor: '180000', disciplines: { name: 'Âm nhạc' },
+    tutor_offering_formats: [{ format: 'in_person' }],
+  });
+  assert.equal(sibling.id, 'offering-b');
+  assert.equal(sibling.subjectId, 'music');
+  assert.equal(sibling.sessionMinutes, 30);
+  assert.equal(sibling.feePerSessionMinor, '180000');
+  assert.deepEqual(sibling.teachingFormats, ['in_person']);
+  assert.deepEqual(sibling.educationLevelIds, []);
+  assert.equal(sibling.published, false);
+  assert.equal(tutorMoney(offeringView({ id: 'incomplete' }).feePerSessionMinor), 'Chưa có học phí');
 });
 
 test('calendar mapper preserves original slot interval without splitting', () => {

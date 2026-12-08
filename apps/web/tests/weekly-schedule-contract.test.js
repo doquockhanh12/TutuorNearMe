@@ -17,6 +17,27 @@ test('weekly schedule validates timezone, boundaries and overlapping sessions', 
   assert.ok(weeklyScheduleError(emptyWeeklySchedule(), 60));
 });
 
+test('TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones', () => {
+  const previous = process.env.TZ;
+  const slots = Array.from({ length: 7 }, (_, day) => ({ weekday: day + 1, startsAt: '06:00' }));
+  const local = { ...emptyWeeklySchedule(), slots: [...slots, { weekday: 7, startsAt: '23:00' }] };
+  try {
+    for (const timezone of ['America/Los_Angeles', 'UTC', 'Asia/Ho_Chi_Minh']) {
+      process.env.TZ = timezone;
+      assert.equal(weeklyScheduleError(local, 60), '');
+      assert.match(weeklyScheduleError({ ...local, slots: [{ weekday: 1, startsAt: '05:00' }] }, 60), /06:00/);
+      assert.match(weeklyScheduleError({ ...local, slots: [{ weekday: 7, startsAt: '23:01' }] }, 60), /24:00/);
+      assert.match(weeklyScheduleError({ ...local, slots: [...slots, { weekday: 1, startsAt: '06:59' }] }, 60), /trùng/);
+      assert.equal(weeklyScheduleError({ ...local, slots: [...slots, { weekday: 1, startsAt: '07:00' }] }, 60), '');
+      assert.equal(local.timezone, 'Asia/Ho_Chi_Minh');
+      assert.deepEqual(local.slots.slice(0, 7), slots);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+});
+
 test('two offerings of the same tutor keep separate card IDs and shared profile navigation', () => {
   const rows = ['math', 'music'].map(offeringId => mapTutor({ id: 'tutor', offeringId,
     tutor_offerings: [{ id: offeringId, tutor_offering_formats: [], tutor_offering_education_levels: [] }] }));
@@ -57,7 +78,7 @@ test('bookmarks mutate the offering endpoint and preserve a sibling offering', a
 
 test('publishing a tutor class sends an active offering with weekly schedule and real catalog IDs', async () => {
   const original = globalThis.fetch, calls = [];
-  const schedule = { ...emptyWeeklySchedule(), slots: [{ weekday: 1, startsAt: '18:00' }] };
+  const schedule = { ...emptyWeeklySchedule(), slots: [{ weekday: 1, startsAt: '06:00' }, { weekday: 7, startsAt: '23:00' }] };
   setSessionCsrf('test');
   globalThis.fetch = async (path, options) => {
     calls.push({ path, body: options.body ? JSON.parse(options.body) : null });

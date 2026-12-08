@@ -1,0 +1,22 @@
+✔ offering money preserves decimal strings beyond Number precision (22.4435ms)
+✔ ledger labels never misidentify test funding as a payout (0.2405ms)
+✔ TUT-04 offering mapper preserves the identity, terms and exact VND fee of sibling offerings (1.2097ms)
+✔ calendar mapper preserves original slot interval without splitting (1.6911ms)
+✔ uncertain mutation retries preserve operation id; successful operation releases it (6.1724ms)
+✔ calendar mapper keeps end-of-day and cross-midnight durations positive (0.3707ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (24.4127ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (6.0686ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (0.8614ms)
+✔ queued or failed receipts never claim a confirmed match (0.403ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (37.8661ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (0.8653ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (1.7085ms)
+✔ attendance guards show actionable text without reporting completion (0.4125ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 355.0759

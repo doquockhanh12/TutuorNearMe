@@ -1,0 +1,56 @@
+(node:1856) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ T-API-129-GUARD T-API-168-GUARD T-API-299-GUARD retire global availability and protect legacy subject storage (19528.2839ms)
+✖ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (4989.4218ms)
+✖ TUT-05 desktop reports a duplicate Offering as awaiting moderation and leaves it unpublished (8051.8777ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35753.0066
+
+✖ failing tests:
+
+test at tests\v4\s2-offer.live.test.mjs:113:1
+✖ T-API-129-WEB-0CALL T-API-168-WEB-0CALL T-API-299-WEB-0CALL save and publish an Offering with its own schedule and fixed VND fee (4989.4218ms)
+  Error: expect(received).toEqual(expected) // deep equality
+
+  - Expected  - 2
+  + Received  + 2
+
+    Object {
+  -   "method": "PATCH",
+  -   "path": "/api/tutors/me/offerings/303d43fd-f12d-4da6-b590-392b5fbade88",
+  +   "method": "POST",
+  +   "path": "/api/tutors/me/offerings/303d43fd-f12d-4da6-b590-392b5fbade88/archive",
+      "status": 200,
+    }
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toEqual (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-offer.live.test.mjs:160:6) {
+    matcherResult: { actual: { method: 'POST', path: '/api/tutors/me/offerings/303d43fd-f12d-4da6-b590-392b5fbade88/archive', status: 200 }, expected: { method: 'PATCH', path: '/api/tutors/me/offerings/303d43fd-f12d-4da6-b590-392b5fbade88', status: 200 }, message: 'expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n-   "method": "PATCH",\n-   "path": "/api/tutors/me/offerings/303d43fd-f12d-4da6-b590-392b5fbade88",\n+   "method": "POST",\n+   "path": "/api/tutors/me/offerings/303d43fd-f12d-4da6-b590-392b5fbade88/archive",\n    "status": 200,\n  }', name: 'toEqual', pass: false }
+  }
+
+test at tests\v4\s2-offer.live.test.mjs:190:1
+✖ TUT-05 desktop reports a duplicate Offering as awaiting moderation and leaves it unpublished (8051.8777ms)
+  Error: expect(locator).toBeVisible() failed
+
+  Locator: getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true })
+  Expected: visible
+  Timeout: 5000ms
+  Error: element(s) not found
+
+  Call log:
+    - Expect "toBeVisible" getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true }) with timeout 5000ms
+    - waiting for getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true })
+
+      at captureRawStack (D:\TutuorNearMe\apps\web\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+      at callMatcherAsStep (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13310:57)
+      at Object.toBeVisible (D:\TutuorNearMe\apps\web\node_modules\playwright\lib\matchers\expect.js:13302:23)
+      at TestContext.<anonymous> (D:\TutuorNearMe\apps\web\tests\v4\s2-offer.live.test.mjs:222:85) {
+    matcherResult: { message: `expect(locator).toBeVisible() failed\n\nLocator: getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect "toBeVisible" getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true }) with timeout 5000ms\n  - waiting for getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true })\n`, pass: false, actual: undefined, name: 'toBeVisible', expected: 'visible', log: [ `  - Expect "toBeVisible" getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true }) with timeout 5000ms`, "  - waiting for getByText('Gói môn dạy đang chờ kiểm duyệt.', { exact: true })" ], timeout: 5000, ariaSnapshot: `- complementary "Điều hướng cổng gia sư":\n  - link "TutorNearMe Cổng Gia Sư":\n    - /url: /tutor/dashboard\n    - strong: TutorNearMe\n    - text: Cổng Gia Sư\n  - link "Tạo lớp dạy mới":\n    - /url: /tutor/post-class\n  - navigation "Điều hướng chính cổng gia sư":\n    - link "Bàn làm việc":\n      - /url: /tutor/dashboard\n    - link "Tìm lớp mới":\n      - /url: /tutor/find-students\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Lớp dạy":\n      - /url: /tutor/classes\n    - link "Thời khóa biểu":\n      - /url: /tutor/timetable\n    - link "Ví thu nhập":\n      - /url: /tutor/wallet\n    - link "Xét thưởng":\n      - /url: /tutor/rewards\n    - link "Quỹ từ thiện":\n      - /url: /tutor/charity\n    - link "Hồ sơ & Xác minh":\n      - /url: /tutor/profile\n    - link "Kháng cáo":\n      - /url: /appeals\n    - link "Bảo mật tài khoản":\n      - /url: /account/security\n  - link "Gia sư kiểm vòng đời Offering":\n    - /url: /tutor/profile\n    - img "Ảnh đại diện của Gia sư kiểm vòng đời Offering"\n    - strong: Gia sư kiểm vòng đời Offering\n    - text: Tài khoản Gia sư\n  - button "Đăng xuất"\n  - button "Thu gọn thanh bên" [expanded]\n- banner:\n  - text: Không gian gia sư\n  - link "Đăng tin mở lớp":\n    - /url: /tutor/post-class\n  - switch "Chuyển sang chế độ ban đêm"\n  - button "Thông báo"\n  - button "Tài khoản Gia sư kiểm vòng đời Offering":\n    - img "Ảnh đại diện của Gia sư kiểm vòng đời Offering"\n- main:\n  - link "Lớp dạy của tôi":\n    - /url: /tutor/classes\n  - heading "Đăng tin tìm lớp & Mở lớp dạy mới" [level=1]\n  - paragraph: Chia sẻ thông tin môn dạy, chọn lịch phù hợp và đặt mức học phí cho lớp của bạn.\n  - region "Thông tin gia sư phụ trách":\n    - text: Gia sư phụ trách\n    - strong: Gia sư kiểm vòng đời Offering\n    - text: · Giảng viên đại học — Trường Đại học Sư phạm TP. Hồ Chí Minh\n    - link "Cập nhật hồ sơ":\n      - /url: /tutor/profile\n  - heading "1 Thông tin lớp học" [level=2]\n  - text: Tên lớp học\n  - textbox "Tên lớp học":\n    - /placeholder: Toán học\n  - paragraph: Đặt tên theo nội dung bạn nhận giảng dạy.\n  - text: Môn học gia sư giảng dạy *\n  - combobox "Môn học gia sư giảng dạy *"\n  - button "Toán học" [pressed]\n  - button "Ngữ văn"\n  - button "Tiếng Anh"\n  - button "Vật lý"\n  - button "Hóa học"\n  - button "Âm nhạc (Piano, Guitar, Thanh nhạc)"\n  - button "Hội họa & Mỹ thuật"\n  - button "Cờ vua"\n  - text: Khối lớp gia sư nhận dạy *\n  - paragraph: Chọn cấp học để mở chi tiết các lớp (mặc định tích sẵn, bấm để bỏ từng lớp).\n  - group "Chọn cấp học gia sư nhận dạy":\n    - button "Mầm non"\n    - button "Cấp 1" [disabled]\n    - button "Cấp 2"\n    - button "Cấp 3"\n    - button "Đại học"\n    - button "Người đi làm"\n  - heading "2 Hình thức học tập mong muốn" [level=2]\n  - button "Tại nhà học viên (Trực tiếp) Gia sư đến tận nơi học viên để giảng dạy" [pressed]:\n    - strong: Tại nhà học viên (Trực tiếp)\n    - text: Gia sư đến tận nơi học viên để giảng dạy\n  - button "Trực tuyến (Online) Học qua phòng học trực tuyến":\n    - strong: Trực tuyến (Online)\n    - text: Học qua phòng học trực tuyến\n  - heading "3 Thời khóa biểu giảng dạy" [level=2]\n  - paragraph: Lịch giảng dạy lặp lại hàng tuần theo các thứ (T2 – CN). Học viên sẽ theo dõi lịch này để đăng ký học.\n  - text: T2 (18:00 – 18:45) T5 (18:00 – 18:45)\n  - paragraph: 2 buổi / tuần · 45 phút / buổi\n  - button "Chỉnh sửa thời khóa biểu"\n  - checkbox "Sẵn sàng dạy thử 45 phút cho học viên mới"\n  - text: Sẵn sàng dạy thử 45 phút cho học viên mới\n  - heading "4 Học phí" [level=2]\n  - paragraph: Bạn quyết định học phí cho mỗi buổi dạy. Học viên đăng ký học theo mức phí này.\n  - text: Học phí cố định (đ / buổi) *\n  - button "Giảm học phí 10.000 đồng"\n  - spinbutton "Học phí cố định (đ / buổi) *": "250000"\n  - text: đ / buổi\n  - button "Tăng học phí 10.000 đồng"\n  - button "150.000 đ"\n  - button "200.000 đ"\n  - button "250.000 đ"\n  - button "300.000 đ"\n  - heading "5 Giới thiệu lớp học & Mục tiêu giảng dạy" [level=2]\n  - text: Mục tiêu học tập cụ thể *\n  - textbox "Mục tiêu học tập cụ thể *":\n    - /placeholder: Mô tả phương pháp giảng dạy, kiến thức trọng tâm, đối tượng học viên phù hợp và cam kết chất lượng...\n  - link "Hủy bỏ":\n    - /url: /tutor/classes\n  - 'button "Tiếp tục: Kiểm tra & Đăng tin"'\n  - complementary:\n    - heading "Bản xem trước tin đăng" [level=2]\n    - text: XEM TRƯỚC Toán học · Chưa chọn khối lớp\n    - heading "Toán học" [level=3]\n    - list:\n      - listitem: Tại nhà (Trực tiếp)\n      - listitem: T2 (18:00 – 18:45) · T5 (18:00 – 18:45) (2 buổi/tuần · 45 phút/buổi)\n      - listitem: Bắt đầu ngay theo lịch khóa 4 tuần\n    - text: Học phí\n    - strong: 250.000 đ / buổi\n    - heading "Quy trình kết nối 3 bước" [level=2]\n    - list:\n      - listitem:\n        - strong: Đăng tin mở lớp\n        - text: Tin lớp dạy hợp lệ được hiển thị ngay đến học viên tìm kiếm.\n      - listitem:\n        - strong: Tiếp nhận yêu cầu học\n        - text: Học viên tìm thấy lớp và gửi yêu cầu học hoặc liên hệ trực tiếp.\n      - listitem:\n        - strong: Bắt đầu giảng dạy\n        - text: Thống nhất lịch học và nhận thù lao minh bạch qua nền tảng.\n  - heading "Gói môn dạy & Học phí" [level=2]\n  - text: Dữ liệu API\n  - paragraph: Mỗi gói môn dạy sở hữu mức học phí cố định và thời lượng buổi dạy riêng theo khóa 4 tuần.\n  - button "Thêm gói môn dạy mới"\n  - text: Đại số vòng đời Offering ● Đang mở tuyển sinh\n  - heading "Gói luyện đại số có nội dung giống nhau" [level=3]\n  - paragraph: Ôn phương trình và giải bài tập cùng gia sư.\n  - text: 180.000 đ / buổi 45 phút Học Online\n  - button "Lưu trữ gói môn"\n  - button "Chỉnh sửa gói môn dạy" [disabled]\n  - button "Xóa gói môn dạy"\n  - text: Đại số vòng đời Offering ○ Bản nháp\n  - heading "Gói luyện đại số có nội dung giống nhau" [level=3]\n  - paragraph: Ôn phương trình và giải bài tập cùng gia sư.\n  - text: 180.000 đ / buổi 45 phút Học Online\n  - button "Công bố gói môn"\n  - button "Chỉnh sửa gói môn dạy"\n  - button "Xóa gói môn dạy"\n  - text: Đại số vòng đời Offering ○ Đã lưu trữ\n  - heading "Gói đại số bản nháp tổng hợp" [level=3]\n  - text: 9.007.199.254.740.993 đ / buổi 45 phút Học Online\n  - button "Đã lưu trữ" [disabled]\n  - button "Chỉnh sửa gói môn dạy" [disabled]\n  - button "Xóa gói môn dạy" [disabled]\n  - navigation "Phân trang gói môn dạy":\n    - button "Trang trước" [disabled]\n    - text: Trang 1\n    - button "Trang sau" [disabled]\n- contentinfo:\n  - link "TutorNearMe":\n    - /url: /tutor/dashboard\n  - paragraph: Nền tảng kết nối học viên và gia sư.\n  - navigation "Liên kết hỗ trợ gia sư":\n    - link "Trợ giúp & an toàn":\n      - /url: /help\n    - link "Hồ sơ gia sư":\n      - /url: /tutor/profile\n    - link "Yêu cầu học":\n      - /url: /tutor/requests\n    - link "Thu nhập":\n      - /url: /tutor/wallet?tab=income\n  - text: © 2026 TutorNearMe · Nền tảng kết nối gia sư minh bạch` }
+  }
