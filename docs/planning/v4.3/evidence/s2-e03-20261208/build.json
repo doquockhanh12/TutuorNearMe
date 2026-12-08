@@ -1,0 +1,15 @@
+{
+  "build": "s2-discovery-bf213d541bc1633638397b1f407ed24e76695d06a3976e45b09ac6f7367543cb",
+  "commit": "4cef5dc8d1a561f21a05fa7f681d4ab10937bdb2",
+  "artifacts": {
+    "api": {
+      "count": 1170,
+      "sha256": "da27a5e8db00339935a9a32f628d7af3097ad311a5b56d56b8a9cd7b341ef573"
+    },
+    "web": {
+      "count": 400,
+      "sha256": "cb86718bb192d19a28b304efbe91a758f34061b9cf55f51266f8f08233b4e335"
+    }
+  },
+  "apiSource": "084a38e8b8dba8694a5e9a29c1cd38eea844f9ca"
+}

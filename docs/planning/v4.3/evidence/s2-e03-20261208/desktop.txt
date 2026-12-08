@@ -1,0 +1,29 @@
+✔ CC-429-05: throttled structured browser mutation displays localized feedback and never retries (6989.4502ms)
+✔ TF-OPS-02 Web: server unavailable is localized and no demo session appears (1092.7378ms)
+✔ TF-OPS-04 Web: unavailable pages contain Vietnamese recovery text and no internals (688.5488ms)
+✔ CORE-03 uses the API identity and never writes DEMO account or wallet state during a source outage (926.5653ms)
+✔ TF-PUBLIC-01 discovers the active catalog as a guest on /learner (3128.022ms)
+✔ TF-PUBLIC-01 /learner search honors catalog intent after the matching business role is selected (377.6535ms)
+✔ TF-PUBLIC-01 discovers the active catalog as a guest on /tutor (2341.9298ms)
+✔ TF-PUBLIC-01 /tutor search honors catalog intent after the matching business role is selected (369.3222ms)
+✔ TF-PUBLIC-04 refreshes archived catalog entries and distinguishes empty data from an unavailable source (2805.426ms)
+✔ TF-PUBLIC-03 PUB-08 the public desktop routes stay accessible across hard navigation and reload (8755.7317ms)
+✔ TF-PUBLIC-02 PUB-04 public navigation distinguishes 403, 404 and service failures (1407.2067ms)
+✔ FIND desktop combines real API filters, ignores a slow earlier response and persists an Offering bookmark (3045.0174ms)
+✔ FIND/MEDIA desktop opens approved credential and video using account-scoped same-origin reads (2156.0338ms)
+✔ FIND/MEDIA desktop distinguishes media-source errors and does not fetch media before profile authorization (2482.4413ms)
+✔ TF-PUBLIC-04 the API homepage directs consultation to the existing Help Center without claiming simulated results (2327.8191ms)
+✔ PUB-03 charity introduction keeps the balance private in scope guest (1441.7597ms)
+✔ PUB-03 charity introduction keeps the balance private in scope onboarding (778.8037ms)
+✔ PUB-03 charity introduction keeps the balance private in scope limited (861.9568ms)
+✔ PUB-03 learner reads the posted VND value and handles unavailable balance separately (3417.3071ms)
+✔ PUB-03 tutor reads the posted VND value and handles unavailable balance separately (3305.6223ms)
+✔ TF-FIND-04 desktop dashboard displays and removes the saved Offering under the active account (2887.041ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56610.3926

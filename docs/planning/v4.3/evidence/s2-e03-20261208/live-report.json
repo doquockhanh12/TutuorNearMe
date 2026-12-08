@@ -1,0 +1,18 @@
+{
+  "runId": "s2-e03-live-4cef5dc-20261208",
+  "build": "s2-discovery-bf213d541bc1633638397b1f407ed24e76695d06a3976e45b09ac6f7367543cb",
+  "status": "PASS",
+  "tests": {
+    "T-API-119-WEB-LIVE": "PASS",
+    "T-API-120-WEB-LIVE": "PASS",
+    "T-API-121-WEB-0CALL": "PASS",
+    "T-API-122-WEB-LIVE": "PASS",
+    "T-API-123-WEB-LIVE": "PASS",
+    "T-API-124-WEB-LIVE": "PASS",
+    "T-API-126-WEB-LIVE": "PASS",
+    "T-API-127-WEB-LIVE": "PASS",
+    "T-API-144-WEB-LIVE": "PASS",
+    "TE-E03-02": "PASS"
+  },
+  "log": "docs/planning/v4.3/evidence/s2-e03-20261208/e03.txt"
+}
