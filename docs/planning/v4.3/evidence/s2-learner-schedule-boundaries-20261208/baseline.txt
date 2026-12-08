@@ -1,0 +1,19 @@
+✔ LRN-13 Learner can start at 06:00 and finish at 24:00 without crossing into the next day (25.4365ms)
+✔ LRN-13 Learner accepts adjacent slots and independent weekdays and rejects a one-minute overlap (0.914ms)
+✔ LRN-13 desktop shows the lead-in band without creating a 05:00 slot (2748.6424ms)
+✔ weekly schedule validates timezone, boundaries and overlapping sessions (25.9152ms)
+✔ TUT-06 Vietnam weekly schedules keep all seven days and local hour boundaries across browser timezones (4.2008ms)
+✔ two offerings of the same tutor keep separate card IDs and shared profile navigation (0.7026ms)
+✔ queued or failed receipts never claim a confirmed match (0.4576ms)
+✔ request creation sends offering schedule IDs without shared availability or dated slots (36.0004ms)
+✔ bookmarks mutate the offering endpoint and preserve a sibling offering (0.4813ms)
+✔ publishing a tutor class sends an active offering with weekly schedule and real catalog IDs (1.4446ms)
+✔ attendance guards show actionable text without reporting completion (0.3574ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3348.3442
